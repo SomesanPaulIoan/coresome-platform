@@ -23,7 +23,7 @@ import tempfile
 import time
 import uuid
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -1848,6 +1848,7 @@ def qualify_case(
     template_version: str = "phase2b2",
     custom_script: str | None = None,
     workload_timeout_s: float | None = None,
+    workload_diagnostics: Callable[[str, Path, str], dict[str, Any]] | None = None,
 ) -> dict:
     overview = request_ok(bridge, "GET", "/api/v1/overview")[1]
     host = next(item for item in overview["hosts"] if item["host_id"] == rig)
@@ -2074,6 +2075,8 @@ def qualify_case(
                 )
             ),
         )
+        if workload_diagnostics is not None:
+            workload["runtime_diagnostics"] = workload_diagnostics(rig, audit_key, deployment_id)
         result = {
             "name": name,
             "deployment_id": deployment_id,

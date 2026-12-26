@@ -6,6 +6,8 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -18,7 +20,63 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.live_qualification import ControlBridge, qualify_case  # noqa: E402
+from tools.live_qualification import HOSTS, ControlBridge, qualify_case, run, ssh_base  # noqa: E402
+
+
+CREATIVE_RUNTIME_PROBE = r'''
+import json
+import re
+import subprocess
+import sys
+
+instance_id = sys.argv[1]
+containers = subprocess.check_output(
+    ["docker", "ps", "--filter", f"label=coresome.instance.id={instance_id}", "--format", "{{.ID}}"],
+    text=True, timeout=10,
+).split()
+if len(containers) != 1:
+    raise RuntimeError("expected exactly one running canary container")
+result = subprocess.run(
+    ["docker", "logs", "--tail", "500", containers[0]], check=True, capture_output=True,
+    text=True, timeout=12,
+)
+lines = (result.stdout + "\n" + result.stderr).splitlines()
+placements = set()
+offloaded = []
+for line in lines:
+    placement = re.search(
+        r"(CLIP/text encoder model|VAE) load device: (cuda:\d+|cpu), offload device: (cuda:\d+|cpu),",
+        line,
+    )
+    if placement:
+        placements.add(placement.groups())
+    partial = re.search(r"loaded partially; .*?(\d+(?:\.\d+)?) MB offloaded", line)
+    if partial:
+        offloaded.append(float(partial.group(1)))
+print(json.dumps({
+    "source": "ComfyUI runtime log, final 500 lines",
+    "component_device_configuration": [
+        {"component": component, "load_device": load, "offload_device": offload}
+        for component, load, offload in sorted(placements)
+    ],
+    "partial_load_count": len(offloaded),
+    "peak_reported_offloaded_weight_mib": max(offloaded, default=None),
+    "complete_load_messages": sum("loaded completely;" in line for line in lines),
+}))
+'''
+
+
+def creative_runtime_diagnostics(rig: str, audit_key: Path, instance_id: str) -> dict[str, Any]:
+    if not re.fullmatch(r"inst-[a-f0-9-]{36}", instance_id):
+        raise ValueError("unexpected canary instance identity")
+    command = ["sudo", "-n", "python3", "-", instance_id]
+    if rig != "rig2":
+        user, host = HOSTS[rig]
+        command = ssh_base(audit_key, user, host) + [shlex.join(command)]
+    try:
+        return json.loads(run(command, input_text=CREATIVE_RUNTIME_PROBE, timeout=30))
+    except (OSError, RuntimeError, subprocess.SubprocessError, json.JSONDecodeError):
+        return {"source": "ComfyUI runtime log", "state": "unavailable"}
 
 
 CREATIVE_MONITOR = r'''
@@ -540,6 +598,7 @@ def main() -> int:
                     else wan22_script(args.include_720p, bool(args.preview_output), bool(args.video_output))
                 ),
                 workload_timeout_s=600,
+                workload_diagnostics=creative_runtime_diagnostics,
             )
             samples = result["workload"]
             resources = result["requested_resources"]

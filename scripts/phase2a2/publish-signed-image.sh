@@ -99,6 +99,30 @@ fi
 "${tools_root}/syft" "${source_id}" \
   -o "spdx-json=${pending}/sbom.spdx.json"
 
+# The image scan and the signed inventory expose different package surfaces.
+# Assess both before publishing, including Go modules embedded in binaries.
+if ! TRIVY_DB_REPOSITORY="${TRIVY_DB_REPOSITORY:-ghcr.io/aquasecurity/trivy-db:2}" \
+    "${tools_root}/trivy" sbom \
+    --scanners vuln --skip-db-update --cache-backend memory \
+    --severity HIGH,CRITICAL --timeout 5m --no-progress --format json \
+    --output "${pending}/sbom-vulnerabilities.json" "${pending}/sbom.spdx.json" \
+  || ! python3 "${assessment_tool}" \
+    --scan "${pending}/sbom-vulnerabilities.json" \
+    --image-id "${source_id}" \
+    --output "${pending}/sbom-vulnerability-assessment.json" \
+    --docker-bin "${CORESOME_DOCKER_BIN:-docker}"; then
+  quarantine="${artifact_root}/_quarantine/${source_id#sha256:}"
+  install -d -m 0700 "${quarantine}"
+  for report in vulnerabilities.json vulnerability-assessment.json sbom.spdx.json \
+    sbom-vulnerabilities.json sbom-vulnerability-assessment.json; do
+    if [[ -s ${pending}/${report} ]]; then
+      install -m 0600 "${pending}/${report}" "${quarantine}/${report}"
+    fi
+  done
+  echo "image blocked by signed-inventory vulnerability policy; report=${quarantine}" >&2
+  exit 1
+fi
+
 push_output=$(docker push "${target}")
 digest=$(printf '%s\n' "${push_output}" |
   sed -n 's/.*digest: \(sha256:[0-9a-f]\{64\}\).*/\1/p' | tail -n 1)
@@ -112,6 +136,8 @@ install -d -m 0700 "${artifacts}"
 mv "${pending}/vulnerabilities.json" "${artifacts}/vulnerabilities.json"
 mv "${pending}/vulnerability-assessment.json" "${artifacts}/vulnerability-assessment.json"
 mv "${pending}/sbom.spdx.json" "${artifacts}/sbom.spdx.json"
+mv "${pending}/sbom-vulnerabilities.json" "${artifacts}/sbom-vulnerabilities.json"
+mv "${pending}/sbom-vulnerability-assessment.json" "${artifacts}/sbom-vulnerability-assessment.json"
 
 password=$(cat "${config_root}/signing/password")
 COSIGN_PASSWORD="${password}" "${tools_root}/cosign" sign \
