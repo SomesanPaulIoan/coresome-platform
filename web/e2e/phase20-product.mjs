@@ -42,7 +42,7 @@ try {
     }
   }
 
-  let feedback = false;
+  let feedback = null;
   if (new URL(base).hostname === "127.0.0.1") {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const user = { id: "feedback-fixture", theme_preference: "dark", display_name: "Beta Tester", role: "customer",

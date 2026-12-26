@@ -13,6 +13,7 @@ import threading
 import time
 import uuid
 from collections import defaultdict
+from concurrent.futures import Future
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -219,6 +220,8 @@ class CommercialService:
         self._dummy_password_hash = hash_password(new_token())
         self._background_lock = threading.Lock()
         self._usage_sync_lock = threading.Lock()
+        self._catalog_overview_lock = threading.Lock()
+        self._catalog_overview_inflight: Future[dict[str, Any]] | None = None
         self._last_usage_sync_completed_at = 0.0
         self._last_fiscal_threshold_evaluation_at = 0.0
         self._last_commercial_observations_at = 0.0
@@ -2605,6 +2608,27 @@ class CommercialService:
                 str(error),
             ) from error
 
+    def _catalog_overview(self) -> dict[str, Any]:
+        """Share a live inventory read among concurrent public catalog requests."""
+        with self._catalog_overview_lock:
+            current = self._catalog_overview_inflight
+            if current is None:
+                pending: Future[dict[str, Any]] = Future()
+                self._catalog_overview_inflight = pending
+        if current is not None:
+            return current.result()
+        try:
+            overview = self._overview()
+        except BaseException as error:
+            pending.set_exception(error)
+            raise
+        else:
+            pending.set_result(overview)
+            return overview
+        finally:
+            with self._catalog_overview_lock:
+                self._catalog_overview_inflight = None
+
     @staticmethod
     def _opaque_offer_id(host_id: str, model: str) -> str:
         return "off_" + token_hash(f"{host_id}\x00{model}")[:20]
@@ -2667,10 +2691,10 @@ class CommercialService:
         now: float,
     ) -> None:
         mixed_models_by_host: dict[str, set[str]] = defaultdict(set)
-        for row in connection.execute(
-            "SELECT * FROM offers WHERE active = 1"
-        ).fetchall():
-            if self._is_mixed_offer(row):
+        stored_offers = {}
+        for row in connection.execute("SELECT * FROM offers").fetchall():
+            stored_offers[(str(row["host_id"]), str(row["model"]))] = row
+            if row["active"] and self._is_mixed_offer(row):
                 mixed_models_by_host[str(row["host_id"])].update(
                     self._offer_model_names(row)
                 )
@@ -2686,7 +2710,15 @@ class CommercialService:
             covered_by_series = model in mixed_models_by_host.get(
                 host_id, set()
             )
+            existing = stored_offers.get((host_id, model))
+            if (
+                existing is not None
+                and int(existing["nominal_vram_mb"]) == nominal_vram_mb
+                and (not covered_by_series or not existing["active"])
+            ):
+                continue
             update_active = ", active = 0" if covered_by_series else ""
+            changed_active = " OR offers.active <> 0" if covered_by_series else ""
             connection.execute(
                 f"""
                 INSERT INTO offers(
@@ -2697,6 +2729,8 @@ class CommercialService:
                     nominal_vram_mb = excluded.nominal_vram_mb,
                     updated_at = excluded.updated_at
                     {update_active}
+                WHERE offers.nominal_vram_mb <> excluded.nominal_vram_mb
+                    {changed_active}
                 """,
                 (
                     self._opaque_offer_id(host_id, model),
@@ -3035,7 +3069,7 @@ class CommercialService:
         return result
 
     def public_status(self) -> dict[str, Any]:
-        overview = self._overview()
+        overview = self._catalog_overview()
         summary = overview["summary"]
         qualified = [
             gpu
@@ -3616,7 +3650,7 @@ class CommercialService:
     def public_offers(
         self, query: dict[str, str] | None = None
     ) -> dict[str, Any]:
-        overview = self._overview()
+        overview = self._catalog_overview()
         offers = self._build_offers(overview, query=query)
         return {
             "offers": offers,
@@ -4123,7 +4157,7 @@ class CommercialService:
 
     def public_apps(self) -> dict[str, Any]:
         """Return the qualified application catalog from scheduler inventory."""
-        overview = self._overview()
+        overview = self._catalog_overview()
         offers = self._build_offers(overview)
         offer_by_id = {offer["id"]: offer for offer in offers}
         connection = self._connection()
@@ -4684,7 +4718,7 @@ class CommercialService:
 
     def public_models(self) -> dict[str, Any]:
         """Return model-first recommendations backed by live exact qualification."""
-        overview = self._overview()
+        overview = self._catalog_overview()
         offers = self._build_offers(overview)
         return self._public_models(overview, offers)
 
@@ -5110,7 +5144,7 @@ class CommercialService:
 
     def public_model_compatibility(self, model_id: str) -> dict[str, Any]:
         """Return the explicit GPU-family/count matrix for one model."""
-        overview = self._overview()
+        overview = self._catalog_overview()
         offers = self._build_offers(overview)
         catalog = self._public_models(overview, offers, model_id=model_id)
         model = next(

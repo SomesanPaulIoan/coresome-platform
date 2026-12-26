@@ -257,7 +257,7 @@ function DocsHeader({
           <Link to="/status">Status</Link>
         </nav>
         <div className="docs-header-actions">
-          <button type="button" className="docs-search-trigger" onClick={onOpenSearch}>
+          <button type="button" className="docs-search-trigger" aria-label="Search documentation" onClick={onOpenSearch}>
             <Search size={16} aria-hidden="true" />
             <span>Search docs</span>
             <kbd><Command size={11} aria-hidden="true" />K</kbd>

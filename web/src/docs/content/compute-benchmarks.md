@@ -1,6 +1,6 @@
 # Coresome Compute Benchmarks
 
-These measurements come from physical Coresome hosts on 25 December 2026. Compare rows within the same workload before choosing a GPU count. Availability and your signed quote are shown in the live model catalog.
+These measurements come from physical Coresome hosts on 25–26 December 2026. Compare rows within the same workload before choosing a GPU count. Availability and your signed quote are shown in the live model catalog.
 
 ## Large language model inference
 
@@ -16,6 +16,8 @@ Qwen revision `698703eae6604af048a3d2f509995dc302088217`. Both runs used vLLM 0.
 The streaming probe used a 66-token prompt and generated 192 tokens in the four-GPU run. A separate long-prompt probe reached 3,855 tokens on both configurations. The table shows wall-clock generation rates for the streaming and concurrent probes. Both servers rejected unauthenticated API requests.
 
 At the measured rate of **$0.35 per GPU-hour**, the single-request rate corresponds to about **$18.53** per million output tokens on four GPUs and **$25.81** on five. These estimates use the measured throughput under continuous generation. Startup, idle time, different prompts and current tariffs affect actual spend. Four GPUs were faster and lower-cost for this run. The five-stage configuration was an internal benchmark.
+
+On 26 December, a separate internal run used four RTX 4090s and a 16,384-token configured context with the same model revision, AWQ weights and pipeline layout. The authenticated request reached **16,153 prompt tokens** and took **6.83 seconds to first token**. The highest device sample was **18,994 MiB**. This measures a long-context request. Check the live catalog for the context available on a customer deployment.
 
 ### Qwen3 14B AWQ independent replicas
 

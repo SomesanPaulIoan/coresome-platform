@@ -15,6 +15,7 @@ import unittest
 import urllib.request
 import urllib.error
 import uuid
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 
@@ -547,6 +548,61 @@ class CommercialPlatformTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.f.close()
+
+    def test_public_catalog_coalesces_only_an_inflight_inventory_read(self) -> None:
+        reading = threading.Event()
+        joined = threading.Event()
+        release = threading.Event()
+
+        class ObservedFuture(Future):
+            def result(self, timeout=None):
+                joined.set()
+                return super().result(timeout)
+
+        def overview():
+            reading.set()
+            self.assertTrue(release.wait(5))
+            return {"generated_at": 1}
+
+        with (
+            mock.patch("commercial.service.Future", ObservedFuture),
+            mock.patch.object(self.f.service.infra, "overview", side_effect=overview) as fetch,
+            ThreadPoolExecutor(max_workers=2) as pool,
+        ):
+            first = pool.submit(self.f.service._catalog_overview)
+            self.assertTrue(reading.wait(5))
+            second = pool.submit(self.f.service._catalog_overview)
+            try:
+                self.assertTrue(joined.wait(5))
+            finally:
+                release.set()
+            self.assertEqual(first.result(5), {"generated_at": 1})
+            self.assertEqual(second.result(5), {"generated_at": 1})
+            fetch.assert_called_once_with()
+            fetch.side_effect = [
+                InfraError(503, "Unavailable during test"),
+                {"generated_at": 2},
+            ]
+            with self.assertRaises(ServiceError):
+                self.f.service._catalog_overview()
+            self.assertEqual(self.f.service._catalog_overview(), {"generated_at": 2})
+
+    def test_public_offer_read_keeps_existing_metadata_when_inventory_is_unchanged(self) -> None:
+        offer_id = self._offer()["id"]
+        connection = self.f.service._connection()
+        try:
+            with self.f.service.database.transaction(connection):
+                connection.execute(
+                    "UPDATE offers SET updated_at = 1 WHERE public_id = ?",
+                    (offer_id,),
+                )
+            self.assertEqual(self._offer()["id"], offer_id)
+            updated_at = connection.execute(
+                "SELECT updated_at FROM offers WHERE public_id = ?", (offer_id,),
+            ).fetchone()[0]
+            self.assertEqual(updated_at, 1)
+        finally:
+            connection.close()
 
     def _offer(self) -> dict:
         return self.f.service.public_offers({"min_gpus": "3"})["offers"][0]
