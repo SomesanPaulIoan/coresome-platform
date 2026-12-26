@@ -237,18 +237,30 @@ function ModelCatalog() {
   const [query, setQuery] = useState("");
   const [workload, setWorkload] = useState("all");
   const [availableOnly, setAvailableOnly] = useState(false);
+  const [gpuCount, setGpuCount] = useState("");
+  const [minVram, setMinVram] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
   const models = catalog.data?.models ?? [];
   const workloads = useMemo(
     () => Array.from(new Set(models.map((model) => model.workload).filter(Boolean))).sort(),
     [models]
   );
+  const gpuCounts = useMemo(() => Array.from(new Set(
+    models.flatMap((model) => model.configurations.map((item) => item.gpu_count)),
+  )).sort((a, b) => a - b), [models]);
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    const matches = models.filter((model) => {
-      if (workload !== "all" && model.workload !== workload) return false;
-      if (availableOnly && !model.deployable) return false;
-      if (!needle) return true;
-      return [
+    const filterHardware = Boolean(gpuCount || minVram || maxPrice);
+    return models.flatMap((model) => {
+      if (workload !== "all" && model.workload !== workload) return [];
+      const configurations = model.configurations.filter((item) =>
+        (!gpuCount || item.gpu_count === Number(gpuCount)) &&
+        (!minVram || item.aggregate_vram_gb >= Number(minVram)) &&
+        (!maxPrice || item.hourly_usd <= Number(maxPrice)) &&
+        (!availableOnly || item.available === true),
+      );
+      if ((filterHardware || availableOnly) && configurations.length === 0) return [];
+      const attributes = [
         model.name,
         model.family,
         model.workload,
@@ -257,15 +269,19 @@ function ModelCatalog() {
         model.runtime_compatibility,
         model.cache_availability,
         ...model.supported_gpu_models,
-        ...model.configurations.map((item) => item.template_name ?? ""),
-        ...model.configurations.map((item) => item.parallelism ?? ""),
-      ].join(" ").toLowerCase().includes(needle);
-    });
-    return matches.sort((left, right) =>
-      Number(right.deployable) - Number(left.deployable)
-      || Number(Boolean(right.compatible)) - Number(Boolean(left.compatible)),
+        ...configurations.map((item) => item.template_name ?? ""),
+        ...configurations.map((item) => item.parallelism ?? ""),
+      ].join(" ").toLowerCase();
+      if (needle && !attributes.includes(needle)) return [];
+      return [{
+        model, configurations,
+        available: model.deployable && configurations.some((item) => item.available === true),
+      }];
+    }).sort((left, right) =>
+      Number(right.available) - Number(left.available)
+      || Number(Boolean(right.model.compatible)) - Number(Boolean(left.model.compatible)),
     );
-  }, [models, query, workload, availableOnly]);
+  }, [models, query, workload, availableOnly, gpuCount, minVram, maxPrice]);
 
   if (catalog.loading && !catalog.data) return <LoadingBlock label="Loading qualified models" />;
   if (catalog.error) {
@@ -298,6 +314,23 @@ function ModelCatalog() {
         <span className="docs-model-count" aria-live="polite">
           {filtered.length} of {models.length} models
         </span>
+        <details className="docs-model-hardware">
+          <summary>GPU and price filters</summary>
+          <div className="docs-model-hardware-fields">
+            <label><span id="model-filter-gpu-count">GPU count</span>
+              <select aria-labelledby="model-filter-gpu-count" value={gpuCount} onChange={(event) => setGpuCount(event.target.value)}>
+                <option value="">Any count</option>
+                {gpuCounts.map((count) => <option key={count} value={count}>{count}</option>)}
+              </select>
+            </label>
+            <label>Minimum total VRAM (GiB)
+              <input type="number" min={0} step="any" value={minVram} onChange={(event) => setMinVram(event.target.value)} />
+            </label>
+            <label>Maximum hourly rate (USD)
+              <input type="number" min={0} step="any" value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} />
+            </label>
+          </div>
+        </details>
       </div>
       {filtered.length === 0 ? (
         <div className="docs-empty">
@@ -306,14 +339,17 @@ function ModelCatalog() {
             setQuery("");
             setWorkload("all");
             setAvailableOnly(false);
+            setGpuCount("");
+            setMinVram("");
+            setMaxPrice("");
           }}>Clear filters</button>
         </div>
       ) : (
         <div className="docs-model-grid">
-          {filtered.map((model) => {
-            const ready = model.configurations.filter((configuration) => configuration.available === true);
+          {filtered.map(({ model, configurations, available }) => {
+            const ready = configurations.filter((configuration) => configuration.available === true);
             const primary = ready.find((configuration) => configuration.recommended) ?? ready[0];
-            const status = model.deployable
+            const status = available
               ? "Ready to deploy"
               : model.compatible ? "Temporarily unavailable"
                 : model.qualification_state === "pending" ? "Not yet qualified" : "Unavailable for deployment";
@@ -324,7 +360,7 @@ function ModelCatalog() {
                   <p className="docs-kicker">{publicSafeText(model.family, "Model")}</p>
                   <h3>{model.name}</h3>
                 </div>
-                <span className={`docs-status ${model.deployable ? "is-ready" : "is-muted"}`}>
+                <span className={`docs-status ${available ? "is-ready" : "is-muted"}`}>
                   {status}
                 </span>
               </div>
@@ -335,21 +371,22 @@ function ModelCatalog() {
                 <div><dt>Model files</dt><dd>{model.artifact_bytes > 0 ? formatBytes(model.artifact_bytes) : "Size unavailable"}</dd></div>
                 <div><dt>License</dt><dd>{publicSafeText(model.license, "Review model license")}</dd></div>
               </dl>
-              {model.deployable && primary && (
+              {available && primary && (
                 <div className="docs-model-action">
                   <div>
                     <strong>{primary.gpu_count} × {primary.gpu_model.replace("NVIDIA GeForce ", "")}</strong>
+                    <span>{primary.aggregate_vram_gb} GiB total VRAM</span>
                     <span>{formatUsd(primary.hourly_usd, 4)}/h · {primary.location}</span>
                   </div>
                   <LinkButton to={modelDeploymentPath(model.id, primary)} size="sm"
                     aria-label={`Configure ${model.name}`}>Configure</LinkButton>
                 </div>
               )}
-              {model.configurations.length > 0 && (
+              {configurations.length > 0 && (
                 <details className="docs-model-configs">
-                  <summary>Tested configurations ({model.configurations.length})</summary>
+                  <summary>Tested configurations ({configurations.length})</summary>
                   <ul className="docs-model-options">
-                    {model.configurations.map((configuration) => (
+                    {configurations.map((configuration) => (
                       <li key={configuration.id}>
                         <div>
                           <strong>{configuration.gpu_count} × {configuration.gpu_model.replace("NVIDIA GeForce ", "")}</strong>
@@ -369,7 +406,7 @@ function ModelCatalog() {
                   </ul>
                 </details>
               )}
-              {!model.deployable && model.disabled_reason && (
+              {!available && model.disabled_reason && (
                 <p className="docs-model-disabled">{publicSafeText(model.disabled_reason, "This configuration is not currently available.")}</p>
               )}
             </article>

@@ -8,7 +8,7 @@ import { chromium } from "@playwright/test";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const dist = path.join(repoRoot, "web", "dist");
 const docsDir = path.join(repoRoot, "web", "src", "docs");
-const evidenceDir = path.join(repoRoot, "docs", "evidence", "phase8");
+const evidenceDir = process.env.CORESOME_DOCS_EVIDENCE_DIR ?? path.join(repoRoot, "docs", "evidence", "phase8");
 const screenshotDir = path.join(evidenceDir, "screenshots");
 fs.mkdirSync(screenshotDir, { recursive: true });
 
@@ -321,7 +321,7 @@ try {
   await page.goto(`${base}/docs`, { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { level: 1, name: "Introduction to Coresome", exact: true }).waitFor();
   assert.equal(await page.locator(".docs-sidebar-section").count(), 9);
-  assert.equal(await page.locator(".docs-sidebar-links a").count(), 38);
+  assert.equal(await page.locator(".docs-sidebar-links a").count(), generated.articles.length);
   assert.match(await page.locator(".docs-breadcrumbs").innerText(), /Documentation/);
   assert.equal(await page.locator(".docs-toc nav a").count() > 3, true);
   assert.equal(await page.locator(".docs-article-head h1").innerText(), "Introduction to Coresome");

@@ -22,6 +22,7 @@ import {
   ApiError,
   formatBytes,
   formatDate,
+  formatDuration,
   formatUsd
 } from "./api";
 import {
@@ -694,6 +695,8 @@ export function AdminPage({ user }: { user: User }) {
                           <td>
                             {formatBytes(cache.used_bytes)} / {formatBytes(cache.budget_bytes)}
                             <small>{formatBytes(cache.free_bytes)} budget remaining</small>
+                            {cache.filesystem_available_bytes != null &&
+                              <small>{formatBytes(cache.filesystem_available_bytes)} free on filesystem</small>}
                           </td>
                           <td>
                             <Badge tone={cache.entries.some((entry: any) => entry.state === "integrity_error") ? "red" : "green"}>
@@ -774,7 +777,7 @@ export function AdminPage({ user }: { user: User }) {
                             <td>{formatBytes(entry.total_bytes)}</td>
                             <td><Badge tone={entry.state === "ready" ? "green" : entry.state === "missing" ? "neutral" : "amber"}>{entry.state}</Badge></td>
                             <td>
-                              {entry.state === "downloading" && progress.total_bytes
+                              {(progress.state === "downloading" || progress.state === "paused") && progress.total_bytes
                                 ? `${formatBytes(progress.bytes_downloaded)} / ${formatBytes(progress.total_bytes)}`
                                 : entry.full_checksum_verified
                                   ? "Full SHA-256 verified"
@@ -792,6 +795,28 @@ export function AdminPage({ user }: { user: User }) {
         )}
 
         {tab === "accounts" && (
+          <>
+          {data.activation && (
+            <section aria-labelledby="beta-activation-heading">
+              <div className="card-heading">
+                <div>
+                  <h2 id="beta-activation-heading">Founding Beta activation</h2>
+                  <p>All-time totals from invitations, customer accounts and compute usage.</p>
+                </div>
+              </div>
+              <div className="stat-grid four">
+                <Stat label="Invitations redeemed" value={data.activation.invitations_redeemed}
+                  detail={`${data.activation.invitations_created} generated`} />
+                <Stat label="Verified customers" value={data.activation.verified_customers}
+                  detail={`${data.activation.customers_who_deployed} requested a deployment`} />
+                <Stat label="Customers who reached Ready" value={data.activation.customers_who_reached_ready}
+                  detail={`${data.activation.repeat_customers} reached Ready on multiple instances`} />
+                <Stat label="Metered GPU hours" value={data.activation.metered_gpu_hours}
+                  detail={data.activation.average_seconds_to_ready === null ? "First Ready time unavailable" :
+                    `Average signup to Ready · ${formatDuration(data.activation.average_seconds_to_ready)}`} />
+              </div>
+            </section>
+          )}
           <Card className="table-card">
             <div className="card-heading">
               <div>
@@ -839,6 +864,7 @@ export function AdminPage({ user }: { user: User }) {
               </table>
             </div>
           </Card>
+          </>
         )}
 
         {tab === "instances" && (

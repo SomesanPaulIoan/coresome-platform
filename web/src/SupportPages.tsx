@@ -142,7 +142,9 @@ export function SupportConversation({
 }
 
 export function SupportListPage({ user }: { user: User }) {
-  const { navigate } = useRouter();
+  const { navigate, query: routeQuery } = useRouter();
+  const context = routeQuery.get("feedback");
+  const feedbackContext = context === "dashboard" || context === "deployment" ? context : null;
   const [status, setStatus] = useState("");
   const [category, setCategory] = useState("");
   const [offset, setOffset] = useState(0);
@@ -153,7 +155,7 @@ export function SupportListPage({ user }: { user: User }) {
   if (category) query.set("category", category);
   const tickets = useApi<SupportTicketsResponse>(`/api/v1/support/tickets?${query}`);
   const instances = useApi<{ instances: Deployment[] }>(
-    createOpen && user.can_deploy ? "/api/v1/instances" : null,
+    createOpen && user.can_deploy && !feedbackContext ? "/api/v1/instances" : null,
   );
   const [subject, setSubject] = useState("");
   const [newCategory, setNewCategory] = useState<SupportCategory>("technical_issue");
@@ -167,6 +169,17 @@ export function SupportListPage({ user }: { user: User }) {
     return () => window.clearInterval(timer);
   }, [tickets.reload]);
 
+  function closeForm() {
+    if (busy) return;
+    if (feedbackContext) {
+      setDescription("");
+      setError("");
+      navigate("/dashboard/support", { replace: true });
+    } else {
+      setCreateOpen(false);
+    }
+  }
+
   async function createTicket(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
@@ -174,7 +187,7 @@ export function SupportListPage({ user }: { user: User }) {
     try {
       const created = await api<SupportTicketDetail>("/api/v1/support/tickets", {
         method: "POST",
-        body: {
+        body: feedbackContext ? { feedback_context: feedbackContext, description } : {
           subject,
           category: newCategory,
           description,
@@ -185,9 +198,9 @@ export function SupportListPage({ user }: { user: User }) {
       setSubject("");
       setDescription("");
       setDeploymentId("");
-      navigate(`/dashboard/support/${created.id}`);
+      navigate(`/dashboard/support/${created.id}`, { replace: Boolean(feedbackContext) });
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : "The ticket could not be created.");
+      setError(caught instanceof ApiError ? caught.message : "Your message could not be sent.");
     } finally {
       setBusy(false);
     }
@@ -336,20 +349,23 @@ export function SupportListPage({ user }: { user: User }) {
       </div>
 
       <Modal
-        open={createOpen}
-        title="Create a support ticket"
-        description="Share the information needed to investigate. Never include passwords, tokens, or private keys."
-        onClose={() => !busy && setCreateOpen(false)}
+        open={createOpen || Boolean(feedbackContext)}
+        title={feedbackContext ? "Share Founding Beta feedback" : "Create a support ticket"}
+        description={feedbackContext
+          ? "Tell the Coresome team what worked and what was difficult."
+          : "Share the information needed to investigate. Never include passwords, tokens, or private keys."}
+        onClose={closeForm}
         footer={
           <>
-            <Button variant="secondary" disabled={busy} onClick={() => setCreateOpen(false)}>Cancel</Button>
-            <Button form="create-support-ticket" type="submit" disabled={busy || subject.trim().length < 4 || description.trim().length < 10}>
-              {busy ? "Creating…" : "Create ticket"}
+            <Button variant="secondary" disabled={busy} onClick={closeForm}>Cancel</Button>
+            <Button form="create-support-ticket" type="submit" disabled={busy || (!feedbackContext && subject.trim().length < 4) || description.trim().length < 10}>
+              {busy ? "Sending…" : feedbackContext ? "Send feedback" : "Create ticket"}
             </Button>
           </>
         }
       >
         <form id="create-support-ticket" className="stack-form" onSubmit={createTicket}>
+          {!feedbackContext && <>
           <Field label="Subject" htmlFor="support-subject">
             <input
               id="support-subject"
@@ -392,10 +408,13 @@ export function SupportListPage({ user }: { user: User }) {
               </select>
             </Field>
           )}
+          </>}
           <Field
-            label="Description"
+            label={feedbackContext ? "Feedback" : "Description"}
             htmlFor="support-description"
-            hint="Include what you expected, what happened, and the approximate UTC time."
+            hint={feedbackContext
+              ? "Leave out model prompts, workspace files, and credentials."
+              : "Include what you expected, what happened, and the approximate UTC time."}
           >
             <textarea
               id="support-description"
@@ -403,7 +422,7 @@ export function SupportListPage({ user }: { user: User }) {
               maxLength={10000}
               required
               value={description}
-              placeholder="Describe the issue without including credentials or private keys."
+              data-autofocus={feedbackContext ? true : undefined}
               onChange={(event) => setDescription(event.target.value)}
             />
           </Field>
@@ -1019,6 +1038,7 @@ export function AdminSupportPanel({ adminId }: { adminId: string }) {
           <label>Category
             <select value={category} onChange={(event) => { setCategory(event.target.value); setOffset(0); }}>
               <option value="">All categories</option>
+              <option value="beta_feedback">Founding Beta feedback</option>
               {CATEGORY_OPTIONS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
             </select>
           </label>

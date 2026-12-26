@@ -1384,6 +1384,7 @@ export type AdminOverview = {
       budget_bytes: number;
       used_bytes: number;
       free_bytes: number;
+      filesystem_available_bytes?: number | null;
       entries: Array<Record<string, unknown>>;
       integrity_checked: string | null;
     }>;
@@ -1479,6 +1480,16 @@ export type AdminOverview = {
     total_tickets: number;
     active_tickets: number;
     unread_tickets: number;
+  };
+  activation?: {
+    invitations_created: number;
+    invitations_redeemed: number;
+    verified_customers: number;
+    customers_who_deployed: number;
+    customers_who_reached_ready: number;
+    repeat_customers: number;
+    metered_gpu_hours: number;
+    average_seconds_to_ready: number | null;
   };
   launch_state: {
     public_access: boolean;

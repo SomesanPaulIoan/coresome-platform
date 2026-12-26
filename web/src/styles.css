@@ -1945,6 +1945,9 @@ input[type="range"] {
 }
 
 .instance-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
   margin-bottom: 22px;
 }
 
@@ -1954,6 +1957,7 @@ input[type="range"] {
   gap: 6px;
   color: var(--muted);
   font-size: 0.8rem;
+  min-height: 24px;
 }
 
 .instance-topline {
@@ -11177,6 +11181,32 @@ input[type="checkbox"]:disabled {
 
 .docs-model-search input {
   padding-left: 34px;
+}
+
+.docs-model-hardware {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--border);
+  padding: 8px 4px 2px;
+}
+
+.docs-model-hardware > summary {
+  cursor: pointer;
+  color: var(--text);
+  font-size: 0.82rem;
+  padding-block: 4px;
+}
+
+.docs-model-hardware-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.docs-model-hardware-fields label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.8rem;
 }
 
 .docs-model-count {

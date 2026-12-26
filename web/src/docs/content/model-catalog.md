@@ -1,6 +1,6 @@
 # Qualified model catalog
 
-Find an AI model and compare the GPU configurations Coresome has tested. Select **Ready to deploy** to filter by current capacity.
+Find an AI model and compare the GPU configurations Coresome has tested. Select **Ready to deploy** to filter by current capacity. Use **GPU and price filters** to narrow the results by device count, total VRAM and hourly rate. Compare measured workloads in [Coresome Compute Benchmarks](/docs/compute-benchmarks).
 
 :::model-catalog
 

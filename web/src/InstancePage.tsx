@@ -434,6 +434,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
       <div className="container">
         <div className="instance-breadcrumb">
           <Link to="/dashboard/instances"><ArrowLeft size={15} /> All instances</Link>
+          <Link to="/dashboard/support?feedback=deployment">Beta feedback</Link>
         </div>
         <div className="instance-topline">
           <div>

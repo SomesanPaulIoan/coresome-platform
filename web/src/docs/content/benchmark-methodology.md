@@ -1,5 +1,7 @@
 # Benchmark methodology
 
+Browse measured workloads in [Coresome Compute Benchmarks](/docs/compute-benchmarks).
+
 Coresome reports benchmark results from controlled qualification runs so customers can understand what was actually measured. A benchmark is evidence about one tested configuration; it is not an uptime promise, a capacity guarantee or a comparison against an unmeasured competitor.
 
 ## How a measured result is qualified

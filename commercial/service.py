@@ -113,6 +113,10 @@ SUPPORT_CATEGORIES = {
     "account_security": "Account and security",
     "general_inquiry": "General inquiry",
 }
+SUPPORT_FEEDBACK_SUBJECTS = {
+    "dashboard": "Founding Beta feedback · Dashboard",
+    "deployment": "Founding Beta feedback · Deployment",
+}
 
 SUPPORT_STATUSES = {
     "OPEN": "Open",
@@ -7329,14 +7333,22 @@ class CommercialService:
         user_agent: str = "",
     ) -> dict[str, Any]:
         user = self._support_user(auth)
-        subject = self._support_text(
-            payload, "subject", min_length=4, max_length=140
-        )
         description = self._support_text(
             payload, "description", min_length=10, max_length=10_000
         )
-        category = self._support_category(payload)
-        deployment_id = str(payload.get("deployment_id") or "").strip() or None
+        feedback_context = payload.get("feedback_context")
+        if feedback_context is None:
+            subject = self._support_text(
+                payload, "subject", min_length=4, max_length=140
+            )
+            category = self._support_category(payload)
+            deployment_id = str(payload.get("deployment_id") or "").strip() or None
+        else:
+            if not isinstance(feedback_context, str) or feedback_context not in SUPPORT_FEEDBACK_SUBJECTS:
+                raise ServiceError(400, "INVALID_INPUT", "Choose a valid feedback context")
+            subject = SUPPORT_FEEDBACK_SUBJECTS[feedback_context]
+            category = "general_inquiry"
+            deployment_id = None
         now = self._now()
         ticket_id = f"sup-{uuid.uuid4()}"
         message_id = f"msg-{uuid.uuid4()}"
@@ -8160,14 +8172,20 @@ class CommercialService:
         category = category.strip()
         if status and status not in SUPPORT_STATUSES:
             raise ServiceError(400, "INVALID_STATUS", "Choose a valid ticket status")
-        if category and category not in SUPPORT_CATEGORIES:
+        if category and category not in SUPPORT_CATEGORIES and category != "beta_feedback":
             raise ServiceError(400, "INVALID_CATEGORY", "Choose a valid support category")
         where: list[str] = []
         params: list[Any] = []
         if status:
             where.append("t.status = ?")
             params.append(status)
-        if category:
+        if category == "beta_feedback":
+            where.append("t.category = ?")
+            params.append("general_inquiry")
+            placeholders = ", ".join("?" for _ in SUPPORT_FEEDBACK_SUBJECTS)
+            where.append(f"t.subject IN ({placeholders})")
+            params.extend(SUPPORT_FEEDBACK_SUBJECTS.values())
+        elif category:
             where.append("t.category = ?")
             params.append(category)
         start = self._timestamp(date_from) if date_from.strip() else None
@@ -14194,6 +14212,38 @@ class CommercialService:
                 )
                 for deployment in deployments
             }
+            activation = connection.execute(
+                """
+                WITH customer_deployments AS (
+                    SELECT d.user_id, COUNT(*) AS deployment_count
+                    FROM deployments d
+                    JOIN users u ON u.id = d.user_id
+                    WHERE u.role = 'customer'
+                    GROUP BY d.user_id
+                ), first_compute AS (
+                    SELECT s.user_id, MIN(s.started_at) AS started_at,
+                           COUNT(DISTINCT s.deployment_id) AS ready_deployments,
+                           SUM(s.gpu_seconds) AS gpu_seconds
+                    FROM usage_snapshots s
+                    JOIN users u ON u.id = s.user_id
+                    WHERE u.role = 'customer' AND s.charge_kind = 'COMPUTE_RUNNING'
+                      AND s.gpu_count > 0
+                    GROUP BY s.user_id
+                )
+                SELECT (SELECT COUNT(*) FROM invitations) AS invitations_created,
+                       (SELECT COUNT(*) FROM invitations WHERE used_at IS NOT NULL)
+                           AS invitations_redeemed,
+                       (SELECT COUNT(*) FROM users WHERE role = 'customer' AND email_verified = 1)
+                           AS verified_customers,
+                       (SELECT COUNT(*) FROM customer_deployments) AS customers_who_deployed,
+                       COUNT(*) AS customers_who_reached_ready,
+                       COUNT(CASE WHEN f.ready_deployments > 1 THEN 1 END) AS repeat_customers,
+                       COALESCE(SUM(f.gpu_seconds), 0) AS gpu_seconds,
+                       AVG(CASE WHEN f.started_at >= u.created_at THEN f.started_at - u.created_at END)
+                           AS average_seconds_to_ready
+                FROM first_compute f JOIN users u ON u.id = f.user_id
+                """
+            ).fetchone()
             support_summary = connection.execute(
                 """
                 SELECT
@@ -14325,6 +14375,7 @@ class CommercialService:
         model_cache_used_bytes = 0
         for host in overview.get("hosts", []):
             cache = host.get("model_cache") or {}
+            storage = host.get("storage") or {}
             used = int(cache.get("used_bytes") or 0)
             model_cache_used_bytes += used
             model_cache_hosts.append(
@@ -14334,6 +14385,9 @@ class CommercialService:
                     "budget_bytes": int(cache.get("budget_bytes") or 0),
                     "used_bytes": used,
                     "free_bytes": int(cache.get("free_bytes") or 0),
+                    "filesystem_available_bytes": cache.get(
+                        "filesystem_available_bytes", storage.get("physical_available_bytes")
+                    ),
                     "entries": cache.get("entries") or [],
                     "integrity_checked": cache.get("integrity_checked"),
                 }
@@ -14574,6 +14628,19 @@ class CommercialService:
                 "total_tickets": int(support_summary["total"] or 0),
                 "active_tickets": int(support_summary["active"] or 0),
                 "unread_tickets": int(support_summary["unread"] or 0),
+            },
+            "activation": {
+                key: int(activation[key])
+                for key in (
+                    "invitations_created", "invitations_redeemed", "verified_customers",
+                    "customers_who_deployed", "customers_who_reached_ready", "repeat_customers",
+                )
+            } | {
+                "metered_gpu_hours": round(float(activation["gpu_seconds"]) / 3600, 2),
+                "average_seconds_to_ready": (
+                    round(float(activation["average_seconds_to_ready"]))
+                    if activation["average_seconds_to_ready"] is not None else None
+                ),
             },
             "launch_state": {
                 "public_access": False,

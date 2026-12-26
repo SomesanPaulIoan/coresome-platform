@@ -253,6 +253,10 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://coresome.eu/docs/compute-benchmarks</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://coresome.eu/docs/benchmark-methodology</loc>
     <priority>0.7</priority>
   </url>

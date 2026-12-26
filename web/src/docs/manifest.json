@@ -58,6 +58,7 @@
       "description": "Dynamic qualified model data and transparent performance evidence.",
       "articles": [
         {"slug": "model-catalog", "title": "Qualified model catalog", "description": "Search the live catalog of models, configurations, licenses, VRAM and runtime requirements.", "read_minutes": 3, "keywords": ["models", "catalog", "license", "vram", "quantization"]},
+        {"slug": "compute-benchmarks", "title": "Coresome Compute Benchmarks", "description": "Measured inference, image and video generation, GPU communication and compute-cost comparisons.", "read_minutes": 5, "keywords": ["benchmark", "throughput", "Qwen", "FLUX", "Wan", "NCCL"]},
         {"slug": "benchmark-methodology", "title": "Benchmark methodology", "description": "How Coresome reports measured results and why they are not performance guarantees.", "read_minutes": 4, "keywords": ["benchmark", "methodology", "throughput", "latency", "evidence"]}
       ]
     },

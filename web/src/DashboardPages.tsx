@@ -234,9 +234,12 @@ function OverviewPanel({ user }: { user: User }) {
           title={`Welcome back, ${user.display_name}`}
           description="Review active capacity, service-credit spend, and the next action for your account."
           actions={
-            <LinkButton to="/deploy">
-              <Plus size={16} /> Deploy GPU
-            </LinkButton>
+            <>
+              <LinkButton to="/dashboard/support?feedback=dashboard" variant="secondary">Beta feedback</LinkButton>
+              <LinkButton to="/deploy">
+                <Plus size={16} /> Deploy GPU
+              </LinkButton>
+            </>
           }
         />
         <AccountGate user={user} />

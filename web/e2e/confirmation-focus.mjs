@@ -15,9 +15,9 @@ const context = await browser.newContext({
 });
 
 await context.addInitScript(() => {
-  const original = window.setInterval.bind(window);
-  window.setInterval = (callback, delay, ...args) =>
-    original(callback, delay === 15_000 ? 80 : delay, ...args);
+  const original = window.setTimeout.bind(window);
+  window.setTimeout = (callback, delay, ...args) =>
+    original(callback, delay === 12_000 ? 80 : delay, ...args);
 });
 
 const deployment = {
@@ -133,6 +133,10 @@ const deployment = {
 await context.route("**/api/v1/**", async (route) => {
   const request = route.request();
   const pathname = new URL(request.url()).pathname;
+  if (pathname === "/api/v1/instances/events") {
+    await route.fulfill({ status: 503, body: "Stream unavailable in this test." });
+    return;
+  }
   if (pathname === "/api/v1/auth/session") {
     await route.fulfill({
       status: 200,

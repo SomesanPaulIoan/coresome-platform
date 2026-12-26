@@ -15,6 +15,7 @@ GENERATED = ROOT / "web/src/docs/generated.json"
 SEARCH = ROOT / "web/src/docs/search-index.json"
 SITEMAP = ROOT / "web/public/sitemap.xml"
 PUBLIC_ROOT = ROOT / "web/public"
+MANIFEST = ROOT / "web/src/docs/manifest.json"
 LEGAL_MANIFEST = ROOT / "docs/legal/manifest.json"
 
 
@@ -29,9 +30,15 @@ def main() -> None:
     generated = json.loads(GENERATED.read_text(encoding="utf-8"))
     search = json.loads(SEARCH.read_text(encoding="utf-8"))
     articles = generated.get("articles", [])
-    if len(articles) != 38:
-        fail(f"expected 38 public articles, found {len(articles)}")
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    expected_slugs = {
+        article["slug"]
+        for category in manifest["categories"]
+        for article in category["articles"]
+    }
     slugs = [article["slug"] for article in articles]
+    if set(slugs) != expected_slugs:
+        fail("generated articles and documentation manifest differ")
     if len(set(slugs)) != len(slugs):
         fail("duplicate article slugs")
     if len(search) != len(articles):

@@ -2441,6 +2441,21 @@ class SupportSystemTests(unittest.TestCase):
             self.f.customer_auth, payload
         )
 
+    def test_beta_feedback_is_private_filterable_and_does_not_attach_an_instance(self) -> None:
+        ordinary = self._ticket(category="general_inquiry")
+        feedback = self._ticket(feedback_context="deployment", deployment_id="outside-account")
+        self.assertEqual(feedback["subject"], "Founding Beta feedback · Deployment")
+        self.assertIsNone(feedback["deployment"])
+        queue = self.f.service.list_admin_support_tickets(
+            self.f.admin_auth, category="beta_feedback",
+        )
+        self.assertEqual([ticket["id"] for ticket in queue["tickets"]], [feedback["id"]])
+        self.assertNotEqual(ordinary["id"], feedback["id"])
+        self.assertEqual(self.f.service.list_support_tickets(self.f.other_auth)["tickets"], [])
+        with self.assertRaises(ServiceError) as raised:
+            self._ticket(feedback_context="outside-account")
+        self.assertEqual(raised.exception.code, "INVALID_INPUT")
+
     def test_ticket_association_and_cross_account_access_are_enforced(self) -> None:
         key = self.f.service.add_ssh_key(
             self.f.customer_auth,
