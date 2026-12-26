@@ -1,0 +1,16 @@
+{
+  "python_suite": 570,
+  "passed": 569,
+  "skipped_without_pyav": 1,
+  "signed_runtime_creator_tests_passed": 11,
+  "postgresql_fixture": "PostgreSQL 17",
+  "frontend_builds": [
+    "commercial",
+    "workspace"
+  ],
+  "docs_articles_validated": 39,
+  "release_secret_scan_findings": 0,
+  "unauthenticated_public_creator_media_response": 401,
+  "storyboard_from_physical_local_model_validated_edited_reordered_and_enqueued": true,
+  "live_public_video_guide_rendered_in_chrome": true
+}

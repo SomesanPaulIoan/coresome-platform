@@ -1,0 +1,8 @@
+{
+  "metric": "Rig 2 whole-host MemTotal minus MemAvailable",
+  "window_start_unix": 1798302601,
+  "window_end_unix": 1798302742,
+  "samples": 140,
+  "peak_used_bytes": 11404570624,
+  "total_bytes": 134908481536
+}

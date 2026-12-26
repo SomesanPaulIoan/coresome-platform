@@ -16,19 +16,27 @@ import json
 import re
 import subprocess
 import sys
+from datetime import datetime
+from pathlib import Path
 
 def output(args):
     result = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=20, check=True)
     return result.stdout
 
 epoch = int(sys.argv[1])
-miners = output(["docker", "ps", "--filter", "label=coresome.kind=miner", "--format", "{{.ID}}"]).splitlines()
-if not miners:
-    miners = output(["docker", "ps", "--filter", "name=coresome-pearl-", "--format", "{{.ID}}"]).splitlines()
+miners = output(["docker", "ps", "--filter", "name=coresome-pearl-", "--format", "{{.ID}}"]).splitlines()
+observed = json.loads(Path("/run/coresome/gpu-status.json").read_text())
+monitor = {row["container"]: row for row in observed.get("gpus", [])}
+snapshot_age = datetime.now().astimezone() - datetime.fromisoformat(observed["captured_at"])
 accepted = 0
 for miner in miners:
-    logs = output(["docker", "logs", "--tail", "8000", miner])
-    if re.search(r"share.{0,50}accepted|accepted.{0,50}share|result[ =:]+accepted", logs, re.I):
+    inspected = json.loads(output(["docker", "inspect", miner]))[0]
+    state = inspected["State"]
+    probe = monitor.get(inspected["Name"].lstrip("/"), {})
+    timestamp = probe.get("last_accepted_at")
+    if (state["Running"] and probe.get("service_active") == "active" and timestamp
+            and 0 <= snapshot_age.total_seconds() < 90
+            and datetime.fromisoformat(timestamp) >= datetime.fromisoformat(state["StartedAt"])):
         accepted += 1
 rows = output(["nvidia-smi", "--query-gpu=power.limit,temperature.gpu",
                "--format=csv,noheader,nounits"]).splitlines()
@@ -37,6 +45,8 @@ kernel = output(["journalctl", "-k", "--since", f"@{epoch}", "--no-pager", "-o",
 print(json.dumps({
     "mining_cards": len(miners), "cards_with_accepted_share_in_current_miner": accepted,
     "power_limits_watts_sorted": sorted(power), "peak_current_temperature_c": max(temperatures),
+    "minimum_mining_hashrate_hs": min(row.get("hashrate_hs") or 0 for row in monitor.values()),
+    "pcie_links": sorted([str(row.get("pcie_gen")) + "x" + str(row.get("pcie_width")) for row in monitor.values()]),
     "new_xid_errors": len(re.findall(r"NVRM: Xid", kernel)),
 }))
 """
@@ -58,7 +68,15 @@ def main():
     active = [instance for instance in data["instances"] if instance["status"] not in ("TERMINATED", "FAILED")]
     test_instances = [instance for instance in data["instances"] if instance["name"].startswith("qual-phase21-")]
     test_intervals = [row for row in intervals if row["name"].startswith("qual-phase21-")]
+    latest_stop = {}
+    overlaps = 0
+    for interval in sorted(test_intervals, key=lambda row: row["started_at"]):
+        instance = interval["instance_id"]
+        if latest_stop.get(instance, 0) > interval["started_at"]:
+            overlaps += 1
+        latest_stop[instance] = max(latest_stop.get(instance, 0), interval["stopped_at"] or float("inf"))
     result = {
+        "overlapping_test_usage_intervals": overlaps,
         "agent_versions": {host["host_id"]: host["agent_version"] for host in data["hosts"]},
         "online_hosts": sum(host["status"] == "ONLINE" for host in data["hosts"]),
         "mining_gpus": sum(row["state"] == "MINING" for row in gpus),
@@ -90,9 +108,10 @@ def main():
         return measurements if all(report["mining_cards"] == report["cards_with_accepted_share_in_current_miner"]
                                    for report in measurements.values()) else None
 
-    wait_for(miners_ready, timeout=180, interval=8, label="an accepted share from every restored miner")
+    wait_for(miners_ready, timeout=300, interval=10, label="an accepted share from every restored miner")
     args.output.write_text(json.dumps(result, indent=2) + "\n")
-    if result["gpu_claims"] or result["orphan_claims"] or result["open_test_usage_intervals"] or result["duplicate_interval_starts"]:
+    if any(result[key] for key in ("gpu_claims", "orphan_claims", "open_test_usage_intervals",
+                                    "duplicate_interval_starts", "overlapping_test_usage_intervals")):
         raise RuntimeError("Fleet or usage interval recovery is incomplete.")
 
 

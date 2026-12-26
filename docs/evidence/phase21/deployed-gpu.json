@@ -1,0 +1,80 @@
+{
+  "name": "qual-phase21-creator-rig2-1g-1798302574",
+  "deployment_id": "inst-b3bbd1a9-809f-4aad-8f81-a7cfefb4db44",
+  "suite": "phase21-creator",
+  "rig": "rig2",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 8,
+    "memory_mb": 20480,
+    "storage_gb": 149
+  },
+  "model_id": "comfyui-video-wan22-ti2v-5b",
+  "model_cache_ids": [
+    "wan2.2-ti2v-5b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "image_ref": "100.106.202.56:9500/phase20/comfyui-remediated@sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "provisioning_seconds": 81.021,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "workload": {
+    "agent_scoped_activation": true,
+    "actual_progress": {
+      "step": 1,
+      "steps": 20
+    },
+    "running_job_cancelled_before_next_started": true,
+    "output": {
+      "bytes": 103667,
+      "codec": "h264",
+      "duration_seconds": 2.0416666666666665,
+      "encode_seconds": 0.944,
+      "filename": "an-amber-beacon-lights-up-above-a-dark-alpine-la-26151e15-4403-4fb7-997c-7b95771c427c.mp4",
+      "fps": 24,
+      "frames": 49,
+      "height": 832,
+      "last_frame_url": "api/creator/media/26151e15-4403-4fb7-997c-7b95771c427c/last-frame",
+      "url": "api/creator/media/26151e15-4403-4fb7-997c-7b95771c427c/video",
+      "width": 468
+    },
+    "output_sha256": "4ddc4d45103e1a7450eaa5fe4d6d404d6fa31bef8366761a11fd74d3c60e3148",
+    "job_seconds": 25.619,
+    "peak_gpu_memory_mb": 23132,
+    "peak_gpu_driver_utilization_percent": 100,
+    "peak_gpu_temperature_c": 61,
+    "peak_container_memory_bytes": 2599706624,
+    "gpu_samples": 61,
+    "cgroup_vcpus": 8.0,
+    "cgroup_memory_limit_bytes": 21474836480,
+    "cgroup_oom_kills": 0,
+    "workspace_filesystem_bytes": 156323299328,
+    "runtime_diagnostics": {
+      "source": "ComfyUI runtime log, final 500 lines",
+      "component_device_configuration": [
+        {
+          "component": "CLIP/text encoder model",
+          "load_device": "cuda:0",
+          "offload_device": "cpu"
+        },
+        {
+          "component": "VAE",
+          "load_device": "cuda:0",
+          "offload_device": "cpu"
+        }
+      ],
+      "partial_load_count": 0,
+      "peak_reported_offloaded_weight_mib": null,
+      "complete_load_messages": 0
+    }
+  },
+  "terminated": true
+}
