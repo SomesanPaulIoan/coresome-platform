@@ -1,0 +1,13 @@
+{
+  "release": "phase20-2-invitations-cf1f8e0",
+  "python_and_postgresql_tests_passed": 557,
+  "python_suite_seconds": 268.555,
+  "typescript_and_frontend_builds_passed": true,
+  "docs_and_legal_validation_passed": true,
+  "local_authenticated_fixture_passed": true,
+  "production_guest_theme": {
+    "guest_keyboard_and_reload": true,
+    "guest_route_persistence": true
+  },
+  "historical_invitation_and_grant_fingerprints_preserved": true
+}
