@@ -1,0 +1,17 @@
+{
+  "uses_browser_fixture": true,
+  "metrics_source": "Measured single-GPU LoRA canary on physical RTX 5080",
+  "browser": "158.0.8127.107",
+  "tests": [
+    "dataset upload and validation",
+    "render data as text",
+    "training progress",
+    "checkpoint and stop",
+    "resume",
+    "artifact download link",
+    "base/adapter comparison",
+    "mobile layout"
+  ],
+  "physical_device_tested": false,
+  "accessibility_violations": []
+}

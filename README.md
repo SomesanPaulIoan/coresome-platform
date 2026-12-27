@@ -172,6 +172,8 @@ Approved customers can work entirely in the browser or use conventional develope
 
 SSH forwarding, arbitrary tunnels and generic browser proxies are disabled. Workspace grants expire and are revoked on logout, suspension and lifecycle transitions.
 
+The [Creator Studio engineering report](docs/PHASE_22_CREATOR_STUDIO_PRO_REPORT.md) tracks encrypted projects, the video extension pipeline and long-form exports. The [Advanced AI engineering report](docs/PHASE_23_ADVANCED_AI_TRAINING_REPORT.md) records streaming inference and the single-GPU training workflow. The [production acceptance record](docs/PHASE_22_23_PRODUCTION_ACCEPTANCE.md) identifies which changes are deployed.
+
 ## GPU allocation and resource isolation
 
 Coresome treats each physical GPU as an independently schedulable resource.

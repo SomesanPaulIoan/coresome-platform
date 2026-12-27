@@ -1,0 +1,23 @@
+{
+  "revision": "cf910fb59f1d79ab3b625a63993a108751c6c25d",
+  "cpu_affinity_count": 2,
+  "piper_version": "1.7.0",
+  "onnxruntime_version": "1.32.0",
+  "engine_license": "GPL-3.0-or-later",
+  "voices": [
+    {
+      "voice": "en_US-joe-medium",
+      "text": "The morning opens over the island.",
+      "dataset_license": "CC0",
+      "model_sha256": "abf4b998e34045cbd00eaf050de2de620f81ded6eb8b85a24b022a1c2b3f08d2",
+      "config_sha256": "7b5f0293c0bf5bda8e377be1696da84af798befeef31038e43beefc01fe858da",
+      "model_card_sha256": "4b319248135916e8f5433ce7a9fe5271026b05cb598bab05807b22cb17fd129b",
+      "sample_rate_hz": 22050,
+      "model_bytes": 63221984,
+      "load_ms": 368,
+      "synthesis_ms": 155,
+      "audio_seconds": 2.194,
+      "commercial_activation": false
+    }
+  ]
+}

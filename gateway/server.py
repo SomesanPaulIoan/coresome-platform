@@ -62,6 +62,7 @@ COOKIE_PATH_RE = re.compile(
 APPLICATION_FILE_ROOTS = {
     "comfyui": ("/ComfyUI/input", "/ComfyUI/output"),
     "audio": ("/audio/input", "/audio/output"),
+    "training": ("/Training/input",),
 }
 APPLICATION_UPLOAD_NAME_RE = re.compile(
     r"^[A-Za-z0-9][A-Za-z0-9._ -]{0,180}$"
@@ -1172,7 +1173,7 @@ class Handler(BaseHTTPRequestHandler):
         application_kind = str(body.get("application_kind") or "")
         if application_kind and (
             tool != "jupyter"
-            or application_kind not in {"comfyui", "ollama", "audio"}
+            or application_kind not in {"comfyui", "ollama", "audio", "training"}
         ):
             raise ServiceClientError(
                 400, "Unsupported application workspace kind"
@@ -2336,7 +2337,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ServiceClientError(403, str(error)) from error
         elif self.command in {"POST", "PUT", "DELETE", "PATCH"}:
             route = parsed.path.removeprefix(prefix)
-            if route.startswith("api/creator/") or route == "api/storyboard":
+            if route.startswith(("api/creator/", "api/training/")) or route in {"api/storyboard", "api/chat/stream"}:
                 self._require_csrf(session)
             else:
                 self._check_origin(required=True)
@@ -2354,6 +2355,14 @@ class Handler(BaseHTTPRequestHandler):
                     body = self._read_body(min(maximum, 16 * 1024 * 1024))
                 finally:
                     self.runtime.release_upload()
+            elif parsed.path == prefix + "api/chat/stream":
+                if session.get("application_kind") != "ollama":
+                    raise ServiceClientError(404, "Chat is unavailable in this workspace")
+                body = self._read_body(min(maximum, 128 * 1024))
+            elif parsed.path.startswith(prefix + "api/training/"):
+                if session.get("application_kind") != "training":
+                    raise ServiceClientError(404, "Training is unavailable in this workspace")
+                body = self._read_body(min(maximum, 16384))
             else:
                 body = self._read_body(maximum)
         lease = self.leases.acquire(
@@ -2446,7 +2455,7 @@ class Handler(BaseHTTPRequestHandler):
 
     @staticmethod
     def _application_upload_path(name: object, application_kind: str = "comfyui") -> str:
-        root = "/audio/input" if application_kind == "audio" else "/ComfyUI/input"
+        root = APPLICATION_FILE_ROOTS.get(application_kind, ("/ComfyUI/input",))[0]
         return root + "/" + Handler._application_filename(name)
 
     def _handle_application_files_get(
@@ -2470,7 +2479,7 @@ class Handler(BaseHTTPRequestHandler):
             )
             return
         if suffix == "/files/list":
-            default_root = "/audio/input" if application_kind == "audio" else "/ComfyUI/input"
+            default_root = APPLICATION_FILE_ROOTS.get(application_kind, ("/ComfyUI/input",))[0]
             path = self._application_file_path(
                 query.get("path") or default_root,
                 allow_root=True,

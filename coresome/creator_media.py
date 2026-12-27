@@ -1,16 +1,24 @@
-"""Bounded reference decoding and silent H.264 export for Creator Studio."""
+"""Bounded reference decoding and H.264 export for Creator Studio."""
 
 import io
 import os
 import stat
 import time
+import re
 from contextlib import contextmanager
 from fractions import Fraction
+from pathlib import Path
 
 
 MAX_REFERENCE_BYTES = 16 * 1024**2
 MAX_IMAGE_EDGE = 4096
 MAX_MEDIA_BYTES = 128 * 1024**2
+MAX_LOOP_BYTES = 4 * 1024**3
+MAX_LOOP_SECONDS = 3 * 60 * 60
+MAX_AUDIO_BYTES = 32 * 1024**2
+AUDIO_RATE = 48000
+AUDIO_FORMATS = {".wav": "wav", ".mp3": "mp3", ".flac": "flac", ".oga": "ogg", ".ogg": "ogg",
+                 ".opus": "ogg", ".aac": "aac", ".m4a": "mov", ".webm": "matroska"}
 
 
 @contextmanager
@@ -85,23 +93,181 @@ def _normalize_frame(frame, size):
     return av.VideoFrame.from_image(image).reformat(format="yuv420p")
 
 
-def encode_mp4(sources, target, size, fps, check, *, continuity=None):
+def subtitle_text(cues, *, vtt):
+    def timestamp(milliseconds):
+        seconds, fraction = divmod(milliseconds, 1000)
+        minutes, seconds = divmod(seconds, 60)
+        hours, minutes = divmod(minutes, 60)
+        return f"{hours:02d}:{minutes:02d}:{seconds:02d}{'.' if vtt else ','}{fraction:03d}"
+
+    rows = ["WEBVTT\n"] if vtt else []
+    for index, cue in enumerate(cues, 1):
+        value = cue["text"].replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        rows.append(f"{'' if vtt else str(index) + chr(10)}{timestamp(cue['start_ms'])} --> "
+                    f"{timestamp(cue['end_ms'])}\n{value}\n")
+    return "\n".join(rows)
+
+
+def _caption_overlay(value, size, style):
+    from PIL import Image, ImageDraw, ImageFont
+
+    w, h = size
+    font_size = max(15, min(w // 19, h // 18))
+    font = ImageFont.load_default(size=font_size)
+    padding = max(4, font_size // 3)
+    layer = Image.new("RGBA", (w, max(font_size * 7, h // 6)))
+    draw = ImageDraw.Draw(layer)
+    rows = []
+    line = ""
+    for word in re.findall(r"\S+", value):
+        for character in (" " + word if line else word):
+            if draw.textlength(line + character, font=font) > w * 0.86 and line:
+                rows.append(line.rstrip())
+                line = ""
+            line += character
+        if len(rows) >= 5:
+            break
+    if line:
+        rows.append(line.rstrip())
+    phrase = "\n".join(rows)
+    color = "#ffe58f" if style == "amber" else "#ffffff"
+    x, y = w // 2, layer.height - padding
+    if style == "boxed":
+        bounds = draw.multiline_textbbox((x, y), phrase, font=font, anchor="md", align="center", spacing=padding)
+        draw.rounded_rectangle((bounds[0] - padding, bounds[1] - padding, bounds[2] + padding, bounds[3] + padding),
+                               radius=padding, fill=(0, 0, 0, 210))
+    draw.multiline_text((x, y), phrase, font=font, anchor="md", align="center", spacing=padding,
+                        fill=color, stroke_width=max(1, font_size // 16), stroke_fill="#111111")
+    return layer
+
+
+def _mix_audio(root, tracks, seconds, check):
+    import av
+    import numpy as np
+
+    count = round(seconds * AUDIO_RATE)
+    music = np.zeros((2, count), dtype=np.float32)
+    narration = np.zeros_like(music)
+    for track in tracks:
+        begin = track["offset_ms"] * AUDIO_RATE // 1000
+        trim = track["trim_ms"] * AUDIO_RATE // 1000
+        maximum = min(count - begin, track["length_ms"] * AUDIO_RATE // 1000)
+        if maximum <= 0:
+            raise ValueError("An audio track starts beyond the end of the video.")
+        rendered = 0
+        read = 0
+        with open_owned(root, "input", track["file"]) as source:
+            if os.fstat(source.fileno()).st_size > MAX_AUDIO_BYTES:
+                raise ValueError("Use audio files up to 32 MiB for project mixing.")
+            with av.open(source, format=AUDIO_FORMATS[Path(track["file"]).suffix.lower()],
+                         options={"protocol_whitelist": "pipe"}) as audio:
+                if len(audio.streams.audio) != 1 or audio.streams.video:
+                    raise ValueError("Choose a supported file containing a single audio track.")
+                stream = audio.streams.audio[0]
+                stream.codec_context.thread_count = 1
+                resampler = av.AudioResampler(format="fltp", layout="stereo", rate=AUDIO_RATE)
+                target = narration if track["kind"] == "narration" else music
+
+                def add(frame):
+                    nonlocal read, rendered
+                    samples = frame.to_ndarray()
+                    start = min(samples.shape[1], max(0, trim - read))
+                    read += samples.shape[1]
+                    samples = samples[:, start:start + maximum - rendered]
+                    size = samples.shape[1]
+                    volume = track["volume"]
+                    fade_in = track["fade_in_ms"] * AUDIO_RATE // 1000
+                    fade_out = track["fade_out_ms"] * AUDIO_RATE // 1000
+                    if fade_in or fade_out:
+                        positions = np.arange(rendered, rendered + size)
+                        if fade_in:
+                            volume = volume * np.minimum(1, positions / fade_in)
+                        if fade_out:
+                            volume = volume * np.minimum(1, (maximum - positions - 1) / fade_out)
+                    target[:, begin + rendered:begin + rendered + size] += samples * volume
+                    rendered += size
+
+                for frame in audio.decode(stream):
+                    check()
+                    if not 8000 <= frame.sample_rate <= 192000 or not 1 <= len(frame.layout.channels) <= 8:
+                        raise ValueError("The audio source has unsupported channels or sample rate.")
+                    for converted in resampler.resample(frame):
+                        add(converted)
+                    if rendered >= maximum:
+                        break
+                if rendered < maximum:
+                    for converted in resampler.resample(None):
+                        add(converted)
+        if not rendered:
+            raise ValueError("An audio trim starts beyond the end of its source.")
+    if any(track["kind"] == "narration" for track in tracks):
+        gain = 1.0
+        for offset in range(0, count, 480):
+            end = min(offset + 480, count)
+            desired = 0.3 if np.max(np.abs(narration[:, offset:end])) > 0.008 else 1.0
+            next_gain = gain + (desired - gain) * (0.4 if desired < gain else 0.055)
+            music[:, offset:end] *= np.linspace(gain, next_gain, end - offset, dtype=np.float32)
+            gain = next_gain
+    music += narration
+    peak = float(np.max(np.abs(music)))
+    if peak > 0.97:
+        music *= 0.97 / peak
+    return music
+
+
+def encode_mp4(sources, target, size, fps, check, *, continuity=None, edit=None, audio_root=None,
+               trim_boundaries=False):
     """Encode all frames, validate the entire export, then save the native final frame."""
     import av
 
     started = time.monotonic()
     count = 0
+    playback = Fraction(0)
     final_frame = None
-    with av.open(str(target), "w", format="mp4", options={"movflags": "+faststart"}) as mux:
+    boundary_frame = None
+    trimmed = 0
+    trimmed_by_clip = []
+    edit = edit or {}
+    cues = edit.get("captions", ())
+    cue_index = 0
+    cue_image = None
+    audio_tracks = edit.get("audio", ())
+    duration = sum(Fraction(length, rate) for _, _, length, rate in sources)
+    audio_samples = _mix_audio(audio_root, audio_tracks, duration, check) if audio_tracks else None
+    # The default millisecond movie clock can truncate a partial millisecond
+    # in the edit list. The 48 kHz clock represents every supported video rate.
+    with av.open(str(target), "w", format="mp4",
+                 options={"movflags": "+faststart", "movie_timescale": "48000"}) as mux:
         output = mux.add_stream("libx264", rate=fps)
         encoder = output.codec_context
         encoder.width, encoder.height = size
         encoder.pix_fmt = "yuv420p"
         encoder.thread_count = 2
-        encoder.options = {"preset": "veryfast", "crf": "19", "maxrate": "8M", "bufsize": "16M"}
+        encoder.options = {"preset": "veryfast", "crf": str(edit.get("crf", 19)), "maxrate": "8M", "bufsize": "16M"}
+        audio_output = None
+        audio_offset = 0
+        if audio_samples is not None:
+            audio_output = mux.add_stream("aac", rate=AUDIO_RATE)
+            audio_output.codec_context.layout = "stereo"
+            audio_output.codec_context.bit_rate = 160000
+
+        def encode_audio(until):
+            nonlocal audio_offset
+            if audio_output is None:
+                return
+            while audio_offset < min(audio_samples.shape[1], until):
+                samples = audio_samples[:, audio_offset:audio_offset + 1024].copy()
+                frame = av.AudioFrame.from_ndarray(samples, format="fltp", layout="stereo")
+                frame.sample_rate = AUDIO_RATE
+                frame.pts = audio_offset
+                frame.time_base = Fraction(1, AUDIO_RATE)
+                for packet in audio_output.encode(frame):
+                    mux.mux(packet)
+                audio_offset += frame.samples
+
         for path, native_size, native_frames, native_fps in sources:
             segment_frames = 0
-            emitted = 0
+            segment_trim = 0
             stat_result = path.stat()
             if stat_result.st_size > MAX_MEDIA_BYTES:
                 raise ValueError("A source clip exceeds the video processing limit.")
@@ -120,24 +286,52 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None):
                     if continuity:
                         final_frame = frame
                     normalized = _normalize_frame(frame, size)
-                    target_count = round(Fraction(segment_frames * fps, native_fps))
-                    while emitted < target_count:
-                        normalized.pts = count
-                        normalized.time_base = Fraction(1, fps)
-                        for packet in output.encode(normalized):
+                    if trim_boundaries and segment_frames == 1 and boundary_frame is not None:
+                        import numpy as np
+
+                        first = np.asarray(normalized.to_image().resize((96, 54)), dtype=np.int16)
+                        previous = np.asarray(boundary_frame.to_image().resize((96, 54)), dtype=np.int16)
+                        absolute = np.abs(first - previous)
+                        if float(absolute.mean()) <= 1.5 and float(np.quantile(absolute, 0.99)) <= 6:
+                            segment_trim = 1
+                    if trim_boundaries and segment_frames == native_frames:
+                        boundary_frame = normalized
+                    target_count = round((playback + Fraction(segment_frames - segment_trim, native_fps)) * fps)
+                    while count < target_count:
+                        moment = count * 1000 // fps
+                        while cue_index < len(cues) and moment >= cues[cue_index]["end_ms"]:
+                            cue_index += 1
+                            cue_image = None
+                        output_frame = normalized
+                        if edit.get("burn") and cue_index < len(cues) and moment >= cues[cue_index]["start_ms"]:
+                            if cue_image is None:
+                                cue_image = _caption_overlay(cues[cue_index]["text"], size, edit["style"])
+                            picture = normalized.to_image()
+                            picture.paste(cue_image, (0, max(0, size[1] - cue_image.height - size[1] // 10)), cue_image)
+                            output_frame = av.VideoFrame.from_image(picture).reformat(format="yuv420p")
+                        output_frame.pts = count
+                        output_frame.time_base = Fraction(1, fps)
+                        for packet in output.encode(output_frame):
                             mux.mux(packet)
-                        emitted += 1
                         count += 1
+                        encode_audio(count * AUDIO_RATE // fps)
             if segment_frames != native_frames:
                 raise ValueError("The source clip could not be decoded in full.")
+            playback += Fraction(native_frames - segment_trim, native_fps)
+            trimmed += segment_trim
+            trimmed_by_clip.append(segment_trim)
         for packet in output.encode():
             mux.mux(packet)
+        if audio_output is not None:
+            encode_audio(audio_samples.shape[1])
+            for packet in audio_output.encode():
+                mux.mux(packet)
     if target.stat().st_size > MAX_MEDIA_BYTES:
         raise ValueError("The assembled output exceeds the export size limit.")
     with av.open(str(target)) as verified:
         stream = verified.streams.video[0]
         stream.codec_context.thread_count = 2
-        if stream.codec_context.name != "h264" or stream.average_rate != fps or verified.streams.audio:
+        if stream.codec_context.name != "h264" or stream.average_rate != fps or len(verified.streams.audio) != bool(audio_tracks):
             raise ValueError("The MP4 format could not be verified.")
         if stream.duration is None or stream.duration * stream.time_base != Fraction(count, fps):
             raise ValueError("The MP4 duration does not match its frame count.")
@@ -149,8 +343,112 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None):
             decoded += 1
         if decoded != count or count == 0:
             raise ValueError("The MP4 could not be decoded in full.")
+    if audio_tracks:
+        with av.open(str(target)) as verified:
+            audio = verified.streams.audio[0]
+            audio.codec_context.thread_count = 1
+            if audio.codec_context.name != "aac" or abs(float(audio.duration * audio.time_base) - count / fps) > 0.05:
+                raise ValueError("The MP4 audio duration does not match the video.")
+            decoded_samples = sum(frame.samples for frame in verified.decode(audio=0))
+            if abs(decoded_samples / AUDIO_RATE - count / fps) > 0.05:
+                raise ValueError("The MP4 audio could not be decoded in sync.")
     if continuity:
         final_frame.to_image().save(continuity, format="PNG")
-    return {"width": size[0], "height": size[1], "frames": count, "fps": fps,
-            "duration_seconds": count / fps, "bytes": target.stat().st_size,
-            "encode_seconds": round(time.monotonic() - started, 3), "codec": "h264"}
+    result = {"width": size[0], "height": size[1], "frames": count, "fps": fps,
+              "duration_seconds": count / fps, "bytes": target.stat().st_size,
+              "encode_seconds": round(time.monotonic() - started, 3), "codec": "h264"}
+    if trim_boundaries:
+        result.update(overlap_frames_removed=trimmed, overlap_frames_removed_by_clip=trimmed_by_clip)
+    return result
+
+
+def loop_mp4(open_source, target, repeats, expected, check):
+    """Remux an existing visual sequence and its optional mix at whole-clip cuts."""
+    import av
+
+    started = time.monotonic()
+    duration = Fraction(expected["frames"], expected["fps"])
+    packet_counts = {}
+    with open_source() as source, av.open(source) as first, av.open(str(target), "w", format="mp4",
+                                                                     options={"movflags": "+faststart"}) as mux:
+        videos, audio = first.streams.video, first.streams.audio
+        if (len(videos) != 1 or len(audio) > 1 or videos[0].codec_context.name != "h264"
+                or audio and audio[0].codec_context.name != "aac"):
+            raise ValueError("Choose a Studio H.264 export with at most one AAC track.")
+        if audio and (audio[0].duration is None or abs(float(audio[0].duration * audio[0].time_base - duration)) > 0.05):
+            raise ValueError("The clip has mismatched audio and video durations.")
+        inputs = [videos[0], *audio]
+        outputs = {stream.index: mux.add_stream_from_template(stream) for stream in inputs}
+        last_dts = {}
+        for repeat in range(repeats):
+            check()
+            with open_source() as segment_file, av.open(segment_file) as segment:
+                for packet in segment.demux(*[segment.streams[stream.index] for stream in inputs]):
+                    if packet.dts is None or packet.pts is None:
+                        continue
+                    source_index = packet.stream.index
+                    if packet.stream.type == "audio" and repeat and packet.pts < 0:
+                        continue  # AAC encoder priming belongs only at the start of the final file.
+                    offset = round(repeat * duration / packet.time_base)
+                    packet.dts += offset
+                    packet.pts += offset
+                    if packet.dts <= last_dts.get(source_index, -10**15):
+                        if packet.stream.type == "audio":
+                            continue
+                        raise ValueError("The source clip has overlapping video packet timestamps.")
+                    last_dts[source_index] = packet.dts
+                    packet.stream = outputs[source_index]
+                    mux.mux(packet)
+                    packet_counts[source_index] = packet_counts.get(source_index, 0) + 1
+                    if sum(packet_counts.values()) % 256 == 0:
+                        check()
+                        if target.stat().st_size > MAX_LOOP_BYTES:
+                            raise ValueError("The loop exceeded the 4 GiB file limit.")
+        if packet_counts.get(videos[0].index) != expected["frames"] * repeats:
+            raise ValueError("The loop lost video packets during assembly.")
+    if target.stat().st_size > MAX_LOOP_BYTES:
+        raise ValueError("The loop exceeded the 4 GiB file limit.")
+    with av.open(str(target)) as verified:
+        stream = verified.streams.video[0]
+        expected_duration = duration * repeats
+        if (stream.duration is None or stream.duration * stream.time_base != expected_duration
+                or len(verified.streams.audio) != len(audio)):
+            raise ValueError("The loop has an unexpected playback duration or track layout.")
+        if audio:
+            track = verified.streams.audio[0]
+            if track.duration is None or abs(float(track.duration * track.time_base - expected_duration)) > 0.05:
+                raise ValueError("The loop audio duration does not match the video.")
+        # Verify seek/decode at the start and final loop boundary without
+        # decoding every hour of copied frames.
+        for timestamp in (0, round((expected_duration - duration) / stream.time_base)):
+            verified.seek(timestamp, stream=stream, backward=True)
+            frame = next(verified.decode(video=0), None)
+            if frame is None or (frame.width, frame.height) != (expected["width"], expected["height"]):
+                raise ValueError("A loop boundary could not be decoded.")
+    return {"width": expected["width"], "height": expected["height"], "fps": expected["fps"],
+            "frames": expected["frames"] * repeats, "duration_seconds": float(duration * repeats),
+            "codec": "h264", "bytes": target.stat().st_size, "repeats": repeats, "exported_audio": bool(audio),
+            "encode_seconds": round(time.monotonic() - started, 3)}
+
+
+def assess_loop_seam(source):
+    """Compare the first and final frames of a short completed Studio export."""
+    import av
+    import numpy as np
+
+    with av.open(source) as video:
+        stream = video.streams.video[0]
+        stream.codec_context.thread_count = 1
+        first = next(video.decode(video=0), None)
+        if first is None or stream.duration is None or stream.frames > 4000:
+            raise ValueError("This video does not have a supported loop preview.")
+        final = None
+        video.seek(max(0, stream.duration - 1), stream=stream, backward=True)
+        for frame in video.decode(video=0):
+            final = frame
+        if final is None:
+            raise ValueError("The clip's final frame could not be decoded.")
+        first_image = np.asarray(first.to_image().resize((96, 54)), dtype=np.int16)
+        final_image = np.asarray(final.to_image().resize((96, 54)), dtype=np.int16)
+        delta = float(np.abs(first_image - final_image).mean())
+    return {"mean_rgb_delta": round(delta, 2), "visible_cut_likely": delta > 18}

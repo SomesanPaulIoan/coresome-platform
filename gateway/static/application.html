@@ -89,6 +89,13 @@
     .asset-tabs button{min-height:32px;border:0;border-radius:6px;color:var(--muted);background:transparent;font-size:11px;font-weight:650;cursor:pointer}.asset-tabs button[aria-selected=true]{color:var(--text);background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.12)}
     .asset-panel .file-view-head{display:none}.asset-panel .file-grid{grid-template-columns:repeat(2,minmax(0,1fr));overflow:auto;padding-right:2px}.asset-panel .file-preview{height:104px}.asset-panel .drop-zone{min-height:92px;padding:12px}.asset-panel .storage-card{padding:10px 12px}.asset-panel .files-toolbar{padding:9px 10px}.asset-panel .file-card-actions{gap:4px}.asset-panel .file-card-actions a,.asset-panel .file-card-actions button{padding:4px 7px}
     .studio-page .results{min-height:260px}.result-media img,.result-media video{max-height:620px}
+    body.training-active .studio-page{width:min(1260px,calc(100% - 28px))}
+    body.training-active .studio-layout{grid-template-columns:minmax(0,1fr)}
+    body.training-active #create-view{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+    body.training-active #result-panel{min-width:0;overflow-wrap:anywhere}
+    body.training-active #result-panel progress{width:100%;height:8px;accent-color:var(--action)}
+    body.training-active #result-panel .metric{margin-bottom:14px}
+    @media(max-width:800px){body.training-active #create-view{grid-template-columns:minmax(0,1fr)}}
     .generation-progress{display:grid;gap:8px;width:min(520px,100%);margin-top:12px}.generation-progress progress{width:100%;height:7px;accent-color:var(--action)}
     .result-meta{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:8px}
     @media(max-width:1080px){.studio-layout{grid-template-columns:1fr}.asset-panel{position:static;max-height:none;order:2}.asset-panel .file-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
@@ -144,6 +151,13 @@
     .creator-state[data-state=completed]{color:var(--green)}.creator-state[data-state=failed]{color:var(--red)}
     .creator-state[data-state=stale],.creator-state[data-state=queued]{color:var(--amber)}
     .creator-timeline{display:flex;gap:8px;overflow-x:auto;padding:3px;min-width:0}
+    .creator-shot[draggable=true]{cursor:grab}
+    .creator-shot[data-batch=true] figure{outline:2px solid var(--blue);outline-offset:-2px}
+    .chat-results{min-width:0}
+    .chat-turn{display:grid;gap:8px;padding:14px 0;overflow-wrap:anywhere}
+    .chat-turn+.chat-turn{border-top:1px solid var(--border)}
+    .chat-turn>button{justify-self:start}
+    .chat-turn pre{max-width:100%;overflow:auto;background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:12px}
     .creator-shot{position:relative;display:grid;gap:4px;flex:0 0 122px;text-align:left;padding:6px;border:1px solid var(--border);border-radius:8px;background:var(--soft);color:var(--text);min-width:0}
     .creator-shot[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
     .creator-shot figure{display:grid;place-items:center;aspect-ratio:16/9;margin:0;background:#101b2c;color:#b8c5d7;border-radius:5px;overflow:hidden;font-size:12px;font-weight:600}
@@ -213,6 +227,11 @@
                   <div class="creator-heading"><h2>Video project</h2><button class="secondary" id="creator-new-project" type="button">New project</button></div>
                   <label id="creator-project-select-wrap" class="hidden">Saved projects<select id="creator-project-select"></select></label>
                   <label>Project title<input id="creator-project-title" maxlength="90" value="Untitled project"></label>
+                  <div class="creator-actions hidden" id="creator-project-actions">
+                    <button class="secondary" id="creator-copy-project" type="button">Duplicate project</button>
+                    <button class="secondary" id="creator-archive-project" type="button">Archive project</button>
+                  </div>
+                  <p class="note" id="creator-save-state" role="status"></p>
                   <section class="form" aria-labelledby="creator-storyboard-title">
                     <div class="creator-heading"><h2 id="creator-storyboard-title">Storyboard</h2></div>
                     <label>Story idea<textarea id="creator-story-idea" maxlength="2000" placeholder="Describe the story you want to tell"></textarea></label>
@@ -233,6 +252,8 @@
                         <option value="15">About 15 seconds</option>
                         <option value="30">About 30 seconds</option>
                         <option value="60">About 60 seconds</option>
+                        <option value="90">About 90 seconds</option>
+                        <option value="120">About 120 seconds</option>
                       </select></label>
                     </div>
                     <div id="creator-project-canvas"></div>
@@ -273,6 +294,13 @@
                       <label>Scene duration<select id="creator-scene-length"></select></label>
                     </div>
                     <div id="creator-scene-reference"></div>
+                    <div class="form hidden" id="creator-caption-fields">
+                      <label>Scene caption<textarea id="creator-scene-caption" maxlength="160" rows="2"></textarea></label>
+                      <div class="row">
+                        <label>Caption start (seconds)<input id="creator-caption-start" type="number" step="0.001" min="0" placeholder="Scene start"></label>
+                        <label>Caption end (seconds)<input id="creator-caption-end" type="number" step="0.001" min="0" placeholder="Scene end"></label>
+                      </div>
+                    </div>
                     <details class="advanced-settings">
                       <summary>Shot details</summary>
                       <div class="row">
@@ -282,14 +310,57 @@
                         <label>Lighting<input id="creator-scene-lighting" maxlength="140"></label>
                         <label>Continuity<input id="creator-scene-continuity" maxlength="140"></label>
                         <label>Negative prompt<input id="creator-scene-negative" maxlength="500"></label>
+                        <label>Seed<input id="creator-scene-seed" type="number" min="0" max="4294967295" step="1" placeholder="Random"></label>
                       </div>
                     </details>
                     <p id="creator-scene-status" class="note"></p>
+                    <div class="creator-actions hidden" id="creator-variants">
+                      <label>Generated results<select id="creator-variant"></select></label>
+                      <button class="secondary" id="creator-use-variant" type="button">Use this result</button>
+                    </div>
                   </div>
+                  <label class="hidden" id="creator-exports-wrap">Export history<select id="creator-exports"></select></label>
+                  <details class="advanced-settings hidden" id="creator-export-settings">
+                    <summary>Audio and export settings</summary>
+                    <div class="form">
+                      <div class="row">
+                        <label>Format preset<select id="creator-export-preset">
+                          <option value="project">Project aspect ratio</option>
+                          <option value="vertical">TikTok, Reels and Shorts · 9:16</option>
+                          <option value="landscape">YouTube landscape · 16:9</option>
+                          <option value="square">Square · 1:1</option>
+                        </select></label>
+                        <label>Resolution<select id="creator-export-resolution">
+                          <option value="0">Source dimensions</option><option value="720">720p resized</option>
+                          <option value="1080">1080p resized</option>
+                        </select></label>
+                        <label>Frame rate<select id="creator-export-fps">
+                          <option value="0">Native clip frame rate</option>
+                          <option value="24">24 FPS conversion</option><option value="30">30 FPS conversion</option>
+                        </select></label>
+                        <label>H.264 quality<select id="creator-export-quality">
+                          <option value="high">High quality</option><option value="compact">Smaller file</option>
+                        </select></label>
+                        <label>Captions<select id="creator-export-burn">
+                          <option value="false">Separate subtitle files</option><option value="true">Burn in and save files</option>
+                        </select></label>
+                        <label>Caption style<select id="creator-export-style">
+                          <option value="outline">White outline</option><option value="boxed">Dark background</option>
+                          <option value="amber">Amber outline</option>
+                        </select></label>
+                      </div>
+                      <p class="note">Resizing changes the export dimensions. Frame rate conversion repeats or drops frames.</p>
+                      <div id="creator-audio-tracks" class="form"></div>
+                      <label>Add audio from your device<input id="creator-audio-upload" type="file" accept=".wav,.mp3,.m4a,.flac,.ogg,.opus,.aac,.webm"></label>
+                      <p class="note" id="creator-audio-status" role="status">Add up to four narration or background tracks you have rights to use. Background audio lowers during narration.</p>
+                    </div>
+                  </details>
                   <p class="note">Final frames carry the framing into the next clip. Subjects, camera motion and visual details can still drift.</p>
                   <div class="creator-actions">
                     <button class="secondary" id="creator-save-project" type="button">Save project</button>
                     <button class="secondary" id="creator-regenerate-scene" type="button">Generate selected scene</button>
+                      <button class="secondary hidden" id="creator-batch-toggle" type="button">Add scene to batch</button>
+                      <button class="secondary hidden" id="creator-batch-review" type="button">Review selected scenes</button>
                     <button class="primary" id="creator-generate-project" type="button">Review &amp; generate</button>
                     <button class="secondary" id="creator-assemble" type="button">Assemble MP4</button>
                   </div>
@@ -303,7 +374,11 @@
                 </div>
               </div>
               <section class="creator-queue panel" aria-labelledby="creator-queue-title">
-                <div class="creator-heading"><h2 id="creator-queue-title">Generation queue</h2><button class="secondary hidden" id="creator-resume" type="button">Resume queue</button></div>
+                <div class="creator-heading"><h2 id="creator-queue-title">Generation queue</h2><div class="creator-actions">
+                  <button class="secondary hidden" id="creator-pause" type="button">Pause after current job</button>
+                  <button class="secondary hidden" id="creator-resume" type="button">Resume queue</button>
+                  <button class="secondary hidden" id="creator-cancel-queued" type="button">Cancel queued jobs</button>
+                </div></div>
                 <div id="creator-queue-status" class="note" role="status">Reading queue…</div>
                 <div id="creator-queue-list" class="creator-queue-list"></div>
               </section>
@@ -315,6 +390,32 @@
                 <div class="creator-actions">
                   <button class="secondary" id="creator-review-cancel" type="button">Back</button>
                   <button class="primary" id="creator-review-confirm" type="button">Queue generation</button>
+                </div>
+              </dialog>
+              <dialog id="creator-extension" class="creator-review" aria-labelledby="creator-extension-title">
+                <h2 id="creator-extension-title">Extend video</h2>
+                <div class="form">
+                  <label>Native continuation length<select id="creator-extension-length"></select></label>
+                  <label>Continuation prompt<textarea id="creator-extension-prompt" maxlength="2000" placeholder="Continue automatically from the final frame"></textarea></label>
+                  <p class="note">The new clip uses the final frame and is appended to a separate MP4. The original video stays in Outputs.</p>
+                  <p class="note" id="creator-extension-estimate" role="status"></p>
+                </div>
+                <div class="creator-actions">
+                  <button class="secondary" id="creator-extension-close" type="button">Back</button>
+                  <button class="primary" id="creator-extension-run" type="button">Extend and append</button>
+                </div>
+              </dialog>
+              <dialog id="creator-ambient" class="creator-review" aria-labelledby="creator-ambient-title">
+                <h2 id="creator-ambient-title">Long-form &amp; Ambient Studio</h2>
+                <div class="form">
+                  <label>Repeat count<input id="creator-ambient-repeats" type="number" min="2" step="1" value="2"></label>
+                  <p class="note" id="creator-ambient-estimate" role="status"></p>
+                  <p class="note" id="creator-ambient-seam" role="status"></p>
+                  <p class="note">Repeats the exported video and its audio at its existing cut. Burn captions into the source to include them.</p>
+                </div>
+                <div class="creator-actions">
+                  <button class="secondary" id="creator-ambient-close" type="button">Back</button>
+                  <button class="primary" id="creator-ambient-run" type="button">Export loop</button>
                 </div>
               </dialog>
             </section>
@@ -342,9 +443,23 @@
             </form>
             <form id="ollama-form" class="form hidden">
               <label>Installed model<select id="ollama-model"></select></label>
+              <details id="ollama-playground-settings" class="advanced-settings hidden">
+                <summary>Response settings</summary>
+                <label>System instructions<textarea id="ollama-system" maxlength="3000"></textarea></label>
+                <div class="row">
+                  <label>Temperature<input id="ollama-temperature" type="number" value="0.7" min="0" max="2" step="0.01"></label>
+                  <label>Top-p<input id="ollama-top-p" type="number" value="0.9" min="0.01" max="1" step="0.01"></label>
+                  <label>Seed<input id="ollama-seed" type="number" min="0" max="2147483647" step="1" placeholder="Random"></label>
+                </div>
+              </details>
               <label>Message<textarea id="ollama-prompt" maxlength="16000" placeholder="Ask a question or describe the response you need"></textarea></label>
               <label>Maximum output tokens<input id="ollama-tokens" type="number" value="128" min="1" max="512"></label>
               <button class="primary generate-button" id="ollama-run" type="submit">Generate response</button>
+              <div id="ollama-playground-actions" class="creator-actions hidden">
+                <button class="secondary" id="ollama-stop" type="button" disabled>Stop response</button>
+                <button class="secondary" id="ollama-regenerate" type="button" disabled>Regenerate</button>
+                <button class="secondary" id="ollama-clear" type="button" disabled>New conversation</button>
+              </div>
               <p class="note">Ollama binds to loopback only. From Web Terminal use <code>ollama list</code> and <code>ollama run</code>.</p>
             </form>
             <details id="ollama-storyboard" class="advanced-settings hidden">
@@ -361,6 +476,31 @@
                 <button class="secondary" type="button" id="ollama-story-copy">Copy JSON</button>
               </form>
             </details>
+            <form id="training-form" class="form hidden">
+              <p class="note">Qwen3 0.6B · LoRA · one RTX 5080</p>
+              <label>Dataset<input id="training-file" type="file" accept=".jsonl,.json,.csv"></label>
+              <div class="row">
+                <label>Training steps<input id="training-steps" type="number" min="1" max="200" value="12" required></label>
+                <label>Save checkpoint every<input id="training-checkpoint" type="number" min="1" max="50" value="4" required></label>
+              </div>
+              <details class="advanced-settings">
+                <summary>Dataset and adapter settings</summary>
+                <div class="row">
+                  <label>Instruction column<input id="training-instruction-column" maxlength="64" placeholder="instruction"></label>
+                  <label>Response column<input id="training-response-column" maxlength="64" placeholder="output"></label>
+                  <label>Validation split (%)<input id="training-split" type="number" min="10" max="40" value="20"></label>
+                  <label>Sequence length<input id="training-sequence" type="number" min="64" max="512" value="128"></label>
+                  <label>Adapter rank<select id="training-rank"><option>4</option><option selected>8</option><option>16</option></select></label>
+                  <label>Learning rate<input id="training-rate" type="number" min="0.000001" max="0.001" step="0.000001" value="0.0002"></label>
+                  <label>Seed<input id="training-seed" type="number" min="0" max="2147483647" value="42"></label>
+                </div>
+              </details>
+              <div class="creator-actions">
+                <button id="training-validate" class="secondary" type="button">Validate dataset</button>
+                <button id="training-start" class="primary" type="submit" disabled>Start LoRA training</button>
+              </div>
+              <label>Recent runs<select id="training-runs"><option value="">Choose a run</option></select></label>
+            </form>
             <form id="audio-form" class="form hidden">
               <div class="row">
                 <label>Model<select id="audio-model"></select></label>

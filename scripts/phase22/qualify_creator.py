@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Verify the Phase 22 video extension on the single RTX 4090 Wan profile."""
+
+import argparse
+import base64
+import hashlib
+import json
+import signal
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from coresome import creator_capabilities as caps
+from tools.live_qualification import ControlBridge, qualify_case, request_ok
+from tools.phase3d_creative_qualification import CREATIVE_PERSISTENCE_PROBE
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--narration", type=Path, nargs=3)
+    parser.add_argument("--stop-start", action="store_true")
+    args = parser.parse_args()
+    if args.output.exists():
+        parser.error("Choose a new evidence directory.")
+    names = ("application_server", "creator_a14b", "creator_capabilities", "creator_media",
+             "creator_queue", "creator_qwen_image", "creator_wan_i2v", "creator_storyboard", "creator_storyboard_cpu")
+    modules = {name + ".py": (ROOT / "coresome" / (name + ".py")).read_text() for name in names}
+    narration = {}
+    for index, file in enumerate(args.narration or [], 1):
+        if file.suffix.lower() != ".wav" or file.stat().st_size > 256000:
+            parser.error("Supply three WAV narration samples up to 256 kB each.")
+        narration[f"narration-{index}.wav"] = base64.b64encode(file.read_bytes()).decode("ascii")
+    probe = f"MODULES = {modules!r}\nNARRATION = {narration!r}\n" + Path(__file__).with_name("probe_creator.py").read_text()
+
+    cache = {"wan2.2-ti2v-5b": caps.WAN_REVISION,
+             "qwen3-0.6b": json.loads((ROOT / "models/cache/qwen3-0.6b.json").read_text())["revision"]}
+    bridge = ControlBridge(Path.home() / ".ssh/pcg-hostinger-edge-ed25519", "100.119.169.43")
+    try:
+        before = request_ok(bridge, "GET", "/api/v1/overview")[1]
+        rig = next(host for host in before["hosts"] if host["host_id"] == "rig2")
+        ready = {item["cache_id"]: item["revision"] for item in rig["model_cache"]["entries"] if item["state"] == "ready"}
+        if any(ready.get(name) != revision for name, revision in cache.items()):
+            raise RuntimeError("The exact local Wan and CPU planner caches are required.")
+        claimed = {card["uuid"]: card["instance_id"] for card in before["gpus"]
+                   if card["host_id"] == "rig2" and card.get("instance_id")}
+        with tempfile.TemporaryDirectory(prefix="coresome-creator-phase22-") as directory:
+            key = Path(directory) / "key"
+            subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
+            result = qualify_case(
+                bridge, Path.home() / ".ssh/pcg-rig-audit-ed25519", key,
+                key.with_suffix(".pub").read_text().strip(),
+                image_ref="100.106.202.56:9500/phase20/comfyui-remediated@" + caps.WAN_IMAGE,
+                image_id=caps.WAN_IMAGE, registry_digest=caps.WAN_IMAGE, template_id="comfyui-video",
+                template_version="phase5s", cuda_version="12.8", suite="creator-video-extension",
+                rig="rig2", gpu_models=["NVIDIA GeForce RTX 4090"], gpu_count=1, model_id=caps.WAN_SCOPE,
+                model_cache_ids=list(cache), model_cache_revisions=cache, custom_script=probe,
+                workload_timeout_s=930, persistent_output_probe=CREATIVE_PERSISTENCE_PROBE if args.stop_start else None,
+            )
+        after = request_ok(bridge, "GET", "/api/v1/overview")[1]
+        claims_after = {card["uuid"]: card["instance_id"] for card in after["gpus"]
+                        if card["host_id"] == "rig2" and card.get("instance_id")}
+        result["previous_host_claims"] = len(claimed)
+        result["previous_claim_identity_preserved"] = all(claims_after.get(uuid) == owner for uuid, owner in claimed.items())
+        for field in ("deployment_id", "gpu_uuids", "gpu_topologies", "host_key_fingerprint", "image_ref", "name"):
+            result.pop(field, None)
+        result["gpu_driver_versions"] = sorted(set(result["gpu_driver_versions"].values()))
+        files = result["workload"].pop("artifacts")
+        args.output.mkdir(parents=True)
+        for name in ("flight.mp4", "flight-captioned.mp4", "flight.srt", "seams.jpg"):
+            if name in files:
+                data = base64.b64decode(files[name]["content"], validate=True)
+                if hashlib.sha256(data).hexdigest() != files[name]["sha256"]:
+                    raise RuntimeError("The transferred sample failed SHA-256 verification.")
+                (args.output / name).write_bytes(data)
+        result["artifacts"] = {name: row["sha256"] for name, row in files.items()}
+        (args.output / "gpu.json").write_text(json.dumps(result, indent=2) + "\n")
+    finally:
+        bridge.close()
+
+
+def interrupted(*_):
+    raise KeyboardInterrupt
+
+
+if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, interrupted)
+    main()

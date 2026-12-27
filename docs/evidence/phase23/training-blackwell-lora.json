@@ -1,0 +1,94 @@
+{
+  "suite": "dataset-lora-qualification",
+  "rig": "rig4",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 8,
+    "memory_mb": 16384,
+    "storage_gb": 228
+  },
+  "model_id": "qwen3-0.6b",
+  "model_cache_ids": [
+    "qwen3-0.6b"
+  ],
+  "gpu_driver_versions": [
+    "580.196.07"
+  ],
+  "registry_digest": "sha256:a355091411dacb45f1ada84689be0fdd9efb97f852199c1e194d5b696ac70040",
+  "image_id": "sha256:0c81c93f654fab9d4928edc9879624d3b5be7efa6173095ad3a76e41a70fe776",
+  "provisioning_seconds": 71.312,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "workload": {
+    "dataset": {
+      "sha256": "ce93deb8cbbf7a5379bae3d764c068a47d01050aefd761e3ea67852f791473b8",
+      "records": 24,
+      "unique_valid": 24,
+      "duplicates": 0,
+      "invalid": 0,
+      "invalid_examples": [],
+      "training_rows": 19,
+      "validation_rows": 5
+    },
+    "mode": "lora",
+    "max_length": 128,
+    "batch_size": 1,
+    "gradient_accumulation": 2,
+    "precision": "FP16",
+    "first_run": {
+      "global_step": 3,
+      "loss_samples": [
+        5.4594316482543945,
+        4.24601936340332,
+        3.51910138130188
+      ],
+      "checkpoint_bytes": {
+        "checkpoint-2": 72400159,
+        "checkpoint-3": 72400445
+      },
+      "training_seconds": 3.752151374006644,
+      "peak_gpu_memory_mb": 2150.1,
+      "interrupted": true,
+      "tokens_per_second": 50.64
+    },
+    "resumed_run": {
+      "global_step": 12,
+      "loss_samples": [
+        5.4594316482543945,
+        4.24601936340332,
+        3.51910138130188,
+        2.9828402996063232,
+        2.468860149383545,
+        2.211719512939453,
+        2.009256362915039,
+        1.7985471487045288,
+        1.6550885438919067,
+        1.5649042129516602,
+        1.47849702835083,
+        1.4390616416931152
+      ],
+      "checkpoint_bytes": {
+        "checkpoint-10": 72403397,
+        "checkpoint-12": 72404245
+      },
+      "training_seconds": 9.855259853997268,
+      "peak_gpu_memory_mb": 2150.1,
+      "evaluation_loss": 1.4426345825195312,
+      "tokens_per_second": 56.32,
+      "base_output": "The answer is not in the list. The list contains 10000000000000000000",
+      "inference_text": "Also, name the paint for beacon number 6. Additionally, name the paint for beacon number 7. \n\nBeacon 1: 100",
+      "adapter_bytes": 20236472
+    },
+    "resumed_from": "checkpoint-3",
+    "adapter_reloaded": true,
+    "adapter_sha256": "29fa914bd71d5688c99a8ff6252d387435564e6bce9315f3ca9afc17b28679ee",
+    "reloaded_max_logit_difference": 5.139886856079102
+  },
+  "terminated": true,
+  "base_model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "preflight_target_claims": 0
+}

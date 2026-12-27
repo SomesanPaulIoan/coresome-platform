@@ -6,6 +6,8 @@ Open [Apps](/apps) and choose a video model to see available configurations. **W
 
 Select **Wan 2.2 T2V-A14B FP8** in Video Generation. Review the four-GPU quote and deploy. Open **Creator Studio**, describe the shot and select **Generate clip**. The measured preset uses 20 sampling steps and produces 49 frames at 16 fps, for about 3.06 seconds per clip. Choose the 832 × 480 native canvas with **Custom** or use the centered 832 × 468 landscape export.
 
+Choose **Vertical** for the measured 81-frame preset. It generates natively at 480 × 832 and exports at 468 × 832 for exact 9:16. At 16 fps it plays for about 5.06 seconds. One measured four-RTX 4090 render took 446 seconds including model load and output verification. The wider landscape preset keeps its own native frame count.
+
 Studio can assemble separately prompted T2V-A14B scenes into an MP4. Choose an image-to-video profile to start from a reference or continue from the last frame. To switch profiles, review and deploy a separate instance from Apps. Before running a long project, use the hourly rate in your quote and allow time for loading, sampling and encoding. The [measured T2V-A14B render](/docs/compute-benchmarks#guided-video-generation) took roughly four minutes including application processing.
 
 ## Animate a reference with Wan 2.2 I2V-A14B
@@ -37,6 +39,8 @@ Choose **Vertical** for YouTube Shorts, Instagram Reels or TikTok. Leave space a
 
 A 49-frame clip plays for about **2.04 seconds**. The 480 × 832 native canvas also offers 81 frames, or **3.38 seconds**. Both use the native 24 fps rate. Create longer videos by adding scenes. Studio supports up to 30 scenes per project, subject to your storage and available runtime. There is no frame interpolation.
 
+Each model has its own native clip lengths. At 16 fps, a 49-frame A14B clip runs for 3.06 seconds. A sequence of clips can play for much longer than a single generation. Check the timeline for assembled playback duration and the clip settings for native frames and resolution.
+
 ## Start from a reference image
 
 Drop a PNG, JPEG or WebP into the reference area, or choose a file. Review the image preview before submitting. Studio accepts still images up to 16 MiB and 4,096 pixels on either side. It may resize a working copy while preserving proportions.
@@ -54,6 +58,8 @@ A single GPU runs one job at a time. The queue shows preparation, generation and
 Cancel or retry jobs individually. Closing or refreshing the browser leaves the queue running. If the application restarts, interrupted work is marked for retry and unfinished queued work is paused until you select **Resume queue**. Completed outputs remain on encrypted storage through Stop and Start. Terminating the instance deletes its workspace.
 
 Select **Continue video** on a completed clip or choose **Continue from previous scene** in Studio. The next clip receives the last successfully decoded frame of the native clip. Use **Inspect final frame** to see it, or choose an uploaded image in place of it. Final-frame handoffs help preserve composition. Subjects, motion, lighting and camera direction can still drift.
+
+For a continuous shot, describe the camera movement in both prompts. For example, ask for a level horizon and a slow forward glide, then repeat those instructions when you continue. Compare the last and first seconds around the cut. When a new shot is preferable, introduce the change explicitly in the scene prompt.
 
 ## Plan, edit and assemble a sequence
 

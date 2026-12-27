@@ -1,0 +1,81 @@
+{
+  "suite": "ollama-playground",
+  "rig": "rig3",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 7,
+    "memory_mb": 16384,
+    "storage_gb": 184
+  },
+  "model_id": "ollama-qwen2.5-0.5b",
+  "model_cache_ids": [
+    "ollama-qwen2.5-0.5b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d1c83847cc5a1a53ae616cb6cc1d106d590bdc9a30376780eab2132afcaf17bf",
+  "image_id": "sha256:c18ea72a5b751081eb7d99a936e652f88ed00413ffc530a767866e2f3f2b5e45",
+  "provisioning_seconds": 80.78,
+  "unrelated_miners_verified": 5,
+  "power_limits_unchanged": true,
+  "workload": {
+    "ollama_version": "0.40.24",
+    "terminal_event": {
+      "type": "error",
+      "message": "Inference did not finish in time."
+    },
+    "managed_elapsed_seconds": 85.116,
+    "delta_events": 0,
+    "managed_passed": false,
+    "native_diagnostics": [
+      {
+        "route": "/api/generate",
+        "options": {
+          "num_predict": 8,
+          "num_ctx": 1024
+        },
+        "output_tokens": 8,
+        "status": "complete",
+        "elapsed_seconds": 40.174
+      },
+      {
+        "route": "/api/chat",
+        "options": {
+          "num_predict": 16,
+          "num_ctx": 1024
+        },
+        "output_tokens": 16,
+        "status": "complete",
+        "elapsed_seconds": 0.032
+      },
+      {
+        "route": "/api/chat",
+        "options": {
+          "num_predict": 16,
+          "num_ctx": 1024,
+          "temperature": 0,
+          "seed": 12
+        },
+        "output_tokens": 16,
+        "status": "complete",
+        "elapsed_seconds": 0.03
+      }
+    ],
+    "loaded_models": [
+      {
+        "model": "qwen2.5:0.5b",
+        "size": 440915721,
+        "size_vram": 440915721,
+        "context_length": 1024
+      }
+    ]
+  },
+  "terminated": true,
+  "base_model_revision": "sha256:a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+  "preflight_target_claims": 0
+}

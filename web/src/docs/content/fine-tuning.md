@@ -17,7 +17,7 @@ Do not upload unlicensed, personal or confidential datasets unless you are autho
 
 ## Recommended configuration
 
-The live model catalog currently identifies Qwen3 0.6B LoRA and QLoRA profiles. LoRA uses a BF16 base weight path; QLoRA uses 4-bit NF4 quantization with the pinned bitsandbytes runtime. One GPU is sufficient for the qualified demo scopes, and a 20 GiB workspace is generally sufficient for small checkpoints and adapters.
+The live model catalog identifies qualified training profiles. The bundled Qwen3 0.6B example uses FP16 computation. QLoRA adds 4-bit NF4 quantization with the pinned bitsandbytes runtime. One GPU is sufficient for the measured Qwen3 0.6B examples. Check your workspace quota before saving checkpoints.
 
 Choose the exact template, GPU model and precision shown in the catalog. A multi-GPU training plan must have its own qualified configuration; two allocated GPUs do not automatically make every peft/TRL launch parallel.
 
@@ -68,7 +68,7 @@ The exact option names are documented by the script. Inspect it with `python3 /o
 
 ### 3. Prepare authorized data
 
-For a small instruction dataset, a JSON Lines file is a convenient interchange format. Each line must be valid JSON and contain only data you are allowed to use:
+For a small instruction dataset, use one JSON object per line. Each record pairs an instruction with a response. An optional input supplies additional context.
 
 ~~~json
 {"instruction": "Summarize the sentence.", "input": "The GPU completed the job.", "output": "The GPU finished the task."}
@@ -88,11 +88,11 @@ print(f'{len(rows)} valid records')
 PY
 ~~~
 
-The bundled script demonstrates the training patterns; adapt a copy under `/workspace/finetune/` for your dataset schema instead of editing the read-only example. Use a train/validation split and hold back examples that represent the behavior you want to measure.
+The bundled example exercises the runtime with its own synthetic data. Use a copy under `/workspace/finetune/` when adapting it to your dataset. Deduplicate records before splitting them. Hold back examples that represent the behavior you want to measure, and apply the same tokenizer and chat template to both sets.
 
 ### 4. Tune memory and training settings
 
-LoRA keeps the base model in BF16 and trains low-rank adapters. QLoRA quantizes the base model to 4-bit NF4 and also trains adapter parameters. Lower batch size, sequence length, rank or gradient accumulation if the run runs out of memory. Save checkpoints at a known interval so a stopped or restarted run does not lose everything.
+LoRA trains low-rank adapters over the loaded base weights. QLoRA stores the base weights in 4-bit NF4 and trains adapter parameters. Start with a batch size of one and a short sequence length. Save checkpoints at regular intervals and keep optimizer state if you plan to resume.
 
 Use the same tokenizer and chat template for training and inference. Verify that the loss is finite and that validation examples do not simply reproduce the training set.
 

@@ -1,0 +1,282 @@
+{
+  "observed_at": "2026-12-27T08:43:43Z",
+  "fleet": {
+    "gpus_total": 20,
+    "gpus_available": 16,
+    "gpus_mining": 16,
+    "gpus_rented": 4,
+    "instances_active": 1,
+    "stopped_workspaces": 0,
+    "hosts_online": 4
+  },
+  "hosts": [
+    {
+      "rig": 1,
+      "cpu_model": "Intel(R) Core(TM) i9-10980XE CPU @ 3.00GHz",
+      "cpu_threads": 36,
+      "memory_total_mb": 128485,
+      "usable_vcpus": 30,
+      "usable_memory_mb": 115612,
+      "agent_version": "0.4.18",
+      "storage": {
+        "physical_available_bytes": 1607937064960,
+        "physical_total_bytes": 1964618686464,
+        "mandatory_reserve_bytes": 392923737293,
+        "remaining_uncommitted_bytes": 1554249973760
+      },
+      "gpus": [
+        {
+          "model": "NVIDIA GeForce RTX 4080 SUPER",
+          "vram_mb": 16376,
+          "driver_version": "580.178.04",
+          "state": "MINING",
+          "commercial_qualified": true,
+          "power_limit_w": 320.0,
+          "numa_node": 0,
+          "pcie": {}
+        },
+        {
+          "model": "NVIDIA GeForce RTX 4080",
+          "vram_mb": 16376,
+          "driver_version": "580.178.04",
+          "state": "MINING",
+          "commercial_qualified": true,
+          "power_limit_w": 320.0,
+          "numa_node": 0,
+          "pcie": {}
+        },
+        {
+          "model": "NVIDIA GeForce RTX 4080 SUPER",
+          "vram_mb": 16376,
+          "driver_version": "580.178.04",
+          "state": "MINING",
+          "commercial_qualified": true,
+          "power_limit_w": 320.0,
+          "numa_node": 0,
+          "pcie": {}
+        },
+        {
+          "model": "NVIDIA GeForce RTX 4080 SUPER",
+          "vram_mb": 16376,
+          "driver_version": "580.178.04",
+          "state": "MINING",
+          "commercial_qualified": true,
+          "power_limit_w": 320.0,
+          "numa_node": 0,
+          "pcie": {}
+        }
+      ]
+    },
+    {
+      "rig": 2,
+      "cpu_model": "AMD EPYC 7402P 24-Core Processor",
+      "cpu_threads": 48,
+      "memory_total_mb": 128658,
+      "usable_vcpus": 40,
+      "usable_memory_mb": 111547,
+      "agent_version": "0.4.20",
+      "storage": {
+        "physical_available_bytes": 690356125696,
+        "physical_total_bytes": 1965172678656,
+        "mandatory_reserve_bytes": 393034535732,
+        "remaining_uncommitted_bytes": 636669034496
+      },
+      "gpus": [
+        {
+          "model": "NVIDIA GeForce RTX 4090",
+          "vram_mb": 24564,
+          "driver_version": "580.178.04",
+          "state": "RENTED",
+          "commercial_qualified": true,
+          "power_limit_w": 320.0,
+          "numa_node": -1,
+          "pcie": {}
+        },
+        {
+          "model": "NVIDIA GeForce RTX 4090",
+          "vram_mb": 24564,
+          "driver_version": "580.178.04",
+          "state": "RENTED",
+          "commercial_qualified": true,
+          "power_limit_w": 320.0,
+          "numa_node": -1,
+          "pcie": {}
+        },
+        {
+          "model": "NVIDIA GeForce RTX 4090",
+          "vram_mb": 24564,
+          "driver_version": "580.178.04",
+          "state": "RENTED",
+          "commercial_qualified": true,
+          "power_limit_w": 320.0,
+          "numa_node": -1,
+          "pcie": {}
+        },
+        {
+          "model": "NVIDIA GeForce RTX 4090",
+          "vram_mb": 24564,
+          "driver_version": "580.178.04",
+          "state": "RENTED",
+          "commercial_qualified": true,
+          "power_limit_w": 320.0,
+          "numa_node": -1,
+          "pcie": {}
+        },
+        {
+          "model": "NVIDIA GeForce RTX 4090",
+          "vram_mb": 24564,
+          "driver_version": "580.178.04",
+          "state": "MINING",
+          "commercial_qualified": true,
+          "power_limit_w": 320.0,
+          "numa_node": -1,
+          "pcie": {}
+        }
+      ]
+    },
+    {
+      "rig": 3,
+      "cpu_model": "AMD EPYC 7402 24-Core Processor",
+      "cpu_threads": 48,
+      "memory_total_mb": 128762,
+      "usable_vcpus": 43,
+      "usable_memory_mb": 112715,
+      "agent_version": "0.4.23",
+      "storage": {
+        "physical_available_bytes": 1677263523840,
+        "physical_total_bytes": 2001018478592,
+        "mandatory_reserve_bytes": 400203695719,
+        "remaining_uncommitted_bytes": 1623576432640
+      },
+      "gpus": [
+        {
+          "model": "NVIDIA GeForce RTX 5080",
+          "vram_mb": 16303,
+          "driver_version": "580.178.04",
+          "state": "MINING",
+          "commercial_qualified": true,
+          "power_limit_w": 320.0,
+          "numa_node": 3,
+          "pcie": {}
+        },
+        {
+          "model": "NVIDIA GeForce RTX 5080",
+          "vram_mb": 16303,
+          "driver_version": "580.178.04",
+          "state": "MINING",
+          "commercial_qualified": true,
+          "power_limit_w": 320.0,
+          "numa_node": 1,
+          "pcie": {}
+        },
+        {
+          "model": "NVIDIA GeForce RTX 5080",
+          "vram_mb": 16303,
+          "driver_version": "580.178.04",
+          "state": "MINING",
+          "commercial_qualified": true,
+          "power_limit_w": 320.0,
+          "numa_node": 2,
+          "pcie": {}
+        },
+        {
+          "model": "NVIDIA GeForce RTX 5080",
+          "vram_mb": 16303,
+          "driver_version": "580.178.04",
+          "state": "MINING",
+          "commercial_qualified": true,
+          "power_limit_w": 320.0,
+          "numa_node": 2,
+          "pcie": {}
+        },
+        {
+          "model": "NVIDIA GeForce RTX 5080",
+          "vram_mb": 16303,
+          "driver_version": "580.178.04",
+          "state": "MINING",
+          "commercial_qualified": true,
+          "power_limit_w": 320.0,
+          "numa_node": 2,
+          "pcie": {}
+        },
+        {
+          "model": "NVIDIA GeForce RTX 5080",
+          "vram_mb": 16303,
+          "driver_version": "580.178.04",
+          "state": "MINING",
+          "commercial_qualified": true,
+          "power_limit_w": 320.0,
+          "numa_node": 0,
+          "pcie": {}
+        }
+      ]
+    },
+    {
+      "rig": 4,
+      "cpu_model": "AMD EPYC 7402 24-Core Processor",
+      "cpu_threads": 48,
+      "memory_total_mb": 128762,
+      "usable_vcpus": 43,
+      "usable_memory_mb": 113503,
+      "agent_version": "0.4.22",
+      "storage": {
+        "physical_available_bytes": 1725136035840,
+        "physical_total_bytes": 2013991550976,
+        "mandatory_reserve_bytes": 402798310196,
+        "remaining_uncommitted_bytes": 1671448944640
+      },
+      "gpus": [
+        {
+          "model": "NVIDIA GeForce RTX 5080",
+          "vram_mb": 16303,
+          "driver_version": "580.196.07",
+          "state": "MINING",
+          "commercial_qualified": true,
+          "power_limit_w": 320.0,
+          "numa_node": 2,
+          "pcie": {}
+        },
+        {
+          "model": "NVIDIA GeForce RTX 5080",
+          "vram_mb": 16303,
+          "driver_version": "580.196.07",
+          "state": "MINING",
+          "commercial_qualified": true,
+          "power_limit_w": 320.0,
+          "numa_node": 2,
+          "pcie": {}
+        },
+        {
+          "model": "NVIDIA GeForce RTX 5080",
+          "vram_mb": 16303,
+          "driver_version": "580.196.07",
+          "state": "MINING",
+          "commercial_qualified": true,
+          "power_limit_w": 320.0,
+          "numa_node": 0,
+          "pcie": {}
+        },
+        {
+          "model": "NVIDIA GeForce RTX 5080",
+          "vram_mb": 16303,
+          "driver_version": "580.196.07",
+          "state": "MINING",
+          "commercial_qualified": true,
+          "power_limit_w": 320.0,
+          "numa_node": 3,
+          "pcie": {}
+        },
+        {
+          "model": "NVIDIA GeForce RTX 5080",
+          "vram_mb": 16303,
+          "driver_version": "580.196.07",
+          "state": "MINING",
+          "commercial_qualified": true,
+          "power_limit_w": 320.0,
+          "numa_node": 1,
+          "pcie": {}
+        }
+      ]
+    }
+  ]
+}

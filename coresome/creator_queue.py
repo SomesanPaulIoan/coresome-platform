@@ -3,6 +3,7 @@
 import hashlib
 import io
 import json
+import math
 import os
 import re
 import shutil
@@ -14,6 +15,7 @@ import threading
 import time
 import uuid
 from contextlib import contextmanager
+from fractions import Fraction
 from pathlib import Path
 
 if __package__:
@@ -98,7 +100,9 @@ class CreatorQueue:
         self.image_conditioning = self.capabilities["image_conditioning"]
         self.image_required = self.capabilities.get("image_required", False)
         self.benchmarks = {
-            caps.WAN: BENCHMARK_SECONDS, caps.A14B: {(832, 480, 49, 20, False): 226.268},
+            caps.WAN: BENCHMARK_SECONDS, caps.A14B: {
+                (832, 480, 49, 20, False): 226.268, (480, 832, 81, 20, False): 446.306,
+            },
             creator_wan_i2v.MODEL: {(832, 480, 49, 20, True): 282, (480, 832, 49, 20, True): 282},
         }.get(model, {})
         self.progress_port = progress_port
@@ -183,6 +187,18 @@ class CreatorQueue:
         self.wake.set()
         return {"paused": False}
 
+    def pause(self):
+        with self.transaction():
+            self._pause(True)
+        return {"paused": True}
+
+    def cancel_queued(self):
+        with self.transaction():
+            rows = self.db.execute("SELECT data FROM jobs WHERE state='queued'").fetchall()
+            for row in rows:
+                self._finish(json.loads(row["data"]), "cancelled")
+        return {"cancelled": len(rows)}
+
     def _existing(self, operation, body):
         request_id = identifier(body.get("request_id"))
         fingerprint = hashlib.sha256(json_value([operation, body]).encode()).hexdigest()
@@ -214,7 +230,7 @@ class CreatorQueue:
         if not self.image_conditioning:
             raise ValueError("This video model takes text prompts.")
         if source is not None:
-            if not isinstance(source, dict) or set(source) != {"folder", "name"}:
+            if not isinstance(source, dict) or not {"folder", "name"} <= set(source) <= {"folder", "name", "category"}:
                 raise ValueError("Choose an existing workspace image.")
             folder = source["folder"]
             if folder not in ("input", "output"):
@@ -224,6 +240,9 @@ class CreatorQueue:
                 image = media.decode_reference(stream)
         else:
             image = media.decode_reference(io.BytesIO(data))
+        category = source.get("category", "general") if source is not None else "general"
+        if category not in ("general", "character", "product", "environment", "style", "frame"):
+            raise ValueError("Choose a supported reference category.")
         original_size = image.size
         image.thumbnail((2048, 2048))
         with self.transaction():
@@ -235,6 +254,8 @@ class CreatorQueue:
             with path.open("xb") as stream:
                 image.save(stream, format="PNG")
             result = {"id": ref_id, "width": original_size[0], "height": original_size[1],
+                      "name": name if source is not None else "Uploaded image", "category": category,
+                      "created_at": time.time(),
                       "stored_width": image.width, "stored_height": image.height, "bytes": path.stat().st_size, "url": f"api/creator/media/{ref_id}/reference"}
             self.db.execute("INSERT INTO references_owned VALUES (?, ?)", (ref_id, json_value(result)))
         return result
@@ -242,6 +263,13 @@ class CreatorQueue:
     def get_reference(self, ref_id):
         with self.lock:
             return self._asset(ref_id)
+
+    def reference_library(self):
+        if not self.image_conditioning:
+            raise FileNotFoundError("This video model does not accept image references.")
+        with self.lock:
+            return {"references": [json.loads(row["data"]) for row in
+                                   self.db.execute("SELECT data FROM references_owned ORDER BY rowid DESC LIMIT 1000")]}
 
     def open_media(self, object_id, kind):
         with self.lock:
@@ -255,6 +283,9 @@ class CreatorQueue:
             if kind == "video":
                 filename = safe_name(output["filename"])
                 return media.open_owned(self.outputs, filename), filename
+            if kind in ("srt", "vtt") and output.get(f"{kind}_url"):
+                name = safe_name(output["filename"].removesuffix(".mp4") + "." + kind)
+                return media.open_owned(self.outputs, name), name
             if kind in ("last-frame", "prepared") and job["kind"] == "video":
                 name = "last-frame.png" if kind == "last-frame" else "reference.png"
                 return media.open_owned(self.staging, object_id, name), name
@@ -342,27 +373,32 @@ class CreatorQueue:
                 key, digest, saved = self._existing("local-storyboard", body)
                 if saved is not None:
                     return saved
+            proposed = None
             for retry in (False, True):
                 proposed = creator_storyboard_cpu.propose(prompt, len(lengths), retry)
-                if proposed is None:
-                    continue
-                scenes = []
-                for index, (scene, duration) in enumerate(zip(proposed, durations)):
-                    validated = {field: text(scene.get(field, "")[:limit], limit, field)
-                                 for field, limit in creator_storyboard.SCENE_FIELDS.items()}
-                    scenes.append({
-                        **validated, "number": index + 1, "duration_seconds": duration,
-                        "reference_strategy": "previous_frame" if index and self.image_conditioning
-                        else "upload" if self.image_required else "none",
-                    })
-                result = creator_storyboard.validate({"scenes": scenes}, len(lengths), durations)
-                with self.transaction():
-                    self._remember(key, digest, result)
-                return result
+                if proposed is not None:
+                    break
+            fallback = proposed is None
+            if fallback:
+                proposed = creator_storyboard.fallback(prompt, len(lengths))
+            scenes = []
+            for index, (scene, duration) in enumerate(zip(proposed, durations)):
+                validated = {field: text(scene.get(field, "")[:limit], limit, field)
+                             for field, limit in creator_storyboard.SCENE_FIELDS.items()}
+                scenes.append({
+                    **validated, "number": index + 1, "duration_seconds": duration,
+                    "reference_strategy": "previous_frame" if index and self.image_conditioning
+                    else "upload" if self.image_required else "none",
+                })
+            result = creator_storyboard.validate({"scenes": scenes}, len(lengths), durations)
+            if fallback:
+                result["source"] = "fallback"
+            with self.transaction():
+                self._remember(key, digest, result)
+            return result
         finally:
             self.execution_slot.release()
             self.wake.set()
-        raise ValueError("The planner returned an incomplete storyboard. Try fewer scenes or a more specific story.")
 
     def submit(self, body):
         with self.transaction():
@@ -409,6 +445,8 @@ class CreatorQueue:
             old = self._get(job_id)
             if old["state"] not in ("failed", "cancelled"):
                 raise Conflict("Only failed or cancelled jobs can be retried.")
+            if old["kind"] == "ambient":
+                raise Conflict("Reopen the source video to review and start another long-form export.")
             self._outstanding(1)
             job = self._enqueue(old["kind"], old["settings"])
             project_id = job["settings"].get("project_id")
@@ -461,9 +499,13 @@ class CreatorQueue:
                         job["estimated_seconds"] = round(statistics.median(observations) if observations else benchmark)
                         job["estimate_source"] = "workspace" if observations else "qualification"
                 jobs.append(job)
-            return {"paused": self._paused(), "jobs": jobs,
-                    "projects": [{"id": row["id"], "title": json.loads(row["data"])["title"]}
-                                 for row in self.db.execute("SELECT id,data FROM projects ORDER BY rowid DESC")]}
+            projects = []
+            for row in self.db.execute("SELECT data FROM projects ORDER BY rowid DESC"):
+                project = json.loads(row["data"])
+                projects.append({key: project.get(key) for key in
+                                 ("id", "title", "created_at", "updated_at", "archived_at")})
+            projects.sort(key=lambda project: project["updated_at"] or 0, reverse=True)
+            return {"paused": self._paused(), "jobs": jobs, "projects": projects}
 
     def _project(self, project_id):
         row = self.db.execute("SELECT data FROM projects WHERE id=?", (identifier(project_id),)).fetchone()
@@ -473,6 +515,9 @@ class CreatorQueue:
 
     def _save(self, project):
         project["version"] += 1
+        project["updated_at"] = time.time()
+        if project["version"] == 1:
+            project["created_at"] = project["updated_at"]
         self.db.execute("""
             INSERT INTO projects VALUES (?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET version=excluded.version, data=excluded.data
@@ -485,9 +530,7 @@ class CreatorQueue:
                 return self._project(saved["id"])
             project_id = body.get("id")
             if project_id:
-                project = self._project(project_id)
-                if body.get("version") != project["version"]:
-                    raise Conflict("This project changed in another request. Reload it before saving.")
+                project = self._editable_project(body)
             else:
                 if self.db.execute("SELECT count(*) FROM projects").fetchone()[0] >= MAX_PROJECTS:
                     raise ValueError("This workspace reached the video project limit.")
@@ -524,15 +567,103 @@ class CreatorQueue:
                     raise ValueError("Choose crop or fit for the scene reference.")
                 scene.update(id=scene_id, reference_strategy=strategy, reference=reference, fit=fit, length=length,
                              job_id=previous.get(scene_id, {}).get("job_id"))
+                seed = entry.get("seed")
+                if seed is not None:
+                    seed = caps.integer(seed, "Seed")
+                    if not 0 <= seed < 2**32:
+                        raise ValueError("Seed must be between 0 and 4294967295.")
+                    scene["seed"] = seed
+                caption = text(entry.get("caption", ""), 160, "Caption")
+                if caption:
+                    duration_ms = round(length * 1000 / canvas["fps"])
+                    start = caps.integer(entry.get("caption_start_ms", 0), "Caption start")
+                    end = caps.integer(entry.get("caption_end_ms", duration_ms), "Caption end")
+                    if not 0 <= start < end <= duration_ms:
+                        raise ValueError("Caption timing must fit within its scene.")
+                    scene.update(caption=" ".join(caption.split()), caption_start_ms=start, caption_end_ms=end)
                 scenes.append(scene)
                 seen.add(scene_id)
             project.update(title=text(body.get("title", ""), 90, "Project title", required=True),
                            instruction=text(body.get("instruction", ""), 2000, "Story idea"),
                            visual_guide=text(body.get("visual_guide", project.get("visual_guide", "")),
                                              500, "Visual direction"), canvas=canvas, scenes=scenes)
+            duration = body.get("target_duration", project.get("target_duration"))
+            if duration is not None and (type(duration) is not int or not 1 <= duration <= 120):
+                raise ValueError("Choose a target duration between 1 and 120 seconds.")
+            if duration is not None:
+                project["target_duration"] = duration
+            if "export_options" in body:
+                project["export_options"] = self._export_options(body["export_options"])
             self._save(project)
             self._remember(key, digest, {"id": project["id"]})
             return project
+
+    def _editable_project(self, body, *, allow_archived=False):
+        project = self._project(body.get("id"))
+        if type(body.get("version")) is not int or body["version"] != project["version"]:
+            raise Conflict("This project changed in another request. Reload it before saving.")
+        if project.get("archived_at") and not allow_archived:
+            raise Conflict("Restore this archived project before editing it.")
+        return project
+
+    def manage_project(self, body):
+        action = body.get("action")
+        if action not in ("duplicate", "archive", "restore"):
+            raise ValueError("Choose a project action.")
+        with self.transaction():
+            key, digest, saved = self._existing("manage-project", body)
+            if saved:
+                return self._project(saved["id"])
+            project = self._editable_project(body, allow_archived=True)
+            if action == "duplicate":
+                if self.db.execute("SELECT count(*) FROM projects").fetchone()[0] >= MAX_PROJECTS:
+                    raise ValueError("This workspace reached the video project limit.")
+                for field in ("archived_at", "assembly_id"):
+                    project.pop(field, None)
+                project.update(id=str(uuid.uuid4()), version=0,
+                               title=text(body.get("title", ""), 90, "Project title", required=True))
+                for scene in project["scenes"]:
+                    scene.update(id=str(uuid.uuid4()), job_id=None)
+            elif action == "archive":
+                active = self.db.execute("""
+                    SELECT 1 FROM jobs WHERE state IN ('queued','preparing','generating','encoding')
+                    AND json_extract(data, '$.settings.project_id')=? LIMIT 1
+                """, (project["id"],)).fetchone()
+                if active:
+                    raise Conflict("Wait for this project's jobs to finish before archiving it.")
+                project["archived_at"] = project.get("archived_at") or time.time()
+            else:
+                project.pop("archived_at", None)
+            self._save(project)
+            self._remember(key, digest, {"id": project["id"]})
+            return project
+
+    def _project_outputs(self, project_id):
+        return [json.loads(row["data"]) for row in self.db.execute("""
+            SELECT data FROM jobs WHERE state='completed'
+            AND json_extract(data, '$.settings.project_id')=? ORDER BY ordinal DESC
+        """, (project_id,))]
+
+    def select_variant(self, body):
+        with self.transaction():
+            key, digest, saved = self._existing("select-variant", body)
+            if saved:
+                return saved
+            project = self._editable_project(body)
+            scene_id = identifier(body.get("scene_id"))
+            scene = next((scene for scene in project["scenes"] if scene["id"] == scene_id), None)
+            job = self._get(body.get("job_id"))
+            if (scene is None or job["kind"] != "video" or job["state"] != "completed"
+                    or job["settings"].get("project_id") != project["id"]
+                    or job["settings"].get("scene_id") != scene_id):
+                raise FileNotFoundError("This scene result is unavailable.")
+            if scene.get("job_id") and self._get(scene["job_id"])["state"] in ACTIVE:
+                raise Conflict("Wait for the current generation or cancel it first.")
+            scene["job_id"] = job["id"]
+            self._save(project)
+            result = {"id": project["id"], "version": project["version"]}
+            self._remember(key, digest, result)
+            return result
 
     def _scene_settings(self, project, scene, prior):
         prompt = "\n".join(filter(None, (scene["visual_prompt"], project.get("visual_guide"),
@@ -544,6 +675,7 @@ class CreatorQueue:
         result = self._settings({**project["canvas"], "length": scene["length"], "title": scene["title"],
                                  "prompt": prompt, "negative_prompt": scene["negative_prompt"],
                                  "reference": scene["reference"], "fit": scene["fit"],
+                                 "seed": scene.get("seed"),
                                  "steps": self.capabilities.get("fixed_steps") or (16 if scene["reference"] or prior else 20)})
         result.update(project_id=project["id"], scene_id=scene["id"])
         if prior:
@@ -551,7 +683,8 @@ class CreatorQueue:
         return result
 
     def _revision(self, project, scene, prior):
-        values = {key: value for key, value in scene.items() if key != "job_id"}
+        values = {key: value for key, value in scene.items() if key not in
+                  ("job_id", "caption", "caption_start_ms", "caption_end_ms")}
         parts = [project["canvas"], values, prior]
         if project.get("visual_guide"):
             parts.append(project["visual_guide"])
@@ -575,24 +708,36 @@ class CreatorQueue:
         with self.lock:
             project = self._project(project_id)
             states = self._project_states(project)
+            variants = {}
+            exports = []
+            for job in self._project_outputs(project["id"]):
+                summary = {key: job.get(key) for key in ("id", "kind", "state", "finished_at", "output")}
+                summary["settings"] = {key: job["settings"].get(key) for key in
+                                       ("title", "width", "height", "aspect", "length", "steps", "seed")}
+                if job["kind"] == "assembly":
+                    if len(exports) < 30:
+                        exports.append(summary)
+                else:
+                    choices = variants.setdefault(job["settings"]["scene_id"], [])
+                    if len(choices) < 12:
+                        choices.append(summary)
             for scene, status in zip(project["scenes"], states):
                 scene.update(status)
+                scene["variants"] = variants.get(scene["id"], [])
+            project["exports"] = exports
             if project.get("assembly_id"):
                 project["assembly"] = self._get(project["assembly_id"])
                 project["assembly_stale"] = (
                     any(item["stale"] for item in states)
                     or project["assembly"]["settings"]["clips"] != [s.get("job_id") for s in project["scenes"]]
+                    or project["assembly"]["settings"].get("edit") != self._project_edit(project)
                 )
             return project
 
     def estimate(self, body):
         with self.lock:
-            project = self._project(body.get("id"))
-            if body.get("version") != project["version"]:
-                raise Conflict("Reload the updated project before review.")
-            only = body.get("scene_id")
-            if only is not None and only not in {scene["id"] for scene in project["scenes"]}:
-                raise FileNotFoundError("Scene not found.")
+            project = self._editable_project(body)
+            selected = self._selected_scenes(project, body)
             samples = self._samples()
             historical = []
             count = 0
@@ -600,7 +745,7 @@ class CreatorQueue:
             for index, (scene, status) in enumerate(zip(project["scenes"], self._project_states(project))):
                 job = status["job"]
                 usable = job and not status["stale"] and job["state"] not in ("failed", "cancelled")
-                if (only and only != scene["id"]) or (only is None and usable):
+                if (selected and scene["id"] not in selected) or (not selected and usable):
                     continue
                 settings = self._scene_settings(
                     project, scene, "previous" if index and scene["reference_strategy"] == "previous_frame" else None,
@@ -614,17 +759,26 @@ class CreatorQueue:
             return {"generation_seconds": round(sum(historical)) if len(historical) == count else None,
                     "new_jobs": count, "sampled_jobs": len(historical), "playback_seconds": playback}
 
+    @staticmethod
+    def _selected_scenes(project, body):
+        explicit = body.get("scene_ids")
+        one = body.get("scene_id")
+        if explicit is None:
+            explicit = [] if one is None else [one]
+        elif one is not None or not isinstance(explicit, list) or not 1 <= len(explicit) <= MAX_SCENES:
+            raise ValueError("Select one or more scenes.")
+        selected = {identifier(value) for value in explicit}
+        if len(selected) != len(explicit) or not selected <= {scene["id"] for scene in project["scenes"]}:
+            raise FileNotFoundError("One of the selected scenes was not found.")
+        return selected
+
     def generate_project(self, body):
         with self.transaction():
             key, digest, saved = self._existing("generate-project", body)
             if saved:
                 return saved
-            project = self._project(body.get("id"))
-            if body.get("version") != project["version"]:
-                raise Conflict("Review the updated project before generating.")
-            only = body.get("scene_id")
-            if only is not None and only not in {scene["id"] for scene in project["scenes"]}:
-                raise FileNotFoundError("Scene not found.")
+            project = self._editable_project(body)
+            selected_ids = self._selected_scenes(project, body)
             jobs = []
             prior = None
             prior_usable = False
@@ -635,7 +789,7 @@ class CreatorQueue:
                 revision = self._revision(project, scene, reference)
                 unchanged = bool(job and not state["stale"] and job["settings"].get("revision") == revision)
                 usable = unchanged and job["state"] not in ("failed", "cancelled")
-                selected = (only == scene["id"]) if only else not usable
+                selected = scene["id"] in selected_ids if selected_ids else not usable
                 if selected:
                     if usable and job["state"] in ACTIVE:
                         raise Conflict("Cancel the active scene before regenerating it.")
@@ -659,33 +813,215 @@ class CreatorQueue:
         self.wake.set()
         return result
 
+    def _export_options(self, source):
+        if not isinstance(source, dict):
+            raise ValueError("Choose valid export settings.")
+        preset = source.get("preset", "project")
+        resolution = source.get("resolution", 0)
+        fps = source.get("fps", 0)
+        style = source.get("style", "outline")
+        burn = source.get("burn", False)
+        quality = source.get("quality", "high")
+        if (preset not in ("project", "vertical", "landscape", "square") or type(resolution) is not int
+                or resolution not in (0, 720, 1080) or type(fps) is not int or fps not in (0, 24, 30)
+                or style not in ("outline", "boxed", "amber") or type(burn) is not bool
+                or quality not in ("high", "compact")):
+            raise ValueError("Choose an available MP4 export preset, resolution, quality and frame rate.")
+        incoming = source.get("audio", [])
+        if not isinstance(incoming, list) or len(incoming) > 4:
+            raise ValueError("Add up to four local audio tracks.")
+        tracks = []
+        for item in incoming:
+            if not isinstance(item, dict):
+                raise ValueError("Choose an audio file and valid timing.")
+            name, kind = safe_name(item.get("file")), item.get("kind")
+            volume = item.get("volume", 1)
+            if Path(name).suffix.lower() not in media.AUDIO_FORMATS:
+                raise ValueError("Choose a supported audio file from Inputs.")
+            if kind not in ("narration", "background") or type(volume) not in (int, float) or not 0 <= volume <= 2:
+                raise ValueError("Choose a track type and volume between 0 and 200 percent.")
+            track = {"file": name, "kind": kind, "volume": volume}
+            for key, default in (("offset_ms", 0), ("trim_ms", 0), ("length_ms", 120000),
+                                 ("fade_in_ms", 0), ("fade_out_ms", 0)):
+                value = caps.integer(item.get(key, default), key)
+                if not 0 <= value <= 120000 or (key == "length_ms" and not value):
+                    raise ValueError("Track timing must be between zero and 120 seconds.")
+                track[key] = value
+            if track["fade_in_ms"] + track["fade_out_ms"] > track["length_ms"]:
+                raise ValueError("Audio fades must fit within the selected track length.")
+            tracks.append(track)
+        return {"preset": preset, "resolution": resolution, "fps": fps, "style": style,
+                "burn": burn, "quality": quality, "audio": tracks}
+
+    def _project_edit(self, project):
+        options = project.get("export_options")
+        captions = []
+        base = Fraction(0)
+        for scene in project["scenes"]:
+            if scene.get("caption"):
+                captions.append({"text": scene["caption"], "start_ms": round(base) + scene["caption_start_ms"],
+                                 "end_ms": round(base) + scene["caption_end_ms"]})
+            base += Fraction(scene["length"] * 1000, project["canvas"]["fps"])
+        if options is None and not captions:
+            return None
+        options = options or self._export_options({})
+        return {**options, "captions": captions, "crf": 19 if options["quality"] == "high" else 24,
+                "playback_ms": round(base)}
+
     def assemble(self, body):
         with self.transaction():
             key, digest, saved = self._existing("assemble", body)
             if saved:
                 return self._get(saved["id"])
-            project = self._project(body.get("id"))
-            if body.get("version") != project["version"]:
-                raise Conflict("Review the updated project before assembly.")
+            project = self._editable_project(body)
             clips = []
             for item in self._project_states(project):
                 job = item["job"]
                 if not job or item["stale"] or job["state"] != "completed":
                     raise Conflict("Generate every current scene before assembling the final video.")
                 clips.append(job["id"])
+            edit = self._project_edit(project)
+            if edit and edit["playback_ms"] > 120100:
+                raise ValueError("This export supports projects up to 120 seconds.")
             if project.get("assembly_id"):
                 existing = self._get(project["assembly_id"])
-                if existing["settings"]["clips"] == clips and existing["state"] not in ("cancelled", "failed"):
+                if (existing["settings"]["clips"] == clips and existing["settings"].get("edit") == edit
+                        and existing["state"] not in ("cancelled", "failed")):
                     self._remember(key, digest, {"id": existing["id"]})
                     return existing
             self._outstanding(1)
-            job = self._enqueue("assembly", {**project["canvas"], "clips": clips, "title": project["title"],
-                                            "project_id": project["id"]})
+            settings = {**project["canvas"], "clips": clips, "title": project["title"], "project_id": project["id"]}
+            if edit:
+                width, height = settings["output_width"], settings["output_height"]
+                ratio_unit = math.gcd(width, height)
+                w, h = {"vertical": (9, 16), "landscape": (16, 9), "square": (1, 1)}.get(
+                    edit["preset"], (width // ratio_unit, height // ratio_unit))
+                if edit["preset"] != "project" or edit["resolution"]:
+                    edge = edit["resolution"] or min(width, height)
+                    factor = max(2, 2 * round(edge / min(w, h) / 2))
+                    settings.update(output_width=w * factor, output_height=h * factor)
+                if max(settings["output_width"], settings["output_height"]) > 2560:
+                    raise ValueError("Choose a smaller resolution for this aspect ratio.")
+                settings.update(fps=edit["fps"] or settings["fps"], edit=edit)
+            job = self._enqueue("assembly", settings)
             project["assembly_id"] = job["id"]
             self._save(project)
             self._remember(key, digest, {"id": job["id"]})
         self.wake.set()
         return job
+
+    def _extension_plan(self, body):
+        if not self.image_conditioning:
+            raise ValueError("This video profile cannot continue from a frame. Choose an image-to-video profile in Apps.")
+        source = self._get(body.get("source_id"))
+        if source["kind"] not in ("video", "assembly") or source["state"] != "completed" or not source.get("output"):
+            raise Conflict("Choose a completed video to extend.")
+        original = source["settings"]
+        clips = original["clips"].copy() if source["kind"] == "assembly" else [source["id"]]
+        if body.get("replace_last") is True:
+            if not original.get("extension_sequence") or len(clips) < 2:
+                raise ValueError("Only a completed extension can be regenerated.")
+            clips.pop()
+        if len(clips) >= MAX_SCENES:
+            raise Conflict("This sequence already contains the maximum of 30 clips.")
+        tail = self._get(clips[-1])
+        if not tail.get("output", {}).get("last_frame_url"):
+            raise Conflict("The selected video has no available native final frame.")
+        previous = tail["settings"]
+        custom = text(body.get("prompt", ""), 2000, "Continuation prompt")
+        # Reuse the root description so repeated automatic extensions do not
+        # accumulate identical instructions in the next prompt.
+        original_prompt = previous.get("original_prompt", previous["prompt"])
+        continuity = (" Continue as one uninterrupted shot. Maintain the camera direction and apparent speed, "
+                      "framing, light, palette and subject appearance from the provided frame.")
+        settings = self._settings({
+            **previous, "length": body.get("length", previous["length"]),
+            "title": (original["title"][:70] + " · extension"),
+            "prompt": custom or original_prompt[:2000 - len(continuity)] + continuity,
+            "reference": None, "continue_from": tail["id"], "seed": body.get("seed"),
+            "steps": self.capabilities.get("fixed_steps") or 16,
+        })
+        self._check_dependency(tail, settings)
+        settings.update(continue_from=tail["id"], original_prompt=custom or original_prompt, extend_source=source["id"])
+        assembly = {key: original[key] for key in ("aspect", "width", "height", "output_width", "output_height", "fps", "title")}
+        if original.get("edit"):
+            assembly["edit"] = original["edit"]
+        assembly.update(extension_sequence=True, clips=clips, extend_source=source["id"])
+        return clips, settings, assembly
+
+    def estimate_extension(self, body):
+        with self.lock:
+            clips, settings, _ = self._extension_plan(body)
+            samples = self._samples().get(self._sample_key(settings), [])
+            benchmark = self.benchmarks.get(self._sample_key(settings))
+            lengths = next(item["frames"] for item in self.capabilities["native_sizes"]
+                           if tuple(item["size"]) == (settings["width"], settings["height"]))
+            return {"generation_seconds": round(statistics.median(samples) if samples else benchmark)
+                    if samples or benchmark else None, "clips": len(clips), "frames": settings["length"],
+                    "fps": settings["fps"], "qualified_lengths": lengths}
+
+    def extend(self, body):
+        with self.transaction():
+            key, digest, saved = self._existing("extend-video", body)
+            if saved:
+                return saved
+            clips, settings, assembly = self._extension_plan(body)
+            self._outstanding(2)
+            clip = self._enqueue("video", settings)
+            final = self._enqueue("assembly", {**assembly, "clips": [*clips, clip["id"]]})
+            result = {"clip_id": clip["id"], "assembly_id": final["id"]}
+            self._remember(key, digest, result)
+        self.wake.set()
+        return result
+
+    def ambient_loop(self, body):
+        with self.transaction():
+            key, digest, saved = self._existing("ambient-loop", body)
+            if saved:
+                return self._get(saved["id"])
+            source = self._get(body.get("source_id"))
+            repeats = caps.integer(body.get("repeats"), "Loop count")
+            output = source.get("output")
+            if source["kind"] not in ("video", "assembly") or source["state"] != "completed" or not output:
+                raise Conflict("Choose a completed Studio clip or export to repeat.")
+            if output.get("vtt_url") and not output.get("burned_captions"):
+                raise ValueError("Burn captions into the source video before creating a loop.")
+            if not 2 <= repeats or output["duration_seconds"] * repeats > media.MAX_LOOP_SECONDS:
+                raise ValueError("Choose at least two repeats and a combined length of up to three hours.")
+            estimated_bytes = (output["bytes"] + 65536) * repeats + 32 * 1024**2
+            if estimated_bytes > media.MAX_LOOP_BYTES:
+                raise ValueError("Choose fewer repeats or use a smaller source export to stay within 4 GiB.")
+            if self.db.execute("""
+                SELECT 1 FROM jobs WHERE state IN ('queued','preparing','generating','encoding')
+                AND json_extract(data, '$.kind')='ambient' LIMIT 1
+            """).fetchone():
+                raise Conflict("Wait for the current long-form export to finish.")
+            self._outstanding(1)
+            self._workspace_space(estimated_bytes, include_queue=True)
+            settings = {key: source["settings"][key] for key in ("output_width", "output_height", "fps", "title")}
+            settings.update(repeats=repeats, ambient_source=source["id"])
+            job = self._enqueue("ambient", settings)
+            self._remember(key, digest, {"id": job["id"]})
+        self.wake.set()
+        return job
+
+    def estimate_loop(self, body):
+        source_id = body.get("source_id")
+        with self.lock:
+            source = self._get(source_id)
+            if source["kind"] not in ("video", "assembly") or source["state"] != "completed":
+                raise Conflict("Choose a completed Studio clip or export to preview its loop cut.")
+            if source["output"]["bytes"] > media.MAX_MEDIA_BYTES:
+                raise ValueError("Choose a smaller source export for the loop preview.")
+        if not self.execution_slot.acquire(blocking=False):
+            return {"preview_busy": True}
+        try:
+            context, _ = self.open_media(source_id, "video")
+            with context as stream:
+                return media.assess_loop_seam(stream)
+        finally:
+            self.execution_slot.release()
+            self.wake.set()
 
     def _take(self):
         with self.transaction():
@@ -694,7 +1030,8 @@ class CreatorQueue:
             while row := self.db.execute("SELECT data FROM jobs WHERE state='queued' ORDER BY ordinal LIMIT 1").fetchone():
                 job = json.loads(row["data"])
                 parent = job["settings"].get("continue_from")
-                if parent and self._get(parent)["state"] != "completed":
+                dependencies = job["settings"].get("clips", []) if job["kind"] == "assembly" else [parent] if parent else []
+                if any(self._get(dependency)["state"] != "completed" for dependency in dependencies):
                     self._finish(job, "failed", "The preceding clip did not complete. Generate it before retrying this scene.")
                     continue
                 job.update(state="preparing", started_at=time.time())
@@ -926,7 +1263,7 @@ class CreatorQueue:
             if job["kind"] == "video":
                 sources = [self._generate(job, stage)]
                 continuity = stage / "last-frame.png" if self.image_conditioning else None
-            else:
+            elif job["kind"] == "assembly":
                 sources = []
                 for clip in settings["clips"]:
                     with self.lock:
@@ -937,15 +1274,38 @@ class CreatorQueue:
                     sources.append((path, (saved["width"], saved["height"]), saved["frames"], saved["fps"]))
                 continuity = None
             self._state(job_id, "encoding")
-            output = media.encode_mp4(sources, scratch, (settings["output_width"], settings["output_height"]),
-                                      settings["fps"], lambda: self._check(job_id, space=True), continuity=continuity)
+            edit = settings.get("edit")
+            if job["kind"] == "ambient":
+                with self.lock:
+                    saved = self._get(settings["ambient_source"])["output"]
+                name = safe_name(saved["filename"])
+                output = media.loop_mp4(lambda: media.open_owned(self.outputs, name), scratch,
+                                        settings["repeats"], saved, lambda: self._check(job_id, space=True))
+            else:
+                output = media.encode_mp4(sources, scratch, (settings["output_width"], settings["output_height"]),
+                                          settings["fps"], lambda: self._check(job_id, space=True), continuity=continuity,
+                                          edit=edit, audio_root=self.base,
+                                          trim_boundaries=settings.get("extension_sequence", False) and not edit)
             filename = slug(settings["title"]) + "-" + job_id + ".mp4"
+            subtitle_files = {}
+            for kind in ("srt", "vtt") if edit and edit.get("captions") else ():
+                sidecar = stage / f"captions.{kind}"
+                sidecar.write_text(media.subtitle_text(edit["captions"], vtt=kind == "vtt"), encoding="utf-8")
+                subtitle_files[kind] = sidecar
             with self.transaction():
                 job = self._get(job_id)
                 if job["cancel_requested"] or self.closed.is_set():
                     raise Cancelled
                 os.link(scratch, self.outputs / filename)
                 output.update(filename=filename, url=f"api/creator/media/{job_id}/video")
+                for kind, sidecar in subtitle_files.items():
+                    os.link(sidecar, self.outputs / (filename.removesuffix(".mp4") + "." + kind))
+                    output[f"{kind}_url"] = f"api/creator/media/{job_id}/{kind}"
+                if edit:
+                    output.update(exported_audio=bool(edit["audio"]), burned_captions=edit["burn"],
+                                  frame_rate_converted=any(source[3] != settings["fps"] for source in sources),
+                                  scaled=any(source[1] != (settings["output_width"], settings["output_height"])
+                                             for source in sources))
                 if continuity:
                     output["last_frame_url"] = f"api/creator/media/{job_id}/last-frame"
                 job["output"] = output
@@ -954,6 +1314,8 @@ class CreatorQueue:
             scratch.unlink(missing_ok=True)
             (stage / "native.webm").unlink(missing_ok=True)
             (stage / "native.mkv").unlink(missing_ok=True)
+            (stage / "captions.srt").unlink(missing_ok=True)
+            (stage / "captions.vtt").unlink(missing_ok=True)
 
     def _run(self):
         while not self.closed.is_set():

@@ -18,6 +18,11 @@ install -d -m 0750 "${output_dir}"
 temporary=$(mktemp -d)
 trap 'rm -rf -- "${temporary}"' EXIT
 cp -a "${source_dir}/coresome" "${temporary}/coresome"
+if [[ -f ${source_dir}/examples/training_dataset.py ]]; then
+  install -d -m 0755 "${temporary}/coresome/training_helpers"
+  install -m 0644 "${source_dir}/examples/finetune_lora.py" "${source_dir}/examples/training_dataset.py" \
+    "${temporary}/coresome/training_helpers/"
+fi
 if [[ -d ${source_dir}/models/cache ]]; then
   install -d -m 0755 "${temporary}/coresome/model_cache_manifests"
   install -m 0644 "${source_dir}"/models/cache/*.json \

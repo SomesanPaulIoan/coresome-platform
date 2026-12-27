@@ -9,13 +9,16 @@ paths, or shell commands.
 from __future__ import annotations
 
 import hashlib
+import http.client
 import math
 import json
 import mimetypes
 import os
+import queue
 import re
 import secrets
 import shutil
+import socket
 import subprocess
 import tempfile
 import sys
@@ -25,6 +28,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+from contextlib import closing
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -350,6 +354,173 @@ JOBS: dict[str, dict[str, Any]] = {}
 CREATOR: CreatorQueue | None = None
 STORYBOARD_MODELS = {"qwen2.5-coder:7b"}
 STORYBOARD_LOCK = threading.Lock()
+CHAT_LOCK = threading.Lock()
+ACTIVE_CHAT: dict[str, Any] = {}
+CHAT_DEADLINE = 180
+TRAINING = None
+
+
+def _training_studio():
+    global TRAINING
+    with STATE_LOCK:
+        if TRAINING is None:
+            if __package__:
+                from . import training_studio
+            else:
+                sys.path.insert(0, str(Path(__file__).resolve().parent))
+                try:
+                    import training_studio
+                finally:
+                    sys.path.pop(0)
+            TRAINING = training_studio.TrainingStudio(WORKSPACE / "Training",
+                                                      Path(__file__).with_name("finetune_lora.py"))
+        return TRAINING
+
+
+def _playground_payload(body, available):
+    allowed = {"model", "messages", "max_tokens", "temperature", "top_p", "seed"}
+    model = body.get("model")
+    if set(body) - allowed or not isinstance(model, str) or model not in available:
+        raise ValueError("Select an installed model and supported generation settings.")
+    messages = body.get("messages")
+    if not isinstance(messages, list) or not 1 <= len(messages) <= 25:
+        raise ValueError("Send one to 25 messages.")
+    roles = []
+    total = 0
+    for entry in messages:
+        if not isinstance(entry, dict) or set(entry) != {"role", "content"}:
+            raise ValueError("Messages may contain only a role and text.")
+        role, content = entry["role"], entry["content"]
+        if role not in ("system", "user", "assistant") or not isinstance(content, str) or not content.strip():
+            raise ValueError("Each message needs a supported role and non-empty text.")
+        total += len(content)
+        roles.append(role)
+    conversation = roles[1:] if roles[0] == "system" else roles
+    if total > 12_000 or conversation != ["user", "assistant"] * (len(conversation) // 2) + ["user"]:
+        raise ValueError("Send alternating user and assistant messages ending with a user message, up to 12,000 characters.")
+    limit = 2048 if model.startswith("deepseek-r1:") else 512
+    tokens = body.get("max_tokens", 128)
+    if type(tokens) is not int or not 1 <= tokens <= limit:
+        raise ValueError(f"Choose between 1 and {limit} output tokens for this model.")
+    context_limit = 1024 if model == "qwen2.5:0.5b" else 4096
+    payload = _ollama_chat_payload(model, messages[-1]["content"], max_tokens=tokens, context_length=context_limit,
+                                   allow_thinking=model.startswith("deepseek-r1:"))
+    payload.update(messages=messages, stream=True)
+    for key, low, high in (("temperature", 0, 2), ("top_p", 0.01, 1)):
+        if key in body:
+            value = body[key]
+            if type(value) not in (int, float) or not low <= value <= high:
+                raise ValueError(f"{key} must be between {low} and {high}.")
+            payload["options"][key] = value
+    if "seed" in body:
+        seed = body["seed"]
+        if type(seed) is not int or not 0 <= seed < 2**31:
+            raise ValueError("Seed must be an integer between 0 and 2147483647.")
+        payload["options"]["seed"] = seed
+    return payload
+
+
+def _playground_events(payload, upstream, started, warm_seconds=None):
+    content_seen = False
+    size = 0
+    while raw := upstream.readline(65537):
+        size += len(raw)
+        if len(raw) > 65536 or size > 1024 * 1024:
+            raise ValueError("The model response exceeded its stream limit.")
+        event = json.loads(raw)
+        if not isinstance(event, dict) or event.get("error"):
+            raise ValueError("The inference engine returned an error.")
+        message = event.get("message") or {}
+        token = message.get("content")
+        if isinstance(token, str) and token:
+            delta = {"type": "delta", "text": token}
+            if not content_seen:
+                delta["first_text_seconds"] = round(time.monotonic() - started, 3)
+                content_seen = True
+            yield delta
+        if event.get("done") is True:
+            metrics = {"type": "done", "context_limit": payload["options"]["num_ctx"]}
+            if warm_seconds is not None:
+                metrics["warm_seconds"] = warm_seconds
+            for source, target in (("eval_count", "output_tokens"), ("prompt_eval_count", "input_tokens"),
+                                   ("load_duration", "load_seconds"), ("eval_duration", "evaluation_seconds")):
+                value = event.get(source)
+                if type(value) is int and value >= 0:
+                    metrics[target] = value if source.endswith("_count") else round(value / 1e9, 6)
+            if metrics.get("evaluation_seconds") and metrics.get("output_tokens"):
+                metrics["tokens_per_second"] = round(metrics["output_tokens"] / metrics["evaluation_seconds"], 2)
+            yield metrics
+            return
+    raise ValueError("The inference stream ended before completion.")
+
+
+def _run_playground(payload, port, session):
+    events, stopped = session["events"], session["stopped"]
+
+    def send(event):
+        while not stopped.is_set():
+            try:
+                events.put(event, timeout=0.25)
+                return
+            except queue.Full:
+                continue
+
+    def connect(timeout):
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=timeout)
+        connection.connect()
+        with CHAT_LOCK:
+            session["socket"] = connection.sock
+            if stopped.is_set():
+                connection.close()
+                raise ConnectionAbortedError
+        return connection
+
+    started = time.monotonic()
+    warm_seconds = None
+    try:
+        status, processes = _upstream_json("/api/ps", timeout=5)
+        if status != 200:
+            raise ValueError
+        resident = any(row.get("model", row.get("name")) == payload["model"]
+                       and row.get("context_length") == payload["options"]["num_ctx"]
+                       for row in processes.get("models", []))
+        if not resident:
+            send({"type": "loading"})
+            warm_started = time.monotonic()
+            body = {"model": payload["model"], "prompt": "Ready", "raw": True, "stream": False,
+                    "options": {"num_ctx": payload["options"]["num_ctx"], "num_predict": 1}}
+            with closing(connect(min(CHAT_DEADLINE, 70))) as warm:
+                warm.request("POST", "/api/generate", json.dumps(body).encode(), {"Content-Type": "application/json"})
+                with warm.getresponse() as response:
+                    if response.status != 200 or json.loads(response.read(65536)).get("done") is not True:
+                        raise ValueError
+            warm_seconds = round(time.monotonic() - warm_started, 3)
+        with closing(connect(CHAT_DEADLINE)) as connection:
+            connection.request("POST", "/api/chat", json.dumps(payload).encode(),
+                               {"Content-Type": "application/json", "Connection": "close"})
+            with connection.getresponse() as upstream:
+                if upstream.status != 200:
+                    raise ValueError
+                for event in _playground_events(payload, upstream, started, warm_seconds):
+                    send(event)
+                    if stopped.is_set():
+                        break
+    except (OSError, ValueError, TypeError, AttributeError, http.client.HTTPException):
+        send({"type": "error", "message": "Inference ended early. Try a shorter prompt or retry."})
+    finally:
+        with CHAT_LOCK:
+            if ACTIVE_CHAT.get("session") is session:
+                ACTIVE_CHAT.clear()
+
+
+def _stop_playground(session):
+    with CHAT_LOCK:
+        session["stopped"].set()
+        if session.get("socket") is not None:
+            try:
+                session["socket"].shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
 
 
 def _creator_selected() -> bool:
@@ -386,6 +557,10 @@ def _creator_controls(model):
     return {
         **creator_capabilities.capability(model, studio=True),
         "local_storyboard": creator_storyboard_cpu.available(),
+        "project_management": True,
+        "edited_exports": True,
+        "video_extension": creator_capabilities.capability(model, studio=True)["image_conditioning"],
+        "ambient_loop": True,
     }
 
 
@@ -470,6 +645,9 @@ def _upstream_json(
 
 
 def _healthy() -> bool:
+    if _kind() == "training":
+        model = MODEL_CACHE_ROOT / "qwen3-0.6b" / "model.safetensors"
+        return model.is_file() and bool(os.statvfs(model).f_flag & os.ST_RDONLY)
     if _kind() == "audio":
         return _audio_model_state()["state"] == "ready"
     path = "/system_stats" if _kind() == "comfyui" else "/api/version"
@@ -1446,6 +1624,12 @@ def _submit_qwen_image(body: dict[str, Any]) -> dict[str, Any]:
 
 def _meta() -> dict[str, Any]:
     usage = shutil.disk_usage(WORKSPACE)
+    if _kind() == "training":
+        return {
+            "kind": "training", "name": "Training Studio", "models": [], "workflows": ["lora"],
+            "upstream_healthy": _healthy(),
+            "storage": {"total_bytes": usage.total, "used_bytes": usage.used, "free_bytes": usage.free},
+        }
     if _kind() == "audio":
         models = [
             {
@@ -1525,6 +1709,7 @@ def _meta() -> dict[str, Any]:
     return {
         "kind": "ollama",
         "name": "Ollama",
+        "streaming_chat": True,
         "upstream_healthy": _healthy(),
         "models": _ollama_models(),
         "storyboard_models": sorted(STORYBOARD_MODELS),
@@ -1623,6 +1808,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         parsed = urllib.parse.urlsplit(self.path)
         try:
+            if parsed.path.startswith("/api/training/") and _kind() == "training":
+                self._get_training(parsed.path)
+                return
             if parsed.path.startswith("/api/creator/"):
                 self._get_creator(parsed)
                 return
@@ -1667,6 +1855,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         parsed = urllib.parse.urlsplit(self.path)
         try:
+            if _kind() == "training":
+                self._post_training(parsed.path)
+                return
             if parsed.path.startswith("/api/creator/"):
                 self._post_creator(parsed.path)
                 return
@@ -1676,6 +1867,9 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Use Creator Studio to queue a clip for the selected model.")
             if parsed.path == "/api/storyboard" and _kind() == "ollama":
                 self._json(200, _storyboard(self._json_body()))
+                return
+            if parsed.path == "/api/chat/stream" and _kind() == "ollama":
+                self._stream_playground(self._json_body())
                 return
             if parsed.path == "/api/models/download":
                 if _qwen_image_selected():
@@ -1809,11 +2003,86 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             self._json(502, {"error": "application operation failed"})
 
+    def _get_training(self, path):
+        studio = _training_studio()
+        if path == "/api/training/runs":
+            self._json(200, studio.list())
+            return
+        route = re.fullmatch(r"/api/training/runs/([a-f0-9]{32})(?:/artifact/([a-z0-9_.-]+))?", path)
+        if not route:
+            raise FileNotFoundError
+        run_id, filename = route.groups()
+        if filename is None:
+            self._json(200, studio.detail(run_id))
+        else:
+            with studio.artifact(run_id, filename) as stream:
+                self._serve_stream(stream, filename, download=True)
+
+    def _post_training(self, path):
+        if not _healthy():
+            raise FileNotFoundError("The training model is unavailable.")
+        studio = _training_studio()
+        if path == "/api/training/dataset":
+            self._json(200, studio.validate(self._json_body()))
+            return
+        if path == "/api/training/runs":
+            self._json(202, studio.start(self._json_body()))
+            return
+        route = re.fullmatch(r"/api/training/runs/([a-f0-9]{32})/(stop|resume)", path)
+        if not route:
+            raise FileNotFoundError
+        run_id, action = route.groups()
+        body = self._json_body()
+        self._json(202, studio.cancel(run_id) if action == "stop" else studio.resume(run_id, body))
+
+    def _stream_playground(self, body):
+        available = {item["id"] for item in _ollama_models() if item["state"] == "ready"}
+        payload = _playground_payload(body, available)
+        session = {"events": queue.Queue(maxsize=24), "stopped": threading.Event()}
+        worker = threading.Thread(target=_run_playground, args=(payload, _upstream_port(), session), daemon=True)
+        with CHAT_LOCK:
+            if ACTIVE_CHAT:
+                raise CreatorConflict("A generation is already running in this instance.")
+            ACTIVE_CHAT["session"] = session
+            try:
+                worker.start()
+            except RuntimeError:
+                ACTIVE_CHAT.clear()
+                raise
+        self.close_connection = True
+        deadline = time.monotonic() + CHAT_DEADLINE
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Accel-Buffering", "no")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            while True:
+                try:
+                    event = session["events"].get(timeout=1)
+                except queue.Empty:
+                    event = {"type": "ping"} if worker.is_alive() and time.monotonic() < deadline else {
+                        "type": "error", "message": "Inference did not finish in time.",
+                    }
+                self.wfile.write(json.dumps(event, separators=(",", ":")).encode() + b"\n")
+                if event["type"] in ("done", "error"):
+                    break
+                if time.monotonic() >= deadline:
+                    self.wfile.write(b'{"type":"error","message":"Inference reached the request time limit."}\n')
+                    break
+        except OSError:
+            pass
+        finally:
+            _stop_playground(session)
+
     def _get_creator(self, parsed) -> None:
         queue = _creator()
         parts = parsed.path.removeprefix("/api/creator/").split("/")
         if parts == ["queue"]:
             self._json(200, queue.snapshot())
+        elif parts == ["references"]:
+            self._json(200, queue.reference_library())
         elif len(parts) == 2 and parts[0] == "projects":
             self._json(200, queue.project(parts[1]))
         elif len(parts) == 2 and parts[0] == "jobs":
@@ -1867,16 +2136,24 @@ class Handler(BaseHTTPRequestHandler):
         handlers = {
             "jobs": (queue.submit, 202),
             "projects/save": (queue.save_project, 200),
+            "projects/manage": (queue.manage_project, 200),
+            "projects/select-variant": (queue.select_variant, 200),
             "projects/estimate": (queue.estimate, 200),
             "projects/generate": (queue.generate_project, 202),
             "projects/assemble": (queue.assemble, 202),
+            "extensions/estimate": (queue.estimate_extension, 200),
+            "extensions": (queue.extend, 202),
+            "exports/loop": (queue.ambient_loop, 202),
+            "exports/loop-estimate": (queue.estimate_loop, 200),
         }
         if route in handlers:
             handler, status = handlers[route]
             self._json(status, handler(body))
             return
-        if route == "queue/resume":
-            self._json(200, queue.resume())
+        queue_actions = {"queue/resume": queue.resume, "queue/pause": queue.pause,
+                         "queue/cancel-queued": queue.cancel_queued}
+        if route in queue_actions:
+            self._json(200, queue_actions[route]())
             return
         action = re.fullmatch(r"jobs/([0-9a-f-]{36})/(cancel|retry)", route)
         if not action:
@@ -1911,7 +2188,10 @@ class Handler(BaseHTTPRequestHandler):
             status = HTTPStatus.PARTIAL_CONTENT
         length = end - start + 1
         self.send_response(status)
-        self.send_header("Content-Type", mimetypes.guess_type(filename)[0] or "application/octet-stream")
+        content_type = "text/vtt; charset=utf-8" if filename.endswith(".vtt") else (
+            mimetypes.guess_type(filename)[0] or "application/octet-stream"
+        )
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(length))
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Cache-Control", "no-store")
@@ -1940,7 +2220,7 @@ class Server(ThreadingHTTPServer):
 
 def main() -> int:
     kind = _kind()
-    if kind not in {"comfyui", "ollama", "audio"}:
+    if kind not in {"comfyui", "ollama", "audio", "training"}:
         raise SystemExit("unsupported CORESOME_APPLICATION_KIND")
     server = Server(("127.0.0.1", APP_PORT), Handler)
     if _creator_selected():

@@ -245,7 +245,15 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://coresome.eu/docs/creator-studio-projects</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://coresome.eu/docs/fine-tuning</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://coresome.eu/docs/training-datasets</loc>
     <priority>0.7</priority>
   </url>
   <url>

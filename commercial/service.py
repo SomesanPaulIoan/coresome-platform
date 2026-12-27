@@ -9679,7 +9679,7 @@ class CommercialService:
             return "jupyterlab" in capabilities
         if tool == "application":
             return bool(
-                application_kind in {"comfyui", "ollama", "audio"}
+                application_kind in {"comfyui", "ollama", "audio", "training"}
                 and "application-proxy" in capabilities
             )
         return False
@@ -9692,6 +9692,8 @@ class CommercialService:
             return "ollama"
         if template_id == "audio-transcribe":
             return "audio"
+        if template_id == "pytorch-finetune":
+            return "training"
         return ""
 
     @staticmethod

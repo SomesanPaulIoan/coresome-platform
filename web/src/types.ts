@@ -247,7 +247,7 @@ export type ApplicationCatalogEntry = {
   description: string;
   action_label: string;
   browser_mode: "terminal" | "jupyter" | "guided" | "none";
-  application_kind: "comfyui" | "ollama" | "audio" | null;
+  application_kind: "comfyui" | "ollama" | "audio" | "training" | null;
   models: Array<{
     id: string;
     name: string;
@@ -597,7 +597,7 @@ export type WorkspaceAccess = {
     jupyter: boolean;
     application?: boolean;
   };
-  application_kind?: "comfyui" | "ollama" | "audio" | null;
+  application_kind?: "comfyui" | "ollama" | "audio" | "training" | null;
   application?: {
     kind: "comfyui" | "ollama" | "audio";
     template_id: string;

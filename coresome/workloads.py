@@ -1208,7 +1208,21 @@ class InstancesManager:
     def _application_kind(spec: dict[str, Any]) -> str:
         contract = spec.get("template_qualification") or {}
         template_id = str(contract.get("template_id") or "")
+        if (template_id == "pytorch-finetune" and contract.get("registry_digest") ==
+                "sha256:a355091411dacb45f1ada84689be0fdd9efb97f852199c1e194d5b696ac70040"
+                and contract.get("gpu_model") == "NVIDIA GeForce RTX 5080"
+                and spec.get("image_id") == "sha256:0c81c93f654fab9d4928edc9879624d3b5be7efa6173095ad3a76e41a70fe776"
+                and len(set(spec.get("gpu_uuids") or ())) == 1
+                and contract.get("signature_required") is True and contract.get("sbom_required") is True
+                and any(item.get("cache_id") == "qwen3-0.6b" and item.get("revision") ==
+                        "c1899de289a04d12100db370d81485cdf75e47ca" for item in spec.get("model_cache_mounts") or ())):
+            return "training"
         return APPLICATION_TEMPLATE_KINDS.get(template_id, "")
+
+    @staticmethod
+    def _training_helper_source(name: str) -> Path:
+        packaged = Path(__file__).with_name("training_helpers")
+        return (packaged if packaged.is_dir() else Path(__file__).resolve().parents[1] / "examples") / name
 
     @staticmethod
     def _application_profile(spec: dict[str, Any]) -> str:
@@ -1384,6 +1398,11 @@ class InstancesManager:
                 source.read_bytes(),
                 0o444,
             )
+        if application_kind == "training":
+            source = Path(__file__).with_name("training_studio.py")
+            self._atomic_runtime_write(runtime / source.name, source.read_bytes(), 0o444)
+            for name in ("finetune_lora.py", "training_dataset.py"):
+                self._atomic_runtime_write(runtime / name, self._training_helper_source(name).read_bytes(), 0o444)
         if jupyter_enabled:
             access_path_id = self._valid_access_path_id(access_path_id)
             token_path = runtime / "jupyter-token"
@@ -1998,6 +2017,12 @@ class InstancesManager:
                         "Jupyter instance token is unavailable"
                     )
             application_kind = self._application_kind(spec)
+            if application_kind == "training":
+                for source in (Path(__file__).with_name("training_studio.py"),
+                               self._training_helper_source("finetune_lora.py"),
+                               self._training_helper_source("training_dataset.py")):
+                    if not hmac.compare_digest(source.read_bytes(), (runtime / source.name).read_bytes()):
+                        raise WorkloadError(f"workspace runtime helper diverges: {source.name}")
             application_config = runtime / "application.json"
             if application_kind:
                 configured = json.loads(

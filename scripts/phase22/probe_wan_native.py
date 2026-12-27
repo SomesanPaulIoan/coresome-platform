@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.request
 from pathlib import Path
 
 import av
@@ -46,6 +47,10 @@ def temperatures():
 def main():
     width, height, frames = CASE
     fps = 16
+    with urllib.request.urlopen("http://127.0.0.1:8899/api/meta", timeout=10) as response:
+        managed_profile = json.load(response)["creator_studio"]
+    if managed_profile["fps"] != 16 or managed_profile["image_conditioning"] is not False:
+        raise RuntimeError("The four-GPU allocation did not expose the expected managed T2V runtime.")
     prompt = ("An original miniature amber-glass lighthouse on a teal basalt island, viewed from a small boat "
               "at dusk. Gentle swells move through pale silver mist as the camera glides slowly toward the island. "
               "Leave space above and below the lighthouse. Warm light reflects in the nearby water.")
@@ -71,7 +76,7 @@ def main():
                     while process.poll() is None:
                         for gpu, measured in temperatures().items():
                             peaks[gpu] = tuple(map(max, zip(peaks[gpu], measured)))
-                        if time.monotonic() - started > 1050 or max(sample[1] for sample in peaks.values()) >= 82:
+                        if time.monotonic() - started > WORKER_DEADLINE or max(sample[1] for sample in peaks.values()) >= 82:
                             raise RuntimeError("The candidate reached its elapsed-time or temperature limit.")
                         time.sleep(2)
                     if process.returncode:
@@ -98,6 +103,7 @@ def main():
         print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
             "model": "Wan 2.2 T2V-A14B FP8", "native_width": width, "native_height": height,
             "native_frames": frames, "native_fps": fps, "native_seconds": frames / fps,
+            "deployed_native_sizes": managed_profile["native_sizes"],
             "steps": 20, "seed": settings["seed"], "runtime": runtime,
             "driver_peak_mib_and_celsius": list(peaks.values()), "visible_gpu_ids": list(peaks),
             "container_peak_bytes": int(Path("/sys/fs/cgroup/memory.peak").read_text()),

@@ -1,0 +1,42 @@
+# Creator Studio Pro and Advanced AI production acceptance
+
+## Release controls
+
+Phase 21.2 was the production baseline at source commit `cb16909`. The commercial service and workspace gateway reported `phase21-2-creative-3d5ad80c20`. The initial inventory found 20 GPUs on four online hosts, including four in a production rental at the time of the sanitized baseline. [Baseline inventory](evidence/phase22/fleet-baseline.json) · [Phase 21.2 production evidence](PHASE_21_2_PREMIUM_CREATIVE_AI_REPORT.md)
+
+The sprint used disposable scheduler-owned canaries. It preserved existing compute and workspace ownership and did not add real funding, invoice or promotional-credit operations. Admission for a new customer profile still requires an exact signed image, approved model revisions, host/GPU/topology checks and live capacity. Founding Beta remains invitation-only.
+
+Agent `0.4.24-wan-native` is active on Rig 2 with the qualified 81-frame vertical T2V-A14B preset. The release records unchanged miner identities and power limits for all five GPUs during activation. The guided training, new Creator Studio workflow and managed streaming work are tracked separately for release. [Agent deployment evidence](evidence/phase22/wan-native/production-agent.json)
+
+## Baseline catalog
+
+| Existing model | Live catalog GPU scope | Hourly USD |
+| --- | --- | ---: |
+| FLUX.2 Klein 4B FP8 | 1 × RTX 5080 | $0.27 |
+| Wan 2.2 TI2V 5B | 1 × RTX 4090 | $0.35 |
+| Wan 2.2 T2V-A14B FP8 | 4 × RTX 4090 | $1.40 |
+| Wan 2.2 I2V-A14B FP8 | 5 × RTX 5080 | $1.35 |
+| Qwen-Image-2512 FP8 | 4 × RTX 5080 | $1.08 |
+
+The one- and four-RTX 4090 offers did not have the same availability while a workload held four RTX 4090s. A price remains distinct from an available signed quote.
+
+A separate read-only verification received all five signed quotes at the rates above, each with a zero hourly stopped total. The quote and the availability snapshot were read independently while internal qualification was active. [Signed quote checks](evidence/phase22/live-catalog-quotes.json)
+
+## What physical acceptance covers
+
+- Four RTX 4090s produced 81 native 480 × 832 frames at 16 fps on the pinned A14B FP8 worker. Every exported frame decoded. The fifth miner kept its container identity in the successful serial run.
+- One RTX 5080 validated an original text dataset and ran Qwen3 0.6B LoRA. The job checkpointed, stopped, resumed, exported a safetensors adapter and compared base and adapter outputs. A separate process loaded the saved CLI adapter.
+- Physical RTX 4080 SUPER and RTX 5080 Ollama experiments established that the native routes complete. Managed stream readiness remains a release gate.
+- The signed creative runtime passed isolated media tests for resized H.264, AAC mixing, subtitle escaping, exact export timing and bounded long-form remuxing. Browser evidence uses fixtures with measured project media and metrics. Mobile results are emulation.
+
+## Regression evidence
+
+The full backend suite ran 588 tests with isolated PostgreSQL, including scheduler, billing, storage and workspace authentication. Three media cases were skipped in that Python environment. The signed creative image ran 25 workflow and media tests successfully, including the exact 121-frame MP4 duration regression. The frontend type check and production build passed. Documentation validation covered 41 articles, 312 headed sections, 83 sitemap URLs and 58 code examples.
+
+Creator Studio browser checks covered Chromium and WebKit and tested widths of 1440, 1140, 820 and 390 pixels across light and dark themes. Axe reported zero violations at those widths. The guided training fixture reported zero violations on Chromium. [Creator Studio browser record](evidence/phase22/creator-browser.json) · [Training Studio browser record](evidence/phase23/training-browser.json)
+
+## Remaining release gates
+
+The browser inference-key service, managed cold streaming readiness, full larger-model matrix, and any newly enabled TTS voices need separate verified acceptance. Candidate features must be admitted by exact scope. Owner/customer browser acceptance requiring a fresh MFA session remains a manual item if a valid authenticated session is unavailable. The independent shared-kernel and NVIDIA security review remains outstanding.
+
+[Creator Studio report](PHASE_22_CREATOR_STUDIO_PRO_REPORT.md) · [Training Studio report](PHASE_23_ADVANCED_AI_TRAINING_REPORT.md) · [Creative evidence](evidence/phase22/) · [Training evidence](evidence/phase23/)

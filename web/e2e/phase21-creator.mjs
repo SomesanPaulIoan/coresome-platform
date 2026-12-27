@@ -25,6 +25,7 @@ const i2vCaps = JSON.parse(execFileSync("python3", ["-c", "import json;from core
 const i2vVideo = readFileSync(resolve(repo, "docs/evidence/phase21-2/wan-i2v-managed-vertical.mp4"));
 let premiumMode = false;
 let imageToVideoMode = false;
+let proMode = false;
 const jobs = new Map();
 const projects = new Map();
 const uploaded = new Map();
@@ -167,10 +168,33 @@ const server = createServer(async (request, response) => {
   }
   if (action === "storyboard/validate") return body.plan?.scenes?.length
     ? json(response, body.plan) : json(response, { error: "An AI storyboard needs one to eight scenes." }, 400);
+  if (action === "extensions/estimate") return json(response, {
+    generation_seconds: 40, frames: body.length || 81, fps: 24, qualified_lengths: [49, 81],
+  });
+  if (action === "extensions") {
+    assert.equal(body.length, 81);
+    const source = jobs.get(body.source_id);
+    const clip = queue({ ...source.settings, title: "Flight continuation" });
+    const assembly = videoJob({ ...source.settings, title: "Extended preview", extension_sequence: true }, "encoding", "assembly");
+    setTimeout(() => complete(assembly), 1750);
+    return json(response, { clip_id: clip.id, assembly_id: assembly.id }, 202);
+  }
+  if (action === "exports/loop-estimate") {
+    assert.ok(jobs.has(body.source_id));
+    return json(response, { mean_rgb_delta: 24.5, visible_cut_likely: true });
+  }
+  if (action === "exports/loop") {
+    assert.equal(body.repeats, 4);
+    const loop = videoJob({ ...jobs.get(body.source_id).settings, title: "Ambient loop" }, "encoding", "ambient");
+    setTimeout(() => complete(loop), 400);
+    return json(response, loop, 202);
+  }
   if (action === "projects/save") {
     const { id = randomUUID(), ...rest } = body;
-    const project = { ...rest, id, version: (projects.get(id)?.version || 0) + 1,
-      scenes: rest.scenes.map((scene) => ({ ...scene, stale: false, job: null })) };
+    const old = projects.get(id);
+    const project = { ...rest, id, version: (old?.version || 0) + 1,
+      scenes: rest.scenes.map((scene) => ({ ...scene, stale: false, job: proMode ? old?.scenes.find((item) => item.id === scene.id)?.job : null })) };
+    if (proMode && old?.assembly) project.assembly = old.assembly;
     projects.set(id, project);
     return json(response, project);
   }
@@ -274,12 +298,12 @@ try {
   }
   await page.getByRole("button", { name: "Generate storyboard" }).click();
   await expect(page.getByText(/scenes are ready to edit/)).toBeVisible();
-  await page.getByRole("button", { name: "Scene 2 · Storyboard shot 2" }).click();
+  await page.getByRole("button", { name: /^Scene 2 Storyboard shot 2 / }).click();
   await page.getByLabel("Visual prompt").fill("Follow the quiet current beneath the teal ridge.");
   await page.getByRole("button", { name: "Duplicate scene" }).click();
   await expect(page.getByRole("button", { name: /Storyboard shot 2 \(copy\)/ })).toBeVisible();
   await page.getByRole("button", { name: "Move earlier" }).click();
-  await expect(page.getByRole("button", { name: "Scene 2 · Storyboard shot 2 (copy)" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Scene 2 Storyboard shot 2 (copy)" })).toBeVisible();
   await page.getByRole("button", { name: "Remove scene" }).click();
   await page.screenshot({ path: resolve(output, "studio-storyboard.jpg"), type: "jpeg", quality: 87 });
   await page.getByText("Import or export storyboard JSON", { exact: true }).click();
@@ -297,9 +321,9 @@ try {
   })) };
   await page.locator("#creator-storyboard").getByLabel("Storyboard JSON", { exact: true }).fill(JSON.stringify(plan));
   await page.getByRole("button", { name: "Import storyboard" }).click();
-  await page.getByRole("button", { name: "Scene 2 · Drift" }).click();
+  await page.getByRole("button", { name: /^Scene 2 Drift / }).click();
   await page.getByRole("button", { name: "Move earlier" }).click();
-  await expect(page.getByRole("button", { name: "Scene 1 · Drift" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Scene 1 Drift" })).toBeVisible();
   await page.getByRole("button", { name: "Move later" }).click();
   await page.getByRole("button", { name: "Review & generate" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
@@ -364,7 +388,10 @@ try {
   await expect(page.getByRole("heading", { name: "New clip" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Continue video" })).toHaveCount(0);
   await expect(page.locator("#creator-simple-reference")).toBeHidden();
-  await expect(page.getByRole("button", { name: "9:16 Vertical" })).toHaveCount(0);
+  await page.getByRole("button", { name: "9:16 Vertical" }).click();
+  await expect(page.getByText("468 × 832 output · center crop from 480 × 832 native")).toBeVisible();
+  await expect(page.getByText(/81 frames/).first()).toBeAttached();
+  await page.getByRole("button", { name: "16:9 Landscape" }).click();
   await page.waitForFunction(() => document.querySelector("#creator-screen video")?.videoWidth === 832);
   await page.screenshot({ path: resolve(output, "studio-premium.jpg"), type: "jpeg", quality: 87 });
   imageToVideoMode = true;
@@ -388,6 +415,59 @@ try {
   await page.getByRole("link", { name: "Download MP4" }).click();
   assert.equal((await i2vDownload).suggestedFilename(), "wan-i2v-managed-vertical.mp4");
   await page.screenshot({ path: resolve(output, "studio-i2v.jpg"), type: "jpeg", quality: 87 });
+  let testedPro = false;
+  const accessibility = [];
+  if (process.env.CORESOME_CREATOR_PRO === "1") {
+    imageToVideoMode = false;
+    premiumMode = false;
+    proMode = true;
+    jobs.clear();
+    complete(videoJob({ title: "Amber river preview", output_width: 468, output_height: 832 }));
+    Object.assign(caps, { project_management: true, edited_exports: true, video_extension: true, ambient_loop: true });
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Extend video", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Extend video", exact: true }).click();
+    await expect(page.getByRole("dialog", { name: "Extend video" })).toBeVisible();
+    await page.getByLabel("Continuation prompt").fill("Glide forward at the same speed.");
+    await expect(page.getByText(/0[.]0090 of instance time/)).toBeVisible();
+    await page.screenshot({ path: resolve(output, "studio-extend-dialog.jpg"), type: "jpeg", quality: 87 });
+    await page.getByRole("button", { name: "Extend and append" }).click();
+    await expect(page.locator("#creator-preview-state")).toHaveText("Extended preview", { timeout: 12000 });
+    await expect(page.getByRole("button", { name: "Regenerate extension" })).toBeVisible();
+    await page.getByRole("button", { name: "Create long-form loop" }).click();
+    await page.getByLabel("Repeat count").fill("4");
+    await expect(page.getByRole("dialog", { name: "Long-form & Ambient Studio" })).toBeVisible();
+    await expect(page.getByText(/Expect a visible cut on each repeat/)).toBeVisible();
+    await page.screenshot({ path: resolve(output, "studio-ambient-dialog.jpg"), type: "jpeg", quality: 87 });
+    await page.getByRole("button", { name: "Export loop" }).click();
+    await expect(page.locator("#creator-preview-state")).toHaveText("Ambient loop", { timeout: 12000 });
+    await page.getByRole("button", { name: "Studio", exact: true }).click();
+    await page.getByLabel("Project title").fill("Saved automatically");
+    await expect(page.locator("#creator-save-state")).toHaveText("Saved");
+    await page.getByLabel("Scene caption").fill("This scene opens over the river.");
+    await page.getByText("Audio and export settings").click();
+    await page.getByLabel("Resolution").selectOption("720");
+    await expect(page.locator("#creator-save-state")).toHaveText("Saved");
+    await page.reload();
+    await page.getByRole("button", { name: "Studio", exact: true }).click();
+    await expect(page.getByLabel("Project title")).toHaveValue("Saved automatically");
+    await expect(page.getByLabel("Scene caption").filter({ visible: true })).toBeVisible();
+    await page.getByText("Audio and export settings").click();
+    await expect(page.getByLabel("Resolution")).toHaveValue("720");
+    for (const [width, height, theme] of [[1440, 1000, "light"], [1140, 850, "dark"], [820, 900, "light"], [390, 844, "dark"]]) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate((value) => document.documentElement.dataset.theme = value, theme);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+      if (process.env.CORESOME_AXE_PATH) {
+        await page.addScriptTag({ path: process.env.CORESOME_AXE_PATH });
+        const violations = await page.evaluate(async () => (await window.axe.run("#creator-shell"))
+          .violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map((entry) => entry.target) })));
+        accessibility.push({ width, theme, violations });
+      }
+    }
+    await page.screenshot({ path: resolve(output, "studio-export-mobile.jpg"), type: "jpeg", quality: 87, fullPage: true });
+    testedPro = true;
+  }
   assert.deepEqual(pageErrors, []);
   const recording = page.video();
   await desktop.close();
@@ -405,6 +485,7 @@ try {
     storyboard_provider: localStoryboard ? "Local CPU route with browser fixture" : "Customer Ollama route with browser fixture",
     premium_playback: "Physical four-GPU MP4 with model-specific controls",
     image_to_video_playback: "Physical five-GPU vertical MP4, reference required and vertical preset verified",
+    pro_controls_fixture: testedPro, accessibility,
   }, null, 2) + "\n");
 } finally {
   await browser.close();

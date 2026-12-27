@@ -1,0 +1,30 @@
+# Creator Studio projects and exports
+
+Open [Video Generation](/apps/video), select a model, and review its available GPU configuration and rate. The workspace shows the tools and native clip durations supported by that instance.
+
+## Plan an original short video
+
+1. Open **Studio** and enter a project name. Pick an aspect ratio for your destination.
+2. Describe a subject, setting and action in **Story idea**. Add recurring clothing, palette and lighting in **Visual direction**.
+3. Generate an editable storyboard, then read the individual prompts. Long project targets use multiple native clips.
+4. Arrange the clips on the timeline and generate a sample scene first. Review its framing and movement before spending instance time on the rest of the sequence.
+
+Choose **Vertical** for TikTok, Reels and Shorts. Keep key subjects near the center so the 9:16 crop retains them. The clip settings show the model canvas and native frame rate. A social export can crop or resize the output after generation.
+
+## Extend a shot using its final frame
+
+On a workspace that shows **Extend video**, open a completed video and select a qualified continuation length. Leave the prompt blank for automatic continuation, or describe the next action. Follow the same camera direction and apparent speed if the clip should feel like one shot. Review the estimate and choose **Extend and append**.
+
+The continuation is generated on the running image-to-video instance. The preview and separate MP4 keep the original sequence available. Use **Regenerate extension** where offered to replace the last take in another export. Detail and motion can shift at the cut even when the first-frame handoff is exact. A text-only configuration needs a separate image-to-video selection through Apps before this option is available.
+
+## Prepare captions and audio
+
+When the export controls are available, enter captions for each scene and check their timing against the preview. Separate SRT and VTT files let you upload captions to the destination platform. Burned captions become part of the picture.
+
+Upload narration or background audio you have rights to use. Review start offsets, trims and fades under **Audio and export settings**. Narration can lower the background tracks in the mix. Preview the export to check spoken timing and subtitle placement.
+
+## Create a long-form loop
+
+Where **Create long-form loop** is offered, select a completed MP4 and enter the repeat count. Preview the cut first. A sequence with a similar opening and closing composition is more suitable for repetition. A source with a well-timed audio mix keeps that mix in each repeat. Playback time and estimated size appear before you submit.
+
+The long-form export limit is three hours and 4 GiB, subject to your workspace quota. Downloads use the authenticated workspace. See [video generation](/docs/video-generation) for model-specific lengths and [hourly pricing](/docs/credits-and-pricing) for instance time and included resources.

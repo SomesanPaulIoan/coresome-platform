@@ -56,20 +56,27 @@
   };
 
   function targetFrames(available, seconds, fps) {
-    const short = Math.min(...available);
-    const long = Math.max(...available);
+    if (!available.length) return [];
     const target = seconds * fps;
-    let best;
+    let best = { frames: [], distance: Infinity };
+    let choices = new Map([[0, []]]);
     for (let count = 1; count <= 30; count++) {
-      for (let longCount = 0; longCount <= (long === short ? 0 : count); longCount++) {
-        const total = longCount * long + (count - longCount) * short;
-        const distance = Math.abs(total - target);
-        if (!best || distance < best.distance) {
-          best = { frames: Array(longCount).fill(long).concat(Array(count - longCount).fill(short)), distance };
+      const next = new Map();
+      for (const [sum, clips] of choices) {
+        for (const frames of available) {
+          const total = sum + frames;
+          if (next.has(total)) continue;
+          if (total > 120 * fps) continue;
+          const sequence = [...clips, frames];
+          next.set(total, sequence);
+          const distance = Math.abs(total - target);
+          if (distance < best.distance) best = { frames: sequence, distance };
         }
       }
+      if (best.distance === 0 || count * Math.min(...available) > target + best.distance) break;
+      choices = next;
     }
-    return available.length ? best.frames : [];
+    return best.frames.sort((left, right) => right - left);
   }
 
   function mount({ base, caps, request, planRequest, uploadFile, message, openFiles, bytes, modelReady }) {
@@ -79,6 +86,11 @@
     const imageConditioning = caps.image_conditioning !== false;
     const imageRequired = caps.image_required === true;
     const localStoryboard = caps.local_storyboard === true;
+    const managedProjects = caps.project_management === true;
+    const editedExports = caps.edited_exports === true;
+    show($("creator-scene-seed").closest("label"), managedProjects);
+    show($("creator-caption-fields"), editedExports);
+    show($("creator-export-settings"), editedExports);
     $("creator-planner-settings").open = !localStoryboard;
     show($("creator-local-planner"), localStoryboard);
     show($("creator-simple-reference"), imageConditioning);
@@ -102,10 +114,17 @@
     let reviewAction;
     let workingAction = false;
     let projectEdit = 0;
+    let saveTimer;
+    let saving;
+    let dragging;
+    let extension;
+    let ambient;
+    let followExport;
+    const batch = new Set();
 
     const get = (path) => request(prefix + path);
     const safeMedia = (path) => typeof path === "string" &&
-      /^api\/creator\/media\/[a-f0-9-]{36}\/(video|last-frame|reference|prepared)$/.test(path);
+      /^api\/creator\/media\/[a-f0-9-]{36}\/(video|last-frame|reference|prepared|srt|vtt)$/.test(path);
 
     function media(path, download) {
       return safeMedia(path) ? base + "/proxy/" + path + (download ? "?download=1" : "") : "";
@@ -265,6 +284,40 @@
       });
       const choose = label("Choose or replace image", input);
       drop.append(figure, choose, progress, note, fitLabel, remove);
+      const category = node("select");
+      for (const [value, name] of [["general", "General reference"], ["character", "Character"], ["product", "Product"],
+        ["environment", "Environment"], ["style", "Visual style"], ["frame", "Generated frame"]]) {
+        category.append(option(value, name));
+      }
+      const library = node("select");
+      library.append(option("", "Choose a saved reference"));
+      const libraryLabel = label("Workspace references", library);
+      const refresh = button("Load references", async () => {
+        try {
+          const result = await get("references");
+          library.replaceChildren(option("", "Choose a saved reference"),
+            ...result.references.map((asset) => option(asset.id,
+              `${asset.name || "Image"} · ${asset.category || "general"} · ${asset.width} × ${asset.height}`)));
+          show(libraryLabel, result.references.length > 0);
+          if (!result.references.length) summary.textContent = "The workspace has no saved references yet.";
+        } catch (error) {
+          announce(error.message, true);
+        }
+      });
+      library.addEventListener("change", async () => {
+        if (!library.value || busy) return;
+        try {
+          const ref = await get("references/" + library.value);
+          set(ref, fit.value);
+          change(ref, fit.value);
+        } catch (error) {
+          announce(error.message, true);
+        }
+      });
+      if (managedProjects) {
+        show(libraryLabel, false);
+        drop.append(label("New reference category", category), refresh, libraryLabel);
+      }
       root.append(drop);
       let stored = null;
       let objectUrl = "";
@@ -319,7 +372,8 @@
           });
           const ref = await request(prefix + "references/import", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ folder: "input", name: uploaded.entry?.name || String(uploaded.path || "").split("/").pop() }),
+            body: JSON.stringify({ folder: "input", name: uploaded.entry?.name || String(uploaded.path || "").split("/").pop(),
+              ...(managedProjects ? { category: category.value } : {}) }),
           });
           set(ref, previousFit);
           change(ref, fit.value);
@@ -363,6 +417,14 @@
       video.playsInline = true;
       video.preload = "metadata";
       video.src = media(output.url);
+      if (output.vtt_url && !output.burned_captions) {
+        const captions = node("track");
+        captions.kind = "captions";
+        captions.label = "Project captions";
+        captions.src = media(output.vtt_url);
+        captions.default = true;
+        video.append(captions);
+      }
       $("creator-screen").replaceChildren(video);
       $("creator-preview-state").textContent = settings.title;
       $("creator-preview-details").replaceChildren(
@@ -374,6 +436,22 @@
       download.href = media(output.url, true);
       download.download = output.filename;
       const actions = [download];
+      for (const kind of ["srt", "vtt"]) {
+        if (output[kind + "_url"]) {
+          const link = node("a", "Download " + kind.toUpperCase());
+          link.href = media(output[kind + "_url"], true);
+          actions.push(link);
+        }
+      }
+      if (caps.video_extension && (job.kind === "video" || job.kind === "assembly")) {
+        actions.push(button("Extend video", (event) => void action(event.currentTarget, () => openExtension(job, false))));
+        if (settings.extension_sequence) {
+          actions.push(button("Regenerate extension", (event) => void action(event.currentTarget, () => openExtension(job, true))));
+        }
+      }
+      if (caps.ambient_loop && job.kind !== "ambient") {
+        actions.push(button("Create long-form loop", () => openAmbient(job)));
+      }
       if (job.kind === "video") {
         if (imageConditioning && output.last_frame_url) actions.push(button("Continue video", () => {
           setMode("simple");
@@ -432,9 +510,11 @@
       });
       const pending = jobs.filter((job) => working.has(job.state)).length;
       $("creator-queue-status").textContent = snapshot.paused
-        ? "Queue paused after the application restarted. Completed clips remain available."
+        ? "Queue paused. Resume to start the jobs that are waiting."
         : pending ? `${pending} in progress or waiting · one job at a time` : "No jobs are waiting.";
       show($("creator-resume"), snapshot.paused);
+      show($("creator-pause"), managedProjects && !snapshot.paused && pending > 0);
+      show($("creator-cancel-queued"), managedProjects && jobs.some((job) => job.state === "queued"));
       const cards = [];
       const active = document.activeElement?.dataset.queueAction;
       for (const job of jobs) {
@@ -444,7 +524,7 @@
           ? ` · about ${job.estimated_seconds}s based on ${job.estimate_source === "workspace" ? "recent jobs" : "qualification"}` : "";
         const dimensions = job.settings.output_width ? `${job.settings.output_width} × ${job.settings.output_height}` : "";
         identity.append(node("strong", job.settings.title || "Video"),
-          node("span", (job.kind === "assembly" ? "Final assembly · " : "") + dimensions + seconds, "note"));
+          node("span", (job.kind === "ambient" ? "Long-form loop · " : job.kind === "assembly" ? "Final assembly · " : "") + dimensions + seconds, "note"));
         if (job.progress && job.state === "generating" && !job.cancel_requested) {
           identity.append(node("span", `Denoising step ${job.progress.step} of ${job.progress.steps}`, "note"));
         }
@@ -461,7 +541,7 @@
         if (working.has(job.state) && !job.cancel_requested) {
           addAction("Cancel", async () => { await post("jobs/" + job.id + "/cancel", {}); await poll(); });
         }
-        if (job.state === "failed" || job.state === "cancelled") {
+        if (job.kind !== "ambient" && !job.settings.extend_source && (job.state === "failed" || job.state === "cancelled")) {
           addAction("Retry", async () => { await post("jobs/" + job.id + "/retry", {}); await poll(); });
         }
         if (job.kind === "video") addAction("Duplicate settings", () => duplicate(job));
@@ -478,13 +558,18 @@
       queue.replaceChildren(...cards);
       if (active) [...queue.querySelectorAll("button")].find((item) => item.dataset.queueAction === active)?.focus({ preventScroll: true });
       const newest = jobs.find((job) => job.state === "completed");
+      const completedExport = jobs.find((job) => job.id === followExport && !working.has(job.state));
+      if (completedExport) {
+        followExport = null;
+        if (completedExport.output) preview(completedExport);
+      }
       if (newest && followLatest && mode === "simple" && document.querySelector("#creator-screen video")?.paused !== false) {
         preview(newest);
       }
       const list = $("creator-project-select");
       const previous = list.value;
       list.replaceChildren(option("", "Choose a saved project"),
-        ...snapshot.projects.map((item) => option(item.id, item.title)));
+        ...snapshot.projects.map((item) => option(item.id, item.title + (item.archived_at ? " · Archived" : ""))));
       list.value = project?.id || previous || "";
       show($("creator-project-select-wrap"), snapshot.projects.length > 0);
     }
@@ -494,14 +579,16 @@
       try {
         const snapshot = await get("queue");
         renderQueue(snapshot);
-        if (mode === "studio" && project?.id && !dirty) {
+        if (mode === "studio" && project?.id && !dirty && !saving) {
+          const edit = projectEdit;
           const current = await get("projects/" + project.id);
-          if (!dirty && project.id === current.id && JSON.stringify(current) !== JSON.stringify(project)) {
+          if (!dirty && !saving && projectEdit === edit && project?.id === current.id &&
+              JSON.stringify(current) !== JSON.stringify(project)) {
             const changedVersion = project.version !== current.version;
             if (changedVersion && $("creator-project").contains(document.activeElement)) return;
             project = current;
             if (changedVersion) loadProjectFields();
-            else { renderTimeline(); renderSceneStatus(); }
+            else { if (!dragging) renderTimeline(); renderSceneStatus(); }
           }
         }
       } catch (error) {
@@ -533,7 +620,12 @@
     }
 
     function newProject() {
-      project = { title: "Untitled project", instruction: "", canvas: { aspect: "9:16" }, scenes: [makeScene(true)] };
+      clearTimeout(saveTimer);
+      batch.clear();
+      const preset = caps.presets.find((item) => item.id === "9:16") || caps.presets[0];
+      const lengths = caps.native_sizes.find((item) => item.size.every((value, index) => value === preset.native[index])).frames;
+      const first = { ...makeScene(true), length: lengths.includes(caps.default_frames) ? caps.default_frames : lengths[0] };
+      project = { title: "Untitled project", instruction: "", canvas: { aspect: preset.id }, scenes: [first] };
       activeScene = 0;
       dirty = true;
       loadProjectFields();
@@ -544,6 +636,11 @@
       $("creator-story-idea").value = project.instruction || "";
       $("creator-visual-guide").value = project.visual_guide || "";
       $("creator-project-select").value = project.id || "";
+      if (managedProjects) $("creator-story-duration").value = String(project.target_duration || 6);
+      show($("creator-project-actions"), managedProjects && Boolean(project.id));
+      $("creator-archive-project").textContent = project.archived_at ? "Restore project" : "Archive project";
+      $("creator-save-state").textContent = project.archived_at ? "Archived project" : "";
+      if (editedExports) loadExportOptions();
       projectCanvas.set(project.canvas);
       updateStoryLength();
       renderTimeline();
@@ -551,7 +648,9 @@
     }
 
     async function loadProject(id) {
+      clearTimeout(saveTimer);
       project = await get("projects/" + id);
+      batch.clear();
       sessionStorage.setItem(sessionKey + ":project", id);
       activeScene = 0;
       dirty = false;
@@ -574,9 +673,36 @@
           if (shot.job?.output) { followLatest = false; preview(shot.job); }
         }, "creator-shot");
         card.dataset.sceneId = shot.id;
+        if (batch.has(shot.id)) card.dataset.batch = "true";
+        if (managedProjects && !project.archived_at) {
+          card.draggable = true;
+          card.addEventListener("dragstart", (event) => {
+            dragging = shot.id;
+            event.dataTransfer.setData("text/plain", shot.id);
+            event.dataTransfer.effectAllowed = "move";
+          });
+          card.addEventListener("dragend", () => { dragging = null; });
+          card.addEventListener("dragover", (event) => {
+            if (dragging && dragging !== shot.id) event.preventDefault();
+          });
+          card.addEventListener("drop", (event) => {
+            if (!dragging) return;
+            event.preventDefault();
+            const from = project.scenes.findIndex((item) => item.id === dragging);
+            dragging = null;
+            if (from < 0 || from === index) return;
+            const [moved] = project.scenes.splice(from, 1);
+            project.scenes.splice(index, 0, moved);
+            activeScene = index;
+            repairFirst();
+            renderTimeline(moved.id);
+            loadSceneFields();
+            changed();
+          });
+        }
         card.setAttribute("aria-pressed", String(index === activeScene));
         const title = shot.title || `Scene ${index + 1}`;
-        card.setAttribute("aria-label", `Scene ${index + 1} · ${title}`);
+        const state = shot.stale ? "Reference or settings changed" : shot.job ? queueStatus(shot.job) : "Draft";
         const frame = node("figure", `Scene ${index + 1}`);
         if (shot.job?.output?.last_frame_url) {
           const image = node("img");
@@ -585,9 +711,12 @@
           image.src = media(shot.job.output.last_frame_url);
           frame.replaceChildren(image);
         }
-        card.append(frame, node("strong", title), node("small", shot.stale ? "Reference or settings changed"
-          : shot.job ? queueStatus(shot.job) : "Draft"));
+        card.append(frame, document.createTextNode(" "), node("strong", title), document.createTextNode(" "), node("small", state));
         timeline.append(card);
+        const visibleName = card.innerText.trim().replace(/\s+/g, " ");
+        card.setAttribute("aria-label", visibleName.startsWith(`Scene ${index + 1}`) ? visibleName
+          : `Scene ${index + 1} ${visibleName}`);
+        if (batch.has(shot.id)) card.setAttribute("aria-description", "In generation batch");
       });
       if (focused) [...timeline.children].find((item) => item.dataset.sceneId === focused)?.focus({ preventScroll: true });
       $("creator-add-scene").disabled = project.scenes.length >= 30;
@@ -604,8 +733,39 @@
         status += (status ? " " : "") + "Uses the native final frame from the preceding scene.";
       }
       $("creator-scene-status").textContent = status;
+      const readOnly = Boolean(project.archived_at);
+      const selectedForBatch = batch.has(shot.id);
+      $("creator-batch-toggle").textContent = selectedForBatch ? "Remove scene from batch" : "Add scene to batch";
+      $("creator-batch-toggle").setAttribute("aria-pressed", String(selectedForBatch));
+      $("creator-batch-review").textContent = `Review batch (${batch.size})`;
+      show($("creator-batch-toggle"), managedProjects && !readOnly);
+      show($("creator-batch-review"), managedProjects && !readOnly && batch.size > 0);
+      $("creator-scene-editor").querySelectorAll("input,textarea,select").forEach((input) => { input.disabled = readOnly; });
+      for (const id of ["creator-project-title", "creator-story-idea", "creator-visual-guide",
+        "creator-generate-story", "creator-generate-project", "creator-regenerate-scene", "creator-save-project",
+        "creator-add-scene", "creator-import-story"]) {
+        $(id).disabled = readOnly || (id === "creator-add-scene" && project.scenes.length >= 30);
+      }
+      if (readOnly) {
+        for (const id of ["creator-move-left", "creator-move-right", "creator-duplicate-scene", "creator-remove-scene"]) $(id).disabled = true;
+      }
+      const variant = $("creator-variant");
+      const variantId = variant.value;
+      const variants = shot.variants || [];
+      variant.replaceChildren(...variants.map((job, index) => option(job.id,
+        `Take ${variants.length - index}${shot.job?.id === job.id ? " · Selected" : ""}`)));
+      variant.value = variants.some((job) => job.id === variantId) ? variantId : shot.job?.id || variants[0]?.id || "";
+      show($("creator-variants"), variants.length > 1);
+      $("creator-use-variant").disabled = dirty || readOnly || !variant.value || shot.job?.id === variant.value || working.has(shot.job?.state);
+      const exports = project.exports || [];
+      const exportList = $("creator-exports");
+      const exportId = exportList.value;
+      exportList.replaceChildren(option("", "Choose a video to preview"), ...exports.map((job) =>
+        option(job.id, new Date(job.finished_at * 1000).toLocaleString())));
+      if (exports.some((job) => job.id === exportId)) exportList.value = exportId;
+      show($("creator-exports-wrap"), Boolean(exports.length));
       $("creator-regenerate-scene").textContent = shot.job?.output ? "Regenerate scene" : "Generate selected scene";
-      $("creator-assemble").disabled = dirty || !project.scenes.every((item) => !item.stale && item.job?.state === "completed");
+      $("creator-assemble").disabled = readOnly || dirty || !project.scenes.every((item) => !item.stale && item.job?.state === "completed");
       if (project.assembly?.output) {
         $("creator-assemble").textContent = project.assembly_stale ? "Assemble updated MP4" : "View final MP4";
       } else {
@@ -616,6 +776,11 @@
     function loadSceneFields() {
       const shot = scene();
       for (const [field, key] of Object.entries(sceneFields)) $("creator-scene-" + field).value = shot[key];
+      $("creator-scene-seed").value = shot.seed ?? "";
+      $("creator-scene-caption").value = shot.caption || "";
+      $("creator-caption-start").value = shot.caption_start_ms == null ? "" : shot.caption_start_ms / 1000;
+      $("creator-caption-end").value = shot.caption_end_ms == null ? "" : shot.caption_end_ms / 1000;
+      $("creator-variant").value = "";
       const strategy = $("creator-scene-strategy");
       strategy.querySelector('[value="previous_frame"]').disabled = activeScene === 0;
       strategy.value = shot.reference_strategy;
@@ -634,30 +799,259 @@
       projectEdit++;
       dirty = true;
       renderSceneStatus();
+      if (managedProjects && !project.archived_at) {
+        $("creator-save-state").textContent = "Unsaved changes";
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(autoSave, 850);
+      }
+    }
+
+    function autoSave() {
+      if (workingAction || saving || sceneReference.busy()) {
+        saveTimer = setTimeout(autoSave, 850);
+        return;
+      }
+      if (dirty && project?.title.trim()) {
+        void saveProject().catch((error) => { $("creator-save-state").textContent = error.message; });
+      }
     }
 
     async function saveProject() {
-      if (sceneReference.busy()) throw new Error("Wait for the scene reference to finish uploading.");
+      clearTimeout(saveTimer);
+      if (saving) await saving;
       if (!dirty && project.id) return;
+      if (sceneReference.busy()) throw new Error("Wait for the scene reference to finish uploading.");
+      const draft = project;
+      const edit = projectEdit;
       const canvasSettings = projectCanvas.settings();
-      const scenes = project.scenes.map(({ job, stale, job_id, ...sceneData }) => sceneData);
-      const saved = await post("projects/save", { id: project.id, version: project.version,
+      const scenes = project.scenes.map(({ job, stale, job_id, variants, ...sceneData }) => sceneData);
+      const operation = async () => {
+        if (managedProjects) $("creator-save-state").textContent = "Saving…";
+        const saved = await post("projects/save", { id: project.id, version: project.version,
         canvas: canvasSettings, title: project.title, instruction: project.instruction,
-        visual_guide: project.visual_guide || "", scenes });
-      project = await get("projects/" + saved.id);
-      if (!project.id) throw new Error("Project was not saved.");
-      sessionStorage.setItem(sessionKey + ":project", project.id);
-      dirty = false;
-      loadProjectFields();
+        visual_guide: project.visual_guide || "", target_duration: project.target_duration,
+        export_options: project.export_options, scenes });
+        const current = await get("projects/" + saved.id);
+        if (project !== draft) return;
+        sessionStorage.setItem(sessionKey + ":project", current.id);
+        if (projectEdit !== edit) {
+          project.id = current.id;
+          project.version = current.version;
+          return;
+        }
+        project = current;
+        dirty = false;
+        if (!managedProjects || !$("creator-project").contains(document.activeElement)) loadProjectFields();
+        else {
+          show($("creator-project-actions"), true);
+          renderTimeline();
+          renderSceneStatus();
+        }
+        if (managedProjects) $("creator-save-state").textContent = "Saved";
+      };
+      saving = operation();
+      try { await saving; } finally { saving = undefined; }
     }
+
+    const exportFields = {
+      "creator-export-preset": ["preset", "project", String],
+      "creator-export-resolution": ["resolution", 0, Number],
+      "creator-export-fps": ["fps", 0, Number],
+      "creator-export-quality": ["quality", "high", String],
+      "creator-export-burn": ["burn", false, (value) => value === "true"],
+      "creator-export-style": ["style", "outline", String],
+    };
+
+    function exportOptions() {
+      return project.export_options ||= { audio: [] };
+    }
+
+    function loadExportOptions() {
+      for (const [id, [key, fallback]] of Object.entries(exportFields)) {
+        $(id).value = String(project.export_options?.[key] ?? fallback);
+        $(id).disabled = Boolean(project.archived_at);
+      }
+      renderAudioTracks();
+    }
+
+    function renderAudioTracks() {
+      const tracks = project.export_options?.audio || [];
+      const locked = Boolean(project.archived_at);
+      $("creator-audio-upload").disabled = locked || tracks.length >= 4;
+      const rows = tracks.map((track, index) => {
+        const section = node("div", undefined, "form");
+        section.append(node("strong", track.file));
+        const audio = node("audio");
+        audio.controls = true;
+        audio.preload = "none";
+        audio.style.maxWidth = "100%";
+        audio.src = base + "/files/download?" + new URLSearchParams({ path: "/ComfyUI/input/" + track.file, inline: "1" });
+        section.append(audio);
+        const fields = node("div", undefined, "row");
+        const kind = node("select");
+        kind.append(option("narration", "Narration"), option("background", "Background"));
+        kind.value = track.kind;
+        kind.disabled = locked;
+        kind.addEventListener("change", () => { track.kind = kind.value; changed(); });
+        fields.append(label("Track type", kind));
+        for (const [title, key, multiplier, max, step] of [
+          ["Volume (%)", "volume", 0.01, 200, 1],
+          ["Start on timeline (s)", "offset_ms", 1000, 120, 0.01],
+          ["Trim start (s)", "trim_ms", 1000, 120, 0.01],
+          ["Play up to (s)", "length_ms", 1000, 120, 0.01],
+          ["Fade in (s)", "fade_in_ms", 1000, 120, 0.01],
+          ["Fade out (s)", "fade_out_ms", 1000, 120, 0.01],
+        ]) {
+          const control = node("input");
+          control.type = "number";
+          control.min = key === "length_ms" ? step : 0;
+          control.max = max;
+          control.step = step;
+          control.value = String(track[key] / multiplier);
+          control.disabled = locked;
+          control.addEventListener("change", () => {
+            if (!control.value || !control.reportValidity()) return;
+            track[key] = multiplier === 1000 ? Math.round(control.valueAsNumber * multiplier) : control.valueAsNumber * multiplier;
+            changed();
+          });
+          fields.append(label(title, control));
+        }
+        const remove = button("Remove track", () => {
+          tracks.splice(index, 1);
+          renderAudioTracks();
+          changed();
+        });
+        remove.disabled = locked;
+        section.append(fields, remove);
+        return section;
+      });
+      $("creator-audio-tracks").replaceChildren(...rows);
+    }
+
+    for (const [id, [key, , convert]] of Object.entries(exportFields)) {
+      $(id).addEventListener("change", (event) => {
+        exportOptions()[key] = convert(event.target.value);
+        changed();
+      });
+    }
+    $("creator-audio-upload").addEventListener("change", (event) => {
+      const control = event.currentTarget;
+      const file = control.files[0];
+      if (!file) return;
+      void action(control, async () => {
+        if (file.size > 32 * 1024 ** 2) throw new Error("Choose an audio file up to 32 MiB.");
+        const status = $("creator-audio-status");
+        try {
+          const uploaded = await uploadFile(file, ({ uploaded: size, total }) => {
+            status.textContent = `Uploaded ${bytes(size)} of ${bytes(total)}`;
+          });
+          exportOptions().audio.push({ file: uploaded.entry.name, kind: "background", volume: 0.5,
+            offset_ms: 0, trim_ms: 0, length_ms: 120000, fade_in_ms: 0, fade_out_ms: 0 });
+          changed();
+          status.textContent = "Audio added.";
+        } finally {
+          control.value = "";
+        }
+      }).then(() => renderAudioTracks());
+    });
 
     function setDetail(list, name, value) {
       list.append(node("dt", name), node("dd", value));
     }
 
-    async function review(shotId) {
+    async function openExtension(job, replaceLast) {
+      extension = { id: job.id, replaceLast };
+      $("creator-extension-title").textContent = replaceLast ? "Regenerate extension" : "Extend video";
+      $("creator-extension-prompt").value = "";
+      const estimate = await post("extensions/estimate", { source_id: job.id, replace_last: replaceLast });
+      $("creator-extension-length").replaceChildren(...estimate.qualified_lengths.map((frames) =>
+        option(frames, `${clipSeconds(frames, estimate.fps)} · ${frames} native frames`)));
+      $("creator-extension-length").value = String(estimate.frames);
+      $("creator-extension").showModal();
+      await updateExtensionEstimate(estimate);
+    }
+
+    async function updateExtensionEstimate(previous) {
+      const current = extension;
+      const status = $("creator-extension-estimate");
+      const frames = Number($("creator-extension-length").value);
+      try {
+        const estimate = previous || await post("extensions/estimate", {
+          source_id: current.id, replace_last: current.replaceLast, length: frames,
+        });
+        if (extension !== current || Number($("creator-extension-length").value) !== frames) return;
+        if (!estimate.generation_seconds) {
+          status.textContent = "Generation time has not been measured at these settings.";
+          return;
+        }
+        const response = await fetch(base + "/creator-budget?" + new URLSearchParams({ seconds: estimate.generation_seconds }),
+          { credentials: "same-origin" });
+        const budget = response.ok ? await response.json() : {};
+        if (extension !== current || Number($("creator-extension-length").value) !== frames) return;
+        status.textContent = `Measured generation estimate · about ${estimate.generation_seconds} seconds`
+          + (Number.isFinite(budget.estimated_cost_usd) ? ` · ${dollars(budget.estimated_cost_usd, 4)} of instance time` : "")
+          + ". Queue wait and assembly are additional instance time.";
+      } catch {
+        status.textContent = "Estimate unavailable. The current instance rate still applies.";
+      }
+    }
+
+    function openAmbient(job) {
+      ambient = job;
+      const { duration_seconds: seconds, bytes: sourceSize } = job.output;
+      const limit = Math.min(Math.floor(10800 / seconds), Math.floor((4 * 1024 ** 3 - 32 * 1024 ** 2) / (sourceSize + 65536)));
+      if (limit < 2) { announce("This video is too large to repeat within the export limit.", true); return; }
+      const input = $("creator-ambient-repeats");
+      input.max = limit;
+      input.value = 2;
+      updateAmbientEstimate();
+      const seam = $("creator-ambient-seam");
+      seam.textContent = "Checking the loop cut…";
+      $("creator-ambient").showModal();
+      void post("exports/loop-estimate", { source_id: job.id }).then((result) => {
+        if (ambient !== job) return;
+        seam.textContent = result.preview_busy ? "The queue is busy. Preview the opening and closing frames to check the cut."
+          : result.visible_cut_likely ? "The opening and closing frames differ. Expect a visible cut on each repeat."
+          : "The opening and closing frames have similar color and composition. Preview motion at the cut.";
+      }).catch(() => { if (ambient === job) seam.textContent = "The loop cut preview is unavailable."; });
+    }
+
+    function updateAmbientEstimate() {
+      const repeats = Number($("creator-ambient-repeats").value);
+      const seconds = ambient.output.duration_seconds * repeats;
+      const hours = Math.floor(seconds / 3600);
+      const minutes = Math.floor((seconds % 3600) / 60);
+      const remainder = Math.floor(seconds % 60);
+      $("creator-ambient-estimate").textContent = `${hours}h ${minutes}m ${remainder}s · approximately ${bytes(ambient.output.bytes * repeats)}`;
+    }
+
+    $("creator-extension-length").addEventListener("change", () => void updateExtensionEstimate());
+    $("creator-extension-close").addEventListener("click", () => $("creator-extension").close());
+    $("creator-extension-run").addEventListener("click", (event) => void action(event.currentTarget, async () => {
+      const result = await post("extensions", { source_id: extension.id, replace_last: extension.replaceLast,
+        length: Number($("creator-extension-length").value), prompt: $("creator-extension-prompt").value });
+      followLatest = false;
+      followExport = result.assembly_id;
+      $("creator-extension").close();
+      announce("Continuation queued. Studio will append it automatically.");
+      await poll();
+    }));
+    $("creator-ambient-repeats").addEventListener("input", updateAmbientEstimate);
+    $("creator-ambient-close").addEventListener("click", () => $("creator-ambient").close());
+    $("creator-ambient-run").addEventListener("click", (event) => void action(event.currentTarget, async () => {
+      if (!$("creator-ambient-repeats").reportValidity()) return;
+      const result = await post("exports/loop", { source_id: ambient.id, repeats: Number($("creator-ambient-repeats").value) });
+      followLatest = false;
+      followExport = result.id;
+      $("creator-ambient").close();
+      announce("Long-form export queued.");
+      await poll();
+    }));
+
+    async function review(shotId, sceneIds) {
       await saveProject();
-      const estimate = await post("projects/estimate", { id: project.id, version: project.version, scene_id: shotId });
+      const scope = { id: project.id, version: project.version, scene_id: shotId, scene_ids: sceneIds };
+      const estimate = await post("projects/estimate", scope);
       if (!estimate.new_jobs) {
         announce("All current scenes have completed or are already queued.");
         return;
@@ -666,14 +1060,14 @@
       const queueSeconds = pending.every((job) => Number.isFinite(job.estimated_seconds))
         ? pending.reduce((total, job) => total + job.estimated_seconds, 0) : null;
       // The reference export encoded and validated 7.458 seconds in 1.692 seconds.
-      const assemblySeconds = shotId ? 0 : Math.ceil(estimate.playback_seconds * 0.25);
+      const assemblySeconds = shotId || sceneIds ? 0 : Math.ceil(estimate.playback_seconds * 0.25);
       const measured = estimate.generation_seconds;
       const seconds = measured == null ? null : measured + (queueSeconds ?? 0) + assemblySeconds;
       const budgetResponse = await fetch(base + "/creator-budget" + (seconds == null ? "" : `?seconds=${seconds}`));
       const budget = budgetResponse.ok ? await budgetResponse.json() : {};
       const details = $("creator-review-details");
       details.replaceChildren();
-      setDetail(details, shotId ? "Selected scene" : "New scenes", String(estimate.new_jobs));
+      setDetail(details, shotId || sceneIds ? "Selected scenes" : "New scenes", String(estimate.new_jobs));
       setDetail(details, "Assembled playback", `${estimate.playback_seconds.toFixed(2)} s`);
       setDetail(details, "Storage planning allowance", bytes(192 * 1024 ** 2 + Math.ceil(estimate.playback_seconds * 2 * 1024 ** 2)));
 
@@ -691,7 +1085,7 @@
       } else {
         $("creator-review-error").classList.remove("show");
       }
-      reviewAction = { id: project.id, version: project.version, scene_id: shotId };
+      reviewAction = scope;
       $("creator-review").showModal();
     }
 
@@ -740,16 +1134,53 @@
       });
     });
     $("creator-new-project").addEventListener("click", () => {
+      if (workingAction || saving) return;
       if (!dirty || window.confirm("Discard unsaved project edits?")) newProject();
     });
     $("creator-project-select").addEventListener("change", (event) => {
       const id = event.target.value;
       if (!id) return;
-      if (dirty && !window.confirm("Discard unsaved project edits?")) {
+      if (workingAction || saving || (dirty && !window.confirm("Discard unsaved project edits?"))) {
         event.target.value = project.id || "";
         return;
       }
-      void loadProject(id).catch((error) => announce(error.message, true));
+      void action(event.currentTarget, () => loadProject(id));
+    });
+    $("creator-copy-project").addEventListener("click", (event) => void action(event.currentTarget, async () => {
+      if (dirty) await saveProject();
+      const saved = await post("projects/manage", { id: project.id, version: project.version,
+        action: "duplicate", title: project.title.slice(0, 83) + " (copy)" });
+      await loadProject(saved.id);
+      await poll();
+      announce("Project duplicated.");
+    }));
+    $("creator-archive-project").addEventListener("click", (event) => {
+      const archive = !project.archived_at;
+      if (archive && !window.confirm("Archive this project? You can restore it from Saved projects.")) return;
+      void action(event.currentTarget, async () => {
+        if (dirty) await saveProject();
+        await post("projects/manage", { id: project.id, version: project.version, action: archive ? "archive" : "restore" });
+        await loadProject(project.id);
+        await poll();
+      });
+    });
+    $("creator-variant").addEventListener("change", (event) => {
+      const job = scene().variants?.find((item) => item.id === event.target.value);
+      if (job) { followLatest = false; preview(job); }
+      renderSceneStatus();
+    });
+    $("creator-use-variant").addEventListener("click", (event) => void action(event.currentTarget, async () => {
+      await post("projects/select-variant", { id: project.id, version: project.version,
+        scene_id: scene().id, job_id: $("creator-variant").value });
+      const selected = scene().id;
+      await loadProject(project.id);
+      activeScene = project.scenes.findIndex((shot) => shot.id === selected);
+      renderTimeline(selected);
+      loadSceneFields();
+    }));
+    $("creator-exports").addEventListener("change", (event) => {
+      const job = project.exports?.find((item) => item.id === event.target.value);
+      if (job) { followLatest = false; preview(job); }
     });
     for (const [id, key] of [["creator-project-title", "title"], ["creator-story-idea", "instruction"],
       ["creator-visual-guide", "visual_guide"]]) {
@@ -763,13 +1194,29 @@
       });
     }
     $("creator-scene-length").addEventListener("change", (event) => { scene().length = Number(event.target.value); changed(); });
+    $("creator-scene-seed").addEventListener("input", (event) => {
+      scene().seed = event.target.value === "" ? null : event.target.valueAsNumber;
+      changed();
+    });
+    $("creator-scene-caption").addEventListener("input", (event) => {
+      scene().caption = event.target.value;
+      changed();
+    });
+    for (const [id, key] of [["creator-caption-start", "caption_start_ms"], ["creator-caption-end", "caption_end_ms"]]) {
+      $(id).addEventListener("input", (event) => {
+        if (event.target.value === "") delete scene()[key];
+        else scene()[key] = Math.round(event.target.valueAsNumber * 1000);
+        changed();
+      });
+    }
     $("creator-scene-strategy").addEventListener("change", (event) => {
       scene().reference_strategy = event.target.value;
       show($("creator-scene-reference"), event.target.value === "upload");
       changed();
     });
     $("creator-add-scene").addEventListener("click", () => {
-      project.scenes.push(makeScene(false));
+      const lengths = projectCanvas.lengths();
+      project.scenes.push({ ...makeScene(false), length: lengths.includes(caps.default_frames) ? caps.default_frames : lengths[0] });
       activeScene = project.scenes.length - 1;
       renderTimeline();
       loadSceneFields();
@@ -791,6 +1238,7 @@
     $("creator-move-left").addEventListener("click", () => move(-1));
     $("creator-move-right").addEventListener("click", () => move(1));
     $("creator-remove-scene").addEventListener("click", () => {
+      batch.delete(scene().id);
       project.scenes.splice(activeScene, 1);
       activeScene = Math.min(activeScene, project.scenes.length - 1);
       repairFirst();
@@ -800,7 +1248,7 @@
     });
     $("creator-duplicate-scene").addEventListener("click", () => {
       if (project.scenes.length >= 30) return;
-      const { id, job, job_id, stale, ...settings } = scene();
+      const { id, job, job_id, stale, variants, ...settings } = scene();
       project.scenes.splice(++activeScene, 0, {
         ...settings, id: crypto.randomUUID(), title: (settings.title || "Scene").slice(0, 83) + " (copy)",
       });
@@ -840,6 +1288,7 @@
     }
 
     function replaceScenes(scenes) {
+      batch.clear();
       project.scenes = scenes;
       activeScene = 0;
       renderTimeline();
@@ -853,7 +1302,7 @@
     }
 
     async function validatedScenes(plan, canvas, lengths, offset) {
-      const result = await post("storyboard/validate", { plan, canvas });
+      const result = await post("storyboard/validate", { plan: { scenes: plan.scenes }, canvas });
       return result.scenes.map(({ number, duration_seconds, ...shot }, index) => {
         const earlier = offset + index > 0;
         return {
@@ -864,7 +1313,15 @@
       });
     }
 
-    $("creator-story-duration").addEventListener("change", () => { updateStoryLength(); projectEdit++; });
+    $("creator-story-duration").addEventListener("change", (event) => {
+      updateStoryLength();
+      if (managedProjects) {
+        project.target_duration = Number(event.target.value);
+        changed();
+      } else {
+        projectEdit++;
+      }
+    });
     $("creator-story-template").addEventListener("change", () => { projectEdit++; });
     $("creator-refresh-providers").addEventListener("click", () => void refreshProviders());
     $("creator-generate-story").addEventListener("click", (event) => void action(event.currentTarget, async () => {
@@ -882,6 +1339,7 @@
       const canvas = projectCanvas.settings();
       const template = storyTemplates[$("creator-story-template").value] || "";
       const scenes = [];
+      let usedFallback = false;
       try {
         while (scenes.length < length.length) {
           if (project !== current || projectEdit !== edit) throw new Error("The project changed. Generate a new storyboard for the updated project.");
@@ -899,11 +1357,12 @@
           const plan = workspace === "local" ? await post("storyboard/generate", { prompt, canvas, lengths: part }) : await planRequest({
             workspace, prompt, count: part.length, durations: [...new Set(part.map((frames) => Number((frames / caps.fps).toFixed(4))))],
           });
+          usedFallback ||= plan.source === "fallback";
           scenes.push(...await validatedScenes(plan, canvas, part, offset));
         }
         if (project !== current || projectEdit !== edit) throw new Error("The project changed. Generate a new storyboard for the updated project.");
         replaceScenes(scenes);
-        status.textContent = `${scenes.length} scenes are ready to edit.`;
+        status.textContent = `${scenes.length} scenes are ready to edit.${usedFallback ? " Some shots use the built-in storyboard outline." : ""}`;
       } catch (error) {
         status.textContent = "Storyboard did not finish. You can try again.";
         throw error;
@@ -947,6 +1406,17 @@
     }));
     $("creator-generate-project").addEventListener("click", (event) => void action(event.currentTarget, () => review()));
     $("creator-regenerate-scene").addEventListener("click", (event) => void action(event.currentTarget, () => review(scene().id)));
+    $("creator-batch-toggle").addEventListener("click", () => {
+      if (batch.has(scene().id)) batch.delete(scene().id);
+      else batch.add(scene().id);
+      renderTimeline();
+      renderSceneStatus();
+    });
+    $("creator-batch-review").addEventListener("click", (event) =>
+      void action(event.currentTarget, () => review(undefined, project.scenes.filter((shot) => batch.has(shot.id)).map((shot) => shot.id))));
+    window.addEventListener("beforeunload", (event) => {
+      if (managedProjects && dirty && project?.id) event.preventDefault();
+    });
     $("creator-review-cancel").addEventListener("click", () => $("creator-review").close());
     $("creator-review-confirm").addEventListener("click", (event) => void action(event.currentTarget, async () => {
       try {
@@ -971,6 +1441,18 @@
       await post("queue/resume", {});
       await poll();
     }));
+    $("creator-pause").addEventListener("click", (event) => void action(event.currentTarget, async () => {
+      await post("queue/pause", {});
+      await poll();
+    }));
+    $("creator-cancel-queued").addEventListener("click", (event) => {
+      if (!window.confirm("Cancel all waiting jobs? The current job will continue.")) return;
+      void action(event.currentTarget, async () => {
+        const result = await post("queue/cancel-queued", {});
+        announce(`Cancelled ${result.cancelled} queued jobs.`);
+        await poll();
+      });
+    });
 
     void poll();
     window.setInterval(() => { if (!workingAction) void poll(); }, 4200);

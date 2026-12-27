@@ -245,6 +245,10 @@ Exact GPU allocation is not hardware sanitization. Residual GPU memory is not tr
 
 ## Deployment model
 
+The Creator Studio workload persists project versions, references, generation settings and idempotent queue operations on the encrypted instance volume. Clip extensions submit a continuation and dependent assembly together. The continuation consumes the qualified native final frame and the assembly retains the source clips as separate outputs. Multi-hour exports remux bounded repetitions of an existing MP4 and validate timestamps before publishing the finished file. Neither operation creates another scheduler reservation.
+
+The Ollama Playground streams through the existing deployment and browser-session authorization path. The workload application permits a fixed loopback inference route, validates chat settings and applies bounded concurrency. Dataset validation and adapter training execute inside the encrypted developer workspace. Training uses the read-only pinned model cache and writes only local adapter, metrics and checkpoint artifacts. Release and qualification status are tracked in [production acceptance](docs/PHASE_22_23_PRODUCTION_ACCEPTANCE.md).
+
 Production services run from immutable release directories under isolated systemd units. Database migrations and service changes use a verified encrypted backup, a recorded rollback target and the smallest restart set. Static documentation changes replace only the frontend release target and require no service restart.
 
 An exact model configuration can bind a separately qualified runtime to one host, GPU family and count. The commercial service checks the sealed runtime identity, included resource package and the approved cache revision before issuing a signed quote. Allocation retains the accepted contract so that Stop and Start keep the original workload identity. A model-specific qualification does not replace the generic application image or widen any other model's hardware scope.

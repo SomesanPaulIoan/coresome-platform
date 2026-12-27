@@ -1,0 +1,15 @@
+{
+  "width": 468,
+  "height": 832,
+  "fps": 24,
+  "frames": 259192,
+  "duration_seconds": 10799.666666666666,
+  "codec": "h264",
+  "bytes": 891395634,
+  "repeats": 1448,
+  "exported_audio": false,
+  "encode_seconds": 6.73,
+  "sha256": "cea577c70b6dfbfcf00a2d2088fbfee49ec461efd9bb4b1722e54623253f51c9",
+  "source": "historical physical RTX 4090 three-scene export",
+  "isolated_execution": "signed creative image, 2 CPU, 1 GiB RAM, network disabled"
+}

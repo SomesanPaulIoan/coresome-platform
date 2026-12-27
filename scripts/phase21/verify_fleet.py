@@ -45,7 +45,8 @@ kernel = output(["journalctl", "-k", "--since", f"@{epoch}", "--no-pager", "-o",
 print(json.dumps({
     "mining_cards": len(miners), "cards_with_accepted_share_in_current_miner": accepted,
     "power_limits_watts_sorted": sorted(power), "peak_current_temperature_c": max(temperatures),
-    "minimum_mining_hashrate_hs": min(row.get("hashrate_hs") or 0 for row in monitor.values()),
+    "minimum_mining_hashrate_hs": min((row.get("hashrate_hs") or 0 for row in monitor.values()
+                                       if row.get("service_active") == "active"), default=None),
     "pcie_links": sorted([str(row.get("pcie_gen")) + "x" + str(row.get("pcie_width")) for row in monitor.values()]),
     "new_xid_errors": len(re.findall(r"NVRM: Xid", kernel)),
 }))
@@ -56,6 +57,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--since", type=int, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--qualification-prefix", action="append", default=None)
+    parser.add_argument("--allow-customer-claims", action="store_true")
     args = parser.parse_args()
     key = Path.home() / ".ssh/pcg-rig-audit-ed25519"
     bridge = ControlBridge(Path.home() / ".ssh/pcg-hostinger-edge-ed25519", "100.119.169.43")
@@ -66,8 +69,10 @@ def main():
         bridge.close()
     gpus = data["gpus"]
     active = [instance for instance in data["instances"] if instance["status"] not in ("TERMINATED", "FAILED")]
-    test_instances = [instance for instance in data["instances"] if instance["name"].startswith("qual-phase21-")]
-    test_intervals = [row for row in intervals if row["name"].startswith("qual-phase21-")]
+    prefixes = tuple(args.qualification_prefix or ("qual-phase21-",))
+    test_instances = [instance for instance in data["instances"] if instance["name"].startswith(prefixes)]
+    test_intervals = [row for row in intervals if row["name"].startswith(prefixes)]
+    instance_ids = {row["id"] for row in test_instances}
     latest_stop = {}
     overlaps = 0
     for interval in sorted(test_intervals, key=lambda row: row["started_at"]):
@@ -81,6 +86,7 @@ def main():
         "online_hosts": sum(host["status"] == "ONLINE" for host in data["hosts"]),
         "mining_gpus": sum(row["state"] == "MINING" for row in gpus),
         "gpu_claims": sum(bool(row.get("instance_id")) for row in gpus),
+        "test_gpu_claims": sum(row.get("instance_id") in instance_ids for row in gpus),
         "orphan_claims": sum(bool(row.get("orphaned_local_claim")) for row in gpus),
         "active_instances": len(active),
         "test_instances": len(test_instances),
@@ -104,14 +110,16 @@ def main():
             measurements = dict(zip(HOSTS, pool.map(inspect, HOSTS)))
         result["rigs"] = measurements
         if any(report["new_xid_errors"] for report in measurements.values()):
-            raise RuntimeError("The kernel reported a new NVIDIA Xid during Phase 21.")
+            raise RuntimeError("The kernel reported a new NVIDIA Xid in the qualification window.")
         return measurements if all(report["mining_cards"] == report["cards_with_accepted_share_in_current_miner"]
                                    for report in measurements.values()) else None
 
     wait_for(miners_ready, timeout=300, interval=10, label="an accepted share from every restored miner")
     args.output.write_text(json.dumps(result, indent=2) + "\n")
-    if any(result[key] for key in ("gpu_claims", "orphan_claims", "open_test_usage_intervals",
-                                    "duplicate_interval_starts", "overlapping_test_usage_intervals")):
+    if (any(result[key] for key in ("test_gpu_claims", "orphan_claims", "open_test_usage_intervals",
+                                    "duplicate_interval_starts", "overlapping_test_usage_intervals",
+                                    "test_storage_allocations_not_released"))
+            or result["gpu_claims"] and not args.allow_customer_claims):
         raise RuntimeError("Fleet or usage interval recovery is incomplete.")
 
 

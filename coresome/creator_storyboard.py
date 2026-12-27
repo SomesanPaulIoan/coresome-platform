@@ -9,6 +9,18 @@ SCENE_FIELDS = {
 }
 
 
+def fallback(instruction, count):
+    instructions = (
+        ("Establish the scene", "Wide establishing shot", "Introduce the main subject, setting and visual palette."),
+        ("Develop the action", "Slow tracking shot", "Show the subject carrying out the central action in the same setting."),
+        ("Close the sequence", "Hold on a final composition", "Resolve the visible action and hold the final frame."),
+    )
+    return [
+        {"title": title, "camera": camera, "visual_prompt": f"{direction} {instruction}"[:1200]}
+        for title, camera, direction in instructions[:count]
+    ]
+
+
 def schema(count, durations):
     properties = {name: {"type": "string", "maxLength": limit, "minLength": int(name in ("title", "visual_prompt"))}
                   for name, limit in SCENE_FIELDS.items()}

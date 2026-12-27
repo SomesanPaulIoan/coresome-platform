@@ -29,6 +29,7 @@ CASES = {
     for frames in lengths
 }
 GPU = "NVIDIA GeForce RTX 4090"
+WORKER_DEADLINES = {49: 850, 81: 1050, 121: 1050, 161: 1750, 193: 1750}
 
 
 def preflight(bridge, caches, wait_seconds):
@@ -68,6 +69,7 @@ def main():
     files = {f"{name}.py": (ROOT / "coresome" / f"{name}.py").read_text() for name in modules}
     probe = "\n".join((
         f"MODULES = {files!r}", f"CASE = {(width, height, frames)!r}", f"OUTPUT_SIZE = {output!r}",
+        f"WORKER_DEADLINE = {WORKER_DEADLINES[frames]}",
         Path(__file__).with_name("probe_wan_native.py").read_text(),
     ))
     caches = {cache_id: caps.WAN_REVISION for cache_id in ("wan2.2-ti2v-5b", caps.A14B_CACHE)}
@@ -85,7 +87,7 @@ def main():
                 template_version="phase5s", cuda_version="12.8", suite="wan-a14b-native-duration",
                 rig="rig2", gpu_models=[GPU], gpu_count=4, model_id=caps.A14B_SCOPE,
                 model_cache_ids=list(caches), model_cache_revisions=caches,
-                custom_script=probe, workload_timeout_s=1140,
+                custom_script=probe, workload_timeout_s=WORKER_DEADLINES[frames] + 90,
             )
         workload = result["workload"]
         if set(workload.pop("visible_gpu_ids")) != set(result["gpu_uuids"]):

@@ -1,0 +1,66 @@
+{
+  "suite": "training-studio-qualification",
+  "rig": "rig4",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 8,
+    "memory_mb": 16384,
+    "storage_gb": 228
+  },
+  "model_id": "qwen3-0.6b",
+  "model_cache_ids": [
+    "qwen3-0.6b"
+  ],
+  "gpu_driver_versions": [
+    "580.196.07"
+  ],
+  "registry_digest": "sha256:a355091411dacb45f1ada84689be0fdd9efb97f852199c1e194d5b696ac70040",
+  "image_id": "sha256:0c81c93f654fab9d4928edc9879624d3b5be7efa6173095ad3a76e41a70fe776",
+  "provisioning_seconds": 77.648,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "workload": {
+    "guided_routes": true,
+    "dataset": {
+      "duplicates": 0,
+      "invalid": 0,
+      "invalid_examples": [],
+      "records": 32,
+      "sha256": "af5060bd11b88617b0c362a0f4f49ee4763b2ebff23eebc6f221714ac543cd10",
+      "training_rows": 26,
+      "unique_valid": 32,
+      "validation_rows": 6
+    },
+    "mode": "lora",
+    "precision": "FP16",
+    "max_length": 128,
+    "batch_size": 1,
+    "gradient_accumulation": 2,
+    "interrupted_at_step": 3,
+    "resumed_from": "checkpoint-3",
+    "final_step": 20,
+    "adapter_sha256": "f3bac796edcc657796df16fa26c2dee0cb6952c5945bcb97978c7060a76db5cc",
+    "metrics": {
+      "first_loss": 5.246246814727783,
+      "last_loss": 0.5381916165351868,
+      "evaluation_loss": 0.5395625233650208,
+      "training_seconds": 17.89108908700291,
+      "tokens_per_second": 61.37,
+      "peak_gpu_memory_mb": 2337.3,
+      "checkpoint_bytes": {
+        "checkpoint-18": 72406599,
+        "checkpoint-20": 72407404
+      },
+      "adapter_bytes": 20236472,
+      "base_output": "Also, explain what a GPU lease is in two sentences. Additionally, explain what a GPU lease is in three sentences. Additionally, explain what a GPU lease is",
+      "inference_text": "GPU lease refers to a contract where a GPU is leased to a client, and the client pays for the GPU's usage. The lease includes the GPU's usage"
+    }
+  },
+  "terminated": true,
+  "base_model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "preflight_target_claims": 0
+}

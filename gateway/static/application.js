@@ -14,9 +14,13 @@
   let fileEntries = [];
   let selectedFiles = new Set();
   let storage = null;
+  let conversation = [];
+  let chatRequest;
+  let chatInput;
   const uploadTasks = new Map();
   const COMFY_FILE_ROOTS = { input: "/ComfyUI/input", output: "/ComfyUI/output" };
   const AUDIO_FILE_ROOTS = { input: "/audio/input", output: "/audio/output" };
+  const TRAINING_FILE_ROOTS = { input: "/Training/input", output: "/Training/runs" };
   const CREATIVE_TIERS = new Map([
     ["flux2-klein-4b", "Fast"], ["wan22-ti2v-5b", "Fast"],
     ["qwen-image-2512-fp8", "High Quality"], ["wan22-t2v-a14b-fp8", "High Quality"],
@@ -59,7 +63,7 @@
 
   async function request(path, options) {
     const headers = new Headers(options?.headers || {});
-    if (options?.method === "POST" && (path.startsWith("/api/creator/") || path === "/api/storyboard")) {
+    if (options?.method === "POST" && (path.startsWith("/api/creator/") || path.startsWith("/api/training/") || path === "/api/storyboard")) {
       headers.set("X-Coresome-CSRF", csrfToken());
     }
     const response = await fetch(base + "/proxy" + path, { credentials: "same-origin", ...options, headers });
@@ -409,6 +413,8 @@
     const isComfy = meta.kind === "comfyui";
     const isOllama = meta.kind === "ollama";
     const isAudio = meta.kind === "audio";
+    const isTraining = meta.kind === "training";
+    document.body.classList.toggle("training-active", isTraining);
     const creator = isComfy && meta.creator_studio && window.mountCreatorStudio;
     const tier = isComfy ? CREATIVE_TIERS.get(meta.selected_model_id) : null;
     $("creative-tier").textContent = tier || "";
@@ -434,7 +440,12 @@
       });
     }
     $("ollama-form").classList.toggle("hidden", !isOllama);
+    $("ollama-playground-settings").classList.toggle("hidden", !isOllama || !meta.streaming_chat);
+    $("ollama-playground-actions").classList.toggle("hidden", !isOllama || !meta.streaming_chat);
+    $("ollama-prompt").maxLength = meta.streaming_chat ? 12000 : 16000;
     $("audio-form").classList.toggle("hidden", !isAudio);
+    $("training-form").classList.toggle("hidden", !isTraining);
+    $("models-section").classList.toggle("hidden", isTraining);
     if (isComfy && !creator) {
       const workflowLabels = {
         text_to_image: "Generate image",
@@ -497,28 +508,34 @@
   async function refresh() {
     try {
       meta = await request("/api/meta");
-      FILE_ROOTS = meta.kind === "audio" ? AUDIO_FILE_ROOTS : COMFY_FILE_ROOTS;
+      FILE_ROOTS = meta.kind === "audio" ? AUDIO_FILE_ROOTS : meta.kind === "training" ? TRAINING_FILE_ROOTS : COMFY_FILE_ROOTS;
       $("app-name").textContent = meta.name || "Application workspace";
       document.title = `${meta.name || "Application workspace"} · Coresome`;
       $("headline").textContent = meta.kind === "audio"
         ? "Transcribe audio with timestamps"
         : meta.kind === "comfyui"
           ? (meta.profile === "video" ? "Generate short videos" : "Generate and transform images")
-          : "Run local language models";
+          : meta.kind === "training" ? "Train a model adapter" : "Run local language models";
       $("subtitle").textContent = meta.kind === "audio"
         ? "Use the verified Whisper model in your encrypted workspace. Download text, SRT, or VTT subtitles."
         : meta.kind === "comfyui"
           ? (meta.profile === "video"
             ? "Use the approved Wan text-to-video workflow on your allocated GPU."
             : "Use the approved image generation and editing workflows on your allocated GPU.")
+          : meta.kind === "training" ? "Prepare a dataset, train a LoRA adapter and keep checkpoints in your encrypted workspace."
           : "Download a supported model, chat in your browser, or use the loopback API in Web Terminal.";
       const status = $("status");
       status.textContent = meta.upstream_healthy ? "Application ready" : "Starting application";
       status.className = "status " + (meta.upstream_healthy ? "ok" : "");
-      $("setup-title").textContent = meta.kind === "audio" ? "Audio transcription" : meta.kind === "comfyui" ? "Create" : "Chat with Ollama";
+      $("setup-title").textContent = meta.kind === "audio" ? "Audio transcription" : meta.kind === "comfyui" ? "Create"
+        : meta.kind === "training" ? "Configure training" : "Chat with Ollama";
+      if (meta.kind === "training") {
+        $("setup-description").textContent = "Validate your data before starting a run.";
+        if (!trainingLoaded) $("result-panel").replaceChildren(el("p", "Dataset preview and training progress appear here."));
+      }
       renderModels();
       renderControls();
-      $("files-view").classList.toggle("hidden", meta.kind === "ollama" ||
+      $("files-view").classList.toggle("hidden", ["ollama", "training"].includes(meta.kind) ||
         Boolean(meta.creator_studio && $("creator-files-toggle").getAttribute("aria-expanded") !== "true"));
       if (meta.kind !== "ollama" && !fileEntries.length && fileView !== "output") {
         fileView = "output";
@@ -526,6 +543,7 @@
         void loadFiles();
       }
       const pending = (meta.models || []).some((model) => ["downloading", "verifying"].includes(model.state));
+      if (meta.kind === "training" && !trainingLoaded) void loadTrainingRuns();
       clearTimeout(pollTimer);
       if (pending || !meta.upstream_healthy) pollTimer = setTimeout(refresh, 1800);
     } catch (error) {
@@ -1256,8 +1274,320 @@
       field.select();
     }
   });
+  let trainingLoaded = false;
+  let trainingData;
+  let trainingRun;
+  let trainingPoll;
+  let trainingBusy = false;
+
+  const trainingPost = (path, body) => request("/api/training/" + path, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  });
+  const trainingNumber = (suffix) => $("training-" + suffix).valueAsNumber;
+  const trainingPanel = () => {
+    const panel = $("result-panel");
+    panel.className = "panel results has-output";
+    return panel;
+  };
+
+  function trainingOptions() {
+    const instruction = $("training-instruction-column").value.trim();
+    const response = $("training-response-column").value.trim();
+    return {
+      file: trainingData?.file, steps: trainingNumber("steps"), checkpoint_steps: trainingNumber("checkpoint"),
+      sequence_length: trainingNumber("sequence"), learning_rate: trainingNumber("rate"),
+      rank: Number($("training-rank").value), seed: trainingNumber("seed"),
+      validation_percent: trainingNumber("split"),
+      ...(instruction || response ? { columns: [instruction || "instruction", response || "output"] } : {}),
+    };
+  }
+
+  async function loadTrainingRuns() {
+    trainingLoaded = true;
+    try {
+      const { runs } = await request("/api/training/runs");
+      const select = $("training-runs");
+      select.replaceChildren(el("option", "Choose a run"));
+      select.options[0].value = "";
+      for (const run of runs) {
+        const option = el("option", new Date(run.created_at * 1000).toLocaleString() + " · " + run.state);
+        option.value = run.id;
+        select.append(option);
+      }
+      select.value = trainingRun || runs[0]?.id || "";
+      if (select.value) await showTraining(select.value);
+    } catch (error) {
+      message(error.message, true);
+    }
+  }
+
+  async function showTraining(id) {
+    clearTimeout(trainingPoll);
+    trainingRun = id;
+    if (!id) return;
+    try {
+      const run = await request("/api/training/runs/" + id);
+      if (trainingRun !== id) return;
+      const active = ["starting", "running", "stopping"].includes(run.state);
+      const panel = trainingPanel();
+      const items = [el("h2", "Training run"), el("p", run.model + " · " + run.method + " · " + run.state)];
+      const progress = run.progress;
+      if (progress?.planned_steps) {
+        const meter = el("progress");
+        meter.max = progress.planned_steps;
+        meter.value = progress.step;
+        meter.setAttribute("aria-label", "Completed training steps");
+        items.push(meter, el("p", `Step ${progress.step} of ${progress.planned_steps}`));
+        if (Number.isFinite(progress.metrics.loss)) items.push(el("p", `Training loss ${progress.metrics.loss.toFixed(3)}`));
+        if (Number.isFinite(progress.metrics.learning_rate)) items.push(el("p", `Learning rate ${progress.metrics.learning_rate}`));
+      }
+      const metrics = run.result;
+      if (metrics) {
+        const rows = el("div", undefined, "metric");
+        for (const [label, value, digits] of [["Validation loss", metrics.evaluation_loss, 3],
+          ["Training tokens/s", metrics.tokens_per_second, 1], ["GPU memory peak (MiB)", metrics.peak_gpu_memory_mb, 1]]) {
+          if (Number.isFinite(value)) rows.append(el("span", `${label} ${value.toFixed(digits)}`));
+        }
+        items.push(rows);
+        const comparison = el("details", undefined, "advanced-settings");
+        comparison.append(el("summary", "Base and adapter comparison"), el("strong", "Base"),
+          el("div", metrics.base_output, "output"), el("strong", "Adapter"), el("div", metrics.inference_text, "output"));
+        items.push(comparison);
+      }
+      if (active && run.state !== "stopping") {
+        const stop = el("button", "Checkpoint and stop", "secondary");
+        stop.addEventListener("click", async () => {
+          stop.disabled = true;
+          try { await trainingPost("runs/" + id + "/stop", {}); await showTraining(id); }
+          catch (error) { message(error.message, true); stop.disabled = false; }
+        });
+        items.push(stop);
+      } else if (active) {
+        items.push(el("p", "Waiting for the current training step to finish."));
+      } else if (run.state === "failed") {
+        items.push(el("p", "Training ended early. Review the dataset and try a shorter sequence length."));
+      }
+      if (!active && ["interrupted", "completed"].includes(run.state) && Object.keys(metrics?.checkpoint_bytes || {}).length) {
+        const resume = el("button", "Resume from checkpoint", "secondary");
+        resume.addEventListener("click", async () => {
+          resume.disabled = true;
+          try { await trainingPost("runs/" + id + "/resume", { steps: trainingNumber("steps") }); await showTraining(id); }
+          catch (error) { message(error.message, true); resume.disabled = false; }
+        });
+        items.push(resume);
+      }
+      for (const file of run.artifacts || []) {
+        if (!/^(adapter_model\.safetensors|adapter_config\.json|training-(result|contract)\.json)$/.test(file.name)) continue;
+        const link = el("a", `Download ${file.name} · ${bytes(file.bytes)}`);
+        link.href = base + "/proxy/api/training/runs/" + id + "/artifact/" + file.name;
+        link.download = file.name;
+        items.push(link);
+      }
+      if (!panel.contains(document.activeElement)) panel.replaceChildren(...items);
+      if (active) trainingPoll = setTimeout(() => void showTraining(id), 2800);
+    } catch (error) {
+      message(error.message, true);
+    }
+  }
+
+  $("training-runs").addEventListener("change", (event) => void showTraining(event.target.value));
+  $("training-file").addEventListener("change", () => { trainingData = null; $("training-start").disabled = true; });
+  $("training-form").addEventListener("input", (event) => {
+    if (event.target.id !== "training-runs") $("training-start").disabled = true;
+  });
+  $("training-validate").addEventListener("click", async () => {
+    if (trainingBusy || !$("training-form").reportValidity()) return;
+    const file = $("training-file").files[0];
+    if (!file || file.size > 16 * 1024 ** 2) { message("Choose a local dataset up to 16 MiB.", true); return; }
+    trainingBusy = true;
+    $("training-validate").disabled = true;
+    $("training-start").disabled = true;
+    try {
+      if (!trainingData) {
+        const saved = await uploadFileChunked(file, ({ uploaded, total }) => message(`Uploaded ${bytes(uploaded)} of ${bytes(total)}`));
+        trainingData = { file: saved.entry.name };
+      }
+      const options = trainingOptions();
+      const result = await trainingPost("dataset", options);
+      trainingData.validated = JSON.stringify(options);
+      const panel = trainingPanel();
+      panel.replaceChildren(el("h2", "Dataset preview"),
+        el("p", `${result.training_rows} training · ${result.validation_rows} validation · ${result.duplicates} duplicates · ${result.invalid} invalid`),
+        el("pre", JSON.stringify(result.invalid ? result.invalid_examples : result.preview, null, 2), "output"));
+      $("training-start").disabled = result.invalid !== 0 || result.training_rows < 2;
+      message(result.invalid ? "Review invalid records before starting training." : "Dataset validated.", result.invalid !== 0);
+    } catch (error) {
+      message(error.message, true);
+    } finally {
+      trainingBusy = false;
+      $("training-validate").disabled = false;
+    }
+  });
+  $("training-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const options = trainingOptions();
+    if (trainingBusy || !trainingData || trainingData.validated !== JSON.stringify(options)) return;
+    trainingBusy = true;
+    $("training-start").disabled = true;
+    try {
+      trainingData.requestId ||= crypto.randomUUID().replace(/-/g, "");
+      const run = await trainingPost("runs", { id: trainingData.requestId, ...options });
+      delete trainingData.requestId;
+      trainingRun = run.id;
+      await loadTrainingRuns();
+    } catch (error) {
+      message(error.message, true);
+      $("training-start").disabled = false;
+    } finally {
+      trainingBusy = false;
+    }
+  });
+
+  function chatControls() {
+    $("ollama-run").disabled = Boolean(chatRequest);
+    $("ollama-stop").disabled = !chatRequest || chatRequest.signal.aborted;
+    $("ollama-regenerate").disabled = Boolean(chatRequest) || !chatInput;
+    $("ollama-clear").disabled = Boolean(chatRequest) || !chatInput;
+    $("ollama-model").disabled = Boolean(chatRequest);
+  }
+
+  function chatTurn(role, value) {
+    const article = el("article", undefined, "chat-turn");
+    const heading = el("strong", role);
+    const output = el("div", value, "output");
+    article.append(heading, output);
+    return { article, output };
+  }
+
+  function finishChatTurn(turn, content, metrics, model, firstText) {
+    // Create markup from a fixed set of elements. Customer/model text never becomes HTML.
+    const blocks = content.split(/^\x60\x60\x60[^\S\r\n]*[\w+-]*\r?$/m);
+    turn.output.replaceChildren(...blocks.map((block, index) => {
+      if (index % 2 === 0) return el("div", block.trim());
+      const pre = el("pre");
+      pre.append(el("code", block.replace(/^\r?\n|\r?\n$/g, "")));
+      return pre;
+    }));
+    const facts = el("div", undefined, "metric");
+    facts.append(el("span", model + " · Ollama"));
+    if (Number.isFinite(firstText)) facts.append(el("span", `First text ${firstText.toFixed(2)} s`));
+    if (Number.isFinite(metrics.input_tokens)) facts.append(el("span", `${metrics.input_tokens} input tokens · ${metrics.context_limit} context limit`));
+    if (Number.isFinite(metrics.output_tokens)) facts.append(el("span", `${metrics.output_tokens} output tokens`));
+    if (Number.isFinite(metrics.tokens_per_second)) facts.append(el("span", `${metrics.tokens_per_second} tokens/s`));
+    const loadTime = metrics.warm_seconds ?? metrics.load_seconds;
+    if (Number.isFinite(loadTime)) facts.append(el("span", `Model load ${loadTime.toFixed(2)} s`));
+    const copy = el("button", "Copy response", "secondary");
+    copy.type = "button";
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(content); message("Response copied."); }
+      catch { message("Clipboard access is unavailable in this browser.", true); }
+    });
+    turn.article.append(facts, copy);
+  }
+
+  async function streamChat(regenerate = false) {
+    if (chatRequest) return;
+    const model = $("ollama-model").value;
+    const prompt = regenerate ? chatInput?.prompt : $("ollama-prompt").value.trim();
+    if (!model || !prompt) { message("Choose an installed model and enter a message.", true); return; }
+    const system = $("ollama-system").value.trim();
+    let history = regenerate ? chatInput.history.slice() : conversation.slice();
+    while (history.length > 22 || (history.length && system.length + prompt.length +
+        history.reduce((size, item) => size + item.content.length, 0) > 12000)) history = history.slice(2);
+    if (system.length + prompt.length > 12000) {
+      message("Shorten the message or system instructions to a total of 12,000 characters.", true);
+      return;
+    }
+    chatInput = { prompt, history };
+    const user = { role: "user", content: prompt };
+    const body = {
+      model, messages: [...(system ? [{ role: "system", content: system }] : []), ...history, user],
+      max_tokens: Number($("ollama-tokens").value),
+      temperature: Number($("ollama-temperature").value), top_p: Number($("ollama-top-p").value),
+    };
+    if ($("ollama-seed").value !== "") body.seed = $("ollama-seed").valueAsNumber;
+    const panel = $("result-panel");
+    panel.className = "panel results has-output chat-results";
+    const previousTurns = history.map((item) => chatTurn(item.role === "user" ? "You" : "Assistant", item.content));
+    const answer = chatTurn("Assistant", "");
+    panel.replaceChildren(...previousTurns.map((turn) => turn.article), chatTurn("You", prompt).article, answer.article);
+    const controller = new AbortController();
+    chatRequest = controller;
+    chatControls();
+    let content = "";
+    let firstText;
+    let metrics;
+    let reader;
+    try {
+      message("Waiting for " + model + "…");
+      const response = await fetch(base + "/proxy/api/chat/stream", {
+        method: "POST", credentials: "same-origin", signal: controller.signal,
+        headers: { "Content-Type": "application/json", "X-Coresome-CSRF": csrfToken() },
+        body: JSON.stringify(body),
+      });
+      if (!response.ok) {
+        const detail = await response.json().catch(() => ({}));
+        throw new Error(detail.error || detail.message || "Chat is unavailable. Reopen this workspace and retry.");
+      }
+      if (!response.body) throw new Error("Streaming is unavailable in this browser.");
+      reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      while (true) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        const lines = (buffer + decoder.decode(chunk.value, { stream: true })).split("\n");
+        buffer = lines.pop();
+        if (buffer.length > 65536) throw new Error("The inference response exceeded its stream limit.");
+        for (const line of lines) {
+          if (!line) continue;
+          const item = JSON.parse(line);
+          if (item.type === "delta") {
+            if (item.first_text_seconds !== undefined) {
+              firstText = item.first_text_seconds;
+              message("Receiving response…");
+            }
+            content += item.text;
+            answer.output.textContent = content;
+          } else if (item.type === "done") {
+            metrics = item;
+          } else if (item.type === "loading") {
+            message("Loading " + model + "…");
+          } else if (item.type === "error") {
+            throw new Error(item.message);
+          }
+        }
+        if (metrics) break;
+      }
+      if (!metrics || !content.trim()) throw new Error("The model returned no complete text. Try a higher output token limit.");
+      conversation = [...history, user, { role: "assistant", content }];
+      if (!regenerate && $("ollama-prompt").value.trim() === prompt) $("ollama-prompt").value = "";
+      message("Response complete.");
+    } catch (error) {
+      if (controller.signal.aborted) message("Response stopped.");
+      else message(error.message, true);
+    } finally {
+      if (reader) void reader.cancel().catch(() => {});
+      if (content) finishChatTurn(answer, content, metrics || {}, model, firstText);
+      chatRequest = null;
+      chatControls();
+    }
+  }
+
+  $("ollama-stop").addEventListener("click", () => { chatRequest?.abort(); chatControls(); });
+  $("ollama-regenerate").addEventListener("click", () => void streamChat(true));
+  $("ollama-clear").addEventListener("click", () => {
+    conversation = [];
+    chatInput = null;
+    const panel = $("result-panel");
+    panel.className = "panel results";
+    panel.replaceChildren(el("p", "Start a new conversation."));
+    $("ollama-prompt").focus();
+    chatControls();
+  });
   $("ollama-form").addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (meta.streaming_chat) { await streamChat(); return; }
     const model = $("ollama-model").value;
     const prompt = $("ollama-prompt").value.trim();
     if (!model || !prompt) { message("Choose an installed model and enter a message.", true); return; }

@@ -1,0 +1,57 @@
+[
+  {
+    "model": "comfyui-image-flux2-klein-4b",
+    "gpu": "NVIDIA GeForce RTX 5080",
+    "count": 1,
+    "catalog_available": true,
+    "hourly_usd": 0.27,
+    "quote_http_status": 200,
+    "signed": true,
+    "compute_hourly_usd": 0.27,
+    "stopped_hourly_usd": 0.0
+  },
+  {
+    "model": "comfyui-video-wan22-ti2v-5b",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "count": 1,
+    "catalog_available": true,
+    "hourly_usd": 0.35,
+    "quote_http_status": 200,
+    "signed": true,
+    "compute_hourly_usd": 0.35,
+    "stopped_hourly_usd": 0.0
+  },
+  {
+    "model": "comfyui-video-wan22-t2v-a14b-fp8",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "count": 4,
+    "catalog_available": false,
+    "hourly_usd": 1.4,
+    "quote_http_status": 200,
+    "signed": true,
+    "compute_hourly_usd": 1.4,
+    "stopped_hourly_usd": 0.0
+  },
+  {
+    "model": "comfyui-video-wan22-i2v-a14b-fp8",
+    "gpu": "NVIDIA GeForce RTX 5080",
+    "count": 5,
+    "catalog_available": true,
+    "hourly_usd": 1.35,
+    "quote_http_status": 200,
+    "signed": true,
+    "compute_hourly_usd": 1.35,
+    "stopped_hourly_usd": 0.0
+  },
+  {
+    "model": "comfyui-image-qwen-image-2512-fp8",
+    "gpu": "NVIDIA GeForce RTX 5080",
+    "count": 4,
+    "catalog_available": true,
+    "hourly_usd": 1.08,
+    "quote_http_status": 200,
+    "signed": true,
+    "compute_hourly_usd": 1.08,
+    "stopped_hourly_usd": 0.0
+  }
+]
