@@ -6,6 +6,12 @@ Coresome is a production-oriented GPU compute platform operated directly by its 
 
 [Website](https://coresome.eu) · [Documentation](https://coresome.eu/docs) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
+## Product experience
+
+Start with [Apps](https://coresome.eu/apps) to compare qualified setups for a model, or [GPU Cloud](https://coresome.eu/gpus) to choose hardware first. Review the exact resources and signed price before launch. The console brings together instance access, persistent files, balances and usage. Creator Studio, Playground and Training Studio use the tools supported by each deployment.
+
+The [Phase 24 release report](docs/PHASE_24_PREMIUM_PRODUCT_EXPERIENCE_REPORT.md) records production checks, open owner acceptance steps and the visual review. Open [the comparison gallery](screenshots/phase24/index.html) locally from a checkout. For component development, run the web development server and open `/design-system`. Keep the gateway palette synchronized with `python3 scripts/phase24/sync_tokens.py --check`.
+
 ## Mission and vision
 
 Coresome exists to make dedicated GPU compute affordable and accessible without adding unnecessary infrastructure intermediaries. Customers should be able to reserve the physical GPUs they need, start productive work quickly and understand exactly what they are paying for.
