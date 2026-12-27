@@ -81,8 +81,11 @@ def prepare_overlay(root, revision, version, previous_version):
     for name in OVERLAY:
         path = f"coresome/{name}.py"
         data = agent.git_file(revision, path)
-        if name == "workloads" and previous_version == "0.4.34-wan-long-native":
-            data = prepare_legacy_creator_workloads(source / path, data)
+        if name == "workloads" and previous_version.startswith(("0.4.34-wan", "0.4.38-inference-rtx4090")):
+            if previous_version == "0.4.34-wan-long-native":
+                data = prepare_legacy_creator_workloads(source / path, data)
+            else:
+                data = (source / path).read_bytes()
         compile(data, path, "exec")
         (source / path).write_bytes(data)
         paths[path] = hashlib.sha256(data).hexdigest()
@@ -101,12 +104,12 @@ def prepare_overlay(root, revision, version, previous_version):
     return root / f"coresome-agent-{version}.tar.gz", paths
 
 
-def prepare_local_creator(root):
+def prepare_local_creator(root, installed_version=None):
     previous_version = "0.4.34-wan-long-native"
     target = Path("/opt/coresome/releases") / previous_version
     current = subprocess.check_output(["sudo", "-n", "readlink", "-f", "/opt/coresome/current"],
                                       timeout=15, text=True).strip()
-    if Path(current) != target:
+    if Path(current) != Path("/opt/coresome/releases") / (installed_version or previous_version):
         raise RuntimeError("The four-card Creator Studio agent differs from the verified baseline.")
     source = root / "source"
     source.mkdir()
@@ -142,10 +145,20 @@ def main():
     with tempfile.TemporaryDirectory(prefix="coresome-inference-agent-") as directory:
         root = Path(directory)
         if args.host == "rig2":
-            if args.replace_candidate:
-                parser.error("Use the existing Creator Studio baseline for the first RTX 4090 release.")
-            previous_version, baseline = prepare_local_creator(root)
-            miners, version = 5, "0.4.38-inference-rtx4090"
+            miners = 5
+            initial_candidate = "0.4.38-inference-rtx4090"
+            record = json.loads(args.replace_candidate.read_text()) if args.replace_candidate else None
+            if record and (record.get("rig") != "rig2" or record.get("release") != initial_candidate
+                           or record.get("activated") is not True):
+                raise RuntimeError("The replacement requires the actual RTX 4090 inference release record.")
+            previous_version, baseline = prepare_local_creator(root, initial_candidate if record else None)
+            version = "0.4.39-inference-rtx4090" if record else initial_candidate
+            if record:
+                archive, history = prepare_overlay(root, record["source_commit"], initial_candidate, previous_version)
+                if wan.digest(archive) != record["archive_sha256"]:
+                    raise RuntimeError("The installed RTX 4090 inference archive could not be reconstructed.")
+                baseline = {**baseline, **history}
+                previous_version = initial_candidate
         else:
             base, baseline_version, previous_version, label, _method, miners, _gpu = PROFILES[args.host]
             architecture = label.split("-", 1)[0]

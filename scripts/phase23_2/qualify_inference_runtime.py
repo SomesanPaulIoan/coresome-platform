@@ -183,7 +183,7 @@ def main():
     try:
         baseline = request_ok(bridge_client, "GET", "/api/v1/overview")[1]
         host = next(item for item in baseline["hosts"] if item["host_id"] == rig)
-        version = "0.4.38-inference-rtx4090" if rig == "rig2" else f"0.4.36-inference-{args.scope}"
+        version = "0.4.39-inference-rtx4090" if rig == "rig2" else f"0.4.36-inference-{args.scope}"
         available_pins = {row["cache_id"]: row["revision"] for row in host["model_cache"]["entries"] if row["state"] == "ready"}
         if (available_pins.get(model) != profile.revision or host["agent_version"] != version
                 or host["status"] != "ONLINE" or not host["scheduling_enabled"]
@@ -198,9 +198,9 @@ def main():
                 key.with_suffix(".pub").read_text().strip(),
                 image_ref="100.106.202.56:9500/phase23/vllm-cuda-remediated@" + REGISTRY_DIGEST,
                 image_id=profile.image, registry_digest=REGISTRY_DIGEST,
-                template_id="vllm-cuda", template_version=profile.template_version, cuda_version="13.2",
+                template_id=profile.template_id, template_version=profile.template_version, cuda_version="13.2",
                 suite="phase23-2-managed-inference", rig=rig, gpu_models=[gpu], gpu_count=profile.gpu_count,
-                require_same_numa=True,
+                require_same_numa=profile.require_same_numa,
                 model_id=profile_id, model_cache_ids=[model], model_cache_revisions=pins,
                 custom_script=source + PROBE, workload_timeout_s=270, managed_inference=True,
                 persistent_output_probe=source + PERSISTENCE, persistence_timeout_s=125,

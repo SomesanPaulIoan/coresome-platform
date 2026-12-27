@@ -18,6 +18,8 @@ class InferenceProfile:
     context: int
     gpu_count: int = 2
     template_version: str = "phase23-1-candidate"
+    template_id: str = "vllm-cuda"
+    require_same_numa: bool = True
 
     @property
     def output_limit(self) -> int:
@@ -36,11 +38,14 @@ PROFILES = {
     ),
     "vllm-deepseek-r1-distill-qwen-7b": InferenceProfile(
         "deepseek-r1-distill-qwen-7b", "916b56a44061fd5cd7d6a8fb632557ed4f724f60",
-        REGISTRY_DIGEST, "NVIDIA GeForce RTX 4090", 2048, 1, "phase23-2-managed-candidate",
+        REGISTRY_DIGEST, "NVIDIA GeForce RTX 4090", 2048,
+        gpu_count=1, template_version="phase23-2-managed-candidate", require_same_numa=False,
     ),
     "vllm-qwen2.5-72b-instruct-awq": InferenceProfile(
         "qwen2.5-72b-instruct-awq", "698703eae6604af048a3d2f509995dc302088217",
-        REGISTRY_DIGEST, "NVIDIA GeForce RTX 4090", 4096, 4, "phase23-2-managed-candidate",
+        REGISTRY_DIGEST, "NVIDIA GeForce RTX 4090", 4096,
+        gpu_count=4, template_version="phase23-2-managed-candidate", template_id="vllm-multigpu-cuda",
+        require_same_numa=False,
     ),
 }
 
@@ -50,11 +55,11 @@ def matched_profile(model_id, contract, gpu_count):
     if (
         profile is not None
         and gpu_count == profile.gpu_count
-        and contract.get("template_id") == "vllm-cuda"
+        and contract.get("template_id") == profile.template_id
         and contract.get("template_version") == profile.template_version
         and contract.get("signature_required") is True
         and contract.get("sbom_required") is True
-        and contract.get("require_same_numa") is True
+        and contract.get("require_same_numa") is profile.require_same_numa
         and contract.get("registry_digest") == REGISTRY_DIGEST
         and contract.get("image_digest") == profile.image
         and contract.get("gpu_model") == profile.gpu
