@@ -28,7 +28,7 @@ Deploy Ollama from the application catalog and choose only the compatible config
 
 ### 1. Deploy and open the guided workspace
 
-Open **Apps**, select **Ollama**, choose a compatible GPU and deploy. Wait until the state is **READY**, then select **Open Ollama**. Opening the application does not create another GPU reservation.
+Open **Apps**, select **LLM Inference** and choose the Ollama model you want to run. Compare its qualified GPU configurations, review the signed quote and deploy. When the instance reaches **READY**, open its guided Ollama workspace. The workspace uses that rental.
 
 ### 2. Select a reviewed model
 
@@ -36,7 +36,9 @@ The model cards show the exact model name, license and cache state. Choose a rev
 
 ### 3. Generate a response
 
-Enter a short prompt and run it. The result panel should show generated text, output tokens, elapsed or tokens-per-second timing, and the model-load time. A first request can spend several seconds loading the model even though the weights are already on disk.
+Enter a short prompt and select **Generate response**. Streaming-capable deployments show text as it arrives and report engine token usage and timing when available. Use **Response settings** for system instructions, temperature, top-p and seed when the controls appear. **Stop response** ends the current stream. **Regenerate** sends the last prompt again. Review any generated code before running it.
+
+Workspaces with history support restore the latest conversation for the selected model from the rented instance's encrypted workspace. **New conversation** clears the saved conversation for that model. A one-RTX 5080 Qwen 2.5 0.5B deployment passed the history check and produced its first streamed content in about 107 seconds on the cold run.
 
 ### 4. Inspect from Web Terminal
 
