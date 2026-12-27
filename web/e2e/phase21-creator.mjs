@@ -135,7 +135,7 @@ const server = createServer(async (request, response) => {
     const count = body.count ?? body.lengths.length;
     return json(response, { scenes: Array.from({ length: count }, (_, index) => ({
       number: index + 1, title: `Storyboard shot ${index + 1}`,
-      visual_prompt: "Glide upstream through the amber valley.", subject: "Alpine river",
+      visual_prompt: index === 1 ? "Hold on a single ripple near a stone." : "Glide upstream through the amber valley.", subject: "Alpine river",
       camera: "Forward dolly", environment: "Layered mountains", lighting: "Warm dawn",
       continuity: "Amber sun and dark teal valley", negative_prompt: "",
       duration_seconds: body.durations?.[0] ?? Number((body.lengths[index] / caps.fps).toFixed(4)),
@@ -340,6 +340,7 @@ try {
   await expect(page.getByRole("button", { name: "Scene 2 Storyboard shot 2 (copy)" })).toBeVisible();
   await page.getByRole("button", { name: "Remove scene" }).click();
   await page.screenshot({ path: resolve(output, "studio-storyboard.jpg"), type: "jpeg", quality: 87 });
+  await page.locator('[data-tool="creator-story-idea"]').click();
   await page.getByText("Import or export storyboard JSON", { exact: true }).click();
   await page.getByRole("button", { name: "Export storyboard" }).click();
   await expect(page.locator("#creator-story-json")).toHaveValue(/Storyboard shot 1/);
@@ -364,17 +365,21 @@ try {
   await expect(page.getByText("$0.35", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Queue generation" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
+  await page.locator("#audio-tool").click();
   await expect(page.getByRole("button", { name: "Assemble MP4" })).toBeEnabled({ timeout: 12000 });
   await page.getByRole("button", { name: "Assemble MP4" }).click();
   await expect(page.getByRole("button", { name: "View final MP4" })).toBeEnabled({ timeout: 12000 });
   await page.getByRole("button", { name: "View final MP4" }).click();
   await page.waitForFunction(() => document.querySelector("#creator-screen video")?.videoWidth === 468);
+  await page.locator('[data-tool="creator-story-idea"]').click();
   await page.getByText("Import or export storyboard JSON", { exact: true }).click();
   await page.screenshot({ path: resolve(output, "studio-project-light.jpg"), type: "jpeg", quality: 87, fullPage: true });
 
   await page.reload();
   await page.getByRole("button", { name: "Studio", exact: true }).click();
+  await page.locator('[data-tool="creator-project-title"]').click();
   await expect(page.getByLabel("Project title")).toHaveValue("Amber river");
+  await page.locator("#audio-tool").click();
   await expect(page.getByRole("button", { name: "View final MP4" })).toBeVisible();
   const mobile = await browser.newContext(devices["Pixel 7"]);
   const phone = await mobile.newPage();
@@ -488,14 +493,17 @@ try {
     await page.getByRole("button", { name: "Export loop" }).click();
     await expect(page.locator("#creator-preview-state")).toHaveText("Ambient loop", { timeout: 12000 });
     await page.getByRole("button", { name: "Studio", exact: true }).click();
+    await expect(page.locator("#creator-timeline .creator-shot").first()).toBeVisible();
+    await page.locator('[data-tool="creator-project-title"]').click();
     await page.getByLabel("Project title").fill("Saved automatically");
     await page.getByText("Audience and characters", { exact: true }).click();
     await page.getByLabel("Storyboard language").selectOption("ro");
     await page.getByLabel("Destination").selectOption("reels");
     await page.getByLabel("Recurring characters").fill("A keeper in a blue coat.");
     await expect(page.locator("#creator-save-state")).toHaveText("Saved");
+    await page.locator("#caption-tool").click();
     await page.getByLabel("Scene caption", { exact: true }).fill("This scene opens over the river.");
-    await page.getByText("Audio and export settings").click();
+    await page.locator("#audio-tool").click();
     const resolution = page.locator("#creator-export-resolution");
     const frameRate = page.locator("#creator-export-fps");
     await resolution.selectOption("2160");
@@ -508,8 +516,9 @@ try {
     await page.reload();
     await page.getByRole("button", { name: "Studio", exact: true }).click();
     await expect(page.getByLabel("Project title")).toHaveValue("Saved automatically");
+    await page.locator("#caption-tool").click();
     await expect(page.getByLabel("Scene caption", { exact: true })).toBeVisible();
-    await page.getByText("Audio and export settings").click();
+    await page.locator("#audio-tool").click();
     await expect(page.getByLabel("Resolution")).toHaveValue("720");
     if (process.env.CORESOME_AXE_PATH) await page.addScriptTag({ path: process.env.CORESOME_AXE_PATH });
     for (const [width, height] of [[1440, 1000], [1140, 850], [820, 900], [390, 844]]) {
@@ -537,11 +546,14 @@ try {
       const { controls } = profile;
       await page.reload();
       await page.getByRole("button", { name: "Studio", exact: true }).click();
+      await expect(page.locator("#creator-timeline .creator-shot").first()).toBeVisible();
+      await page.locator('[data-tool="creator-project-title"]').click();
       await expect(page.getByText("The local planner uses this instance’s included CPU when video generation is idle.")).toBeVisible();
       await expect(page.getByLabel("Storyboard workspace")).toBeHidden();
       const audioExport = page.getByText("Audio and export settings", { exact: true });
       const voice = page.locator("#creator-narration-voice");
-      if (!await voice.isVisible()) await audioExport.click();
+      if (!await voice.isVisible()) await page.locator("#audio-tool").click();
+      await expect(audioExport).toBeVisible();
       await expect(voice.locator("option")).toHaveCount(5);
       await voice.selectOption("fr_FR-gilles-medium");
       await page.getByRole("button", { name: "Preview voice" }).click();

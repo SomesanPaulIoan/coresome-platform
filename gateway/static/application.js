@@ -65,7 +65,105 @@
     if (event.key === "coresome-theme-preference" || event.key === "coresome-theme") applyTheme(preferredTheme());
   });
 
+  // Operations use the same presentation as the console. Only completion
+  // counters provided by the runtime are allowed to set a progress value.
+  const notices = el("aside", undefined, "work-notices");
+  notices.setAttribute("aria-label", "Activity");
+  document.body.append(notices);
+  function elapsed(clock) {
+    const s = Math.max(0, Math.floor(Date.now()/1000 - Number(clock.dataset.started)));
+    clock.textContent = Math.floor(s/60) + ":" + String(s%60).padStart(2, "0");
+  }
+  window.setInterval(() => {
+    if (!document.hidden) document.querySelectorAll(".work-progress time[data-started]").forEach(elapsed);
+  }, 1000);
+  function activity(label, {started, done, total, unit, announce = false} = {}) {
+    const box = el("div", undefined, "work-progress");
+    const line = el("div");
+    const description = el("strong", label);
+    if (announce) description.setAttribute("role", "status");
+    const clock = el("time");
+    clock.setAttribute("role", "timer");
+    clock.setAttribute("aria-label", "Elapsed time");
+    clock.dataset.started = String(Number(started) > 0 ? started : Date.now()/1000);
+    const bar = el("progress");
+    const counter = el("small");
+    line.append(description, clock);
+    box.append(line, bar, counter);
+    box.dataset.phase = "running";
+    function update(text, value, max, noun) {
+      if (text !== description.textContent) description.textContent = text;
+      bar.setAttribute("aria-label", text);
+      if (Number.isFinite(value) && max > 0 && value >= 0 && value <= max) {
+        bar.max = max;
+        bar.value = value;
+        counter.textContent = noun ? value + " of " + max + " " + noun : "";
+      } else {
+        bar.removeAttribute("value");
+        counter.textContent = "";
+      }
+      counter.hidden = !counter.textContent;
+      elapsed(clock);
+    }
+    update(label, done, total, unit);
+    return {box, update, finish(phase, text) {
+      box.dataset.phase = phase;
+      bar.remove();
+      counter.remove();
+      clock.remove();
+      description.textContent = text;
+      if (phase === "failed") description.setAttribute("role", "alert");
+    }};
+  }
   async function request(path, options) {
+    const label = options?.method === "POST" && !path.includes("/storyboard/") && (
+      path.endsWith("/narration") ? "Synthesizing speech" :
+      path.endsWith("/dataset") ? "Validating dataset" :
+      path.endsWith("/storyboard") ? "Planning scenes" :
+      path.includes("/training/") ? "Updating training run" :
+      path.includes("/audio") ? "Processing audio" :
+      path.includes("/references") ? "Preparing reference" :
+      path.endsWith("/projects/save") ? "Saving project" :
+      path.endsWith("/estimate") ? "Checking generation cost" :
+      path.endsWith("/cancel") ? "Requesting cancellation" : "Submitting request");
+    if (!label) return sendRequest(path, options);
+    const status = activity(label, {announce:true});
+    const timer = setTimeout(() => notices.append(status.box), 350);
+    try {
+      const result = await sendRequest(path, options);
+      status.finish("complete", label + " · request complete");
+      return result;
+    } catch (error) {
+      status.finish("failed", label + " · request failed");
+      throw error;
+    } finally {
+      clearTimeout(timer);
+      setTimeout(() => status.box.remove(), 2200);
+    }
+  }
+
+  const jobKey = "managed-job:" + base;
+  let pollingSince;
+  function followJob(id, type) {
+    activeJob = id;
+    pollingSince = Date.now()/1000;
+    sessionStorage.setItem(jobKey, JSON.stringify({ id, type }));
+    $(type === "audio" ? "audio-run" : "comfy-run").disabled = true;
+    if (type === "audio") void pollAudioJob(id);
+    else void pollJob(id);
+  }
+  function finishJob() {
+    activeJob = null;
+    sessionStorage.removeItem(jobKey);
+  }
+  function reconnect(jobId, error, poll) {
+    if (error.status && error.status < 500 && error.status !== 429) return false;
+    message("Connection interrupted. Checking the same job again…", true);
+    showGenerationProgress("Reconnecting to job");
+    setTimeout(() => { if (activeJob === jobId) void poll(jobId); }, 4500);
+    return true;
+  }
+  async function sendRequest(path, options) {
     const headers = new Headers(options?.headers || {});
     if (options?.method === "POST" && (path.startsWith("/api/creator/") || path.startsWith("/api/training/") ||
         path === "/api/storyboard" || path === "/api/chat/history/clear")) {
@@ -144,12 +242,15 @@
     return /.(wav|mp3|m4a|flac|ogg|opus|webm|mp4)$/i.test(String(name || ""));
   }
   document.querySelectorAll("[data-tool]").forEach(button => button.addEventListener("click", () => {
-    const target = $(button.dataset.tool);
+    const target = button.id === "audio-tool" && $("creator-export-settings").classList.contains("hidden") ? $("creator-assemble") : $(button.dataset.tool);
     if (target.tagName === "DETAILS") target.open = true;
     const focus = target.querySelector("summary") || target;
     if (focus.tabIndex < 0) focus.tabIndex = -1;
     focus.focus({ preventScroll: true });
-    target.scrollIntoView({ block: "start" });
+    if (target.closest("#creator-project") && innerWidth > 900) {
+      const inspector = $("creator-project");
+      inspector.scrollTop += target.getBoundingClientRect().top - inspector.getBoundingClientRect().top - 14;
+    } else target.scrollIntoView({ block: "start" });
   }));
 
   let localPreview;
@@ -223,7 +324,17 @@
       bar.setAttribute("aria-valuemax", "100");
       bar.setAttribute("aria-valuenow", String(Math.round(percent)));
       progress.appendChild(bar);
-      card.appendChild(progress);
+      if (["downloading", "verifying"].includes(model.state)) {
+        const key = "model:" + base + ":" + model.id;
+        const started = Number(sessionStorage.getItem(key)) || Date.now()/1000;
+        sessionStorage.setItem(key, String(started));
+        card.append(activity(model.state === "verifying" ? "Verifying model" : "Downloading model", {
+          started, done:model.state === "downloading" ? downloaded : undefined, total:expected,
+        }).box);
+      } else {
+        sessionStorage.removeItem("model:" + base + ":" + model.id);
+        if (model.state === "ready" && expected) card.appendChild(progress);
+      }
       if (model.error) card.appendChild(el("p", model.error));
       const actions = el("div", undefined, "model-actions");
       actions.appendChild(el("span", expected ? bytes(downloaded) + " / " + bytes(expected) : "", "note"));
@@ -463,7 +574,7 @@
         ? "Generate clips from text and assemble them in Studio."
         : "Generate a short clip or connect scenes into a finished video.";
       $("subtitle").textContent = `${meta.creator_studio.name || "Wan 2.2 TI2V 5B"} · ${description}`;
-      window.mountCreatorStudio({ base, caps: meta.creator_studio, request, planRequest, uploadFile: uploadFileChunked, message, bytes,
+      window.mountCreatorStudio({ base, activity, caps: meta.creator_studio, request, planRequest, uploadFile: uploadFileChunked, message, bytes,
         modelReady: () => Boolean(meta.upstream_healthy && modelById(meta.selected_model_id)?.state === "ready"),
         openFiles: (opened) => {
           $("files-view").classList.toggle("hidden", !opened);
@@ -570,6 +681,11 @@
       }
       renderModels();
       renderControls();
+      if (!activeJob && (meta.kind === "audio" || (meta.kind === "comfyui" && !meta.creator_studio))) {
+        let saved;
+        try { saved = JSON.parse(sessionStorage.getItem(jobKey)); } catch {}
+        if (saved?.type === meta.kind && /^[a-zA-Z0-9_-]{1,128}$/.test(saved.id)) followJob(saved.id, saved.type);
+      }
       if (meta.chat_history) void restoreChat();
       $("files-view").classList.toggle("hidden", ["ollama", "training"].includes(meta.kind) ||
         Boolean(meta.creator_studio && $("creator-files-toggle").getAttribute("aria-expanded") !== "true"));
@@ -589,16 +705,16 @@
       pollTimer = setTimeout(refresh, 3000);
     }
   }
-  function showGenerationProgress(text) {
+  function showGenerationProgress(text, job) {
     const panel = $("result-panel");
     panel.replaceChildren();
     panel.className = "panel results has-output";
     const box = el("div", undefined, "generation-progress");
-    box.appendChild(el("strong", text || "Running on GPU"));
-    const progress = el("progress");
-    progress.removeAttribute("value");
-    progress.setAttribute("aria-label", "Generation in progress");
-    box.appendChild(progress);
+    const meter = activity(text || "Running on GPU", {
+      started:job?.started_at || job?.created_at || pollingSince,
+      done:job?.progress?.step, total:job?.progress?.steps, unit:"steps",
+    });
+    box.append(meter.box);
     box.appendChild(el("span", "The preview appears automatically when the workflow completes.", "note"));
     panel.appendChild(box);
   }
@@ -648,11 +764,11 @@
       const job = await request("/api/jobs/" + encodeURIComponent(id));
       const state = job.state === "succeeded" ? "Generation complete" : job.state === "failed" ? (job.error || "Generation failed") : job.state === "running" ? "Running on GPU" : "Queued";
       message(state, job.state === "failed");
-      if (job.state === "running" || job.state === "queued") showGenerationProgress(state);
+      if (job.state === "running" || job.state === "queued") showGenerationProgress(state, job);
       if (job.state === "succeeded" && job.outputs && job.outputs.length) {
         const output = job.outputs[0];
         showResult({ ...output, url: base + "/proxy/" + output.url }, job);
-        activeJob = null;
+        finishJob();
         $("comfy-run").disabled = false;
         if (fileView === "output" || fileView === "all") void loadFiles();
         return;
@@ -660,14 +776,16 @@
       if (job.state === "failed") {
         const panel = $("result-panel");
         panel.replaceChildren(el("strong", "Generation failed"), el("p", job.error || "The workflow could not complete.", "note"));
-        activeJob = null;
+        finishJob();
         $("comfy-run").disabled = false;
         return;
       }
       setTimeout(() => pollJob(id), 1000);
     } catch (error) {
+      if (reconnect(id, error, pollJob)) return;
+      $("result-panel").replaceChildren(el("p", "Job status unavailable. Check your workspace outputs."));
       message(error.message, true);
-      activeJob = null;
+      finishJob();
       $("comfy-run").disabled = false;
     }
   }
@@ -698,25 +816,29 @@
       if (job.state === "succeeded") {
         message("Transcription complete");
         showAudioResult(job);
-        activeJob = null;
+        finishJob();
         $("audio-run").disabled = false;
         if (fileView === "output" || fileView === "all") void loadFiles();
         return;
       }
       if (job.state === "failed") {
+        $("result-panel").replaceChildren(el("p", "Transcription failed"));
         message(job.error || "Transcription failed", true);
-        activeJob = null;
+        finishJob();
         $("audio-run").disabled = false;
         return;
       }
       const stage = job.stage === "transcribing"
         ? "Transcribing" + (job.processed_seconds !== undefined ? " · " + Number(job.processed_seconds).toFixed(1) + " s" : "")
         : "Loading Whisper model…";
+      showGenerationProgress(stage, job);
       message(stage);
       setTimeout(() => pollAudioJob(id), 1000);
     } catch (error) {
+      if (reconnect(id, error, pollAudioJob)) return;
+      $("result-panel").replaceChildren(el("p", "Job status unavailable. Check your workspace outputs."));
       message(error.message, true);
-      activeJob = null;
+      finishJob();
       $("audio-run").disabled = false;
     }
   }
@@ -1281,9 +1403,8 @@
           quality_preset: $("comfy-preset").value,
         }),
       });
-      activeJob = job.id;
-      showGenerationProgress("Workflow queued");
-      pollJob(job.id);
+      followJob(job.id, "comfyui");
+      showGenerationProgress("Workflow queued", job);
     } catch (error) {
       message(error.message, true);
       $("comfy-run").disabled = false;
@@ -1365,7 +1486,8 @@
         option.value = run.id;
         select.append(option);
       }
-      select.value = trainingRun || runs[0]?.id || "";
+      const saved = sessionStorage.getItem("training-run:"+base);
+      select.value = trainingRun || runs.find(r => r.id === saved)?.id || runs[0]?.id || "";
       if (select.value) await showTraining(select.value);
     } catch (error) {
       message(error.message, true);
@@ -1376,6 +1498,7 @@
     clearTimeout(trainingPoll);
     trainingRun = id;
     if (!id) return;
+    sessionStorage.setItem("training-run:"+base, id);
     try {
       const run = await request("/api/training/runs/" + id);
       if (trainingRun !== id) return;
@@ -1383,14 +1506,18 @@
       const panel = trainingPanel();
       const items = [el("h2", "Training run"), el("p", run.model + " · " + run.method + " · " + run.state)];
       const progress = run.progress;
-      if (progress?.planned_steps) {
+      if (active) items.push(activity("Training · " + run.state, {
+        started:run.started_at || run.created_at, done:progress?.step, total:progress?.planned_steps
+      }).box);
+      if (progress?.planned_steps && Number.isFinite(progress.step)) {
         const meter = el("progress");
         meter.max = progress.planned_steps;
         meter.value = progress.step;
         meter.setAttribute("aria-label", "Completed training steps");
-        items.push(meter, el("p", `Step ${progress.step} of ${progress.planned_steps}`));
-        if (Number.isFinite(progress.metrics.loss)) items.push(el("p", `Training loss ${progress.metrics.loss.toFixed(3)}`));
-        if (Number.isFinite(progress.metrics.learning_rate)) items.push(el("p", `Learning rate ${progress.metrics.learning_rate}`));
+        if (!active) items.push(meter);
+        items.push(el("p", `Step ${progress.step} of ${progress.planned_steps}`));
+        if (Number.isFinite(progress.metrics?.loss)) items.push(el("p", `Training loss ${progress.metrics?.loss.toFixed(3)}`));
+        if (Number.isFinite(progress.metrics?.learning_rate)) items.push(el("p", `Learning rate ${progress.metrics?.learning_rate}`));
       }
       const metrics = run.result;
       if (metrics) {
@@ -1437,6 +1564,8 @@
         items.push(el("p", "Training ended early. Review the dataset and try a shorter sequence length."));
       }
       if (!active && ["interrupted", "completed"].includes(run.state) && Object.keys(metrics?.checkpoint_bytes || {}).length) {
+        items.push(el("h3", "Checkpoints"), el("p", Object.entries(metrics.checkpoint_bytes).map(([name,size]) =>
+          name + " · " + bytes(size)).join(" · ")));
         const resume = el("button", "Resume from checkpoint", "secondary");
         resume.addEventListener("click", async () => {
           resume.disabled = true;
@@ -1445,6 +1574,7 @@
         });
         items.push(resume);
       }
+      if (run.artifacts?.length) items.push(el("h3", "Training artifacts"));
       for (const file of run.artifacts || []) {
         if (!/^(adapter_model\.safetensors|adapter_config\.json|training-(result|contract)\.json)$/.test(file.name)) continue;
         const link = el("a", `Download ${file.name} · ${bytes(file.bytes)}`, "download");
@@ -1452,10 +1582,16 @@
         link.download = file.name;
         items.push(link);
       }
-      if (!panel.contains(document.activeElement)) panel.replaceChildren(...items);
+      const focused = panel.contains(document.activeElement) ? document.activeElement.textContent : null;
+      panel.replaceChildren(...items);
+      if (focused) [...panel.querySelectorAll("button,summary,a")].find(control => control.textContent === focused)?.focus({preventScroll:true});
       if (active) trainingPoll = setTimeout(() => void showTraining(id), 2800);
     } catch (error) {
-      message(error.message, true);
+      if (trainingRun !== id) return;
+      if (!error.status || error.status >= 500) {
+        message("Training status unavailable. Reconnecting…", true);
+        trainingPoll = setTimeout(() => void showTraining(id), 5500);
+      } else message(error.message, true);
     }
   }
 
@@ -1471,12 +1607,17 @@
     trainingBusy = true;
     $("training-validate").disabled = true;
     $("training-start").disabled = true;
+    const upload = activity("Uploading dataset", {announce:true});
+    trainingPanel().replaceChildren(upload.box);
+    const controls = [...$("training-form").querySelectorAll("input,select")].filter(field => !field.disabled && field.id !== "training-runs");
+    controls.forEach(field => { field.disabled = true; });
     try {
       if (!trainingData) {
-        const saved = await uploadFileChunked(file, ({ uploaded, total }) => message(`Uploaded ${bytes(uploaded)} of ${bytes(total)}`));
+        const saved = await uploadFileChunked(file, ({ uploaded, total }) => upload.update(`Uploading · ${bytes(uploaded)} of ${bytes(total)}`, uploaded, total));
         trainingData = { file: saved.entry.name };
       }
       const options = trainingOptions();
+      upload.update("Validating dataset");
       const result = await trainingPost("dataset", options);
       trainingData.validated = JSON.stringify(options);
       const panel = trainingPanel();
@@ -1491,10 +1632,14 @@
       $("training-start").disabled = result.invalid !== 0 || result.training_rows < 2 || overLimit > 0;
       const issue = result.invalid ? "Review invalid records before starting training."
         : overLimit ? `${overLimit} records exceed the selected sequence length.` : "";
-      message(issue || "Dataset validated.", Boolean(issue));
+      const resultNote = issue || (result.training_rows < 2 ? "At least two valid training rows are required." : "Dataset validated. Review the split and sample before training.");
+      panel.prepend(el("p", resultNote, "validation-note"));
+      message(resultNote, Boolean(issue || result.training_rows < 2));
     } catch (error) {
       message(error.message, true);
     } finally {
+      if (upload.box.isConnected) upload.finish("failed", "Dataset validation failed");
+      controls.forEach(field => { field.disabled = false; });
       trainingBusy = false;
       $("training-validate").disabled = false;
     }
@@ -1554,12 +1699,25 @@
     });
   }
 
+  function copyReply(content) {
+    const copy = el("button", "Copy response", "secondary");
+    copy.type = "button";
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(content); message("Response copied."); }
+      catch { message("Clipboard access is unavailable in this browser.", true); }
+    });
+    return copy;
+  }
+
   function chatTurn(role, value) {
     const article = el("article", undefined, "chat-turn");
     article.dataset.speaker = role;
     const output = el("div", value, "output");
-    if (role === "Assistant" && value) renderAnswer(output, value);
     article.append(el("strong", role), output);
+    if (role === "Assistant" && value) {
+      renderAnswer(output, value);
+      article.append(copyReply(value));
+    }
     return { article, output };
   }
 
@@ -1588,6 +1746,8 @@
     chatInput = null;
     chatControls();
     try {
+      $("result-panel").replaceChildren(activity("Restoring conversation", {announce:true}).box);
+      updateTurnList();
       const saved = await request("/api/chat/history?" + new URLSearchParams({ model }));
       if (historyModel !== model || chatRequest) return;
       const items = Array.isArray(saved.messages) ? saved.messages : [];
@@ -1608,8 +1768,12 @@
       updateTurnList();
       chatControls();
     } catch (error) {
-      if (historyModel === model) {
+      if (historyModel === model && !chatRequest) {
         historyModel = "";
+        const retry = el("button", "Retry history", "secondary");
+        retry.type = "button";
+        retry.addEventListener("click", () => void restoreChat());
+        $("result-panel").replaceChildren(el("p", "Conversation history unavailable."), retry);
         message(error.message, true);
       }
     }
@@ -1625,13 +1789,7 @@
     if (Number.isFinite(metrics.tokens_per_second)) facts.append(el("span", `${metrics.tokens_per_second} tokens/s`));
     const loadTime = metrics.load_seconds;
     if (Number.isFinite(loadTime)) facts.append(el("span", `Model load ${loadTime.toFixed(2)} s`));
-    const copy = el("button", "Copy response", "secondary");
-    copy.type = "button";
-    copy.addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(content); message("Response copied."); }
-      catch { message("Clipboard access is unavailable in this browser.", true); }
-    });
-    turn.article.append(facts, copy);
+    turn.article.append(facts, copyReply(content));
   }
 
   async function streamChat(regenerate = false) {
@@ -1662,6 +1820,8 @@
     panel.replaceChildren(...previousTurns.map((turn) => turn.article), chatTurn("You", prompt).article, answer.article);
     updateTurnList();
     const controller = new AbortController();
+    const streaming = activity("Waiting for response", {announce:true});
+    answer.article.prepend(streaming.box);
     chatRequest = controller;
     chatControls();
     let content = "";
@@ -1695,6 +1855,7 @@
           if (item.type === "delta") {
             if (item.first_text_seconds !== undefined) {
               firstText = item.first_text_seconds;
+              streaming.update("Receiving response");
               message("Receiving response…");
             }
             content += item.text;
@@ -1702,6 +1863,7 @@
           } else if (item.type === "done") {
             metrics = item;
           } else if (item.type === "loading") {
+            streaming.update("Loading " + model);
             message("Loading " + model + "…");
           } else if (item.type === "error") {
             throw new Error(item.message);
@@ -1717,6 +1879,7 @@
       if (controller.signal.aborted) message("Response stopped.");
       else message(error.message, true);
     } finally {
+      streaming.box.remove();
       if (reader) void reader.cancel().catch(() => {});
       if (content) finishChatTurn(answer, content, metrics || {}, model, firstText);
       chatRequest = null;
@@ -1834,8 +1997,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ model_id: model, language: $("audio-language").value, audio_name: uploadedAudio }),
       });
-      activeJob = job.id;
-      pollAudioJob(job.id);
+      followJob(job.id, "audio");
     } catch (error) {
       message(error.message, true);
       $("audio-run").disabled = false;

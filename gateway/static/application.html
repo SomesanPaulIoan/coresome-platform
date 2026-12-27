@@ -242,6 +242,27 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important }
 }
+
+/* Activity in the console, transfers and standalone managed applications. */
+.work-progress {display:grid;gap:7px;min-width:0;font-size:.84rem;font-weight:500;line-height:1.45;font-variant-numeric:tabular-nums;color:var(--text);text-align:left}
+.work-progress>div {display:flex;align-items:center;gap:9px;min-width:0}
+.work-progress strong {font-size:.87rem;font-weight:600;overflow-wrap:anywhere}
+.work-progress time {margin-left:auto;color:var(--muted);white-space:nowrap;font-size:.81rem}
+.work-progress[data-phase=running]>div:before,.work-spin:before {content:"";flex:none;width:14px;height:14px;border:2px solid var(--border-strong);border-top-color:var(--accent);border-radius:50%;animation:work-turn .85s linear infinite}
+.work-progress[data-phase=failed] strong {color:var(--red)}
+.work-progress[data-phase=complete] strong {color:var(--green)}
+.work-progress progress {appearance:none;display:block;width:100%;height:5px;border:0;border-radius:4px;overflow:hidden;background:var(--border);accent-color:var(--accent)}
+.work-progress progress::-webkit-progress-bar {background:transparent}
+.work-progress progress::-webkit-progress-value {background:var(--accent)}
+.work-progress progress::-moz-progress-bar {background:var(--accent)}
+.work-progress progress:indeterminate {background:linear-gradient(90deg,transparent 36%,var(--accent) 50%,transparent 64%) 0 0/250% 100% var(--border);animation:work-sweep 1.65s ease-in-out infinite}
+.work-notices {position:fixed;z-index:90;right:16px;bottom:18px;display:grid;gap:8px;pointer-events:none;width:min(320px,100% - 32px)}
+.work-notices .work-progress,.work-banner {padding:14px;border:var(--rule);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}
+@keyframes work-turn {to {transform:rotate(360deg)}}
+@keyframes work-sweep {from {background-position:100% 0}to {background-position:0 0}}
+@media(prefers-reduced-motion:reduce) {
+  .work-progress[data-phase=running]>div:before,.work-spin:before,.work-progress progress:indeterminate {animation:none;background-position:center}
+}
 </style>
   <style>
     body { font: 14px/1.52 Inter, system-ui, sans-serif; font-variant-numeric:tabular-nums }
@@ -264,7 +285,7 @@
     .tool-rail button,#turn-list button {color:var(--text-soft);background:transparent;min-height:36px;font-size:13px;font-weight:550;border:0;border-radius:var(--radius-sm);padding:6px 12px}
     .tool-rail button:hover,#turn-list button:hover {color:var(--accent);background:var(--bg-soft)}
     .creator-mode-tabs button[aria-pressed=true] {background:var(--accent-soft);color:var(--accent);border-color:transparent}
-    .creator-shell:has(#creator-simple-mode[aria-pressed=true]) .tool-rail {display:none}
+    .creator-shell:has(#creator-studio-mode[aria-pressed=false]) .tool-rail {display:none}
     .creator-editor,.creator-preview,.creator-queue,#timeline-panel {padding:18px}
     .creator-workspace {grid-template-columns: minmax(350px,35%) minmax(0,1fr);gap:18px}
     .monitor-stack {display:grid;align-content:start;gap:12px}
@@ -334,8 +355,8 @@
     @media(max-width:900px){
       .studio-page,body.training-active .studio-page {width:calc(100% - 28px);margin-top:16px}
       .creator-workspace,body[data-workspace] #create-view,body.training-active #create-view {grid-template-columns:1fr}
-      .creator-shell:has(#creator-simple-mode[aria-pressed=true]) .tool-rail {display:flex}
-      .creator-shell:has(#creator-simple-mode[aria-pressed=true]) .tool-rail button:nth-child(-n+5) {display:none}
+      .creator-shell:has(#creator-studio-mode[aria-pressed=false]) .tool-rail {display:flex}
+      .creator-shell:has(#creator-studio-mode[aria-pressed=false]) .tool-rail button:nth-child(-n+5) {display:none}
       .tool-rail button {padding:6px 9px;min-height:40px}
       .tool-rail {position:sticky;top:64px;background:var(--bg);z-index:3}
       [id],.chat-turn {scroll-margin-top:176px}
@@ -352,6 +373,54 @@
       #clip-draft {max-width:100%;padding:10px}
       #creator-files-toggle {font-size:12px}
       .creator-screen {padding:4px}
+    }
+    .tool-rail button[aria-pressed=true] {background:var(--accent-soft);color:var(--accent)}
+    #creator-project {min-width:0;gap:12px;overflow-anchor:none}
+    #creator-project:not([data-inspector=plan]) :is(.project-meta,.planner-panel),
+    #creator-project:not([data-inspector=scene]) #creator-scene-editor,
+    #creator-project:not([data-inspector=audio]) :is(#creator-exports-wrap,#creator-export-settings),
+    #creator-project:not([data-inspector=scene]) :is(#creator-regenerate-scene,#creator-batch-toggle,#creator-batch-review),
+    #creator-project:not([data-inspector=audio]) #creator-assemble {display:none}
+    .project-meta {display:grid;gap:10px}
+    .creator-heading .project-index {display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+    .project-index #creator-save-state {font-size:12px;margin:0;color:var(--muted)}
+    .creator-editor .project-commands {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+    .project-commands :is(#creator-generate-project,#creator-assemble) {grid-column:1/-1}
+    .project-commands button {font-size:13px;padding:8px;line-height:1.35;white-space:normal}
+    .creator-shell .creator-editor .project-commands {padding:10px 0 0;background:var(--surface)}
+    .creator-shot[data-state=completed] figure {box-shadow:inset 0 -3px var(--green)}
+    .creator-shot:is([data-state=generating],[data-state=encoding]) small {color:var(--accent)}
+    .creator-shot[data-state=failed] small {color:var(--red)}
+    .creator-shot[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--accent)}
+    .creator-shot figure {position:relative}
+    .creator-shot figure[data-source]:after {content:attr(data-index);position:absolute;left:4px;top:4px;background:#07101bd9;color:white;font:600 12px/1.5 system-ui;padding:0 6px;border-radius:4px}
+    #creator-activity:empty,#creator-planning:empty,#creator-project-progress:empty,.project-index #creator-save-state:empty {display:none}
+    #creator-activity:not(:empty),#creator-planning:not(:empty) {display:grid;gap:10px;background:var(--surface);padding:12px 16px;border:var(--rule);border-radius:var(--radius)}
+    #creator-activity button {justify-self:start}
+    #creator-project-progress {font-size:13px;color:var(--muted);margin:0}
+    .creator-job .work-progress {grid-column:1/-1;min-width:0}
+    .creator-job .work-progress :is(small,time) {font-size:12px}
+    .creator-editor :is(#creator-scene-prompt,#creator-story-idea) {min-height:110px;line-height:1.55}
+    #creator-export-summary,.validation-note {padding:12px;border-left:3px solid var(--accent);background:var(--accent-soft);font-size:13px;line-height:1.55}
+    .studio-page #result-panel:has(.loss-chart,.chat-turn,.work-progress) {justify-items:stretch}
+    .studio-page #result-panel:has(.loss-chart) {text-align:left}
+    .studio-page #result-panel .metric {width:100%}
+    @media(min-width:901px){
+      .creator-shell .tool-rail {margin-bottom:2px}
+      .creator-workspace {grid-template-columns:minmax(365px,34%) minmax(0,1fr)}
+      .creator-shell:has(#creator-studio-mode[aria-pressed=true]) #creator-project {max-height:calc(100dvh - 190px);min-height:425px}
+      .creator-shell .creator-editor .project-commands {position:sticky;bottom:-18px;padding-bottom:14px;z-index:1}
+      .creator-editor {scroll-padding-bottom:180px}
+    }
+    @media(max-width:900px){
+      .creator-shell .tool-rail {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+      .tool-rail button {flex:none}
+      .creator-shell:has(#creator-studio-mode[aria-pressed=true]) .monitor-stack {grid-row:1}
+      .creator-shell:has(#creator-studio-mode[aria-pressed=true]) .creator-screen {max-height:30vh;min-height:145px}
+      .creator-shell:has(#creator-studio-mode[aria-pressed=true]) #creator-screen video {max-height:30vh}
+      .creator-shell .monitor-stack {gap:8px}
+      .studio-page .creator-shell .tool-rail {top:0}
+      .creator-shell .billable-note {margin:0}
     }
   </style>
 </head>
@@ -388,6 +457,7 @@
               <div class="creator-switch">
                 <div class="creator-mode-tabs" role="group" aria-label="Creation mode">
                   <button type="button" id="creator-simple-mode" aria-pressed="true">Simple</button>
+                  <button type="button" id="creator-shot-mode" aria-pressed="false">Continuous shot</button>
                   <button type="button" id="creator-studio-mode" aria-pressed="false">Studio</button>
                 </div>
                 <button type="button" id="creator-files-toggle" class="secondary" aria-expanded="false">Workspace files</button>
@@ -403,7 +473,17 @@
               </nav>
               <div class="creator-workspace">
                 <form id="creator-simple" class="creator-editor panel">
-                  <h2>New clip</h2>
+                  <h2 id="creator-clip-title">New clip</h2>
+                  <div class="form hidden" id="creator-motion">
+                    <label>Camera path<select id="creator-path">
+                      <option value="Glide forward at a constant speed and height.">Forward glide</option>
+                      <option value="Track right at a steady speed along a single line.">Lateral tracking</option>
+                      <option value="Move slowly closer to the subject on one axis.">Slow push in</option>
+                      <option value="Hold the viewpoint and horizon steady.">Locked viewpoint</option>
+                      <option value="">Describe in prompt</option>
+                    </select></label>
+                    <p class="note" id="creator-shot-limit" role="status"></p>
+                  </div>
                   <label>Prompt<textarea id="creator-prompt" maxlength="2000" placeholder="Describe the subject, setting and motion" required></textarea></label>
                   <div id="creator-simple-reference"></div>
                   <div id="creator-simple-canvas"></div>
@@ -415,8 +495,9 @@
                   </details>
                   <button class="primary generate-button" type="submit" id="creator-generate">Generate clip</button>
                 </form>
-                <div id="creator-project" class="creator-editor panel hidden">
-                  <div class="creator-heading"><h2>Video project</h2><button class="secondary" id="creator-new-project" type="button">New project</button></div>
+                <div id="creator-project" data-inspector="plan" class="creator-editor panel hidden">
+                  <div class="creator-heading"><div class="project-index"><h2 id="inspector-heading">Video project</h2><p class="note" id="creator-save-state" role="status"></p></div><button class="secondary" id="creator-new-project" type="button">New project</button></div>
+                  <div class="project-meta">
                   <label id="creator-project-select-wrap" class="hidden">Saved projects<select id="creator-project-select"></select></label>
                   <label>Project title<input id="creator-project-title" maxlength="90" value="Untitled project"></label>
                   <div class="creator-actions hidden" id="creator-project-actions">
@@ -424,11 +505,18 @@
                     <button class="secondary" id="creator-archive-project" type="button">Archive project</button>
                     <button class="secondary hidden" id="creator-delete-project" type="button">Delete project</button>
                   </div>
-                  <p class="note" id="creator-save-state" role="status"></p>
-                  <section class="form" aria-labelledby="creator-storyboard-title">
+                  </div>
+                  <section class="form planner-panel" aria-labelledby="creator-storyboard-title">
                     <div class="creator-heading"><h2 id="creator-storyboard-title">Storyboard</h2></div>
                     <label>Story idea<textarea id="creator-story-idea" maxlength="2000" placeholder="Describe the story you want to tell"></textarea></label>
                     <label>Visual direction <input id="creator-visual-guide" maxlength="500" placeholder="Shared characters, clothing, setting, lighting and style"></label>
+                    <details class="advanced-settings" id="director-settings">
+                      <summary>Refine storyboard &amp; exclusions</summary>
+                      <label>Direction for this revision<textarea id="creator-feedback" maxlength="400" rows="2" placeholder="Keep the sunrise. Vary shot scale. Stay above water."></textarea></label>
+                      <label>Exclude from every shot<input id="creator-exclusions" maxlength="300" placeholder="Visible equipment, lettering, logos"></label>
+                      <label id="creator-condition-label"><input id="creator-condition" type="checkbox" checked> Use previous final frames for continuity</label>
+                      <p class="note">Generate again to apply changes to the full plan. Review the shots before rendering.</p>
+                    </details>
                     <details id="creator-audience-settings" class="advanced-settings hidden">
                       <summary>Audience and characters</summary>
                       <div class="row">
@@ -487,7 +575,7 @@
                       </div>
                     </details>
                   </section>
-                  <h2>Scene editor</h2>
+
                   <div id="creator-scene-editor" class="form">
                     <div class="creator-actions">
                       <button class="secondary" id="creator-move-left" type="button">Move earlier</button>
@@ -521,6 +609,7 @@
                         <label>Seed<input id="creator-scene-seed" type="number" min="0" max="4294967295" step="1" placeholder="Random"></label>
                       </div>
                     </details>
+                    <p id="creator-conditioning" class="note"></p>
                     <p id="creator-scene-status" class="note"></p>
                     <div class="creator-actions hidden" id="creator-variants">
                       <label>Generated results<select id="creator-variant"></select></label>
@@ -530,6 +619,7 @@
                   <label class="hidden" id="creator-exports-wrap">Export history<select id="creator-exports"></select></label>
                   <details class="advanced-settings hidden" id="creator-export-settings">
                     <summary>Audio and export settings</summary>
+                    <p id="creator-export-summary"></p>
                     <div class="form">
                       <div class="row">
                         <label>Format preset<select id="creator-export-preset">
@@ -560,6 +650,7 @@
                         </select></label>
                       </div>
                       <p class="note" id="creator-export-processing">Resizing changes the export dimensions. Frame rate conversion repeats or drops frames.</p>
+                      <p class="note">For a silent film, leave scene captions empty and skip narration and audio tracks. Upload only audio you have rights to use.</p>
                       <div id="creator-audio-tracks" class="form"></div>
                       <fieldset id="creator-narration" class="form hidden">
                         <legend>Voice-over</legend>
@@ -581,8 +672,10 @@
                       <p class="note" id="creator-audio-status" role="status">Add up to four narration or background tracks you have rights to use. Background audio lowers during narration.</p>
                     </div>
                   </details>
-                  <p class="note">Final frames carry the framing into the next clip. Subjects, camera motion and visual details can still drift.</p>
+
                   <div class="creator-actions project-commands">
+                    <button class="secondary hidden" id="creator-retry-failed" type="button">Retry failed scenes</button>
+                    <button class="secondary hidden" id="creator-all" type="button">Regenerate all</button>
                     <button class="secondary" id="creator-save-project" type="button">Save project</button>
                     <button class="secondary" id="creator-regenerate-scene" type="button">Generate selected scene</button>
                       <button class="secondary hidden" id="creator-batch-toggle" type="button">Add scene to batch</button>
@@ -592,6 +685,8 @@
                   </div>
                 </div>
                 <div class="monitor-stack">
+                <div id="creator-planning"></div>
+                <div id="creator-activity"></div>
                 <div class="creator-preview panel" aria-labelledby="creator-preview-title">
                   <div class="creator-heading"><h2 id="creator-preview-title">Preview</h2><span id="creator-preview-state" class="note"></span></div>
                   <div id="creator-screen" class="creator-screen"><div id="clip-draft"><span>Native clip</span><strong id="draft-format"></strong><p id="draft-copy">Enter a prompt to plan your first clip.</p></div></div>
@@ -605,6 +700,7 @@
                 </div>
                 <section id="timeline-panel" class="panel hidden" aria-label="Project timeline">
                   <div class="creator-heading"><h2>Scenes</h2><span id="timeline-duration" class="note"></span><button class="secondary" type="button" id="creator-add-scene">Add scene</button></div>
+                  <p id="creator-project-progress" role="status"></p>
                   <div id="creator-timeline" class="creator-timeline" role="group" aria-label="Scene order"></div>
                 </section>
                 <p class="note billable-note">You pay for the full time the instance is READY, including time between generations.</p>
@@ -621,6 +717,7 @@
               </section>
               <dialog id="creator-review" class="creator-review" aria-labelledby="creator-review-title">
                 <h2 id="creator-review-title">Review generation</h2>
+                <p id="creator-review-scope"></p>
                 <dl id="creator-review-details"></dl>
                 <p class="note">Your existing instance is billed while it is running. Encoding and export have no separate charge. Credit estimates can change with other running instances.</p>
                 <div id="creator-review-error" class="message error" role="status"></div>

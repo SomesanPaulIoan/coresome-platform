@@ -89,6 +89,27 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important }
 }
+
+/* Activity in the console, transfers and standalone managed applications. */
+.work-progress {display:grid;gap:7px;min-width:0;font-size:.84rem;font-weight:500;line-height:1.45;font-variant-numeric:tabular-nums;color:var(--text);text-align:left}
+.work-progress>div {display:flex;align-items:center;gap:9px;min-width:0}
+.work-progress strong {font-size:.87rem;font-weight:600;overflow-wrap:anywhere}
+.work-progress time {margin-left:auto;color:var(--muted);white-space:nowrap;font-size:.81rem}
+.work-progress[data-phase=running]>div:before,.work-spin:before {content:"";flex:none;width:14px;height:14px;border:2px solid var(--border-strong);border-top-color:var(--accent);border-radius:50%;animation:work-turn .85s linear infinite}
+.work-progress[data-phase=failed] strong {color:var(--red)}
+.work-progress[data-phase=complete] strong {color:var(--green)}
+.work-progress progress {appearance:none;display:block;width:100%;height:5px;border:0;border-radius:4px;overflow:hidden;background:var(--border);accent-color:var(--accent)}
+.work-progress progress::-webkit-progress-bar {background:transparent}
+.work-progress progress::-webkit-progress-value {background:var(--accent)}
+.work-progress progress::-moz-progress-bar {background:var(--accent)}
+.work-progress progress:indeterminate {background:linear-gradient(90deg,transparent 36%,var(--accent) 50%,transparent 64%) 0 0/250% 100% var(--border);animation:work-sweep 1.65s ease-in-out infinite}
+.work-notices {position:fixed;z-index:90;right:16px;bottom:18px;display:grid;gap:8px;pointer-events:none;width:min(320px,100% - 32px)}
+.work-notices .work-progress,.work-banner {padding:14px;border:var(--rule);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}
+@keyframes work-turn {to {transform:rotate(360deg)}}
+@keyframes work-sweep {from {background-position:100% 0}to {background-position:0 0}}
+@media(prefers-reduced-motion:reduce) {
+  .work-progress[data-phase=running]>div:before,.work-spin:before,.work-progress progress:indeterminate {animation:none;background-position:center}
+}
 </style>
   <style>
     * { box-sizing: border-box }
