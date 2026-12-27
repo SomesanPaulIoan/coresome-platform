@@ -1,0 +1,19 @@
+{
+  "observed_at": "2026-12-27T19:59:00.888438+00:00",
+  "status": {
+    "coresome.eu": 200,
+    "creator_docs": 200,
+    "zecelaexamene.ro": 200,
+    "zecelainfo.ro": 200,
+    "disabled_inference_route": 404
+  },
+  "voice_image_registry_digest": "sha256:dda9932d1ccb2484f9803c1ea324a9c1e13152dea348cc9bad153ec0f86b9278",
+  "voice_offer_signed_quote_verified": true,
+  "voice_hourly_usd": 0.35,
+  "local_storyboard_catalog_scopes": 5,
+  "qualified_models": 25,
+  "qualified_configurations": 75,
+  "commercial_static_release": "creator-training-docs-48fb444",
+  "creator_voice_guide_asset_verified": true,
+  "customer_api_enabled": false
+}
