@@ -1,10 +1,12 @@
 import http.client
 import json
 import sys
+import tempfile
 import threading
 import unittest
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -12,6 +14,7 @@ from commercial.inference import InferenceAccess
 from commercial.security import token_hash
 from commercial.service import ServiceError
 from coresome.inference_profiles import PROFILES, REGISTRY_DIGEST
+from coresome import application_bridge
 from gateway.inference import InferenceError, InferenceGateway, chat_payload
 from tests.test_commercial_platform import CommercialFixture, SSH_KEY
 
@@ -105,6 +108,36 @@ class KeyManagementTests(unittest.TestCase):
 
 
 class GatewayTransportTests(unittest.TestCase):
+    def test_agent_readiness_requires_authenticated_exact_model_discovery(self):
+        class ModelResponse:
+            status = 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return None
+
+            def read(self, _limit):
+                return json.dumps({"data": [{"id": PROFILE.model}]}).encode()
+
+        with tempfile.TemporaryDirectory() as directory:
+            token = Path(directory) / "inference-token"
+            token.write_bytes(b"a" * 43)
+            metadata = token.with_name("application.json")
+            metadata.write_text(json.dumps({"model": PROFILE.model}))
+            with patch.object(application_bridge, "INFERENCE_TOKEN_PATH", token), patch.object(
+                application_bridge, "HTTPConnection",
+            ) as http, patch("builtins.print"):
+                connection = http.return_value
+                connection.getresponse.return_value = ModelResponse()
+                self.assertEqual(application_bridge._inference_ready(), 0)
+                connection.request.assert_called_once_with(
+                    "GET", "/v1/models", headers={"Authorization": "Bearer " + "a" * 43},
+                )
+                metadata.write_text(json.dumps({"model": "incorrect-model"}))
+                self.assertEqual(application_bridge._inference_ready(), 1)
+
     def test_payload_validates_model_roles_and_limits(self):
         base = {"model": PROFILE.model, "messages": [{"role": "user", "content": "Hello"}]}
         result, stream, include = chat_payload(json.dumps({**base, "stream": True}).encode(), PROFILE)

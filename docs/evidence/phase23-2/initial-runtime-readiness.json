@@ -1,0 +1,11 @@
+{
+  "scopes": ["Qwen3 32B TP2 on two RTX 4080 SUPERs", "Qwen3 14B TP2 on two RTX 5080s"],
+  "initial_agent_release_family": "0.4.35-inference",
+  "recorded_result": "provisioning readiness probe expired on both canaries",
+  "probe_status": 404,
+  "technical_cause": "The general workspace metadata probe uses /api/meta. The managed vLLM listener exposes model discovery at /v1/models.",
+  "affected_resources": "Two disposable internal qualification allocations",
+  "both_terminated": true,
+  "both_storage_released": true,
+  "correction": "The agent runs the fixed local inference readiness command, which authenticates to model discovery and compares the sole served identifier to the pinned runtime config."
+}

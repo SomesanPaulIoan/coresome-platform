@@ -2270,6 +2270,11 @@ class InstancesManager:
         deadline = time.monotonic() + limit
         started = time.monotonic()
         last_reason = "application is starting"
+        probe = (
+            ("/usr/bin/python3", "-I", APPLICATION_BRIDGE_PATH, "--inference-ready")
+            if kind == "inference"
+            else ("/usr/bin/curl", "-fsS", "--max-time", "3", "http://127.0.0.1:8899/api/meta")
+        )
         while time.monotonic() < deadline:
             inspect = self._inspect_container(container)
             if not inspect or not inspect.get("State", {}).get("Running"):
@@ -2277,11 +2282,7 @@ class InstancesManager:
             result = self._docker(
                 "exec",
                 container,
-                "/usr/bin/curl",
-                "-fsS",
-                "--max-time",
-                "3",
-                "http://127.0.0.1:8899/api/meta",
+                *probe,
                 timeout=8,
                 check=False,
             )

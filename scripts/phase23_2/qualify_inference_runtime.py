@@ -177,7 +177,7 @@ def main():
     try:
         baseline = request_ok(bridge_client, "GET", "/api/v1/overview")[1]
         host = next(item for item in baseline["hosts"] if item["host_id"] == rig)
-        version = f"0.4.35-inference-{args.scope}"
+        version = f"0.4.36-inference-{args.scope}"
         if (host["agent_version"] != version or host["status"] != "ONLINE" or not host["scheduling_enabled"]
                 or any(row.get("instance_id") or row.get("orphaned_local_claim")
                        for row in baseline["gpus"] if row["host_id"] == rig)):

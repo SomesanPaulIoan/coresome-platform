@@ -193,6 +193,10 @@ class InferenceAccess:
         connection = self.service._connection()
         try:
             with self.service.database.transaction(connection):
+                connection.execute(
+                    "UPDATE inference_access SET enabled = enabled WHERE deployment_id = ?",
+                    (deployment,),
+                )
                 updated = connection.execute(
                     "UPDATE inference_keys SET last_used_at = ? WHERE id = ? AND deployment_id = ?",
                     (now, key_id, deployment),

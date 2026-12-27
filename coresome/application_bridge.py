@@ -7,16 +7,19 @@ fixed loopback application service at port 8899.
 
 from __future__ import annotations
 
+import json
 import os
 import socket
 import sys
 import threading
+from http.client import HTTPConnection
 from pathlib import Path
 
 
 MAX_HEADER_BYTES = 65_536
 UPSTREAM_HOST = "127.0.0.1"
 UPSTREAM_PORT = 8899
+INFERENCE_TOKEN_PATH = Path("/run/coresome/inference-token")
 STRIPPED_HEADERS = {
     "authorization",
     "proxy-authorization",
@@ -102,15 +105,11 @@ def _prepare_headers(raw: bytes) -> bytes:
                 output.append(f"{name}: {value}".encode("latin-1"))
             continue
         output.append(f"{name}: {value}".encode("latin-1"))
-    token_path = Path("/run/coresome/inference-token")
-    if token_path.is_file():
+    if INFERENCE_TOKEN_PATH.is_file():
         route = (request_parts[0], request_parts[1])
         if route not in {(b"GET", b"/v1/models"), (b"POST", b"/v1/chat/completions")} or upgrade:
             raise BridgeError("unsupported inference route")
-        token = token_path.read_bytes()
-        if len(token) != 43 or not all(char in b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_" for char in token):
-            raise BridgeError("invalid inference authentication material")
-        output.append(b"Authorization: Bearer " + token)
+        output.append(b"Authorization: Bearer " + _inference_token())
     output.append(b"Connection: Upgrade" if upgrade else b"Connection: close")
     return b"\r\n".join(output) + b"\r\n\r\n"
 
@@ -154,14 +153,42 @@ def _proxy(sock: socket.socket, *, close_on_eof: bool = False) -> None:
     reader.join()
 
 
+def _inference_token() -> bytes:
+    token = INFERENCE_TOKEN_PATH.read_bytes()
+    if len(token) != 43 or not all(char in b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_" for char in token):
+        raise BridgeError("invalid inference authentication material")
+    return token
+
+
+def _inference_ready() -> int:
+    connection = HTTPConnection(UPSTREAM_HOST, UPSTREAM_PORT, timeout=3)
+    try:
+        config = json.loads(INFERENCE_TOKEN_PATH.with_name("application.json").read_bytes())
+        connection.request("GET", "/v1/models", headers={"Authorization": f"Bearer {_inference_token().decode()}"})
+        with connection.getresponse() as response:
+            if response.status != 200:
+                return 1
+            payload = json.loads(response.read(32768))
+            if [model["id"] for model in payload["data"]] != [config["model"]]:
+                return 1
+        print(json.dumps({"kind": "inference", "upstream_healthy": True}))
+        return 0
+    except Exception:
+        return 1
+    finally:
+        connection.close()
+
+
 def main() -> int:
+    if sys.argv[1:] == ["--inference-ready"]:
+        return _inference_ready()
     try:
         raw, leftover = _read_headers(0)
         headers = _prepare_headers(raw)
         sock = socket.create_connection((UPSTREAM_HOST, UPSTREAM_PORT), timeout=10)
         sock.settimeout(None)
         sock.sendall(headers + leftover)
-        _proxy(sock, close_on_eof=Path("/run/coresome/inference-token").is_file())
+        _proxy(sock, close_on_eof=INFERENCE_TOKEN_PATH.is_file())
         sock.close()
         return 0
     except Exception:
