@@ -86,6 +86,7 @@ export type PricingComponent = {
 };
 
 export type PricingQuote = {
+  gpu_model?: string | null;
   quote_id: string;
   quote_signature?: string;
   signature_expires_at?: number;
@@ -297,6 +298,7 @@ export type ModelConfiguration = {
   runtime_version?: string;
   context_length?: number | null;
   model_max_context?: number | null;
+  limits?: Record<string, unknown>;
   cache_ids?: string[];
   included_vcpus: number;
   included_memory_gib: number;
@@ -309,9 +311,12 @@ export type ModelConfiguration = {
   stopped_monthly_usd: number;
   cache_state: string;
   expected_performance: Record<string, unknown>;
+  verified_performance?: Record<string, unknown>;
   recommended: boolean;
   lowest_cost: boolean;
+  best_value?: boolean;
   higher_performance: boolean;
+  performance_comparison?: { workload: Array<string | number | null>; rate: number };
 };
 
 export type ModelCatalogEntry = {

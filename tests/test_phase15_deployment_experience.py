@@ -347,12 +347,11 @@ class Phase15DeploymentExperienceTests(unittest.TestCase):
         )
         self.assertTrue(insufficient["combinations"])
         for combination in insufficient["combinations"]:
-            self.assertEqual(
-                combination["compatibility_status"], "incompatible"
-            )
-            self.assertIn(
-                "GB of GPU memory per device", combination["reason"]
-            )
+            if combination["gpu_count"] == 1:
+                self.assertEqual(combination["compatibility_status"], "incompatible")
+                self.assertIn("single-GPU deployment", combination["reason"])
+            else:
+                self.assertEqual(combination["compatibility_status"], "not_qualified")
 
     def test_lifecycle_events_are_account_scoped_ordered_and_capacity_bounded(self) -> None:
         service = self.fixture.service

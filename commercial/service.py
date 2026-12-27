@@ -4459,9 +4459,6 @@ class CommercialService:
                 gpu_count=count,
                 policy_row=policy_row,
                 capacity_index=capacity_index,
-                vcpus=int(configuration["vcpus"]),
-                memory_mb=int(configuration["memory_mb"]),
-                storage_bytes=None if fixed else storage_gb * GIB,
                 required_gpu_model=str(config["gpu_model"]),
                 check_availability=False,
             )
@@ -4499,7 +4496,10 @@ class CommercialService:
                     "on the qualified host."
                 )
             elif not available_now:
-                availability_reason = "Compatible — temporarily out of capacity."
+                availability_reason = (
+                    "Temporarily out of capacity." if available_count < count
+                    else live_decision.reason
+                )
             else:
                 availability_reason = ""
             benchmarks = {**model["benchmarks"], **config["benchmarks"]}
@@ -4550,6 +4550,7 @@ class CommercialService:
                     "model_max_context": config["context_length"],
                     "limits": config["limits"],
                     "expected_performance": benchmarks,
+                    "verified_performance": config["benchmarks"],
                     "configuration_benchmark": config["benchmarks"],
                     "recommended": False,
                     "lowest_cost": False,
@@ -4764,9 +4765,6 @@ class CommercialService:
                             gpu_count=count,
                             policy_row=policy_row,
                             capacity_index=capacity_index,
-                            vcpus=int(configuration["vcpus"]),
-                            memory_mb=int(configuration["memory_mb"]),
-                            storage_bytes=None if fixed else included_storage * GIB,
                             required_gpu_model=exact_model,
                             check_availability=False,
                         )
@@ -4821,7 +4819,8 @@ class CommercialService:
                                     else (
                                         "Compatible, but the verified shared model cache is temporarily unavailable."
                                         if not cache_ready
-                                        else "Compatible — temporarily out of capacity."
+                                        else "Temporarily out of capacity." if available_count < count
+                                        else decision.reason
                                     )
                                 ),
                                 "included_vcpus": configuration["vcpus"],
@@ -4857,6 +4856,7 @@ class CommercialService:
                                 "expected_performance": model[
                                     "benchmarks"
                                 ],
+                                "verified_performance": {},
                                 "recommended": False,
                                 "lowest_cost": False,
                                 "higher_performance": False,
@@ -4984,30 +4984,11 @@ class CommercialService:
             ).fetchall()
         finally:
             connection.close()
-        template_max = self._template_max_gpu_count(
-            next(
-                (
-                    dict(row)
-                    for row in template_rows
-                    if row["id"] == model["template_id"]
-                ),
-                None,
-            )
+        model_template_ids = {model["template_id"], *(item.get("template_id") for item in model["configurations"])}
+        template_max = max(
+            (self._template_max_gpu_count(row) for row in template_rows if row["id"] in model_template_ids),
+            default=1,
         )
-        for configuration in model["configurations"]:
-            configuration_template = next(
-                (
-                    dict(row)
-                    for row in template_rows
-                    if row["id"] == configuration.get("template_id")
-                ),
-                None,
-            )
-            if configuration_template:
-                template_max = max(
-                    template_max,
-                    self._template_max_gpu_count(configuration_template),
-                )
         configurations_by_key: dict[tuple[str, str, int], list[dict[str, Any]]] = defaultdict(list)
         for configuration in model["configurations"]:
             configurations_by_key[
@@ -5017,13 +4998,7 @@ class CommercialService:
                     int(configuration["gpu_count"]),
                 )
             ].append(configuration)
-        model_qualified = bool(
-            model["qualification_state"] == "qualified"
-            or any(
-                configuration.get("configuration_id")
-                for configuration in model["configurations"]
-            )
-        )
+        model_qualified = model["qualification_state"] == "qualified"
         available_configs = [
             item for item in model["configurations"] if item.get("available") is True
         ]
@@ -5070,24 +5045,7 @@ class CommercialService:
                     / 1024,
                     1,
                 )
-                configured_max = max(
-                    (
-                        int(configuration["gpu_count"])
-                        for configuration in model["configurations"]
-                        if str(configuration["offer_id"]) == str(offer["id"])
-                        and str(configuration["gpu_model"]) == gpu_model
-                    ),
-                    default=0,
-                )
-                upper = min(
-                    template_max,
-                    max(
-                        int(model["max_gpu_count"] or 1),
-                        configured_max,
-                    ),
-                    len(model_gpus),
-                )
-                for count in range(1, upper + 1):
+                for count in range(1, len(model_gpus) + 1):
                     key = (str(offer["id"]), gpu_model, count)
                     configured = configurations_by_key.get(key, [])
                     if configured:
@@ -5127,18 +5085,18 @@ class CommercialService:
                             }
                         )
                         continue
-                    if vram_gb < float(model["required_vram_gb"]):
+                    if model["qualification_state"] == "disabled":
+                        status = "incompatible"
+                        reason = "This model distribution is disabled."
+                    elif count == 1 and vram_gb < float(model["required_vram_gb"]):
                         status = "incompatible"
                         reason = (
-                            "This model requires at least "
-                            f"{model['required_vram_gb']} GB of GPU memory per device."
+                            f"The current precision requires at least {model['required_vram_gb']} "
+                            "GiB of GPU memory for a single-GPU deployment."
                         )
-                    elif count < int(model["min_gpu_count"]):
-                        status = "incompatible"
-                        reason = (
-                            f"This model requires at least {model['min_gpu_count']} "
-                            f"GPU{'s' if int(model['min_gpu_count']) != 1 else ''}."
-                        )
+                    elif count > template_max:
+                        status = "not_qualified"
+                        reason = "The current serving runtime needs a qualified distribution profile for this GPU count."
                     elif not model_qualified:
                         status = "not_qualified"
                         reason = (
@@ -6355,6 +6313,7 @@ class CommercialService:
         vcpus: int | None = None,
         memory_mb: int | None = None,
         model_configuration_id: str = "",
+        gpu_model: str = "",
     ) -> dict[str, Any]:
         maximum_gpus = 256
         if not (1 <= gpu_count <= maximum_gpus):
@@ -6372,6 +6331,8 @@ class CommercialService:
         connection = self._connection()
         try:
             offer = self._offer_record(connection, offer_id)
+            if gpu_model and not self._offer_supports_gpu_model(offer, gpu_model):
+                raise ServiceError(409, "MODEL_GPU_INCOMPATIBLE", "The selected GPU model is unavailable on this offer.")
             template = connection.execute(
                 """
                 SELECT * FROM templates
@@ -6400,8 +6361,10 @@ class CommercialService:
             required_gpu_model = (
                 str(model_configuration["gpu_model"])
                 if model_configuration is not None
-                else None
+                else gpu_model or None
             )
+            if gpu_model and required_gpu_model != gpu_model:
+                raise ServiceError(409, "MODEL_GPU_INCOMPATIBLE", "The GPU model does not match the selected configuration.")
         finally:
             connection.close()
         if template is None:
@@ -6568,6 +6531,7 @@ class CommercialService:
                 "offer_id": offer_id,
                 "template_id": template_id,
                 "model_configuration_id": model_configuration_id or None,
+                "gpu_model": required_gpu_model,
                 "calculated_at": self._iso(self._now()),
                 "resource_limits": limits,
                 "selected_gpu_uuids": selected_gpu_uuids,
@@ -11394,6 +11358,9 @@ class CommercialService:
             offer_id = str(payload.get("offer_id") or "")
             template_id = str(payload.get("template_id") or "")
             model_id = str(payload.get("model_id") or "").strip()
+            requested_gpu_model = str(payload.get("gpu_model") or "").strip()
+            if requested_gpu_model and not model_id:
+                raise ValidationError("Select a model before choosing its GPU configuration")
             model_configuration_id = str(
                 payload.get("model_configuration_id") or ""
             ).strip()
@@ -11458,9 +11425,11 @@ class CommercialService:
 
         overview = self._overview()
         connection = self._connection()
-        required_gpu_model: str | None = None
+        required_gpu_model = requested_gpu_model or None
         try:
             offer = self._offer_record(connection, offer_id)
+            if required_gpu_model and not self._offer_supports_gpu_model(offer, required_gpu_model):
+                raise ServiceError(409, "MODEL_GPU_INCOMPATIBLE", "The selected GPU model is unavailable on this offer.")
             template = connection.execute(
                 """
                 SELECT * FROM templates
@@ -11512,6 +11481,7 @@ class CommercialService:
                     not model_id
                     or str(model_configuration["model_id"])
                     != str(model_id)
+                    or (required_gpu_model and required_gpu_model != model_configuration["gpu_model"])
                 ):
                     raise ServiceError(
                         409,
@@ -11659,6 +11629,7 @@ class CommercialService:
                     and self._offer_supports_gpu_model(
                         offer, str(configuration["gpu_model"])
                     )
+                    and (not required_gpu_model or required_gpu_model == configuration["gpu_model"])
                     and int(configuration["gpu_count"]) == gpu_count
                     and (
                         not model_configuration_id
@@ -11699,7 +11670,8 @@ class CommercialService:
                 compatible_offer_models = [
                     gpu_model
                     for gpu_model in self._offer_model_names(offer)
-                    if not supported_models or gpu_model in supported_models
+                    if (not supported_models or gpu_model in supported_models)
+                    and (not required_gpu_model or required_gpu_model == gpu_model)
                 ]
                 if not compatible_offer_models:
                     raise ServiceError(

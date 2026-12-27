@@ -1,6 +1,7 @@
 """Rank deployable configurations using configuration-level benchmark evidence."""
 
 import math
+from collections import defaultdict
 
 
 def _performance(configuration):
@@ -13,14 +14,18 @@ def _performance(configuration):
         return None
     tokens = measured.get("tokens_per_second")
     context = measured.get("tested_context_tokens")
-    if _positive(tokens) and _positive(context):
-        return ("decode", precision, context, measured.get("benchmark_protocol")), float(tokens)
+    protocol = measured.get("benchmark_protocol")
+    if protocol and _positive(tokens) and _positive(context):
+        return ("decode", precision, protocol, context), float(tokens)
+
+    training = measured.get("training_tokens_per_second")
+    if protocol and _positive(training):
+        return ("training", precision, protocol), float(training)
 
     seconds = measured.get("generation_seconds")
-    protocol = measured.get("benchmark_protocol")
     settings = tuple(measured.get(field) for field in ("width", "height", "steps"))
     if protocol and _positive(seconds) and all(_positive(value) for value in settings):
-        return ("generation", precision, protocol, *settings, measured.get("frames")), 1 / seconds
+        return ("generation", precision, protocol, *settings, measured.get("frames"), measured.get("fps")), 1 / seconds
     return None
 
 
@@ -30,6 +35,15 @@ def _positive(value):
 
 def rank_configurations(candidates):
     available = [item for item in candidates if item["available"]]
+    comparison_groups = defaultdict(list)
+    for item in candidates:
+        item["best_value"] = False
+        performance = _performance(item)
+        if performance:
+            workload, rate = performance
+            item["performance_comparison"] = {"workload": list(workload), "rate": rate}
+            if item["available"]:
+                comparison_groups[workload].append((item, rate))
 
     def by_price(item):
         return item["hourly_usd"], item["gpu_count"], item["id"]
@@ -38,16 +52,15 @@ def rank_configurations(candidates):
         cheapest = min(available, key=by_price)
         cheapest["lowest_cost"] = True
         recommendation = cheapest
-        evidence = [_performance(item) for item in available]
-        if (
-            len(available) > 1
-            and all(evidence)
-            and all(entry[0] == evidence[0][0] for entry in evidence)
-        ):
-            rated = [(item, entry[1]) for item, entry in zip(available, evidence)]
-            recommendation = min(
+        comparable = [group for group in comparison_groups.values() if len(group) > 1]
+        if len(comparable) == 1:
+            rated = comparable[0]
+            best_value = min(
                 rated, key=lambda pair: (pair[0]["hourly_usd"] / pair[1], *by_price(pair[0])),
             )[0]
+            best_value["best_value"] = True
+            if len(rated) == len(available):
+                recommendation = best_value
             fastest, speed = min(rated, key=lambda pair: (-pair[1], *by_price(pair[0])))
             if any(value < speed for _, value in rated):
                 fastest["higher_performance"] = True

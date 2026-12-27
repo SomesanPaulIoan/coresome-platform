@@ -10,7 +10,7 @@ import { useApi, useAutomaticInstanceName } from "./hooks";
 import { Link, useRouter } from "./router";
 import type {
   ApplicationCatalogEntry, ApplicationCatalogResponse, ApplicationConfiguration,
-  ModelCatalogEntry, ModelCatalogResponse, ModelConfiguration, PricingQuote, User,
+  ModelCatalogEntry, ModelCatalogResponse, ModelCompatibilityResponse, ModelConfiguration, PricingQuote, User,
 } from "./types";
 import "./apps.css";
 
@@ -111,7 +111,7 @@ function modelNotes(option: Option) {
     case "comfyui-video-wan22-ti2v-5b":
       return "Create short text-to-video or image-to-video clips. Creator Studio assembles clips into longer MP4s and supports vertical export.";
     case "comfyui-video-wan22-t2v-a14b-fp8":
-      return "Generate landscape video from text on four GPUs. Each native clip is 832 × 480 with 49 frames at 16 fps (3.06 seconds). Studio can assemble independently generated clips.";
+      return "Generate native clips from text in landscape or vertical format. Assemble multiple clips in Studio for longer videos.";
     case "comfyui-video-wan22-i2v-a14b-fp8":
       return "Animate a starting image in landscape or vertical format. In Studio, continue a sequence from the last frame of the previous clip.";
     case "comfyui-image-qwen-image-2512-fp8":
@@ -133,7 +133,8 @@ function hardwareName(configuration: Configuration) {
 }
 
 function measured(configuration: Configuration) {
-  const metrics = configuration.model?.configuration_id && configuration.model.expected_performance;
+  const model = configuration.model;
+  const metrics = model?.configuration_id && (model.verified_performance ?? model.expected_performance);
   if (!metrics) return null;
   if (typeof metrics.generation_seconds === "number" && typeof metrics.width === "number" && typeof metrics.height === "number") {
     const frames = typeof metrics.frames === "number" ? ` · ${metrics.frames} frames` : "";
@@ -141,7 +142,47 @@ function measured(configuration: Configuration) {
     return `${Number(metrics.generation_seconds.toFixed(2))} s generation · ${metrics.width} × ${metrics.height}${frames}${steps}`;
   }
   if (typeof metrics.tokens_per_second === "number") return `${metrics.tokens_per_second} tokens/s measured`;
+  if (typeof metrics.training_tokens_per_second === "number") return `${metrics.training_tokens_per_second} training tokens/s measured`;
   return null;
+}
+
+type SetupSort = "availability" | "price" | "performance";
+
+function setupGroups(configurations: Configuration[], sort: SetupSort) {
+  const grouped = new Map<string, Configuration[]>();
+  for (const configuration of configurations) {
+    const { hardware, model } = configuration;
+    const key = JSON.stringify([
+      hardware.gpu_model, hardware.gpu_count, hardware.vram_per_gpu_gb, hardware.hourly_usd,
+      model?.included_vcpus, model?.included_memory_gib, model?.included_storage_gib,
+      model?.template_id, model?.runtime_version, model?.precision, model?.parallelism, model?.parallel_size,
+      model?.context_length, model?.limits, measured(configuration), model?.performance_comparison,
+    ]);
+    const group = grouped.get(key) ?? [];
+    group.push(configuration);
+    grouped.set(key, group);
+  }
+  const groups = Array.from(grouped, ([key, choices]) => ({ key, choices }));
+  return groups.sort((left, right) => {
+    const a = left.choices[0];
+    const b = right.choices[0];
+    const price = a.hardware.hourly_usd - b.hardware.hourly_usd;
+    const availability = Number(right.choices.some((item) => item.hardware.available))
+      - Number(left.choices.some((item) => item.hardware.available));
+    const recommended = Number(right.choices.some((item) => item.hardware.recommended))
+      - Number(left.choices.some((item) => item.hardware.recommended));
+    if (sort === "price") return price || availability;
+    if (sort === "performance") {
+      const aMetric = a.model?.performance_comparison;
+      const bMetric = b.model?.performance_comparison;
+      if (aMetric && bMetric) {
+        const workload = JSON.stringify(aMetric.workload).localeCompare(JSON.stringify(bMetric.workload));
+        return workload || bMetric.rate - aMetric.rate || availability || price;
+      }
+      return Number(Boolean(bMetric)) - Number(Boolean(aMetric)) || availability || price;
+    }
+    return availability || recommended || price;
+  });
 }
 
 function optionsUrl(option: Option) {
@@ -169,7 +210,9 @@ function useAppsCatalog() {
   };
 }
 
-function HardwareDetails({ configuration, quote }: { configuration: Configuration; quote?: PricingQuote }) {
+function HardwareDetails({ configuration, quote, showLocation = true }: {
+  configuration: Configuration; quote?: PricingQuote; showLocation?: boolean;
+}) {
   const { hardware, model } = configuration;
   const stats = quote || model ? [
     ["Included vCPU", String(quote?.configuration.vcpus ?? model?.included_vcpus)],
@@ -177,16 +220,17 @@ function HardwareDetails({ configuration, quote }: { configuration: Configuratio
     ["Included SSD", `${quote?.configuration.storage_gib ?? model?.included_storage_gib} GiB`],
   ] : [];
   return <>
-    <p className="apps-location"><MapPin size={15} />{hardware.location}</p>
-    {stats.length > 0 && <dl className="apps-specs">
+    {showLocation && <p className="apps-location"><MapPin size={15} />{hardware.location}</p>}
+    <dl className="apps-specs">
+      <div><dt>VRAM per GPU</dt><dd>{hardware.vram_per_gpu_gb} GiB</dd></div>
       {stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-    </dl>}
+    </dl>
     {measured(configuration) && <p className="apps-measured">{measured(configuration)} <Link to="/docs/compute-benchmarks">Benchmark details</Link></p>}
     <details className="deployment-details">
       <summary>Hardware details</summary>
       <dl className="apps-specs">
-        <div><dt>VRAM per GPU</dt><dd>{hardware.vram_per_gpu_gb} GiB</dd></div>
         {hardware.gpu_count > 1 && <div><dt>Total across allocated GPUs</dt><dd>{hardware.aggregate_vram_gb} GiB</dd></div>}
+        {model?.context_length && <div><dt>Context window</dt><dd>{model.context_length.toLocaleString()} tokens</dd></div>}
       </dl>
       {model?.parallelism && model.gpu_count > 1 && <p className="apps-measured">
         {typeof model.expected_performance?.distribution === "string" ? model.expected_performance.distribution : model.parallelism.replaceAll("_", " ")} · {model.precision}
@@ -243,24 +287,65 @@ function ModelCard({ option }: { option: Option }) {
   </article>;
 }
 
-function SetupCard({ configuration, option, preferred, alternatives }: {
-  configuration: Configuration; option: Option; preferred: boolean; alternatives: boolean;
+function SetupCard({ choices, option, alternatives }: {
+  choices: Configuration[]; option: Option; alternatives: boolean;
 }) {
+  const configuration = choices[0];
+  const preferred = alternatives && choices.some((item) => item.hardware.recommended && item.hardware.available);
+  const bestValue = alternatives && choices.some((item) => item.model?.best_value);
+  const cheapest = alternatives && !bestValue && choices.some((item) => item.model?.lowest_cost);
+  const fastest = alternatives && choices.some((item) => item.model?.higher_performance);
   return <Card className={`apps-hardware${preferred ? " apps-preferred" : ""}`}>
+    <div className="apps-setup-heading">
+      <h3>{hardwareName(configuration)}</h3>
+      <strong>{formatUsd(configuration.hardware.hourly_usd, 4)}/hr</strong>
+    </div>
     <div className="apps-badges">
       {preferred && <Badge tone="blue">Recommended</Badge>}
-      {alternatives && configuration.model?.lowest_cost && <Badge tone="green">Best value</Badge>}
-      {alternatives && configuration.model?.higher_performance && <Badge tone="cyan">Highest performance</Badge>}
+      {bestValue && <Badge tone="green">Best measured value</Badge>}
+      {cheapest && <Badge tone="green">Lowest hourly price</Badge>}
+      {fastest && <Badge tone="cyan">Fastest measured</Badge>}
     </div>
-    <h3>{hardwareName(configuration)}</h3>
-    <HardwareDetails configuration={configuration} />
-    <div className="app-card-foot">
-      <strong>{formatUsd(configuration.hardware.hourly_usd, 4)}/hr</strong>
-      <LinkButton to={reviewUrl(option, configuration)} variant={preferred ? undefined : "secondary"}>
-        Review deployment <ArrowRight size={16} />
-      </LinkButton>
-    </div>
+    <HardwareDetails configuration={configuration} showLocation={false} />
+    <ul className="apps-setup-locations" aria-label={`${hardwareName(configuration)} locations`}>
+      {choices.map((choice, index) => {
+        const duplicateLocation = choices.some((item) => item !== choice && item.hardware.location === choice.hardware.location);
+        const location = duplicateLocation ? `${choice.hardware.location} · Option ${index + 1}` : choice.hardware.location;
+        const availability = choice.hardware.available ? "Available now"
+          : choice.hardware.availability_reason || "Temporarily out of capacity";
+        return <li key={choice.key}>
+          <div><p className="apps-location"><MapPin size={15} aria-hidden="true" />{location}</p>
+            <p className="apps-setup-status"><span data-available={Boolean(choice.hardware.available)} />{availability}</p></div>
+          {choice.hardware.available && <LinkButton to={reviewUrl(option, choice)}
+            aria-label={`Review deployment: ${hardwareName(choice)}, ${location}`}
+            variant={choice.hardware.recommended ? undefined : "secondary"}>
+            Review deployment <ArrowRight size={16} />
+          </LinkButton>}
+        </li>;
+      })}
+    </ul>
   </Card>;
+}
+
+function CompatibilityDetails({ modelId }: { modelId: string }) {
+  const [open, setOpen] = useState(false);
+  const { data, error, reload } = useApi<ModelCompatibilityResponse>(
+    open ? `/api/v1/public/models/${encodeURIComponent(modelId)}/compatibility` : null,
+  );
+  const others = data?.combinations.filter(({ compatibility_status }) =>
+    compatibility_status === "not_qualified" || compatibility_status === "incompatible");
+  return <details className="apps-compatibility deployment-details" onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <summary>Other GPU configurations</summary>
+    {open && !data && !error && <LoadingBlock label="Checking hardware compatibility" />}
+    {open && error && <ErrorState title="Compatibility unavailable" message={error.message} retry={reload} />}
+    {open && others && (others.length ? <ul className="apps-setup-locations">
+      {others.map((entry) => <li key={`${entry.offer_id}:${entry.gpu_model}:${entry.gpu_count}`}>
+        <div><strong>{entry.gpu_count} × {entry.gpu_model.replace(/^NVIDIA GeForce /, "")} · {entry.location}</strong>
+          <p>{entry.compatibility_status === "incompatible" ? "Incompatible" : "Qualification required"}</p>
+          <p>{entry.reason}</p></div>
+      </li>)}
+    </ul> : <p>All catalog configurations are listed above.</p>)}
+  </details>;
 }
 
 export function AppsCatalogPage() {
@@ -273,17 +358,15 @@ export function AppsCatalogPage() {
   const modelKey = modelPath ?? query.get("model");
   const selected = catalog.options.find((option) => option.id === modelKey && (!categoryPath || option.category.id === categoryPath));
   const linkedApp = catalog.options.find((item) => item.app.id === query.get("app"));
-  const category = visibleCategories.find((item) =>
+  const category = categories.find((item) =>
     item.id === (categoryPath ?? selected?.category.id ?? query.get("category") ?? linkedApp?.category.id),
   );
   const options = catalog.options.filter((option) => option.category === category).sort((left, right) => {
     const priority = (item: Option) => Number(item.status !== "not_qualified") + Number(Boolean(creativeProfile(item)));
     return priority(right) - priority(left);
   });
-  const available = selected?.status === "available"
-    ? selected.configurations.filter((item) => item.hardware.available === true) : [];
-  const recommended = available.find((item) => item.hardware.recommended) ?? available[0];
-  const alternatives = available.filter((item) => item !== recommended);
+  const [sort, setSort] = useState<SetupSort>("availability");
+  const groups = setupGroups(selected?.configurations ?? [], sort);
   const heading = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -324,19 +407,21 @@ export function AppsCatalogPage() {
         <div className="apps-section-heading">
           <div><h2 id="apps-configs">Choose a setup</h2>
             <p>{interfaceName(selected)}{selected.model?.version ? ` · Version ${selected.model.version}` : ""}</p></div>
-          <Button variant="secondary" onClick={catalog.reload}><RefreshCw size={15} /> Check availability</Button>
-        </div>
-        {recommended ? <>
-          <div className="apps-recommendation">
-            <SetupCard configuration={recommended} option={selected} preferred alternatives={alternatives.length > 0} />
+          <div className="apps-setup-tools">
+            {groups.length > 1 && <label>Sort by <select value={sort} onChange={(event) => setSort(event.target.value as SetupSort)}>
+              <option value="availability">Availability</option><option value="price">Hourly price</option>
+              <option value="performance">Measured performance</option>
+            </select></label>}
+            <Button variant="secondary" onClick={catalog.reload}><RefreshCw size={15} /> Check availability</Button>
           </div>
-          {alternatives.length > 0 && <div className="apps-alternatives">
-            <h3>Other available setups</h3>
-            <div className="apps-grid">
-              {alternatives.map((configuration) => <SetupCard key={configuration.key} configuration={configuration}
-                option={selected} preferred={false} alternatives />)}
-            </div>
-          </div>}
+        </div>
+        {groups.length > 0 ? <>
+          {!selected.configurations.some((item) => item.hardware.available) && <h3 aria-live="polite">Temporarily out of capacity.</h3>}
+          {sort === "performance" && groups.length > 1 && <p>Speed is ordered within matching benchmark workloads.</p>}
+          <div className="apps-grid">
+            {groups.map(({ key, choices }) => <SetupCard key={key} choices={choices} option={selected}
+              alternatives={groups.length > 1} />)}
+          </div>
         </> : <Card className="apps-empty">
           <h3 aria-live="polite">{selected.status === "available" ? "Temporarily out of capacity" : statusLabel(selected)}.</h3>
           <p>{selected.status === "temporarily_unavailable" || selected.status === "available"
@@ -348,6 +433,7 @@ export function AppsCatalogPage() {
             <LinkButton key={option.id} to={optionsUrl(option)} variant="secondary">{optionName(option)} <ArrowRight size={16} /></LinkButton>,
           )}
         </Card>}
+        {selected.model && <CompatibilityDetails key={selected.id} modelId={selected.id} />}
       </section>}
     </div>
   </main>;
@@ -367,11 +453,14 @@ export function AppDeployPage({ user }: { user: User | null }) {
   });
   if (configuration?.model) quoteParams.set("storage_gb", String(configuration.model.included_storage_gib));
   if (configuration?.model?.configuration_id) quoteParams.set("model_configuration_id", configuration.model.configuration_id);
+  const legacyGpu = configuration?.model && !configuration.model.configuration_id ? configuration.model.gpu_model : undefined;
+  if (legacyGpu) quoteParams.set("gpu_model", legacyGpu);
   const lookup = useApi<PricingQuote>(available ? `/api/v1/public/pricing/quote?${quoteParams}` : null);
   const candidateQuote = lookup.data;
   const quote = candidateQuote && candidateQuote.template_id === template
     && candidateQuote.offer_id === configuration?.hardware.offer_id
     && candidateQuote.configuration.gpu_count === configuration?.hardware.gpu_count
+    && (!legacyGpu || candidateQuote.gpu_model === legacyGpu)
     && (candidateQuote.model_configuration_id ?? "") === (configuration?.model?.configuration_id ?? "")
     ? candidateQuote : null;
   const automaticName = useAutomaticInstanceName(template, Boolean(user?.can_deploy && quote));
@@ -390,6 +479,7 @@ export function AppDeployPage({ user }: { user: User | null }) {
         quote, offerId: configuration.hardware.offer_id, template,
         count: configuration.hardware.gpu_count, model: option.model?.id,
         configuration: configuration.model?.configuration_id, automaticName,
+        gpuModel: legacyGpu,
         idempotencyKey: submissionKey,
       });
       navigate(`/dashboard/instances/${result.id}`);

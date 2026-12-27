@@ -1,0 +1,42 @@
+{
+  "results": [
+    {
+      "label": "desktop",
+      "browser_version": "140.0.7339.186",
+      "passed": true
+    },
+    {
+      "label": "laptop-dark",
+      "browser_version": "140.0.7339.186",
+      "passed": true
+    },
+    {
+      "label": "tablet-dark",
+      "browser_version": "140.0.7339.186",
+      "passed": true
+    },
+    {
+      "label": "android-chromium",
+      "browser_version": "140.0.7339.186",
+      "passed": true
+    },
+    {
+      "label": "ios-webkit",
+      "browser_version": "26.0",
+      "passed": true
+    }
+  ],
+  "fixture": true,
+  "device_hardware": false,
+  "covered": [
+    "model selection",
+    "recommendation",
+    "grouped location choices",
+    "capacity states",
+    "price and measured sorting",
+    "hardware compatibility",
+    "capacity refresh",
+    "quote",
+    "conflict and reselection"
+  ]
+}

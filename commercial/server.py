@@ -575,6 +575,7 @@ class Handler(BaseHTTPRequestHandler):
                         "model_configuration_id": query.get(
                             "model_configuration_id", ""
                         ),
+                        "gpu_model": query.get("gpu_model", ""),
                     }
                     if query.get("vcpus"):
                         quote_args["vcpus"] = int(query["vcpus"])

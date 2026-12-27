@@ -7,7 +7,9 @@ def configuration(key, count, price, speed, *, available=True, context=3855):
     return {
         "id": key, "configuration_id": key, "gpu_count": count,
         "hourly_usd": price, "available": available, "precision": "AWQ",
-        "configuration_benchmark": {"tokens_per_second": speed, "tested_context_tokens": context},
+        "configuration_benchmark": {
+            "tokens_per_second": speed, "tested_context_tokens": context, "benchmark_protocol": "fixed-chat-decode",
+        },
         "recommended": False, "lowest_cost": False, "higher_performance": False,
     }
 
@@ -20,7 +22,7 @@ class ModelRecommendationTests(unittest.TestCase):
         candidates = [five, reserved, four]
         rank_configurations(candidates)
         self.assertEqual(candidates, [four, five, reserved])
-        for label in ("recommended", "lowest_cost", "higher_performance"):
+        for label in ("recommended", "lowest_cost", "higher_performance", "best_value"):
             self.assertTrue(four[label])
             self.assertFalse(reserved[label])
         self.assertNotIn("configuration_benchmark", four)
@@ -38,3 +40,12 @@ class ModelRecommendationTests(unittest.TestCase):
         self.assertFalse(any(unavailable[label] for label in (
             "recommended", "lowest_cost", "higher_performance",
         )))
+
+    def test_best_measured_value_can_differ_from_lowest_hourly_price(self):
+        cheap = configuration("cheap", 2, 0.54, 18)
+        fast = configuration("fast", 1, 0.70, 30)
+        unmeasured = configuration("unmeasured", 1, 0.35, None)
+        rank_configurations([cheap, fast, unmeasured])
+        self.assertTrue(unmeasured["lowest_cost"] and unmeasured["recommended"])
+        self.assertTrue(fast["best_value"] and fast["higher_performance"])
+        self.assertFalse(unmeasured["best_value"])

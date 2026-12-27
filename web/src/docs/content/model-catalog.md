@@ -8,11 +8,11 @@ Find an AI model and compare the GPU configurations Coresome has tested. Select 
 
 Start in [Apps](/apps) and open an application category to compare models. Model cards show the version, supported tasks and current availability. Where measurements exist, the cards also show example output, timing, a tested hardware configuration and a starting hourly rate.
 
-Select a model to see the recommended setup and other qualified options. **Review deployment** shows the signed total hourly rate, included CPU, system RAM and SSD. GPU Cloud remains the hardware-first path when you already know which GPU family and count you need.
+Select a model to see every qualified setup. Each card shows the GPU count, memory per GPU, included CPU, RAM and SSD, and hourly rate. Matching packages share one card and each location has its own availability and **Review deployment** action. You can sort by availability, hourly price or measured performance for matching benchmark workloads. The signed quote confirms the configuration and price for the location you chose. GPU Cloud remains the hardware-first path when you already know which GPU family and count you need.
 
 The live deployment flow revalidates the chosen entry. A model in the catalog is not a promise that every GPU count or every host is equivalent. A configuration becomes deployable only when the selected host, image qualification, GPU topology, cache readiness and resource limits all match.
 
-A tested configuration displays **Temporarily out of capacity** when its hardware or verified model files are unavailable. Apps displays **Not currently supported** when there is no qualified configuration for the model. Recommendations use the price and comparable measured performance of available configurations. For other configuration sets, the lowest available rate guides the recommendation.
+A tested configuration stays visible when it runs out of capacity. Its location shows the availability reason until you can deploy there again. **Other GPU configurations** shows hardware that still requires workload qualification and configurations incompatible with the current model requirements. The recommendation considers available configurations. **Best measured value** uses measured throughput and hourly price for comparable runs. The lowest hourly price guides the recommendation when the available measurements cover different workloads.
 
 ## Cache and license status
 

@@ -27,10 +27,18 @@ const base = {
 };
 const configs = [
   { ...base, id: "one", configuration_id: "mc-one", offer_id: "offer-one",
-    location: "Bistrița, Romania", recommended: true, lowest_cost: true },
+    location: "Bistrița, Romania", recommended: true, lowest_cost: true,
+    performance_comparison: { workload: ["generation", "FP16", "video", 832, 480, 20, 49], rate: 1 / 31.06 } },
   { ...base, id: "two", configuration_id: "mc-two", offer_id: "offer-two",
-    location: "Năsăud, Romania", hourly_usd: 0.37 },
+    location: "Năsăud, Romania", hourly_usd: 0.37, gpu_model: "NVIDIA GeForce RTX 5080", gpu_count: 2,
+    vram_per_gpu_gb: 16, aggregate_vram_gb: 32,
+    performance_comparison: { workload: ["generation", "FP16", "video", 832, 480, 20, 49], rate: 1 / 28 } },
 ];
+const samePackageElsewhere = {
+  ...configs[0], id: "busy", configuration_id: "mc-busy", offer_id: "offer-busy",
+  location: "Cluj-Napoca, Romania", available: false, recommended: false, lowest_cost: false,
+  availability_reason: "Temporarily out of capacity.",
+};
 const model = {
   id: "comfyui-video-wan22-ti2v-5b", name: "Wan 2.2 TI2V 5B", template_id: app.id,
   version: "2.2", license: "Apache-2.0", precision: "FP16", configurations: configs,
@@ -76,22 +84,29 @@ const server = createServer(async (req, res) => {
   if (path === "/api/v1/public/apps") return json(res, 200, { apps: [app, ...additionalApps] });
   if (path === "/api/v1/public/models") return json(res, 200, { models: [
     { ...model, configurations: configs.map((item, index) => ({
-      ...item, available: !noCapacity && !(lost && index === 0),
-    })), compatibility_status: noCapacity ? "temporarily_unavailable" : "available" },
+      ...item, available: !noCapacity && !(lost && index === 0), recommended: !noCapacity && index === Number(lost),
+    })).concat(samePackageElsewhere), compatibility_status: noCapacity ? "temporarily_unavailable" : "available" },
     unsupported, coming, image, premium,
   ] });
+  if (path === `/api/v1/public/models/${model.id}/compatibility`) return json(res, 200, {
+    combinations: [
+      { ...configs[0], compatibility_status: "available" },
+      { ...configs[1], compatibility_status: "not_qualified", gpu_count: 3, reason: "Requires a measured sharding profile." },
+      { ...configs[1], compatibility_status: "incompatible", gpu_count: 1, reason: "Insufficient memory on one device." },
+    ],
+  });
   if (path === "/api/v1/public/pricing/quote") {
     const configuration = configs.find((item) => item.configuration_id === url.searchParams.get("model_configuration_id"));
     assert(configuration);
     assert.equal(url.searchParams.get("offer_id"), configuration.offer_id);
     assert.equal(url.searchParams.get("template_id"), app.id);
-    assert.equal(url.searchParams.get("gpu_count"), "1");
+    assert.equal(url.searchParams.get("gpu_count"), String(configuration.gpu_count));
     return json(res, 200, {
       quote_id: "quote-" + configuration.id, quote_signature: "fixture-signed",
       signature_expires_at: Math.floor(Date.now() / 1000) + 60,
       offer_id: configuration.offer_id, template_id: app.id,
       model_configuration_id: configuration.configuration_id, pricing_version: 3, policy_version: 4,
-      configuration: { gpu_count: 1, vcpus: 8, memory_gib: 20, storage_gib: 149 },
+      configuration: { gpu_count: configuration.gpu_count, vcpus: 8, memory_gib: 20, storage_gib: 149 },
       totals: { per_hour_usd: configuration.hourly_usd }, stopped_totals: { per_hour_usd: 0 },
     });
   }
@@ -128,12 +143,15 @@ const results = [];
 try {
   for (const [label, engine, viewport] of [
     ["desktop", chromium, { viewport: { width: 1440, height: 1040 } }],
+    ["laptop-dark", chromium, { viewport: { width: 1140, height: 900 }, colorScheme: "dark" }],
+    ["tablet-dark", chromium, { viewport: { width: 820, height: 1024 }, colorScheme: "dark" }],
     ["android-chromium", chromium, devices["Pixel 7"]],
     ["ios-webkit", webkit, devices["iPhone 13"]],
   ]) {
     lost = false;
     noCapacity = false;
     submissions = [];
+    user.theme_preference = viewport.colorScheme ?? "light";
     const browser = await engine.launch();
     try {
       const context = await browser.newContext(viewport);
@@ -170,6 +188,24 @@ try {
       await page.getByRole("link", { name: "Video Generation models" }).click();
       await page.getByRole("link", { name: /Wan 2.2 TI2V 5B/ }).first().click();
       await expect(page.getByText("Recommended", { exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "1 × RTX 4090", exact: true })).toHaveCount(1);
+      await expect(page.getByText("Cluj-Napoca, Romania", { exact: true })).toBeVisible();
+      await expect(page.getByRole("link", { name: /Review deployment.*Cluj/ })).toHaveCount(0);
+      const sort = page.getByLabel("Sort by");
+      await sort.selectOption("performance");
+      await expect(page.locator(".apps-hardware h3").first()).toHaveText("2 × RTX 5080");
+      await sort.selectOption("price");
+      await expect(page.locator(".apps-hardware h3").first()).toHaveText("1 × RTX 4090");
+      await sort.selectOption("availability");
+      await page.getByText("Other GPU configurations", { exact: true }).click();
+      await expect(page.getByText("Qualification required", { exact: true })).toBeVisible();
+      await expect(page.getByText("Incompatible", { exact: true })).toBeVisible();
+      if (process.env.CORESOME_AXE_PATH) {
+        const findings = await page.evaluate(async () => (await window.axe.run({
+          runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+        })).violations.map(({ id, nodes }) => ({ id, targets: nodes.map((entry) => entry.target) })));
+        assert.deepEqual(findings, []);
+      }
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
       await page.screenshot({ path: resolve(evidence, `apps-${label}.jpg`), type: "jpeg", fullPage: true, quality: 87 });
       noCapacity = true;
@@ -206,7 +242,8 @@ try {
   }
   writeFileSync(resolve(evidence, "apps-browser.json"), JSON.stringify({
     results, fixture: true, device_hardware: false,
-    covered: ["model selection", "recommendation", "unsupported", "capacity refresh", "quote", "conflict and reselection"],
+    covered: ["model selection", "recommendation", "grouped location choices", "capacity states", "price and measured sorting",
+      "hardware compatibility", "capacity refresh", "quote", "conflict and reselection"],
   }, null, 2) + "\n");
 } finally {
   server.close();

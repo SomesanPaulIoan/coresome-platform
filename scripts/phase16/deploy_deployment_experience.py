@@ -128,6 +128,7 @@ def verify_schema() -> dict[str, str]:
 
 def install_release(
     source: Path, release_id: str, *, activate: bool = True, retain_assets: bool = False,
+    backend_overlay: tuple[str, ...] = (),
 ) -> dict[str, str]:
     current = APP_ROOT / "current"
     previous = current.resolve()
@@ -140,7 +141,10 @@ def install_release(
     temporary.mkdir(parents=True, mode=0o750)
     try:
         for name in ("commercial", "coresome", "migrations", "docs", "scripts"):
-            shutil.copytree(source / name, temporary / name, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache"))
+            tree = previous if backend_overlay else source
+            shutil.copytree(tree / name, temporary / name, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache"))
+        for name in backend_overlay:
+            shutil.copyfile(source / name, temporary / name)
         shutil.copytree(source / "web" / "dist", temporary / "web" / "dist")
         if retain_assets:
             previous_assets = previous / "web" / "dist" / "assets"

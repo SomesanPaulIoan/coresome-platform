@@ -2,7 +2,7 @@ import { api } from "./api";
 import type { PricingQuote } from "./types";
 
 export function submitQuotedDeployment({
-  quote, offerId, template, count, model, configuration, automaticName,
+  quote, offerId, template, count, model, configuration, gpuModel, automaticName,
   idempotencyKey, sshKey = "", env = {},
 }: {
   quote: PricingQuote;
@@ -11,6 +11,7 @@ export function submitQuotedDeployment({
   count: number;
   model?: string;
   configuration?: string;
+  gpuModel?: string;
   automaticName: { name: string; suggestedName: string; reservationToken: string };
   idempotencyKey: string;
   sshKey?: string;
@@ -30,6 +31,7 @@ export function submitQuotedDeployment({
       template_id: template,
       model_id: model,
       model_configuration_id: configuration,
+      gpu_model: gpuModel,
       ssh_key_id: sshKey,
       env,
       storage_gb: quote.configuration.storage_gib,
