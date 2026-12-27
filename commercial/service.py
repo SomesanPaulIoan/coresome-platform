@@ -10169,11 +10169,11 @@ class CommercialService:
         finally:
             connection.close()
 
-    def _live_instance_ready(self, infra_instance_id: str) -> bool:
+    def _live_instance_ready(self, infra_instance_id: str, *, use_cache: bool = True) -> bool:
         now = time.monotonic()
         with self._workspace_live_lock:
             cached = self._workspace_live_cache.get(infra_instance_id)
-            if cached and cached[0] > now:
+            if use_cache and cached and cached[0] > now:
                 return cached[1]
         try:
             live = self.infra.instance(infra_instance_id)

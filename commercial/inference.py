@@ -167,7 +167,7 @@ class InferenceAccess:
                     return {"status": 402}
         finally:
             connection.close()
-        if not self.service._live_instance_ready(row["infra_instance_id"]):
+        if not self.service._live_instance_ready(row["infra_instance_id"], use_cache=False):
             return {"status": 409}
         return {
             "status": 200, "account_id": row["user_id"], "infra_id": row["infra_instance_id"],

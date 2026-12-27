@@ -28,6 +28,7 @@ type InferenceAccess = {
     outcome: string;
     latency_ms: number;
     ttft_ms: number | null;
+    output_tokens: number | null;
   }[];
 };
 
@@ -181,11 +182,17 @@ console.log(result.choices[0].message.content);`
         <Stat label="Output tokens reported" value={detail.output_tokens?.toLocaleString() ?? "Unavailable"} />
       </div>
       {detail.activity.length > 0 && <ul className="activity-list">
-        {detail.activity.map((item, index) => <li className="activity-row" key={`${item.finished_at}-${index}`}>
-          <span>{formatDate(item.finished_at)} · {item.outcome}</span>
-          <span>{item.latency_ms.toLocaleString()} ms
-            {item.ttft_ms != null && ` · first token ${item.ttft_ms.toLocaleString()} ms`}</span>
-        </li>)}
+        {detail.activity.map((item, index) => {
+          const steadyMs = item.ttft_ms == null ? 0 : item.latency_ms - item.ttft_ms;
+          const rate = steadyMs > 0 && item.output_tokens != null && item.output_tokens > 1
+            ? ((item.output_tokens - 1) * 1000 / steadyMs).toFixed(1) : null;
+          return <li className="activity-row" key={`${item.finished_at}-${index}`}>
+            <span>{formatDate(item.finished_at)} · {item.outcome}</span>
+            <span>{item.latency_ms.toLocaleString()} ms
+              {item.ttft_ms != null && ` · first token ${item.ttft_ms.toLocaleString()} ms`}
+              {rate && ` · ${rate} tokens/s after first output`}</span>
+          </li>;
+        })}
       </ul>}
     </Card>
     <Card>

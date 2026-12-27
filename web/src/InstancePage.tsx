@@ -142,8 +142,9 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
   });
 
   useEffect(() => {
-    if (query.get("view") === "monitoring") {
-      setTab("monitoring");
+    const view = query.get("view");
+    if (view === "monitoring" || view === "api") {
+      setTab(view);
     }
     if (query.get("view") === "connection" && detail.data) {
       window.setTimeout(() => {
