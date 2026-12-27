@@ -14,7 +14,7 @@ import sys
 import threading
 import time
 import uuid
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from fractions import Fraction
 from pathlib import Path
 
@@ -476,7 +476,7 @@ class CreatorQueue:
         samples = {}
         for row in self.db.execute("SELECT data FROM jobs WHERE state='completed' ORDER BY ordinal DESC LIMIT 120"):
             job = json.loads(row["data"])
-            if job["kind"] == "video":
+            if job["kind"] == "video" and not job.get("imported"):
                 key = self._sample_key(job["settings"])
                 times = samples.setdefault(key, [])
                 if len(times) < 10:
@@ -529,8 +529,8 @@ class CreatorQueue:
             ON CONFLICT(id) DO UPDATE SET version=excluded.version, data=excluded.data
         """, (project["id"], project["version"], json_value(project)))
 
-    def save_project(self, body):
-        with self.transaction():
+    def save_project(self, body, *, _in_transaction=False):
+        with nullcontext() if _in_transaction else self.transaction():
             key, digest, saved = self._existing("save-project", body)
             if saved:
                 return self._project(saved["id"])

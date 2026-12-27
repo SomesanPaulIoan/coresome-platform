@@ -1,0 +1,469 @@
+"""Bounded project transfer. This helper runs only inside an opted-in Creator workspace.
+
+The gateway binds the manifest digest to an authenticated owner. The workspace
+also checks the manifest, every media digest and its own capability contract.
+Archive data never selects a filesystem path or a destination deployment.
+"""
+import contextlib
+from fractions import Fraction
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import struct
+import time
+import uuid
+
+if __package__:
+    from . import creator_capabilities as caps, creator_media as media
+    from .creator_queue import MAX_HISTORY, identifier, json_value, safe_name
+else:
+    import creator_capabilities as caps
+    import creator_media as media
+    from creator_queue import MAX_HISTORY, identifier, json_value, safe_name
+
+MAGIC = b"CORESP01"
+HEADER = struct.Struct(">8s64s64sI")
+LIMIT = 512 * 1024**2
+MANIFEST_LIMIT = 512 * 1024
+CHUNK = 1024**2
+DIGEST = re.compile("[0-9a-f]{64}")
+FIELDS = ("title", "instruction", "visual_guide", "characters", "language", "platform",
+          "target_duration", "canvas", "scenes", "export_options")
+TYPES = {"clip": ".mp4", "export": ".mp4", "first": ".png", "last": ".png",
+         "reference": ".png", "srt": ".srt", "vtt": ".vtt"}
+
+
+def _copy(source, size, target=None):
+    checksum = hashlib.sha256()
+    remaining = size
+    while remaining:
+        block = source.read(min(remaining, CHUNK))
+        if not block:
+            raise ValueError("Incomplete project media.")
+        checksum.update(block)
+        if target is not None:
+            target.write(block)
+        remaining -= len(block)
+    return checksum.hexdigest()
+
+
+def _media_size(kind, size):
+    limit = (media.MAX_REFERENCE_BYTES if kind in ("reference", "first", "last") else
+             media.MAX_AUDIO_BYTES if kind == "audio" else 2**20 if kind in ("srt", "vtt") else media.MAX_MEDIA_BYTES)
+    if type(size) is not int or not 1 <= size <= limit:
+        raise ValueError("A project file is empty or outside its size limit.")
+
+
+def _records(q, body):
+    source = q._project(body["id"])
+    if source["version"] != body.get("version"):
+        raise ValueError("Save the current revision before exporting.")
+    project = {key: source[key] for key in FIELDS if key in source}
+    files, assets, refs = [], [], {}
+    size = 0
+
+    def add(kind, opener, **metadata):
+        nonlocal size
+        with opener() as stream:
+            length = os.fstat(stream.fileno()).st_size
+            _media_size(kind, length)
+            size += length
+            if size > LIMIT:
+                raise ValueError("Project media exceeds the portable size limit of 512 MiB.")
+            assets.append(dict(kind=kind, size=length, sha256=_copy(stream, length), **metadata))
+        files.append(opener)
+        return len(files) - 1
+
+    def job_files(job, kind):
+        if job["state"] != "completed" or not job.get("output"):
+            raise ValueError("Finish or detach incomplete media before exporting.")
+        output = job["output"]
+        result = {"file": add(kind, lambda: q.open_media(job["id"], "video")[0]),
+                  "settings": job.get("original_settings") or {key: job["settings"].get(key) for key in
+                               ("width", "height", "aspect", "length", "steps", "seed", "prompt", "negative_prompt")},
+                  "origin": job.get("origin") or {"model": q.model, "started": job.get("started_at"),
+                                                  "finished": job.get("finished_at")}}
+        if kind == "export":
+            result["output"] = {field:output[field] for field in ("width","height","fps","frames")}
+        for field, role, suffix in (("start_frame_url","first","start-frame"), ("last_frame_url","last","last-frame"),
+                                    ("srt_url","srt","srt"), ("vtt_url","vtt","vtt")):
+            if output.get(field):
+                result[role] = add(role, lambda s=suffix: q.open_media(job["id"], s)[0])
+        return result
+
+    for shot, state in zip(project["scenes"], q._project_states(source)):
+        job = state["job"]
+        shot.pop("job_id", None)
+        if job and job["state"] not in ("failed", "cancelled"):
+            shot["media"] = {**job_files(job, "clip"), "stale": state["stale"]}
+        ref = shot.pop("reference", None)
+        if ref:
+            if ref not in refs:
+                refs[ref] = add("reference", lambda r=ref: q.open_media(r, "reference")[0])
+            shot["reference_file"] = refs[ref]
+    tracks = (project.get("export_options") or {}).get("audio", [])
+    audio = {}
+    for track in tracks:
+        name = safe_name(track.pop("file"))
+        if name not in audio:
+            audio[name] = add("audio", lambda n=name: media.open_owned(q.base, "input", n),
+                              extension=Path(name).suffix.lower())
+        track["asset"] = audio[name]
+    if source.get("assembly_id"):
+        assembly = q._get(source["assembly_id"])
+        if assembly["state"] == "completed":
+            project["delivery"] = job_files(assembly, "export")
+        elif assembly["state"] not in ("cancelled","failed"):
+            raise ValueError("Wait for the current export to finish.")
+    profile = next(item for item in caps.VIDEO_SCOPES if item.renderer == q.model)
+    manifest = json_value({"version": 1, "model": q.model, "project": project, "files": assets,
+                           "profile": {"gpu": profile.gpu, "count": profile.count,
+                                       "weights": dict(profile.caches)}}).encode()
+    if len(manifest) > MANIFEST_LIMIT:
+        raise ValueError("The project manifest is too large.")
+    return manifest, files, assets, size + len(manifest) + HEADER.size
+
+
+@contextlib.contextmanager
+def _directory(root, *parts):
+    flags = os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY
+    fd = os.open(root, flags)
+    try:
+        for part in parts:
+            child = os.open(part, flags, dir_fd=fd)
+            os.close(fd)
+            fd = child
+        yield fd
+    finally:
+        os.close(fd)
+
+
+def _create(fd, name, rollback):
+    file = os.open(name, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600, dir_fd=fd)
+    inode = os.fstat(file).st_ino
+
+    def clean():
+        with contextlib.suppress(FileNotFoundError):
+            if os.stat(name, dir_fd=fd, follow_symlinks=False).st_ino == inode:
+                os.unlink(name, dir_fd=fd)
+    rollback.callback(clean)
+    return os.fdopen(file, "wb")
+
+
+def _envelope(body):
+    fields = body.get("digest"), body.get("seal")
+    if not all(isinstance(value, str) and DIGEST.fullmatch(value) for value in fields):
+        raise ValueError("This project requires an account receipt.")
+    return fields
+
+
+def export(q, body, *, prepare=False):
+    with q.lock:
+        raw, files, assets, size = _records(q, body)
+        digest = hashlib.sha256(raw).hexdigest()
+        if prepare:
+            return dict(digest=digest, bytes=size, files=len(files))
+        expected, seal = _envelope(body)
+        if expected != digest:
+            raise ValueError("Project changed. Review the current version and export again.")
+        name = "project-" + digest + ".csproject"
+        with _directory(q.base, "output") as output, contextlib.ExitStack() as cleanup:
+            try:
+                target = _create(output, name, cleanup)
+            except FileExistsError:
+                with media.open_owned(q.base, "output", name) as previous:
+                    _read(previous, body)
+                return dict(filename=name, bytes=size)
+            with target:
+                q._workspace_space(size, include_queue=True)
+                target.write(HEADER.pack(MAGIC, digest.encode(), seal.encode(), len(raw)))
+                target.write(raw)
+                for opener, entry in zip(files, assets):
+                    with opener() as source:
+                        if _copy(source, entry["size"], target) != entry["sha256"] or source.read(1):
+                            raise ValueError("Source media changed while writing the project.")
+                target.flush()
+                os.fsync(target.fileno())
+            cleanup.pop_all()
+        return dict(filename=name, bytes=size)
+
+
+def _read(stream, body):
+    digest, seal = _envelope(body)
+    header = stream.read(HEADER.size)
+    if len(header) != HEADER.size:
+        raise ValueError("Truncated project header.")
+    magic, fingerprint, receipt, length = HEADER.unpack(header)
+    if (magic, fingerprint, receipt) != (MAGIC, digest.encode(), seal.encode()) or length > MANIFEST_LIMIT:
+        raise ValueError("Project header does not match the reviewed manifest.")
+    raw = stream.read(length)
+    if len(raw) != length or hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError("Invalid project manifest checksum.")
+    manifest = json.loads(raw)
+    if (not isinstance(manifest, dict) or set(manifest) != {"version","model","profile","project","files"}
+            or type(manifest["version"]) is not int or manifest["version"] != 1
+            or not isinstance(manifest["model"], str) or manifest["model"] not in {s.renderer for s in caps.VIDEO_SCOPES}
+            or not isinstance(manifest["files"], list) or len(manifest["files"]) > 130
+            or not isinstance(manifest["project"], dict)
+            or set(manifest["project"]) - set(FIELDS) - {"delivery"}):
+        raise ValueError("Unsupported portable project schema.")
+    scope = next(item for item in caps.VIDEO_SCOPES if item.renderer == manifest["model"])
+    if manifest["profile"] != dict(gpu=scope.gpu, count=scope.count, weights=dict(scope.caches)):
+        raise ValueError("The source generation profile requires a migration review.")
+    total = 0
+    for entry in manifest["files"]:
+        if (not isinstance(entry, dict) or entry.get("kind") not in (*TYPES, "audio")
+                or set(entry) != ({"kind","size","sha256","extension"} if entry["kind"] == "audio" else {"kind","size","sha256"})
+                or not isinstance(entry["sha256"], str) or not DIGEST.fullmatch(entry["sha256"])
+                or not isinstance(entry.get("extension", ".wav"), str)
+                or entry.get("extension", ".wav") not in media.AUDIO_FORMATS):
+            raise ValueError("Unsupported portable media entry.")
+        _media_size(entry["kind"], entry["size"])
+        total += entry["size"]
+        if total > LIMIT:
+            raise ValueError("Project exceeds the media budget.")
+        entry["offset"] = stream.tell()
+        if _copy(stream, entry["size"]) != entry["sha256"]:
+            raise ValueError("Media checksum failed. No media was imported.")
+    if stream.read(1):
+        raise ValueError("Unexpected trailing content.")
+    return manifest, total
+
+
+def _check_audio(fd, name):
+    """Use only the project's local decoders. Reject unbounded or mixed streams."""
+    import av
+    with os.fdopen(os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=fd), "rb") as source:
+        with av.open(source, format=media.AUDIO_FORMATS[Path(name).suffix],
+                     options={"enable_drefs":"0", "protocol_whitelist":"pipe"}) as audio:
+            if len(audio.streams) != 1 or len(audio.streams.audio) != 1:
+                raise ValueError("Expected one audio stream.")
+            track = audio.streams.audio[0]
+            track.codec_context.thread_count = 1
+            if not (1 <= track.codec_context.channels <= 8 and 8000 <= track.codec_context.rate <= 192000):
+                raise ValueError("Unsupported channel count or sample rate.")
+            samples = 0
+            for frame in audio.decode(audio=0):
+                samples += frame.samples
+                if frame.sample_rate != track.codec_context.rate or samples > 600 * track.codec_context.rate:
+                    raise ValueError("Choose a portable audio track up to 10 minutes long.")
+            if not samples:
+                raise ValueError("Empty audio track.")
+
+
+def _check_video(fd, name, settings, *, delivery=False):
+    import av
+    with os.fdopen(os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=fd), "rb") as source:
+        with av.open(source, format="mov", options={"enable_drefs":"0", "protocol_whitelist":"pipe"}) as video:
+            audio = video.streams.audio
+            if len(video.streams) != 1 + len(audio) or len(video.streams.video) != 1 or len(audio) > int(delivery):
+                raise ValueError("Unexpected streams in portable video.")
+            duration = Fraction(settings["length"], settings["fps"])
+            if audio and (audio[0].codec_context.name != "aac" or audio[0].duration is None or
+                          abs(float(audio[0].duration * audio[0].time_base - duration)) > 0.05):
+                raise ValueError("The export audio is out of sync.")
+            track = video.streams.video[0]
+            track.codec_context.thread_count = 2
+            if track.duration is None or track.duration * track.time_base != duration:
+                raise ValueError("Unexpected video duration.")
+            width, height = settings["output_width"], settings["output_height"]
+            if (track.codec_context.name != "h264" or (track.codec_context.width,track.codec_context.height) != (width,height)
+                    or track.average_rate != settings["fps"]):
+                raise ValueError("Clip format does not match this canvas.")
+            previous, count = -1, 0
+            for frame in video.decode(video=0):
+                count += 1
+                if count > settings["length"] or (frame.width,frame.height) != (width,height) or frame.pts is None or frame.pts <= previous:
+                    raise ValueError("Invalid clip frames.")
+                previous = frame.pts
+            if count != settings["length"]:
+                raise ValueError("Incomplete clip.")
+
+
+def restore(q, body, *, inspect=False):
+    name = safe_name(body.get("file"))
+    if not name.endswith(".csproject"):
+        raise ValueError("Choose a Creator Studio project.")
+    with media.open_owned(q.base, "input", name) as source:
+        manifest, total = _read(source, body)
+        with q.lock:
+            return _restore(q, source, body, manifest, total, inspect)
+
+
+def _restore(q, source, body, manifest, total, inspect):
+    project, files = manifest["project"], manifest["files"]
+    scenes = project.get("scenes")
+    if not isinstance(scenes, list) or not 1 <= len(scenes) <= 30 or not all(isinstance(s, dict) for s in scenes):
+        raise ValueError("Invalid scene list.")
+    canvas = project.get("canvas")
+    if not isinstance(canvas, dict) or caps.studio_resolution(canvas, q.model) != canvas:
+        raise ValueError("Native canvas or frame rate differs. Keep the original and choose a matching workspace.")
+    notices = []
+    used = set()
+
+    def asset(index, kind):
+        if type(index) is not int or not 0 <= index < len(files) or files[index]["kind"] != kind:
+            raise ValueError("Invalid media reference.")
+        used.add(index)
+        return files[index]
+
+    def referenced(item, kind):
+        optional = {"first", "last", "stale"} if kind == "clip" else {"srt", "vtt", "output"}
+        if (not isinstance(item, dict) or set(item) - {"file","origin","settings"} - optional
+                or not isinstance(item.get("settings"), dict) or not isinstance(item.get("origin"), dict)
+                or item["origin"].get("model") not in tuple(s.renderer for s in caps.VIDEO_SCOPES)
+                or type(item.get("stale", False)) is not bool):
+            raise ValueError("Invalid clip metadata.")
+        asset(item["file"], kind)
+        for part in ("first", "last", "srt", "vtt"):
+            if part in item:
+                asset(item[part], part)
+
+    for index, scene in enumerate(scenes):
+        identifier(scene.get("id"))
+        caps.dimensions(q.model, {**canvas,"length":scene["length"]}, studio=True)
+        if scene.get("reference") or scene.get("job_id"):
+            raise ValueError("External references are not allowed.")
+        if "media" in scene:
+            referenced(scene["media"], "clip")
+        if "reference_file" in scene:
+            asset(scene["reference_file"], "reference")
+        if scene.get("reference_strategy") != "none" and not q.image_conditioning:
+            raise ValueError("This project requires an image-conditioned workspace.")
+        if q.image_required and scene.get("reference_strategy") == "none":
+            notices.append(f"Scene {index+1} needs an image for a new render. Existing clips stay in the timeline.")
+            scene["reference_strategy"] = "previous_frame" if index else "upload"
+    if "delivery" in project:
+        referenced(project["delivery"], "export")
+        spec = project["delivery"].get("output")
+        if (not isinstance(spec, dict) or set(spec) != {"width","height","frames","fps"}
+                or not all(type(n) is int and n > 0 for n in spec.values())
+                or max(spec["width"],spec["height"]) > 3840 or spec["width"]*spec["height"] > 3840*2160
+                or spec["fps"] > 60 or spec["frames"] > spec["fps"] * 180):
+            raise ValueError("Invalid export dimensions or playback duration.")
+    for track in (project.get("export_options") or {}).get("audio", []):
+        asset(track["asset"], "audio")
+    if len(used) != len(files):
+        raise ValueError("Unreferenced project files.")
+    if manifest["model"] != q.model:
+        notices.insert(0, "Different renderer. New clips use this instance's qualified settings.")
+    if inspect:
+        q._workspace_space(total, include_queue=True)
+        return {"title": str(project.get("title",""))[:90], "model":manifest["model"], "scenes":len(scenes),
+                "bytes":total, "notices":notices}
+    if body.get("confirm") is not True:
+        raise ValueError("Review and confirm the project import.")
+    state_key = "portable:" + body["digest"]
+    saved = q.db.execute("SELECT value FROM state WHERE name=?", (state_key,)).fetchone()
+    if saved and q.db.execute("SELECT 1 FROM projects WHERE id=?", (saved[0],)).fetchone():
+        return {"id": saved[0], "existing": True}
+    q._workspace_space(total, include_queue=True)
+    if q.db.execute("SELECT count(*) FROM jobs").fetchone()[0] + sum("media" in s for s in scenes) + int("delivery" in project) > MAX_HISTORY:
+        raise ValueError("Generation history is full.")
+    with contextlib.ExitStack() as directories, contextlib.ExitStack() as rollback:
+        inputs, outputs, references, staging = [directories.enter_context(_directory(q.workspace, *path)) for path in
+          ((q.base.name, "input"), (q.base.name, "output","creator-studio"), (q.private.name,"references"), (q.private.name,"staging"))]
+        copied = {}
+
+        def put(index, fd, filename):
+            if index in copied:
+                raise ValueError("A media record cannot be attached twice.")
+            entry = files[index]
+            with _create(fd, filename, rollback) as target:
+                source.seek(entry["offset"])
+                if _copy(source, entry["size"], target) != entry["sha256"]:
+                    raise ValueError("Media changed during import.")
+            copied[index] = filename
+
+        def verify_image(fd, filename):
+            with os.fdopen(os.open(filename,os.O_NOFOLLOW|os.O_RDONLY,dir_fd=fd),"rb") as file:
+                return media.decode_reference(file).size
+
+        with q.transaction():
+            for i, entry in enumerate(files):
+                if entry["kind"] == "audio":
+                    put(i, inputs, "audio-" + str(uuid.uuid4()) + entry["extension"])
+                    _check_audio(inputs, copied[i])
+                if entry["kind"] == "reference":
+                    if q.db.execute("SELECT count(*) FROM references_owned").fetchone()[0] >= 1000:
+                        raise ValueError("The reference library is full.")
+                    ref = str(uuid.uuid4())
+                    put(i, references, ref+".png")
+                    w,h = verify_image(references, copied[i])
+                    q.db.execute("INSERT INTO references_owned VALUES (?,?)", (ref,json_value(dict(
+                        id=ref,name="Imported reference",category="general",stored_width=w,stored_height=h,width=w,height=h,
+                        bytes=entry["size"],url=f"api/creator/media/{ref}/reference"))))
+            for track in (project.get("export_options") or {}).get("audio", []):
+                track["file"] = copied[track.pop("asset")]
+            records = []
+            for scene in scenes:
+                records.append(scene.pop("media", None))
+                if "reference_file" in scene:
+                    scene["reference"] = copied[scene.pop("reference_file")][:-4]
+            restored = q.save_project({**project, "request_id":str(uuid.uuid4())}, _in_transaction=True)
+            prior = None
+            for shot, record in zip(restored["scenes"], records):
+                if not record:
+                    prior = None
+                    continue
+                job_id = str(uuid.uuid4())
+                filename = "import-" + job_id + ".mp4"
+                put(record["file"], outputs, filename)
+                settings = q._scene_settings(restored, shot, prior if shot["reference_strategy"] == "previous_frame" else None)
+                _check_video(outputs, filename, settings)
+                if not record.get("stale"):
+                    settings["revision"] = q._revision(restored, shot, prior if shot["reference_strategy"] == "previous_frame" else None)
+                output = dict(filename=filename,url=f"api/creator/media/{job_id}/video",
+                    width=canvas["output_width"],height=canvas["output_height"],fps=canvas["fps"],
+                    frames=shot["length"],duration_seconds=shot["length"]/canvas["fps"],bytes=files[record["file"]]["size"])
+                if "last" in record or "first" in record:
+                    os.mkdir(job_id, 0o700, dir_fd=staging)
+                    rollback.callback(os.rmdir, job_id, dir_fd=staging)
+                    folder = os.open(job_id,os.O_DIRECTORY|os.O_NOFOLLOW|os.O_RDONLY,dir_fd=staging)
+                    directories.callback(os.close,folder)
+                    for part, kind in (("first","start"),("last","last")):
+                        if part in record:
+                            frame_name = kind + "-frame.png"
+                            put(record[part],folder,frame_name)
+                            if verify_image(folder,frame_name) != (canvas["width"],canvas["height"]):
+                                raise ValueError("Invalid native frame dimensions.")
+                            output[kind+"_frame_url"] = f"api/creator/media/{job_id}/{kind}-frame"
+                job = dict(id=job_id,kind="video",state="completed",settings=settings,output=output,
+                           imported=True,origin=record["origin"],original_settings=record["settings"],
+                           created_at=time.time(), finished_at=None)
+                q.db.execute("INSERT INTO jobs(id,state,data) VALUES (?,?,?)", (job_id,"completed",json_value(job)))
+                prior = shot["job_id"] = job_id
+            delivery = project.get("delivery")
+            if delivery:
+                job_id = str(uuid.uuid4())
+                base = "delivery-" + job_id
+                output = dict(spec, filename=base+".mp4", url=f"api/creator/media/{job_id}/video",
+                              bytes=files[delivery["file"]]["size"], duration_seconds=spec["frames"]/spec["fps"])
+                for part, ext in (("file","mp4"),("srt","srt"),("vtt","vtt")):
+                    if part in delivery:
+                        put(delivery[part],outputs,base+"."+ext)
+                        if part in ("srt","vtt"):
+                            with media.open_owned(q.outputs, base+"."+ext) as captions:
+                                text = captions.read(2**20 + 1).decode("utf-8-sig")
+                                if not text.strip() or "\x00" in text or "-->" not in text:
+                                    raise ValueError("Invalid subtitle file.")
+                            output[ext+"_url"] = f"api/creator/media/{job_id}/{ext}"
+                _check_video(outputs, output["filename"], dict(output_width=spec["width"], output_height=spec["height"],
+                             length=spec["frames"], fps=spec["fps"]), delivery=True)
+                # Keep the export as history. It may belong to a prior edit,
+                # so it must never attest to the current project's render.
+                settings = dict(project_id=restored["id"], title=restored["title"], clips=[], fps=spec["fps"])
+                job = dict(id=job_id,kind="assembly",state="completed",settings=settings,output=output,
+                           imported=True,origin=delivery["origin"],original_settings=delivery["settings"],
+                           created_at=time.time(), finished_at=None)
+                q.db.execute("INSERT INTO jobs(id,state,data) VALUES (?,?,?)", (job_id,"completed",json_value(job)))
+                restored["assembly_id"] = job_id
+            if len(copied) != len(files):
+                raise ValueError("Unrecognized media association.")
+            restored["imported_from"] = manifest["model"]
+            q._save(restored)
+            q.db.execute("INSERT OR REPLACE INTO state VALUES (?,?)", (state_key,restored["id"]))
+        rollback.pop_all()
+        return {"id":restored["id"], "existing":False}

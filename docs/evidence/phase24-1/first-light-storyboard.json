@@ -1,0 +1,108 @@
+{
+  "scenes": [
+    {
+      "number": 1,
+      "title": "The sheltered bay",
+      "visual_prompt": "A forested basalt point opens to reveal a single crescent of pale sand beyond a blue-green lagoon. Photorealistic tropical coastline at sunrise, restrained warm highlights, cool teal shadows, natural motion.",
+      "camera": "High wide view drifting slowly right, level horizon.",
+      "subject": "The curved headland",
+      "environment": "Dark volcanic rock divides the bay from the open sea.",
+      "lighting": "Same early sunrise throughout, warm low sun from screen right.",
+      "continuity": "One independent shot. Preserve the bay's palette and left-to-right screen direction.",
+      "negative_prompt": "visible drone, aircraft, propellers, drone shadow, camera, camera rig, crew, equipment, text, letters, logos, watermark, people, vessels, buildings, dusk, sunset, underwater view, sudden zoom, cuts, flicker, distorted geometry",
+      "duration_seconds": 3.0625,
+      "reference_strategy": "none"
+    },
+    {
+      "number": 2,
+      "title": "Amber shallows",
+      "visual_prompt": "Small bands of warm light glide over the ridges of sand beneath ankle-deep, clear seawater. Photorealistic tropical coastline at sunrise, restrained warm highlights, cool teal shadows, natural motion.",
+      "camera": "Low oblique tracking right at walking speed, above the water.",
+      "subject": "Refracted sunlight",
+      "environment": "Transparent shallows at the foot of the headland.",
+      "lighting": "Same early sunrise throughout, warm low sun from screen right.",
+      "continuity": "One independent shot. Preserve the bay's palette and left-to-right screen direction.",
+      "negative_prompt": "visible drone, aircraft, propellers, drone shadow, camera, camera rig, crew, equipment, text, letters, logos, watermark, people, vessels, buildings, dusk, sunset, underwater view, sudden zoom, cuts, flicker, distorted geometry",
+      "duration_seconds": 3.0625,
+      "reference_strategy": "none"
+    },
+    {
+      "number": 3,
+      "title": "Trade wind",
+      "visual_prompt": "A single arching palm frond flexes gently in the breeze, momentarily uncovering the far point. Photorealistic tropical coastline at sunrise, restrained warm highlights, cool teal shadows, natural motion.",
+      "camera": "Restrained lateral slide right behind the frond, medium view.",
+      "subject": "Backlit leaflets",
+      "environment": "Upper beach, the bay softly out of focus beyond.",
+      "lighting": "Same early sunrise throughout, warm low sun from screen right.",
+      "continuity": "One independent shot. Preserve the bay's palette and left-to-right screen direction.",
+      "negative_prompt": "visible drone, aircraft, propellers, drone shadow, camera, camera rig, crew, equipment, text, letters, logos, watermark, people, vessels, buildings, dusk, sunset, underwater view, sudden zoom, cuts, flicker, distorted geometry",
+      "duration_seconds": 3.0625,
+      "reference_strategy": "none"
+    },
+    {
+      "number": 4,
+      "title": "First breaker",
+      "visual_prompt": "A translucent swell turns jade as it passes over the reef edge and curls into a short feather of spray. Photorealistic tropical coastline at sunrise, restrained warm highlights, cool teal shadows, natural motion.",
+      "camera": "Side-on telephoto view, controlled pan right with the crest.",
+      "subject": "One breaking swell",
+      "environment": "Low outer reef just beyond the sheltered bay.",
+      "lighting": "Same early sunrise throughout, warm low sun from screen right.",
+      "continuity": "One independent shot. Preserve the bay's palette and left-to-right screen direction.",
+      "negative_prompt": "visible drone, aircraft, propellers, drone shadow, camera, camera rig, crew, equipment, text, letters, logos, watermark, people, vessels, buildings, dusk, sunset, underwater view, sudden zoom, cuts, flicker, distorted geometry",
+      "duration_seconds": 3.0625,
+      "reference_strategy": "none"
+    },
+    {
+      "number": 5,
+      "title": "A mirror of sky",
+      "visual_prompt": "A drop lands in a shallow pool between two black stones. Rings gently distort the amber reflection. Photorealistic tropical coastline at sunrise, restrained warm highlights, cool teal shadows, natural motion.",
+      "camera": "Close downward view, almost still, slight slide right.",
+      "subject": "One expanding ripple",
+      "environment": "A tide pool on the dark point.",
+      "lighting": "Same early sunrise throughout, warm low sun from screen right.",
+      "continuity": "One independent shot. Preserve the bay's palette and left-to-right screen direction.",
+      "negative_prompt": "visible drone, aircraft, propellers, drone shadow, camera, camera rig, crew, equipment, text, letters, logos, watermark, people, vessels, buildings, dusk, sunset, underwater view, sudden zoom, cuts, flicker, distorted geometry",
+      "duration_seconds": 3.0625,
+      "reference_strategy": "none"
+    },
+    {
+      "number": 6,
+      "title": "The channel",
+      "visual_prompt": "A ribbon of white foam moves between two fixed basalt shelves, tracing the shape of the channel. Photorealistic tropical coastline at sunrise, restrained warm highlights, cool teal shadows, natural motion.",
+      "camera": "Overhead view gliding slowly to the right, no rotation.",
+      "subject": "Flow through a rock channel",
+      "environment": "The seaward end of the same dark point.",
+      "lighting": "Same early sunrise throughout, warm low sun from screen right.",
+      "continuity": "One independent shot. Preserve the bay's palette and left-to-right screen direction.",
+      "negative_prompt": "visible drone, aircraft, propellers, drone shadow, camera, camera rig, crew, equipment, text, letters, logos, watermark, people, vessels, buildings, dusk, sunset, underwater view, sudden zoom, cuts, flicker, distorted geometry",
+      "duration_seconds": 3.0625,
+      "reference_strategy": "none"
+    },
+    {
+      "number": 7,
+      "title": "Light across the ridge",
+      "visual_prompt": "A veil of coastal mist drifts across the layers of the tree-covered ridge, revealing its sunlit eastern edge. Photorealistic tropical coastline at sunrise, restrained warm highlights, cool teal shadows, natural motion.",
+      "camera": "Slow rightward parallax from just above the canopy.",
+      "subject": "Forest ridge emerging from mist",
+      "environment": "Dense green headland against a pale apricot sky.",
+      "lighting": "Same early sunrise throughout, warm low sun from screen right.",
+      "continuity": "One independent shot. Preserve the bay's palette and left-to-right screen direction.",
+      "negative_prompt": "visible drone, aircraft, propellers, drone shadow, camera, camera rig, crew, equipment, text, letters, logos, watermark, people, vessels, buildings, dusk, sunset, underwater view, sudden zoom, cuts, flicker, distorted geometry",
+      "duration_seconds": 3.0625,
+      "reference_strategy": "none"
+    },
+    {
+      "number": 8,
+      "title": "Open water",
+      "visual_prompt": "Small swells cross a narrow path of golden reflection stretching out to the horizon. The point recedes at the far left. Photorealistic tropical coastline at sunrise, restrained warm highlights, cool teal shadows, natural motion.",
+      "camera": "Wide level seascape, ease the rightward glide to a stop.",
+      "subject": "Sunlight on an open sea",
+      "environment": "View out of the bay into a clear distant horizon.",
+      "lighting": "Same early sunrise throughout, warm low sun from screen right.",
+      "continuity": "One independent shot. Preserve the bay's palette and left-to-right screen direction.",
+      "negative_prompt": "visible drone, aircraft, propellers, drone shadow, camera, camera rig, crew, equipment, text, letters, logos, watermark, people, vessels, buildings, dusk, sunset, underwater view, sudden zoom, cuts, flicker, distorted geometry",
+      "duration_seconds": 3.0625,
+      "reference_strategy": "none"
+    }
+  ]
+}

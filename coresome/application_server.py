@@ -38,7 +38,7 @@ from typing import Any
 if __package__:
     from . import creator_a14b, creator_capabilities, creator_media, creator_qwen_image, creator_storyboard, creator_storyboard_cpu, creator_wan_i2v
     from .creator_queue import Conflict as CreatorConflict, CreatorQueue
-    from . import creator_narration
+    from . import creator_narration, creator_portability
 else:
     # The supervisor uses -I. Only import siblings from the verified,
     # read-only runtime helper directory.
@@ -48,6 +48,7 @@ else:
         import creator_capabilities
         import creator_media
         import creator_narration
+        import creator_portability
         import creator_qwen_image
         import creator_storyboard
         import creator_storyboard_cpu
@@ -608,9 +609,12 @@ def _qwen_image_selected() -> bool:
 
 
 def _creator_controls(model):
-    return creator_capabilities.studio_controls(
+    controls = creator_capabilities.studio_controls(
         model, storyboard=creator_storyboard_cpu.available(), voices=creator_narration.public_voices(),
     )
+    if _application_config().get("creator_portability") is True:
+        controls["project_portability"] = True
+    return controls
 
 
 def _creator() -> CreatorQueue:
@@ -2178,6 +2182,23 @@ class Handler(BaseHTTPRequestHandler):
             self._json(201, queue.import_reference(data=self._body(creator_media.MAX_REFERENCE_BYTES)))
             return
         body = self._json_body()
+        if route.startswith("portable/"):
+            if _application_config().get("creator_portability") is not True:
+                raise FileNotFoundError
+            # The gateway discards any client-supplied receipt and derives a
+            # fresh expected value from the active session on each transfer.
+            body["seal"] = self.headers.get("X-Project-Receipt")
+            try:
+                if route in ("portable/prepare", "portable/export"):
+                    result = creator_portability.export(queue, body, prepare=route == "portable/prepare")
+                elif route in ("portable/inspect", "portable/import"):
+                    result = creator_portability.restore(queue, body, inspect=route == "portable/inspect")
+                else:
+                    raise FileNotFoundError
+            except (TypeError, KeyError, AttributeError, OSError, OverflowError, RecursionError) as error:
+                raise ValueError("Project media is unavailable or malformed.") from error
+            self._json(200, result)
+            return
         if route == "narration":
             if not creator_narration.public_voices():
                 raise FileNotFoundError("Narration is unavailable for this model configuration.")

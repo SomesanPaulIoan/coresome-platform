@@ -165,6 +165,14 @@ def _zip_end_record(count: int, size: int, offset: int) -> bytes:
     )
 
 
+def project_receipt(key: bytes, owner: str, digest: str) -> str:
+    """Bind the archive to a verified account without putting an account ID in it."""
+    if len(key) != 32 or not owner or not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest):
+        raise ValueError("Invalid project transfer.")
+    scope = json.dumps(["coresome-project-v1", owner, digest], separators=(",", ":")).encode()
+    return hmac.digest(key, scope, "sha256").hex()
+
+
 def privacy_hash(value: str) -> str:
     return hashlib.sha256(
         ("coresome-gateway-audit-v1:" + value).encode("utf-8")
@@ -380,7 +388,7 @@ class GatewayRuntime:
             )
         return entries
 
-    def authorize(self, session: dict[str, Any]) -> dict[str, Any]:
+    def authorize(self, session: dict[str, Any], *, force: bool = False) -> dict[str, Any]:
         session_id = str(session["id"])
         cache_ttl = max(
             0.0,
@@ -392,7 +400,7 @@ class GatewayRuntime:
         now = time.monotonic()
         with self._lock:
             cached = self._authorization_cache.get(session_id)
-            if cached and cached[0] > now:
+            if not force and cached and cached[0] > now:
                 return cached[1]
         try:
             result = self.commercial.authorize(
@@ -2960,9 +2968,25 @@ class Handler(BaseHTTPRequestHandler):
         }
         for name, value in self.headers.items():
             lower = name.casefold()
-            if lower.startswith("x-coresome-") or lower in hop_by_hop:
+            if lower.startswith("x-coresome-") or lower == "x-project-receipt" or lower in hop_by_hop:
                 continue
             lines.append(f"{name}: {value}")
+        if target_path.startswith("/api/creator/portable/"):
+            operation = target_path.split("/")[-1]
+            key_file = self.config.get("creator_transfer_key_file")
+            if (not key_file or not session.get("user_id") or session.get("application_kind") != "comfyui"
+                    or operation not in {"prepare", "export", "inspect", "import"} or upgrade
+                    or self.command != "POST" or len(body) > 4096 or parsed.query):
+                raise ServiceClientError(404, "Project transfer unavailable")
+            if not self.runtime.authorize(session, force=True)["active"]:
+                raise ServiceClientError(403, "Workspace access ended")
+            if operation != "prepare":
+                try:
+                    digest = json.loads(body)["digest"]
+                    receipt = project_receipt(Path(key_file).read_bytes(), session["user_id"], digest)
+                except (KeyError, TypeError, OSError, ValueError) as error:
+                    raise ServiceClientError(400, "Unable to verify this project") from error
+                lines.append("X-Project-Receipt: " + receipt)
         lines.append("Host: 127.0.0.1:8899")
         lines.append("Origin: http://127.0.0.1:8899")
         lines.append("Connection: Upgrade" if upgrade else "Connection: close")
