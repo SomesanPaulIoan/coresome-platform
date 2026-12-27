@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coresome · Phase 24 review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(96%,3000px);font:15px/1.5 system-ui,sans-serif;background:#10141c;color:#f0f3f9}
+header,nav,.pair,section{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header{margin:28px 0 16px;justify-content:space-between}
+h1{font-size:clamp(20px,2.4vw,32px);letter-spacing:-.04em;margin:0}
+b{color:#85b3ff}p,small,figcaption,label{color:#bac7db}p{margin:8px 0}
+nav{padding:14px 0;border-block:1px solid #354050}
+select,button{display:block;color:white;background:#202632;border:1px solid #53617a;border-radius:6px;min-height:42px;padding:8px 12px;font:inherit;max-width:100%;cursor:pointer}
+select:disabled{opacity:.55}label{max-width:100%;font-size:14px}label:first-child{min-width:min(100%,240px)}
+nav{align-items:flex-end}button:hover,select:hover{border-color:#85b3ff}
+:focus-visible{outline:2px solid #85b3ff;outline-offset:3px}
+.pair{align-items:flex-start;flex-wrap:nowrap;justify-content:center;margin:15px auto 28px}
+figure{margin:0;min-width:0;flex:1}
+figcaption{margin-bottom:8px;font-size:14px}
+img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid #354050}
+a{color:#a7c7ff;text-underline-offset:3px}
+section{padding:18px 0 36px;border-top:1px solid #354050}
+@media(max-width:850px){.pair{flex-direction:column}figure{width:100%}body{width:93%}nav{gap:9px}}
+</style>
+<header><h1><b>Coresome</b> / Product review</h1><small>Phase 24 · December 2026</small></header>
+<nav aria-label="Comparison controls">
+<label>Screen<select id="screen"></select></label>
+<label>Viewport<select id="size"><option>1440</option><option>768</option><option>390</option></select></label>
+<label>Appearance<select id="theme"><option>light</option><option>dark</option></select></label>
+<button id="previous">← Previous</button><button id="next">Next →</button>
+<small id="number"></small>
+</nav>
+<p id="source" role="status"></p>
+<div class="pair">
+<figure><figcaption>Before · 79b53d1</figcaption><a target="_blank" rel="noopener"><img alt="Before"></a></figure>
+<figure><figcaption>After · Phase 24</figcaption><a target="_blank" rel="noopener"><img alt="After"></a></figure>
+</div>
+<section aria-label="Workflow details">
+<b>Inside the studios</b>
+<a href="after/details/studio-project-light.jpg">Edit scenes</a>
+<a href="after/details/studio-premium.jpg">Video preview</a>
+<a href="after/details/studio-export-mobile.jpg">Mobile export</a>
+<a href="after/details/studio-ios-webkit.jpg">iPhone WebKit</a>
+<a href="after/details/training-studio-desktop.png">Training run</a>
+<a href="after/details/training-studio-mobile.png">Training on mobile</a>
+<a href="after/details/review-mobile-light.png">Signed review fixture</a>
+</section>
+<p>Choose a screenshot to open it at full resolution. The workflow details use isolated browser fixtures and recorded qualification media. No customer data is shown.</p>
+<script>
+const groups={
+ "Explore":{home:"Homepage",gpus:"GPU Cloud",apps:"Apps",models:"Video models",compare:"Compare setups",pricing:"Pricing",catalog:"Model catalog",status:"Status",about:"About",contact:"Contact",faq:"FAQ",missing:"Not found"},
+ "Access":{register:"Invitation",login:"Sign in",reset:"Password reset",first:"First visit"},
+ "Workspace":{overview:"Overview",deploy:"GPU deployment",instances:"Instances",instance:"Ready instance",api:"API Access · disabled",files:"File Manager",terminal:"Terminal",connect:"Expired connection"},
+ "Applications":{simple:"Simple creation",studio:"Creator Studio",image:"Image generation",audio:"Transcription",playground:"Playground",training:"Training Studio"},
+ "Customer":{billing:"Usage and billing",checkout:"Add credit",keys:"SSH keys",security:"Account security",support:"Support",feedback:"Beta feedback"},
+ "Operations":{admin:"Fleet",customers:"Customers",cache:"Model cache",operations:"All instances",activity:"Events"},
+ "Reading":{docs:"Documentation",benchmarks:"Benchmarks",guide:"Project guide",legal:"Legal center",terms:"Romanian terms"},
+ "Production":Object.fromEntries(["home","apps","video","quote","guide","login"].map(k=>["production-"+k,"Live · "+k]))
+};
+const get=id=>document.getElementById(id);
+const picker=get("screen"),size=get("size"),theme=get("theme");
+for(const [title,entries] of Object.entries(groups)){
+ const group=document.createElement("optgroup");group.label=title;
+ for(const [key,name] of Object.entries(entries))group.append(new Option(name,key));
+ picker.append(group)
+}
+function update(){
+ const live=picker.value.startsWith("production-"),width=live?1440:Number(size.value);
+ const filename=picker.value+(live?"":"-"+width+"-"+theme.value)+".jpg";
+ const label=picker.selectedOptions[0].label;
+ get("number").textContent=(picker.selectedIndex+1)+" / "+picker.length;
+ const category=picker.selectedOptions[0].parentNode.label;
+ get("source").textContent=live?"Public production GET responses · 1440 px · default theme":(["Explore","Reading"].includes(category)?"Local builds with public catalog responses":"Isolated browser fixtures · no live customer session")+" · "+width+" px";
+ theme.disabled=size.disabled=live;
+ document.querySelectorAll("figure").forEach((el,i)=>{
+ const path=(i?"after/":"before/")+filename;
+ el.querySelector("a").href=path;
+ el.querySelector("img").src=path;
+ el.querySelector("img").alt=(i?"After · ":"Before · ")+label;
+ });
+ document.querySelector(".pair").style.maxWidth=(2*width+14)+"px";
+}
+for(const input of [picker,size,theme])input.onchange=update;
+function move(n){picker.selectedIndex=(picker.selectedIndex+n+picker.length)%picker.length;update()}
+get("next").onclick=()=>move(1);get("previous").onclick=()=>move(-1);
+update();
+</script>
+</html>

@@ -1,0 +1,2702 @@
+[
+ {
+  "name": "home",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Dedicated GPUsfor AI workloads.",
+  "height": 2870,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "home",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Dedicated GPUsfor AI workloads.",
+  "height": 1793,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "gpus",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "GPU Cloud",
+  "height": 2964,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "gpus",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "GPU Cloud",
+  "height": 1611,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "apps",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "What do you want to create?",
+  "height": 2695,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "apps",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "What do you want to create?",
+  "height": 1483,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "models",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Video Generation models",
+  "height": 3646,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "models",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Video Generation models",
+  "height": 1578,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "compare",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Wan 2.2 T2V-A14B FP8",
+  "height": 3039,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "compare",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Wan 2.2 T2V-A14B FP8",
+  "height": 1483,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "pricing",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "GPU rates",
+  "height": 2218,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "pricing",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "GPU rates",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "about",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Our European GPU infrastructure",
+  "height": 2190,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "about",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Our European GPU infrastructure",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "contact",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Get help with your account or compute.",
+  "height": 3543,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "contact",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Get help with your account or compute.",
+  "height": 2148,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "status",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Live platform health.",
+  "height": 2217,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "status",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Live platform health.",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "faq",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Frequently asked questions",
+  "height": 1869,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "faq",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Frequently asked questions",
+  "height": 1408,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Introduction to Coresome",
+  "height": 5386,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Introduction to Coresome",
+  "height": 3739,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "benchmarks",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Coresome Compute Benchmarks",
+  "height": 12692,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "benchmarks",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Coresome Compute Benchmarks",
+  "height": 7674,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "guide",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Creator Studio projects and exports",
+  "height": 6441,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "guide",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Creator Studio projects and exports",
+  "height": 4017,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Coresome legal framework",
+  "height": 4925,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Coresome legal framework",
+  "height": 2525,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terms",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Termeni și condiții de utilizare",
+  "height": 17811,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terms",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Termeni și condiții de utilizare",
+  "height": 9501,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "login",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Sign in to Coresome",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "login",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Sign in to Coresome",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "register",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Accept your invitation",
+  "height": 1489,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "register",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Accept your invitation",
+  "height": 1433,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "reset",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Reset your password",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "reset",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Reset your password",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "missing",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Page not found",
+  "height": 1702,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "missing",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Page not found",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "overview",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 1324,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "overview",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "first",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 1396,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "first",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instances",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Instances",
+  "height": 1100,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instances",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Instances",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instance",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 2347,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instance",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 1448,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "deploy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create instance",
+  "height": 1222,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "deploy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create instance",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "support",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 891,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "support",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "security",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Security activity",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "security",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Security activity",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "keys",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "SSH public keys",
+  "height": 2389,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "keys",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "SSH public keys",
+  "height": 1538,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "billing",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 6363,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "billing",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 3982,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "admin",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 2136,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "admin",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1542,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "cache",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "cache",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "files",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "File Manager",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "files",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "File Manager",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terminal",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Web Terminal",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terminal",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Web Terminal",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "simple",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1758,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "simple",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1165,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "studio",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 3593,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "studio",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1220,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "image",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Generate and transform images",
+  "height": 2493,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "image",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Generate and transform images",
+  "height": 1638,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "training",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Train a model adapter",
+  "height": 1792,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "training",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Train a model adapter",
+  "height": 969,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "playground",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Language model playground",
+  "height": 1786,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "playground",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Language model playground",
+  "height": 1205,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "audio",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Transcribe audio with timestamps",
+  "height": 1951,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "audio",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Transcribe audio with timestamps",
+  "height": 1158,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "connect",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Opening your workspace",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "connect",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Opening your workspace",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "api",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 3350,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "api",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 1825,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "checkout",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 6363,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "checkout",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 3982,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "customers",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1048,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "customers",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "activity",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1320,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "activity",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "operations",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 913,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "operations",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "feedback",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 891,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "feedback",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "catalog",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Qualified model catalog",
+  "height": 20926,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "catalog",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Qualified model catalog",
+  "height": 14006,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-introduction",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Introduction to Coresome",
+  "height": 5386,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-introduction",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Introduction to Coresome",
+  "height": 3739,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-quickstart",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Quickstart",
+  "height": 7739,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-quickstart",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Quickstart",
+  "height": 5067,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-account-security",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Account access and security",
+  "height": 5791,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-account-security",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Account access and security",
+  "height": 3678,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-credits-and-pricing",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Credits and hourly pricing",
+  "height": 6892,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-credits-and-pricing",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Credits and hourly pricing",
+  "height": 4425,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-first-instance",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Launch your first GPU instance",
+  "height": 6525,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-first-instance",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Launch your first GPU instance",
+  "height": 4376,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-platform-architecture",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Platform architecture",
+  "height": 6091,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-platform-architecture",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Platform architecture",
+  "height": 4067,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-gpu-families",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Supported GPU families",
+  "height": 5356,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-gpu-families",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Supported GPU families",
+  "height": 3432,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-scheduling-and-allocation",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Scheduling and GPU allocation",
+  "height": 5885,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-scheduling-and-allocation",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Scheduling and GPU allocation",
+  "height": 3679,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-instance-lifecycle",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Instance lifecycle and billing states",
+  "height": 6573,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-instance-lifecycle",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Instance lifecycle and billing states",
+  "height": 4337,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-storage-and-persistence",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Storage and data persistence",
+  "height": 5680,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-storage-and-persistence",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Storage and data persistence",
+  "height": 3547,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-public-ssh",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Public SSH access",
+  "height": 6568,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-public-ssh",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Public SSH access",
+  "height": 4820,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-desktop-ssh-tools",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "SSH tools on Linux, macOS and Windows",
+  "height": 6523,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-desktop-ssh-tools",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "SSH tools on Linux, macOS and Windows",
+  "height": 4795,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-browser-workspace",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Browser workspace",
+  "height": 5793,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-browser-workspace",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Browser workspace",
+  "height": 3672,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-file-manager",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "File Manager and transfers",
+  "height": 5140,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-file-manager",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "File Manager and transfers",
+  "height": 3319,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-pytorch-cuda",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "PyTorch and CUDA",
+  "height": 7923,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-pytorch-cuda",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "PyTorch and CUDA",
+  "height": 6056,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-vllm",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "vLLM inference",
+  "height": 8469,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-vllm",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "vLLM inference",
+  "height": 6310,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-ollama",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Ollama inference",
+  "height": 6551,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-ollama",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Ollama inference",
+  "height": 4503,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-comfyui",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "ComfyUI and image generation",
+  "height": 6821,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-comfyui",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "ComfyUI and image generation",
+  "height": 4595,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-video-generation",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Video generation with Wan",
+  "height": 9695,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-video-generation",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Video generation with Wan",
+  "height": 5750,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-creator-studio-projects",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Creator Studio projects and exports",
+  "height": 6441,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-creator-studio-projects",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Creator Studio projects and exports",
+  "height": 4017,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-fine-tuning",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Fine-tuning with LoRA and QLoRA",
+  "height": 9823,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-fine-tuning",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Fine-tuning with LoRA and QLoRA",
+  "height": 6916,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-training-datasets",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Preparing fine-tuning datasets",
+  "height": 3923,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-training-datasets",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Preparing fine-tuning datasets",
+  "height": 2534,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-audio-transcription",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Audio transcription with Whisper",
+  "height": 6239,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-audio-transcription",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Audio transcription with Whisper",
+  "height": 4311,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-jupyterlab",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "JupyterLab",
+  "height": 6993,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-jupyterlab",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "JupyterLab",
+  "height": 4851,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-model-catalog",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Qualified model catalog",
+  "height": 20926,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-model-catalog",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Qualified model catalog",
+  "height": 14006,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-compute-benchmarks",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Coresome Compute Benchmarks",
+  "height": 12692,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-compute-benchmarks",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Coresome Compute Benchmarks",
+  "height": 7674,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-benchmark-methodology",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Benchmark methodology",
+  "height": 5533,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-benchmark-methodology",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Benchmark methodology",
+  "height": 3314,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-billing-payments",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Billing and payments",
+  "height": 8365,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-billing-payments",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Billing and payments",
+  "height": 6017,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-invoices",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Invoices and billing profiles",
+  "height": 6925,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-invoices",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Invoices and billing profiles",
+  "height": 4984,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-promotional-credits",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Invitations and promotional credits",
+  "height": 4983,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-promotional-credits",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Invitations and promotional credits",
+  "height": 3113,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-pricing-calculator",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Cost planning and calculator",
+  "height": 4334,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-pricing-calculator",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Cost planning and calculator",
+  "height": 2849,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-public-api",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Public catalog API",
+  "height": 4093,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-public-api",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Public catalog API",
+  "height": 2573,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-api-authentication",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "API authentication and limits",
+  "height": 5161,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-api-authentication",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "API authentication and limits",
+  "height": 3422,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-glossary",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Technical glossary",
+  "height": 5846,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-glossary",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Technical glossary",
+  "height": 3905,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-security-model",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Security model and isolation boundaries",
+  "height": 14597,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-security-model",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Security model and isolation boundaries",
+  "height": 9195,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-responsible-disclosure",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Responsible vulnerability disclosure",
+  "height": 3922,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-responsible-disclosure",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Responsible vulnerability disclosure",
+  "height": 2477,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-shared-responsibility",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Shared responsibility and data handling",
+  "height": 5644,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-shared-responsibility",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Shared responsibility and data handling",
+  "height": 3451,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-ssh-troubleshooting",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "SSH troubleshooting",
+  "height": 6140,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-ssh-troubleshooting",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "SSH troubleshooting",
+  "height": 4288,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-cuda-troubleshooting",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "CUDA and GPU troubleshooting",
+  "height": 6198,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-cuda-troubleshooting",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "CUDA and GPU troubleshooting",
+  "height": 4126,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-billing-troubleshooting",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Billing troubleshooting",
+  "height": 5929,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-billing-troubleshooting",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Billing troubleshooting",
+  "height": 3746,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-support",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Contacting support",
+  "height": 4282,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs-support",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Contacting support",
+  "height": 2976,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-terms",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Terms of Service",
+  "height": 23138,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-terms",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Terms of Service",
+  "height": 12378,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-terms",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Termeni și condiții de utilizare",
+  "height": 17811,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-terms",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Termeni și condiții de utilizare",
+  "height": 9501,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-payment-billing-credit-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Payment, Billing and Credit Policy",
+  "height": 14241,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-payment-billing-credit-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Payment, Billing and Credit Policy",
+  "height": 7850,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-payment-billing-credit-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica de plată, facturare și credite",
+  "height": 11592,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-payment-billing-credit-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica de plată, facturare și credite",
+  "height": 6315,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-refund-service-compensation-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Refund and Service Compensation Policy",
+  "height": 12252,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-refund-service-compensation-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Refund and Service Compensation Policy",
+  "height": 6968,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-refund-service-compensation-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica de rambursare și compensare a serviciului",
+  "height": 10093,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-refund-service-compensation-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica de rambursare și compensare a serviciului",
+  "height": 5742,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-acceptable-use",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Acceptable Use Policy",
+  "height": 9625,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-acceptable-use",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Acceptable Use Policy",
+  "height": 5388,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-acceptable-use",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica de utilizare acceptabilă",
+  "height": 7271,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-acceptable-use",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica de utilizare acceptabilă",
+  "height": 3787,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-privacy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Privacy Policy",
+  "height": 15872,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-privacy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Privacy Policy",
+  "height": 8738,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-privacy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica de confidențialitate",
+  "height": 12496,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-privacy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica de confidențialitate",
+  "height": 7061,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-cookie-browser-storage-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Cookie and Browser Storage Policy",
+  "height": 7557,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-cookie-browser-storage-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Cookie and Browser Storage Policy",
+  "height": 4215,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-cookie-browser-storage-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica privind cookie-urile și stocarea în browser",
+  "height": 6613,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-cookie-browser-storage-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica privind cookie-urile și stocarea în browser",
+  "height": 3513,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-data-processing-agreement",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Data Processing Agreement",
+  "height": 17610,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-data-processing-agreement",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Data Processing Agreement",
+  "height": 10512,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-data-processing-agreement",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Acord privind prelucrarea datelor",
+  "height": 12958,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-data-processing-agreement",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Acord privind prelucrarea datelor",
+  "height": 7345,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-storage-retention-deletion-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Storage, Retention and Data Deletion Policy",
+  "height": 13178,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-storage-retention-deletion-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Storage, Retention and Data Deletion Policy",
+  "height": 6822,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-storage-retention-deletion-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica de stocare, păstrare și ștergere",
+  "height": 10323,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-storage-retention-deletion-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica de stocare, păstrare și ștergere",
+  "height": 5362,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-service-availability-support-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Service Availability and Support Policy",
+  "height": 9765,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-service-availability-support-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Service Availability and Support Policy",
+  "height": 5161,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-service-availability-support-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica de disponibilitate a serviciului și asistență",
+  "height": 8446,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-service-availability-support-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica de disponibilitate a serviciului și asistență",
+  "height": 4485,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-shared-responsibility-security-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Shared Responsibility and Security Policy",
+  "height": 11874,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-shared-responsibility-security-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Shared Responsibility and Security Policy",
+  "height": 6475,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-shared-responsibility-security-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica de responsabilitate comună și securitate",
+  "height": 9202,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-shared-responsibility-security-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica de responsabilitate comună și securitate",
+  "height": 4690,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-intellectual-property-customer-data-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Intellectual Property and Customer Data Policy",
+  "height": 10186,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-intellectual-property-customer-data-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Intellectual Property and Customer Data Policy",
+  "height": 5437,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-intellectual-property-customer-data-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica de proprietate intelectuală și date ale clienților",
+  "height": 8398,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-intellectual-property-customer-data-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica de proprietate intelectuală și date ale clienților",
+  "height": 4165,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-promotional-credit-invitation-terms",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Promotional Credit and Invitation Terms",
+  "height": 8142,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-promotional-credit-invitation-terms",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Promotional Credit and Invitation Terms",
+  "height": 4366,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-promotional-credit-invitation-terms",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Termeni pentru credite promoționale și invitații",
+  "height": 6759,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-promotional-credit-invitation-terms",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Termeni pentru credite promoționale și invitații",
+  "height": 3400,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-account-suspension-termination-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Account Suspension and Termination Policy",
+  "height": 10921,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-account-suspension-termination-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Account Suspension and Termination Policy",
+  "height": 6155,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-account-suspension-termination-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica de suspendare și încetare a contului",
+  "height": 8807,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-account-suspension-termination-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica de suspendare și încetare a contului",
+  "height": 4656,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-vulnerability-disclosure-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Vulnerability Disclosure Policy",
+  "height": 8676,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-vulnerability-disclosure-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Vulnerability Disclosure Policy",
+  "height": 5026,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-vulnerability-disclosure-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica de divulgare a vulnerabilităților",
+  "height": 6621,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-vulnerability-disclosure-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Politica de divulgare a vulnerabilităților",
+  "height": 3334,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-legal-notice-consumer-information",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Legal Notice and Consumer Information",
+  "height": 10356,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-en-legal-notice-consumer-information",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Legal Notice and Consumer Information",
+  "height": 5918,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-legal-notice-consumer-information",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Notificare legală și informații pentru consumatori",
+  "height": 8378,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal-ro-legal-notice-consumer-information",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Notificare legală și informații pentru consumatori",
+  "height": 4610,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-verify-email",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Verify your email",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-verify-email",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Verify your email",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-reset-password",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Choose a new password",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-reset-password",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Choose a new password",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-withdraw",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Withdraw from a Coresome contract",
+  "height": 2514,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-withdraw",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Withdraw from a Coresome contract",
+  "height": 1809,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-legal",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Legal Notice and Consumer Information",
+  "height": 10356,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-legal",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Legal Notice and Consumer Information",
+  "height": 5918,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-terms",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Terms of Service",
+  "height": 23138,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-terms",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Terms of Service",
+  "height": 12378,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-privacy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Privacy Policy",
+  "height": 15872,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-privacy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Privacy Policy",
+  "height": 8738,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-acceptable-use",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Acceptable Use Policy",
+  "height": 9625,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-acceptable-use",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Acceptable Use Policy",
+  "height": 5388,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-payment-credit-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Payment, Billing and Credit Policy",
+  "height": 14241,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-payment-credit-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Payment, Billing and Credit Policy",
+  "height": 7850,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-refund-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Refund and Service Compensation Policy",
+  "height": 12252,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-refund-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Refund and Service Compensation Policy",
+  "height": 6968,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-storage-retention-policy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Storage, Retention and Data Deletion Policy",
+  "height": 13178,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-storage-retention-policy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Storage, Retention and Data Deletion Policy",
+  "height": 6822,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-security-shared-responsibility",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Shared Responsibility and Security Policy",
+  "height": 11874,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-security-shared-responsibility",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Shared Responsibility and Security Policy",
+  "height": 6475,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-apps-image",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Image Generation models",
+  "height": 3737,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-apps-image",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Image Generation models",
+  "height": 1873,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-apps-llm",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "LLM Inference models",
+  "height": 7673,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-apps-llm",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "LLM Inference models",
+  "height": 3020,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-apps-training",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "AI Fine-Tuning models",
+  "height": 3117,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-apps-training",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "AI Fine-Tuning models",
+  "height": 1483,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-apps-development",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "AI Development environments",
+  "height": 2613,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-apps-development",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "AI Development environments",
+  "height": 1483,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-apps-audio",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Audio & Transcription models",
+  "height": 1891,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-apps-audio",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Audio & Transcription models",
+  "height": 1483,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-apps-deploy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Review application deployment",
+  "height": 1891,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-apps-deploy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Review application deployment",
+  "height": 1483,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-docs-unknown",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "That documentation page does not exist.",
+  "height": 1725,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "route-docs-unknown",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "That documentation page does not exist.",
+  "height": 1267,
+  "errors": [],
+  "issues": []
+ }
+]

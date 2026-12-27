@@ -1,0 +1,158 @@
+{
+  "web": {
+    "release": "phase24-web-1950787c585a",
+    "rollback_release": "creator-training-docs-2893a52",
+    "sites_and_financial_state_preserved": true,
+    "service_restarts": [],
+    "backup": {
+      "verified_at": "2026-12-27T21:58:36Z",
+      "backup_sha256": "1b23e6c5ae66a4166ee0db8015c0affa74e268953a1fdb2337418b8952f1b1e7",
+      "restore_verified": true,
+      "replica_verified": true
+    },
+    "public_checks": {
+      "https://coresome.eu/": {
+        "http_status": 200,
+        "bytes": 2487,
+        "content_type": "text/html; charset=utf-8"
+      },
+      "https://coresome.eu/admin": {
+        "http_status": 200,
+        "bytes": 2487,
+        "content_type": "text/html; charset=utf-8"
+      },
+      "https://coresome.eu/docs": {
+        "http_status": 200,
+        "bytes": 2487,
+        "content_type": "text/html; charset=utf-8"
+      },
+      "https://coresome.eu/docs/quickstart": {
+        "http_status": 200,
+        "bytes": 2487,
+        "content_type": "text/html; charset=utf-8"
+      },
+      "https://coresome.eu/docs/security-model": {
+        "http_status": 200,
+        "bytes": 2487,
+        "content_type": "text/html; charset=utf-8"
+      },
+      "https://coresome.eu/legal-center": {
+        "http_status": 200,
+        "bytes": 2487,
+        "content_type": "text/html; charset=utf-8"
+      },
+      "https://coresome.eu/docs/pricing-calculator": {
+        "http_status": 200,
+        "bytes": 2487,
+        "content_type": "text/html; charset=utf-8"
+      },
+      "https://coresome.eu/docs/model-catalog": {
+        "http_status": 200,
+        "bytes": 2487,
+        "content_type": "text/html; charset=utf-8"
+      },
+      "https://coresome.eu/sitemap.xml": {
+        "http_status": 200,
+        "bytes": 9237,
+        "content_type": "application/xml"
+      },
+      "https://coresome.eu/robots.txt": {
+        "http_status": 200,
+        "bytes": 64,
+        "content_type": "text/plain"
+      },
+      "https://coresome.eu/api/v1/public/status": {
+        "http_status": 200,
+        "bytes": 1704,
+        "content_type": "application/json; charset=utf-8"
+      },
+      "https://coresome.eu/api/v1/public/pricing": {
+        "http_status": 200,
+        "bytes": 6955,
+        "content_type": "application/json; charset=utf-8"
+      },
+      "https://coresome.eu/api/v1/public/models": {
+        "http_status": 200,
+        "bytes": 159751,
+        "content_type": "application/json; charset=utf-8"
+      },
+      "https://coresome.eu/internal/v1/workspace/authorize": {
+        "http_status": 404,
+        "bytes": 9,
+        "content_type": "text/plain; charset=utf-8"
+      },
+      "https://zecelaexamene.ro/": {
+        "http_status": 200,
+        "bytes": 81871,
+        "content_type": "text/html; charset=utf-8"
+      },
+      "https://zecelainfo.ro/": {
+        "http_status": 200,
+        "bytes": 126661,
+        "content_type": "text/html; charset=utf-8"
+      },
+      "https://coresome.eu/api/v1/admin/overview": {
+        "http_status": 401,
+        "authentication_required": true
+      },
+      "https://coresome.eu/api/v1/admin/financial/overview": {
+        "http_status": 401,
+        "authentication_required": true
+      },
+      "frontend_entry_asset": {
+        "path": "/assets/index-DdzbxSLv.js",
+        "sha256": "7aaa13fe234c3ba273ae015e3675c60b2949dbdd23d9cc12df1d4178715aad12",
+        "matches_build": true
+      },
+      "/docs/creator-studio-projects": {
+        "http_status": 200
+      },
+      "/docs/training-datasets": {
+        "http_status": 200
+      }
+    }
+  },
+  "workspace": {
+    "release": "phase24-workspace-1950787c585a",
+    "rollback_release": "inference-candidate-b46e8d6",
+    "gateway_role_health": true,
+    "protected_sites_and_financial_state_preserved": true,
+    "backup": {
+      "verified_at": "2026-12-27T21:58:36Z",
+      "backup_sha256": "1b23e6c5ae66a4166ee0db8015c0affa74e268953a1fdb2337418b8952f1b1e7",
+      "restore_verified": true,
+      "replica_verified": true
+    },
+    "asset_sha256": {
+      "gateway/static/application.html": "82da3f2e644b8672c1a460e9caf5da750bf96b4c7ea63af0b849ee73bef09725",
+      "gateway/static/application.js": "079946d2b8f438899f03ddf43184211db541c3cbe531ec156f4e4218f20b66f6",
+      "gateway/static/creator-studio.js": "775b421ec547168cb77f94bca293aa0b40a437d95c99162ff72c16e1988ec274",
+      "gateway/static/connect.html": "68c630e733b774888818b04d284add670e2297dff4b1ae69926a908077482ca4",
+      "web/workspace-dist/index.html": "f3285ce186f4b13341c25363ce05a975e9dd8278721cbf9557af5a68ded356cf",
+      "web/workspace-dist/assets/coresome-eu-horizontal-dark-B7TcHXZr.svg": "9a06c0088021eadb941267108906002bd26ca3a5932f1851a47d110de6263736",
+      "web/workspace-dist/assets/coresome-eu-horizontal-light-DTz16Qr_.svg": "f937eea68eb0e42c7f42035ebcef70993b1f245d4e18adfd1a4cfe09d2e5dca0",
+      "web/workspace-dist/assets/coresome-eu-stacked-dark-CrSO2eng.svg": "8bc05e67974f147392aa22a98c9500f8d99de5ee3208acc714a934e7006fe36a",
+      "web/workspace-dist/assets/coresome-eu-stacked-light-Dl1CkJvG.svg": "91da812af3df95e3244d4ef17bef081daec593f665a06abb1a7a09d9830628b9",
+      "web/workspace-dist/assets/coresome-horizontal-dark-B36TWQbm.svg": "54a03553d9b97c356c507fa9e5e0d7853ea388d5efb361681b9080ea92da4ef1",
+      "web/workspace-dist/assets/coresome-horizontal-light-DeQjYWO4.svg": "402f767b8557e21a10c5425468448f68c4f4650e72dcdfc4e830fa17b5043e45",
+      "web/workspace-dist/assets/coresome-symbol-dark-2PAgfsXH.svg": "68057dc5b4774e30df40c081a782510a79bfb6cfa064204919df413e83486bb3",
+      "web/workspace-dist/assets/coresome-symbol-light-CbrjowZr.svg": "fdecd037da5a81d50a0a115a47df2857c732abd2da5ff4f91723e70fe52647cc",
+      "web/workspace-dist/assets/ibm-plex-mono-B6RhGwqP.woff2": "7ced53420784c93cecccb7c27237594f0e41e5a7990581565f0aef8eda9e9d2f",
+      "web/workspace-dist/assets/index-CqqSdPTt.css": "122dcd40fc0ae356d70f44330d00acfd47f842496a82890cf7de319e7705ef8f",
+      "web/workspace-dist/assets/index-DgHiGawD.js": "959cc6ed686ee41366d848001478bf35d909392b8f4dc63fcd9853faabae3d95",
+      "web/workspace-dist/assets/inter-B-_oQOMI.woff2": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90",
+      "web/workspace-dist/assets/plus-jakarta-sans-eXO_dkmS.woff2": "153fc85b70298beeb1d61a5f723331649e7f23bb77302a66e61cb3e2fbdb5e79"
+    }
+  },
+  "services": {
+    "coresome-control-plane": "active",
+    "coresome-commercial": "active",
+    "coresome-gateway": "active",
+    "coresome-public-ssh": "active",
+    "coresome-public-proxyd@commercial": "active",
+    "coresome-public-proxyd@jupyter": "active",
+    "coresome-public-proxyd@public-edge-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v6": "active"
+  }
+}

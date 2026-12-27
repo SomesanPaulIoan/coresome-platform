@@ -1,0 +1,108 @@
+{
+  "npm_audit": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 10,
+      "dev": 119,
+      "optional": 54,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 128
+    }
+  },
+  "scans": [
+    {
+      "scope": "release assets and deployment scripts",
+      "tool_version": "0.77.0",
+      "time": "2026-12-27T22:01:34.732765509Z",
+      "high": 0,
+      "critical": 0,
+      "critical_ids": [],
+      "packages": [],
+      "high_or_critical_secrets": 0
+    },
+    {
+      "scope": "web lockfile",
+      "tool_version": "0.77.0",
+      "time": "2026-12-27T21:57:59.739373312Z",
+      "high": 0,
+      "critical": 0,
+      "critical_ids": [],
+      "packages": [],
+      "high_or_critical_secrets": null
+    },
+    {
+      "scope": "test only • postgres:17-alpine",
+      "tool_version": "0.77.0",
+      "time": "2026-12-27T21:50:42.14904407Z",
+      "high": 32,
+      "critical": 1,
+      "critical_ids": [
+        "CVE-2025-68121"
+      ],
+      "packages": [
+        "busybox",
+        "busybox-binsh",
+        "ssl_client",
+        "stdlib"
+      ],
+      "high_or_critical_secrets": null
+    },
+    {
+      "scope": "test only • playwright:v1.55.1-noble",
+      "tool_version": "0.77.0",
+      "time": "2026-12-27T21:58:35.666240993Z",
+      "high": 109,
+      "critical": 4,
+      "critical_ids": [
+        "CVE-2026-137199",
+        "CVE-2026-59873"
+      ],
+      "packages": [
+        "apt",
+        "brace-expansion",
+        "cross-spawn",
+        "dbus",
+        "dbus-bin",
+        "dbus-daemon",
+        "dbus-session-bus-common",
+        "dbus-system-bus-common",
+        "dbus-user-session",
+        "dirmngr",
+        "glob",
+        "gpg",
+        "gpg-agent",
+        "gpgconf",
+        "gpgv",
+        "gstreamer1.0-plugins-bad",
+        "http-cache-semantics",
+        "ip-address",
+        "libapt-pkg6.0t64",
+        "libbrotli1",
+        "libc-bin",
+        "libc6",
+        "libdbus-1-3",
+        "libgstreamer-plugins-bad1.0-0",
+        "libssl3t64",
+        "libtiff6",
+        "login",
+        "minimatch",
+        "openssl",
+        "pacote",
+        "passwd",
+        "picomatch",
+        "promzard",
+        "sigstore",
+        "tar"
+      ],
+      "high_or_critical_secrets": null
+    }
+  ]
+}

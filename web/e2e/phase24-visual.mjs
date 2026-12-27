@@ -342,6 +342,25 @@ const publicData = (url) => {
   }
   return cache.get(path);
 };
+if (process.env.ALL_MODELS) {
+  const category = {
+    "comfyui-image": "image",
+    "comfyui-video": "video",
+    ollama: "llm",
+    "vllm-cuda": "llm",
+    "pytorch-finetune": "training",
+    "jupyter-finetune": "training",
+    "audio-transcribe": "audio",
+  };
+  const data = publicData(new URL("https://coresome.eu/api/v1/public/models"));
+  for (const model of data.models) {
+    const group = category[model.template_id];
+    if (!group) throw Error("Review unclassified model template");
+    routes["choice-" + model.id] = "/apps/" + group + "/" + model.id;
+  }
+  for (const id of ["jupyterlab", "pytorch-cuda", "ubuntu-cuda"])
+    routes["choice-" + id] = "/apps/development/" + id;
+}
 const browser = await chromium.launch({
   channel: "chrome",
   args: ["--disable-gpu"],

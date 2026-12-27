@@ -1,0 +1,6442 @@
+[
+ {
+  "name": "home",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Dedicated GPUsfor AI workloads.",
+  "height": 2870,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "home",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Dedicated GPUsfor AI workloads.",
+  "height": 2887,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "home",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Dedicated GPUsfor AI workloads.",
+  "height": 2012,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "home",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Dedicated GPUsfor AI workloads.",
+  "height": 1743,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "home",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Dedicated GPUsfor AI workloads.",
+  "height": 1793,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "home",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Dedicated GPUsfor AI workloads.",
+  "height": 1825,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "home",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Dedicated GPUsfor AI workloads.",
+  "height": 1825,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "gpus",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "GPU Cloud",
+  "height": 2964,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "gpus",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "GPU Cloud",
+  "height": 2945,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "gpus",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "GPU Cloud",
+  "height": 2147,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "gpus",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "GPU Cloud",
+  "height": 1887,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "gpus",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "GPU Cloud",
+  "height": 1611,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "gpus",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "GPU Cloud",
+  "height": 1613,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "gpus",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "GPU Cloud",
+  "height": 1613,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "apps",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "What do you want to create?",
+  "height": 2695,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "apps",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "What do you want to create?",
+  "height": 2663,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "apps",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "What do you want to create?",
+  "height": 1745,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "apps",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "What do you want to create?",
+  "height": 1502,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "apps",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "What do you want to create?",
+  "height": 1483,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "apps",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "What do you want to create?",
+  "height": 1483,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "apps",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "What do you want to create?",
+  "height": 1483,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "models",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Video Generation models",
+  "height": 3646,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "models",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Video Generation models",
+  "height": 3645,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "models",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Video Generation models",
+  "height": 2359,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "models",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Video Generation models",
+  "height": 1944,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "models",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Video Generation models",
+  "height": 1578,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "models",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Video Generation models",
+  "height": 1580,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "models",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Video Generation models",
+  "height": 1580,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "compare",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Wan 2.2 T2V-A14B FP8",
+  "height": 3039,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "compare",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Wan 2.2 T2V-A14B FP8",
+  "height": 2989,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "compare",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Wan 2.2 T2V-A14B FP8",
+  "height": 2087,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "compare",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Wan 2.2 T2V-A14B FP8",
+  "height": 1886,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "compare",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Wan 2.2 T2V-A14B FP8",
+  "height": 1483,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "compare",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Wan 2.2 T2V-A14B FP8",
+  "height": 1483,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "compare",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Wan 2.2 T2V-A14B FP8",
+  "height": 1483,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "pricing",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "GPU rates",
+  "height": 2218,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "pricing",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "GPU rates",
+  "height": 2171,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "pricing",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "GPU rates",
+  "height": 1599,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "pricing",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "GPU rates",
+  "height": 1291,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "pricing",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "GPU rates",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "pricing",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "GPU rates",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "pricing",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "GPU rates",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "about",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Our European GPU infrastructure",
+  "height": 2190,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "about",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Our European GPU infrastructure",
+  "height": 2145,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "about",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Our European GPU infrastructure",
+  "height": 1595,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "about",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Our European GPU infrastructure",
+  "height": 1278,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "about",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Our European GPU infrastructure",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "about",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Our European GPU infrastructure",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "about",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Our European GPU infrastructure",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "contact",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Get help with your account or compute.",
+  "height": 3543,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "contact",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Get help with your account or compute.",
+  "height": 3432,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "contact",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Get help with your account or compute.",
+  "height": 2339,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "contact",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Get help with your account or compute.",
+  "height": 2160,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "contact",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Get help with your account or compute.",
+  "height": 2148,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "contact",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Get help with your account or compute.",
+  "height": 2150,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "contact",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Get help with your account or compute.",
+  "height": 2150,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "status",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Live platform health.",
+  "height": 2217,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "status",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Live platform health.",
+  "height": 2199,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "status",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Live platform health.",
+  "height": 1783,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "status",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Live platform health.",
+  "height": 1365,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "status",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Live platform health.",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "status",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Live platform health.",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "status",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Live platform health.",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "faq",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Frequently asked questions",
+  "height": 1869,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "faq",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Frequently asked questions",
+  "height": 1869,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "faq",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Frequently asked questions",
+  "height": 1598,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "faq",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Frequently asked questions",
+  "height": 1420,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "faq",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Frequently asked questions",
+  "height": 1408,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "faq",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Frequently asked questions",
+  "height": 1410,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "faq",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Frequently asked questions",
+  "height": 1410,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Introduction to Coresome",
+  "height": 5386,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Introduction to Coresome",
+  "height": 5224,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Introduction to Coresome",
+  "height": 4002,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Introduction to Coresome",
+  "height": 3933,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Introduction to Coresome",
+  "height": 3739,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Introduction to Coresome",
+  "height": 3739,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Introduction to Coresome",
+  "height": 3739,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "benchmarks",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Coresome Compute Benchmarks",
+  "height": 12692,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "benchmarks",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Coresome Compute Benchmarks",
+  "height": 12041,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "benchmarks",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Coresome Compute Benchmarks",
+  "height": 8187,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "benchmarks",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Coresome Compute Benchmarks",
+  "height": 8394,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "benchmarks",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Coresome Compute Benchmarks",
+  "height": 7674,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "benchmarks",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Coresome Compute Benchmarks",
+  "height": 7674,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "benchmarks",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Coresome Compute Benchmarks",
+  "height": 7674,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "guide",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Creator Studio projects and exports",
+  "height": 6441,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "guide",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Creator Studio projects and exports",
+  "height": 6206,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "guide",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Creator Studio projects and exports",
+  "height": 4189,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "guide",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Creator Studio projects and exports",
+  "height": 4356,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "guide",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Creator Studio projects and exports",
+  "height": 4017,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "guide",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Creator Studio projects and exports",
+  "height": 4017,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "guide",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Creator Studio projects and exports",
+  "height": 4017,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Coresome legal framework",
+  "height": 4925,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Coresome legal framework",
+  "height": 4905,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Coresome legal framework",
+  "height": 3568,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Coresome legal framework",
+  "height": 2694,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Coresome legal framework",
+  "height": 2525,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Coresome legal framework",
+  "height": 2527,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Coresome legal framework",
+  "height": 2527,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terms",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Termeni și condiții de utilizare",
+  "height": 17811,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terms",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Termeni și condiții de utilizare",
+  "height": 16499,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terms",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Termeni și condiții de utilizare",
+  "height": 10102,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terms",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Termeni și condiții de utilizare",
+  "height": 9974,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terms",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Termeni și condiții de utilizare",
+  "height": 9501,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terms",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Termeni și condiții de utilizare",
+  "height": 9503,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terms",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Termeni și condiții de utilizare",
+  "height": 9503,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "login",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Sign in to Coresome",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "login",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Sign in to Coresome",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "login",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Sign in to Coresome",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "login",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Sign in to Coresome",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "login",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Sign in to Coresome",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "login",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Sign in to Coresome",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "login",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Sign in to Coresome",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "register",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Accept your invitation",
+  "height": 1489,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "register",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Accept your invitation",
+  "height": 1469,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "register",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Accept your invitation",
+  "height": 1427,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "register",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Accept your invitation",
+  "height": 1433,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "register",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Accept your invitation",
+  "height": 1433,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "register",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Accept your invitation",
+  "height": 1433,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "register",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Accept your invitation",
+  "height": 1433,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "reset",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Reset your password",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "reset",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Reset your password",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "reset",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Reset your password",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "reset",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Reset your password",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "reset",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Reset your password",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "reset",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Reset your password",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "reset",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Reset your password",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "missing",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Page not found",
+  "height": 1702,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "missing",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Page not found",
+  "height": 1702,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "missing",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Page not found",
+  "height": 1456,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "missing",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Page not found",
+  "height": 1278,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "missing",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Page not found",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "missing",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Page not found",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "missing",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Page not found",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "overview",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 1314,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "overview",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 1283,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "overview",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 1140,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "overview",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 1015,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "overview",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "overview",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "overview",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "first",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 1396,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "first",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 1372,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "first",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 1233,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "first",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 1090,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "first",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "first",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "first",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instances",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Instances",
+  "height": 1100,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instances",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Instances",
+  "height": 1100,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instances",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Instances",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instances",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Instances",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instances",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Instances",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instances",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Instances",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instances",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Instances",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instance",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 2347,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instance",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 2279,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instance",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 2001,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instance",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 1901,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instance",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 1448,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instance",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 1453,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instance",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 1453,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "deploy",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create instance",
+  "height": 1222,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "deploy",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create instance",
+  "height": 1222,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "deploy",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create instance",
+  "height": 1034,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "deploy",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create instance",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "deploy",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create instance",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "deploy",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create instance",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "deploy",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create instance",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "support",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 891,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "support",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 875,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "support",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "support",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "support",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "support",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "support",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "security",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Security activity",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "security",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Security activity",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "security",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Security activity",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "security",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Security activity",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "security",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Security activity",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "security",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Security activity",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "security",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Security activity",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "keys",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "SSH public keys",
+  "height": 2389,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "keys",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "SSH public keys",
+  "height": 2284,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "keys",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "SSH public keys",
+  "height": 1614,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "keys",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "SSH public keys",
+  "height": 1621,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "keys",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "SSH public keys",
+  "height": 1538,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "keys",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "SSH public keys",
+  "height": 1519,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "keys",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "SSH public keys",
+  "height": 1519,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "billing",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 6363,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "billing",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 6231,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "billing",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 4922,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "billing",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 4267,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "billing",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 3982,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "billing",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 3986,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "billing",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 3986,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "admin",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 2136,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "admin",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 2122,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "admin",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1786,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "admin",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1580,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "admin",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1542,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "admin",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1501,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "admin",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1501,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "cache",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "cache",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "cache",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "cache",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "cache",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "cache",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "cache",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "files",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "File Manager",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "files",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "File Manager",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "files",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "File Manager",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "files",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "File Manager",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "files",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "File Manager",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "files",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "File Manager",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "files",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "File Manager",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terminal",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Web Terminal",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terminal",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Web Terminal",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terminal",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Web Terminal",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terminal",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Web Terminal",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terminal",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Web Terminal",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terminal",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Web Terminal",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terminal",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Web Terminal",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "simple",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1758,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "simple",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1760,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "simple",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1719,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "simple",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1180,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "simple",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1165,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "simple",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1145,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "simple",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1145,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "studio",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 3593,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "studio",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 3451,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "studio",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 2968,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "studio",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1210,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "studio",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1220,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "studio",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1220,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "studio",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1220,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "image",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Generate and transform images",
+  "height": 2537,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "image",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Generate and transform images",
+  "height": 2473,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "image",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Generate and transform images",
+  "height": 2098,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "image",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Generate and transform images",
+  "height": 1668,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "image",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Generate and transform images",
+  "height": 1638,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "image",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Generate and transform images",
+  "height": 1620,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "image",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Generate and transform images",
+  "height": 1620,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "training",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Train a model adapter",
+  "height": 1792,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "training",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Train a model adapter",
+  "height": 1774,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "training",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Train a model adapter",
+  "height": 1587,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "training",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Train a model adapter",
+  "height": 978,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "training",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Train a model adapter",
+  "height": 969,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "training",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Train a model adapter",
+  "height": 969,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "training",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Train a model adapter",
+  "height": 969,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "playground",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Language model playground",
+  "height": 1808,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "playground",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Language model playground",
+  "height": 1730,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "playground",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Language model playground",
+  "height": 1553,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "playground",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Language model playground",
+  "height": 1241,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "playground",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Language model playground",
+  "height": 1205,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "playground",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Language model playground",
+  "height": 1187,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "playground",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Language model playground",
+  "height": 1187,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "audio",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Transcribe audio with timestamps",
+  "height": 1951,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "audio",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Transcribe audio with timestamps",
+  "height": 1929,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "audio",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Transcribe audio with timestamps",
+  "height": 1559,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "audio",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Transcribe audio with timestamps",
+  "height": 1567,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "audio",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Transcribe audio with timestamps",
+  "height": 1158,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "audio",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Transcribe audio with timestamps",
+  "height": 1158,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "audio",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Transcribe audio with timestamps",
+  "height": 1158,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "connect",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Opening your workspace",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "connect",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Opening your workspace",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "connect",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Opening your workspace",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "connect",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Opening your workspace",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "connect",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Opening your workspace",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "connect",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Opening your workspace",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "connect",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Opening your workspace",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "api",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 3350,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "api",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 3283,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "api",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 2877,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "api",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 2486,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "api",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 1825,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "api",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 2100,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "api",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 2100,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "checkout",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 6363,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "checkout",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 6231,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "checkout",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 4922,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "checkout",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 4267,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "checkout",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 3982,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "checkout",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 3986,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "checkout",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 3986,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "customers",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1048,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "customers",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1033,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "customers",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "customers",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "customers",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "customers",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "customers",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "activity",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1320,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "activity",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "activity",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1012,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "activity",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "activity",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "activity",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "activity",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "operations",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 913,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "operations",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 899,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "operations",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "operations",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "operations",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "operations",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "operations",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "feedback",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 891,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "feedback",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 875,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "feedback",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "feedback",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "feedback",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "feedback",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "feedback",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "catalog",
+  "width": 360,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Qualified model catalog",
+  "height": 20926,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "catalog",
+  "width": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Qualified model catalog",
+  "height": 19760,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "catalog",
+  "width": 768,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Qualified model catalog",
+  "height": 14299,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "catalog",
+  "width": 1024,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Qualified model catalog",
+  "height": 14506,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "catalog",
+  "width": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Qualified model catalog",
+  "height": 14006,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "catalog",
+  "width": 1920,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Qualified model catalog",
+  "height": 14006,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "catalog",
+  "width": 2560,
+  "theme": "dark",
+  "overflow": 0,
+  "heading": "Qualified model catalog",
+  "height": 14006,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "home",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Dedicated GPUsfor AI workloads.",
+  "height": 2870,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "home",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Dedicated GPUsfor AI workloads.",
+  "height": 2887,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "home",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Dedicated GPUsfor AI workloads.",
+  "height": 2012,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "home",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Dedicated GPUsfor AI workloads.",
+  "height": 1743,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "home",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Dedicated GPUsfor AI workloads.",
+  "height": 1793,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "home",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Dedicated GPUsfor AI workloads.",
+  "height": 1825,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "home",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Dedicated GPUsfor AI workloads.",
+  "height": 1825,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "gpus",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "GPU Cloud",
+  "height": 2964,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "gpus",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "GPU Cloud",
+  "height": 2945,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "gpus",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "GPU Cloud",
+  "height": 2147,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "gpus",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "GPU Cloud",
+  "height": 1887,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "gpus",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "GPU Cloud",
+  "height": 1611,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "gpus",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "GPU Cloud",
+  "height": 1613,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "gpus",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "GPU Cloud",
+  "height": 1613,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "apps",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "What do you want to create?",
+  "height": 2695,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "apps",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "What do you want to create?",
+  "height": 2663,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "apps",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "What do you want to create?",
+  "height": 1745,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "apps",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "What do you want to create?",
+  "height": 1502,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "apps",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "What do you want to create?",
+  "height": 1483,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "apps",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "What do you want to create?",
+  "height": 1483,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "apps",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "What do you want to create?",
+  "height": 1483,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "models",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Video Generation models",
+  "height": 3646,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "models",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Video Generation models",
+  "height": 3645,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "models",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Video Generation models",
+  "height": 2359,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "models",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Video Generation models",
+  "height": 1944,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "models",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Video Generation models",
+  "height": 1578,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "models",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Video Generation models",
+  "height": 1580,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "models",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Video Generation models",
+  "height": 1580,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "compare",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Wan 2.2 T2V-A14B FP8",
+  "height": 3039,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "compare",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Wan 2.2 T2V-A14B FP8",
+  "height": 2989,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "compare",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Wan 2.2 T2V-A14B FP8",
+  "height": 2087,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "compare",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Wan 2.2 T2V-A14B FP8",
+  "height": 1886,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "compare",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Wan 2.2 T2V-A14B FP8",
+  "height": 1483,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "compare",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Wan 2.2 T2V-A14B FP8",
+  "height": 1483,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "compare",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Wan 2.2 T2V-A14B FP8",
+  "height": 1483,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "pricing",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "GPU rates",
+  "height": 2218,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "pricing",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "GPU rates",
+  "height": 2171,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "pricing",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "GPU rates",
+  "height": 1599,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "pricing",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "GPU rates",
+  "height": 1291,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "pricing",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "GPU rates",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "pricing",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "GPU rates",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "pricing",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "GPU rates",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "about",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Our European GPU infrastructure",
+  "height": 2190,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "about",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Our European GPU infrastructure",
+  "height": 2145,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "about",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Our European GPU infrastructure",
+  "height": 1595,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "about",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Our European GPU infrastructure",
+  "height": 1278,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "about",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Our European GPU infrastructure",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "about",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Our European GPU infrastructure",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "about",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Our European GPU infrastructure",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "contact",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Get help with your account or compute.",
+  "height": 3543,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "contact",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Get help with your account or compute.",
+  "height": 3432,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "contact",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Get help with your account or compute.",
+  "height": 2339,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "contact",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Get help with your account or compute.",
+  "height": 2160,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "contact",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Get help with your account or compute.",
+  "height": 2148,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "contact",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Get help with your account or compute.",
+  "height": 2150,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "contact",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Get help with your account or compute.",
+  "height": 2150,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "status",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Live platform health.",
+  "height": 2217,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "status",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Live platform health.",
+  "height": 2199,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "status",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Live platform health.",
+  "height": 1783,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "status",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Live platform health.",
+  "height": 1365,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "status",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Live platform health.",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "status",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Live platform health.",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "status",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Live platform health.",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "faq",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Frequently asked questions",
+  "height": 1869,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "faq",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Frequently asked questions",
+  "height": 1869,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "faq",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Frequently asked questions",
+  "height": 1598,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "faq",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Frequently asked questions",
+  "height": 1420,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "faq",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Frequently asked questions",
+  "height": 1408,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "faq",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Frequently asked questions",
+  "height": 1410,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "faq",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Frequently asked questions",
+  "height": 1410,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Introduction to Coresome",
+  "height": 5386,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Introduction to Coresome",
+  "height": 5224,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Introduction to Coresome",
+  "height": 4002,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Introduction to Coresome",
+  "height": 3933,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Introduction to Coresome",
+  "height": 3739,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Introduction to Coresome",
+  "height": 3739,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "docs",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Introduction to Coresome",
+  "height": 3739,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "benchmarks",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Coresome Compute Benchmarks",
+  "height": 12692,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "benchmarks",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Coresome Compute Benchmarks",
+  "height": 12041,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "benchmarks",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Coresome Compute Benchmarks",
+  "height": 8187,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "benchmarks",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Coresome Compute Benchmarks",
+  "height": 8394,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "benchmarks",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Coresome Compute Benchmarks",
+  "height": 7674,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "benchmarks",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Coresome Compute Benchmarks",
+  "height": 7674,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "benchmarks",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Coresome Compute Benchmarks",
+  "height": 7674,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "guide",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Creator Studio projects and exports",
+  "height": 6441,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "guide",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Creator Studio projects and exports",
+  "height": 6206,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "guide",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Creator Studio projects and exports",
+  "height": 4189,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "guide",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Creator Studio projects and exports",
+  "height": 4356,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "guide",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Creator Studio projects and exports",
+  "height": 4017,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "guide",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Creator Studio projects and exports",
+  "height": 4017,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "guide",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Creator Studio projects and exports",
+  "height": 4017,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Coresome legal framework",
+  "height": 4925,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Coresome legal framework",
+  "height": 4905,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Coresome legal framework",
+  "height": 3568,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Coresome legal framework",
+  "height": 2694,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Coresome legal framework",
+  "height": 2525,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Coresome legal framework",
+  "height": 2527,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "legal",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Coresome legal framework",
+  "height": 2527,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terms",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Termeni și condiții de utilizare",
+  "height": 17811,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terms",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Termeni și condiții de utilizare",
+  "height": 16499,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terms",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Termeni și condiții de utilizare",
+  "height": 10102,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terms",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Termeni și condiții de utilizare",
+  "height": 9974,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terms",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Termeni și condiții de utilizare",
+  "height": 9501,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terms",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Termeni și condiții de utilizare",
+  "height": 9503,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terms",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Termeni și condiții de utilizare",
+  "height": 9503,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "login",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Sign in to Coresome",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "login",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Sign in to Coresome",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "login",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Sign in to Coresome",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "login",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Sign in to Coresome",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "login",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Sign in to Coresome",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "login",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Sign in to Coresome",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "login",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Sign in to Coresome",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "register",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Accept your invitation",
+  "height": 1489,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "register",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Accept your invitation",
+  "height": 1469,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "register",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Accept your invitation",
+  "height": 1427,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "register",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Accept your invitation",
+  "height": 1433,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "register",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Accept your invitation",
+  "height": 1433,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "register",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Accept your invitation",
+  "height": 1433,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "register",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Accept your invitation",
+  "height": 1433,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "reset",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Reset your password",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "reset",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Reset your password",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "reset",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Reset your password",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "reset",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Reset your password",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "reset",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Reset your password",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "reset",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Reset your password",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "reset",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Reset your password",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "missing",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Page not found",
+  "height": 1702,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "missing",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Page not found",
+  "height": 1702,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "missing",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Page not found",
+  "height": 1456,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "missing",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Page not found",
+  "height": 1278,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "missing",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Page not found",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "missing",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Page not found",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "missing",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Page not found",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "overview",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 1314,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "overview",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 1283,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "overview",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 1140,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "overview",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 1015,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "overview",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "overview",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "overview",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "first",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 1396,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "first",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 1372,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "first",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 1233,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "first",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 1090,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "first",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "first",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "first",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Welcome back, Alex",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instances",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Instances",
+  "height": 1100,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instances",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Instances",
+  "height": 1100,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instances",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Instances",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instances",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Instances",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instances",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Instances",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instances",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Instances",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instances",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Instances",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instance",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 2347,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instance",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 2279,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instance",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 2001,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instance",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 1901,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instance",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 1448,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instance",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 1453,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "instance",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 1453,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "deploy",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create instance",
+  "height": 1222,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "deploy",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create instance",
+  "height": 1222,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "deploy",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create instance",
+  "height": 1034,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "deploy",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create instance",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "deploy",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create instance",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "deploy",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create instance",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "deploy",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create instance",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "support",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 891,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "support",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 875,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "support",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "support",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "support",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "support",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "support",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "security",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Security activity",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "security",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Security activity",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "security",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Security activity",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "security",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Security activity",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "security",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Security activity",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "security",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Security activity",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "security",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Security activity",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "keys",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "SSH public keys",
+  "height": 2389,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "keys",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "SSH public keys",
+  "height": 2284,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "keys",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "SSH public keys",
+  "height": 1614,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "keys",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "SSH public keys",
+  "height": 1621,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "keys",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "SSH public keys",
+  "height": 1538,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "keys",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "SSH public keys",
+  "height": 1519,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "keys",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "SSH public keys",
+  "height": 1519,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "billing",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 6363,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "billing",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 6231,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "billing",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 4922,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "billing",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 4267,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "billing",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 3982,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "billing",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 3986,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "billing",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 3986,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "admin",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 2136,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "admin",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 2122,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "admin",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1786,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "admin",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1580,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "admin",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1542,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "admin",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1501,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "admin",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1501,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "cache",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "cache",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "cache",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "cache",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "cache",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "cache",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "cache",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "files",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "File Manager",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "files",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "File Manager",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "files",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "File Manager",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "files",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "File Manager",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "files",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "File Manager",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "files",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "File Manager",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "files",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "File Manager",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terminal",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Web Terminal",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terminal",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Web Terminal",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terminal",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Web Terminal",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terminal",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Web Terminal",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terminal",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Web Terminal",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terminal",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Web Terminal",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "terminal",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Web Terminal",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "simple",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1758,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "simple",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1760,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "simple",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1719,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "simple",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1180,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "simple",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1165,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "simple",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1145,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "simple",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1145,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "studio",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 3593,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "studio",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 3451,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "studio",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 2968,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "studio",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1210,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "studio",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1220,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "studio",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1220,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "studio",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Create videos",
+  "height": 1220,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "image",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Generate and transform images",
+  "height": 2537,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "image",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Generate and transform images",
+  "height": 2473,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "image",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Generate and transform images",
+  "height": 2098,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "image",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Generate and transform images",
+  "height": 1668,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "image",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Generate and transform images",
+  "height": 1638,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "image",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Generate and transform images",
+  "height": 1620,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "image",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Generate and transform images",
+  "height": 1620,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "training",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Train a model adapter",
+  "height": 1792,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "training",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Train a model adapter",
+  "height": 1774,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "training",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Train a model adapter",
+  "height": 1587,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "training",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Train a model adapter",
+  "height": 978,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "training",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Train a model adapter",
+  "height": 969,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "training",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Train a model adapter",
+  "height": 969,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "training",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Train a model adapter",
+  "height": 969,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "playground",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Language model playground",
+  "height": 1808,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "playground",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Language model playground",
+  "height": 1730,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "playground",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Language model playground",
+  "height": 1553,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "playground",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Language model playground",
+  "height": 1241,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "playground",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Language model playground",
+  "height": 1205,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "playground",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Language model playground",
+  "height": 1187,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "playground",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Language model playground",
+  "height": 1187,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "audio",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Transcribe audio with timestamps",
+  "height": 1951,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "audio",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Transcribe audio with timestamps",
+  "height": 1929,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "audio",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Transcribe audio with timestamps",
+  "height": 1559,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "audio",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Transcribe audio with timestamps",
+  "height": 1567,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "audio",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Transcribe audio with timestamps",
+  "height": 1158,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "audio",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Transcribe audio with timestamps",
+  "height": 1158,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "audio",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Transcribe audio with timestamps",
+  "height": 1158,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "connect",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Opening your workspace",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "connect",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Opening your workspace",
+  "height": 844,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "connect",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Opening your workspace",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "connect",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Opening your workspace",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "connect",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Opening your workspace",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "connect",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Opening your workspace",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "connect",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Opening your workspace",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "api",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 3350,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "api",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 3283,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "api",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 2877,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "api",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 2486,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "api",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 1825,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "api",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 2100,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "api",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "research-01",
+  "height": 2100,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "checkout",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 6363,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "checkout",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 6231,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "checkout",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 4922,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "checkout",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 4267,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "checkout",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 3982,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "checkout",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 3986,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "checkout",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Usage & billing",
+  "height": 3986,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "customers",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1048,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "customers",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1033,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "customers",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "customers",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "customers",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "customers",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "customers",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "activity",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1320,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "activity",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1259,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "activity",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 1012,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "activity",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "activity",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "activity",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "activity",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "operations",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 913,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "operations",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 899,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "operations",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "operations",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "operations",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "operations",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "operations",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Operations",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "feedback",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 891,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "feedback",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 875,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "feedback",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "feedback",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "feedback",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "feedback",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "feedback",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Support",
+  "height": 960,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "catalog",
+  "width": 360,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Qualified model catalog",
+  "height": 20926,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "catalog",
+  "width": 390,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Qualified model catalog",
+  "height": 19760,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "catalog",
+  "width": 768,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Qualified model catalog",
+  "height": 14299,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "catalog",
+  "width": 1024,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Qualified model catalog",
+  "height": 14506,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "catalog",
+  "width": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Qualified model catalog",
+  "height": 14006,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "catalog",
+  "width": 1920,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Qualified model catalog",
+  "height": 14006,
+  "errors": [],
+  "issues": []
+ },
+ {
+  "name": "catalog",
+  "width": 2560,
+  "theme": "light",
+  "overflow": 0,
+  "heading": "Qualified model catalog",
+  "height": 14006,
+  "errors": [],
+  "issues": []
+ }
+]
