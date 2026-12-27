@@ -1,0 +1,54 @@
+{
+  "suite": "phase23-2-managed-inference",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 2,
+  "requested_resources": {
+    "vcpus": 16,
+    "memory_mb": 32768,
+    "storage_gb": 440
+  },
+  "model_id": "vllm-qwen3-14b-awq",
+  "model_cache_ids": [
+    "qwen3-14b-awq"
+  ],
+  "gpu_driver_versions": [
+    "580.196.07"
+  ],
+  "registry_digest": "sha256:6d878308d7c1b72c59c5be6119d12f2ea4cbb8a5b2aac74d9adf5aebaa24fbfd",
+  "image_id": "sha256:7c03a7f899b1c13d23e60fcd0d3a9631156c9c969da661b96f83e61292632a56",
+  "provisioning_seconds": 217.427,
+  "unrelated_miners_verified": 3,
+  "power_limits_unchanged": true,
+  "workload": {
+    "configured_model_ready": true,
+    "cold_readiness_wait_s": 0.052,
+    "non_streaming_completed": true,
+    "stream_finished": true,
+    "stream_usage": {
+      "prompt_tokens": 14,
+      "total_tokens": 78,
+      "completion_tokens": 64
+    },
+    "first_generated_content_ms": 105.608,
+    "decode_tokens_per_s": 24.705,
+    "client_stream_closed": true,
+    "concurrent_successful_after_disconnect": 2,
+    "tested_context_tokens": 1778,
+    "qualified_context_tokens": 2048,
+    "oversized_context_rejected": true,
+    "direct_unauthenticated_status": 401,
+    "stop_start": {
+      "workspace_storage_retained": true,
+      "ssh_identity_preserved": true,
+      "outputs_verified": 1,
+      "application_ready": true
+    }
+  },
+  "terminated": true,
+  "cache_revisions": {
+    "qwen3-14b-awq": "31c69efc29464b6bb0aee1398b5a7b50a99340c3"
+  }
+}

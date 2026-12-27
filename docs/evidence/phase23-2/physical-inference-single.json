@@ -1,0 +1,54 @@
+{
+  "suite": "phase23-2-managed-inference",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 8,
+    "memory_mb": 20480,
+    "storage_gb": 133
+  },
+  "model_id": "vllm-deepseek-r1-distill-qwen-7b",
+  "model_cache_ids": [
+    "deepseek-r1-distill-qwen-7b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:6d878308d7c1b72c59c5be6119d12f2ea4cbb8a5b2aac74d9adf5aebaa24fbfd",
+  "image_id": "sha256:6d878308d7c1b72c59c5be6119d12f2ea4cbb8a5b2aac74d9adf5aebaa24fbfd",
+  "provisioning_seconds": 148.455,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "workload": {
+    "configured_model_ready": true,
+    "cold_readiness_wait_s": 0.054,
+    "non_streaming_completed": true,
+    "stream_finished": true,
+    "stream_usage": {
+      "prompt_tokens": 11,
+      "total_tokens": 75,
+      "completion_tokens": 64
+    },
+    "first_generated_content_ms": 125.732,
+    "decode_tokens_per_s": 41.593,
+    "client_stream_closed": true,
+    "concurrent_successful_after_disconnect": 2,
+    "tested_context_tokens": 1775,
+    "qualified_context_tokens": 2048,
+    "oversized_context_rejected": true,
+    "direct_unauthenticated_status": 401,
+    "stop_start": {
+      "workspace_storage_retained": true,
+      "ssh_identity_preserved": true,
+      "outputs_verified": 1,
+      "application_ready": true
+    }
+  },
+  "terminated": true,
+  "cache_revisions": {
+    "deepseek-r1-distill-qwen-7b": "916b56a44061fd5cd7d6a8fb632557ed4f724f60"
+  }
+}

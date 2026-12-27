@@ -1,0 +1,54 @@
+{
+  "suite": "phase23-2-managed-inference",
+  "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4080 SUPER"
+  ],
+  "gpu_count": 2,
+  "requested_resources": {
+    "vcpus": 14,
+    "memory_mb": 32768,
+    "storage_gb": 504
+  },
+  "model_id": "vllm-qwen3-32b-awq",
+  "model_cache_ids": [
+    "qwen3-32b-awq"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:6d878308d7c1b72c59c5be6119d12f2ea4cbb8a5b2aac74d9adf5aebaa24fbfd",
+  "image_id": "sha256:6d878308d7c1b72c59c5be6119d12f2ea4cbb8a5b2aac74d9adf5aebaa24fbfd",
+  "provisioning_seconds": 152.481,
+  "unrelated_miners_verified": 2,
+  "power_limits_unchanged": true,
+  "workload": {
+    "configured_model_ready": true,
+    "cold_readiness_wait_s": 0.05,
+    "non_streaming_completed": true,
+    "stream_finished": true,
+    "stream_usage": {
+      "prompt_tokens": 14,
+      "total_tokens": 78,
+      "completion_tokens": 64
+    },
+    "first_generated_content_ms": 127.954,
+    "decode_tokens_per_s": 15.258,
+    "client_stream_closed": true,
+    "concurrent_successful_after_disconnect": 2,
+    "tested_context_tokens": 3524,
+    "qualified_context_tokens": 4096,
+    "oversized_context_rejected": true,
+    "direct_unauthenticated_status": 401,
+    "stop_start": {
+      "workspace_storage_retained": true,
+      "ssh_identity_preserved": true,
+      "outputs_verified": 1,
+      "application_ready": true
+    }
+  },
+  "terminated": true,
+  "cache_revisions": {
+    "qwen3-32b-awq": "0499c3ac83fdef8810b907a23894ba91e95eddd8"
+  }
+}
