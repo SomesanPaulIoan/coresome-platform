@@ -81,7 +81,9 @@ def prepare_overlay(root, revision, version, previous_version):
     for name in OVERLAY:
         path = f"coresome/{name}.py"
         data = agent.git_file(revision, path)
-        if name == "workloads" and previous_version.startswith(("0.4.34-wan", "0.4.38-inference-rtx4090")):
+        if name == "workloads" and previous_version.startswith((
+            "0.4.34-wan", "0.4.38-inference-rtx4090", "0.4.39-inference-rtx4090",
+        )):
             if previous_version == "0.4.34-wan-long-native":
                 data = prepare_legacy_creator_workloads(source / path, data)
             else:
@@ -146,19 +148,26 @@ def main():
         root = Path(directory)
         if args.host == "rig2":
             miners = 5
-            initial_candidate = "0.4.38-inference-rtx4090"
+            candidates = ("0.4.38-inference-rtx4090", "0.4.39-inference-rtx4090", "0.4.40-inference-rtx4090")
             record = json.loads(args.replace_candidate.read_text()) if args.replace_candidate else None
-            if record and (record.get("rig") != "rig2" or record.get("release") != initial_candidate
+            if record and (record.get("rig") != "rig2" or record.get("release") not in candidates[:-1]
                            or record.get("activated") is not True):
                 raise RuntimeError("The replacement requires the actual RTX 4090 inference release record.")
-            previous_version, baseline = prepare_local_creator(root, initial_candidate if record else None)
-            version = "0.4.39-inference-rtx4090" if record else initial_candidate
+            previous_version, baseline = prepare_local_creator(root, record["release"] if record else None)
+            version = candidates[0]
             if record:
-                archive, history = prepare_overlay(root, record["source_commit"], initial_candidate, previous_version)
-                if wan.digest(archive) != record["archive_sha256"]:
-                    raise RuntimeError("The installed RTX 4090 inference archive could not be reconstructed.")
-                baseline = {**baseline, **history}
-                previous_version = initial_candidate
+                installed_index = candidates.index(record["release"])
+                release_chain = [record]
+                if installed_index == 1:
+                    initial_path = ROOT / "docs/evidence/phase23-2/inference-agent-rtx4090.json"
+                    release_chain.insert(0, json.loads(initial_path.read_text()))
+                for release in release_chain:
+                    archive, history = prepare_overlay(root, release["source_commit"], release["release"], previous_version)
+                    if wan.digest(archive) != release["archive_sha256"]:
+                        raise RuntimeError("The installed RTX 4090 inference archive could not be reconstructed.")
+                    baseline.update(history)
+                    previous_version = release["release"]
+                version = candidates[installed_index + 1]
         else:
             base, baseline_version, previous_version, label, _method, miners, _gpu = PROFILES[args.host]
             architecture = label.split("-", 1)[0]

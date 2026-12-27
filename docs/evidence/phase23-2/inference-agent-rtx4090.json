@@ -1,0 +1,17 @@
+{
+  "source_commit": "296a6cf",
+  "release": "0.4.38-inference-rtx4090",
+  "archive_sha256": "204c71c9e7d10b272d4d02cd7cc870aba6edd6efac55485497e2a79917a55508",
+  "activated": true,
+  "baseline": "0.4.34-wan-long-native",
+  "agent_online": true,
+  "rig": "rig2",
+  "uninterrupted_miners": 5,
+  "power_limits_unchanged": true,
+  "backup": {
+    "verified_at": "2026-12-27T18:34:09Z",
+    "backup_sha256": "5b9ff23c9c7cbbea50fd117b8abfa41d017645477e1354a1bf943ab179cc1067",
+    "restore_verified": true,
+    "replica_verified": true
+  }
+}

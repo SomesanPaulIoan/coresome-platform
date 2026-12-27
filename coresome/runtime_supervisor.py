@@ -141,6 +141,36 @@ def _application_server_command(kind: str) -> list[str] | None:
     return ["/usr/bin/python3", "-I", str(script)]
 
 
+def _inference_environment() -> dict[str, str]:
+    inherited = {"LD_LIBRARY_PATH", "LANG", "CUDA_HOME", "NCCL_DEBUG", "PYTORCH_CUDA_ALLOC_CONF",
+                 "CUDA_VISIBLE_DEVICES", "NVIDIA_VISIBLE_DEVICES", "NVIDIA_DRIVER_CAPABILITIES"}
+    return {
+        **{key: value for key, value in os.environ.items() if key in inherited},
+        "PATH": "/usr/local/cuda/bin:/usr/local/nvidia/bin:/usr/local/bin:/usr/bin:/bin",
+        "HOME": "/root",
+        "XDG_CONFIG_HOME": "/workspace/.config",
+        "XDG_CACHE_HOME": "/workspace/.cache",
+        "XDG_DATA_HOME": "/workspace/.local/share",
+        "HF_HOME": "/workspace/.cache/huggingface",
+        "TORCH_HOME": "/workspace/.cache/torch",
+        "TORCH_EXTENSIONS_DIR": "/workspace/.cache/torch_extensions",
+        "CUDA_CACHE_PATH": "/workspace/.cache/cuda",
+        "VLLM_CACHE_ROOT": "/workspace/.cache/vllm",
+        "FLASHINFER_WORKSPACE_DIR": "/workspace/.cache/flashinfer",
+        "TRITON_CACHE_DIR": "/workspace/.cache/triton",
+        "TORCHINDUCTOR_CACHE_DIR": "/workspace/.cache/torchinductor",
+        "TMPDIR": "/workspace/.tmp",
+        "OMP_NUM_THREADS": "8",
+        "MKL_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "VLLM_API_KEY": (RUNTIME / "inference-token").read_text().strip(),
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "VLLM_NO_USAGE_STATS": "1",
+        "USE_HUB_KERNELS": "NO",
+    }
+
+
 def _jupyter_command() -> list[str] | None:
     if os.environ.get("CORESOME_JUPYTER_ENABLED") != "1":
         return None
@@ -233,22 +263,7 @@ def main() -> int:
                 and application_command is not None
                 and now >= application_retry_at
             ):
-                application_env = None
-                if application_kind == "inference":
-                    application_env = {
-                        **{key: value for key, value in os.environ.items()
-                           if key in {"PATH", "LD_LIBRARY_PATH", "LANG", "CUDA_HOME", "HOME",
-                                      "HF_HOME", "VLLM_CACHE_ROOT", "CUDA_CACHE_PATH", "TRITON_CACHE_DIR",
-                                      "NCCL_DEBUG", "PYTORCH_CUDA_ALLOC_CONF", "CUDA_VISIBLE_DEVICES",
-                                      "NVIDIA_VISIBLE_DEVICES", "NVIDIA_DRIVER_CAPABILITIES"}},
-                        "PATH": "/usr/local/cuda/bin:/usr/local/nvidia/bin:/usr/local/bin:/usr/bin:/bin",
-                        "HOME": "/root",
-                        "VLLM_API_KEY": (RUNTIME / "inference-token").read_text().strip(),
-                        "HF_HUB_OFFLINE": "1",
-                        "TRANSFORMERS_OFFLINE": "1",
-                        "VLLM_NO_USAGE_STATS": "1",
-                        "USE_HUB_KERNELS": "NO",
-                    }
+                application_env = _inference_environment() if application_kind == "inference" else None
                 application = subprocess.Popen(
                     application_command,
                     cwd="/workspace",

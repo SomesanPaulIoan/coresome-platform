@@ -14,12 +14,33 @@ from commercial.inference import InferenceAccess
 from commercial.security import token_hash
 from commercial.service import ServiceError
 from coresome.inference_profiles import PROFILES, REGISTRY_DIGEST
-from coresome import application_bridge
+from coresome import application_bridge, runtime_supervisor
 from gateway.inference import InferenceError, InferenceGateway, chat_payload
 from tests.test_commercial_platform import CommercialFixture, SSH_KEY
 
 PROFILE_ID = "vllm-qwen3-14b-awq"
 PROFILE = PROFILES[PROFILE_ID]
+
+
+class RuntimeEnvironmentTests(unittest.TestCase):
+    def test_inference_uses_bounded_thread_pools_and_only_workspace_caches(self):
+        inherited = {
+            "OMP_NUM_THREADS": "128", "XDG_CACHE_HOME": "/root/.cache",
+            "LD_PRELOAD": "/workspace/injection.so", "CUDA_VISIBLE_DEVICES": "0,1,2,3",
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = Path(directory)
+            (runtime / "inference-token").write_text("qualification-token")
+            with patch.object(runtime_supervisor, "RUNTIME", runtime):
+                with patch.dict(runtime_supervisor.os.environ, inherited, clear=True):
+                    environment = runtime_supervisor._inference_environment()
+        for variable in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+            self.assertEqual(environment[variable], "8")
+        for variable in ("XDG_CACHE_HOME", "TORCHINDUCTOR_CACHE_DIR", "TMPDIR"):
+            self.assertTrue(environment[variable].startswith("/workspace/"))
+        self.assertEqual(environment["CUDA_VISIBLE_DEVICES"], "0,1,2,3")
+        self.assertEqual(environment["VLLM_API_KEY"], "qualification-token")
+        self.assertNotIn("LD_PRELOAD", environment)
 
 
 class KeyManagementTests(unittest.TestCase):
