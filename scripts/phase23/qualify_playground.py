@@ -15,12 +15,68 @@ from scripts.phase21_2.qualify_ollama_remediation import CACHE, DIGEST, IMAGE, S
 from tools.live_qualification import ControlBridge, qualify_case, request_ok
 
 
+DEPLOYED_HISTORY = r"""
+import json
+import time
+import urllib.request
+
+model = "qwen2.5:0.5b"
+
+def managed(path, payload=None):
+    body = None if payload is None else json.dumps(payload).encode()
+    request = urllib.request.Request("http://127.0.0.1:8899" + path, data=body,
+                                     headers={"Content-Type": "application/json"})
+    return urllib.request.urlopen(request, timeout=165)
+
+with managed("/api/meta") as result:
+    metadata = json.load(result)
+assert metadata["chat_history"] and any(item["id"] == model and item["state"] == "ready" for item in metadata["models"])
+messages = [{"role": "system", "content": "Answer very briefly."},
+            {"role": "user", "content": "Name one color found in a rainbow."}]
+path = "/api/chat/history?model=qwen2.5%3A0.5b"
+with managed(path) as result:
+    assert json.load(result)["messages"] == []
+first = None
+packets = 0
+answer = []
+started = time.monotonic()
+with managed("/api/chat/stream", {"model": model, "messages": messages, "max_tokens": 16}) as stream:
+    for line in stream:
+        event = json.loads(line)
+        if event["type"] == "delta":
+            packets += 1
+            answer.append(event["text"])
+            if first is None:
+                first = time.monotonic() - started
+        elif event["type"] in ("done", "error"):
+            assert event["type"] == "done" and event.get("history_saved") is not False
+            metrics = {name: event.get(name) for name in
+                       ("input_tokens", "output_tokens", "context_limit", "tokens_per_second")}
+            break
+    else:
+        raise RuntimeError("The live stream ended before its terminal event.")
+assert first is not None and packets > 0 and metrics["output_tokens"] > 0
+with managed(path) as result:
+    assert json.load(result)["messages"] == [*messages, {"role": "assistant", "content": "".join(answer)}]
+with managed("/api/chat/history/clear", {"model": model}) as result:
+    assert json.load(result)["cleared"]
+with managed(path) as result:
+    assert json.load(result)["messages"] == []
+print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
+    "measured_deployed_workload_helper": True, "stream_delta_events": packets,
+    "first_visible_text_seconds": round(first, 3), "terminal_metrics": metrics,
+    "durable_history_roundtrip_and_clear": True,
+}))
+"""
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scope", choices=SCOPES, required=True)
     parser.add_argument("--replacement", action="store_true")
     parser.add_argument("--direct-cold-first", action="store_true",
                         help="Measure the first native request, then test the managed stream with a resident runner.")
+    parser.add_argument("--deployed-history", action="store_true", help="Exercise the installed workload helper.")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     rig, gpu, local_id, same_numa = SCOPES[args.scope]
@@ -31,12 +87,17 @@ def main():
                     "rig2": "r2-4090", "rig3": "r3-5080", "rig4": "r4-5080"}[args.scope]
         previous = json.loads((ROOT / f"docs/evidence/phase5_final/requalification/ollama-{evidence}.json").read_text())["result"]
         image, local_id, digest = (previous[field] for field in ("image_ref", "image_id", "registry_digest"))
-    names = ("application_server", "creator_a14b", "creator_capabilities", "creator_media", "creator_narration",
-             "creator_queue", "creator_qwen_image", "creator_wan_i2v", "creator_storyboard", "creator_storyboard_cpu")
-    modules = {name + ".py": (ROOT / "coresome" / (name + ".py")).read_text() for name in names}
-    probe = f"MODULES = {modules!r}\nNATIVE_FIRST = {args.direct_cold_first!r}\n" + Path(__file__).with_name(
-        "probe_playground.py"
-    ).read_text()
+    if args.deployed_history:
+        if args.direct_cold_first:
+            parser.error("Choose either the deployed history or the isolated direct-cold-first probe.")
+        probe = DEPLOYED_HISTORY
+    else:
+        names = ("application_server", "creator_a14b", "creator_capabilities", "creator_media", "creator_narration",
+                 "creator_queue", "creator_qwen_image", "creator_wan_i2v", "creator_storyboard", "creator_storyboard_cpu")
+        modules = {name + ".py": (ROOT / "coresome" / (name + ".py")).read_text() for name in names}
+        probe = f"MODULES = {modules!r}\nNATIVE_FIRST = {args.direct_cold_first!r}\n" + Path(__file__).with_name(
+            "probe_playground.py"
+        ).read_text()
     if args.output.exists():
         parser.error("Choose a new evidence path.")
     bridge = ControlBridge(Path.home() / ".ssh/pcg-hostinger-edge-ed25519", "100.119.169.43")
@@ -56,13 +117,16 @@ def main():
                 key.with_suffix(".pub").read_text().strip(),
                 image_ref=image, image_id=local_id, registry_digest=digest,
                 template_id="ollama", template_version="phase5s", cuda_version="12.8.1",
-                suite="ollama-playground-replacement" if args.replacement else "ollama-playground",
+                suite="phase23-2-playground-history" if args.deployed_history else
+                "ollama-playground-replacement" if args.replacement else "ollama-playground",
                 rig=rig, gpu_models=[gpu], gpu_count=1, require_same_numa=same_numa,
                 model_id=CACHE, model_cache_ids=[CACHE], model_cache_revisions={CACHE: revision},
                 custom_script=probe, workload_timeout_s=320,
             )
         for field in ("deployment_id", "gpu_uuids", "gpu_topologies", "host_key_fingerprint", "image_ref", "name"):
             result.pop(field, None)
+        if args.deployed_history:
+            result.pop("rig", None)
         result["gpu_driver_versions"] = sorted(set(result["gpu_driver_versions"].values()))
         result["base_model_revision"] = revision
         result["preflight_target_claims"] = 0

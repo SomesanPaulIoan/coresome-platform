@@ -1,0 +1,25 @@
+{
+  "image_id": "sha256:d1c83847cc5a1a53ae616cb6cc1d106d590bdc9a30376780eab2132afcaf17bf",
+  "raw_high_critical_count": 682,
+  "header_only_assessed_count": 369,
+  "publication_blockers": 313,
+  "blocking_packages": [
+    {
+      "package": "linux-libc-dev",
+      "severity": "CRITICAL",
+      "fixed_version_available": true,
+      "count": 29
+    },
+    {
+      "package": "linux-libc-dev",
+      "severity": "HIGH",
+      "fixed_version_available": true,
+      "count": 284
+    }
+  ],
+  "assessment_disposition": "blocked",
+  "assessment_sha256": "67662ec737fa240f29ea7e94d25c2fbcebcee9baa415f58029b6fae774603a2c",
+  "scan_sha256": "d7d17d66c6a49f777cca472f95694e74a805dbdb9587ab76be42a6eb9c91f471",
+  "replacement_qualified_in_exact_scope": "playground-history-signed-replacement.json",
+  "fleet_wide_replacement_activated": false
+}
