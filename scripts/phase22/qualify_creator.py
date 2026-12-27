@@ -69,6 +69,11 @@ def main():
             raise RuntimeError("The exact local Wan and CPU planner caches are required.")
         claimed = {card["uuid"]: card["instance_id"] for card in before["gpus"]
                    if card["host_id"] == "rig2" and card.get("instance_id")}
+
+        def retain_measurement(record):
+            record["previous_host_claims"] = len(claimed)
+            write_record(record, args.output.with_name(args.output.name + "-cleanup-unverified"), modules, source_commit)
+
         with tempfile.TemporaryDirectory(prefix="coresome-creator-phase22-") as directory:
             key = Path(directory) / "key"
             subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
@@ -81,29 +86,36 @@ def main():
                 rig="rig2", gpu_models=["NVIDIA GeForce RTX 4090"], gpu_count=1, model_id=caps.WAN_SCOPE,
                 model_cache_ids=list(cache), model_cache_revisions=cache, custom_script=probe,
                 workload_timeout_s=930, persistent_output_probe=CREATOR_PROJECT_PERSISTENCE if args.stop_start else None,
+                retain_unverified_measurement=retain_measurement,
             )
         after = request_ok(bridge, "GET", "/api/v1/overview")[1]
         claims_after = {card["uuid"]: card["instance_id"] for card in after["gpus"]
                         if card["host_id"] == "rig2" and card.get("instance_id")}
         result["previous_host_claims"] = len(claimed)
         result["previous_claim_identity_preserved"] = all(claims_after.get(uuid) == owner for uuid, owner in claimed.items())
-        for field in ("deployment_id", "gpu_uuids", "gpu_topologies", "host_key_fingerprint", "image_ref", "name"):
-            result.pop(field, None)
-        result["gpu_driver_versions"] = sorted(set(result["gpu_driver_versions"].values()))
-        result["source_commit"] = source_commit
-        result["source_sha256"] = {name: hashlib.sha256(code.encode()).hexdigest() for name, code in modules.items()}
-        files = result["workload"].pop("artifacts")
-        args.output.mkdir(parents=True)
-        for name in ("flight.mp4", "flight-captioned.mp4", "flight.srt", "seams.jpg"):
-            if name in files:
-                data = base64.b64decode(files[name]["content"], validate=True)
-                if hashlib.sha256(data).hexdigest() != files[name]["sha256"]:
-                    raise RuntimeError("The transferred sample failed SHA-256 verification.")
-                (args.output / name).write_bytes(data)
-        result["artifacts"] = {name: row["sha256"] for name, row in files.items()}
-        (args.output / "gpu.json").write_text(json.dumps(result, indent=2) + "\n")
+        write_record(result, args.output, modules, source_commit)
     finally:
         bridge.close()
+
+
+def write_record(result, output, modules, source_commit):
+    result = {key: value for key, value in result.items() if key not in (
+        "deployment_id", "gpu_uuids", "gpu_topologies", "host_key_fingerprint", "image_ref", "name",
+    )}
+    result["gpu_driver_versions"] = sorted(set(result["gpu_driver_versions"].values()))
+    result["source_commit"] = source_commit
+    result["source_sha256"] = {name: hashlib.sha256(code.encode()).hexdigest() for name, code in modules.items()}
+    result["workload"] = dict(result["workload"])
+    files = result["workload"].pop("artifacts")
+    output.mkdir(parents=True)
+    for name in ("flight.mp4", "flight-captioned.mp4", "flight.srt", "seams.jpg"):
+        if name in files:
+            data = base64.b64decode(files[name]["content"], validate=True)
+            if hashlib.sha256(data).hexdigest() != files[name]["sha256"]:
+                raise RuntimeError("The transferred sample failed SHA-256 verification.")
+            (output / name).write_bytes(data)
+    result["artifacts"] = {name: row["sha256"] for name, row in files.items()}
+    (output / "gpu.json").write_text(json.dumps(result, indent=2) + "\n")
 
 
 def interrupted(*_):

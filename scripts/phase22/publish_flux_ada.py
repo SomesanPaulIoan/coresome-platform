@@ -12,7 +12,7 @@ from urllib.parse import urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from coresome.creator_capabilities import WAN_IMAGE
-from scripts.phase16.deploy_deployment_experience import financial_snapshot, protected_docker_ids, psql
+from scripts.phase16.deploy_deployment_experience import protected_financial_snapshot, protected_docker_ids, psql
 from scripts.phase20_1.deploy_creative_scopes import sql_value
 from scripts.phase21_2.catalog_qwen_image import insert
 from scripts.phase22.deploy_docs import verify_backup
@@ -117,7 +117,7 @@ def main():
         print(json.dumps({"evidence_verified": True, "exact_profiles": len(rows)}))
         return
     backup = verify_backup()
-    before = financial_snapshot(), protected_docker_ids()
+    before = protected_financial_snapshot(), protected_docker_ids()
     statements = []
     scopes = [scope for scope, _, _ in rows]
     scope_filter = ",".join(map(sql_value, scopes))
@@ -140,8 +140,12 @@ def main():
     psql("BEGIN;" + "".join(statements) + update.format(state=1) + "COMMIT;")
     try:
         checks = validate_routes(scopes)
-        if before != (financial_snapshot(), protected_docker_ids()):
-            raise RuntimeError("Protected services or financial records changed during the catalog rollout.")
+        after = protected_financial_snapshot(), protected_docker_ids()
+        changed = sorted(key for key, value in before[0].items() if after[0][key] != value)
+        if changed or before[1] != after[1]:
+            raise RuntimeError(f"Production state changed during catalog rollout. "
+                               f"Financial counters: {', '.join(changed) or 'unchanged'}. "
+                               f"Protected container identities changed: {before[1] != after[1]}.")
     except BaseException:
         psql("BEGIN;" + update.format(state=0) + "COMMIT;")
         raise

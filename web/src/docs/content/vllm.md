@@ -15,7 +15,7 @@ Start a qualified Qwen model on loopback, wait for vLLM health, send an OpenAI-c
 
 ## Recommended configuration
 
-Choose your model in the [live catalog](/docs/model-catalog) and use **Configure** to start with the smallest available tested GPU count. Expand **Tested configurations** to find a different parallel mode or context limit.
+Choose your model in [LLM Inference](/apps/llm) and compare the qualified locations and GPU packages. Expand **Hardware details** for the measured placement and context limit. **Review deployment** quotes the package you selected.
 
 Examples of qualified patterns in the current catalog include Qwen3 14B AWQ on one GPU or measured multi-GPU placements, Qwen3 32B AWQ with tensor parallelism on two RTX 4090 GPUs, and Qwen 2.5 72B AWQ with tensor or pipeline parallelism on four RTX 4090 GPUs. The live [model catalog](/docs/model-catalog) is the source for the exact current list.
 
@@ -98,6 +98,29 @@ curl -fsS http://127.0.0.1:8000/v1/chat/completions \
 
 The response follows the OpenAI chat-completions shape and includes generated content, finish reason and usage counts when supplied by vLLM. Use the documented model name from `/v1/models`, not a guessed name.
 
+Run the same request from Python inside the instance. The local key stays in the filesystem and goes into the authorization header.
+
+~~~python
+import json
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+key = Path("/workspace/.vllm-api-key").read_text().strip()
+request = Request(
+    "http://127.0.0.1:8000/v1/chat/completions",
+    data=json.dumps({
+        "model": "qwen3-14b-awq",
+        "messages": [{"role": "user", "content": "Explain tensor parallelism in one sentence."}],
+        "max_tokens": 64,
+        "temperature": 0.2,
+    }).encode(),
+    headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+)
+with urlopen(request, timeout=60) as response:
+    result = json.load(response)
+print(result["choices"][0]["message"]["content"])
+~~~
+
 ## Expected output
 
 The health loop prints `ready`, `/v1/models` identifies the qualified model, and the chat request returns a non-empty assistant message. Startup time and tokens per second vary with GPU type, model, context, quantization and concurrency; they are not a service guarantee.
@@ -119,7 +142,7 @@ kill "$(cat /workspace/vllm.pid)" 2>/dev/null || true
 rm -f /workspace/.vllm-api-key /workspace/vllm.pid
 ~~~
 
-Keep `/workspace/vllm.log` only if you need diagnostics. Then Stop to retain files or Terminate to destroy the workspace. GPU billing stops at confirmed Stop; retained SSD billing continues.
+Keep `/workspace/vllm.log` only if you need diagnostics. Then Stop to retain files or Terminate to destroy the workspace. GPU billing ends at confirmed Stop. Your accepted quote specifies the retained storage terms.
 
 ## Cost considerations
 

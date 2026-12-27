@@ -34,7 +34,7 @@ from creator_media import encode_mp4
 ROOT = Path("/opt/coresome/models/wan2.2-i2v-a14b-fp8")
 OUTPUT = Path("/workspace/phase21-2-i2v")
 EXPECTED_DEVICES = globals().get("EXPECTED_DEVICES", 4)
-FRAMES = 49 if EXPECTED_DEVICES == 5 else 33
+FRAMES = QUALIFICATION_FRAMES if "QUALIFICATION_FRAMES" in globals() else 49 if EXPECTED_DEVICES >= 5 else 33
 FPS = 16
 STEPS = 20
 

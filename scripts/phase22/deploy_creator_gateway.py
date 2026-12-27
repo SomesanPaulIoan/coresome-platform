@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from scripts.phase8 import deploy_documentation_release as docs
+from scripts.phase16.deploy_deployment_experience import protected_financial_snapshot, stable_workload_placement
 from scripts.phase21 import deploy_studio as gateway
 from scripts.phase22.deploy_docs import verify_backup
 
@@ -24,7 +25,7 @@ FILES = (
 
 
 def protected_state():
-    return docs.protected_docker_ids(), docs.financial_snapshot(), docs.active_work()
+    return docs.protected_docker_ids(), protected_financial_snapshot(), stable_workload_placement()
 
 
 def require_idle_gateway():
@@ -40,8 +41,8 @@ def require_idle_gateway():
 def deploy(source, release_id):
     backup = verify_backup()
     initial = protected_state()
-    if len(initial[0]) < 4 or any(initial[2].values()):
-        raise RuntimeError("Creator Studio rollout needs a quiet fleet and all protected containers.")
+    if len(initial[0]) < 4:
+        raise RuntimeError("Creator Studio rollout needs healthy protected containers.")
     gateway.wait_gateway()
     require_idle_gateway()
     gateway.GATEWAY_FILES = FILES

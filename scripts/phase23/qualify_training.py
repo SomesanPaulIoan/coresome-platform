@@ -29,6 +29,7 @@ def main():
     parser.add_argument("--scope", choices=SCOPES, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--guided", action="store_true", help="Exercise the candidate Training Studio API.")
+    parser.add_argument("--ddp", action="store_true", help="Exercise two same-NUMA RTX 5080s with the signed candidate and DDP LoRA.")
     parser.add_argument("--publication", type=Path, help="Verify the signed replacement recorded by the private publisher.")
     args = parser.parse_args()
     if args.output.exists():
@@ -47,9 +48,13 @@ def main():
         repository = "phase23/pytorch-cuda-finetune-remediated"
     if args.guided and mode != "lora":
         parser.error("The guided candidate targets the Blackwell LoRA scope.")
+    if args.ddp and (args.guided or args.scope != "blackwell-lora" or args.publication is None):
+        parser.error("DDP qualification requires the signed Blackwell LoRA image.")
     revision = json.loads((ROOT / "models/cache/qwen3-0.6b.json").read_text())["revision"]
     parts = {name: (ROOT / "examples" / name).read_text() for name in ("training_dataset.py", "finetune_lora.py")}
     probe_name = "probe_training.py"
+    if args.ddp:
+        probe_name = "probe_ddp_training.py"
     if args.guided:
         modules = ("application_server", "training_studio", "creator_a14b", "creator_capabilities", "creator_media",
                    "creator_queue", "creator_qwen_image", "creator_wan_i2v", "creator_storyboard", "creator_storyboard_cpu")
@@ -78,11 +83,14 @@ def main():
                 image_ref=f"100.106.202.56:9500/{repository}@{registry_digest}",
                 image_id=local_id, registry_digest=registry_digest, template_id="pytorch-finetune",
                 template_version="phase5s", cuda_version="12.8",
-                suite="training-studio-qualification" if args.guided else "dataset-lora-qualification",
-                rig=rig, gpu_models=[gpu], gpu_count=1, require_same_numa=rig == "rig4",
+                suite="training-studio-qualification" if args.guided else
+                "dataset-ddp-lora" if args.ddp else "dataset-lora-qualification",
+                rig=rig, gpu_models=[gpu], gpu_count=2 if args.ddp else 1, require_same_numa=rig == "rig4",
                 model_id=MODEL, model_cache_ids=[MODEL], model_cache_revisions={MODEL: revision},
                 custom_script=probe, workload_timeout_s=390,
             )
+        if args.ddp and set(result["workload"].pop("visible_gpu_ids")) != set(result["gpu_uuids"]):
+            raise RuntimeError("The distributed job did not see exactly the reserved GPUs.")
         for field in ("deployment_id", "gpu_uuids", "gpu_topologies", "host_key_fingerprint", "image_ref", "name"):
             result.pop(field, None)
         result["gpu_driver_versions"] = sorted(set(result["gpu_driver_versions"].values()))

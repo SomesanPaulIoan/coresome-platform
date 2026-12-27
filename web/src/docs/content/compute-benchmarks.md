@@ -109,3 +109,14 @@ GPUs. This test used warm verified model files and a separate experimental
 runner. The managed Creator Studio result appears under Guided video generation.
 
 ![An amber lantern over a teal lagoon, decoded from the four-RTX 4090 Wan A14B test](/docs/benchmarks/wan-a14b-lantern.jpg)
+
+## FLUX.2 Klein on RTX 4080 and RTX 4080 SUPER
+
+The fast FLUX.2 Klein 4B FP8 preset generated 1024 × 1024 images in four steps on both Ada GPUs. Each run also generated the balanced and high presets and verified a reference-image edit. The Ada packages include 7 vCPU and 16 GiB RAM. Current SSD capacity and availability appear at each location in Apps.
+
+| GPU | Cold fast preset | Warm fast preset | Peak GPU memory | Verified hourly price |
+| --- | ---: | ---: | ---: | ---: |
+| 1 × RTX 4080 | 5.52 s | 3.01 s | 14,761 MiB | $0.18 |
+| 1 × RTX 4080 SUPER | 5.52 s | 2.51 s | 14,744 MiB | $0.20 |
+
+These are elapsed generation jobs for the specified settings, including their application overhead. Instance charges are based on the time the GPU allocation remains active. [Compare FLUX.2 configurations](/apps/image/comfyui-image-flux2-klein-4b)

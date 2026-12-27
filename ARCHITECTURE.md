@@ -245,6 +245,8 @@ Exact GPU allocation is not hardware sanitization. Residual GPU memory is not tr
 
 ## Deployment model
 
+Apps resolves a model to all of its measured host, GPU family, GPU count and runtime configurations. A structural qualification pass retains eligible configurations through capacity changes. A separate live check validates the scheduler's available GPUs, topology, staged model revision and included resources. The browser groups identical packages while retaining an explicit location choice. A signed quote binds the selected offer to the exact runtime and pricing contract, and the scheduler revalidates that contract at deployment.
+
 The Creator Studio workload persists project versions, references, generation settings and idempotent queue operations on the encrypted instance volume. Clip extensions submit a continuation and dependent assembly together. The continuation consumes the qualified native final frame and the assembly retains the source clips as separate outputs. Multi-hour exports remux bounded repetitions of an existing MP4 and validate timestamps before publishing the finished file. Neither operation creates another scheduler reservation.
 
 The Ollama Playground streams through the existing deployment and browser-session authorization path. The workload application permits a fixed loopback inference route, validates chat settings and applies bounded concurrency. Dataset validation and adapter training execute inside the encrypted developer workspace. Training uses the read-only pinned model cache and writes only local adapter, metrics and checkpoint artifacts. Release and qualification status are tracked in [production acceptance](docs/PHASE_22_23_PRODUCTION_ACCEPTANCE.md).

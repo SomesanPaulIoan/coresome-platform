@@ -54,7 +54,9 @@ def verify_catalog():
         if not (quote.get("quote_signature") and quote["offer_id"] == choice["offer_id"]
                 and quote["gpu_model"] == choice["gpu_model"]
                 and quote["configuration"]["gpu_count"] == choice["gpu_count"]
-                and quote["totals"]["per_hour_usd"] == choice["hourly_usd"]):
+                and quote["totals"]["per_hour_usd"] == choice["hourly_usd"]
+                and "selected_gpu_uuids" not in quote
+                and all("gpu_uuid" not in item for item in quote["gpu_breakdown"])):
             raise RuntimeError(f"The quote changed the selected configuration for {model_id}.")
         scenarios[model_id] = {"signed": True, "gpu_model": choice["gpu_model"], "gpu_count": choice["gpu_count"],
                                "qualified_configurations": len(configs), "available_configurations": len(visible)}
@@ -75,15 +77,17 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         backup = verify_backup()
         docs.validate_config(json.loads(docs.CONFIG_PATH.read_text()))
-        before = (commercial.protected_docker_ids(), commercial.financial_snapshot(), commercial.control_snapshot())
-        if len(before[0]) < 4 or before[2]["active_instances"]:
-            raise RuntimeError("The commercial API restart requires a quiet fleet and healthy protected containers.")
+        before = (commercial.protected_docker_ids(), commercial.protected_financial_snapshot(),
+                  commercial.stable_workload_placement())
+        if len(before[0]) < 4:
+            raise RuntimeError("Protected containers must be healthy before restarting the commercial API.")
         for name in OVERLAY:
             compile((args.source / name).read_bytes(), name, "exec")
         release = commercial.install_release(args.source, args.release_id, activate=False,
                                              retain_assets=True, backend_overlay=OVERLAY)
-        if before != (commercial.protected_docker_ids(), commercial.financial_snapshot(), commercial.control_snapshot()):
-            raise RuntimeError("Production state changed while preparing the release. Retry during a quiet interval.")
+        if before != (commercial.protected_docker_ids(), commercial.protected_financial_snapshot(),
+                      commercial.stable_workload_placement()):
+            raise RuntimeError("Production placement or financial state changed while preparing the release.")
         commercial.switch_release(release["release"])
         try:
             commercial.run(["systemctl", "restart", commercial.SERVICE], timeout=30)
@@ -91,7 +95,8 @@ def main():
                 raise RuntimeError("Commercial API failed its health check.")
             public = docs.verify_public(args.source)
             catalog = verify_catalog()
-            if before != (commercial.protected_docker_ids(), commercial.financial_snapshot(), commercial.control_snapshot()):
+            if before != (commercial.protected_docker_ids(), commercial.protected_financial_snapshot(),
+                          commercial.stable_workload_placement()):
                 raise RuntimeError("The release did not preserve protected services, finances and claims.")
         except BaseException:
             commercial.switch_release(release["previous"])

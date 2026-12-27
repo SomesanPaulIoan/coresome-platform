@@ -1,6 +1,7 @@
 import unittest
 
 from commercial.model_recommendations import rank_configurations
+from commercial.server import public_pricing_payload
 
 
 def configuration(key, count, price, speed, *, available=True, context=3855):
@@ -49,3 +50,14 @@ class ModelRecommendationTests(unittest.TestCase):
         self.assertTrue(unmeasured["lowest_cost"] and unmeasured["recommended"])
         self.assertTrue(fast["best_value"] and fast["higher_performance"])
         self.assertFalse(unmeasured["best_value"])
+
+    def test_public_pricing_preserves_quote_and_removes_device_identifiers(self):
+        pricing = {"selected_gpu_uuids": ["device-id"],
+                   "gpu_breakdown": [{"gpu_uuid": "device-id", "model": "RTX 4090", "gpu_hour_usd": 0.35}]}
+        source = {**pricing, "quote": {**pricing, "quote_signature": "signature"}}
+        payload = public_pricing_payload(source)
+        self.assertNotIn("selected_gpu_uuids", payload)
+        self.assertNotIn("selected_gpu_uuids", payload["quote"])
+        self.assertEqual(payload["quote"]["quote_signature"], "signature")
+        self.assertEqual(payload["gpu_breakdown"], [{"model": "RTX 4090", "gpu_hour_usd": 0.35}])
+        self.assertEqual(source["quote"]["gpu_breakdown"][0]["gpu_uuid"], "device-id")

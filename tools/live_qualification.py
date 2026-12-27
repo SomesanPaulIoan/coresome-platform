@@ -1851,6 +1851,7 @@ def qualify_case(
     workload_timeout_s: float | None = None,
     workload_diagnostics: Callable[[str, Path, str], dict[str, Any]] | None = None,
     persistent_output_probe: str | None = None,
+    retain_unverified_measurement: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict:
     overview = request_ok(bridge, "GET", "/api/v1/overview")[1]
     host = next(item for item in overview["hosts"] if item["host_id"] == rig)
@@ -2015,6 +2016,7 @@ def qualify_case(
     )
     deployment_id = created["id"]
     touched_uuids = set(selected)
+    measured_result = None
     try:
         def ready_instance() -> dict | None:
             _, item = request_ok(
@@ -2148,6 +2150,7 @@ def qualify_case(
             "power_limits_unchanged": True,
             "workload": workload,
         }
+        measured_result = result
         if keep_case:
             result["status"] = "READY_KEPT"
             return result
@@ -2185,6 +2188,11 @@ def qualify_case(
                 audit_key,
             )
         except Exception as cleanup_error:
+            if retain_unverified_measurement is not None and measured_result is not None:
+                try:
+                    retain_unverified_measurement({**measured_result, "cleanup_verified": False})
+                except Exception as evidence_error:
+                    cleanup_error.add_note(f"Unverified workload evidence could not be retained: {type(evidence_error).__name__}")
             raise RuntimeError(
                 f"qualification failed and cleanup also failed for "
                 f"{deployment_id}: {cleanup_error}"

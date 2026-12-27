@@ -39,6 +39,27 @@ def monitor_gpu(peaks, stop):
         stop.wait(1)
 
 
+def transfer_probe(pairs):
+    size = 32 * 1024**2
+    result = []
+    for front, back in pairs:
+        endpoints = {"source": str(front), "destination": str(back)}
+        if min(torch.cuda.mem_get_info(front)[0], torch.cuda.mem_get_info(back)[0]) < 4 * size:
+            result.append({**endpoints, "state": "insufficient_test_headroom"})
+            continue
+        source = torch.empty(size, dtype=torch.uint8, device=front)
+        target = torch.empty(size, dtype=torch.uint8, device=back)
+        target.copy_(source)
+        torch.cuda.synchronize(back)
+        started = time.monotonic()
+        for _ in range(8):
+            target.copy_(source)
+            torch.cuda.synchronize(back)
+        rate = 8 * size / (time.monotonic() - started) / 1024**2
+        result.append({**endpoints, "bytes_per_copy": size, "synchronous_copy_mib_per_second": round(rate, 1)})
+    return result
+
+
 def benchmark(root, peaks):
     assert torch.cuda.device_count() == EXPECTED_DEVICES
     assert all(path.is_file() and os.statvfs(path).f_flag & os.ST_RDONLY for path in (*WEIGHTS.values(), VAE, TEXT))
@@ -148,14 +169,18 @@ def benchmark(root, peaks):
     with av.open(str(artifact)) as decoded:
         assert sum(1 for _ in decoded.decode(video=0)) == FRAMES
     payload = artifact.read_bytes()
-    return {"elapsed_seconds": round(time.monotonic() - started, 3), "timings_from_start": runtime,
+    elapsed = round(time.monotonic() - started, 3)
+    driver_peaks = dict(peaks)
+    peaked = [torch.cuda.max_memory_reserved(i) for i in range(len(gpus))]
+    transfers = transfer_probe(((high, high_tail), (low, low_tail)))
+    return {"elapsed_seconds": elapsed, "timings_from_start": runtime,
             "parameter_bytes_by_stage_and_gpu": placements, "width": WIDTH, "height": HEIGHT, "frames": FRAMES,
             "fps": FPS, "steps": 20, "seed": SEED, "output": video,
             "peer_access": [[torch.cuda.can_device_access_peer(i, j) if i != j else None
                              for j in range(len(gpus))] for i in range(len(gpus))],
-            "gpu_peak_reserved_bytes": [torch.cuda.max_memory_reserved(i) for i in range(len(gpus))],
+            "gpu_peak_reserved_bytes": peaked, "post_render_pcie_transfer_probe": transfers,
             "container_peak_bytes": int(Path("/sys/fs/cgroup/memory.peak").read_text()),
-            "visible_gpu_ids": list(peaks), "gpu_peak_mib_and_celsius": list(peaks.values()),
+            "visible_gpu_ids": list(driver_peaks), "gpu_peak_mib_and_celsius": list(driver_peaks.values()),
             "sha256": hashlib.sha256(payload).hexdigest(), "artifact": base64.b64encode(payload).decode("ascii")}
 
 

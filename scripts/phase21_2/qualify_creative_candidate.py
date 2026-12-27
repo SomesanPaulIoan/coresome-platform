@@ -59,6 +59,7 @@ def main():
     parser.add_argument("--wait", type=int, default=1200)
     parser.add_argument("--shard-denoisers", action="store_true", help="Use five RTX 5080s for split Wan denoisers.")
     parser.add_argument("--separate-vae", action="store_true", help="Reserve a sixth RTX 5080 for the VAE during controlled qualification.")
+    parser.add_argument("--frames", type=int, choices=(33, 49), help="Match the frame count of a previous physical comparison.")
     parser.add_argument("--managed", action="store_true", help="Require the guided application and Stop/Start.")
     args = parser.parse_args()
     cache_id, rig = args.cache_id, TARGETS[args.cache_id]
@@ -67,6 +68,8 @@ def main():
         parser.error("Denoiser sharding applies to the Wan candidate.")
     if args.separate_vae and (not args.shard_denoisers or args.managed):
         parser.error("The sixth GPU requires the experimental split-denoiser probe.")
+    if args.frames is not None and (args.managed or template != "comfyui-video"):
+        parser.error("Frame overrides apply to the experimental video probe only.")
     if args.managed and template == "comfyui-image":
         script, allowed_outputs = "probe_managed_qwen_image.py", {"qwen-image-2512-managed.png"}
         managed_model = "comfyui-image-qwen-image-2512-fp8"
@@ -92,7 +95,8 @@ def main():
         Path(__file__).with_name(script).read_text(),
         flags=re.MULTILINE,
     )
-    source = THERMAL_PROBE + f"EXPECTED_DEVICES={gpu_count}\n" + source
+    frames = args.frames or (49 if args.shard_denoisers else 33)
+    source = THERMAL_PROBE + f"EXPECTED_DEVICES={gpu_count}\nQUALIFICATION_FRAMES={frames}\n" + source
     compile(source, script, "exec")
     args.output.mkdir(parents=True, exist_ok=True)
     bridge = ControlBridge(Path.home() / ".ssh/pcg-hostinger-edge-ed25519", CONTROLLER)

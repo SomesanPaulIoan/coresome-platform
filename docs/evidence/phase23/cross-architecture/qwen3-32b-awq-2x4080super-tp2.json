@@ -1,0 +1,119 @@
+{
+  "cost_estimate_basis": {
+    "concurrent": "qualified concurrent request batch without changing max_num_seqs; aggregate generated tokens divided by concurrent wall time",
+    "hourly_usd": 0.4,
+    "single_request": "one streaming request; output tokens divided by total end-to-end generation seconds"
+  },
+  "cpu_offload_gb": 0.0,
+  "cpu_threads": 2,
+  "data_parallel_replicas": 1,
+  "estimated_cost_per_million_generated_tokens_concurrent_usd": 1.0184261632107168,
+  "estimated_cost_per_million_generated_tokens_usd": 7.6223492146878185,
+  "finished_at": 1798371579,
+  "gpu_count": 2,
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4080 SUPER"
+  ],
+  "hourly_usd": 0.4,
+  "max_model_len": 4096,
+  "model_id": "vllm-qwen3-32b-awq",
+  "parallel_size": 2,
+  "parallelism": "tensor_parallel",
+  "passed": true,
+  "phase": "3D",
+  "precision": "float16",
+  "requested_at": 1798371318,
+  "result": {
+    "gpu_count": 2,
+    "gpu_driver_versions": [
+      "580.178.04"
+    ],
+    "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+    "gpu_models": [
+      "NVIDIA GeForce RTX 4080 SUPER"
+    ],
+    "image_id": "sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929",
+    "model_cache_ids": [
+      "qwen3-32b-awq"
+    ],
+    "model_id": "vllm-qwen3-32b-awq",
+    "power_limits_unchanged": true,
+    "provisioning_seconds": 119.462,
+    "registry_digest": "sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929",
+    "requested_resources": {
+      "memory_mb": 32768,
+      "storage_gb": 522,
+      "vcpus": 14
+    },
+    "rig": "rig1",
+    "suite": "phase3d-vllm",
+    "terminated": true,
+    "unrelated_miners_verified": 2,
+    "workload": {
+      "cache_ids": [
+        "qwen3-32b-awq"
+      ],
+      "completion_tokens": 192,
+      "concurrent_requests": 8,
+      "concurrent_successful": 8,
+      "concurrent_tokens_per_second": 109.10080192835908,
+      "concurrent_wall_seconds": 3.5196808200562373,
+      "configured_context_limit": 4096,
+      "cpu_offload_gb": 0.0,
+      "cpu_threads_per_worker": 2,
+      "data_parallel_size": 1,
+      "decode_tokens_per_second": 14.660648770523615,
+      "gpu_count": 2,
+      "gpu_memory_utilization": 0.86,
+      "inference_seconds": 13.17141944298055,
+      "long_context_completion_tokens": 64,
+      "long_context_prompt_tokens_per_second": 1192.6928943628413,
+      "long_context_time_to_first_token_s": 3.2145743620349094,
+      "max_model_len": 4096,
+      "model_id": "vllm-qwen3-32b-awq",
+      "model_license": "Apache-2.0",
+      "model_manifest_files_verified": 12,
+      "model_placement": "distributed_model",
+      "model_revision": "0499c3ac83fdef8810b907a23894ba91e95eddd8",
+      "parallel_size": 2,
+      "parallelism": "tensor_parallel",
+      "peak_container_memory_bytes": 15562137600,
+      "peak_gpu_utilization_percent_by_gpu": [
+        100.0,
+        100.0
+      ],
+      "peak_power_w": 163.91,
+      "peak_temperature_c": 59.0,
+      "peak_vram_mb_by_gpu": [
+        14202,
+        14202
+      ],
+      "precision": "float16",
+      "prompt_tokens": 45,
+      "prompt_tokens_per_second": 598.9075771959011,
+      "response_preview": "<think>\nOkay, so I need to explain tensor parallelism and how it distributes model layers and attention heads across multiple GPUs. Let me start by recalling what I know about tensor parallelism. From what I remember, tensor parallelism is a technique used in distributed training of large models, especially in transformer-based architectures. It's different from data parallelism, where each GPU gets a copy of the model but processes different data. Instead, tensor parallelism splits the model it",
+      "server_ready_seconds": 70.06423750601243,
+      "shared_checkpoint_readonly": true,
+      "suite": "phase3d-vllm",
+      "sustained_requests": 6,
+      "sustained_seconds": [
+        4.424346623010933,
+        4.31738644791767,
+        4.382403129944578,
+        4.297060566022992,
+        4.373617125093006,
+        4.273097952944227
+      ],
+      "sustained_tokens_per_second": 14.730754127305934,
+      "tested_context_tokens": 3834,
+      "time_to_first_token_s": 0.07513680192641914,
+      "tokens_per_second": 14.577016610181877,
+      "unauthenticated_api_status": 401,
+      "warmup_seconds": 2.173748478991911,
+      "workspace_weight_files": 0
+    }
+  },
+  "rig": "rig1",
+  "suite": "vllm",
+  "benchmark_protocol": "phase3d-vllm-stream-and-eight-concurrent"
+}

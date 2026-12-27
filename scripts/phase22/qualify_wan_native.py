@@ -95,6 +95,11 @@ def main():
     started = time.monotonic()
     try:
         capacity = preflight(bridge, caches, args.wait)
+
+        def retain_measurement(record):
+            held = args.output / "attempts" / f"{label}-{time.time_ns()}-cleanup-unverified"
+            write_record(record, held, capacity, caches, files)
+
         with tempfile.TemporaryDirectory(prefix="coresome-wan-native-") as directory:
             key = Path(directory) / "key"
             subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
@@ -109,6 +114,7 @@ def main():
                         rig="rig2", gpu_models=[GPU], gpu_count=4, model_id=caps.A14B_SCOPE,
                         model_cache_ids=list(caches), model_cache_revisions=caches,
                         custom_script=probe, workload_timeout_s=deadline + 90,
+                        retain_unverified_measurement=retain_measurement,
                     )
                     break
                 except RuntimeError as error:
@@ -118,21 +124,7 @@ def main():
                         raise
                     time.sleep(8)
                     capacity = preflight(bridge, caches, args.wait)
-        workload = result["workload"]
-        if set(workload.pop("visible_gpu_ids")) != set(result["gpu_uuids"]):
-            raise RuntimeError("The worker did not see exactly the reserved GPUs.")
-        artifact = base64.b64decode(workload.pop("artifact"), validate=True)
-        if hashlib.sha256(artifact).hexdigest() != workload["sha256"]:
-            raise RuntimeError("The transferred sample failed SHA-256 verification.")
-        for field in ("deployment_id", "gpu_uuids", "gpu_topologies", "host_key_fingerprint", "image_ref", "name"):
-            result.pop(field, None)
-        result["gpu_driver_versions"] = sorted(set(result["gpu_driver_versions"].values()))
-        result["capacity_before"] = capacity
-        result["cache_revisions"] = caches
-        result["source_sha256"] = {name: hashlib.sha256(contents.encode()).hexdigest() for name, contents in files.items()}
-        destination.mkdir(parents=True)
-        (destination / "sample.mp4").write_bytes(artifact)
-        (destination / "benchmark.json").write_text(json.dumps(result, indent=2) + "\n")
+        write_record(result, destination, capacity, caches, files)
     except (RuntimeError, TimeoutError) as error:
         detail = str(error).lower()
         reasons = {
@@ -141,6 +133,7 @@ def main():
             "gpu temperature reached": "GPU temperature safety limit reached",
             "native worker elapsed-time limit": "Native worker elapsed-time limit reached",
             "included ssd capacity changed": "Included SSD changed before reservation",
+            "mining restoration": "Test workload cleanup did not pass the miner reconciliation check",
             "timeout": "Qualification timeout",
             "timed out": "Qualification timeout",
             "idle rig 2": "Required idle GPU capacity unavailable",
@@ -156,6 +149,26 @@ def main():
         raise
     finally:
         bridge.close()
+
+
+def write_record(result, destination, capacity, caches, files):
+    workload = dict(result["workload"])
+    if set(workload.pop("visible_gpu_ids")) != set(result["gpu_uuids"]):
+        raise RuntimeError("The worker did not see exactly the reserved GPUs.")
+    artifact = base64.b64decode(workload.pop("artifact"), validate=True)
+    if hashlib.sha256(artifact).hexdigest() != workload["sha256"]:
+        raise RuntimeError("The transferred sample failed SHA-256 verification.")
+    result = {key: value for key, value in result.items() if key not in (
+        "deployment_id", "gpu_uuids", "gpu_topologies", "host_key_fingerprint", "image_ref", "name",
+    )}
+    result["workload"] = workload
+    result["gpu_driver_versions"] = sorted(set(result["gpu_driver_versions"].values()))
+    result["capacity_before"] = capacity
+    result["cache_revisions"] = caches
+    result["source_sha256"] = {name: hashlib.sha256(contents.encode()).hexdigest() for name, contents in files.items()}
+    destination.mkdir(parents=True)
+    (destination / "sample.mp4").write_bytes(artifact)
+    (destination / "benchmark.json").write_text(json.dumps(result, indent=2) + "\n")
 
 
 def interrupted(*_):

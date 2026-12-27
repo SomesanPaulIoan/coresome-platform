@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from coresome.creator_capabilities import CLASSIC_CREATIVE_IMAGE, WAN_IMAGE
-from tools.live_qualification import ControlBridge, qualify_case, request_ok
+from tools.live_qualification import ControlBridge, qualify_case, request_ok, wait_for
 
 
 CACHE_IDS = ("wan2.2-t2v-a14b-fp8", "wan2.2-i2v-a14b-fp8")
@@ -27,7 +27,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--gpu-count", type=int, choices=(5, 6), required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--wait", type=int, default=120, help="Wait for post-cleanup capacity reports, up to 300 seconds.")
     args = parser.parse_args()
+    if not 1 <= args.wait <= 300:
+        parser.error("The capacity wait must be between 1 and 300 seconds.")
     if args.output.exists():
         parser.error("Choose an empty evidence path.")
     modules = {name: (ROOT / "coresome" / f"{name}.py").read_text()
@@ -40,15 +43,22 @@ def main():
             for item in CACHE_IDS}
     bridge = ControlBridge(Path.home() / ".ssh/pcg-hostinger-edge-ed25519", "100.119.169.43")
     try:
-        overview = request_ok(bridge, "GET", "/api/v1/overview")[1]
-        host = next(item for item in overview["hosts"] if item["host_id"] == "rig3")
-        if host["status"] != "ONLINE" or not host["scheduling_enabled"] or any(
-            card.get("instance_id") for card in overview["gpus"] if card["host_id"] == "rig3"
-        ):
-            raise RuntimeError("Wait for the target Blackwell host to be idle and schedulable.")
-        ready = {item["cache_id"]: item["revision"] for item in host["model_cache"]["entries"] if item["state"] == "ready"}
-        if any(ready.get(cache) != revision for cache, revision in pins.items()):
-            raise RuntimeError("Both pinned signed-image cache mounts must be ready before allocating GPUs.")
+        def capacity_ready():
+            overview = request_ok(bridge, "GET", "/api/v1/overview")[1]
+            host = next(item for item in overview["hosts"] if item["host_id"] == "rig3")
+            hardware = [card for card in overview["gpus"] if card["host_id"] == "rig3"]
+            ready = {item["cache_id"]: item["revision"] for item in host["model_cache"]["entries"] if item["state"] == "ready"}
+            if any(ready.get(cache) != revision for cache, revision in pins.items()):
+                raise RuntimeError("Both pinned cache mounts must be ready before allocating GPUs.")
+            storage = host["storage"]
+            eligible = set(storage.get("included_eligible_gpu_uuids") or ())
+            return (host["status"] == "ONLINE" and host["scheduling_enabled"]
+                    and not any(card.get("instance_id") for card in hardware)
+                    and sum(card["uuid"] in eligible and card["state"] == "MINING" for card in hardware) >= args.gpu_count
+                    and int(storage.get("included_vcpus_per_gpu") or 0) > 0
+                    and int(storage.get("included_workspace_gib_per_gpu") or 0) > 0)
+
+        wait_for(capacity_ready, timeout=args.wait, interval=10, label="a complete same-host Blackwell resource offer")
         with tempfile.TemporaryDirectory(prefix="coresome-wan-t2v-layer-split-") as temporary:
             key = Path(temporary) / "key"
             subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)

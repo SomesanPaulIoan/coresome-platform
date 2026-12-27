@@ -89,6 +89,26 @@ def financial_snapshot() -> dict[str, int]:
     return values
 
 
+def protected_financial_snapshot() -> dict[str, int]:
+    snapshot = financial_snapshot()
+    protected = {key: value for key, value in snapshot.items()
+                 if key not in ("real_credit_ledger", "promotional_credit_ledger", "promotional_units")}
+    for table, types in (
+        ("real_credit_ledger", "'GPU_USAGE','STORAGE_USAGE'"),
+        ("promotional_credit_ledger", "'PROMO_USAGE','PROMO_USAGE_REVERSAL'"),
+    ):
+        row = psql(f"SELECT count(*), COALESCE(SUM(amount_units),0) FROM {table} WHERE entry_type NOT IN ({types});")
+        count, units = map(int, row.split("|"))
+        protected[f"{table}_nonusage_count"] = count
+        protected[f"{table}_nonusage_units"] = units
+    return protected
+
+
+def stable_workload_placement() -> dict[str, Any]:
+    snapshot = control_snapshot()
+    return {key: value for key, value in snapshot.items() if key != "mining"}
+
+
 def migration_applied() -> bool:
     version = MIGRATION[0].replace("'", "''")
     return psql(f"SELECT count(*) FROM schema_migrations WHERE version = '{version}';") == "1"

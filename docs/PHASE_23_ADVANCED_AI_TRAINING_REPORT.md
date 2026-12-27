@@ -48,3 +48,11 @@ The existing PyTorch fine-tuning image has actionable Go standard-library findin
 | Larger general and coding models | Edition-specific | Retain previously measured Qwen, DeepSeek and Mistral scopes. New 7B/8B, 14B, 32B and 70B-class training, and 100B–120B inference require new measurements. [Existing exact model matrix](ADVANCED_MODEL_CATALOG.md) |
 
 Per-configuration prices, image scans, validation and production state are in [production acceptance](PHASE_22_23_PRODUCTION_ACCEPTANCE.md).
+
+## Cross-architecture follow-up
+
+Qwen3 14B AWQ streamed on two same-NUMA RTX 5080s at 23.46 output tokens/s and handled eight concurrent requests at 174.51 tokens/s. Qwen3 32B AWQ streamed on two same-NUMA RTX 4080 SUPERs at 14.58 output tokens/s and 109.10 tokens/s across eight concurrent requests. Both TP2 runs used FP16 computation, pinned read-only weights, no CPU parameter offload and completed authenticated loopback requests. The existing public model scopes stay in force while the additional TP2 profiles undergo commercial runtime review. [14B physical scope](evidence/phase23/cross-architecture/qwen3-14b-awq-2x5080-tp2.json) · [32B physical scope](evidence/phase23/cross-architecture/qwen3-32b-awq-2x4080super-tp2.json)
+
+Two same-NUMA RTX 5080s exercised BF16 LoRA with DDP, saved an adapter and optimizer at step 4, then resumed independently to step 8. The four resumed steps processed 185.13 tokens/s across the two ranks with 1,644 MiB allocated per rank. This was a small 16-record acceptance fixture using replicated base models. [DDP checkpoint and rank metrics](evidence/phase23/cross-architecture/qwen3-0.6b-2x5080-ddp.json)
+
+Qwen3 Embedding 8B, Qwen3 Reranker 4B and Mistral Small 3.2 24B have publisher model cards declaring Apache-2.0. These variants still require immutable distribution and dependency review, a compatible runtime, and measured endpoint, memory and context checks before an Apps listing. [Embedding model card](https://huggingface.co/Qwen/Qwen3-Embedding-8B) · [Reranker model card](https://huggingface.co/Qwen/Qwen3-Reranker-4B) · [Mistral model card](https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506)

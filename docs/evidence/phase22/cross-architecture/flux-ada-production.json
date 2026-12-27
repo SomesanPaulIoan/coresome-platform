@@ -1,0 +1,29 @@
+{
+  "model": "comfyui-image-flux2-klein-4b",
+  "scopes": [
+    {
+      "gpu_model": "NVIDIA GeForce RTX 4080",
+      "gpu_count": 1,
+      "hourly_usd": 0.18,
+      "included_vcpus": 7,
+      "included_ram_gib": 16,
+      "signed_quote": true
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "gpu_count": 1,
+      "hourly_usd": 0.2,
+      "included_vcpus": 7,
+      "included_ram_gib": 16,
+      "signed_quote": true
+    }
+  ],
+  "backup": {
+    "verified_at": "2026-12-27T10:57:08Z",
+    "backup_sha256": "2befee1f4e022a9f7563faf1229fc9ebf6e2b76a46cabfb63fb86a88e1941440",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "financial_records_and_protected_services_preserved": true,
+  "service_restarts": []
+}

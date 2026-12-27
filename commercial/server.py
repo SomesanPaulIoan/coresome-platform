@@ -30,6 +30,18 @@ LOG = logging.getLogger("coresome.commercial")
 MAX_JSON_BYTES = 1_048_576
 
 
+def public_pricing_payload(payload: dict[str, Any]) -> dict[str, Any]:
+    result = {key: value for key, value in payload.items() if key != "selected_gpu_uuids"}
+    if "gpu_breakdown" in result:
+        result["gpu_breakdown"] = [
+            {key: value for key, value in gpu.items() if key != "gpu_uuid"}
+            for gpu in result["gpu_breakdown"]
+        ]
+    if "quote" in result:
+        result["quote"] = public_pricing_payload(result["quote"])
+    return result
+
+
 class CommercialHTTPServer(BoundedThreadingHTTPServer):
     pass
 
@@ -555,17 +567,15 @@ class Handler(BaseHTTPRequestHandler):
                 )
                 return
             if path == "/api/v1/public/configuration":
-                self.send_json(
-                    HTTPStatus.OK,
-                    self.service.configuration_constraints(
-                        query.get("offer_id", ""),
-                        query.get("template_id", ""),
-                        int(query.get("gpu_count", "1")),
-                        model_configuration_id=query.get(
-                            "model_configuration_id", ""
-                        ),
+                constraints = self.service.configuration_constraints(
+                    query.get("offer_id", ""),
+                    query.get("template_id", ""),
+                    int(query.get("gpu_count", "1")),
+                    model_configuration_id=query.get(
+                        "model_configuration_id", ""
                     ),
                 )
+                self.send_json(HTTPStatus.OK, public_pricing_payload(constraints))
                 return
             if path == "/api/v1/public/pricing/quote":
                 try:
@@ -587,14 +597,12 @@ class Handler(BaseHTTPRequestHandler):
                         "INVALID_INPUT",
                         "Pricing quote resource values must be integers",
                     ) from error
-                self.send_json(
-                    HTTPStatus.OK,
-                    self.service.pricing_quote(
-                        query.get("offer_id", ""),
-                        query.get("template_id", ""),
-                        **quote_args,
-                    ),
+                quote = self.service.pricing_quote(
+                    query.get("offer_id", ""),
+                    query.get("template_id", ""),
+                    **quote_args,
                 )
+                self.send_json(HTTPStatus.OK, public_pricing_payload(quote))
                 return
             if path == "/api/v1/instances/events":
                 self.send_lifecycle_stream(self._auth(True))

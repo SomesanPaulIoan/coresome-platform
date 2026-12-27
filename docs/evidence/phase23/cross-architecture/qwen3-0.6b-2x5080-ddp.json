@@ -1,0 +1,89 @@
+{
+  "suite": "dataset-ddp-lora",
+  "rig": "rig4",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 2,
+  "requested_resources": {
+    "vcpus": 16,
+    "memory_mb": 32768,
+    "storage_gb": 456
+  },
+  "model_id": "qwen3-0.6b",
+  "model_cache_ids": [
+    "qwen3-0.6b"
+  ],
+  "gpu_driver_versions": [
+    "580.196.07"
+  ],
+  "registry_digest": "sha256:adfcc1b95474ccd0e593174ba508fc86a051dca196fbbfb2ec521fe20d10b174",
+  "image_id": "sha256:d6fdc54f77dadf7907304289f84a437b215b028636490370183553d5e9c1fc39",
+  "provisioning_seconds": 76.614,
+  "unrelated_miners_verified": 3,
+  "power_limits_unchanged": true,
+  "workload": {
+    "mode": "LoRA",
+    "precision": "BF16",
+    "distributed_strategy": "DDP per-device model replicas",
+    "dataset_records": 16,
+    "maximum_sequence_tokens": 128,
+    "per_gpu_batch": 1,
+    "first": {
+      "starts_at": 0,
+      "ends_at": 4,
+      "step_seconds": 1.0619139590999112,
+      "losses": [
+        5.472006797790527,
+        4.139183044433594,
+        3.161398410797119,
+        2.0939488410949707
+      ],
+      "ranks": [
+        {
+          "device_ordinal": 0,
+          "tokens": 92,
+          "peak_allocated_bytes": 1723690496
+        },
+        {
+          "device_ordinal": 1,
+          "tokens": 92,
+          "peak_allocated_bytes": 1723690496
+        }
+      ],
+      "combined_tokens_per_second": 173.27204188554055,
+      "checkpoint_bytes": 13878175
+    },
+    "resumed": {
+      "starts_at": 4,
+      "ends_at": 8,
+      "step_seconds": 1.0587239449378103,
+      "losses": [
+        1.4516083002090454,
+        0.9622047543525696,
+        0.7288517951965332,
+        0.5686618089675903
+      ],
+      "ranks": [
+        {
+          "device_ordinal": 0,
+          "tokens": 98,
+          "peak_allocated_bytes": 1723690496
+        },
+        {
+          "device_ordinal": 1,
+          "tokens": 98,
+          "peak_allocated_bytes": 1723690496
+        }
+      ],
+      "combined_tokens_per_second": 185.1285228195279,
+      "checkpoint_bytes": 13879711
+    },
+    "adapter_bytes": 4602248,
+    "adapter_sha256": "f601423b77dbfaf68a3b9abb61ccc781280f4c86388e371cefd56f9af8e65eab"
+  },
+  "terminated": true,
+  "base_model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "preflight_target_claims": 0
+}

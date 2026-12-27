@@ -1,0 +1,1501 @@
+{
+  "captured_utc": "2026-12-27T11:43:42.402466+00:00",
+  "source": "https://coresome.eu/api/v1/public/models",
+  "models": [
+    {
+      "id": "comfyui-image-sd15",
+      "name": "Stable Diffusion 1.5",
+      "license": "CreativeML OpenRAIL-M",
+      "qualification_state": "qualified",
+      "compatibility_status": "available",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 15.9,
+          "location": "Năsăud, Romania",
+          "included_vcpus": 8,
+          "included_memory_gib": 16,
+          "included_storage_gib": 228,
+          "hourly_usd": 0.27,
+          "available": true,
+          "availability_reason": "",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 16.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 261,
+          "hourly_usd": 0.18,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 16.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 261,
+          "hourly_usd": 0.2,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 15.9,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 180,
+          "hourly_usd": 0.27,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 24.0,
+          "aggregate_vram_gb": 24.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 8,
+          "included_memory_gib": 20,
+          "included_storage_gib": 144,
+          "hourly_usd": 0.35,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        }
+      ]
+    },
+    {
+      "id": "comfyui-image-sdxl-base-1.0",
+      "name": "Stable Diffusion XL Base 1.0",
+      "license": "OpenRAIL++-1.0",
+      "qualification_state": "qualified",
+      "compatibility_status": "available",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 15.9,
+          "location": "Năsăud, Romania",
+          "included_vcpus": 8,
+          "included_memory_gib": 16,
+          "included_storage_gib": 228,
+          "hourly_usd": 0.27,
+          "available": true,
+          "availability_reason": "",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 16.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 261,
+          "hourly_usd": 0.18,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 16.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 261,
+          "hourly_usd": 0.2,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 15.9,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 180,
+          "hourly_usd": 0.27,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 24.0,
+          "aggregate_vram_gb": 24.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 8,
+          "included_memory_gib": 20,
+          "included_storage_gib": 144,
+          "hourly_usd": 0.35,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        }
+      ]
+    },
+    {
+      "id": "comfyui-image-flux-schnell",
+      "name": "FLUX.1 schnell",
+      "license": "Apache-2.0",
+      "qualification_state": "pending",
+      "compatibility_status": "not_qualified",
+      "qualified_configurations": []
+    },
+    {
+      "id": "comfyui-image-flux2-klein-4b",
+      "name": "FLUX.2 Klein 4B FP8",
+      "license": "Apache-2.0",
+      "qualification_state": "qualified",
+      "compatibility_status": "available",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 16.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 261,
+          "hourly_usd": 0.18,
+          "precision": "FP8 diffusion weights, BF16 text encoder, FP32 VAE",
+          "parallelism": "single",
+          "parallel_size": 1,
+          "context_length": null,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "generation_seconds": 5.519622310996056,
+            "width": 1024,
+            "height": 1024,
+            "steps": 4,
+            "peak_gpu_memory_mib": 14761,
+            "benchmark_protocol": "flux-klein-observatory-presets-v1"
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 16.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 261,
+          "hourly_usd": 0.2,
+          "precision": "FP8 diffusion weights, BF16 text encoder, FP32 VAE",
+          "parallelism": "single",
+          "parallel_size": 1,
+          "context_length": null,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "generation_seconds": 5.5206808290677145,
+            "width": 1024,
+            "height": 1024,
+            "steps": 4,
+            "peak_gpu_memory_mib": 14744,
+            "benchmark_protocol": "flux-klein-observatory-presets-v1"
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 15.9,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 180,
+          "hourly_usd": 0.27,
+          "precision": "FP8 diffusion weights, BF16 text encoder, FP32 VAE",
+          "parallelism": "comfyui",
+          "parallel_size": 1,
+          "context_length": null,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "generation_seconds": 6.02,
+            "width": 1024,
+            "height": 1024,
+            "steps": 4,
+            "peak_gpu_memory_mib": 14836
+          }
+        }
+      ]
+    },
+    {
+      "id": "comfyui-video-wan21-1.3b",
+      "name": "Wan 2.1 T2V 1.3B",
+      "license": "Apache-2.0",
+      "qualification_state": "qualified",
+      "compatibility_status": "available",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 15.9,
+          "location": "Năsăud, Romania",
+          "included_vcpus": 8,
+          "included_memory_gib": 16,
+          "included_storage_gib": 228,
+          "hourly_usd": 0.27,
+          "available": true,
+          "availability_reason": "",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 16.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 261,
+          "hourly_usd": 0.18,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 16.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 261,
+          "hourly_usd": 0.2,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 15.9,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 180,
+          "hourly_usd": 0.27,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 24.0,
+          "aggregate_vram_gb": 24.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 8,
+          "included_memory_gib": 20,
+          "included_storage_gib": 144,
+          "hourly_usd": 0.35,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        }
+      ]
+    },
+    {
+      "id": "comfyui-video-wan22-ti2v-5b",
+      "name": "Wan 2.2 TI2V 5B",
+      "license": "Apache-2.0",
+      "qualification_state": "qualified",
+      "compatibility_status": "available",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 24.0,
+          "aggregate_vram_gb": 24.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 8,
+          "included_memory_gib": 20,
+          "included_storage_gib": 144,
+          "hourly_usd": 0.35,
+          "precision": "FP16 diffusion weights and VAE, mixed FP8 text encoder",
+          "parallelism": "comfyui",
+          "parallel_size": 1,
+          "context_length": null,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "generation_seconds": 31.06,
+            "width": 832,
+            "height": 480,
+            "frames": 49,
+            "steps": 20,
+            "peak_gpu_memory_mib": 23164
+          }
+        }
+      ]
+    },
+    {
+      "id": "comfyui-video-wan22-t2v-a14b-fp8",
+      "name": "Wan 2.2 T2V-A14B FP8",
+      "license": "Apache-2.0",
+      "qualification_state": "qualified",
+      "compatibility_status": "temporarily_unavailable",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "gpu_count": 4,
+          "vram_per_gpu_gb": 24.0,
+          "aggregate_vram_gb": 96.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 32,
+          "included_memory_gib": 80,
+          "included_storage_gib": 576,
+          "hourly_usd": 1.4,
+          "precision": "Scaled FP8 denoisers and UMT5 text encoder",
+          "parallelism": "comfyui",
+          "parallel_size": 4,
+          "context_length": null,
+          "available": false,
+          "availability_reason": "Temporarily out of capacity.",
+          "measured": {
+            "generation_seconds": 203.294,
+            "width": 832,
+            "height": 480,
+            "frames": 49,
+            "fps": 16,
+            "steps": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "comfyui-video-wan22-i2v-a14b-fp8",
+      "name": "Wan 2.2 I2V-A14B FP8",
+      "license": "Apache-2.0",
+      "qualification_state": "qualified",
+      "compatibility_status": "available",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 5,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 79.5,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 35,
+          "included_memory_gib": 80,
+          "included_storage_gib": 900,
+          "hourly_usd": 1.35,
+          "precision": "Scaled FP8 denoisers and UMT5 text encoder",
+          "parallelism": "comfyui",
+          "parallel_size": 5,
+          "context_length": null,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "generation_seconds": 264.803,
+            "width": 480,
+            "height": 832,
+            "frames": 49,
+            "steps": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "comfyui-image-qwen-image-2512-fp8",
+      "name": "Qwen-Image-2512 FP8",
+      "license": "Apache-2.0",
+      "qualification_state": "qualified",
+      "compatibility_status": "available",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 4,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 63.6,
+          "location": "Năsăud, Romania",
+          "included_vcpus": 32,
+          "included_memory_gib": 64,
+          "included_storage_gib": 912,
+          "hourly_usd": 1.08,
+          "precision": "FP8 transformer and scaled FP8 text encoder",
+          "parallelism": "comfyui",
+          "parallel_size": 4,
+          "context_length": null,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "generation_seconds": 48.76,
+            "width": 1024,
+            "height": 1024,
+            "steps": 28
+          }
+        }
+      ]
+    },
+    {
+      "id": "ollama-qwen2.5-0.5b",
+      "name": "Qwen 2.5 0.5B",
+      "license": "Apache-2.0",
+      "qualification_state": "qualified",
+      "compatibility_status": "available",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 15.9,
+          "location": "Năsăud, Romania",
+          "included_vcpus": 8,
+          "included_memory_gib": 16,
+          "included_storage_gib": 228,
+          "hourly_usd": 0.27,
+          "available": true,
+          "availability_reason": "",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 16.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 261,
+          "hourly_usd": 0.18,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 16.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 261,
+          "hourly_usd": 0.2,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 15.9,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 180,
+          "hourly_usd": 0.27,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 24.0,
+          "aggregate_vram_gb": 24.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 8,
+          "included_memory_gib": 20,
+          "included_storage_gib": 144,
+          "hourly_usd": 0.35,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        }
+      ]
+    },
+    {
+      "id": "ollama-qwen2.5-coder-7b",
+      "name": "Qwen 2.5 Coder 7B",
+      "license": "Apache-2.0",
+      "qualification_state": "qualified",
+      "compatibility_status": "temporarily_unavailable",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 15.9,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 180,
+          "hourly_usd": 0.27,
+          "precision": "Q4_K_M",
+          "parallelism": "single",
+          "parallel_size": 1,
+          "context_length": 4096,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {
+            "tokens_per_second": 162.82,
+            "peak_gpu_memory_mib": 4850
+          }
+        }
+      ]
+    },
+    {
+      "id": "ollama-qwen3-8b",
+      "name": "Qwen3 8B",
+      "license": "Apache-2.0",
+      "qualification_state": "qualified",
+      "compatibility_status": "temporarily_unavailable",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 16.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 261,
+          "hourly_usd": 0.2,
+          "precision": "Q4_K_M",
+          "parallelism": "single",
+          "parallel_size": 1,
+          "context_length": 4096,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {
+            "tokens_per_second": 112.0,
+            "peak_gpu_memory_mib": 5640
+          }
+        }
+      ]
+    },
+    {
+      "id": "ollama-deepseek-r1-7b",
+      "name": "DeepSeek R1 Distill 7B",
+      "license": "MIT",
+      "qualification_state": "qualified",
+      "compatibility_status": "available",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 15.9,
+          "location": "Năsăud, Romania",
+          "included_vcpus": 8,
+          "included_memory_gib": 16,
+          "included_storage_gib": 228,
+          "hourly_usd": 0.27,
+          "precision": "Q4_K_M",
+          "parallelism": "single",
+          "parallel_size": 1,
+          "context_length": 4096,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "tokens_per_second": 158.28,
+            "peak_gpu_memory_mib": 4852
+          }
+        }
+      ]
+    },
+    {
+      "id": "ollama-mistral-7b",
+      "name": "Mistral 7B",
+      "license": "Apache-2.0",
+      "qualification_state": "qualified",
+      "compatibility_status": "available",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 15.9,
+          "location": "Năsăud, Romania",
+          "included_vcpus": 8,
+          "included_memory_gib": 16,
+          "included_storage_gib": 228,
+          "hourly_usd": 0.27,
+          "precision": "Q4_K_M",
+          "parallelism": "single",
+          "parallel_size": 1,
+          "context_length": 4096,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "tokens_per_second": 160.78,
+            "peak_gpu_memory_mib": 5042
+          }
+        }
+      ]
+    },
+    {
+      "id": "vllm-qwen2.5-0.5b",
+      "name": "Qwen 2.5 0.5B Instruct",
+      "license": "Apache-2.0",
+      "qualification_state": "qualified",
+      "compatibility_status": "available",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 15.9,
+          "location": "Năsăud, Romania",
+          "included_vcpus": 8,
+          "included_memory_gib": 16,
+          "included_storage_gib": 228,
+          "hourly_usd": 0.27,
+          "available": true,
+          "availability_reason": "",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+          "gpu_count": 2,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 32.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 14,
+          "included_memory_gib": 32,
+          "included_storage_gib": 522,
+          "hourly_usd": 0.4,
+          "available": true,
+          "availability_reason": "",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 2,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 31.8,
+          "location": "Năsăud, Romania",
+          "included_vcpus": 16,
+          "included_memory_gib": 32,
+          "included_storage_gib": 456,
+          "hourly_usd": 0.54,
+          "available": true,
+          "availability_reason": "",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 2,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 31.8,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 14,
+          "included_memory_gib": 32,
+          "included_storage_gib": 360,
+          "hourly_usd": 0.54,
+          "available": true,
+          "availability_reason": "",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "gpu_count": 2,
+          "vram_per_gpu_gb": 24.0,
+          "aggregate_vram_gb": 48.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 16,
+          "included_memory_gib": 40,
+          "included_storage_gib": 288,
+          "hourly_usd": 0.7,
+          "available": true,
+          "availability_reason": "",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 16.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 261,
+          "hourly_usd": 0.18,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 16.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 261,
+          "hourly_usd": 0.2,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 15.9,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 180,
+          "hourly_usd": 0.27,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 24.0,
+          "aggregate_vram_gb": 24.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 8,
+          "included_memory_gib": 20,
+          "included_storage_gib": 144,
+          "hourly_usd": 0.35,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        }
+      ]
+    },
+    {
+      "id": "vllm-qwen2.5-7b-instruct",
+      "name": "Qwen 2.5 7B Instruct",
+      "license": "Apache-2.0",
+      "qualification_state": "qualified",
+      "compatibility_status": "available",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+          "gpu_count": 2,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 32.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 14,
+          "included_memory_gib": 32,
+          "included_storage_gib": 522,
+          "hourly_usd": 0.4,
+          "available": true,
+          "availability_reason": "",
+          "measured": {}
+        }
+      ]
+    },
+    {
+      "id": "vllm-qwen2.5-coder-7b",
+      "name": "Qwen 2.5 Coder 7B",
+      "license": "Apache-2.0",
+      "qualification_state": "pending",
+      "compatibility_status": "not_qualified",
+      "qualified_configurations": []
+    },
+    {
+      "id": "vllm-deepseek-r1-distill-qwen-7b",
+      "name": "DeepSeek R1 Distill Qwen 7B",
+      "license": "MIT",
+      "qualification_state": "qualified",
+      "compatibility_status": "temporarily_unavailable",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 24.0,
+          "aggregate_vram_gb": 24.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 8,
+          "included_memory_gib": 20,
+          "included_storage_gib": 144,
+          "hourly_usd": 0.35,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {}
+        }
+      ]
+    },
+    {
+      "id": "vllm-qwen2.5-14b-instruct",
+      "name": "Qwen 2.5 14B Instruct",
+      "license": "Apache-2.0",
+      "qualification_state": "pending",
+      "compatibility_status": "not_qualified",
+      "qualified_configurations": []
+    },
+    {
+      "id": "vllm-qwen3-14b-awq",
+      "name": "Qwen3 14B AWQ",
+      "license": "Apache-2.0",
+      "qualification_state": "qualified",
+      "compatibility_status": "available",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+          "gpu_count": 2,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 32.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 14,
+          "included_memory_gib": 32,
+          "included_storage_gib": 522,
+          "hourly_usd": 0.4,
+          "precision": "AWQ 4-bit / FP16 compute",
+          "parallelism": "data_parallel",
+          "parallel_size": 2,
+          "context_length": 2048,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "tokens_per_second": 26.93,
+            "tested_context_tokens": 1788,
+            "concurrent_tokens_per_second": 99.56,
+            "peak_gpu_memory_mib": 14062
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 2,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 31.8,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 14,
+          "included_memory_gib": 32,
+          "included_storage_gib": 360,
+          "hourly_usd": 0.54,
+          "precision": "AWQ 4-bit / FP16 compute",
+          "parallelism": "data_parallel",
+          "parallel_size": 2,
+          "context_length": 2048,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "tokens_per_second": 26.49,
+            "tested_context_tokens": 1788,
+            "concurrent_tokens_per_second": 52.14,
+            "peak_gpu_memory_mib": 14074
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+          "gpu_count": 3,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 48.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 21,
+          "included_memory_gib": 48,
+          "included_storage_gib": 783,
+          "hourly_usd": 0.6,
+          "precision": "AWQ 4-bit / FP16 compute",
+          "parallelism": "data_parallel",
+          "parallel_size": 3,
+          "context_length": 2048,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "tokens_per_second": 26.69,
+            "tested_context_tokens": 1788,
+            "concurrent_tokens_per_second": 100.83,
+            "peak_gpu_memory_mib": 14062
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 3,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 47.7,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 21,
+          "included_memory_gib": 48,
+          "included_storage_gib": 540,
+          "hourly_usd": 0.81,
+          "precision": "AWQ 4-bit / FP16 compute",
+          "parallelism": "data_parallel",
+          "parallel_size": 3,
+          "context_length": 2048,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "tokens_per_second": 25.41,
+            "tested_context_tokens": 1788,
+            "concurrent_tokens_per_second": 76.93,
+            "peak_gpu_memory_mib": 14076
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 4,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 63.6,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 28,
+          "included_memory_gib": 64,
+          "included_storage_gib": 720,
+          "hourly_usd": 1.08,
+          "precision": "AWQ 4-bit / FP16 compute",
+          "parallelism": "data_parallel",
+          "parallel_size": 4,
+          "context_length": 2048,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "tokens_per_second": 25.89,
+            "tested_context_tokens": 1788,
+            "concurrent_tokens_per_second": 51.63,
+            "peak_gpu_memory_mib": 14076
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 5,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 79.5,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 35,
+          "included_memory_gib": 80,
+          "included_storage_gib": 900,
+          "hourly_usd": 1.35,
+          "precision": "AWQ 4-bit / FP16 compute",
+          "parallelism": "data_parallel",
+          "parallel_size": 5,
+          "context_length": 2048,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "tokens_per_second": 25.44,
+            "tested_context_tokens": 1788,
+            "concurrent_tokens_per_second": 121.85,
+            "peak_gpu_memory_mib": 14076
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 5,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 79.5,
+          "location": "Năsăud, Romania",
+          "included_vcpus": 40,
+          "included_memory_gib": 80,
+          "included_storage_gib": 1140,
+          "hourly_usd": 1.35,
+          "precision": "AWQ 4-bit / FP16 compute",
+          "parallelism": "data_parallel",
+          "parallel_size": 5,
+          "context_length": 2048,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "tokens_per_second": 26.79,
+            "tested_context_tokens": 1788,
+            "concurrent_tokens_per_second": 68.82,
+            "peak_gpu_memory_mib": 14086
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 6,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 95.4,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 42,
+          "included_memory_gib": 96,
+          "included_storage_gib": 1080,
+          "hourly_usd": 1.62,
+          "precision": "AWQ 4-bit / FP16 compute",
+          "parallelism": "data_parallel",
+          "parallel_size": 6,
+          "context_length": 2048,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "tokens_per_second": 25.28,
+            "tested_context_tokens": 1788,
+            "concurrent_tokens_per_second": 148.4,
+            "peak_gpu_memory_mib": 14076
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 16.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 261,
+          "hourly_usd": 0.18,
+          "precision": "AWQ 4-bit / FP16 compute",
+          "parallelism": "single",
+          "parallel_size": 1,
+          "context_length": 2048,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {
+            "tokens_per_second": 69.9,
+            "tested_context_tokens": 1788,
+            "concurrent_tokens_per_second": 241.97,
+            "peak_gpu_memory_mib": 15927
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 16.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 261,
+          "hourly_usd": 0.2,
+          "precision": "AWQ 4-bit / FP16 compute",
+          "parallelism": "single",
+          "parallel_size": 1,
+          "context_length": 2048,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {
+            "tokens_per_second": 73.02,
+            "tested_context_tokens": 1788,
+            "concurrent_tokens_per_second": 267.96,
+            "peak_gpu_memory_mib": 15942
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 24.0,
+          "aggregate_vram_gb": 24.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 8,
+          "included_memory_gib": 20,
+          "included_storage_gib": 144,
+          "hourly_usd": 0.35,
+          "precision": "AWQ 4-bit / FP16 compute",
+          "parallelism": "single",
+          "parallel_size": 1,
+          "context_length": 4096,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {
+            "tokens_per_second": 93.4,
+            "tested_context_tokens": null,
+            "concurrent_tokens_per_second": 319.21,
+            "peak_gpu_memory_mib": 19706
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "gpu_count": 3,
+          "vram_per_gpu_gb": 24.0,
+          "aggregate_vram_gb": 72.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 24,
+          "included_memory_gib": 60,
+          "included_storage_gib": 432,
+          "hourly_usd": 1.05,
+          "precision": "AWQ 4-bit / FP16 compute",
+          "parallelism": "data_parallel",
+          "parallel_size": 3,
+          "context_length": 4096,
+          "available": false,
+          "availability_reason": "Temporarily out of capacity.",
+          "measured": {
+            "tokens_per_second": 94.2,
+            "tested_context_tokens": 3834,
+            "concurrent_tokens_per_second": 671.3,
+            "peak_gpu_memory_mib": 20048
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "gpu_count": 5,
+          "vram_per_gpu_gb": 24.0,
+          "aggregate_vram_gb": 120.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 40,
+          "included_memory_gib": 100,
+          "included_storage_gib": 720,
+          "hourly_usd": 1.75,
+          "precision": "AWQ 4-bit / FP16 compute",
+          "parallelism": "data_parallel",
+          "parallel_size": 5,
+          "context_length": 4096,
+          "available": false,
+          "availability_reason": "Temporarily out of capacity.",
+          "measured": {
+            "tokens_per_second": 27.38,
+            "tested_context_tokens": 3834,
+            "concurrent_tokens_per_second": 200.88,
+            "peak_gpu_memory_mib": 21274
+          }
+        }
+      ]
+    },
+    {
+      "id": "vllm-qwen2.5-32b-instruct",
+      "name": "Qwen 2.5 32B Instruct",
+      "license": "Apache-2.0",
+      "qualification_state": "pending",
+      "compatibility_status": "not_qualified",
+      "qualified_configurations": []
+    },
+    {
+      "id": "vllm-qwen3-32b-awq",
+      "name": "Qwen3 32B AWQ",
+      "license": "Apache-2.0",
+      "qualification_state": "qualified",
+      "compatibility_status": "available",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "gpu_count": 2,
+          "vram_per_gpu_gb": 24.0,
+          "aggregate_vram_gb": 48.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 16,
+          "included_memory_gib": 40,
+          "included_storage_gib": 288,
+          "hourly_usd": 0.7,
+          "precision": "AWQ 4-bit / FP16 compute",
+          "parallelism": "tensor_parallel",
+          "parallel_size": 2,
+          "context_length": 4096,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "tokens_per_second": 71.81,
+            "tested_context_tokens": 3834,
+            "concurrent_tokens_per_second": 364.18,
+            "peak_gpu_memory_mib": 21402
+          }
+        }
+      ]
+    },
+    {
+      "id": "vllm-qwen2.5-72b-instruct",
+      "name": "Qwen 2.5 72B Instruct",
+      "license": "Apache-2.0",
+      "qualification_state": "disabled",
+      "compatibility_status": "not_qualified",
+      "qualified_configurations": []
+    },
+    {
+      "id": "vllm-qwen2.5-72b-instruct-awq",
+      "name": "Qwen 2.5 72B Instruct AWQ",
+      "license": "Qwen 2.5 License",
+      "qualification_state": "qualified",
+      "compatibility_status": "temporarily_unavailable",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "gpu_count": 4,
+          "vram_per_gpu_gb": 24.0,
+          "aggregate_vram_gb": 96.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 32,
+          "included_memory_gib": 80,
+          "included_storage_gib": 576,
+          "hourly_usd": 1.4,
+          "precision": "AWQ 4-bit / FP16 compute",
+          "parallelism": "pipeline_parallel",
+          "parallel_size": 4,
+          "context_length": 4096,
+          "available": false,
+          "availability_reason": "Temporarily out of capacity.",
+          "measured": {
+            "tokens_per_second": 22.31,
+            "tested_context_tokens": 3855,
+            "concurrent_tokens_per_second": 168.46,
+            "peak_gpu_memory_mib": 19726
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "gpu_count": 4,
+          "vram_per_gpu_gb": 24.0,
+          "aggregate_vram_gb": 96.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 32,
+          "included_memory_gib": 80,
+          "included_storage_gib": 576,
+          "hourly_usd": 1.4,
+          "precision": "AWQ 4-bit / FP16 compute",
+          "parallelism": "tensor_parallel",
+          "parallel_size": 4,
+          "context_length": 4096,
+          "available": false,
+          "availability_reason": "Temporarily out of capacity.",
+          "measured": {
+            "tokens_per_second": 57.85,
+            "tested_context_tokens": 3855,
+            "concurrent_tokens_per_second": 256.99,
+            "peak_gpu_memory_mib": 21420
+          }
+        }
+      ]
+    },
+    {
+      "id": "vllm-mistral-small-3.2-24b",
+      "name": "Mistral Small 3.2 24B",
+      "license": "Apache-2.0",
+      "qualification_state": "pending",
+      "compatibility_status": "not_qualified",
+      "qualified_configurations": []
+    },
+    {
+      "id": "vllm-qwen3-coder-30b-a3b-fp8",
+      "name": "Qwen3 Coder 30B A3B Instruct FP8",
+      "license": "Apache-2.0",
+      "qualification_state": "qualified",
+      "compatibility_status": "available",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "gpu_count": 2,
+          "vram_per_gpu_gb": 24.0,
+          "aggregate_vram_gb": 48.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 16,
+          "included_memory_gib": 40,
+          "included_storage_gib": 288,
+          "hourly_usd": 0.7,
+          "precision": "FP8 block / BF16 compute",
+          "parallelism": "tensor_parallel",
+          "parallel_size": 2,
+          "context_length": 4096,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "tokens_per_second": 188.38,
+            "tested_context_tokens": 3834,
+            "concurrent_tokens_per_second": 389.26,
+            "peak_gpu_memory_mib": 22334
+          }
+        }
+      ]
+    },
+    {
+      "id": "audio-faster-whisper-large-v3",
+      "name": "Whisper Large v3",
+      "license": "MIT",
+      "qualification_state": "qualified",
+      "compatibility_status": "available",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 15.9,
+          "location": "Năsăud, Romania",
+          "included_vcpus": 8,
+          "included_memory_gib": 16,
+          "included_storage_gib": 228,
+          "hourly_usd": 0.27,
+          "precision": "CTranslate2 float16",
+          "parallelism": "single",
+          "parallel_size": 1,
+          "context_length": null,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "peak_gpu_memory_mib": 3644
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 16.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 261,
+          "hourly_usd": 0.18,
+          "precision": "CTranslate2 float16",
+          "parallelism": "single",
+          "parallel_size": 1,
+          "context_length": null,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {
+            "peak_gpu_memory_mib": 3625
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 16.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 261,
+          "hourly_usd": 0.2,
+          "precision": "CTranslate2 float16",
+          "parallelism": "single",
+          "parallel_size": 1,
+          "context_length": null,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {
+            "peak_gpu_memory_mib": 3636
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 15.9,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 180,
+          "hourly_usd": 0.27,
+          "precision": "CTranslate2 float16",
+          "parallelism": "single",
+          "parallel_size": 1,
+          "context_length": null,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {
+            "peak_gpu_memory_mib": 3646
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 24.0,
+          "aggregate_vram_gb": 24.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 8,
+          "included_memory_gib": 20,
+          "included_storage_gib": 144,
+          "hourly_usd": 0.35,
+          "precision": "CTranslate2 float16",
+          "parallelism": "single",
+          "parallel_size": 1,
+          "context_length": null,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {
+            "peak_gpu_memory_mib": 3774
+          }
+        }
+      ]
+    },
+    {
+      "id": "finetune-qwen3-0.6b-pytorch",
+      "name": "Qwen3 0.6B Fine-Tuning",
+      "license": "Apache-2.0",
+      "qualification_state": "qualified",
+      "compatibility_status": "available",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 15.9,
+          "location": "Năsăud, Romania",
+          "included_vcpus": 8,
+          "included_memory_gib": 16,
+          "included_storage_gib": 228,
+          "hourly_usd": 0.27,
+          "precision": "LoRA BF16",
+          "parallelism": "single",
+          "parallel_size": 1,
+          "context_length": null,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "peak_gpu_memory_mib": 1582.5
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 16.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 261,
+          "hourly_usd": 0.2,
+          "precision": "QLoRA 4-bit NF4",
+          "parallelism": "single",
+          "parallel_size": 1,
+          "context_length": null,
+          "available": false,
+          "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
+          "measured": {
+            "peak_gpu_memory_mib": 1410.8
+          }
+        }
+      ]
+    },
+    {
+      "id": "finetune-qwen3-0.6b-jupyter",
+      "name": "Qwen3 0.6B Notebook Fine-Tuning",
+      "license": "Apache-2.0",
+      "qualification_state": "qualified",
+      "compatibility_status": "available",
+      "qualified_configurations": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 15.9,
+          "location": "Năsăud, Romania",
+          "included_vcpus": 8,
+          "included_memory_gib": 16,
+          "included_storage_gib": 228,
+          "hourly_usd": 0.27,
+          "precision": "LoRA BF16",
+          "parallelism": "single",
+          "parallel_size": 1,
+          "context_length": null,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "peak_gpu_memory_mib": 1582.5
+          }
+        }
+      ]
+    }
+  ]
+}

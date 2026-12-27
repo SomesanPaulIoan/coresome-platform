@@ -98,7 +98,6 @@ export type PricingQuote = {
   template_id?: string;
   model_configuration_id?: string | null;
   gpu_breakdown?: Array<{
-    gpu_uuid: string;
     model: string;
     gpu_hour_usd: number;
     pricing_version: number;

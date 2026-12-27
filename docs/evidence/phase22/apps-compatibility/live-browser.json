@@ -1,0 +1,38 @@
+{
+  "fixture": false,
+  "physicalPhones": false,
+  "runs": [
+    {
+      "label": "desktop",
+      "theme": "light",
+      "browser": "140.0.7339.186",
+      "displayedGroups": 13,
+      "verifiedAccessibility": true,
+      "adaSignedQuote": true
+    },
+    {
+      "label": "laptop",
+      "theme": "dark",
+      "browser": "140.0.7339.186",
+      "displayedGroups": 13,
+      "verifiedAccessibility": true,
+      "adaSignedQuote": true
+    },
+    {
+      "label": "tablet",
+      "theme": "light",
+      "browser": "140.0.7339.186",
+      "displayedGroups": 13,
+      "verifiedAccessibility": true,
+      "adaSignedQuote": true
+    },
+    {
+      "label": "mobile",
+      "theme": "dark",
+      "browser": "26.0",
+      "displayedGroups": 13,
+      "verifiedAccessibility": true,
+      "adaSignedQuote": true
+    }
+  ]
+}

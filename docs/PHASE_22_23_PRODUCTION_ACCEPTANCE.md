@@ -8,7 +8,11 @@ The sprint used disposable scheduler-owned canaries. It preserved existing compu
 
 Agent `0.4.26-wan-native` is active on Rig 2 with the qualified 81-frame vertical, 121-frame landscape, 161-frame compact vertical and 49-frame native 720p T2V-A14B presets. The original 49-frame landscape preset remains available. The release records unchanged miner identities and power limits for all five GPUs during activation. The guided training, new Creator Studio workflow and managed streaming work are tracked separately for release. [Agent deployment evidence](evidence/phase22/wan-native/production-agent-extended.json)
 
-The public documentation frontend is live as `creator-training-docs-433727d`. The deployment verified a fresh encrypted backup and its restore drill and offsite replica. It preserved the billed workload state, financial records and both protected sites. The live frontend bundle, both new guide routes and their sitemap entries were verified. No production service restarted. [Documentation release evidence](evidence/phase22/production-documentation-121.json)
+The public documentation frontend first published as `creator-training-docs-433727d`, then `creator-training-docs-5edf0db`. The deployment verified a fresh encrypted backup and its restore drill and offsite replica. It preserved workload state, financial records and both protected sites. Both guides and their sitemap entries were verified. [Documentation release evidence](evidence/phase22/production-documentation-720.json)
+
+Commercial release `apps-compatibility-2fcc391` adds the full model setup selector. The rollout verified live signed quotes for image generation, inference and fine-tuning, and preserved workload claims, payments, promotional grants, invoice records and protected services. The Phase 22 catalog additionally activates FLUX.2 Klein FP8 on one RTX 4080 at $0.18/hour and one RTX 4080 SUPER at $0.20/hour. [Apps release evidence](evidence/phase22/apps-compatibility/production.json) · [Ada catalog activation](evidence/phase22/cross-architecture/flux-ada-production.json)
+
+Gateway release `creator-studio-pro-99a1607` installed the new workspace browser assets after its existing workspace connections drained. Workload controls still depend on the exact capabilities advertised by the running instance. [Gateway release evidence](evidence/phase22/production-creator-gateway.json)
 
 ## Baseline catalog
 
@@ -30,9 +34,11 @@ A separate read-only verification received all five signed quotes at the rates a
 - A second four-RTX 4090 qualification produced and decoded 121 native 832 × 480 frames at 16 fps. The exact 16:9 export played for 7.5625 seconds.
 - The compact four-RTX 4090 case generated 161 native 384 × 672 frames at 16 fps. All frames decoded and the 9:16 export played for 10.0625 seconds. [Physical benchmark](evidence/phase22/wan-native/384x672-161/)
 - The native 1280 × 720 landscape case generated and decoded 49 frames at 16 fps on four RTX 4090s. [Physical benchmark](evidence/phase22/wan-native/1280x720-49/)
+- The four-RTX 4090 193-frame run reached cleanup after the worker returned. A real customer lease changed miner occupancy and the strict cleanup comparison timed out. The fixture terminated, but its output and qualified benchmark were not retained, so the 193-frame preset remains outside the commercial release. [Acceptance record](evidence/phase22/wan-native/attempts/384x672-193-1798371184115384043.json)
 - One RTX 4090 produced the Lantern Cove video through eight successive extensions. The 30.208-second assembly preserved earlier clips after regeneration and passed cancellation and Stop/Start. The local narrated, captioned export was decoded and measured. [Demonstration](evidence/phase22/lantern-cove/flight-captioned.mp4) · [Physical run](evidence/phase22/lantern-cove/gpu.json)
 - One RTX 5080 validated an original text dataset and ran Qwen3 0.6B LoRA. The job checkpointed, stopped, resumed, exported a safetensors adapter and compared base and adapter outputs. A separate process loaded the saved CLI adapter.
 - The signed Ollama replacement completed a cold managed stream on a physical RTX 4080 SUPER and a physical RTX 5080 using Qwen 2.5 0.5B with a 1,024-token context. Existing production image selection is retained pending coverage of its supported profiles.
+- Qwen3 14B and Qwen3 32B AWQ streamed on two same-NUMA RTX 5080s and two same-NUMA RTX 4080 SUPERs respectively. Both used TP2, verified authenticated inference and released their exact claims. [Cross-architecture matrix](CROSS_ARCHITECTURE_MODEL_COMPATIBILITY.md)
 - The signed creative runtime passed isolated media tests for resized H.264, AAC mixing, subtitle escaping, exact export timing and bounded long-form remuxing. Browser evidence uses fixtures with measured project media and metrics. Mobile results are emulation.
 
 ## Regression evidence

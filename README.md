@@ -31,7 +31,7 @@ Coresome currently operates **four self-managed Linux GPU hosts with 20 physical
 
 The public website and documentation are available at [coresome.eu](https://coresome.eu). Customer compute remains invitation-only and requires account approval. Coresome has completed an internal production-acceptance program, while an independent security assessment and explicit acceptance of the documented residual risks remain outstanding before unrestricted multi-tenant availability.
 
-The [live model catalog](https://coresome.eu/docs/model-catalog) shows the GPU counts, parallelism and capacity customers can select today. The [advanced AI catalog](docs/ADVANCED_MODEL_CATALOG.md) records measured pipeline inference, independent replicas and guided image and video generation on the fleet.
+From Apps, customers choose a model, compare every commercially qualified setup by location and capacity, and request a signed quote for a selected offer. GPU Cloud provides the separate hardware-first workflow. Reviews record the actual included CPU, RAM and workspace and the measured workloads for each qualifying scope. [Live model catalog](https://coresome.eu/docs/model-catalog) · [Advanced AI catalog](docs/ADVANCED_MODEL_CATALOG.md) · [Cross-architecture compatibility](docs/CROSS_ARCHITECTURE_MODEL_COMPATIBILITY.md)
 
 ## Why Coresome
 
