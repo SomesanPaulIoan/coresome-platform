@@ -10,3 +10,4 @@ FROM ${CREATOR_BASE}
 
 COPY --from=dependencies /opt/coresome/voice-python/ /opt/coresome/voice-python/
 COPY voices/ /opt/coresome/voices/
+COPY corresponding-source/ /opt/coresome/voice-source/

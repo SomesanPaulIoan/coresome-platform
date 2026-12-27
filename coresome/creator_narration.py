@@ -16,13 +16,13 @@ from pathlib import Path
 
 VOICE_ROOT = Path("/opt/coresome/voices")
 VOICE_DEPENDENCIES = Path("/opt/coresome/voice-python")
-REVISION = "cf910fb59f1d79ab3b625a63993a108751c6c25d"
+REVISION = "6992629d6fdfcf57cbf19cae34e747a532a390f6"
 VOICE_PRESETS = {
     "en_US-joe-medium": ("English", "Joe", "The morning opens over the island."),
     "ro_RO-mihai-medium": ("Romanian", "Mihai", "Dimineața se deschide deasupra insulei."),
     "de_DE-thorsten-medium": ("German", "Thorsten", "Der Morgen erwacht über der Insel."),
     "es_ES-davefx-medium": ("Spanish", "Davefx", "La mañana despierta sobre la isla."),
-    "fr_FR-mls-medium": ("French", "MLS", "Le jour se lève au-dessus de l’île."),
+    "fr_FR-gilles-medium": ("French", "Gilles", "Le jour se lève au-dessus de l’île."),
 }
 MAX_TRACK_BYTES = 16 * 1024**2
 MAX_DURATION_MS = 120000

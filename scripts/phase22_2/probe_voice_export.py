@@ -37,20 +37,24 @@ bundled = Path("/opt/coresome/voices/manifest.json").is_file()
 root = Path("/opt/coresome/voices") if bundled else Path("/probe/voices")
 if not root.is_dir() or not os.statvfs(root).f_flag & os.ST_RDONLY:
     raise RuntimeError("The exact voice artifact directory must be mounted read-only.")
-if bundled:
-    assert not creator_narration.public_voices()
 evidence = json.loads(Path("/probe/benchmark.json").read_text())
 assert evidence["revision"] == creator_narration.REVISION
+if bundled:
+    assert {voice["id"] for voice in creator_narration.public_voices()} == {voice["voice"] for voice in evidence["voices"]}
 audio_root = Path("/tmp/voice-export")
 (audio_root / "input").mkdir(parents=True)
 records = []
 for voice in evidence["voices"]:
     identifier = voice["voice"]
-    wave = audio_root / "input" / f"{identifier}.wav"
+    text = creator_narration.VOICE_PRESETS[identifier][2]
+    segments = [{"text": text, "start_ms": 400, "end_ms": 8500}]
     started = time.monotonic()
-    narration = creator_narration.write_track(
-        root, identifier, voice, 1.0, [{"text": voice["text"], "start_ms": 400, "end_ms": 8500}], wave,
-    )
+    if bundled:
+        narration = creator_narration.synthesize(audio_root / "input", {"voice": identifier, "segments": segments})
+        wave = audio_root / "input" / narration["file"]
+    else:
+        wave = audio_root / "input" / f"{identifier}.wav"
+        narration = creator_narration.write_track(root, identifier, voice, 1.0, segments, wave)
     synth_seconds = time.monotonic() - started
     tracks = [{"file": wave.name, "kind": "narration", "volume": 0.9, "offset_ms": 0,
                "trim_ms": 0, "length_ms": narration["duration_ms"], "fade_in_ms": 0, "fade_out_ms": 120}]
@@ -87,11 +91,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--voices", type=Path)
     parser.add_argument("--piper-site", type=Path, help="Local audited dependency site-packages")
-    parser.add_argument("--candidate-image", help="Exact local image ID containing the inactive voice bundle")
+    parser.add_argument("--candidate-image", help="Exact local image ID containing the pinned voice bundle")
     parser.add_argument("--clip", type=Path, required=True, help="Verified 832 × 468 Creator Studio clip")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    evidence = ROOT / "docs/evidence/phase22/piper-multilingual.json"
+    evidence = ROOT / "docs/evidence/commercial-activation/voice-weights.json"
     image = args.candidate_image or WAN_IMAGE
     if not re.fullmatch(r"sha256:[a-f0-9]{64}", image):
         parser.error("Use an exact local image ID.")
@@ -140,7 +144,7 @@ def main():
     result["image_id"] = image
     result["base_image_digest"] = WAN_IMAGE
     result["fixture"] = (
-        "Inactive bundled voices and pinned dependencies on the read-only candidate image"
+        "Bundled presets and pinned dependencies on the read-only candidate image"
         if args.candidate_image else "Read-only voice and dependency mounts on the signed CPU media runtime"
     )
     with args.output.open("x") as target:
