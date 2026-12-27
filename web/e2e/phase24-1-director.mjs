@@ -43,6 +43,9 @@ for(const theme of ["light","dark"]) {
     takes.push(route.request().postDataJSON());
     return send({id:"local-take"});
   }
+  if(p==="creator-budget")return send({instance_hourly_usd:1.40,estimated_cost_usd:0.088});
+  if(p.endsWith("/video"))return route.fulfill({path:"docs/evidence/phase21-2/wan-a14b-managed.mp4"});
+  if(p.endsWith("/last-frame")||p.endsWith("/start-frame"))return route.fulfill({path:"web/public/docs/benchmarks/wan-a14b-lantern.jpg"});
   if(p.endsWith("/queue"))return send({jobs,projects:project?[{id:project.id,title:project.title}]:[]});
   if(p.endsWith("/projects/save")){
     saves++;
@@ -159,6 +162,60 @@ validate(p,len(p["scenes"]),[3.0625])`],{input:JSON.stringify(plan)});
  await $("narration-text").fill("Light moves across the surface.");
  await $("narration-voice").scrollIntoViewIfNeeded();
  await captures("voices");
+ if(!baseline){
+   await expect($("save-state")).toHaveText("Saved");
+   const clipId="cccccccc-1111-4111-8111-111111111111";
+   const shot=project.scenes[1];
+   const clip={id:clipId,kind:"video",state:"completed",created_at:1700000000,started_at:1700000001,finished_at:1700000227,
+     settings:{project_id:project.id,title:"First light",width:832,height:480,length:49,seed:27,steps:20},
+     output:{width:832,height:480,frames:49,fps:16,duration_seconds:49/16,filename:"first-light.mp4",bytes:875200,
+       url:"api/creator/media/"+clipId+"/video",last_frame_url:"api/creator/media/"+clipId+"/last-frame",
+       start_frame_url:"api/creator/media/"+clipId+"/start-frame"}};
+   shot.job=clip;shot.job_id=clipId;shot.stale=true;
+   jobs=[clip];
+   await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
+   await expect($("queue-list")).toContainText("First light");
+   await $("library").click();
+   await expect(page.getByRole("dialog")).toHaveAccessibleName("Media library");
+   const search=page.getByRole("searchbox",{name:"Search media"});
+   await search.fill("missing");
+   await expect(page.locator(".media-results article")).toHaveCount(0);
+   await search.fill("light");
+   await expect(page.locator(".media-results article")).toHaveCount(1);
+   await captures("library");
+   await page.getByRole("button",{name:"Open",exact:true}).click();
+   await expect($("collection")).not.toBeVisible();
+   await $("insights").click();
+   await expect($("collection")).toContainText("1 of 10");
+   await expect($("collection")).toContainText("226.00 s");
+   await expect($("collection")).toContainText("$0.088");
+   await expect($("collection")).not.toContainText("$0.0880");
+   await expect($("transfer")).toBeHidden();
+   await captures("insights");
+   const download = page.waitForEvent("download");
+   await page.getByRole("button",{name:"Download generation summary"}).click();
+   const record=JSON.parse((await (await download).createReadStream().then(async stream=>{let s="";for await(const chunk of stream)s+=chunk;return s;})));
+   assert.equal(record.scenes[0].seed,27);
+   assert.equal(record.generated_seconds,49/16);
+   assert.equal(record.generation_job_seconds,226);
+   assert(!JSON.stringify(record).includes("api/creator"));
+   await page.keyboard.press("Escape");
+   await expect($("insights")).toBeFocused();
+   const protocol=await page.context().newCDPSession(page);
+   await protocol.send("HeapProfiler.collectGarbage");
+   const before=await protocol.send("Memory.getDOMCounters");
+   for(let i=0;i<15;i++){
+     await $("library").click();
+     await expect(page.locator(".media-results article")).toHaveCount(1);
+     await page.keyboard.press("Escape");
+     await expect($("collection")).not.toBeVisible();
+   }
+   await page.waitForTimeout(500);
+   await protocol.send("HeapProfiler.collectGarbage");
+   const after=await protocol.send("Memory.getDOMCounters");
+   console.log(JSON.stringify({theme,cycles:15,before,after}));
+   assert(after.nodes < before.nodes + 160 && after.jsEventListeners < before.jsEventListeners + 60);
+ }
  assert.deepEqual(errors,[]);
  await page.close();
 }

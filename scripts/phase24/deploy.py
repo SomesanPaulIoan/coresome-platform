@@ -27,7 +27,7 @@ def check_health():
     return dict(zip(SERVICES, services))
 
 
-def deploy(root, revision):
+def deploy(root, revision, *, prefix="phase24"):
     check_health()
     site.verify_backup()
     workspace.require_idle_gateway()
@@ -45,11 +45,11 @@ def deploy(root, revision):
             raise RuntimeError("Unexpected gateway bundle entry.")
     public = io.StringIO()
     with contextlib.redirect_stdout(public):
-        site.deploy(root, "phase24-web-" + revision)
+        site.deploy(root, prefix + "-web-" + revision)
     try:
         if any(site.docs.active_work().values()):
             raise RuntimeError("Workload state changed before gateway rollout.")
-        gateway = workspace.deploy(root, "phase24-workspace-" + revision)
+        gateway = workspace.deploy(root, prefix + "-workspace-" + revision)
     except BaseException:
         site.docs.restore_release(str(current))
         raise

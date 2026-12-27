@@ -273,7 +273,7 @@ function AppFrame() {
           <React.Suspense fallback={<LoadingBlock />}>{page}</React.Suspense>
         </AppShell>
       ) : (
-        <div id="main-content" tabIndex={-1}><React.Suspense fallback={<LoadingBlock />}>{page}</React.Suspense></div>
+        <div id="main-content" className={showMarketingFooter ? "public-content" : undefined} tabIndex={-1}><React.Suspense fallback={<LoadingBlock />}>{page}</React.Suspense></div>
       )}
       {showMarketingFooter && <SiteFooter />}
       {pathname === "/" && !authRoute && <SiteFooter />}

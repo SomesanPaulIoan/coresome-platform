@@ -303,9 +303,9 @@ function ModelPreview({ id }: { id: string }) {
   </div>;
 }
 
-function Discovery({ options }: { options: Option[] }) {
+function Discovery({ options, busy }: { options: Option[], busy: boolean }) {
   const qualified = options.filter(o => o.status !== "not_qualified" && o.configurations.length);
-  return <nav className="discovery" aria-label="Applications">{categories.map(item => {
+  return <nav className="discovery" aria-label="Applications" aria-busy={busy}>{categories.map(item => {
     const choices = qualified.filter(o => o.category === item);
     const price = startingPrice(choices);
     return <Link key={item.id} to={`/apps/${item.id}`} className={item.preview ? "showcase" : "directory-entry"}>
@@ -313,7 +313,7 @@ function Discovery({ options }: { options: Option[] }) {
       <div>
         <strong>{item.title}</strong>
         <p>{item.description}</p>
-        <span>{quantity(choices.length, item.id === "development" ? "environment" : "model")} · {price || (choices.length ? "Currently occupied" : "No offers yet")}</span>
+        <span>{busy ? "Checking live offers…" : <>{quantity(choices.length, item.id === "development" ? "environment" : "model")} · {price || (choices.length ? "Currently occupied" : "No offers yet")}</>}</span>
       </div>
       <ArrowRight className="explore" size={20}/>
     </Link>;
@@ -483,15 +483,15 @@ export function AppsCatalogPage() {
       <div ref={heading} className="apps-page-heading">
         <PageHeader title={selected ? optionName(selected) : category ? category.title : "Explore AI applications"}
           description={selected ? shortDescription(selected) : category ? category.description : "Choose a task, compare models and launch on a dedicated GPU."} />
-        {catalog.ready && !selected && <div className="model-search">
+        {(!category || catalog.ready) && !selected && <div className="model-search">
           <Search size={17} aria-hidden="true"/>
           <input type="search" aria-label="Search models and environments" placeholder="Search apps and models" value={search} onChange={e => setSearch(e.target.value)}/>
-          <span role="status">{search && quantity(shown.length, "result")}</span>
+          <span role="status">{search && catalog.ready && quantity(shown.length, "result")}</span>
         </div>}
       </div>
       {catalog.error && <ErrorState title="Applications unavailable" message={catalog.error.message} retry={catalog.reload} />}
-      {!catalog.ready && !catalog.error && <LoadingBlock label="Checking applications and model availability" />}
-      {catalog.ready && !category && !search && <Discovery options={catalog.options} />}
+      {!catalog.ready && !catalog.error && (category || search) && <LoadingBlock label="Checking applications and model availability" />}
+      {!category && !search && (catalog.ready || !catalog.error) && <Discovery options={catalog.options} busy={!catalog.ready} />}
       {catalog.ready && (category || search) && !selected && <section className="apps-stage apps-models" aria-label={`${category?.title ?? "Search"} choices`}>
         {!shown.length && <p>No matches. Try a model family or clear your search.</p>}
         {visual.length > 0 && <div className="model-gallery">{visual.map(option => <ModelCard key={option.id} option={option}/>)}</div>}

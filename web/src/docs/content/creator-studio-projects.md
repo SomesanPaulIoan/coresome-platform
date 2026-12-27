@@ -43,7 +43,13 @@ On the four-RTX 4090 Wan T2V-A14B profile, **Vertical Compact** includes a 193-f
 
 On a workspace that shows **Extend video**, open a completed video and select a qualified continuation length. Leave the prompt blank for automatic continuation, or describe the next action. Follow the same camera direction and apparent speed if the clip should feel like one shot. Review the estimate and choose **Extend and append**.
 
-The continuation is generated on the running image-to-video instance. The preview and separate MP4 keep the original sequence available. Use **Regenerate extension** where offered to replace the last take in another export. Detail and motion can shift at the cut even when the first-frame handoff is exact. A text-only configuration needs a separate image-to-video selection through Apps before this option is available.
+Choose **Extend video**, describe the next movement and choose whether to carry the visual direction forward. Review the additional native duration before submitting. The continuation is generated on the running image-to-video instance. The preview and separate MP4 keep the original sequence available. Use **Regenerate extension** where offered to replace the last take in another export. Detail and motion can shift at the cut even when the first-frame handoff is exact. A text-only configuration needs a separate image-to-video selection through Apps before this option is available.
+
+## Find media and measure a project
+
+Open **Media library** to search recent clips, exports and loops, preview images or listen to workspace audio. Filter by type to narrow the results. On an image-conditioned model, select a saved reference to use it in the current scene. You can reopen another project on the same instance and reuse that reference there. Add eligible workspace audio to a project without uploading another copy. Use File Manager for file operations. Removing or renaming a file in use can break the project that references it.
+
+Open **Project insights** to check how many scenes have generated clips and how long they play. Select **Download generation summary** for model, configuration, seed, native size, output size and available job timings. The computation estimate covers the takes on the timeline and uses the current instance rate. Replaced takes, planning, editing and export can add billable time. Check instance usage for the full rental.
 
 ## Prepare captions and audio
 

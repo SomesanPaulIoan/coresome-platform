@@ -233,13 +233,13 @@
     node.className = "message files-message" + (text ? " show" : "") + (error ? " error" : "");
   }
   function imageExtension(name) {
-    return /.(png|jpe?g|webp|gif)$/i.test(String(name || ""));
+    return /\.(png|jpe?g|webp|gif)$/i.test(String(name || ""));
   }
   function videoExtension(name) {
-    return /.(webm|mp4)$/i.test(String(name || ""));
+    return /\.(webm|mp4)$/i.test(String(name || ""));
   }
   function audioExtension(name) {
-    return /.(wav|mp3|m4a|flac|ogg|opus|webm|mp4)$/i.test(String(name || ""));
+    return /\.(wav|mp3|m4a|flac|ogg|opus|webm|mp4)$/i.test(String(name || ""));
   }
   document.querySelectorAll("[data-tool]").forEach(button => button.addEventListener("click", () => {
     const target = button.id === "audio-tool" && $("creator-export-settings").classList.contains("hidden") ? $("creator-assemble") : $(button.dataset.tool);
@@ -574,7 +574,7 @@
         ? "Generate clips from text and assemble them in Studio."
         : "Generate a short clip or connect scenes into a finished video.";
       $("subtitle").textContent = `${meta.creator_studio.name || "Wan 2.2 TI2V 5B"} · ${description}`;
-      window.mountCreatorStudio({ base, activity, caps: meta.creator_studio, request, planRequest, uploadFile: uploadFileChunked, message, bytes,
+      window.mountCreatorStudio({ base, activity, modelId:meta.selected_model_id, fileRequest, fileDownloadUrl, roots:FILE_ROOTS, caps: meta.creator_studio, request, planRequest, uploadFile: uploadFileChunked, message, bytes,
         modelReady: () => Boolean(meta.upstream_healthy && modelById(meta.selected_model_id)?.state === "ready"),
         openFiles: (opened) => {
           $("files-view").classList.toggle("hidden", !opened);
@@ -736,7 +736,7 @@
       const video = el("video");
       video.controls = true;
       video.playsInline = true;
-      video.preload = "metadata";
+      video.preload = "none";
       video.src = inlineUrl;
       item.appendChild(video);
     } else {
@@ -1124,7 +1124,7 @@
         });
         image.src = inline;
         preview.appendChild(image);
-      } else if (meta.kind === "audio" && audioExtension(entry.name)) {
+      } else if (audioExtension(entry.name) && (meta.kind === "audio" || !videoExtension(entry.name))) {
         const audio = el("audio");
         audio.controls = true;
         audio.preload = "metadata";
@@ -1133,7 +1133,7 @@
       } else if (videoExtension(entry.name)) {
         const video = el("video");
         video.controls = true;
-        video.preload = "metadata";
+        video.preload = "none";
         video.playsInline = true;
         video.src = inline;
         preview.appendChild(video);

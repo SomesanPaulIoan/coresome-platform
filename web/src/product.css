@@ -1109,3 +1109,6 @@ button:focus-visible {
 .instance-page .workspace-action-primary:enabled:hover {background:var(--action-hover)}
 .gpu-metrics-grid meter {width:100%;accent-color:var(--accent)}
 .state-block .work-progress {min-width:min(100%,260px)}
+
+/* Reserve the first viewport during route loading so the footer stays below it. */
+.public-content { min-height: calc(100svh - 56px); }

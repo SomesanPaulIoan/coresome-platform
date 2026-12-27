@@ -204,6 +204,9 @@ const server = createServer(async (request, response) => {
   });
   if (action === "extensions") {
     assert.equal(body.length, 81);
+    assert.match(body.prompt, /Glide forward at the same speed/);
+    assert.match(body.prompt, /constant|steady forward glide/);
+    assert.match(body.prompt, /subject, geometry, light and color/);
     const source = jobs.get(body.source_id);
     const clip = queue({ ...source.settings, title: "Flight continuation" });
     const assembly = videoJob({ ...source.settings, title: "Extended preview", extension_sequence: true }, "encoding", "assembly");
@@ -476,8 +479,9 @@ try {
     await expect(page.getByRole("button", { name: "Extend video", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Extend video", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "Extend video" })).toBeVisible();
+    await page.getByRole("combobox", {name:"Camera movement",exact:true}).selectOption({label:"Forward glide"});
     await page.getByLabel("Continuation prompt").fill("Glide forward at the same speed.");
-    await expect(page.getByText(/0[.]0090 of instance time/)).toBeVisible();
+    await expect(page.getByText(/0[.]009 of instance time/)).toBeVisible();
     await page.screenshot({ path: resolve(output, "studio-extend-dialog.jpg"), type: "jpeg", quality: 87 });
     await page.getByRole("button", { name: "Extend and append" }).click();
     await expect(page.locator("#creator-preview-state")).toHaveText("Extended preview", { timeout: 12000 });
