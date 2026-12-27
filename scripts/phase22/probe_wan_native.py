@@ -76,8 +76,10 @@ def main():
                     while process.poll() is None:
                         for gpu, measured in temperatures().items():
                             peaks[gpu] = tuple(map(max, zip(peaks[gpu], measured)))
-                        if time.monotonic() - started > WORKER_DEADLINE or max(sample[1] for sample in peaks.values()) >= 82:
-                            raise RuntimeError("The candidate reached its elapsed-time or temperature limit.")
+                        if max(sample[1] for sample in peaks.values()) >= 82:
+                            raise RuntimeError("The GPU temperature reached the 82 C safety limit.")
+                        if time.monotonic() - started > WORKER_DEADLINE:
+                            raise RuntimeError("The native worker elapsed-time limit was reached.")
                         time.sleep(2)
                     if process.returncode:
                         log.seek(0, 2)

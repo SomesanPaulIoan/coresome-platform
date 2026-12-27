@@ -286,8 +286,9 @@ class CreatorQueue:
             if kind in ("srt", "vtt") and output.get(f"{kind}_url"):
                 name = safe_name(output["filename"].removesuffix(".mp4") + "." + kind)
                 return media.open_owned(self.outputs, name), name
-            if kind in ("last-frame", "prepared") and job["kind"] == "video":
-                name = "last-frame.png" if kind == "last-frame" else "reference.png"
+            frame_files = {"start-frame": "start-frame.png", "last-frame": "last-frame.png", "prepared": "reference.png"}
+            if kind in frame_files and job["kind"] == "video":
+                name = frame_files[kind]
                 return media.open_owned(self.staging, object_id, name), name
         raise FileNotFoundError("Creator Studio media not found.")
 
@@ -587,6 +588,16 @@ class CreatorQueue:
                            instruction=text(body.get("instruction", ""), 2000, "Story idea"),
                            visual_guide=text(body.get("visual_guide", project.get("visual_guide", "")),
                                              500, "Visual direction"), canvas=canvas, scenes=scenes)
+            for name, label, choices in (
+                ("language", "Storyboard language", ("en", "ro", "de", "es", "fr")),
+                ("platform", "Destination", ("", "tiktok", "reels", "shorts", "youtube", "square")),
+            ):
+                value = body.get(name, project.get(name, choices[0]))
+                if value not in choices:
+                    raise ValueError(f"Choose a supported {label.lower()}.")
+                project[name] = value
+            project["characters"] = text(body.get("characters", project.get("characters", "")), 300,
+                                         "Recurring characters")
             duration = body.get("target_duration", project.get("target_duration"))
             if duration is not None and (type(duration) is not int or not 1 <= duration <= 120):
                 raise ValueError("Choose a target duration between 1 and 120 seconds.")
@@ -666,7 +677,7 @@ class CreatorQueue:
             return result
 
     def _scene_settings(self, project, scene, prior):
-        prompt = "\n".join(filter(None, (scene["visual_prompt"], project.get("visual_guide"),
+        prompt = "\n".join(filter(None, (scene["visual_prompt"], project.get("visual_guide"), project.get("characters"),
                                           scene["subject"], scene["environment"],
                                           scene["lighting"], scene["camera"], scene["continuity"])))
         # Per-scene field limits and the shared guide may together exceed the
@@ -688,6 +699,8 @@ class CreatorQueue:
         parts = [project["canvas"], values, prior]
         if project.get("visual_guide"):
             parts.append(project["visual_guide"])
+        if project.get("characters"):
+            parts.append({"characters": project["characters"]})
         return hashlib.sha256(json_value(parts).encode()).hexdigest()
 
     def _project_states(self, project):
@@ -1258,11 +1271,13 @@ class CreatorQueue:
         stage = self.staging / job_id
         stage.mkdir(mode=0o700)
         scratch = stage / "encoding.mp4"
+        continuity = opening = None
         try:
             self._check(job_id, space=True)
             if job["kind"] == "video":
                 sources = [self._generate(job, stage)]
-                continuity = stage / "last-frame.png" if self.image_conditioning else None
+                continuity = stage / "last-frame.png"
+                opening = stage / "start-frame.png"
             elif job["kind"] == "assembly":
                 sources = []
                 for clip in settings["clips"]:
@@ -1272,7 +1287,6 @@ class CreatorQueue:
                     if path.is_symlink():
                         raise ValueError("A source video is no longer available.")
                     sources.append((path, (saved["width"], saved["height"]), saved["frames"], saved["fps"]))
-                continuity = None
             self._state(job_id, "encoding")
             edit = settings.get("edit")
             if job["kind"] == "ambient":
@@ -1284,6 +1298,7 @@ class CreatorQueue:
             else:
                 output = media.encode_mp4(sources, scratch, (settings["output_width"], settings["output_height"]),
                                           settings["fps"], lambda: self._check(job_id, space=True), continuity=continuity,
+                                          opening=opening,
                                           edit=edit, audio_root=self.base,
                                           trim_boundaries=settings.get("extension_sequence", False) and not edit)
             filename = slug(settings["title"]) + "-" + job_id + ".mp4"
@@ -1308,6 +1323,7 @@ class CreatorQueue:
                                              for source in sources))
                 if continuity:
                     output["last_frame_url"] = f"api/creator/media/{job_id}/last-frame"
+                    output["start_frame_url"] = f"api/creator/media/{job_id}/start-frame"
                 job["output"] = output
                 self._finish(job, "completed")
         finally:

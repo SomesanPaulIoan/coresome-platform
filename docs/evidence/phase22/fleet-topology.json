@@ -1,0 +1,446 @@
+{
+  "observed_at": "2026-12-27T09:52:51.688413+00:00",
+  "source": "authoritative scheduler inventory",
+  "hosts": [
+    {
+      "rig": "rig1",
+      "cpu": "Intel(R) Core(TM) i9-10980XE CPU @ 3.00GHz",
+      "cpu_threads": 36,
+      "memory_mib": 128485,
+      "included_capacity_vcpus": 31,
+      "included_capacity_memory_mib": 115554,
+      "gpus": [
+        {
+          "slot": 1,
+          "model": "NVIDIA GeForce RTX 4080",
+          "nominal_vram_mib": 16376,
+          "qualified": true,
+          "power_limit_w": 320.0,
+          "physical_slot_group": 1,
+          "pcie": {
+            "gen_current": 3,
+            "gen_max": 3,
+            "width_current": 16,
+            "width_max": 16
+          },
+          "numa_node": 0,
+          "local_cpulist": "0-35",
+          "iommu_group": 7,
+          "shares_iommu_group_with_gpus": false,
+          "shares_pcie_parent_with_gpus": false,
+          "shares_pcie_root_with_gpus": false
+        },
+        {
+          "slot": 2,
+          "model": "NVIDIA GeForce RTX 4080 SUPER",
+          "nominal_vram_mib": 16376,
+          "qualified": true,
+          "power_limit_w": 320.0,
+          "physical_slot_group": 2,
+          "pcie": {
+            "gen_current": 3,
+            "gen_max": 3,
+            "width_current": 16,
+            "width_max": 16
+          },
+          "numa_node": 0,
+          "local_cpulist": "0-35",
+          "iommu_group": 5,
+          "shares_iommu_group_with_gpus": false,
+          "shares_pcie_parent_with_gpus": false,
+          "shares_pcie_root_with_gpus": false
+        },
+        {
+          "slot": 3,
+          "model": "NVIDIA GeForce RTX 4080 SUPER",
+          "nominal_vram_mib": 16376,
+          "qualified": true,
+          "power_limit_w": 320.0,
+          "physical_slot_group": 3,
+          "pcie": {
+            "gen_current": 3,
+            "gen_max": 3,
+            "width_current": 8,
+            "width_max": 16
+          },
+          "numa_node": 0,
+          "local_cpulist": "0-35",
+          "iommu_group": 2,
+          "shares_iommu_group_with_gpus": false,
+          "shares_pcie_parent_with_gpus": false,
+          "shares_pcie_root_with_gpus": false
+        },
+        {
+          "slot": 4,
+          "model": "NVIDIA GeForce RTX 4080 SUPER",
+          "nominal_vram_mib": 16376,
+          "qualified": true,
+          "power_limit_w": 320.0,
+          "physical_slot_group": 4,
+          "pcie": {
+            "gen_current": 3,
+            "gen_max": 3,
+            "width_current": 8,
+            "width_max": 16
+          },
+          "numa_node": 0,
+          "local_cpulist": "0-35",
+          "iommu_group": 3,
+          "shares_iommu_group_with_gpus": false,
+          "shares_pcie_parent_with_gpus": false,
+          "shares_pcie_root_with_gpus": false
+        }
+      ]
+    },
+    {
+      "rig": "rig2",
+      "cpu": "AMD EPYC 7402P 24-Core Processor",
+      "cpu_threads": 48,
+      "memory_mib": 128658,
+      "included_capacity_vcpus": 40,
+      "included_capacity_memory_mib": 111791,
+      "gpus": [
+        {
+          "slot": 1,
+          "model": "NVIDIA GeForce RTX 4090",
+          "nominal_vram_mib": 24564,
+          "qualified": true,
+          "power_limit_w": 320.0,
+          "physical_slot_group": 1,
+          "pcie": {
+            "gen_current": 4,
+            "gen_max": 4,
+            "width_current": 8,
+            "width_max": 16
+          },
+          "numa_node": -1,
+          "local_cpulist": "0-47",
+          "iommu_group": 49,
+          "shares_iommu_group_with_gpus": false,
+          "shares_pcie_parent_with_gpus": false,
+          "shares_pcie_root_with_gpus": false
+        },
+        {
+          "slot": 2,
+          "model": "NVIDIA GeForce RTX 4090",
+          "nominal_vram_mib": 24564,
+          "qualified": true,
+          "power_limit_w": 320.0,
+          "physical_slot_group": 2,
+          "pcie": {
+            "gen_current": 4,
+            "gen_max": 4,
+            "width_current": 16,
+            "width_max": 16
+          },
+          "numa_node": -1,
+          "local_cpulist": "0-47",
+          "iommu_group": 13,
+          "shares_iommu_group_with_gpus": false,
+          "shares_pcie_parent_with_gpus": false,
+          "shares_pcie_root_with_gpus": false
+        },
+        {
+          "slot": 3,
+          "model": "NVIDIA GeForce RTX 4090",
+          "nominal_vram_mib": 24564,
+          "qualified": true,
+          "power_limit_w": 320.0,
+          "physical_slot_group": 3,
+          "pcie": {
+            "gen_current": 3,
+            "gen_max": 3,
+            "width_current": 16,
+            "width_max": 16
+          },
+          "numa_node": -1,
+          "local_cpulist": "0-47",
+          "iommu_group": 15,
+          "shares_iommu_group_with_gpus": false,
+          "shares_pcie_parent_with_gpus": false,
+          "shares_pcie_root_with_gpus": false
+        },
+        {
+          "slot": 4,
+          "model": "NVIDIA GeForce RTX 4090",
+          "nominal_vram_mib": 24564,
+          "qualified": true,
+          "power_limit_w": 320.0,
+          "physical_slot_group": 4,
+          "pcie": {
+            "gen_current": 4,
+            "gen_max": 4,
+            "width_current": 16,
+            "width_max": 16
+          },
+          "numa_node": -1,
+          "local_cpulist": "0-47",
+          "iommu_group": 0,
+          "shares_iommu_group_with_gpus": false,
+          "shares_pcie_parent_with_gpus": false,
+          "shares_pcie_root_with_gpus": false
+        },
+        {
+          "slot": 5,
+          "model": "NVIDIA GeForce RTX 4090",
+          "nominal_vram_mib": 24564,
+          "qualified": true,
+          "power_limit_w": 320.0,
+          "physical_slot_group": 5,
+          "pcie": {
+            "gen_current": 4,
+            "gen_max": 4,
+            "width_current": 16,
+            "width_max": 16
+          },
+          "numa_node": -1,
+          "local_cpulist": "0-47",
+          "iommu_group": 2,
+          "shares_iommu_group_with_gpus": false,
+          "shares_pcie_parent_with_gpus": false,
+          "shares_pcie_root_with_gpus": false
+        }
+      ]
+    },
+    {
+      "rig": "rig3",
+      "cpu": "AMD EPYC 7402 24-Core Processor",
+      "cpu_threads": 48,
+      "memory_mib": 128762,
+      "included_capacity_vcpus": 43,
+      "included_capacity_memory_mib": 112646,
+      "gpus": [
+        {
+          "slot": 1,
+          "model": "NVIDIA GeForce RTX 5080",
+          "nominal_vram_mib": 16303,
+          "qualified": true,
+          "power_limit_w": 320.0,
+          "physical_slot_group": 1,
+          "pcie": {
+            "gen_current": 3,
+            "gen_max": 3,
+            "width_current": 16,
+            "width_max": 16
+          },
+          "numa_node": 3,
+          "local_cpulist": "18-23,42-47",
+          "iommu_group": 47,
+          "shares_iommu_group_with_gpus": false,
+          "shares_pcie_parent_with_gpus": false,
+          "shares_pcie_root_with_gpus": false
+        },
+        {
+          "slot": 2,
+          "model": "NVIDIA GeForce RTX 5080",
+          "nominal_vram_mib": 16303,
+          "qualified": true,
+          "power_limit_w": 320.0,
+          "physical_slot_group": 2,
+          "pcie": {
+            "gen_current": 3,
+            "gen_max": 3,
+            "width_current": 16,
+            "width_max": 16
+          },
+          "numa_node": 2,
+          "local_cpulist": "12-17,36-41",
+          "iommu_group": 30,
+          "shares_iommu_group_with_gpus": false,
+          "shares_pcie_parent_with_gpus": false,
+          "shares_pcie_root_with_gpus": false
+        },
+        {
+          "slot": 3,
+          "model": "NVIDIA GeForce RTX 5080",
+          "nominal_vram_mib": 16303,
+          "qualified": true,
+          "power_limit_w": 320.0,
+          "physical_slot_group": 3,
+          "pcie": {
+            "gen_current": 3,
+            "gen_max": 3,
+            "width_current": 8,
+            "width_max": 16
+          },
+          "numa_node": 2,
+          "local_cpulist": "12-17,36-41",
+          "iommu_group": 32,
+          "shares_iommu_group_with_gpus": true,
+          "shares_pcie_parent_with_gpus": false,
+          "shares_pcie_root_with_gpus": false
+        },
+        {
+          "slot": 4,
+          "model": "NVIDIA GeForce RTX 5080",
+          "nominal_vram_mib": 16303,
+          "qualified": true,
+          "power_limit_w": 320.0,
+          "physical_slot_group": 3,
+          "pcie": {
+            "gen_current": 3,
+            "gen_max": 3,
+            "width_current": 8,
+            "width_max": 16
+          },
+          "numa_node": 2,
+          "local_cpulist": "12-17,36-41",
+          "iommu_group": 32,
+          "shares_iommu_group_with_gpus": true,
+          "shares_pcie_parent_with_gpus": false,
+          "shares_pcie_root_with_gpus": false
+        },
+        {
+          "slot": 5,
+          "model": "NVIDIA GeForce RTX 5080",
+          "nominal_vram_mib": 16303,
+          "qualified": true,
+          "power_limit_w": 320.0,
+          "physical_slot_group": 4,
+          "pcie": {
+            "gen_current": 3,
+            "gen_max": 3,
+            "width_current": 8,
+            "width_max": 16
+          },
+          "numa_node": 1,
+          "local_cpulist": "6-11,30-35",
+          "iommu_group": 15,
+          "shares_iommu_group_with_gpus": false,
+          "shares_pcie_parent_with_gpus": false,
+          "shares_pcie_root_with_gpus": false
+        },
+        {
+          "slot": 6,
+          "model": "NVIDIA GeForce RTX 5080",
+          "nominal_vram_mib": 16303,
+          "qualified": true,
+          "power_limit_w": 320.0,
+          "physical_slot_group": 5,
+          "pcie": {
+            "gen_current": 3,
+            "gen_max": 3,
+            "width_current": 8,
+            "width_max": 16
+          },
+          "numa_node": 0,
+          "local_cpulist": "0-5,24-29",
+          "iommu_group": 0,
+          "shares_iommu_group_with_gpus": false,
+          "shares_pcie_parent_with_gpus": false,
+          "shares_pcie_root_with_gpus": false
+        }
+      ]
+    },
+    {
+      "rig": "rig4",
+      "cpu": "AMD EPYC 7402 24-Core Processor",
+      "cpu_threads": 48,
+      "memory_mib": 128762,
+      "included_capacity_vcpus": 43,
+      "included_capacity_memory_mib": 113364,
+      "gpus": [
+        {
+          "slot": 1,
+          "model": "NVIDIA GeForce RTX 5080",
+          "nominal_vram_mib": 16303,
+          "qualified": true,
+          "power_limit_w": 320.0,
+          "physical_slot_group": 1,
+          "pcie": {
+            "gen_current": 3,
+            "gen_max": 3,
+            "width_current": 16,
+            "width_max": 16
+          },
+          "numa_node": 3,
+          "local_cpulist": "18-23,42-47",
+          "iommu_group": 47,
+          "shares_iommu_group_with_gpus": false,
+          "shares_pcie_parent_with_gpus": false,
+          "shares_pcie_root_with_gpus": false
+        },
+        {
+          "slot": 2,
+          "model": "NVIDIA GeForce RTX 5080",
+          "nominal_vram_mib": 16303,
+          "qualified": true,
+          "power_limit_w": 320.0,
+          "physical_slot_group": 2,
+          "pcie": {
+            "gen_current": 3,
+            "gen_max": 3,
+            "width_current": 16,
+            "width_max": 16
+          },
+          "numa_node": 2,
+          "local_cpulist": "12-17,36-41",
+          "iommu_group": 30,
+          "shares_iommu_group_with_gpus": false,
+          "shares_pcie_parent_with_gpus": false,
+          "shares_pcie_root_with_gpus": false
+        },
+        {
+          "slot": 3,
+          "model": "NVIDIA GeForce RTX 5080",
+          "nominal_vram_mib": 16303,
+          "qualified": true,
+          "power_limit_w": 320.0,
+          "physical_slot_group": 3,
+          "pcie": {
+            "gen_current": 2,
+            "gen_max": 2,
+            "width_current": 16,
+            "width_max": 16
+          },
+          "numa_node": 2,
+          "local_cpulist": "12-17,36-41",
+          "iommu_group": 32,
+          "shares_iommu_group_with_gpus": false,
+          "shares_pcie_parent_with_gpus": false,
+          "shares_pcie_root_with_gpus": false
+        },
+        {
+          "slot": 4,
+          "model": "NVIDIA GeForce RTX 5080",
+          "nominal_vram_mib": 16303,
+          "qualified": true,
+          "power_limit_w": 320.0,
+          "physical_slot_group": 4,
+          "pcie": {
+            "gen_current": 3,
+            "gen_max": 3,
+            "width_current": 8,
+            "width_max": 16
+          },
+          "numa_node": 1,
+          "local_cpulist": "6-11,30-35",
+          "iommu_group": 15,
+          "shares_iommu_group_with_gpus": false,
+          "shares_pcie_parent_with_gpus": false,
+          "shares_pcie_root_with_gpus": false
+        },
+        {
+          "slot": 5,
+          "model": "NVIDIA GeForce RTX 5080",
+          "nominal_vram_mib": 16303,
+          "qualified": true,
+          "power_limit_w": 320.0,
+          "physical_slot_group": 5,
+          "pcie": {
+            "gen_current": 3,
+            "gen_max": 3,
+            "width_current": 16,
+            "width_max": 16
+          },
+          "numa_node": 0,
+          "local_cpulist": "0-5,24-29",
+          "iommu_group": 0,
+          "shares_iommu_group_with_gpus": false,
+          "shares_pcie_parent_with_gpus": false,
+          "shares_pcie_root_with_gpus": false
+        }
+      ]
+    }
+  ]
+}

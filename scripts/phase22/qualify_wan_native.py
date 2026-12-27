@@ -30,6 +30,18 @@ CASES = {
 }
 GPU = "NVIDIA GeForce RTX 4090"
 WORKER_DEADLINES = {49: 850, 81: 1050, 121: 1050, 161: 1750, 193: 1750}
+MEDIA_BASE = "1bab4f7"
+MEDIA_CLOCK_OLD = 'options={"movflags": "+faststart"}'
+MEDIA_CLOCK_FIXED = 'options={"movflags": "+faststart", "movie_timescale": "48000"}'
+
+
+def exact_clock_exporter():
+    source = subprocess.check_output(
+        ["git", "show", f"{MEDIA_BASE}:coresome/creator_media.py"], cwd=ROOT, text=True, timeout=10,
+    )
+    if source.count(MEDIA_CLOCK_OLD) != 1:
+        raise RuntimeError("The installed MP4 exporter no longer matches the qualification base.")
+    return source.replace(MEDIA_CLOCK_OLD, MEDIA_CLOCK_FIXED)
 
 
 def preflight(bridge, caches, wait_seconds):
@@ -67,6 +79,7 @@ def main():
         parser.error("Choose an output directory without an existing record for this case.")
     modules = ("creator_a14b", "creator_capabilities", "creator_media", "creator_qwen_image", "creator_wan_i2v")
     files = {f"{name}.py": (ROOT / "coresome" / f"{name}.py").read_text() for name in modules}
+    files["creator_media.py"] = exact_clock_exporter()
     probe = "\n".join((
         f"MODULES = {files!r}", f"CASE = {(width, height, frames)!r}", f"OUTPUT_SIZE = {output!r}",
         f"WORKER_DEADLINE = {WORKER_DEADLINES[frames]}",
@@ -74,6 +87,7 @@ def main():
     ))
     caches = {cache_id: caps.WAN_REVISION for cache_id in ("wan2.2-ti2v-5b", caps.A14B_CACHE)}
     bridge = ControlBridge(Path.home() / ".ssh/pcg-hostinger-edge-ed25519", "100.119.169.43")
+    started = time.monotonic()
     try:
         capacity = preflight(bridge, caches, args.wait)
         with tempfile.TemporaryDirectory(prefix="coresome-wan-native-") as directory:
@@ -104,6 +118,26 @@ def main():
         destination.mkdir(parents=True)
         (destination / "sample.mp4").write_bytes(artifact)
         (destination / "benchmark.json").write_text(json.dumps(result, indent=2) + "\n")
+    except (RuntimeError, TimeoutError) as error:
+        detail = str(error).lower()
+        reasons = {
+            "out of memory": "GPU memory exhausted",
+            "duration does not match": "MP4 duration verification failed",
+            "gpu temperature reached": "GPU temperature safety limit reached",
+            "native worker elapsed-time limit": "Native worker elapsed-time limit reached",
+            "timeout": "Qualification timeout",
+            "timed out": "Qualification timeout",
+            "idle rig 2": "Required idle GPU capacity unavailable",
+        }
+        category = next((value for phrase, value in reasons.items() if phrase in detail), "Qualification did not complete")
+        attempts = args.output / "attempts"
+        attempts.mkdir(parents=True, exist_ok=True)
+        with (attempts / f"{label}-{time.time_ns()}.json").open("x") as record:
+            json.dump({"case": args.case, "requested_gpu_count": 4, "requested_gpu_model": GPU,
+                       "accepted": False, "reason": category,
+                       "attempt_wall_seconds": round(time.monotonic() - started, 3)}, record, indent=2)
+            record.write("\n")
+        raise
     finally:
         bridge.close()
 

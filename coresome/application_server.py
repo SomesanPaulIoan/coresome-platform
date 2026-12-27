@@ -487,12 +487,23 @@ def _run_playground(payload, port, session):
         if not resident:
             send({"type": "loading"})
             warm_started = time.monotonic()
-            body = {"model": payload["model"], "prompt": "Ready", "raw": True, "stream": False,
+            body = {"model": payload["model"], "prompt": "Ready", "raw": True, "stream": True,
                     "options": {"num_ctx": payload["options"]["num_ctx"], "num_predict": 1}}
             with closing(connect(min(CHAT_DEADLINE, 70))) as warm:
-                warm.request("POST", "/api/generate", json.dumps(body).encode(), {"Content-Type": "application/json"})
+                warm.request("POST", "/api/generate", json.dumps(body).encode(),
+                             {"Content-Type": "application/json", "Connection": "close"})
                 with warm.getresponse() as response:
-                    if response.status != 200 or json.loads(response.read(65536)).get("done") is not True:
+                    if response.status != 200:
+                        raise ValueError
+                    consumed = 0
+                    while raw := response.readline(8193):
+                        consumed += len(raw)
+                        event = json.loads(raw)
+                        if len(raw) > 8192 or consumed > 32768 or event.get("error"):
+                            raise ValueError
+                        if event.get("done") is True:
+                            break
+                    else:
                         raise ValueError
             warm_seconds = round(time.monotonic() - warm_started, 3)
         with closing(connect(CHAT_DEADLINE)) as connection:

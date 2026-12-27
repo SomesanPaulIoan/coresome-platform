@@ -443,6 +443,10 @@ try {
     await expect(page.locator("#creator-preview-state")).toHaveText("Ambient loop", { timeout: 12000 });
     await page.getByRole("button", { name: "Studio", exact: true }).click();
     await page.getByLabel("Project title").fill("Saved automatically");
+    await page.getByText("Audience and characters", { exact: true }).click();
+    await page.getByLabel("Storyboard language").selectOption("ro");
+    await page.getByLabel("Destination").selectOption("reels");
+    await page.getByLabel("Recurring characters").fill("A keeper in a blue coat.");
     await expect(page.locator("#creator-save-state")).toHaveText("Saved");
     await page.getByLabel("Scene caption").fill("This scene opens over the river.");
     await page.getByText("Audio and export settings").click();

@@ -18,6 +18,19 @@ from tools.live_qualification import ControlBridge, qualify_case, request_ok
 from tools.phase3d_creative_qualification import CREATIVE_PERSISTENCE_PROBE
 
 
+CREATOR_PROJECT_PERSISTENCE = CREATIVE_PERSISTENCE_PROBE.replace(
+    'print("CORESOME_QUALIFICATION_JSON="',
+    '''import sqlite3
+database = Path("/workspace/.coresome-creator-qualification/studio.sqlite3")
+with sqlite3.connect(database.as_uri() + "?mode=ro", uri=True) as db:
+    project = db.execute("SELECT id, version, data FROM projects").fetchall()
+    if len(project) != 1 or len(json.loads(project[0][2])["scenes"]) != 3:
+        raise RuntimeError("The saved project or its scenes are missing.")
+outputs["creator-project-state"] = hashlib.sha256(json.dumps(project).encode()).hexdigest()
+print("CORESOME_QUALIFICATION_JSON="''',
+)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
@@ -58,7 +71,7 @@ def main():
                 template_version="phase5s", cuda_version="12.8", suite="creator-video-extension",
                 rig="rig2", gpu_models=["NVIDIA GeForce RTX 4090"], gpu_count=1, model_id=caps.WAN_SCOPE,
                 model_cache_ids=list(cache), model_cache_revisions=cache, custom_script=probe,
-                workload_timeout_s=930, persistent_output_probe=CREATIVE_PERSISTENCE_PROBE if args.stop_start else None,
+                workload_timeout_s=930, persistent_output_probe=CREATOR_PROJECT_PERSISTENCE if args.stop_start else None,
             )
         after = request_ok(bridge, "GET", "/api/v1/overview")[1]
         claims_after = {card["uuid"]: card["instance_id"] for card in after["gpus"]

@@ -33,6 +33,7 @@ class StudioProjects(unittest.TestCase):
     def test_project_archive_copy_and_variant_selection(self):
         project = self.queue.save_project({
             "request_id": uid(), "title": "Original", "target_duration": 15, "canvas": {"aspect": "9:16"},
+            "language": "ro", "platform": "reels", "characters": "A keeper in a blue coat.",
             "scenes": [{"id": uid(), "title": "A lighthouse", "visual_prompt": "Walk toward the lighthouse.", "seed": 12}],
         })
         self.assertEqual(project["created_at"], project["updated_at"])
@@ -43,6 +44,7 @@ class StudioProjects(unittest.TestCase):
             job = self.queue._take()
             self.assertEqual(job["id"], selection["jobs"][0])
             self.assertEqual(job["settings"]["seed"], 12)
+            self.assertIn("A keeper in a blue coat.", job["settings"]["prompt"])
             ids.append(job["id"])
             with self.queue.transaction():
                 self.queue._finish(job, "completed")
@@ -63,6 +65,7 @@ class StudioProjects(unittest.TestCase):
         self.assertNotEqual(copied["scenes"][0]["id"], archived["scenes"][0]["id"])
         self.assertIsNone(copied["scenes"][0]["job_id"])
         self.assertEqual(copied["target_duration"], 15)
+        self.assertEqual((copied["language"], copied["platform"]), ("ro", "reels"))
 
     def test_pause_cancel_waiting_and_deterministic_storyboard(self):
         self.queue.submit({"request_id": uid(), "prompt": "The water glows."})
@@ -151,8 +154,12 @@ class StudioProjects(unittest.TestCase):
             for packet in video.encode():
                 output.mux(packet)
         target = self.queue.base / "output" / "duration.mp4"
-        result = creator_media.encode_mp4([(source, size, 121, 16)], target, size, 16, lambda: None)
+        opening = target.parent / "opening.png"
+        final = target.parent / "final.png"
+        result = creator_media.encode_mp4([(source, size, 121, 16)], target, size, 16, lambda: None,
+                                          opening=opening, continuity=final)
         self.assertEqual(result["frames"], 121)
+        self.assertNotEqual(opening.read_bytes(), final.read_bytes())
         with av.open(str(target)) as verified:
             stream = verified.streams.video[0]
             self.assertEqual(stream.duration * stream.time_base, Fraction(121, 16))
@@ -181,6 +188,13 @@ class StudioProjects(unittest.TestCase):
         finished = self.queue.get_job(assembly["id"])
         self.assertEqual(finished["state"], "completed")
         self.assertEqual(finished["output"]["frames"], 98)
+        loop = self.queue.ambient_loop({"request_id": uid(), "source_id": assembly["id"], "repeats": 3})
+        scheduled_loop = self.queue._take()
+        self.assertEqual(scheduled_loop["id"], loop["id"])
+        self.queue._process(scheduled_loop)
+        finished_loop = self.queue.get_job(loop["id"])
+        self.assertEqual(finished_loop["state"], "completed")
+        self.assertEqual(finished_loop["output"]["frames"], 294)
 
 
 class AdvancedWorkflows(unittest.TestCase):
@@ -243,7 +257,10 @@ class AdvancedWorkflows(unittest.TestCase):
                 data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 observed.append((self.path, data))
                 if self.path == "/api/generate":
-                    self.reply({"done": True})
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/x-ndjson")
+                    self.end_headers()
+                    self.wfile.write(b'{"response":"Ready"}\n{"done":true}\n')
                     return
                 self.send_response(200)
                 self.send_header("Content-Type", "application/x-ndjson")
@@ -279,3 +296,4 @@ class AdvancedWorkflows(unittest.TestCase):
                 release.set()
         self.assertEqual([path for path, _ in observed], ["/api/generate", "/api/chat"])
         self.assertEqual(observed[0][1]["options"]["num_predict"], 1)
+        self.assertTrue(observed[0][1]["stream"])

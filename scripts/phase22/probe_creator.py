@@ -18,9 +18,18 @@ from PIL import Image, ImageDraw
 
 
 CANDIDATE_SERVER = """
+import os
 import traceback
+from pathlib import Path
 import application_server as app
 app.APP_PORT = 8901
+initialize_paths = app.CreatorQueue._initialize_paths
+def candidate_paths(queue):
+    queue.private = Path(os.environ["CANDIDATE_CREATOR_STATE"])
+    queue.references = queue.private / "references"
+    queue.staging = queue.private / "staging"
+    initialize_paths(queue)
+app.CreatorQueue._initialize_paths = candidate_paths
 queue = app._creator()
 original = queue._process
 def process(job):
@@ -56,9 +65,62 @@ def wait(job_id):
     raise RuntimeError("The candidate job reached its time limit.")
 
 
+def verify_cancellation(scenario):
+    job = request("/api/creator/jobs", {"title": "Cancellation check", "prompt": scenario, "aspect": "9:16",
+                                        "length": 49, "steps": 16, "seed": 91022})
+    route = "/api/creator/jobs/" + job["id"]
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        with urllib.request.urlopen("http://127.0.0.1:8188/queue", timeout=5) as response:
+            running = json.load(response)["queue_running"]
+        if any(item[1] == job["id"] for item in running):
+            break
+        time.sleep(0.3)
+    else:
+        raise RuntimeError("The cancellation canary did not enter the generation stage.")
+    request(route + "/cancel", {})
+    deadline = time.monotonic() + 45
+    while time.monotonic() < deadline:
+        state = request(route)["state"]
+        if state == "cancelled":
+            return True
+        if state in ("completed", "failed"):
+            break
+        time.sleep(0.5)
+    raise RuntimeError("The GPU job did not confirm cancellation.")
+
+
 def artifact(path):
     data = path.read_bytes()
     return {"content": base64.b64encode(data).decode("ascii"), "sha256": hashlib.sha256(data).hexdigest()}
+
+
+def measure_image_motion(before, after):
+    a, b = [np.asarray(image.convert("L"), dtype=np.float64) for image in (before, after)]
+    tiles, deltas = [], []
+    window = np.outer(np.hanning(24), np.hanning(24))
+    for top in (12, 52, 92):
+        for left in (0, 24, 48):
+            x, y = [image[top:top + 24, left:left + 24] for image in (a, b)]
+            if min(x.std(), y.std()) < 4:
+                continue
+            x_fft, y_fft = [np.fft.fft2((tile - tile.mean()) * window) for tile in (x, y)]
+            cross = y_fft * np.conj(x_fft)
+            correlation = np.fft.fftshift(np.fft.ifft2(cross / np.maximum(np.abs(cross), 1e-9)).real)
+            candidates = correlation[6:19, 6:19]
+            row, column = np.unravel_index(candidates.argmax(), candidates.shape)
+            if candidates[row, column] < 0.15:
+                continue
+            tiles.append((left + 12 - 36, top + 12 - 64))
+            deltas.append((int(column) - 6, int(row) - 6))
+    if not deltas:
+        return {"tracked_tiles": 0}
+    vectors = np.asarray(deltas)
+    centers = np.asarray(tiles)
+    radial = np.sum(vectors * centers, axis=1) / np.maximum(np.linalg.norm(centers, axis=1), 1)
+    return {"tracked_tiles": len(deltas), "median_screen_shift_xy": np.median(vectors, axis=0).tolist(),
+            "median_speed_pixels": round(float(np.median(np.linalg.norm(vectors, axis=1))), 3),
+            "median_radial_outward_pixels": round(float(np.median(radial)), 3)}
 
 
 def main():
@@ -70,6 +132,7 @@ def main():
     )
     with tempfile.TemporaryDirectory(prefix="creator-phase22-", dir="/workspace") as temporary:
         root = Path(temporary)
+        candidate_state = Path("/workspace/.coresome-creator-qualification")
         for name, content in MODULES.items():
             (root / name).write_text(content)
         sys.path.insert(0, temporary)
@@ -80,6 +143,7 @@ def main():
                                        **os.environ, "CORESOME_APPLICATION_KIND": "comfyui",
                                        "CORESOME_COMFY_PROFILE": "video", "CORESOME_UPSTREAM_PORT": "8188",
                                        "CORESOME_SELECTED_MODEL_ID": "comfyui-video-wan22-ti2v-5b",
+                                       "CANDIDATE_CREATOR_STATE": str(candidate_state),
                                    })
         try:
             diagnostics = {}
@@ -102,6 +166,7 @@ def main():
                 "prompt": scenario, "canvas": {"aspect": "9:16"}, "lengths": [81] * 3,
             })
             assert len(storyboard["scenes"]) == 3
+            storyboard["scenes"][0].update(visual_prompt=scenario, seed=91023)
             project = request("/api/creator/projects/save", {
                 "title": "Lantern Cove", "instruction": scenario, "target_duration": 30, "canvas": {"aspect": "9:16"},
                 "scenes": [{"id": str(uuid.uuid4()), **scene, "length": 81} for scene in storyboard["scenes"]],
@@ -109,8 +174,10 @@ def main():
             new_order = [project["scenes"][0], project["scenes"][2], project["scenes"][1]]
             updated = request("/api/creator/projects/save", {**project, "scenes": new_order})
             assert [scene["id"] for scene in updated["scenes"]] == [scene["id"] for scene in new_order]
-            head = wait(request("/api/creator/jobs", {"title": "Lantern Cove", "prompt": scenario, "aspect": "9:16",
-                                                     "length": 81, "steps": 20, "seed": 91023})["id"])
+            cancellation = verify_cancellation(scenario)
+            queued = request("/api/creator/projects/generate", {"id": updated["id"], "version": updated["version"],
+                                                                "scene_id": updated["scenes"][0]["id"]})
+            head = wait(queued["jobs"][0])
             clips = [head]
             final = head
             estimates = []
@@ -125,8 +192,17 @@ def main():
                 estimates.append(estimate["generation_seconds"])
             assert final["output"]["duration_seconds"] >= 30
             assert (final["output"]["width"], final["output"]["height"], final["output"]["fps"]) == (468, 832, 24)
+            alternate = request("/api/creator/extensions", {
+                "source_id": final["id"], "replace_last": True, "length": 81, "seed": 92001,
+                "prompt": scenario + " The camera follows the beach at the same low altitude.",
+            })
+            replacement = wait(alternate["clip_id"])
+            alternate_edit = wait(alternate["assembly_id"])
+            assert alternate_edit["settings"]["clips"] == [clip["id"] for clip in clips[:-1]] + [replacement["id"]]
+            assert request("/api/creator/jobs/" + final["id"])["output"] == final["output"]
+            assert request("/api/creator/jobs/" + clips[-1]["id"])["output"] == clips[-1]["output"]
             for previous, current in zip(clips, clips[1:]):
-                stage = Path("/workspace/.coresome-creator/staging")
+                stage = candidate_state / "staging"
                 a = stage / previous["id"] / "last-frame.png"
                 b = stage / current["id"] / "reference.png"
                 with Image.open(a) as final_frame, Image.open(b) as first_frame:
@@ -155,7 +231,9 @@ def main():
                 levels = [np.asarray(image, dtype=np.int16) for image in images]
                 differences = [round(float(np.abs(a - b).mean()), 3) for a, b in zip(levels, levels[1:])]
                 seams.append({"boundary_frame": n, "before_mean_rgb_delta": differences[0],
-                              "boundary_mean_rgb_delta": differences[1], "after_mean_rgb_delta": differences[2]})
+                              "boundary_mean_rgb_delta": differences[1], "after_mean_rgb_delta": differences[2],
+                              "motion_at_72x128": {label: measure_image_motion(a, b)
+                                                    for label, a, b in zip(("before", "boundary", "after"), images, images[1:])}})
                 for column, image in enumerate(images):
                     strips.paste(image, (column * 82, index * 144 + 8))
                 draw.text((338, index * 144 + 12), f"Seam {index + 1}\nFrame {n}\nMean RGB delta {differences[1]}", fill="white")
@@ -189,7 +267,8 @@ def main():
                 "estimated_extension_seconds": estimates, "elapsed_seconds": round(time.monotonic() - started, 3),
                 "exact_native_frame_handoffs": len(clips) - 1, "seams": seams, "storyboard_generated": True,
                 "storyboard_source": storyboard.get("source", "local_model"), "storyboard_reordered": True,
-                "audio_caption_demo": bool(NARRATION), "artifacts": files,
+                "earlier_sequence_and_clip_preserved": True,
+                "confirmed_gpu_job_cancellation": cancellation, "audio_caption_demo": bool(NARRATION), "artifacts": files,
             }))
         finally:
             process.terminate()

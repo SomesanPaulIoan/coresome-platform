@@ -271,6 +271,13 @@ class GatewayApplicationProxyTests(unittest.TestCase):
         )
         with self.assertRaises(ServiceClientError):
             Handler._application_filename("\n")
+        self.assertEqual(
+            Handler._application_file_path("/Training/input/customer.jsonl", application_kind="training"),
+            "/Training/input/customer.jsonl",
+        )
+        for path in ("/Training/runs/result.safetensors", "/ComfyUI/input/image.png", "/Training/input/../result"):
+            with self.assertRaises(ServiceClientError):
+                Handler._application_file_path(path, application_kind="training")
 
     def test_streaming_zip_records_round_trip(self) -> None:
         payload = b"real generated image bytes"
@@ -860,6 +867,12 @@ class GatewayHttpTests(unittest.TestCase):
                     url + "/jobs", data=b"{}", headers=headers(owner),
                 ), timeout=5)
             self.assertEqual(denied.exception.code, 403)
+            for path in ("chat/stream", "training/validate"):
+                with self.assertRaises(urllib.error.HTTPError) as denied:
+                    urllib.request.urlopen(urllib.request.Request(
+                        url.removesuffix("creator") + path, data=b"{}", headers=headers(owner, csrf=True),
+                    ), timeout=5)
+                self.assertEqual(denied.exception.code, 404)
             transport.assert_not_called()
             for request in (
                 urllib.request.Request(url + "/media/abcd/video?download=1", headers=headers(owner)),

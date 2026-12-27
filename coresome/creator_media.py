@@ -19,6 +19,9 @@ MAX_AUDIO_BYTES = 32 * 1024**2
 AUDIO_RATE = 48000
 AUDIO_FORMATS = {".wav": "wav", ".mp3": "mp3", ".flac": "flac", ".oga": "ogg", ".ogg": "ogg",
                  ".opus": "ogg", ".aac": "aac", ".m4a": "mov", ".webm": "matroska"}
+# The default millisecond movie clock can truncate a partial millisecond in
+# the edit list. The 48 kHz clock represents every supported video rate.
+MP4_OPTIONS = {"movflags": "+faststart", "movie_timescale": "48000"}
 
 
 @contextmanager
@@ -215,14 +218,15 @@ def _mix_audio(root, tracks, seconds, check):
     return music
 
 
-def encode_mp4(sources, target, size, fps, check, *, continuity=None, edit=None, audio_root=None,
+def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=None, edit=None, audio_root=None,
                trim_boundaries=False):
-    """Encode all frames, validate the entire export, then save the native final frame."""
+    """Encode and validate the full export and save the selected native frames."""
     import av
 
     started = time.monotonic()
     count = 0
     playback = Fraction(0)
+    first_frame = None
     final_frame = None
     boundary_frame = None
     trimmed = 0
@@ -234,10 +238,7 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, edit=None,
     audio_tracks = edit.get("audio", ())
     duration = sum(Fraction(length, rate) for _, _, length, rate in sources)
     audio_samples = _mix_audio(audio_root, audio_tracks, duration, check) if audio_tracks else None
-    # The default millisecond movie clock can truncate a partial millisecond
-    # in the edit list. The 48 kHz clock represents every supported video rate.
-    with av.open(str(target), "w", format="mp4",
-                 options={"movflags": "+faststart", "movie_timescale": "48000"}) as mux:
+    with av.open(str(target), "w", format="mp4", options=MP4_OPTIONS) as mux:
         output = mux.add_stream("libx264", rate=fps)
         encoder = output.codec_context
         encoder.width, encoder.height = size
@@ -285,6 +286,8 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, edit=None,
                     check()
                     if continuity:
                         final_frame = frame
+                    if opening and first_frame is None:
+                        first_frame = frame
                     normalized = _normalize_frame(frame, size)
                     if trim_boundaries and segment_frames == 1 and boundary_frame is not None:
                         import numpy as np
@@ -354,6 +357,8 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, edit=None,
                 raise ValueError("The MP4 audio could not be decoded in sync.")
     if continuity:
         final_frame.to_image().save(continuity, format="PNG")
+    if opening:
+        first_frame.to_image().save(opening, format="PNG")
     result = {"width": size[0], "height": size[1], "frames": count, "fps": fps,
               "duration_seconds": count / fps, "bytes": target.stat().st_size,
               "encode_seconds": round(time.monotonic() - started, 3), "codec": "h264"}
@@ -369,8 +374,9 @@ def loop_mp4(open_source, target, repeats, expected, check):
     started = time.monotonic()
     duration = Fraction(expected["frames"], expected["fps"])
     packet_counts = {}
-    with open_source() as source, av.open(source) as first, av.open(str(target), "w", format="mp4",
-                                                                     options={"movflags": "+faststart"}) as mux:
+    with open_source() as source, av.open(source) as first, av.open(
+        str(target), "w", format="mp4", options=MP4_OPTIONS,
+    ) as mux:
         videos, audio = first.streams.video, first.streams.audio
         if (len(videos) != 1 or len(audio) > 1 or videos[0].codec_context.name != "h264"
                 or audio and audio[0].codec_context.name != "aac"):

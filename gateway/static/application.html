@@ -236,6 +236,22 @@
                     <div class="creator-heading"><h2 id="creator-storyboard-title">Storyboard</h2></div>
                     <label>Story idea<textarea id="creator-story-idea" maxlength="2000" placeholder="Describe the story you want to tell"></textarea></label>
                     <label>Visual direction <input id="creator-visual-guide" maxlength="500" placeholder="Shared characters, clothing, setting, lighting and style"></label>
+                    <details id="creator-audience-settings" class="advanced-settings hidden">
+                      <summary>Audience and characters</summary>
+                      <div class="row">
+                        <label>Storyboard language<select id="creator-language">
+                          <option value="en">English</option><option value="ro">Romanian</option>
+                          <option value="de">German</option><option value="es">Spanish</option>
+                          <option value="fr">French</option>
+                        </select></label>
+                        <label>Destination<select id="creator-platform">
+                          <option value="">Any platform</option><option value="tiktok">TikTok</option>
+                          <option value="reels">Instagram Reels</option><option value="shorts">YouTube Shorts</option>
+                          <option value="youtube">YouTube landscape</option><option value="square">Square social video</option>
+                        </select></label>
+                      </div>
+                      <label>Recurring characters<input id="creator-characters" maxlength="300" placeholder="Appearance and clothing to carry between scenes"></label>
+                    </details>
                     <div class="row">
                       <label>Story template<select id="creator-story-template">
                         <option value="">From scratch</option>
@@ -370,7 +386,11 @@
                   <div id="creator-screen" class="creator-screen"><div><strong>No clip selected</strong>Generated clips appear here.</div></div>
                   <div id="creator-preview-details" class="creator-stats"></div>
                   <div id="creator-preview-actions" class="creator-actions"></div>
-                  <details id="creator-continuity" class="creator-continuity hidden"><summary>Inspect final frame</summary><img id="creator-continuity-image" alt="Final decoded inference frame"></details>
+                  <details id="creator-continuity" class="creator-continuity hidden">
+                    <summary>Inspect clip frames</summary>
+                    <img id="creator-opening-image" alt="Opening frame from the native clip">
+                    <img id="creator-continuity-image" alt="Final frame from the native clip">
+                  </details>
                 </div>
               </div>
               <section class="creator-queue panel" aria-labelledby="creator-queue-title">

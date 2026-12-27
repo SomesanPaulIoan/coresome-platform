@@ -2,11 +2,13 @@
 
 ## Release controls
 
-Phase 21.2 was the production baseline at source commit `cb16909`. The commercial service and workspace gateway reported `phase21-2-creative-3d5ad80c20`. The initial inventory found 20 GPUs on four online hosts, including four in a production rental at the time of the sanitized baseline. [Baseline inventory](evidence/phase22/fleet-baseline.json) · [Phase 21.2 production evidence](PHASE_21_2_PREMIUM_CREATIVE_AI_REPORT.md)
+Phase 21.2 was the production baseline at source commit `cb16909`. The commercial service and workspace gateway reported `phase21-2-creative-3d5ad80c20`. The initial inventory found 20 GPUs on four online hosts, including four in a production rental at the time of the sanitized baseline. [Baseline inventory](evidence/phase22/fleet-baseline.json) · [GPU topology](evidence/phase22/fleet-topology.json) · [Phase 21.2 production evidence](PHASE_21_2_PREMIUM_CREATIVE_AI_REPORT.md)
 
 The sprint used disposable scheduler-owned canaries. It preserved existing compute and workspace ownership and did not add real funding, invoice or promotional-credit operations. Admission for a new customer profile still requires an exact signed image, approved model revisions, host/GPU/topology checks and live capacity. Founding Beta remains invitation-only.
 
 Agent `0.4.24-wan-native` is active on Rig 2 with the qualified 81-frame vertical T2V-A14B preset. The release records unchanged miner identities and power limits for all five GPUs during activation. The guided training, new Creator Studio workflow and managed streaming work are tracked separately for release. [Agent deployment evidence](evidence/phase22/wan-native/production-agent.json)
+
+The public documentation frontend is live as `creator-training-docs-99a1607`. The deployment verified a fresh encrypted backup and its restore drill and offsite replica. It preserved the billed workload state, financial records and both protected sites. The live frontend bundle, both new guide routes and their sitemap entries were verified. No production service restarted. [Documentation release evidence](evidence/phase22/production-documentation.json)
 
 ## Baseline catalog
 
@@ -34,6 +36,8 @@ A separate read-only verification received all five signed quotes at the rates a
 The full backend suite ran 588 tests with isolated PostgreSQL, including scheduler, billing, storage and workspace authentication. Three media cases were skipped in that Python environment. The signed creative image ran 25 workflow and media tests successfully, including the exact 121-frame MP4 duration regression. The frontend type check and production build passed. Documentation validation covered 41 articles, 312 headed sections, 83 sitemap URLs and 58 code examples.
 
 Creator Studio browser checks covered Chromium and WebKit and tested widths of 1440, 1140, 820 and 390 pixels across light and dark themes. Axe reported zero violations at those widths. The guided training fixture reported zero violations on Chromium. [Creator Studio browser record](evidence/phase22/creator-browser.json) · [Training Studio browser record](evidence/phase23/training-browser.json)
+
+Production dependency audits reported zero vulnerabilities in the npm runtime dependencies and the three pinned Python dependency packages. The separate training image and SPDX inventory scans are recorded in the training report.
 
 ## Remaining release gates
 

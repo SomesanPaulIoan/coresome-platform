@@ -88,6 +88,7 @@
     const localStoryboard = caps.local_storyboard === true;
     const managedProjects = caps.project_management === true;
     const editedExports = caps.edited_exports === true;
+    show($("creator-audience-settings"), managedProjects);
     show($("creator-scene-seed").closest("label"), managedProjects);
     show($("creator-caption-fields"), editedExports);
     show($("creator-export-settings"), editedExports);
@@ -453,6 +454,12 @@
         actions.push(button("Create long-form loop", () => openAmbient(job)));
       }
       if (job.kind === "video") {
+        if (output.last_frame_url && !imageConditioning) {
+          const frame = node("a", "Download final frame");
+          frame.href = media(output.last_frame_url, true);
+          frame.download = "last-frame.png";
+          actions.push(frame);
+        }
         if (imageConditioning && output.last_frame_url) actions.push(button("Continue video", () => {
           setMode("simple");
           simpleCanvas.set(settings);
@@ -471,6 +478,10 @@
       $("creator-preview-actions").replaceChildren(...actions);
       show($("creator-continuity"), Boolean(output.last_frame_url));
       $("creator-continuity").open = false;
+      const opening = $("creator-opening-image");
+      show(opening, Boolean(output.start_frame_url));
+      if (output.start_frame_url) opening.src = media(output.start_frame_url);
+      else opening.removeAttribute("src");
       $("creator-continuity-image").src = media(output.last_frame_url) || "";
     }
 
@@ -635,6 +646,9 @@
       $("creator-project-title").value = project.title;
       $("creator-story-idea").value = project.instruction || "";
       $("creator-visual-guide").value = project.visual_guide || "";
+      $("creator-language").value = project.language || "en";
+      $("creator-platform").value = project.platform || "";
+      $("creator-characters").value = project.characters || "";
       $("creator-project-select").value = project.id || "";
       if (managedProjects) $("creator-story-duration").value = String(project.target_duration || 6);
       show($("creator-project-actions"), managedProjects && Boolean(project.id));
@@ -830,6 +844,8 @@
         const saved = await post("projects/save", { id: project.id, version: project.version,
         canvas: canvasSettings, title: project.title, instruction: project.instruction,
         visual_guide: project.visual_guide || "", target_duration: project.target_duration,
+        ...(managedProjects && { language: project.language || "en", platform: project.platform || "",
+          characters: project.characters || "" }),
         export_options: project.export_options, scenes });
         const current = await get("projects/" + saved.id);
         if (project !== draft) return;
@@ -1183,7 +1199,8 @@
       if (job) { followLatest = false; preview(job); }
     });
     for (const [id, key] of [["creator-project-title", "title"], ["creator-story-idea", "instruction"],
-      ["creator-visual-guide", "visual_guide"]]) {
+      ["creator-visual-guide", "visual_guide"], ["creator-language", "language"],
+      ["creator-platform", "platform"], ["creator-characters", "characters"]]) {
       $(id).addEventListener("input", (event) => { project[key] = event.target.value; changed(); });
     }
     for (const [field, key] of Object.entries(sceneFields)) {
@@ -1349,6 +1366,10 @@
           const instructions = [
             `Storyboard shots ${offset + 1}–${offset + part.length} of ${length.length}. Canvas ${canvas.aspect}. ${template}`,
             project.visual_guide ? "Shared visual direction: " + project.visual_guide : "",
+            project.characters ? "Recurring characters: " + project.characters : "",
+            project.language && project.language !== "en"
+              ? "Write scene titles in " + $("creator-language").selectedOptions[0].textContent + " and visual prompts in English." : "",
+            project.platform ? "Destination: " + $("creator-platform").selectedOptions[0].textContent + "." : "",
             offset ? `Continue after ${last.title}. Keep ${last.subject} and ${last.environment}.` : "",
             offset + part.length === length.length ? "Resolve the sequence in this group." : "Leave room for the story to continue.",
           ].filter(Boolean).join(" ");

@@ -1,0 +1,26 @@
+{
+  "image_id": "sha256:adfcc1b95474ccd0e593174ba508fc86a051dca196fbbfb2ec521fe20d10b174",
+  "publication": "local candidate",
+  "scanner": "Trivy 0.77.0",
+  "db_updated_at": "2026-12-26T13:10:01Z",
+  "raw_image_scan": {
+    "high": 351,
+    "critical": 18,
+    "fixable": 0,
+    "packages": [
+      "linux-libc-dev"
+    ]
+  },
+  "sbom": {
+    "format": "SPDX-2.3",
+    "packages": 585,
+    "relationships": 22697,
+    "scanner_os_coverage": "image scan only",
+    "language_scan_high_critical": 0
+  },
+  "sha256": {
+    "trivy.json": "f0bca6ebb12222bad94a92f118f0c9a75d23266d2787ce78dee0588bed6775b2",
+    "sbom.spdx.json": "2226b60e2aa95f40574f62d8f70a3c87e6139f73201ed99f9712e7f120a211df",
+    "sbom-vulnerabilities.json": "8af8f4882f39ade7bae94d1dfcf54cfc2e3b726f71efd60f92aaf64c46780ed7"
+  }
+}
