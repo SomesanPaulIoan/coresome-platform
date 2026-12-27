@@ -140,6 +140,9 @@ class CreatorQueueTests(unittest.TestCase):
         self.assertEqual((landscape["output_width"], landscape["output_height"]), (832, 468))
         vertical = queue.submit({"request_id": uid(), "prompt": "Floating lantern", "aspect": "9:16"})["settings"]
         self.assertEqual((vertical["length"], vertical["fps"]), (81, 16))
+        compact = queue.submit({"request_id": uid(), "prompt": "Floating lantern", "aspect": "9:16 Compact"})["settings"]
+        self.assertEqual((compact["length"], compact["fps"]), (161, 16))
+        self.assertEqual((compact["output_width"], compact["output_height"]), (378, 672))
         self.assertEqual((vertical["width"], vertical["height"], vertical["output_width"], vertical["output_height"]),
                          (480, 832, 468, 832))
 

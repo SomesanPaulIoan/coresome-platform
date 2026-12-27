@@ -19,12 +19,18 @@ from scripts.phase22.qualify_wan_native import GPU, caps, exact_clock_exporter
 BASE = "1bab4f7"
 VERTICAL_RELEASE = "0.4.24-wan-native"
 LANDSCAPE_RELEASE = "0.4.25-wan-native"
+EXTENDED_RELEASE = "0.4.26-wan-native"
 HOST = "rig2"
 CONTROLLER = "100.119.169.43"
 PROFILE_PATH = "coresome/creator_capabilities.py"
 WORKER_PATH = "coresome/creator_a14b.py"
 QUEUE_PATH = "coresome/creator_queue.py"
 MEDIA_PATH = "coresome/creator_media.py"
+EXTENDED_CASES = {
+    "vertical-161": ((384, 672), 161, "9:16 Compact", "Vertical", (378, 672)),
+    "vertical-193": ((384, 672), 193, "9:16 Compact", "Vertical", (378, 672)),
+    "landscape-720": ((1280, 720), 49, "16:9 HD", "720p landscape", (1280, 720)),
+}
 
 
 def digest(path):
@@ -49,7 +55,7 @@ def source_proof(width, height, frames):
     return record
 
 
-def make_archive(root, proof, landscape):
+def make_archive(root, proof, landscape, additional=()):
     source = root / "source"
     source.mkdir()
     producer = subprocess.Popen(["git", "archive", BASE], cwd=ROOT, stdout=subprocess.PIPE)
@@ -70,7 +76,7 @@ def make_archive(root, proof, landscape):
             raise RuntimeError(f"Unexpected source layout: {name}")
         path.write_text(contents.replace(old, updated))
 
-    version = LANDSCAPE_RELEASE if landscape else VERTICAL_RELEASE
+    version = EXTENDED_RELEASE if additional else LANDSCAPE_RELEASE if landscape else VERTICAL_RELEASE
     replace("coresome/__init__.py", '__version__ = "0.4.20"', f'__version__ = "{version}"')
     replace(PROFILE_PATH, '"native_sizes": [{"size": (832, 480), "frames": (49,)}],',
             '"native_sizes": [{"size": (832, 480), "frames": (49,)}, {"size": (480, 832), "frames": (81,)}],')
@@ -93,6 +99,26 @@ def make_archive(root, proof, landscape):
         replace(QUEUE_PATH, "(480, 832, 81, 20, False): 446.306}",
                 "(480, 832, 81, 20, False): 446.306, "
                 f"(832, 480, 121, 20, False): {float(landscape['workload']['elapsed_seconds'])!r}" + "}")
+    if additional:
+        before = {name: digest(source / name) for name in checked}
+        original_sizes = [{"size": (832, 480), "frames": (49, 121)}, {"size": (480, 832), "frames": (81,)}]
+        extra_sizes, extra_presets, extra_metrics = {}, {}, []
+        for case in additional:
+            (width, height), frames, preset_id, label, output = EXTENDED_CASES[case]
+            verified = source_proof(width, height, frames)
+            if (before[MEDIA_PATH] != verified["source_sha256"]["creator_media.py"]
+                    or before[WORKER_PATH] != verified["source_sha256"]["creator_a14b.py"]):
+                raise RuntimeError(f"The measured runtime differs for {case}.")
+            extra_sizes.setdefault((width, height), []).append(frames)
+            extra_presets[preset_id] = f"_preset({preset_id!r}, {label!r}, {(width, height)!r}, {output!r})"
+            extra_metrics.append(f"{(width, height, frames, 20, False)!r}: {float(verified['workload']['elapsed_seconds'])!r}")
+        sizes = original_sizes + [{"size": size, "frames": tuple(sorted(frames))} for size, frames in extra_sizes.items()]
+        replace(PROFILE_PATH, '"native_sizes": [{"size": (832, 480), "frames": (49, 121)}, {"size": (480, 832), "frames": (81,)}],',
+                f'"native_sizes": {sizes!r},')
+        preset_code = '"presets": [_preset(*preset) for preset in WAN_ASPECTS if preset[0] in ("16:9", "9:16")],'
+        replace(PROFILE_PATH, preset_code, preset_code[:-1] + " + [" + ", ".join(extra_presets.values()) + "],")
+        previous_benchmark = f"(832, 480, 121, 20, False): {float(landscape['workload']['elapsed_seconds'])!r}" + "}"
+        replace(QUEUE_PATH, previous_benchmark, previous_benchmark[:-1] + ", " + ", ".join(extra_metrics) + "}")
     check = """
 from coresome import creator_capabilities as caps
 result = caps.studio_resolution({"aspect": "9:16"}, caps.A14B)
@@ -110,6 +136,10 @@ else:
         check += """
 assert caps.studio_resolution({"aspect": "16:9", "length": 121}, caps.A14B)["length"] == 121
 """
+    for case in additional:
+        _, frames, preset_id, _, output = EXTENDED_CASES[case]
+        check += (f'result = caps.studio_resolution({{"aspect": {preset_id!r}, "length": {frames}}}, caps.A14B)\n'
+                  f'assert result["length"] == {frames} and (result["output_width"], result["output_height"]) == {output!r}\n')
     subprocess.run([sys.executable, "-B", "-c", check], cwd=source, check=True, timeout=20)
     subprocess.run(["bash", str(source / "scripts/phase2b2/build-agent-release.sh"), str(source), str(root)],
                    cwd=source, check=True, timeout=60, stdout=subprocess.DEVNULL)
@@ -223,18 +253,23 @@ def inspect_local(version, paths):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--landscape-121", action="store_true", help="Also include the measured 121-frame landscape.")
+    parser.add_argument("--include", action="append", choices=EXTENDED_CASES, default=[],
+                        help="Include an additional exact case with verified physical evidence.")
     parser.add_argument("--activate", action="store_true", help="Update the idle Rig 2 agent after verification.")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Choose a new release evidence path.")
+    if args.include and (not args.landscape_121 or len(args.include) != len(set(args.include))):
+        parser.error("Extended profiles require the 121-frame baseline and unique case names.")
     proof = source_proof(480, 832, 81)
     landscape = source_proof(832, 480, 121) if args.landscape_121 else None
-    version = LANDSCAPE_RELEASE if landscape else VERTICAL_RELEASE
-    rollback = VERTICAL_RELEASE if landscape else "0.4.20"
+    version = EXTENDED_RELEASE if args.include else LANDSCAPE_RELEASE if landscape else VERTICAL_RELEASE
+    rollback = LANDSCAPE_RELEASE if args.include else VERTICAL_RELEASE if landscape else "0.4.20"
     with tempfile.TemporaryDirectory(prefix="coresome-wan-native-release-") as directory:
-        archive, before, after = make_archive(Path(directory), proof, landscape)
-        result = {"release": version, "source_base_commit": BASE, "archive_sha256": digest(archive), "activated": False}
+        archive, before, after = make_archive(Path(directory), proof, landscape, args.include)
+        result = {"release": version, "source_base_commit": BASE, "archive_sha256": digest(archive),
+                  "activated": False, "additional_profiles": args.include}
         if args.activate:
             vps_key = Path.home() / ".ssh/pcg-hostinger-edge-ed25519"
             command = ssh_base(vps_key, "root", CONTROLLER)

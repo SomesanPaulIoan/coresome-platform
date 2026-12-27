@@ -21,6 +21,7 @@ The upstream Wan 2.2 TI2V and I2V generators each take one image. Passing earlie
 | 832 × 480 | 49 / 16 | 3.0625 s | 832 × 480 native or 832 × 468 preset | Previously qualified at 226.268 s in the managed runtime |
 | 832 × 480 | 121 / 16 | 7.5625 s | 832 × 468 exact 16:9 | New physical result, 823.416 s from worker start through export validation |
 | 480 × 832 | 81 / 16 | 5.0625 s | 468 × 832 exact 9:16 | New physical result, 446.306 s from worker start through export validation |
+| 384 × 672 | 161 / 16 | 10.0625 s | 378 × 672 exact 9:16 | New physical result, 630.648 s from worker start through export validation |
 
 The new case used **four RTX 4090s**, 32 vCPU, 80 GiB RAM and 572 GiB included workspace. Model load took 13.165 s. Denoising took 416.334 s. Peak device memory reported by the driver was **21,538 MiB** and peak GPU temperature was **71 °C**. The high- and low-noise denoisers, text encoder and VAE each retained their assigned GPU at all five placement checks. The output decoded all 81 frames. The fifth miner retained its container ID, configured power limits stayed unchanged, and the scheduler released the test instance.
 
@@ -34,13 +35,15 @@ The first 121-frame landscape run passed native inference and the four-GPU resid
 
 Agent `0.4.25-wan-native` activated the 121-frame landscape preset and retained the 49-frame landscape and 81-frame vertical presets. The rollout verified the exact exporter and worker hashes, preserved all five miner identities and power limits, and retained `0.4.24-wan-native` for rollback. [121-frame production release](evidence/phase22/wan-native/production-agent-121.json)
 
+The 161-frame test selected the smaller 384 × 672 vertical canvas to leave headroom on this four-GPU allocation. All 161 frames decoded at 16 fps. Peak GPU memory was 22,803 MiB, peak temperature was 72 °C, and model placement remained GPU-resident throughout. The measured processing time corresponds to about $0.245 at $1.40/h. This result applies to the compact vertical canvas. [161-frame benchmark and sample](evidence/phase22/wan-native/384x672-161/)
+
 ## Physical video extension
 
 The Lantern Cove canary ran on one RTX 4090 with 8 vCPU, 20 GiB RAM and 143 GiB included workspace. A local storyboard was generated and reordered. Nine 81-frame clips at 24 fps produced a **30.208-second** 9:16 sequence. The queue confirmed eight exact native frame handoffs and removed four near-duplicate frames. It cancelled an active GPU job, rendered subsequent clips, preserved the earlier cut when regenerating the final extension, and verified 21 saved outputs across Stop/Start. The four unrelated miner identities and power limits stayed unchanged.
 
 The 720 × 1280 narrated export contains 906 decoded frames at 30 fps. The audio track differed from the video track by 8.333 ms. The three caption starts share the timeline offsets used by the licensed English narration, and the original surf ambience was synthesized locally. Individual clip generation took 38.3–50.21 seconds. The 559.036-second canary sequence included storyboard operations, cancellation, regeneration, assembly and export. Those timings are separate from the complete READY billing interval. [Narrated demonstration](evidence/phase22/lantern-cove/flight-captioned.mp4) · [Physical run](evidence/phase22/lantern-cove/gpu.json) · [Playback and caption verification](evidence/phase22/lantern-cove/export-verification.json)
 
-Across the eight cuts, the mean RGB change was 1.298–2.150 on a 0–255 scale at 72 × 128. The horizon and island generally carry through the cuts. The apparent speed varies across clips. Aircraft enter and leave the shot, and the final clip develops unwanted lettering and a darker water palette. This sample demonstrates temporal assembly and visual handoff, with visible motion and content drift over repeated extensions. [Seam contact sheet](evidence/phase22/lantern-cove/seams.jpg) · [Sequence review](evidence/phase22/lantern-cove/sequence-review.jpg)
+Across the eight cuts, the mean RGB change was 1.298–2.150 on a 0–255 scale at 72 × 128. The median seam change was 1.680, compared with a 0.968 median and 3.907 95th percentile between adjacent frames within clips. The horizon and island generally carry through the cuts. Tile tracking across half-second windows measured median image displacement from zero to 2.96 thumbnail pixels per clip, consistent with visible changes in apparent speed. Aircraft enter and leave the shot, and the final clip develops unwanted lettering and a darker water palette. These observations establish visual handoff and temporal assembly with motion and content drift over repeated extensions. [Seam contact sheet](evidence/phase22/lantern-cove/seams.jpg) · [Sequence review](evidence/phase22/lantern-cove/sequence-review.jpg) · [Image-motion measurements](evidence/phase22/lantern-cove/motion-review.json)
 
 ## Export and narration evidence
 

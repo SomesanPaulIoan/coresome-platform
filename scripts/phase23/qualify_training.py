@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import re
 import signal
 import subprocess
 import sys
@@ -28,10 +29,22 @@ def main():
     parser.add_argument("--scope", choices=SCOPES, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--guided", action="store_true", help="Exercise the candidate Training Studio API.")
+    parser.add_argument("--publication", type=Path, help="Verify the signed replacement recorded by the private publisher.")
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Choose a new evidence path.")
     rig, gpu, mode, local_id = SCOPES[args.scope]
+    registry_digest = DIGEST
+    repository = "phase5s/pytorch-cuda-finetune"
+    if args.publication:
+        published = json.loads(args.publication.read_text())
+        registry_digest = published["registry_digest"]
+        local_id = published["host_image_ids"][rig]
+        if (not all(re.fullmatch(r"sha256:[a-f0-9]{64}", digest) for digest in (registry_digest, local_id))
+                or not published["signature_verified"] or not published["spdx_attestation_verified"]
+                or published["image_publication_blockers"] != 0):
+            raise RuntimeError("The replacement image must have a verified immutable signature and SPDX attestation.")
+        repository = "phase23/pytorch-cuda-finetune-remediated"
     if args.guided and mode != "lora":
         parser.error("The guided candidate targets the Blackwell LoRA scope.")
     revision = json.loads((ROOT / "models/cache/qwen3-0.6b.json").read_text())["revision"]
@@ -52,14 +65,18 @@ def main():
         if not any(item["cache_id"] == MODEL and item["revision"] == revision and item["state"] == "ready"
                    for item in host["model_cache"]["entries"]):
             raise RuntimeError("The exact training base is not ready in the target host cache.")
+        storage = host["storage"]
+        if args.publication and min(storage["physical_available_bytes"] - storage["mandatory_reserve_bytes"],
+                                    storage["remaining_uncommitted_bytes"]) < 2 * published["size_bytes"]:
+            raise RuntimeError("The training host cannot import this image while preserving reserved and free storage.")
         with tempfile.TemporaryDirectory(prefix="coresome-training-canary-") as directory:
             key = Path(directory) / "key"
             subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
             result = qualify_case(
                 bridge, Path.home() / ".ssh/pcg-rig-audit-ed25519", key,
                 key.with_suffix(".pub").read_text().strip(),
-                image_ref="100.106.202.56:9500/phase5s/pytorch-cuda-finetune@" + DIGEST,
-                image_id=local_id, registry_digest=DIGEST, template_id="pytorch-finetune",
+                image_ref=f"100.106.202.56:9500/{repository}@{registry_digest}",
+                image_id=local_id, registry_digest=registry_digest, template_id="pytorch-finetune",
                 template_version="phase5s", cuda_version="12.8",
                 suite="training-studio-qualification" if args.guided else "dataset-lora-qualification",
                 rig=rig, gpu_models=[gpu], gpu_count=1, require_same_numa=rig == "rig4",

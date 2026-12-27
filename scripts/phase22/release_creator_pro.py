@@ -19,7 +19,6 @@ from tools.live_qualification import ControlBridge, ssh_base
 
 
 VERSION = "0.4.27-creator-studio"
-BASELINE = wan.LANDSCAPE_RELEASE
 HELPERS = ("application_server.py", "creator_media.py", "creator_queue.py", "creator_storyboard.py")
 QUEUE_DEPENDENCY = "creator_wan_i2v.py"
 ASSETS = ("application.html", "application.js", "creator-studio.js")
@@ -81,8 +80,9 @@ def selected_routes(base, candidate):
     return result
 
 
-def make_archive(root, helpers):
-    wan.make_archive(root, wan.source_proof(480, 832, 81), wan.source_proof(832, 480, 121))
+def make_archive(root, helpers, additional=()):
+    baseline = wan.EXTENDED_RELEASE if additional else wan.LANDSCAPE_RELEASE
+    wan.make_archive(root, wan.source_proof(480, 832, 81), wan.source_proof(832, 480, 121), additional)
     source = root / "source"
     checked = dict.fromkeys((wan.PROFILE_PATH, wan.WORKER_PATH, "coresome/workloads.py",
                             *("coresome/" + name for name in HELPERS)))
@@ -106,7 +106,7 @@ def make_archive(root, helpers):
         contents = contents.replace(existing, existing + extra)
     workloads.write_text(contents)
     init = source / "coresome/__init__.py"
-    before_version = f'__version__ = "{BASELINE}"'
+    before_version = f'__version__ = "{baseline}"'
     if init.read_text().count(before_version) != 1:
         raise RuntimeError("Unexpected baseline Creator Studio version.")
     init.write_text(init.read_text().replace(before_version, f'__version__ = "{VERSION}"'))
@@ -118,7 +118,7 @@ def make_archive(root, helpers):
     subprocess.run(["bash", str(source / "scripts/phase2b2/build-agent-release.sh"), str(source), str(root)],
                    cwd=source, check=True, timeout=60, stdout=subprocess.DEVNULL)
     installed = (*checked, "coresome/" + QUEUE_DEPENDENCY)
-    return root / f"coresome-agent-{VERSION}.tar.gz", before, {name: wan.digest(source / name) for name in installed}
+    return root / f"coresome-agent-{VERSION}.tar.gz", before, {name: wan.digest(source / name) for name in installed}, baseline
 
 
 def verify_gateway(path, revision):
@@ -134,6 +134,7 @@ def main():
     parser.add_argument("--source-commit", required=True)
     parser.add_argument("--physical-evidence", type=Path, required=True)
     parser.add_argument("--gateway-evidence", type=Path)
+    parser.add_argument("--native-extension-release", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--activate", action="store_true")
     args = parser.parse_args()
@@ -142,8 +143,14 @@ def main():
     if args.activate and args.gateway_evidence is None:
         parser.error("Supply matching released gateway evidence for activation.")
     helpers = qualify_workflow(args.physical_evidence, args.source_commit)
+    additional = ()
+    if args.native_extension_release:
+        native = json.loads(args.native_extension_release.read_text())
+        if native["release"] != wan.EXTENDED_RELEASE or native["activated"] is not True:
+            raise RuntimeError("The extended native release must be active before layering Creator Studio.")
+        additional = tuple(native["additional_profiles"])
     with tempfile.TemporaryDirectory(prefix="coresome-creator-pro-release-") as directory:
-        archive, before, after = make_archive(Path(directory), helpers)
+        archive, before, after, baseline = make_archive(Path(directory), helpers, additional)
         result = {"release": VERSION, "source_commit": args.source_commit,
                   "archive_sha256": wan.digest(archive), "activated": False}
         if args.activate:
@@ -153,7 +160,7 @@ def main():
             try:
                 result.update(wan.activate(bridge, ssh_base(key, "root", wan.CONTROLLER),
                                            Path.home() / ".ssh/pcg-rig-audit-ed25519", archive,
-                                           before, after, VERSION, BASELINE),
+                                           before, after, VERSION, baseline),
                               activated=True)
             finally:
                 bridge.close()

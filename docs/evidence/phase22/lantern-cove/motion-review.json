@@ -1,0 +1,94 @@
+{
+  "analysis_canvas": [
+    72,
+    128
+  ],
+  "decoded_frames": 725,
+  "within_clip_adjacent_rgb_median": 0.968,
+  "within_clip_adjacent_rgb_95th_percentile": 3.907,
+  "seam_adjacent_rgb_median": 1.68,
+  "motion_estimates": [
+    {
+      "clip": 1,
+      "half_second_windows": 6,
+      "median_screen_shift_xy": [
+        -0.75,
+        0.0
+      ],
+      "median_motion_pixels_per_half_second": 2.75
+    },
+    {
+      "clip": 2,
+      "half_second_windows": 6,
+      "median_screen_shift_xy": [
+        0.0,
+        1.5
+      ],
+      "median_motion_pixels_per_half_second": 1.809
+    },
+    {
+      "clip": 3,
+      "half_second_windows": 6,
+      "median_screen_shift_xy": [
+        -0.5,
+        1.5
+      ],
+      "median_motion_pixels_per_half_second": 1.75
+    },
+    {
+      "clip": 4,
+      "half_second_windows": 6,
+      "median_screen_shift_xy": [
+        0.0,
+        0.0
+      ],
+      "median_motion_pixels_per_half_second": 0.5
+    },
+    {
+      "clip": 5,
+      "half_second_windows": 6,
+      "median_screen_shift_xy": [
+        0.0,
+        0.25
+      ],
+      "median_motion_pixels_per_half_second": 0.913
+    },
+    {
+      "clip": 6,
+      "half_second_windows": 6,
+      "median_screen_shift_xy": [
+        0.5,
+        0.5
+      ],
+      "median_motion_pixels_per_half_second": 1.31
+    },
+    {
+      "clip": 7,
+      "half_second_windows": 6,
+      "median_screen_shift_xy": [
+        0.0,
+        0.0
+      ],
+      "median_motion_pixels_per_half_second": 0.0
+    },
+    {
+      "clip": 8,
+      "half_second_windows": 6,
+      "median_screen_shift_xy": [
+        0.0,
+        1.0
+      ],
+      "median_motion_pixels_per_half_second": 2.96
+    },
+    {
+      "clip": 9,
+      "half_second_windows": 6,
+      "median_screen_shift_xy": [
+        0.0,
+        0.25
+      ],
+      "median_motion_pixels_per_half_second": 1.0
+    }
+  ],
+  "metric_scope": "Phase correlation over textured tiles estimates image motion in thumbnail pixels. It does not estimate physical camera pose or speed."
+}

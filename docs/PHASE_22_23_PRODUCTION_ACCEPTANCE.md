@@ -28,6 +28,7 @@ A separate read-only verification received all five signed quotes at the rates a
 
 - Four RTX 4090s produced 81 native 480 × 832 frames at 16 fps on the pinned A14B FP8 worker. Every exported frame decoded. The fifth miner kept its container identity in the successful serial run.
 - A second four-RTX 4090 qualification produced and decoded 121 native 832 × 480 frames at 16 fps. The exact 16:9 export played for 7.5625 seconds.
+- The compact four-RTX 4090 case generated 161 native 384 × 672 frames at 16 fps. All frames decoded and the 9:16 export played for 10.0625 seconds. [Physical benchmark](evidence/phase22/wan-native/384x672-161/)
 - One RTX 4090 produced the Lantern Cove video through eight successive extensions. The 30.208-second assembly preserved earlier clips after regeneration and passed cancellation and Stop/Start. The local narrated, captioned export was decoded and measured. [Demonstration](evidence/phase22/lantern-cove/flight-captioned.mp4) · [Physical run](evidence/phase22/lantern-cove/gpu.json)
 - One RTX 5080 validated an original text dataset and ran Qwen3 0.6B LoRA. The job checkpointed, stopped, resumed, exported a safetensors adapter and compared base and adapter outputs. A separate process loaded the saved CLI adapter.
 - The signed Ollama replacement completed a cold managed stream on a physical RTX 4080 SUPER and a physical RTX 5080 using Qwen 2.5 0.5B with a 1,024-token context. Existing production image selection is retained pending coverage of its supported profiles.
@@ -40,6 +41,8 @@ The full backend suite passed 589 tests with isolated PostgreSQL and the pinned 
 Creator Studio browser checks covered Chromium and WebKit and tested widths of 1440, 1140, 820 and 390 pixels across light and dark themes. Axe reported zero violations at those widths. The guided training fixture reported zero violations on Chromium. [Creator Studio browser record](evidence/phase22/creator-browser.json) · [Training Studio browser record](evidence/phase23/training-browser.json)
 
 Production dependency audits reported zero vulnerabilities in the npm runtime dependencies and the three pinned Python dependency packages. The separate training image and SPDX inventory scans are recorded in the training report.
+
+The public video guide and training dataset guide were also opened and captured from the live deployment. The small-screen viewport is browser emulation. [Live video guide](evidence/phase22/public-video-guide.jpg) · [Live training guide](evidence/phase23/public-datasets-guide.jpg)
 
 ## Remaining release gates
 

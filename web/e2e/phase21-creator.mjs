@@ -230,7 +230,7 @@ await new Promise((resolveListen) => server.listen(0, "127.0.0.1", resolveListen
 const origin = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({
   channel: process.env.CREATOR_BROWSER_CHANNEL || "chrome",
-  args: ["--no-sandbox"],
+  args: ["--no-sandbox", "--disable-gpu"],
 });
 try {
   const desktop = await browser.newContext({
@@ -391,7 +391,11 @@ try {
   await page.getByRole("button", { name: "9:16 Vertical" }).click();
   await expect(page.getByText("468 × 832 output · center crop from 480 × 832 native")).toBeVisible();
   await expect(page.getByText(/81 frames/).first()).toBeAttached();
+  await page.getByRole("button", { name: "9:16 Compact Vertical" }).click();
+  await expect(page.getByText("378 × 672 output · center crop from 384 × 672 native")).toBeVisible();
+  await expect(page.getByText(/161 frames/).first()).toBeAttached();
   await page.getByRole("button", { name: "16:9 Landscape" }).click();
+  await expect(page.getByText(/121 frames/).first()).toBeAttached();
   await page.waitForFunction(() => document.querySelector("#creator-screen video")?.videoWidth === 832);
   await page.screenshot({ path: resolve(output, "studio-premium.jpg"), type: "jpeg", quality: 87 });
   imageToVideoMode = true;
