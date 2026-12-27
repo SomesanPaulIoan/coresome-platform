@@ -183,7 +183,7 @@ def main():
     try:
         baseline = request_ok(bridge_client, "GET", "/api/v1/overview")[1]
         host = next(item for item in baseline["hosts"] if item["host_id"] == rig)
-        version = "0.4.37-inference-rtx4090" if rig == "rig2" else f"0.4.36-inference-{args.scope}"
+        version = "0.4.38-inference-rtx4090" if rig == "rig2" else f"0.4.36-inference-{args.scope}"
         available_pins = {row["cache_id"]: row["revision"] for row in host["model_cache"]["entries"] if row["state"] == "ready"}
         if (available_pins.get(model) != profile.revision or host["agent_version"] != version
                 or host["status"] != "ONLINE" or not host["scheduling_enabled"]

@@ -2,6 +2,7 @@
 """Stage or install the managed inference agent on one idle qualified host."""
 
 import argparse
+import ast
 import hashlib
 import json
 import re
@@ -14,11 +15,64 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from scripts.phase22 import release_wan_blackwell as agent
 from scripts.phase22 import release_wan_native as wan
+from scripts.phase22.release_wan_193 import exact_replace
 from scripts.phase23.release_guided_training import PROFILES
 from tools.live_qualification import ControlBridge, HOSTS, ssh_base
 
 OVERLAY = ("workloads", "runtime_supervisor", "application_bridge", "inference_profiles", "creator_narration")
 
+
+
+def prepare_legacy_creator_workloads(path, current):
+    """Apply the inference paths to the installed Creator Studio agent's runtime contract."""
+    original = path.read_text()
+    update = current.decode()
+
+    def method(source, name):
+        tree = ast.parse(source)
+        manager = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "InstancesManager")
+        item = next(node for node in manager.body if isinstance(node, ast.FunctionDef) and node.name == name)
+        return "\n".join(source.splitlines()[item.lineno - 1:item.end_lineno])
+
+    def inference_branch(name):
+        lines = method(update, name).splitlines(keepends=True)
+        start = next(index for index, line in enumerate(lines) if 'contract.get("managed_inference")' in line)
+        end = next(index for index in range(start + 1, len(lines)) if lines[index].startswith("        if template_id"))
+        return "\n".join(line.rstrip() for line in lines[start:end]) + "\n"
+
+    exact_replace(path, "from .creator_capabilities import", "from .inference_profiles import PROFILES, matched_profile\nfrom .creator_capabilities import")
+    for method_name in ("_application_kind", "_application_profile"):
+        old = method(original, method_name)
+        position = old.index("        return APPLICATION_TEMPLATE_")
+        exact_replace(path, old, old[:position] + inference_branch(method_name) + old[position:])
+    old_probe = method(original, "_wait_application")
+    exact_replace(path, old_probe, method(update, "_wait_application"))
+    config_helper = method(update, "_application_runtime_config")
+    exact_replace(path,
+                  "    @staticmethod\n    def _valid_access_path_id",
+                  "    @staticmethod\n" + config_helper + "\n\n    @staticmethod\n    def _valid_access_path_id")
+    exact_replace(path,
+                  '            configured = {"kind": application_kind}\n            if creator_enabled:\n                configured["creator_studio"] = True',
+                  '            configured = self._application_runtime_config(\n'
+                  '                application_kind, application_profile, {"creator_studio": True} if creator_enabled else None,\n'
+                  '            )')
+    old = method(update, "_prepare_runtime")
+    start = old.index('        inference_token = runtime / "inference-token"')
+    end = old.index('        if application_kind == "ollama":', start)
+    exact_replace(path, '        if application_kind == "ollama":\n            self._prepare_ollama_model_store(',
+                  old[start:end] + '        if application_kind == "ollama":\n            self._prepare_ollama_model_store(')
+    old = method(update, "_verify_runtime_ssh_profile")
+    start = old.index('                if application_kind == "inference":')
+    end = old.index('                if configured != expected_config:', start)
+    exact_replace(path,
+                  '                expected_config = {"kind": application_kind}\n'
+                  '                if creator_qualified_scope(self.config.get("host_id"), spec):\n'
+                  '                    expected_config["creator_studio"] = True\n',
+                  '                expected_config = self._application_runtime_config(\n'
+                  '                    application_kind, self._application_profile(spec),\n'
+                  '                    {"creator_studio": True} if creator_qualified_scope(self.config.get("host_id"), spec) else None,\n'
+                  '                )\n' + old[start:end])
+    return path.read_bytes()
 
 
 def prepare_overlay(root, revision, version, previous_version):
@@ -27,12 +81,16 @@ def prepare_overlay(root, revision, version, previous_version):
     for name in OVERLAY:
         path = f"coresome/{name}.py"
         data = agent.git_file(revision, path)
+        if name == "workloads" and previous_version == "0.4.34-wan-long-native":
+            data = prepare_legacy_creator_workloads(source / path, data)
         compile(data, path, "exec")
         (source / path).write_bytes(data)
         paths[path] = hashlib.sha256(data).hexdigest()
     version_path = source / "coresome/__init__.py"
     version_path.write_bytes(version_path.read_bytes().replace(previous_version.encode(), version.encode()))
     paths["coresome/__init__.py"] = wan.digest(version_path)
+    subprocess.run([sys.executable, "-B", "-c", "from coresome.workloads import InstancesManager"],
+                   cwd=source, check=True, timeout=15)
     for bytecode in (source / "coresome" / "__pycache__").glob("__init__.*.pyc"):
         bytecode.unlink()
     packager = source / "scripts/phase2b2/build-agent-release.sh"
@@ -87,7 +145,7 @@ def main():
             if args.replace_candidate:
                 parser.error("Use the existing Creator Studio baseline for the first RTX 4090 release.")
             previous_version, baseline = prepare_local_creator(root)
-            miners, version = 5, "0.4.37-inference-rtx4090"
+            miners, version = 5, "0.4.38-inference-rtx4090"
         else:
             base, baseline_version, previous_version, label, _method, miners, _gpu = PROFILES[args.host]
             architecture = label.split("-", 1)[0]
