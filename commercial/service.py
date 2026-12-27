@@ -4119,8 +4119,32 @@ class CommercialService:
                         float(pricing_rows[model]["gpu_hour_usd"])
                         for model in selected_models
                     )
+                    environment = template_id in {"jupyterlab", "pytorch-cuda", "ubuntu-cuda"}
+                    resources = {}
+                    if environment and available_now:
+                        host_id = str(offer_rows[offer["id"]]["host_id"])
+                        try:
+                            limits = self._host_fair_share_limits(
+                                overview, host_id, count, policy_row,
+                                selected_gpu_uuids=list(selected_uuids),
+                                capacity=capacity_index.get(host_id),
+                            )
+                        except ServiceError as error:
+                            if error.status != 409:
+                                raise
+                            available_now = False
+                        else:
+                            resources = {
+                                "included_vcpus": count * limits["recommended_vcpus_per_gpu"],
+                                "included_memory_gib": limits.get(
+                                    "recommended_memory_mb_total",
+                                    count * limits["recommended_memory_gib_per_gpu"] * 1024,
+                                ) / 1024,
+                                "included_storage_gib": limits["included_storage_gb"],
+                            }
                     candidates.append(
                         {
+                            **resources,
                             "offer_id": offer["id"],
                             "gpu_model": gpu_model,
                             "gpu_count": count,
@@ -4146,7 +4170,8 @@ class CommercialService:
                             "recommendation": "",
                         }
                     )
-                    break
+                    if not environment:
+                        break
             recommended_target = int(
                 row["application_recommended_vram_gb"] or 0
             )
@@ -11195,6 +11220,10 @@ class CommercialService:
             return "jupyterlab"
         if value.startswith("ubuntu"):
             return "ubuntu"
+        if value == "comfyui-video":
+            return "wan-video"
+        if value == "comfyui-image":
+            return "image-studio"
         if value.startswith("comfyui"):
             return "comfyui"
         if value.startswith("vllm"):
@@ -12740,15 +12769,27 @@ class CommercialService:
             raise ServiceError(
                 409, "NOT_READY", "Telemetry is available after provisioning starts"
             )
+        live = _live or {}
+        ready = self._timestamp(live.get("ready_at"))
+        current = (ready is not None and live.get("status") == "READY"
+                   and live.get("id") == row["infra_instance_id"])
+        # The controller timestamps GPU inventory and running-container samples
+        # at heartbeat ingestion. Read the claim first, then correlate its
+        # heartbeat with this deployment's own measured running intervals.
+        overview = self._overview() if current else {}
         try:
-            metrics_payload = self.infra.metrics(row["infra_instance_id"])
+            metrics_payload = self.infra.metrics(row["infra_instance_id"]) if current else {}
         except InfraError as error:
             raise ServiceError(
                 503, "TELEMETRY_UNAVAILABLE", "Telemetry is temporarily unavailable"
             ) from error
+        now = self._now()
+        samples = (metrics_payload.get("metrics", [])
+                   if metrics_payload.get("instance_id") == row["infra_instance_id"] else [])
         rows = sorted(
-            metrics_payload.get("metrics", []),
-            key=lambda item: float(item.get("collected_at") or 0),
+            (item for item in samples if item.get("running") and ready is not None
+             and ready + 1 <= (self._timestamp(item.get("collected_at")) or 0) <= now),
+            key=lambda item: float(item["collected_at"]),
         )[-120:]
         output = []
         previous = None
@@ -12832,23 +12873,26 @@ class CommercialService:
                 }
             )
             previous = item
-        overview = self._overview()
         gpu_uuids = set(json.loads(row["gpu_uuids_json"] or "[]"))
-        now = self._now()
+        gpu_uuids &= {g.get("gpu_uuid") for g in live.get("gpus", [])}
+        # Inventory is collected before container stats. Discard the first
+        # running heartbeat after each READY transition, which can straddle
+        # the handoff. The overview serializes timestamps to whole seconds.
+        confirmed = {int(item["collected_at"]) for item in rows[1:]}
         gpu_telemetry = []
         for gpu in overview.get("gpus", []):
-            if gpu.get("uuid") not in gpu_uuids:
+            if (gpu.get("uuid") not in gpu_uuids or gpu.get("state") != "RENTED"
+                    or gpu.get("instance_id") != row["infra_instance_id"]
+                    or gpu.get("host_id") != live.get("host_id")
+                    or gpu.get("orphaned_local_claim")):
                 continue
-            collected_value = (
-                gpu.get("telemetry_collected_at")
-                or gpu.get("last_seen")
-            )
+            collected_value = gpu.get("telemetry_collected_at")
             collected_at = self._timestamp(collected_value)
-            age_seconds = (
-                max(0.0, now - collected_at)
-                if collected_at is not None
-                else None
-            )
+            if collected_at is None or int(collected_at) not in confirmed:
+                continue
+            age_seconds = now - collected_at
+            if not 0 <= age_seconds <= 60:
+                continue
             quality = str(
                 gpu.get("gpu_utilization_quality") or "unverified"
             )
@@ -12912,7 +12956,7 @@ class CommercialService:
             if value is not None
         ]
         sampled_at = max(
-            metric_sample_times + gpu_sample_times or [now]
+            metric_sample_times + gpu_sample_times, default=None
         )
         return {
             "deployment_id": deployment_id,

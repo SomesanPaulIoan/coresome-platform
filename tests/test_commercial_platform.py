@@ -982,6 +982,10 @@ class CommercialPlatformTests(unittest.TestCase):
         )
         self.assertTrue(jupyter["deployable"])
         self.assertTrue(jupyter["compatible_configurations"])
+        for setup in jupyter["compatible_configurations"]:
+            if setup["available"]:
+                for resource in ("included_vcpus", "included_memory_gib", "included_storage_gib"):
+                    self.assertGreater(setup[resource], 0)
         self.assertNotIn("host_id", json.dumps(jupyter))
 
         catalog = self.f.service.public_apps()
@@ -1501,12 +1505,44 @@ class CommercialPlatformTests(unittest.TestCase):
         )
         self.assertEqual(terminated["status"], "TERMINATING")
 
+    def test_workload_names(self):
+        for template, name in [("comfyui-video", "wan-video"),
+                               ("comfyui-image", "image-studio"),
+                               ("pytorch-cuda", "pytorch")]:
+            self.assertEqual(self.f.service._instance_name_base(template), name)
+
     def test_metrics_are_scoped_to_owned_deployment(self) -> None:
         key = self._add_key(self.f.customer_auth)
         offer = self._offer()
         deployed = self._deploy(self.f.customer_auth, offer, key)
         infra_id = next(iter(self.f.infra.instances))
+        def readings():
+            return self.f.service.instance_metrics(self.f.customer_auth, deployed["id"])
+
+        self.assertEqual(readings()["gpu"], [])
         self.f.infra.make_ready(infra_id)
+        now = int(time.time())
+        live = self.f.infra.instances[infra_id]
+        live["ready_at"] = self.f.service._iso(now - 30)
+        gpu = next(g for g in self.f.infra.overview_data["gpus"]
+                   if g["uuid"] == live["gpus"][0]["gpu_uuid"])
+        gpu.update(instance_id=infra_id, state="RENTED",
+                   telemetry_collected_at=self.f.service._iso(now - 1))
+        samples = self.f.infra.metrics(infra_id)
+        for sample, offset in zip(samples["metrics"], [16, 1]):
+            sample["collected_at"] = now - offset
+        self.f.infra.metrics = lambda _: samples
+        for key, value in [("instance_id", "other"), ("state", "MINING"),
+                           ("telemetry_collected_at", None), ("host_id", "other"),
+                           ("telemetry_collected_at", now - 16),
+                           ("telemetry_collected_at", now - 100),
+                           ("telemetry_collected_at", now + 30)]:
+            old, gpu[key] = gpu[key], value
+            self.assertEqual(readings()["gpu"], [], key)
+            gpu[key] = old
+        live["ready_at"] = self.f.service._iso(now - 10)
+        self.assertEqual(readings()["gpu"], [])
+        live["ready_at"] = self.f.service._iso(now - 30)
         metrics = self.f.service.instance_metrics(
             self.f.customer_auth, deployed["id"]
         )
