@@ -1,0 +1,762 @@
+{
+  "candidates": [
+    {
+      "profile": "wan22-ti2v-5b",
+      "gpu": "RTX 4090",
+      "count": 1,
+      "base_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "revisions": {
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "canvas": [
+        832,
+        480
+      ],
+      "fps": 24,
+      "conditioning": "one image",
+      "current_frames": [
+        49
+      ],
+      "candidates": [
+        {
+          "frames": 161,
+          "seconds": 6.7083,
+          "alignment": true,
+          "active": false
+        },
+        {
+          "frames": 193,
+          "seconds": 8.0417,
+          "alignment": true,
+          "active": false
+        },
+        {
+          "frames": 241,
+          "seconds": 10.0417,
+          "alignment": true,
+          "active": false
+        },
+        {
+          "frames": 321,
+          "seconds": 13.375,
+          "alignment": true,
+          "active": false
+        }
+      ]
+    },
+    {
+      "profile": "wan22-ti2v-5b",
+      "gpu": "RTX 4090",
+      "count": 1,
+      "base_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "revisions": {
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "canvas": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "conditioning": "one image",
+      "current_frames": [],
+      "candidates": [
+        {
+          "frames": 161,
+          "seconds": 6.7083,
+          "alignment": false,
+          "active": false
+        },
+        {
+          "frames": 193,
+          "seconds": 8.0417,
+          "alignment": false,
+          "active": false
+        },
+        {
+          "frames": 241,
+          "seconds": 10.0417,
+          "alignment": false,
+          "active": false
+        },
+        {
+          "frames": 321,
+          "seconds": 13.375,
+          "alignment": false,
+          "active": false
+        }
+      ]
+    },
+    {
+      "profile": "wan22-ti2v-5b",
+      "gpu": "RTX 4090",
+      "count": 1,
+      "base_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "revisions": {
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "canvas": [
+        1920,
+        1080
+      ],
+      "fps": 24,
+      "conditioning": "one image",
+      "current_frames": [],
+      "candidates": [
+        {
+          "frames": 49,
+          "seconds": 2.0417,
+          "alignment": false,
+          "active": false
+        }
+      ]
+    },
+    {
+      "profile": "wan22-ti2v-5b",
+      "gpu": "RTX 4090",
+      "count": 1,
+      "base_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "revisions": {
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "canvas": [
+        1080,
+        1920
+      ],
+      "fps": 24,
+      "conditioning": "one image",
+      "current_frames": [],
+      "candidates": [
+        {
+          "frames": 49,
+          "seconds": 2.0417,
+          "alignment": false,
+          "active": false
+        }
+      ]
+    },
+    {
+      "profile": "wan22-t2v-a14b-fp8",
+      "gpu": "RTX 4090",
+      "count": 4,
+      "base_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "revisions": {
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "canvas": [
+        832,
+        480
+      ],
+      "fps": 16,
+      "conditioning": "text only",
+      "current_frames": [
+        49,
+        121
+      ],
+      "candidates": [
+        {
+          "frames": 161,
+          "seconds": 10.0625,
+          "alignment": true,
+          "active": false
+        },
+        {
+          "frames": 193,
+          "seconds": 12.0625,
+          "alignment": true,
+          "active": false
+        },
+        {
+          "frames": 241,
+          "seconds": 15.0625,
+          "alignment": true,
+          "active": false
+        },
+        {
+          "frames": 321,
+          "seconds": 20.0625,
+          "alignment": true,
+          "active": false
+        }
+      ]
+    },
+    {
+      "profile": "wan22-t2v-a14b-fp8",
+      "gpu": "RTX 4090",
+      "count": 4,
+      "base_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "revisions": {
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "canvas": [
+        1280,
+        720
+      ],
+      "fps": 16,
+      "conditioning": "text only",
+      "current_frames": [
+        49
+      ],
+      "candidates": [
+        {
+          "frames": 161,
+          "seconds": 10.0625,
+          "alignment": false,
+          "active": false
+        },
+        {
+          "frames": 193,
+          "seconds": 12.0625,
+          "alignment": false,
+          "active": false
+        },
+        {
+          "frames": 241,
+          "seconds": 15.0625,
+          "alignment": false,
+          "active": false
+        },
+        {
+          "frames": 321,
+          "seconds": 20.0625,
+          "alignment": false,
+          "active": false
+        }
+      ]
+    },
+    {
+      "profile": "wan22-t2v-a14b-fp8",
+      "gpu": "RTX 4090",
+      "count": 4,
+      "base_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "revisions": {
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "canvas": [
+        1920,
+        1080
+      ],
+      "fps": 16,
+      "conditioning": "text only",
+      "current_frames": [],
+      "candidates": [
+        {
+          "frames": 49,
+          "seconds": 3.0625,
+          "alignment": false,
+          "active": false
+        }
+      ]
+    },
+    {
+      "profile": "wan22-t2v-a14b-fp8",
+      "gpu": "RTX 4090",
+      "count": 4,
+      "base_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "revisions": {
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "canvas": [
+        1080,
+        1920
+      ],
+      "fps": 16,
+      "conditioning": "text only",
+      "current_frames": [],
+      "candidates": [
+        {
+          "frames": 49,
+          "seconds": 3.0625,
+          "alignment": false,
+          "active": false
+        }
+      ]
+    },
+    {
+      "profile": "wan22-t2v-a14b-fp8-5gpu",
+      "gpu": "RTX 5080",
+      "count": 5,
+      "base_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "revisions": {
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "canvas": [
+        832,
+        480
+      ],
+      "fps": 16,
+      "conditioning": "text only",
+      "current_frames": [
+        49
+      ],
+      "candidates": [
+        {
+          "frames": 161,
+          "seconds": 10.0625,
+          "alignment": true,
+          "active": false
+        },
+        {
+          "frames": 193,
+          "seconds": 12.0625,
+          "alignment": true,
+          "active": false
+        },
+        {
+          "frames": 241,
+          "seconds": 15.0625,
+          "alignment": true,
+          "active": false
+        },
+        {
+          "frames": 321,
+          "seconds": 20.0625,
+          "alignment": true,
+          "active": false
+        }
+      ]
+    },
+    {
+      "profile": "wan22-t2v-a14b-fp8-5gpu",
+      "gpu": "RTX 5080",
+      "count": 5,
+      "base_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "revisions": {
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "canvas": [
+        1280,
+        720
+      ],
+      "fps": 16,
+      "conditioning": "text only",
+      "current_frames": [],
+      "candidates": [
+        {
+          "frames": 161,
+          "seconds": 10.0625,
+          "alignment": false,
+          "active": false
+        },
+        {
+          "frames": 193,
+          "seconds": 12.0625,
+          "alignment": false,
+          "active": false
+        },
+        {
+          "frames": 241,
+          "seconds": 15.0625,
+          "alignment": false,
+          "active": false
+        },
+        {
+          "frames": 321,
+          "seconds": 20.0625,
+          "alignment": false,
+          "active": false
+        }
+      ]
+    },
+    {
+      "profile": "wan22-t2v-a14b-fp8-5gpu",
+      "gpu": "RTX 5080",
+      "count": 5,
+      "base_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "revisions": {
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "canvas": [
+        1920,
+        1080
+      ],
+      "fps": 16,
+      "conditioning": "text only",
+      "current_frames": [],
+      "candidates": [
+        {
+          "frames": 49,
+          "seconds": 3.0625,
+          "alignment": false,
+          "active": false
+        }
+      ]
+    },
+    {
+      "profile": "wan22-t2v-a14b-fp8-5gpu",
+      "gpu": "RTX 5080",
+      "count": 5,
+      "base_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "revisions": {
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "canvas": [
+        1080,
+        1920
+      ],
+      "fps": 16,
+      "conditioning": "text only",
+      "current_frames": [],
+      "candidates": [
+        {
+          "frames": 49,
+          "seconds": 3.0625,
+          "alignment": false,
+          "active": false
+        }
+      ]
+    },
+    {
+      "profile": "wan22-t2v-a14b-fp8-6gpu",
+      "gpu": "RTX 5080",
+      "count": 6,
+      "base_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "revisions": {
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "canvas": [
+        832,
+        480
+      ],
+      "fps": 16,
+      "conditioning": "text only",
+      "current_frames": [
+        49
+      ],
+      "candidates": [
+        {
+          "frames": 161,
+          "seconds": 10.0625,
+          "alignment": true,
+          "active": false
+        },
+        {
+          "frames": 193,
+          "seconds": 12.0625,
+          "alignment": true,
+          "active": false
+        },
+        {
+          "frames": 241,
+          "seconds": 15.0625,
+          "alignment": true,
+          "active": false
+        },
+        {
+          "frames": 321,
+          "seconds": 20.0625,
+          "alignment": true,
+          "active": false
+        }
+      ]
+    },
+    {
+      "profile": "wan22-t2v-a14b-fp8-6gpu",
+      "gpu": "RTX 5080",
+      "count": 6,
+      "base_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "revisions": {
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "canvas": [
+        1280,
+        720
+      ],
+      "fps": 16,
+      "conditioning": "text only",
+      "current_frames": [],
+      "candidates": [
+        {
+          "frames": 161,
+          "seconds": 10.0625,
+          "alignment": false,
+          "active": false
+        },
+        {
+          "frames": 193,
+          "seconds": 12.0625,
+          "alignment": false,
+          "active": false
+        },
+        {
+          "frames": 241,
+          "seconds": 15.0625,
+          "alignment": false,
+          "active": false
+        },
+        {
+          "frames": 321,
+          "seconds": 20.0625,
+          "alignment": false,
+          "active": false
+        }
+      ]
+    },
+    {
+      "profile": "wan22-t2v-a14b-fp8-6gpu",
+      "gpu": "RTX 5080",
+      "count": 6,
+      "base_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "revisions": {
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "canvas": [
+        1920,
+        1080
+      ],
+      "fps": 16,
+      "conditioning": "text only",
+      "current_frames": [],
+      "candidates": [
+        {
+          "frames": 49,
+          "seconds": 3.0625,
+          "alignment": false,
+          "active": false
+        }
+      ]
+    },
+    {
+      "profile": "wan22-t2v-a14b-fp8-6gpu",
+      "gpu": "RTX 5080",
+      "count": 6,
+      "base_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "revisions": {
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "canvas": [
+        1080,
+        1920
+      ],
+      "fps": 16,
+      "conditioning": "text only",
+      "current_frames": [],
+      "candidates": [
+        {
+          "frames": 49,
+          "seconds": 3.0625,
+          "alignment": false,
+          "active": false
+        }
+      ]
+    },
+    {
+      "profile": "wan22-i2v-a14b-fp8",
+      "gpu": "RTX 5080",
+      "count": 5,
+      "base_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "revisions": {
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "canvas": [
+        832,
+        480
+      ],
+      "fps": 16,
+      "conditioning": "one image",
+      "current_frames": [
+        49
+      ],
+      "candidates": [
+        {
+          "frames": 161,
+          "seconds": 10.0625,
+          "alignment": true,
+          "active": false
+        },
+        {
+          "frames": 193,
+          "seconds": 12.0625,
+          "alignment": true,
+          "active": false
+        },
+        {
+          "frames": 241,
+          "seconds": 15.0625,
+          "alignment": true,
+          "active": false
+        },
+        {
+          "frames": 321,
+          "seconds": 20.0625,
+          "alignment": true,
+          "active": false
+        }
+      ]
+    },
+    {
+      "profile": "wan22-i2v-a14b-fp8",
+      "gpu": "RTX 5080",
+      "count": 5,
+      "base_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "revisions": {
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "canvas": [
+        1280,
+        720
+      ],
+      "fps": 16,
+      "conditioning": "one image",
+      "current_frames": [],
+      "candidates": [
+        {
+          "frames": 161,
+          "seconds": 10.0625,
+          "alignment": false,
+          "active": false
+        },
+        {
+          "frames": 193,
+          "seconds": 12.0625,
+          "alignment": false,
+          "active": false
+        },
+        {
+          "frames": 241,
+          "seconds": 15.0625,
+          "alignment": false,
+          "active": false
+        },
+        {
+          "frames": 321,
+          "seconds": 20.0625,
+          "alignment": false,
+          "active": false
+        }
+      ]
+    },
+    {
+      "profile": "wan22-i2v-a14b-fp8",
+      "gpu": "RTX 5080",
+      "count": 5,
+      "base_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "revisions": {
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "canvas": [
+        1920,
+        1080
+      ],
+      "fps": 16,
+      "conditioning": "one image",
+      "current_frames": [],
+      "candidates": [
+        {
+          "frames": 49,
+          "seconds": 3.0625,
+          "alignment": false,
+          "active": false
+        }
+      ]
+    },
+    {
+      "profile": "wan22-i2v-a14b-fp8",
+      "gpu": "RTX 5080",
+      "count": 5,
+      "base_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "revisions": {
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "canvas": [
+        1080,
+        1920
+      ],
+      "fps": 16,
+      "conditioning": "one image",
+      "current_frames": [],
+      "candidates": [
+        {
+          "frames": 49,
+          "seconds": 3.0625,
+          "alignment": false,
+          "active": false
+        }
+      ]
+    }
+  ],
+  "new_hardware_runs": 0,
+  "historical": [
+    {
+      "source": "docs/evidence/phase22/wan-native/832x480-121/sample.mp4",
+      "sample_sha256": "368f23dd686f6f3ca2bcc285c473382a7cf4b6f9fb67586deda84022e6da620b",
+      "native": [
+        832,
+        480
+      ],
+      "fps": 16,
+      "frames": 121,
+      "job_seconds": 823.416,
+      "steps": 20,
+      "driver_peak_mib_and_celsius": [
+        [
+          23030,
+          72
+        ],
+        [
+          22639,
+          73
+        ],
+        [
+          8358,
+          57
+        ],
+        [
+          6499,
+          61
+        ]
+      ],
+      "cgroup_peak_bytes": 14955663360,
+      "median_adjacent_luma_change": 0.5525,
+      "max_adjacent_luma_change": 6.2486,
+      "largest_change_at_frame": 3,
+      "note": "Archived export. Luma differences flag frames for inspection and cannot certify continuous motion."
+    },
+    {
+      "source": "docs/evidence/phase22/wan-native/1280x720-49/sample.mp4",
+      "sample_sha256": "41ea54f53d70e133b8d30da3dfad3f1e0f29a5afb16de6861d4d2232cf1cae46",
+      "native": [
+        1280,
+        720
+      ],
+      "fps": 16,
+      "frames": 49,
+      "job_seconds": 769.539,
+      "steps": 20,
+      "driver_peak_mib_and_celsius": [
+        [
+          23835,
+          71
+        ],
+        [
+          23843,
+          73
+        ],
+        [
+          8358,
+          57
+        ],
+        [
+          11347,
+          62
+        ]
+      ],
+      "cgroup_peak_bytes": 3237089280,
+      "median_adjacent_luma_change": 1.682,
+      "max_adjacent_luma_change": 2.3756,
+      "largest_change_at_frame": 18,
+      "note": "Archived export. Luma differences flag frames for inspection and cannot certify continuous motion."
+    }
+  ]
+}

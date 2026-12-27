@@ -1,0 +1,189 @@
+{
+  "backend": [
+    {
+      "tests": 602,
+      "seconds": 279.535,
+      "result": "OK"
+    },
+    {
+      "tests": 602,
+      "seconds": 280.607,
+      "result": "OK"
+    },
+    {
+      "tests": 607,
+      "seconds": 279.818,
+      "result": "OK"
+    },
+    {
+      "tests": 608,
+      "seconds": 281.456,
+      "result": "OK"
+    }
+  ],
+  "postgres": "17.12 · isolated socket · role and schema probe passed separately",
+  "typescript": true,
+  "commercial_build": true,
+  "workspace_build": true,
+  "local_browser_suites": [
+    "phase3d1-admin-navigation-local",
+    "phase10-global-checkout",
+    "phase17-deployment",
+    "phase7_2-billing-profiles",
+    "legal-center",
+    "legal-operations",
+    "phase6-promotions-ui",
+    "founding-beta-customer-ui",
+    "founder-notifications",
+    "phase20-product",
+    "phase8-docs"
+  ],
+  "browser_failures": [],
+  "accessible_keyboard_checks": {
+    "home": 2,
+    "apps": 2,
+    "compare": 2,
+    "login": 2,
+    "overview": 2,
+    "instance": 2,
+    "billing": 2,
+    "admin": 2,
+    "files": 2,
+    "terminal": 2,
+    "simple": 2,
+    "studio": 2,
+    "training": 2,
+    "playground": 2,
+    "checkout": 2,
+    "customers": 2,
+    "feedback": 2,
+    "image": 2,
+    "api": 2
+  },
+  "sse_local_ms": {
+    "propagation_ms": 19,
+    "fallback_ms": 14699,
+    "stable_fallback_ms": 12019
+  },
+  "media_library_gc": [
+    {
+      "theme": "light",
+      "cycles": 15,
+      "before": {
+        "documents": 8,
+        "nodes": 4875,
+        "jsEventListeners": 276
+      },
+      "after": {
+        "documents": 8,
+        "nodes": 4875,
+        "jsEventListeners": 276
+      }
+    },
+    {
+      "theme": "dark",
+      "cycles": 15,
+      "before": {
+        "documents": 8,
+        "nodes": 4872,
+        "jsEventListeners": 276
+      },
+      "after": {
+        "documents": 8,
+        "nodes": 4872,
+        "jsEventListeners": 276
+      }
+    }
+  ],
+  "transfer_unit_checks": [
+    "test_delivery_survives_two_transfers_without_billing_or_reassembly",
+    "test_gateway_injects_only_the_authenticated_owner_receipt",
+    "test_incompatible_native_duration_fails_without_modifying_destination",
+    "test_owner_binding_traversal_corruption_and_replay",
+    "test_qualified_sample_survives_t2v_to_i2v_and_extension_without_generation",
+    "test_references_audio_and_export_settings"
+  ],
+  "transfer_browser_fixture": [
+    "390 px, eight storyboard shots and explicit import confirmation passed",
+    "1440 px, eight storyboard shots and explicit import confirmation passed"
+  ],
+  "gallery": [
+    "390 paired image decode and filters passed",
+    "1440 paired image decode and filters passed"
+  ],
+  "production_public_gets": [
+    "home Dedicated GPUs",
+    "for AI workloads.",
+    "apps Explore AI applications",
+    "video Wan 2.2 T2V-A14B FP8",
+    "quote Review deployment",
+    "guide Creator Studio projects and exports",
+    "login Sign in to Coresome",
+    "[ '/assets/index-A9Itda8x.js', '/assets/index-VA1gHFXh.css' ]"
+  ],
+  "public_catalog_from_release_host": [
+    {
+      "path": "/api/v1/public/apps",
+      "status": 200,
+      "ttfb_s": 0.669268,
+      "total_s": 0.66965,
+      "download_bytes": 45368
+    },
+    {
+      "path": "/api/v1/public/apps",
+      "status": 200,
+      "ttfb_s": 0.831736,
+      "total_s": 0.833257,
+      "download_bytes": 45368
+    },
+    {
+      "path": "/api/v1/public/apps",
+      "status": 200,
+      "ttfb_s": 0.981139,
+      "total_s": 0.98284,
+      "download_bytes": 45368
+    },
+    {
+      "path": "/api/v1/public/models",
+      "status": 200,
+      "ttfb_s": 0.683838,
+      "total_s": 0.684247,
+      "download_bytes": 159751
+    },
+    {
+      "path": "/api/v1/public/models",
+      "status": 200,
+      "ttfb_s": 0.782462,
+      "total_s": 0.784343,
+      "download_bytes": 159751
+    },
+    {
+      "path": "/api/v1/public/models",
+      "status": 200,
+      "ttfb_s": 0.688007,
+      "total_s": 0.691923,
+      "download_bytes": 159751
+    },
+    {
+      "path": "/api/v1/public/models/vllm-qwen3-14b-awq/compatibility",
+      "status": 200,
+      "ttfb_s": 0.658265,
+      "total_s": 0.65838,
+      "download_bytes": 7323
+    },
+    {
+      "path": "/api/v1/public/models/vllm-qwen3-14b-awq/compatibility",
+      "status": 200,
+      "ttfb_s": 0.784983,
+      "total_s": 0.785869,
+      "download_bytes": 7323
+    },
+    {
+      "path": "/api/v1/public/models/vllm-qwen3-14b-awq/compatibility",
+      "status": 200,
+      "ttfb_s": 0.675862,
+      "total_s": 0.675943,
+      "download_bytes": 7323
+    }
+  ]
+}

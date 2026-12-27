@@ -1,0 +1,74 @@
+[
+  {
+    "width": 390,
+    "theme": "light",
+    "count": 10,
+    "prior": 966,
+    "after": 3,
+    "interaction_ms": 81,
+    "vertical_delta": 0
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "count": 30,
+    "prior": 3566,
+    "after": 3,
+    "interaction_ms": 122,
+    "vertical_delta": 0
+  },
+  {
+    "width": 768,
+    "theme": "light",
+    "count": 10,
+    "prior": 588,
+    "after": 3,
+    "interaction_ms": 84,
+    "vertical_delta": 0
+  },
+  {
+    "width": 768,
+    "theme": "dark",
+    "count": 30,
+    "prior": 3188,
+    "after": 3,
+    "interaction_ms": 103,
+    "vertical_delta": 0
+  },
+  {
+    "width": 1280,
+    "theme": "light",
+    "count": 10,
+    "prior": 773,
+    "after": 3,
+    "interaction_ms": 66,
+    "vertical_delta": 0
+  },
+  {
+    "width": 1280,
+    "theme": "dark",
+    "count": 30,
+    "prior": 3813,
+    "after": 3,
+    "interaction_ms": 85,
+    "vertical_delta": 0
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "count": 10,
+    "prior": 669,
+    "after": 3,
+    "interaction_ms": 73,
+    "vertical_delta": 0
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "count": 30,
+    "prior": 3709,
+    "after": 3,
+    "interaction_ms": 102,
+    "vertical_delta": 0
+  }
+]

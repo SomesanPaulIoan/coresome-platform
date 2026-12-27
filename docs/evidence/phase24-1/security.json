@@ -1,0 +1,73 @@
+{
+  "npm": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 10,
+      "dev": 119,
+      "optional": 54,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 128
+    }
+  },
+  "scans": [
+    {
+      "scope": "primary staged bundle",
+      "time": "2026-12-27T23:05:34.749895898Z",
+      "version": "0.77.0",
+      "high": 0,
+      "critical": 0,
+      "secrets": 0,
+      "findings": []
+    },
+    {
+      "scope": "browser staged bundle",
+      "time": "2026-12-27T23:28:05.346335352Z",
+      "version": "0.77.0",
+      "high": 0,
+      "critical": 0,
+      "secrets": 0,
+      "findings": []
+    },
+    {
+      "scope": "isolated PostgreSQL",
+      "time": "2026-12-27T22:54:06.883266664Z",
+      "version": "0.77.0",
+      "high": 0,
+      "critical": 0,
+      "secrets": null,
+      "findings": []
+    },
+    {
+      "scope": "isolated browser",
+      "time": "2026-12-27T22:54:48.37787409Z",
+      "version": "0.77.0",
+      "high": 2,
+      "critical": 0,
+      "secrets": null,
+      "findings": [
+        {
+          "VulnerabilityID": "CVE-2025-3887",
+          "PkgName": "gstreamer1.0-plugins-bad",
+          "InstalledVersion": "1.24.2-1ubuntu4",
+          "Severity": "HIGH",
+          "FixedVersion": null
+        },
+        {
+          "VulnerabilityID": "CVE-2025-3887",
+          "PkgName": "libgstreamer-plugins-bad1.0-0",
+          "InstalledVersion": "1.24.2-1ubuntu4",
+          "Severity": "HIGH",
+          "FixedVersion": null
+        }
+      ]
+    }
+  ]
+}

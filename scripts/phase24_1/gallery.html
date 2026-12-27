@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coresome · Phase 24.1 review</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px clamp(14px,4vw,70px);max-width:2100px;font:15px/1.5 system-ui;background:#f6f8fc;color:#182032}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}strong{font-size:20px;letter-spacing:-.7px}b{color:#1960df}p{max-width:900px;color:#516078}nav{display:flex;flex-wrap:wrap;gap:12px;align-items:end;border-bottom:1px solid #c5cee0;padding:16px 0 20px}
+label,small{font-size:13px;font-weight:550}select,button{display:block;color:inherit;background:white;font:inherit;border:1px solid #abb8cc;border-radius:6px;min-height:42px;padding:8px;max-width:100%}select{margin-top:4px}button:hover{border-color:#175cdb}button{cursor:pointer}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #3279fa;outline-offset:3px}article{margin:30px 0 48px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}h2{grid-column:1/-1;font-size:19px;margin:0}figure{margin:0;min-width:0}img{border:1px solid #b0bfd5;display:block;margin:8px auto 0;max-width:100%;height:auto}figcaption{text-align:center}a{color:inherit}footer{display:flex;align-items:center;gap:16px}
+@media(max-width:720px){article{grid-template-columns:minmax(0,1fr)}nav>*{max-width:100%}}
+@media(prefers-color-scheme:dark){body{background:#0b0f18;color:#f5f8ff}select,button{background:#172035}p{color:#a7b5cf}b{color:#7aa9ff}}
+</style>
+<header><strong>Coresome<b>.</b></strong> <span>Phase 24.1 / Product review</span></header>
+<p>Production shows public pages captured with read-only requests. The other views use isolated browser scenarios, public catalog snapshots and archived media. Account, queue and billing states demonstrate the interface. They do not establish commercial acceptance. Select a screenshot to inspect it at its original size.</p>
+<nav aria-label="Filter screenshots"><label>Area<select id="area"></select></label><label>View<select id="view"></select></label><label>Width<select id="width"></select></label><label>Theme<select id="theme"></select></label><button id="reset">Reset</button><span id="count" role="status"></span></nav>
+<main></main><footer><button id="back">Previous</button><span id="pages"></span><button id="next">Next</button></footer>
+<script>
+const rows=/*DATA*/[],pick=id=>document.getElementById(id),main=document.querySelector("main"),size=6;
+let offset=0;
+const filters=["area","view","width","theme"].map(pick);
+function options(index,data,value){
+ const select=filters[index];select.replaceChildren(new Option("All",""));
+ for(const name of new Set(data.map(row=>row[index]).filter(Boolean)))select.add(new Option(name,name));
+ select.value=value||"";
+}
+function render(){
+ const data=rows.filter(row=>filters.every((select,i)=>!select.value||row[i]===select.value));
+ main.replaceChildren();
+ pick("count").textContent=data.length+(data.length===1?" view":" views");
+ for(const [area,name,width,theme,before,after,related] of data.slice(offset,offset+size)){
+  const group=document.createElement("article"),title=document.createElement("h2");
+  title.textContent=[area,name,width&&width+" px",theme].filter(Boolean).join(" · ");group.append(title);
+  for(const [path,label] of [[before,related?"Before · related editor":"Before"],[after,before?"After":"Additional browser check"]]){
+   if(!path)continue;
+   const box=document.createElement("figure"),caption=document.createElement("figcaption"),link=document.createElement("a"),img=new Image();
+   caption.textContent=label;img.alt=label+" · "+title.textContent;img.loading="lazy";img.src=path;link.href=path;link.target="_blank";link.rel="noopener";
+   link.append(img);box.append(caption,link);group.append(box);
+  }
+  main.append(group);
+ }
+ if(!data.length)main.textContent="No matching captures. Clear the width or theme to include production views.";
+ pick("pages").textContent=data.length?Math.floor(offset/size+1)+" / "+Math.ceil(data.length/size):"";
+ pick("next").disabled=offset+size>=data.length;pick("back").disabled=offset===0;
+}
+function reset(){filters.forEach((s,i)=>options(i,rows,i===0?"Production":""));options(1,rows.filter(r=>r[0]==="Production"));offset=0;render()}
+filters.forEach((select,i)=>select.onchange=()=>{
+ offset=0;
+ if(i===0){options(1,rows.filter(row=>!select.value||row[0]===select.value));filters[2].value=filters[3].value=""}
+ render()
+});
+pick("reset").onclick=reset;
+for(const [id,direction] of [["next",1],["back",-1]])pick(id).onclick=()=>{offset+=size*direction;render();pick("area").focus();scrollTo(0,0)};
+reset();
+</script></html>

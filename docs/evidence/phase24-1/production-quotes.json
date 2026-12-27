@@ -1,0 +1,27 @@
+{
+  "published_models": 31,
+  "signed_quotes": {
+    "vllm-qwen3-14b-awq": {
+      "signed": true,
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "gpu_count": 2,
+      "qualified_configurations": 14,
+      "available_configurations": 10
+    },
+    "comfyui-image-sd15": {
+      "signed": true,
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "gpu_count": 1,
+      "qualified_configurations": 5,
+      "available_configurations": 1
+    },
+    "finetune-qwen3-0.6b-pytorch": {
+      "signed": true,
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "gpu_count": 1,
+      "qualified_configurations": 4,
+      "available_configurations": 3
+    }
+  },
+  "inference_compatibility_combinations": 20
+}

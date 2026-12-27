@@ -1,0 +1,127 @@
+{
+  "overlapping_test_usage_intervals": 0,
+  "agent_versions": {
+    "rig1": "0.4.36-inference-ada",
+    "rig2": "0.4.43-creator-unified-ada",
+    "rig3": "0.4.42-creator-unified-blackwell",
+    "rig4": "0.4.36-inference-blackwell"
+  },
+  "online_hosts": 4,
+  "mining_gpus": 20,
+  "gpu_claims": 0,
+  "test_gpu_claims": 0,
+  "orphan_claims": 0,
+  "active_instances": 0,
+  "test_instances": 0,
+  "terminated_test_instances": 0,
+  "test_storage_allocations_not_released": 0,
+  "open_test_usage_intervals": 0,
+  "closed_test_usage_intervals": 0,
+  "duplicate_interval_starts": 0,
+  "rigs": {
+    "rig1": {
+      "mining_cards": 4,
+      "cards_with_accepted_share_in_current_miner": 4,
+      "power_limits_watts_sorted": [
+        320.0,
+        320.0,
+        320.0,
+        320.0
+      ],
+      "peak_current_temperature_c": 78.0,
+      "minimum_mining_hashrate_hs": 210170000000000.0,
+      "pcie_links": [
+        "3x16",
+        "3x16",
+        "3x8",
+        "3x8"
+      ],
+      "new_xid_errors": 0,
+      "live_miner_placement_matches_scheduler": true,
+      "gpu_states": {
+        "MINING": 4
+      },
+      "storage_above_mandatory_reserve": true
+    },
+    "rig2": {
+      "mining_cards": 5,
+      "cards_with_accepted_share_in_current_miner": 5,
+      "power_limits_watts_sorted": [
+        320.0,
+        320.0,
+        320.0,
+        320.0,
+        320.0
+      ],
+      "peak_current_temperature_c": 74.0,
+      "minimum_mining_hashrate_hs": 278620000000000.0,
+      "pcie_links": [
+        "3x16",
+        "4x16",
+        "4x16",
+        "4x16",
+        "4x8"
+      ],
+      "new_xid_errors": 0,
+      "live_miner_placement_matches_scheduler": true,
+      "gpu_states": {
+        "MINING": 5
+      },
+      "storage_above_mandatory_reserve": true
+    },
+    "rig3": {
+      "mining_cards": 6,
+      "cards_with_accepted_share_in_current_miner": 6,
+      "power_limits_watts_sorted": [
+        320.0,
+        320.0,
+        320.0,
+        320.0,
+        320.0,
+        320.0
+      ],
+      "peak_current_temperature_c": 80.0,
+      "minimum_mining_hashrate_hs": 222690000000000.0,
+      "pcie_links": [
+        "3x16",
+        "3x16",
+        "3x8",
+        "3x8",
+        "3x8",
+        "3x8"
+      ],
+      "new_xid_errors": 0,
+      "live_miner_placement_matches_scheduler": true,
+      "gpu_states": {
+        "MINING": 6
+      },
+      "storage_above_mandatory_reserve": true
+    },
+    "rig4": {
+      "mining_cards": 5,
+      "cards_with_accepted_share_in_current_miner": 5,
+      "power_limits_watts_sorted": [
+        320.0,
+        320.0,
+        320.0,
+        320.0,
+        320.0
+      ],
+      "peak_current_temperature_c": 78.0,
+      "minimum_mining_hashrate_hs": 229120000000000.0,
+      "pcie_links": [
+        "2x16",
+        "3x16",
+        "3x16",
+        "3x16",
+        "3x8"
+      ],
+      "new_xid_errors": 0,
+      "live_miner_placement_matches_scheduler": true,
+      "gpu_states": {
+        "MINING": 5
+      },
+      "storage_above_mandatory_reserve": true
+    }
+  }
+}

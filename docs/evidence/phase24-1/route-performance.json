@@ -1,0 +1,63 @@
+[
+  {
+    "profile": "1440px · unthrottled",
+    "catalog_ready_with_posters_ms": 215,
+    "video_transition_ms": 41,
+    "background_video_requests": 0,
+    "catalog_gets": 2,
+    "shifts": [
+      [
+        0.0003386590274763696,
+        "desktop-nav",
+        "header-actions"
+      ]
+    ],
+    "shiftSum": 0.00034,
+    "scriptTransferBytes": 98188,
+    "posters": [
+      [
+        "flux-klein-observatory.jpg",
+        98035
+      ],
+      [
+        "wan-a14b-lantern.jpg",
+        33580
+      ],
+      [
+        "wan-tram-frame.jpg",
+        52385
+      ],
+      [
+        "wan-i2v-lantern.jpg",
+        59960
+      ]
+    ]
+  },
+  {
+    "profile": "390px · 150 ms · 188000 bytes/s",
+    "catalog_ready_with_posters_ms": 2755,
+    "video_transition_ms": 49,
+    "background_video_requests": 0,
+    "catalog_gets": 2,
+    "shifts": [
+      [
+        0.0010310888832927591,
+        "header-actions",
+        null,
+        null
+      ]
+    ],
+    "shiftSum": 0.00103,
+    "scriptTransferBytes": 98188,
+    "posters": [
+      [
+        "flux-klein-observatory.jpg",
+        98035
+      ],
+      [
+        "wan-a14b-lantern.jpg",
+        33580
+      ]
+    ]
+  }
+]

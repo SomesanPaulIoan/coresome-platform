@@ -1,0 +1,180 @@
+{
+  "release": "phase241-web-007d2f2c13ee",
+  "rollback_release": "phase24-web-1950787c585a",
+  "workspace": {
+    "release": "phase241-workspace-007d2f2c13ee",
+    "rollback_release": "phase24-workspace-1950787c585a",
+    "gateway_role_health": true,
+    "protected_sites_and_financial_state_preserved": true,
+    "backup": {
+      "verified_at": "2026-12-27T22:57:03Z",
+      "backup_sha256": "ccfcd141e9d0528c0186bb725fae8f5ae1a1147d56e84b8525d45253f5b2530a",
+      "restore_verified": true,
+      "replica_verified": true
+    },
+    "asset_sha256": {
+      "gateway/static/application.html": "617f543fc3afcf57f5a932c8472b921696ee703016c2bb32816d556619ce1c53",
+      "gateway/static/application.js": "0653fd659b01779fa336c8fc6fc16b3cb08dfa452ad0472009e61127e8eccbd3",
+      "gateway/static/creator-studio.js": "8ec07d257cb6f1787fd95cb6e58464da7eb0f5d6a328b19fddddc60b6d845461",
+      "gateway/static/connect.html": "346f5fd395300fbecf8ca49c69f0f147b0232fd88a171f5228a81d2a9f584374",
+      "web/workspace-dist/index.html": "2d7dd0e36e38e29b7ce84831e77878697dad278f1815b3706b4896de2ff3935a",
+      "web/workspace-dist/assets/coresome-eu-horizontal-dark-B7TcHXZr.svg": "9a06c0088021eadb941267108906002bd26ca3a5932f1851a47d110de6263736",
+      "web/workspace-dist/assets/coresome-eu-horizontal-light-DTz16Qr_.svg": "f937eea68eb0e42c7f42035ebcef70993b1f245d4e18adfd1a4cfe09d2e5dca0",
+      "web/workspace-dist/assets/coresome-eu-stacked-dark-CrSO2eng.svg": "8bc05e67974f147392aa22a98c9500f8d99de5ee3208acc714a934e7006fe36a",
+      "web/workspace-dist/assets/coresome-eu-stacked-light-Dl1CkJvG.svg": "91da812af3df95e3244d4ef17bef081daec593f665a06abb1a7a09d9830628b9",
+      "web/workspace-dist/assets/coresome-horizontal-dark-B36TWQbm.svg": "54a03553d9b97c356c507fa9e5e0d7853ea388d5efb361681b9080ea92da4ef1",
+      "web/workspace-dist/assets/coresome-horizontal-light-DeQjYWO4.svg": "402f767b8557e21a10c5425468448f68c4f4650e72dcdfc4e830fa17b5043e45",
+      "web/workspace-dist/assets/coresome-symbol-dark-2PAgfsXH.svg": "68057dc5b4774e30df40c081a782510a79bfb6cfa064204919df413e83486bb3",
+      "web/workspace-dist/assets/coresome-symbol-light-CbrjowZr.svg": "fdecd037da5a81d50a0a115a47df2857c732abd2da5ff4f91723e70fe52647cc",
+      "web/workspace-dist/assets/ibm-plex-mono-B6RhGwqP.woff2": "7ced53420784c93cecccb7c27237594f0e41e5a7990581565f0aef8eda9e9d2f",
+      "web/workspace-dist/assets/index--nD1aals.css": "c3658cd1cbd926f7865fad7c0eaec98f1e054031c6499e63630ea7924843782c",
+      "web/workspace-dist/assets/index-kqtN0DSU.js": "046c75b049fa1d2b755dd97ed6331db252821a09abd938bd1ceb1788d5a74285",
+      "web/workspace-dist/assets/inter-B-_oQOMI.woff2": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90",
+      "web/workspace-dist/assets/plus-jakarta-sans-eXO_dkmS.woff2": "153fc85b70298beeb1d61a5f723331649e7f23bb77302a66e61cb3e2fbdb5e79"
+    }
+  },
+  "public": {
+    "https://coresome.eu/": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/admin": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/docs": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/docs/quickstart": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/docs/security-model": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/legal-center": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/docs/pricing-calculator": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/docs/model-catalog": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/sitemap.xml": {
+      "http_status": 200,
+      "bytes": 9237,
+      "content_type": "application/xml"
+    },
+    "https://coresome.eu/robots.txt": {
+      "http_status": 200,
+      "bytes": 64,
+      "content_type": "text/plain"
+    },
+    "https://coresome.eu/api/v1/public/status": {
+      "http_status": 200,
+      "bytes": 1704,
+      "content_type": "application/json; charset=utf-8"
+    },
+    "https://coresome.eu/api/v1/public/pricing": {
+      "http_status": 200,
+      "bytes": 6955,
+      "content_type": "application/json; charset=utf-8"
+    },
+    "https://coresome.eu/api/v1/public/models": {
+      "http_status": 200,
+      "bytes": 159751,
+      "content_type": "application/json; charset=utf-8"
+    },
+    "https://coresome.eu/internal/v1/workspace/authorize": {
+      "http_status": 404,
+      "bytes": 9,
+      "content_type": "text/plain; charset=utf-8"
+    },
+    "https://zecelaexamene.ro/": {
+      "http_status": 200,
+      "bytes": 81871,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://zecelainfo.ro/": {
+      "http_status": 200,
+      "bytes": 126661,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/api/v1/admin/overview": {
+      "http_status": 401,
+      "authentication_required": true
+    },
+    "https://coresome.eu/api/v1/admin/financial/overview": {
+      "http_status": 401,
+      "authentication_required": true
+    },
+    "frontend_entry_asset": {
+      "path": "/assets/index-CVY7m0Qp.js",
+      "sha256": "d8356dce53433e0dcd7ff2b194bfaa5f3ec625377ffbebc8ab852f13ec9f60e6",
+      "matches_build": true
+    }
+  },
+  "catalog": {
+    "published_models": 31,
+    "signed_quotes": {
+      "vllm-qwen3-14b-awq": {
+        "signed": true,
+        "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+        "gpu_count": 2,
+        "qualified_configurations": 14,
+        "available_configurations": 11
+      },
+      "comfyui-image-sd15": {
+        "signed": true,
+        "gpu_model": "NVIDIA GeForce RTX 5080",
+        "gpu_count": 1,
+        "qualified_configurations": 5,
+        "available_configurations": 1
+      },
+      "finetune-qwen3-0.6b-pytorch": {
+        "signed": true,
+        "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+        "gpu_count": 1,
+        "qualified_configurations": 4,
+        "available_configurations": 3
+      }
+    },
+    "inference_compatibility_combinations": 20
+  },
+  "services": {
+    "coresome-control-plane": "active",
+    "coresome-commercial": "active",
+    "coresome-gateway": "active",
+    "coresome-public-ssh": "active",
+    "coresome-public-proxyd@commercial": "active",
+    "coresome-public-proxyd@jupyter": "active",
+    "coresome-public-proxyd@public-edge-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v6": "active"
+  },
+  "backup": {
+    "verified_at": "2026-12-27T22:57:03Z",
+    "backup_sha256": "ccfcd141e9d0528c0186bb725fae8f5ae1a1147d56e84b8525d45253f5b2530a",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "workloads": {
+    "gpu_claims": 0,
+    "active_instances": 0
+  },
+  "protected_state_preserved": true
+}
