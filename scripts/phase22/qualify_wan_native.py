@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Measure one native Wan T2V-A14B case using an exact production reservation."""
+
+import argparse
+import base64
+import hashlib
+import json
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from coresome import creator_capabilities as caps
+from tools.live_qualification import ControlBridge, qualify_case, request_ok
+
+
+CASES = {
+    f"{width}x{height}:{frames}": (width, height, frames, output)
+    for (width, height), output, lengths in (
+        ((832, 480), (832, 468), (49, 81, 121, 161, 193)),
+        ((480, 832), (468, 832), (49, 81, 121, 161, 193)),
+        ((1280, 720), (1280, 720), (49, 81)),
+        ((720, 1280), (720, 1280), (49, 81)),
+    )
+    for frames in lengths
+}
+GPU = "NVIDIA GeForce RTX 4090"
+
+
+def preflight(bridge, caches, wait_seconds):
+    deadline = time.monotonic() + wait_seconds
+    while True:
+        overview = request_ok(bridge, "GET", "/api/v1/overview")[1]
+        host = next(item for item in overview["hosts"] if item["host_id"] == "rig2")
+        claims = [gpu for gpu in overview["gpus"] if gpu["host_id"] == "rig2" and gpu.get("instance_id")]
+        free = [gpu for gpu in overview["gpus"] if gpu["host_id"] == "rig2" and gpu["model"] == GPU
+                and gpu["commercial_qualified"] and gpu["state"] == "MINING" and not gpu.get("instance_id")]
+        cache = {item["cache_id"]: item for item in host["model_cache"]["entries"]}
+        if any(cache.get(name, {}).get("state") != "ready" or cache[name]["revision"] != revision
+               for name, revision in caches.items()):
+            raise RuntimeError("The exact existing Wan cache revisions are unavailable.")
+        if host["status"] == "ONLINE" and host["scheduling_enabled"] and len(free) >= 4 and not claims:
+            return {"active_instances": overview["summary"]["instances_active"], "rig2_claims": len(claims),
+                    "rig2_available_rtx4090": len(free)}
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f"Four unclaimed RTX 4090s on an idle Rig 2 are required; current count is {len(free)}.")
+        time.sleep(min(20, max(0, deadline - time.monotonic())))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--case", required=True, choices=CASES)
+    parser.add_argument("--wait", type=int, default=0, help="Seconds to wait for an idle Rig 2, up to 3600.")
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if not 0 <= args.wait <= 3600:
+        parser.error("--wait must be between 0 and 3600.")
+    width, height, frames, output = CASES[args.case]
+    label = args.case.replace(":", "-")
+    destination = args.output / label
+    if destination.exists():
+        parser.error("Choose an output directory without an existing record for this case.")
+    modules = ("creator_a14b", "creator_capabilities", "creator_media", "creator_qwen_image", "creator_wan_i2v")
+    files = {f"{name}.py": (ROOT / "coresome" / f"{name}.py").read_text() for name in modules}
+    probe = "\n".join((
+        f"MODULES = {files!r}", f"CASE = {(width, height, frames)!r}", f"OUTPUT_SIZE = {output!r}",
+        Path(__file__).with_name("probe_wan_native.py").read_text(),
+    ))
+    caches = {cache_id: caps.WAN_REVISION for cache_id in ("wan2.2-ti2v-5b", caps.A14B_CACHE)}
+    bridge = ControlBridge(Path.home() / ".ssh/pcg-hostinger-edge-ed25519", "100.119.169.43")
+    try:
+        capacity = preflight(bridge, caches, args.wait)
+        with tempfile.TemporaryDirectory(prefix="coresome-wan-native-") as directory:
+            key = Path(directory) / "key"
+            subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
+            result = qualify_case(
+                bridge, Path.home() / ".ssh/pcg-rig-audit-ed25519", key,
+                key.with_suffix(".pub").read_text().strip(),
+                image_ref="100.106.202.56:9500/phase20/comfyui-remediated@" + caps.WAN_IMAGE,
+                image_id=caps.WAN_IMAGE, registry_digest=caps.WAN_IMAGE, template_id="comfyui-video",
+                template_version="phase5s", cuda_version="12.8", suite="wan-a14b-native-duration",
+                rig="rig2", gpu_models=[GPU], gpu_count=4, model_id=caps.A14B_SCOPE,
+                model_cache_ids=list(caches), model_cache_revisions=caches,
+                custom_script=probe, workload_timeout_s=1140,
+            )
+        workload = result["workload"]
+        if set(workload.pop("visible_gpu_ids")) != set(result["gpu_uuids"]):
+            raise RuntimeError("The worker did not see exactly the reserved GPUs.")
+        artifact = base64.b64decode(workload.pop("artifact"), validate=True)
+        if hashlib.sha256(artifact).hexdigest() != workload["sha256"]:
+            raise RuntimeError("The transferred sample failed SHA-256 verification.")
+        for field in ("deployment_id", "gpu_uuids", "gpu_topologies", "host_key_fingerprint", "image_ref", "name"):
+            result.pop(field, None)
+        result["gpu_driver_versions"] = sorted(set(result["gpu_driver_versions"].values()))
+        result["capacity_before"] = capacity
+        result["cache_revisions"] = caches
+        result["source_sha256"] = {name: hashlib.sha256(contents.encode()).hexdigest() for name, contents in files.items()}
+        destination.mkdir(parents=True)
+        (destination / "sample.mp4").write_bytes(artifact)
+        (destination / "benchmark.json").write_text(json.dumps(result, indent=2) + "\n")
+    finally:
+        bridge.close()
+
+
+def interrupted(*_):
+    raise KeyboardInterrupt
+
+
+if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, interrupted)
+    main()

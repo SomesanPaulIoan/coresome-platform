@@ -78,6 +78,9 @@ def _signed_creative_runtime(contract):
 WAN_NATIVE = {
     (832, 480): (49,), (480, 832): (49, 81), (672, 896): (49,),
 }
+# Four RTX 4090s, pinned FP8 worker and signed ComfyUI image. Each pair
+# records a fully decoded physical run of the exact native canvas.
+A14B_NATIVE = {(832, 480): (49,), (480, 832): (81,)}
 WAN_ASPECTS = (
     ("16:9", "Landscape", (832, 480), (832, 468)),
     ("9:16", "Vertical", (480, 832), (468, 832)),
@@ -119,8 +122,8 @@ def capability(model, *, studio=False):
     if model == A14B:
         return {
             "alignment": 32, "default": (832, 480), "fps": 16, "default_frames": 49,
-            "native_sizes": [{"size": (832, 480), "frames": (49,)}],
-            "presets": [_preset("16:9", "Landscape", (832, 480), (832, 468))],
+            "native_sizes": [{"size": size, "frames": frames} for size, frames in A14B_NATIVE.items()],
+            "presets": [_preset(*preset) for preset in WAN_ASPECTS if preset[0] in ("16:9", "9:16")],
             "name": "Wan 2.2 T2V-A14B FP8", "image_conditioning": False, "fixed_steps": 20,
         }
     if model == WAN and studio:
@@ -178,7 +181,10 @@ def dimensions(model, body, *, studio=False):
         allowed = caps.get("frames", ())
     length = None
     if caps["fps"]:
-        length = integer(body.get("length", caps["default_frames"]), "Frame count")
+        default = caps["default_frames"]
+        if default not in allowed:
+            default = allowed[0]
+        length = integer(body.get("length", default), "Frame count")
         if length not in allowed:
             raise ValueError(f"Choose a supported frame count for these dimensions: {', '.join(map(str, allowed))}.")
     return width, height, length

@@ -1,0 +1,137 @@
+{
+  "suite": "wan-a14b-native-duration",
+  "rig": "rig2",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_count": 4,
+  "requested_resources": {
+    "vcpus": 32,
+    "memory_mb": 81920,
+    "storage_gb": 572
+  },
+  "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+  "model_cache_ids": [
+    "wan2.2-ti2v-5b",
+    "wan2.2-t2v-a14b-fp8"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "provisioning_seconds": 94.424,
+  "unrelated_miners_verified": 1,
+  "power_limits_unchanged": true,
+  "workload": {
+    "model": "Wan 2.2 T2V-A14B FP8",
+    "native_width": 480,
+    "native_height": 832,
+    "native_frames": 81,
+    "native_fps": 16,
+    "native_seconds": 5.0625,
+    "steps": 20,
+    "seed": 27101,
+    "runtime": {
+      "model_load_seconds": 13.165,
+      "text_encode_seconds": 0.689,
+      "denoising_seconds": 416.334,
+      "vae_decode_seconds": 4.793,
+      "native_encode_seconds": 1.035,
+      "peak_allocated_bytes_by_device": [
+        18963025408,
+        18971411968,
+        7299859456,
+        3629768192
+      ],
+      "peak_reserved_bytes_by_device": [
+        21258829824,
+        21258829824,
+        7451181056,
+        4726980608
+      ],
+      "parameter_placement": {
+        "loaded": {
+          "high_noise": "cuda:0",
+          "low_noise": "cuda:1",
+          "text_encoder": "cuda:2",
+          "vae": "cuda:3"
+        },
+        "text_encoded": {
+          "high_noise": "cuda:0",
+          "low_noise": "cuda:1",
+          "text_encoder": "cuda:2",
+          "vae": "cuda:3"
+        },
+        "high_noise_sampled": {
+          "high_noise": "cuda:0",
+          "low_noise": "cuda:1",
+          "text_encoder": "cuda:2",
+          "vae": "cuda:3"
+        },
+        "low_noise_sampled": {
+          "high_noise": "cuda:0",
+          "low_noise": "cuda:1",
+          "text_encoder": "cuda:2",
+          "vae": "cuda:3"
+        },
+        "decoded": {
+          "high_noise": "cuda:0",
+          "low_noise": "cuda:1",
+          "text_encoder": "cuda:2",
+          "vae": "cuda:3"
+        }
+      }
+    },
+    "driver_peak_mib_and_celsius": [
+      [
+        21538,
+        71
+      ],
+      [
+        21135,
+        71
+      ],
+      [
+        8358,
+        53
+      ],
+      [
+        5369,
+        59
+      ]
+    ],
+    "container_peak_bytes": 8279433216,
+    "elapsed_seconds": 446.306,
+    "export": {
+      "width": 468,
+      "height": 832,
+      "frames": 81,
+      "fps": 16,
+      "duration_seconds": 5.0625,
+      "bytes": 891633,
+      "encode_seconds": 3.133,
+      "codec": "h264"
+    },
+    "full_decode_frames": 81,
+    "sha256": "21c73161e60796a3e463dae3da2483b671ca102161def2fccae57b8ebe538640"
+  },
+  "terminated": true,
+  "capacity_before": {
+    "active_instances": 1,
+    "rig2_claims": 0,
+    "rig2_available_rtx4090": 5
+  },
+  "cache_revisions": {
+    "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+  },
+  "source_sha256": {
+    "creator_a14b.py": "6559723fd08ee33e9756cd25f84c5a48af12d2cfe39c9ba70508c395f9657d72",
+    "creator_capabilities.py": "b451bdba5d1bd6112b3323d5f31c0ec6c21270e8d91c8eae0462ad165488aa0f",
+    "creator_media.py": "d97968b5b07d1a43388b66309cce738f2a31a6b298a20f9393bb4ac8aed01b5e",
+    "creator_qwen_image.py": "897ee22934a79593711bb7be7c50f0c02fefbe4aea594d6e8320cf581235462f",
+    "creator_wan_i2v.py": "8143e8483ff4c22dd114b8cff2efee1df2eb1074543493f23a9ef7f87cb364bc"
+  }
+}

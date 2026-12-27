@@ -126,7 +126,7 @@ class CreatorQueueTests(unittest.TestCase):
         workspace.mkdir()
         queue = CreatorQueue(workspace / "ComfyUI", None, None, model=caps.A14B, start=False)
         self.addCleanup(queue.close)
-        for options in ({"aspect": "9:16"}, {"length": 81}, {"steps": 16},
+        for options in ({"aspect": "9:16", "length": 49}, {"length": 81}, {"aspect": "9:16", "length": 121}, {"steps": 16},
                         {"reference": uid()}, {"continue_from": uid()}):
             with self.subTest(options=options), self.assertRaises(ValueError):
                 queue.submit({"request_id": uid(), "prompt": "Floating lantern", **options})
@@ -134,6 +134,10 @@ class CreatorQueueTests(unittest.TestCase):
         settings = job["settings"]
         self.assertEqual((settings["length"], settings["fps"], settings["steps"]), (49, 16, 20))
         self.assertEqual((settings["width"], settings["height"]), (832, 480))
+        vertical = queue.submit({"request_id": uid(), "prompt": "Floating lantern", "aspect": "9:16"})["settings"]
+        self.assertEqual((vertical["length"], vertical["fps"]), (81, 16))
+        self.assertEqual((vertical["width"], vertical["height"], vertical["output_width"], vertical["output_height"]),
+                         (480, 832, 468, 832))
 
     def test_premium_image_to_video_requires_image_conditioning(self):
         workspace = self.base.parent / "image-to-video"
