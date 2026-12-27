@@ -21,7 +21,7 @@ def qualified_scopes():
     scopes = []
     for rig, (_, _, version, label, mode, miners, gpu) in PROFILES.items():
         host = "ada" if rig == "rig1" else "blackwell"
-        release = json.loads((EVIDENCE / f"guided-training-agent-{host}.json").read_bytes())
+        release = json.loads((EVIDENCE / f"guided-training-agent-fixed-{host}.json").read_bytes())
         record = json.loads((EVIDENCE / f"deployed-guided-training-{label}.json").read_bytes())
         job = record["workload"]
         if not (release["release"] == version and release["activated"] and release["rig"] == rig

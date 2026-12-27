@@ -44,6 +44,12 @@ def offer(count):
 def stage(count, now):
     path = EVIDENCE / f"wan-managed-{count}x5080/benchmark.json"
     record = json.loads((ROOT / path).read_bytes())
+    live = json.loads((ROOT / EVIDENCE / f"production-wan-{count}x5080-profile.json").read_bytes())
+    if not (live["terminated"] and live["rig"] == release.HOST and live["gpu_count"] == count
+            and live["registry_digest"] == caps.WAN_IMAGE and live["image_id"] == caps.CLASSIC_CREATIVE_IMAGE
+            and live["power_limits_unchanged"] and live["unrelated_miners_verified"] == 6 - count
+            and live["workload"]["matches_qualified_matrix"]):
+        raise RuntimeError("The installed agent did not pass the exact Blackwell scope check.")
     if record["gpu_driver_versions"] != ["580.178.04"] or record["cache_revisions"] != CACHES:
         raise RuntimeError("The Blackwell runtime driver or model cache changed.")
     if (record["requested_resources"]["vcpus"], record["requested_resources"]["memory_mb"]) != (7 * count, 16384 * count):

@@ -45,6 +45,18 @@ Wan 2.2 TI2V 5B used the Comfy repack at revision `5df3a4a3ed0628002308022198249
 
 Wan 2.2 T2V-A14B used the Comfy scaled-FP8 repack at revision `5df3a4a3ed0628002308022198249dbbbd045d09` on **four RTX 4090s**. Creator Studio produced a silent **832 × 480** H.264 MP4 with **49 native frames at 16 fps**. The two ten-step denoising stages took **203.29 seconds**. Component loading and CUDA materialization took **10.77 seconds**. The application job took **226.27 seconds** through full MP4 validation. At an hourly rate of $1.40, a job of that length represents about **$0.088** of a ready instance’s rental time. Actual billing uses the full elapsed READY interval.
 
+The matched December 27 run used that same revision, FP8 weights, prompt, seed, 832 × 480 native canvas and 20 steps. All configurations decoded 49 frames at 16 fps from an exact 832 × 468 crop.
+
+| Allocation | Job elapsed | Denoising | Highest peak on one GPU | Hourly rate | Estimated job processing cost |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4 × RTX 4090 | 226.71 s | 203.34 s | 18,763 MiB | $1.40 | $0.088 |
+| 5 × RTX 5080 | 289.47 s | 264.86 s | 11,671 MiB | $1.35 | $0.109 |
+| 6 × RTX 5080 | 290.55 s | 264.86 s | 11,619 MiB | $1.62 | $0.131 |
+
+Both RTX 5080 runs use two GPUs per denoiser and produced the same MP4. Five cards used less instance time cost than six for this workload. The four-RTX 4090 run measured the fastest finish and the lowest estimated processing cost. Actual charges reflect all elapsed READY time.
+
+The **193-frame compact vertical** RTX 4090 run took **839.51 seconds** at 384 × 672 native. Its 378 × 672 MP4 decoded 193 frames at 16 fps for exactly **12.0625 seconds**. The highest device peak was **23,041 MiB**. This shorter canvas allows more native frames and differs from the native 720p landscape preset.
+
 Peak reserved CUDA memory was **17.46, 17.48, 6.94 and 4.38 GiB**. Registered parameters remained on their assigned GPUs at five measured checkpoints through decode. The run copied decoded frames to CPU for encoding. Temporary loading and the transfer path between GPUs were outside the residency measurement. The 5B example used a different checkpoint, precision, frame rate and export format. Each timing describes its own workload.
 
 Wan 2.2 I2V-A14B used the scaled-FP8 Comfy repack at revision `5df3a4a3ed0628002308022198249dbbbd045d09` on **five RTX 5080s**. A warm-cache hardware test generated 832 × 480 landscape and 480 × 832 portrait clips, each with **49 frames at 16 fps** and 20 steps. Loading and device placement took **9.56 seconds**. Denoising took **266.71–267.06 seconds** per clip. The vertical assembly used the preceding clip's decoded final frame and exported 98 frames at 468 × 832.

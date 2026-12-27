@@ -11,6 +11,8 @@ Open [Video Generation](/apps/video), select a model, and review its available G
 
 Choose **Vertical** for TikTok, Reels and Shorts. Keep key subjects near the center so the 9:16 crop retains them. The clip settings show the model canvas and native frame rate. A social export can crop or resize the output after generation.
 
+On the four-RTX 4090 Wan T2V-A14B profile, **Vertical Compact** includes a 193-frame preset at 16 fps, just over 12 seconds per native clip. For longer videos, assemble multiple scenes. **Extend video** uses a model with an image-conditioned workflow in the current instance.
+
 ## Extend a shot using its final frame
 
 On a workspace that shows **Extend video**, open a completed video and select a qualified continuation length. Leave the prompt blank for automatic continuation, or describe the next action. Follow the same camera direction and apparent speed if the clip should feel like one shot. Review the estimate and choose **Extend and append**.
