@@ -33,6 +33,8 @@ def prepare_overlay(root, revision, version, previous_version):
     version_path = source / "coresome/__init__.py"
     version_path.write_bytes(version_path.read_bytes().replace(previous_version.encode(), version.encode()))
     paths["coresome/__init__.py"] = wan.digest(version_path)
+    for bytecode in (source / "coresome" / "__pycache__").glob("__init__.*.pyc"):
+        bytecode.unlink()
     subprocess.run(["bash", str(source / "scripts/phase2b2/build-agent-release.sh"), str(source), str(root)],
                    cwd=source, check=True, timeout=30, stdout=subprocess.DEVNULL)
     return root / f"coresome-agent-{version}.tar.gz", paths
