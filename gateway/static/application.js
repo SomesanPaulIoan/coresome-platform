@@ -1474,7 +1474,7 @@
     if (Number.isFinite(metrics.input_tokens)) facts.append(el("span", `${metrics.input_tokens} input tokens · ${metrics.context_limit} context limit`));
     if (Number.isFinite(metrics.output_tokens)) facts.append(el("span", `${metrics.output_tokens} output tokens`));
     if (Number.isFinite(metrics.tokens_per_second)) facts.append(el("span", `${metrics.tokens_per_second} tokens/s`));
-    const loadTime = metrics.warm_seconds ?? metrics.load_seconds;
+    const loadTime = metrics.load_seconds;
     if (Number.isFinite(loadTime)) facts.append(el("span", `Model load ${loadTime.toFixed(2)} s`));
     const copy = el("button", "Copy response", "secondary");
     copy.type = "button";

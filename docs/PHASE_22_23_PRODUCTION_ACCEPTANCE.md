@@ -6,9 +6,9 @@ Phase 21.2 was the production baseline at source commit `cb16909`. The commercia
 
 The sprint used disposable scheduler-owned canaries. It preserved existing compute and workspace ownership and did not add real funding, invoice or promotional-credit operations. Admission for a new customer profile still requires an exact signed image, approved model revisions, host/GPU/topology checks and live capacity. Founding Beta remains invitation-only.
 
-Agent `0.4.24-wan-native` is active on Rig 2 with the qualified 81-frame vertical T2V-A14B preset. The release records unchanged miner identities and power limits for all five GPUs during activation. The guided training, new Creator Studio workflow and managed streaming work are tracked separately for release. [Agent deployment evidence](evidence/phase22/wan-native/production-agent.json)
+Agent `0.4.25-wan-native` is active on Rig 2 with the qualified 81-frame vertical and 121-frame landscape T2V-A14B presets. The release records unchanged miner identities and power limits for all five GPUs during activation. The guided training, new Creator Studio workflow and managed streaming work are tracked separately for release. [Agent deployment evidence](evidence/phase22/wan-native/production-agent-121.json)
 
-The public documentation frontend is live as `creator-training-docs-99a1607`. The deployment verified a fresh encrypted backup and its restore drill and offsite replica. It preserved the billed workload state, financial records and both protected sites. The live frontend bundle, both new guide routes and their sitemap entries were verified. No production service restarted. [Documentation release evidence](evidence/phase22/production-documentation.json)
+The public documentation frontend is live as `creator-training-docs-433727d`. The deployment verified a fresh encrypted backup and its restore drill and offsite replica. It preserved the billed workload state, financial records and both protected sites. The live frontend bundle, both new guide routes and their sitemap entries were verified. No production service restarted. [Documentation release evidence](evidence/phase22/production-documentation-121.json)
 
 ## Baseline catalog
 
@@ -27,8 +27,10 @@ A separate read-only verification received all five signed quotes at the rates a
 ## What physical acceptance covers
 
 - Four RTX 4090s produced 81 native 480 × 832 frames at 16 fps on the pinned A14B FP8 worker. Every exported frame decoded. The fifth miner kept its container identity in the successful serial run.
+- A second four-RTX 4090 qualification produced and decoded 121 native 832 × 480 frames at 16 fps. The exact 16:9 export played for 7.5625 seconds.
+- One RTX 4090 produced the Lantern Cove video through eight successive extensions. The 30.208-second assembly preserved earlier clips after regeneration and passed cancellation and Stop/Start. The local narrated, captioned export was decoded and measured. [Demonstration](evidence/phase22/lantern-cove/flight-captioned.mp4) · [Physical run](evidence/phase22/lantern-cove/gpu.json)
 - One RTX 5080 validated an original text dataset and ran Qwen3 0.6B LoRA. The job checkpointed, stopped, resumed, exported a safetensors adapter and compared base and adapter outputs. A separate process loaded the saved CLI adapter.
-- Physical RTX 4080 SUPER and RTX 5080 Ollama experiments established that the native routes complete. Managed stream readiness remains a release gate.
+- The signed Ollama replacement completed a cold managed stream on a physical RTX 4080 SUPER and a physical RTX 5080 using Qwen 2.5 0.5B with a 1,024-token context. Existing production image selection is retained pending coverage of its supported profiles.
 - The signed creative runtime passed isolated media tests for resized H.264, AAC mixing, subtitle escaping, exact export timing and bounded long-form remuxing. Browser evidence uses fixtures with measured project media and metrics. Mobile results are emulation.
 
 ## Regression evidence
@@ -41,6 +43,6 @@ Production dependency audits reported zero vulnerabilities in the npm runtime de
 
 ## Remaining release gates
 
-The browser inference-key service, managed cold streaming readiness, full larger-model matrix, and any newly enabled TTS voices need separate verified acceptance. Candidate features must be admitted by exact scope. Owner/customer browser acceptance requiring a fresh MFA session remains a manual item if a valid authenticated session is unavailable. The independent shared-kernel and NVIDIA security review remains outstanding.
+The browser inference-key service, broader managed streaming qualification, full larger-model matrix, and any newly enabled TTS voices need separate verified acceptance. Candidate features must be admitted by exact scope. Owner/customer browser acceptance requiring a fresh MFA session remains a manual item if a valid authenticated session is unavailable. The independent shared-kernel and NVIDIA security review remains outstanding.
 
 [Creator Studio report](PHASE_22_CREATOR_STUDIO_PRO_REPORT.md) · [Training Studio report](PHASE_23_ADVANCED_AI_TRAINING_REPORT.md) · [Creative evidence](evidence/phase22/) · [Training evidence](evidence/phase23/)

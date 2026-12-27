@@ -1,0 +1,16 @@
+{
+  "release": "0.4.25-wan-native",
+  "source_base_commit": "1bab4f7",
+  "archive_sha256": "f0d1d08e6a17550f9339e3ad4bd5f3becee0b697db18745112bdda11e2122187",
+  "activated": true,
+  "rollback_release": "0.4.24-wan-native",
+  "installed_helper_sha256": {
+    "coresome/creator_capabilities.py": "06da530cf47d56f92356c501940da5ef0f86d7e62d190b4824f1ae4a6fc1e076",
+    "coresome/creator_a14b.py": "6559723fd08ee33e9756cd25f84c5a48af12d2cfe39c9ba70508c395f9657d72",
+    "coresome/creator_queue.py": "e804fb5f64a78793ccd515edbd59c527e2c72a4b956f9f10784a39bcefc3df73",
+    "coresome/creator_media.py": "7ee702f0d6d17c22ec7c5628c794dc91f67e8190836558e0b1732420ce6517cd"
+  },
+  "uninterrupted_miners": 5,
+  "power_limits_unchanged": true,
+  "agent_online": true
+}

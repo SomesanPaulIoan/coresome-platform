@@ -256,12 +256,6 @@ class AdvancedWorkflows(unittest.TestCase):
             def do_POST(self):
                 data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 observed.append((self.path, data))
-                if self.path == "/api/generate":
-                    self.send_response(200)
-                    self.send_header("Content-Type", "application/x-ndjson")
-                    self.end_headers()
-                    self.wfile.write(b'{"response":"Ready"}\n{"done":true}\n')
-                    return
                 self.send_response(200)
                 self.send_header("Content-Type", "application/x-ndjson")
                 self.end_headers()
@@ -294,6 +288,5 @@ class AdvancedWorkflows(unittest.TestCase):
                     self.assertEqual((result["type"], result["tokens_per_second"]), ("done", 10.0))
             finally:
                 release.set()
-        self.assertEqual([path for path, _ in observed], ["/api/generate", "/api/chat"])
-        self.assertEqual(observed[0][1]["options"]["num_predict"], 1)
+        self.assertEqual([path for path, _ in observed], ["/api/chat"])
         self.assertTrue(observed[0][1]["stream"])

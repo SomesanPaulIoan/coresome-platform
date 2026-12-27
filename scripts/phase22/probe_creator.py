@@ -141,12 +141,22 @@ def measure_image_motion(before, after):
 
 
 def main():
-    scenario = (
-        "A single original cinematic drone flight over a tropical island. Low, smooth forward flight at a constant "
-        "speed with the horizon centered and level. Glide above a turquoise lagoon toward a jungle-covered island, "
-        "with an ivory beach, gentle waves, and clear amber morning light. Stable forward camera direction, "
-        "same tropical island and time of day throughout, natural photographic texture."
-    )
+    if FIRST_PERSON:
+        scenario = (
+            "First-person aerial view, seen through the moving camera. Fly smoothly forward just above the "
+            "turquoise water of an uninhabited tropical lagoon toward a jungle-covered island. The level horizon "
+            "stays fixed. Ivory sand and gentle ripples pass beneath the frame in clear, warm morning light. "
+            "Only sea, landscape and open sky are visible. One uninterrupted realistic tracking shot."
+        )
+        negative = "aircraft, wing, drone, propeller, bird, lettering, captions, logo, watermark, sudden cut, camera roll"
+    else:
+        scenario = (
+            "A single original cinematic drone flight over a tropical island. Low, smooth forward flight at a constant "
+            "speed with the horizon centered and level. Glide above a turquoise lagoon toward a jungle-covered island, "
+            "with an ivory beach, gentle waves, and clear amber morning light. Stable forward camera direction, "
+            "same tropical island and time of day throughout, natural photographic texture."
+        )
+        negative = None
     with tempfile.TemporaryDirectory(prefix="creator-phase22-", dir="/workspace") as temporary:
         root = Path(temporary)
         candidate_state = Path("/workspace/.coresome-creator-qualification")
@@ -184,6 +194,8 @@ def main():
             })
             assert len(storyboard["scenes"]) == 3
             storyboard["scenes"][0].update(visual_prompt=scenario, seed=91023)
+            if negative:
+                storyboard["scenes"][0]["negative_prompt"] = negative
             project = request("/api/creator/projects/save", {
                 "title": "Lantern Cove", "instruction": scenario, "target_duration": 30, "canvas": {"aspect": "9:16"},
                 "scenes": [{"id": str(uuid.uuid4()), **scene, "length": 81} for scene in storyboard["scenes"]],

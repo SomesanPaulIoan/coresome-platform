@@ -1,0 +1,9 @@
+{
+  "blocked": [],
+  "disposition": "clean",
+  "image_id": "sha256:adfcc1b95474ccd0e593174ba508fc86a051dca196fbbfb2ec521fe20d10b174",
+  "policy_version": 2,
+  "raw_high_critical_count": 0,
+  "scan_sha256": "8af8f4882f39ade7bae94d1dfcf54cfc2e3b726f71efd60f92aaf64c46780ed7",
+  "waived": []
+}

@@ -1,0 +1,59 @@
+{
+  "suite": "ollama-playground-replacement",
+  "rig": "rig1",
+  "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4080 SUPER"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 7,
+    "memory_mb": 16384,
+    "storage_gb": 261
+  },
+  "model_id": "ollama-qwen2.5-0.5b",
+  "model_cache_ids": [
+    "ollama-qwen2.5-0.5b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:b3d0ac254545dc4ea8e4d6d9cc0a3b770533d53c0c5243a392a1ac993147761c",
+  "image_id": "sha256:b3d0ac254545dc4ea8e4d6d9cc0a3b770533d53c0c5243a392a1ac993147761c",
+  "provisioning_seconds": 69.27,
+  "unrelated_miners_verified": 3,
+  "power_limits_unchanged": true,
+  "workload": {
+    "ollama_version": "0.40.24",
+    "native_first_request": {
+      "first_text_seconds": 48.216,
+      "output_tokens": 8,
+      "wall_seconds": 57.433
+    },
+    "first_visible_text_seconds": 48.022,
+    "terminal_event": {
+      "type": "done",
+      "context_limit": 1024,
+      "output_tokens": 16,
+      "input_tokens": 25,
+      "load_seconds": 0.001551,
+      "evaluation_seconds": 0.027103,
+      "tokens_per_second": 590.34
+    },
+    "managed_elapsed_seconds": 48.049,
+    "delta_events": 16,
+    "managed_passed": true,
+    "native_diagnostics": [],
+    "loaded_models": [
+      {
+        "model": "qwen2.5:0.5b",
+        "size": 440915721,
+        "size_vram": 440915721,
+        "context_length": 1024
+      }
+    ]
+  },
+  "terminated": true,
+  "base_model_revision": "sha256:a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+  "preflight_target_claims": 0
+}

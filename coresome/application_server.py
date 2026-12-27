@@ -420,7 +420,7 @@ def _playground_payload(body, available):
     return payload
 
 
-def _playground_events(payload, upstream, started, warm_seconds=None):
+def _playground_events(payload, upstream, started):
     content_seen = False
     size = 0
     while raw := upstream.readline(65537):
@@ -440,8 +440,6 @@ def _playground_events(payload, upstream, started, warm_seconds=None):
             yield delta
         if event.get("done") is True:
             metrics = {"type": "done", "context_limit": payload["options"]["num_ctx"]}
-            if warm_seconds is not None:
-                metrics["warm_seconds"] = warm_seconds
             for source, target in (("eval_count", "output_tokens"), ("prompt_eval_count", "input_tokens"),
                                    ("load_duration", "load_seconds"), ("eval_duration", "evaluation_seconds")):
                 value = event.get(source)
@@ -476,7 +474,6 @@ def _run_playground(payload, port, session):
         return connection
 
     started = time.monotonic()
-    warm_seconds = None
     try:
         status, processes = _upstream_json("/api/ps", timeout=5)
         if status != 200:
@@ -486,33 +483,13 @@ def _run_playground(payload, port, session):
                        for row in processes.get("models", []))
         if not resident:
             send({"type": "loading"})
-            warm_started = time.monotonic()
-            body = {"model": payload["model"], "prompt": "Ready", "raw": True, "stream": True,
-                    "options": {"num_ctx": payload["options"]["num_ctx"], "num_predict": 1}}
-            with closing(connect(min(CHAT_DEADLINE, 70))) as warm:
-                warm.request("POST", "/api/generate", json.dumps(body).encode(),
-                             {"Content-Type": "application/json", "Connection": "close"})
-                with warm.getresponse() as response:
-                    if response.status != 200:
-                        raise ValueError
-                    consumed = 0
-                    while raw := response.readline(8193):
-                        consumed += len(raw)
-                        event = json.loads(raw)
-                        if len(raw) > 8192 or consumed > 32768 or event.get("error"):
-                            raise ValueError
-                        if event.get("done") is True:
-                            break
-                    else:
-                        raise ValueError
-            warm_seconds = round(time.monotonic() - warm_started, 3)
         with closing(connect(CHAT_DEADLINE)) as connection:
             connection.request("POST", "/api/chat", json.dumps(payload).encode(),
                                {"Content-Type": "application/json", "Connection": "close"})
             with connection.getresponse() as upstream:
                 if upstream.status != 200:
                     raise ValueError
-                for event in _playground_events(payload, upstream, started, warm_seconds):
+                for event in _playground_events(payload, upstream, started):
                     send(event)
                     if stopped.is_set():
                         break

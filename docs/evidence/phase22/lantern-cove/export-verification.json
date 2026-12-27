@@ -1,0 +1,36 @@
+{
+  "resolution": [
+    720,
+    1280
+  ],
+  "video_fps": 30.0,
+  "decoded_video_frames": 906,
+  "video_seconds": 30.2,
+  "audio_seconds": 30.208333333333332,
+  "track_duration_delta_ms": 8.333,
+  "decoded_audio_samples_per_channel": 1450000,
+  "caption_cues": [
+    {
+      "caption_and_narration_start_ms": 1200,
+      "caption_end_ms": 4700,
+      "original_preset_voice_seconds": 2.183,
+      "prior_half_second_rms": 0.0026,
+      "speech_window_rms": 0.0527
+    },
+    {
+      "caption_and_narration_start_ms": 11100,
+      "caption_end_ms": 14600,
+      "original_preset_voice_seconds": 2.403,
+      "prior_half_second_rms": 0.0041,
+      "speech_window_rms": 0.06
+    },
+    {
+      "caption_and_narration_start_ms": 22400,
+      "caption_end_ms": 25900,
+      "original_preset_voice_seconds": 2.125,
+      "prior_half_second_rms": 0.0022,
+      "speech_window_rms": 0.0523
+    }
+  ],
+  "sha256_verified": true
+}

@@ -180,7 +180,7 @@ os.replace(link, root / 'current')
         _, busy = host_status(bridge)
         if busy:
             raise RuntimeError("An allocation arrived before the update fence. Leave it undisturbed.")
-        if inspect_local(rollback) != before or Path("/opt/coresome/releases", version).exists():
+        if inspect_local(rollback, before) != before or Path("/opt/coresome/releases", version).exists():
             raise RuntimeError("The deployed helper checksums or release path differ from expectations.")
         initial = host_snapshot(HOST, audit_key)
         if len(initial["miners"]) != 5:
@@ -190,7 +190,7 @@ os.replace(link, root / 'current')
         wait_for(lambda: host_status(bridge)[0]["agent_version"] == version, timeout=120, interval=3,
                  label="the new agent heartbeat")
         observed = host_snapshot(HOST, audit_key)
-        if inspect_local(version) != after or observed["miners"] != initial["miners"] or observed["power_limits"] != initial["power_limits"]:
+        if inspect_local(version, after) != after or observed["miners"] != initial["miners"] or observed["power_limits"] != initial["power_limits"]:
             raise RuntimeError("Runtime identity, miner identity or power settings changed during activation.")
         return {"release": version, "source_base_commit": BASE, "rollback_release": rollback,
                 "archive_sha256": digest(archive), "installed_helper_sha256": after,
@@ -209,12 +209,12 @@ os.replace(link, root / 'current')
             request_ok(bridge, "POST", endpoint, body={"state": "NORMAL", "reason": "Wan native video profile maintenance complete"})
 
 
-def inspect_local(version):
+def inspect_local(version, paths):
     # This release helper runs on Rig 2 and never opens a remote agent shell.
     current = Path("/opt/coresome/current").resolve(strict=True)
     if current != Path("/opt/coresome/releases", version):
         raise RuntimeError("Unexpected local current release path.")
-    files = (PROFILE_PATH, WORKER_PATH, QUEUE_PATH, MEDIA_PATH)
+    files = tuple(paths)
     observed = subprocess.check_output(["sudo", "-n", "sha256sum", *(str(current / name) for name in files)],
                                        text=True, timeout=15).splitlines()
     return {name: row.split()[0] for name, row in zip(files, observed, strict=True)}

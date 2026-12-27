@@ -1,0 +1,351 @@
+{
+  "observed_at": "2026-12-27T09:46:52Z",
+  "source": "public production catalog",
+  "models": [
+    {
+      "id": "vllm-qwen3-14b-awq",
+      "name": "Qwen3 14B AWQ",
+      "deployable": true,
+      "context_length": 40960,
+      "configurations": [
+        {
+          "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+          "count": 2,
+          "hourly_usd": 0.4,
+          "parallelism": "data_parallel",
+          "available": true,
+          "context_length": 2048,
+          "metrics": {
+            "concurrent_requests": 4,
+            "concurrent_tokens_per_second": 99.56,
+            "decode_tokens_per_second": 27.1,
+            "estimated_cost_per_million_tokens_concurrent_usd": 1.116,
+            "estimated_cost_per_million_tokens_usd": 4.1261,
+            "peak_container_memory_bytes": 11954032640,
+            "peak_gpu_memory_mib": 14062,
+            "phase": "3D",
+            "qualified_configurations": 13,
+            "server_ready_seconds": 65.06,
+            "tested_context_tokens": 1788,
+            "time_to_first_token_s": 0.0456,
+            "tokens_per_second": 26.93
+          }
+        },
+        {
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "count": 2,
+          "hourly_usd": 0.54,
+          "parallelism": "data_parallel",
+          "available": true,
+          "context_length": 2048,
+          "metrics": {
+            "concurrent_requests": 2,
+            "concurrent_tokens_per_second": 52.14,
+            "decode_tokens_per_second": 26.66,
+            "estimated_cost_per_million_tokens_concurrent_usd": 2.877,
+            "estimated_cost_per_million_tokens_usd": 5.6632,
+            "peak_container_memory_bytes": 12125184000,
+            "peak_gpu_memory_mib": 14074,
+            "phase": "3D",
+            "qualified_configurations": 13,
+            "server_ready_seconds": 120.1,
+            "tested_context_tokens": 1788,
+            "time_to_first_token_s": 0.0468,
+            "tokens_per_second": 26.49
+          }
+        },
+        {
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "count": 3,
+          "hourly_usd": 0.81,
+          "parallelism": "data_parallel",
+          "available": true,
+          "context_length": 2048,
+          "metrics": {
+            "concurrent_requests": 3,
+            "concurrent_tokens_per_second": 76.93,
+            "decode_tokens_per_second": 25.84,
+            "estimated_cost_per_million_tokens_concurrent_usd": 2.9249,
+            "estimated_cost_per_million_tokens_usd": 8.8536,
+            "peak_container_memory_bytes": 17237762048,
+            "peak_gpu_memory_mib": 14076,
+            "phase": "3D",
+            "qualified_configurations": 13,
+            "server_ready_seconds": 122.09,
+            "tested_context_tokens": 1788,
+            "time_to_first_token_s": 0.1241,
+            "tokens_per_second": 25.41
+          }
+        },
+        {
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "count": 4,
+          "hourly_usd": 1.08,
+          "parallelism": "data_parallel",
+          "available": true,
+          "context_length": 2048,
+          "metrics": {
+            "concurrent_requests": 4,
+            "concurrent_tokens_per_second": 51.63,
+            "decode_tokens_per_second": 26.34,
+            "estimated_cost_per_million_tokens_concurrent_usd": 5.8105,
+            "estimated_cost_per_million_tokens_usd": 11.5855,
+            "peak_container_memory_bytes": 20293378048,
+            "peak_gpu_memory_mib": 14076,
+            "phase": "3D",
+            "qualified_configurations": 13,
+            "server_ready_seconds": 123.09,
+            "tested_context_tokens": 1788,
+            "time_to_first_token_s": 0.1263,
+            "tokens_per_second": 25.89
+          }
+        },
+        {
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "count": 5,
+          "hourly_usd": 1.35,
+          "parallelism": "data_parallel",
+          "available": true,
+          "context_length": 2048,
+          "metrics": {
+            "concurrent_requests": 5,
+            "concurrent_tokens_per_second": 121.85,
+            "decode_tokens_per_second": 25.9,
+            "estimated_cost_per_million_tokens_concurrent_usd": 3.0777,
+            "estimated_cost_per_million_tokens_usd": 14.7418,
+            "peak_container_memory_bytes": 24889356288,
+            "peak_gpu_memory_mib": 14076,
+            "phase": "3D",
+            "qualified_configurations": 13,
+            "server_ready_seconds": 125.09,
+            "tested_context_tokens": 1788,
+            "time_to_first_token_s": 0.1355,
+            "tokens_per_second": 25.44
+          }
+        },
+        {
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "count": 5,
+          "hourly_usd": 1.35,
+          "parallelism": "data_parallel",
+          "available": true,
+          "context_length": 2048,
+          "metrics": {
+            "concurrent_requests": 5,
+            "concurrent_tokens_per_second": 68.82,
+            "decode_tokens_per_second": 27.25,
+            "estimated_cost_per_million_tokens_concurrent_usd": 5.4488,
+            "estimated_cost_per_million_tokens_usd": 13.9975,
+            "peak_container_memory_bytes": 30616162304,
+            "peak_gpu_memory_mib": 14086,
+            "phase": "3D",
+            "qualified_configurations": 13,
+            "server_ready_seconds": 130.1,
+            "tested_context_tokens": 1788,
+            "time_to_first_token_s": 0.1221,
+            "tokens_per_second": 26.79
+          }
+        },
+        {
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "count": 6,
+          "hourly_usd": 1.62,
+          "parallelism": "data_parallel",
+          "available": true,
+          "context_length": 2048,
+          "metrics": {
+            "concurrent_requests": 6,
+            "concurrent_tokens_per_second": 148.4,
+            "decode_tokens_per_second": 25.81,
+            "estimated_cost_per_million_tokens_concurrent_usd": 3.0323,
+            "estimated_cost_per_million_tokens_usd": 17.7976,
+            "peak_container_memory_bytes": 27535032320,
+            "peak_gpu_memory_mib": 14076,
+            "phase": "3D",
+            "qualified_configurations": 13,
+            "server_ready_seconds": 125.09,
+            "tested_context_tokens": 1788,
+            "time_to_first_token_s": 0.1539,
+            "tokens_per_second": 25.28
+          }
+        },
+        {
+          "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+          "count": 3,
+          "hourly_usd": 0.6,
+          "parallelism": "data_parallel",
+          "available": false,
+          "context_length": 2048,
+          "metrics": {
+            "concurrent_requests": 4,
+            "concurrent_tokens_per_second": 100.83,
+            "decode_tokens_per_second": 27.13,
+            "estimated_cost_per_million_tokens_concurrent_usd": 1.653,
+            "estimated_cost_per_million_tokens_usd": 6.2435,
+            "peak_container_memory_bytes": 17230270464,
+            "peak_gpu_memory_mib": 14062,
+            "phase": "3D",
+            "qualified_configurations": 13,
+            "server_ready_seconds": 66.06,
+            "tested_context_tokens": 1788,
+            "time_to_first_token_s": 0.1156,
+            "tokens_per_second": 26.69
+          }
+        },
+        {
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "count": 3,
+          "hourly_usd": 1.05,
+          "parallelism": "data_parallel",
+          "available": false,
+          "context_length": 4096,
+          "metrics": {
+            "concurrent_requests": 8,
+            "concurrent_tokens_per_second": 671.3,
+            "decode_tokens_per_second": 95.93,
+            "estimated_cost_per_million_tokens_concurrent_usd": 0.4345,
+            "estimated_cost_per_million_tokens_usd": 3.0962,
+            "peak_container_memory_bytes": 22520369152,
+            "peak_gpu_memory_mib": 20048,
+            "phase": "3D",
+            "qualified_configurations": 13,
+            "server_ready_seconds": 115.09,
+            "tested_context_tokens": 3834,
+            "time_to_first_token_s": 0.0367,
+            "tokens_per_second": 94.2
+          }
+        },
+        {
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "count": 5,
+          "hourly_usd": 1.75,
+          "parallelism": "data_parallel",
+          "available": false,
+          "context_length": 4096,
+          "metrics": {
+            "concurrent_requests": 8,
+            "concurrent_tokens_per_second": 200.88,
+            "decode_tokens_per_second": 27.83,
+            "estimated_cost_per_million_tokens_concurrent_usd": 2.42,
+            "estimated_cost_per_million_tokens_usd": 17.7553,
+            "peak_container_memory_bytes": 24605388800,
+            "peak_gpu_memory_mib": 21274,
+            "phase": "3D",
+            "qualified_configurations": 13,
+            "server_ready_seconds": 74.07,
+            "tested_context_tokens": 3834,
+            "time_to_first_token_s": 0.1133,
+            "tokens_per_second": 27.38
+          }
+        }
+      ]
+    },
+    {
+      "id": "vllm-qwen2.5-72b-instruct-awq",
+      "name": "Qwen 2.5 72B Instruct AWQ",
+      "deployable": false,
+      "context_length": 32768,
+      "configurations": [
+        {
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "count": 4,
+          "hourly_usd": 1.4,
+          "parallelism": "pipeline_parallel",
+          "available": false,
+          "context_length": 4096,
+          "metrics": {
+            "concurrent_requests": 8,
+            "concurrent_tokens_per_second": 168.46,
+            "decode_tokens_per_second": 22.6,
+            "estimated_cost_per_million_tokens_usd": 17.4334,
+            "peak_container_memory_bytes": 17639350272,
+            "peak_gpu_memory_mib": 19726,
+            "phase": "3D",
+            "qualified_configurations": 2,
+            "server_ready_seconds": 90.08,
+            "tested_context_tokens": 3855,
+            "time_to_first_token_s": 0.1127,
+            "tokens_per_second": 22.31
+          }
+        },
+        {
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "count": 4,
+          "hourly_usd": 1.4,
+          "parallelism": "tensor_parallel",
+          "available": false,
+          "context_length": 4096,
+          "metrics": {
+            "concurrent_requests": 8,
+            "concurrent_tokens_per_second": 256.99,
+            "decode_tokens_per_second": 59.73,
+            "estimated_cost_per_million_tokens_concurrent_usd": 1.5132,
+            "estimated_cost_per_million_tokens_usd": 6.7228,
+            "peak_container_memory_bytes": 10409177088,
+            "peak_gpu_memory_mib": 21420,
+            "phase": "3D",
+            "qualified_configurations": 2,
+            "server_ready_seconds": 123.1,
+            "tested_context_tokens": 3855,
+            "time_to_first_token_s": 0.1048,
+            "tokens_per_second": 57.85
+          }
+        }
+      ]
+    },
+    {
+      "id": "finetune-qwen3-0.6b-pytorch",
+      "name": "Qwen3 0.6B Fine-Tuning",
+      "deployable": true,
+      "context_length": 40960,
+      "configurations": [
+        {
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "count": 1,
+          "hourly_usd": 0.27,
+          "parallelism": "single",
+          "available": true,
+          "context_length": null,
+          "metrics": {
+            "adapter_logit_max_difference": 2.8945,
+            "checkpoint_step": 8,
+            "first_loss": 6.9197,
+            "last_loss": 4.5107,
+            "mode": "lora",
+            "peak_gpu_memory_mib": 1582.5,
+            "phase": "3D",
+            "qualified_configurations": 2,
+            "resume_step": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "finetune-qwen3-0.6b-jupyter",
+      "name": "Qwen3 0.6B Notebook Fine-Tuning",
+      "deployable": true,
+      "context_length": 40960,
+      "configurations": [
+        {
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "count": 1,
+          "hourly_usd": 0.27,
+          "parallelism": "single",
+          "available": true,
+          "context_length": null,
+          "metrics": {
+            "adapter_logit_max_difference": 2.9258,
+            "checkpoint_step": 8,
+            "first_loss": 6.9197,
+            "last_loss": 4.561,
+            "mode": "lora",
+            "peak_gpu_memory_mib": 1582.5,
+            "phase": "3D",
+            "qualified_configurations": 1,
+            "resume_step": 12
+          }
+        }
+      ]
+    }
+  ]
+}

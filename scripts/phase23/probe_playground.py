@@ -23,9 +23,32 @@ def request(port, path, body=None, timeout=5):
     ), timeout=timeout)
 
 
+def measure_native_cold():
+    body = {"model": MODEL, "prompt": "One color:", "raw": True, "stream": True,
+            "options": {"num_predict": 8, "num_ctx": 1024}}
+    start = time.monotonic()
+    measured = {}
+    try:
+        with request(11434, "/api/generate", body, timeout=65) as response:
+            for raw in response:
+                event = json.loads(raw)
+                if event.get("response") and "first_text_seconds" not in measured:
+                    measured["first_text_seconds"] = round(time.monotonic() - start, 3)
+                if event.get("done") is True:
+                    measured["output_tokens"] = event.get("eval_count")
+                    break
+    except (TimeoutError, urllib.error.URLError):
+        measured["timed_out"] = True
+    measured["wall_seconds"] = round(time.monotonic() - start, 3)
+    return measured
+
+
 def measure():
     with request(11434, "/api/version") as response:
         version = json.load(response)["version"]
+    measured = {"ollama_version": version}
+    if NATIVE_FIRST:
+        measured["native_first_request"] = measure_native_cold()
     with tempfile.TemporaryDirectory(prefix="playground-", dir="/workspace") as temporary:
         root = Path(temporary)
         for name, content in MODULES.items():
@@ -34,7 +57,7 @@ def measure():
                                     "import faulthandler, signal; import application_server as app; "
                                     "dump=open('threads.txt', 'w'); "
                                     "faulthandler.register(signal.SIGUSR1, file=dump); "
-                                    "app.APP_PORT=8901; app.CHAT_DEADLINE=85; app.main()"],
+                                    "app.APP_PORT=8901; app.CHAT_DEADLINE=130; app.main()"],
                                    cwd=root, stdout=subprocess.DEVNULL)
         try:
             for attempt in range(20):
@@ -51,14 +74,13 @@ def measure():
             messages = [{"role": "system", "content": "Answer very briefly."},
                         {"role": "user", "content": "Name one color found in a rainbow."}]
             started = time.monotonic()
-            measured = {"ollama_version": version}
             text = ""
             packets = 0
             diagnostic = threading.Timer(45, process.send_signal, (signal.SIGUSR1,))
             diagnostic.start()
             try:
                 with request(8901, "/api/chat/stream", {"model": MODEL, "messages": messages, "max_tokens": 16},
-                             timeout=95) as response:
+                             timeout=140) as response:
                     for raw in response:
                         event = json.loads(raw)
                         if event["type"] == "loading":

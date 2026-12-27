@@ -1,0 +1,386 @@
+{
+  "suite": "creator-video-extension",
+  "rig": "rig2",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 8,
+    "memory_mb": 20480,
+    "storage_gb": 143
+  },
+  "model_id": "comfyui-video-wan22-ti2v-5b",
+  "model_cache_ids": [
+    "wan2.2-ti2v-5b",
+    "qwen3-0.6b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "provisioning_seconds": 82.171,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "workload": {
+    "native_clip_count": 9,
+    "frames_per_native_clip": 81,
+    "qualified_native_fps": 24,
+    "qualified_native_size": [
+      480,
+      832
+    ],
+    "export": {
+      "bytes": 2981449,
+      "codec": "h264",
+      "duration_seconds": 30.208333333333332,
+      "encode_seconds": 8.653,
+      "filename": "drone-flight-over-the-lagoon-76cf4e51-5c3d-48dd-9665-65d8bbd042ff.mp4",
+      "fps": 24,
+      "frames": 725,
+      "height": 832,
+      "overlap_frames_removed": 4,
+      "overlap_frames_removed_by_clip": [
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      "width": 468
+    },
+    "measured_clip_seconds": [
+      50.21,
+      40.383,
+      39.689,
+      38.532,
+      38.721,
+      38.916,
+      38.3,
+      39.576,
+      38.725
+    ],
+    "estimated_extension_seconds": [
+      39,
+      40,
+      40,
+      40,
+      39,
+      39,
+      39,
+      39
+    ],
+    "elapsed_seconds": 559.036,
+    "exact_native_frame_handoffs": 8,
+    "seams": [
+      {
+        "boundary_frame": 81,
+        "before_mean_rgb_delta": 0.619,
+        "boundary_mean_rgb_delta": 1.544,
+        "after_mean_rgb_delta": 0.576,
+        "motion_at_72x128": {
+          "before": {
+            "tracked_tiles": 6,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          },
+          "boundary": {
+            "tracked_tiles": 6,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          },
+          "after": {
+            "tracked_tiles": 6,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          }
+        }
+      },
+      {
+        "boundary_frame": 161,
+        "before_mean_rgb_delta": 2.017,
+        "boundary_mean_rgb_delta": 1.674,
+        "after_mean_rgb_delta": 1.906,
+        "motion_at_72x128": {
+          "before": {
+            "tracked_tiles": 6,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          },
+          "boundary": {
+            "tracked_tiles": 6,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          },
+          "after": {
+            "tracked_tiles": 6,
+            "median_screen_shift_xy": [
+              0.0,
+              0.5
+            ],
+            "median_speed_pixels": 0.5,
+            "median_radial_outward_pixels": 0.429
+          }
+        }
+      },
+      {
+        "boundary_frame": 242,
+        "before_mean_rgb_delta": 0.573,
+        "boundary_mean_rgb_delta": 1.716,
+        "after_mean_rgb_delta": 0.929,
+        "motion_at_72x128": {
+          "before": {
+            "tracked_tiles": 6,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          },
+          "boundary": {
+            "tracked_tiles": 6,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          },
+          "after": {
+            "tracked_tiles": 6,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          }
+        }
+      },
+      {
+        "boundary_frame": 323,
+        "before_mean_rgb_delta": 1.303,
+        "boundary_mean_rgb_delta": 1.298,
+        "after_mean_rgb_delta": 1.392,
+        "motion_at_72x128": {
+          "before": {
+            "tracked_tiles": 6,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          },
+          "boundary": {
+            "tracked_tiles": 6,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          },
+          "after": {
+            "tracked_tiles": 6,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          }
+        }
+      },
+      {
+        "boundary_frame": 403,
+        "before_mean_rgb_delta": 0.548,
+        "boundary_mean_rgb_delta": 2.15,
+        "after_mean_rgb_delta": 0.543,
+        "motion_at_72x128": {
+          "before": {
+            "tracked_tiles": 7,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          },
+          "boundary": {
+            "tracked_tiles": 6,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          },
+          "after": {
+            "tracked_tiles": 7,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          }
+        }
+      },
+      {
+        "boundary_frame": 483,
+        "before_mean_rgb_delta": 1.65,
+        "boundary_mean_rgb_delta": 1.621,
+        "after_mean_rgb_delta": 0.315,
+        "motion_at_72x128": {
+          "before": {
+            "tracked_tiles": 7,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          },
+          "boundary": {
+            "tracked_tiles": 7,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          },
+          "after": {
+            "tracked_tiles": 7,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          }
+        }
+      },
+      {
+        "boundary_frame": 564,
+        "before_mean_rgb_delta": 0.362,
+        "boundary_mean_rgb_delta": 1.911,
+        "after_mean_rgb_delta": 1.072,
+        "motion_at_72x128": {
+          "before": {
+            "tracked_tiles": 7,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          },
+          "boundary": {
+            "tracked_tiles": 7,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          },
+          "after": {
+            "tracked_tiles": 7,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          }
+        }
+      },
+      {
+        "boundary_frame": 644,
+        "before_mean_rgb_delta": 7.774,
+        "boundary_mean_rgb_delta": 1.687,
+        "after_mean_rgb_delta": 3.858,
+        "motion_at_72x128": {
+          "before": {
+            "tracked_tiles": 8,
+            "median_screen_shift_xy": [
+              0.0,
+              1.0
+            ],
+            "median_speed_pixels": 1.0,
+            "median_radial_outward_pixels": 0.171
+          },
+          "boundary": {
+            "tracked_tiles": 9,
+            "median_screen_shift_xy": [
+              0.0,
+              0.0
+            ],
+            "median_speed_pixels": 0.0,
+            "median_radial_outward_pixels": 0.0
+          },
+          "after": {
+            "tracked_tiles": 8,
+            "median_screen_shift_xy": [
+              1.0,
+              0.0
+            ],
+            "median_speed_pixels": 1.0,
+            "median_radial_outward_pixels": 0.0
+          }
+        }
+      }
+    ],
+    "storyboard_generated": true,
+    "storyboard_source": "local_model",
+    "storyboard_reordered": true,
+    "earlier_sequence_and_clip_preserved": true,
+    "confirmed_gpu_job_cancellation": true,
+    "audio_caption_demo": true,
+    "background_audio": "original procedural surf ambience",
+    "stop_start": {
+      "workspace_storage_retained": true,
+      "ssh_identity_preserved": true,
+      "outputs_verified": 21,
+      "application_ready": true
+    }
+  },
+  "terminated": true,
+  "previous_host_claims": 0,
+  "previous_claim_identity_preserved": true,
+  "artifacts": {
+    "flight.mp4": "60062738f1e95990a106028f3de0583437360b4aaca5fbb72a2bd7659fbfe5fd",
+    "seams.jpg": "fdf5fd8a7f84592eb439b0942c6490d9f919ca2f4b0bc7f6abce06a32998a5c7",
+    "flight-captioned.mp4": "7995797bed3a234c69aadb4d23a1b71fc3cb653ac940496376c330300342f45e",
+    "flight.srt": "6e08624c7bdf037d9ec3127405d4cca08818cfd5fa8e2d76cb565dd1550b5551"
+  }
+}

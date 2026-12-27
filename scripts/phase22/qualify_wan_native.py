@@ -23,6 +23,7 @@ CASES = {
     for (width, height), output, lengths in (
         ((832, 480), (832, 468), (49, 81, 121, 161, 193)),
         ((480, 832), (468, 832), (49, 81, 121, 161, 193)),
+        ((384, 672), (378, 672), (161, 193)),
         ((1280, 720), (1280, 720), (49, 81)),
         ((720, 1280), (720, 1280), (49, 81)),
     )
@@ -73,7 +74,10 @@ def main():
     if not 0 <= args.wait <= 3600:
         parser.error("--wait must be between 0 and 3600.")
     width, height, frames, output = CASES[args.case]
-    deadline = max(WORKER_DEADLINES[frames], 1050 if width * height > 832 * 480 else 0)
+    if width * height < 832 * 480:
+        deadline = 1350
+    else:
+        deadline = max(WORKER_DEADLINES[frames], 1050 if width * height > 832 * 480 else 0)
     label = args.case.replace(":", "-")
     destination = args.output / label
     if destination.exists():

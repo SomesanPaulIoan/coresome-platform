@@ -19,6 +19,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scope", choices=SCOPES, required=True)
     parser.add_argument("--replacement", action="store_true")
+    parser.add_argument("--direct-cold-first", action="store_true",
+                        help="Measure the first native request, then test the managed stream with a resident runner.")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     rig, gpu, local_id, same_numa = SCOPES[args.scope]
@@ -32,7 +34,9 @@ def main():
     names = ("application_server", "creator_a14b", "creator_capabilities", "creator_media",
              "creator_queue", "creator_qwen_image", "creator_wan_i2v", "creator_storyboard", "creator_storyboard_cpu")
     modules = {name + ".py": (ROOT / "coresome" / (name + ".py")).read_text() for name in names}
-    probe = f"MODULES = {modules!r}\n" + Path(__file__).with_name("probe_playground.py").read_text()
+    probe = f"MODULES = {modules!r}\nNATIVE_FIRST = {args.direct_cold_first!r}\n" + Path(__file__).with_name(
+        "probe_playground.py"
+    ).read_text()
     if args.output.exists():
         parser.error("Choose a new evidence path.")
     bridge = ControlBridge(Path.home() / ".ssh/pcg-hostinger-edge-ed25519", "100.119.169.43")
@@ -55,7 +59,7 @@ def main():
                 suite="ollama-playground-replacement" if args.replacement else "ollama-playground",
                 rig=rig, gpu_models=[gpu], gpu_count=1, require_same_numa=same_numa,
                 model_id=CACHE, model_cache_ids=[CACHE], model_cache_revisions={CACHE: revision},
-                custom_script=probe, workload_timeout_s=270,
+                custom_script=probe, workload_timeout_s=320,
             )
         for field in ("deployment_id", "gpu_uuids", "gpu_topologies", "host_key_fingerprint", "image_ref", "name"):
             result.pop(field, None)

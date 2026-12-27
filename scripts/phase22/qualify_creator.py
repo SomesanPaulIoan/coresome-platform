@@ -36,18 +36,23 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--narration", type=Path, nargs=3)
     parser.add_argument("--stop-start", action="store_true")
+    parser.add_argument("--first-person", action="store_true", help="Request a first-person aerial view with no aircraft in frame.")
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Choose a new evidence directory.")
     names = ("application_server", "creator_a14b", "creator_capabilities", "creator_media",
              "creator_queue", "creator_qwen_image", "creator_wan_i2v", "creator_storyboard", "creator_storyboard_cpu")
     modules = {name + ".py": (ROOT / "coresome" / (name + ".py")).read_text() for name in names}
+    source_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, timeout=10).strip()
     narration = {}
     for index, file in enumerate(args.narration or [], 1):
         if file.suffix.lower() != ".wav" or file.stat().st_size > 256000:
             parser.error("Supply three WAV narration samples up to 256 kB each.")
         narration[f"narration-{index}.wav"] = base64.b64encode(file.read_bytes()).decode("ascii")
-    probe = f"MODULES = {modules!r}\nNARRATION = {narration!r}\n" + Path(__file__).with_name("probe_creator.py").read_text()
+    probe = (
+        f"MODULES = {modules!r}\nNARRATION = {narration!r}\nFIRST_PERSON = {args.first_person!r}\n"
+        + Path(__file__).with_name("probe_creator.py").read_text()
+    )
 
     cache = {"wan2.2-ti2v-5b": caps.WAN_REVISION,
              "qwen3-0.6b": json.loads((ROOT / "models/cache/qwen3-0.6b.json").read_text())["revision"]}
@@ -81,6 +86,8 @@ def main():
         for field in ("deployment_id", "gpu_uuids", "gpu_topologies", "host_key_fingerprint", "image_ref", "name"):
             result.pop(field, None)
         result["gpu_driver_versions"] = sorted(set(result["gpu_driver_versions"].values()))
+        result["source_commit"] = source_commit
+        result["source_sha256"] = {name: hashlib.sha256(code.encode()).hexdigest() for name, code in modules.items()}
         files = result["workload"].pop("artifacts")
         args.output.mkdir(parents=True)
         for name in ("flight.mp4", "flight-captioned.mp4", "flight.srt", "seams.jpg"):
