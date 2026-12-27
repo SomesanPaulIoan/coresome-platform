@@ -1,0 +1,88 @@
+{
+  "suite": "flux-cross-architecture",
+  "rig": "rig1",
+  "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4080 SUPER"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 7,
+    "memory_mb": 16384,
+    "storage_gb": 261
+  },
+  "model_id": "comfyui-image-flux2-klein-4b",
+  "model_cache_ids": [
+    "flux2-klein-4b-fp8"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "provisioning_seconds": 76.43,
+  "unrelated_miners_verified": 3,
+  "power_limits_unchanged": true,
+  "workload": {
+    "suite": "phase3d-flux2-klein-4b",
+    "model_id": "flux2-klein-4b",
+    "cache_id": "flux2-klein-4b-fp8",
+    "shared_source": "shared-cache",
+    "shared_checkpoint_readonly": true,
+    "workspace_model_bytes": 0,
+    "application_ready_seconds": 0.027493263012729585,
+    "presets": {
+      "fast": {
+        "steps": 4,
+        "seconds": 5.5206808290677145,
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1709973,
+        "sha256": "e3da58d73f8d3a727ecd3bf78cacd402588e5c9512a2b0b68f1c2b9a184c8821"
+      },
+      "balanced": {
+        "steps": 8,
+        "seconds": 4.013643382000737,
+        "width": 1344,
+        "height": 768,
+        "bytes": 1524856,
+        "sha256": "c0f7c9941f36bc104196ad4a502bfd918a8b2a9086dcce17eded0251fe6f76ca"
+      },
+      "high": {
+        "steps": 12,
+        "seconds": 5.016281869029626,
+        "width": 768,
+        "height": 1344,
+        "bytes": 1651536,
+        "sha256": "747cd6d99337dd4ed2879d5f58ead53cae6ba0c06c6f1ac84b3ab3bc969206b5"
+      }
+    },
+    "image_edit": {
+      "steps": 4,
+      "seconds": 5.01707719406113,
+      "width": 1024,
+      "height": 1024,
+      "bytes": 1669962,
+      "sha256": "7bb60b1aa59cacac4e13d217ca52a633c49d35bc902692c87da5fe8f14580c0a"
+    },
+    "warm_first_preset": {
+      "steps": 4,
+      "seconds": 2.5083815270336345,
+      "width": 1024,
+      "height": 1024,
+      "bytes": 1688743,
+      "sha256": "da79f2028df2ce67ae03b80be07885652e1b64120052c1a8353b753576eb2774"
+    },
+    "peak_gpu_memory_mb": 14744,
+    "peak_gpu_driver_utilization_percent": 100,
+    "peak_gpu_temperature_c": 61,
+    "peak_container_memory_bytes": 2200297472,
+    "gpu_samples": 43,
+    "cgroup_vcpus": 7.0,
+    "cgroup_memory_limit_bytes": 17179869184,
+    "cgroup_oom_kills": 0,
+    "workspace_filesystem_bytes": 274695135232
+  },
+  "terminated": true,
+  "cache_revision": "5b4408e59397a4a37ccb46afe426d8ed86379441"
+}

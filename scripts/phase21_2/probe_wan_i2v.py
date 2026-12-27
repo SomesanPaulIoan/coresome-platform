@@ -89,9 +89,9 @@ def main():
     assert torch.cuda.device_count() == EXPECTED_DEVICES and os.statvfs(ROOT).f_flag & os.ST_RDONLY
     OUTPUT.mkdir(mode=0o700)
     devices = [torch.device("cuda", index) for index in range(EXPECTED_DEVICES)]
-    if EXPECTED_DEVICES == 5:
-        high, high_tail, low, low_tail, text = devices
-        decode = text
+    if EXPECTED_DEVICES >= 5:
+        high, high_tail, low, low_tail, text = devices[:5]
+        decode = devices[-1]
     else:
         high, low, text, decode = devices
         high_tail = low_tail = None

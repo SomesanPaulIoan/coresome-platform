@@ -1,0 +1,314 @@
+{
+  "suite": "phase21-2-wan2.2-i2v-a14b-fp8",
+  "rig": "rig3",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 6,
+  "requested_resources": {
+    "vcpus": 42,
+    "memory_mb": 98304,
+    "storage_gb": 1104
+  },
+  "model_id": null,
+  "model_cache_ids": [
+    "wan2.2-i2v-a14b-fp8"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+  "provisioning_seconds": 112.111,
+  "unrelated_miners_verified": 0,
+  "power_limits_unchanged": true,
+  "workload": {
+    "placement": {
+      "loaded": {
+        "high_noise": {
+          "cuda:0": 14523515008,
+          "cuda:1": 14055772160
+        },
+        "low_noise": {
+          "cuda:2": 14523515008,
+          "cuda:3": 14055772160
+        },
+        "text_encoder": {
+          "cuda:4": 11361820676
+        },
+        "vae": {
+          "cuda:5": 253785062
+        }
+      },
+      "vertical_high": {
+        "high_noise": {
+          "cuda:0": 14523515008,
+          "cuda:1": 14055772160
+        },
+        "low_noise": {
+          "cuda:2": 14523515008,
+          "cuda:3": 14055772160
+        },
+        "text_encoder": {
+          "cuda:4": 11361820676
+        },
+        "vae": {
+          "cuda:5": 253785062
+        }
+      },
+      "vertical_low": {
+        "high_noise": {
+          "cuda:0": 14523515008,
+          "cuda:1": 14055772160
+        },
+        "low_noise": {
+          "cuda:2": 14523515008,
+          "cuda:3": 14055772160
+        },
+        "text_encoder": {
+          "cuda:4": 11361820676
+        },
+        "vae": {
+          "cuda:5": 253785062
+        }
+      },
+      "vertical_decode": {
+        "high_noise": {
+          "cuda:0": 14523515008,
+          "cuda:1": 14055772160
+        },
+        "low_noise": {
+          "cuda:2": 14523515008,
+          "cuda:3": 14055772160
+        },
+        "text_encoder": {
+          "cuda:4": 11361820676
+        },
+        "vae": {
+          "cuda:5": 253785062
+        }
+      },
+      "continuation_high": {
+        "high_noise": {
+          "cuda:0": 14523515008,
+          "cuda:1": 14055772160
+        },
+        "low_noise": {
+          "cuda:2": 14523515008,
+          "cuda:3": 14055772160
+        },
+        "text_encoder": {
+          "cuda:4": 11361820676
+        },
+        "vae": {
+          "cuda:5": 253785062
+        }
+      },
+      "continuation_low": {
+        "high_noise": {
+          "cuda:0": 14523515008,
+          "cuda:1": 14055772160
+        },
+        "low_noise": {
+          "cuda:2": 14523515008,
+          "cuda:3": 14055772160
+        },
+        "text_encoder": {
+          "cuda:4": 11361820676
+        },
+        "vae": {
+          "cuda:5": 253785062
+        }
+      },
+      "continuation_decode": {
+        "high_noise": {
+          "cuda:0": 14523515008,
+          "cuda:1": 14055772160
+        },
+        "low_noise": {
+          "cuda:2": 14523515008,
+          "cuda:3": 14055772160
+        },
+        "text_encoder": {
+          "cuda:4": 11361820676
+        },
+        "vae": {
+          "cuda:5": 253785062
+        }
+      },
+      "landscape_high": {
+        "high_noise": {
+          "cuda:0": 14523515008,
+          "cuda:1": 14055772160
+        },
+        "low_noise": {
+          "cuda:2": 14523515008,
+          "cuda:3": 14055772160
+        },
+        "text_encoder": {
+          "cuda:4": 11361820676
+        },
+        "vae": {
+          "cuda:5": 253785062
+        }
+      },
+      "landscape_low": {
+        "high_noise": {
+          "cuda:0": 14523515008,
+          "cuda:1": 14055772160
+        },
+        "low_noise": {
+          "cuda:2": 14523515008,
+          "cuda:3": 14055772160
+        },
+        "text_encoder": {
+          "cuda:4": 11361820676
+        },
+        "vae": {
+          "cuda:5": 253785062
+        }
+      },
+      "landscape_decode": {
+        "high_noise": {
+          "cuda:0": 14523515008,
+          "cuda:1": 14055772160
+        },
+        "low_noise": {
+          "cuda:2": 14523515008,
+          "cuda:3": 14055772160
+        },
+        "text_encoder": {
+          "cuda:4": 11361820676
+        },
+        "vae": {
+          "cuda:5": 253785062
+        }
+      }
+    },
+    "staging_cpu_weights": "not instrumented",
+    "model_load_seconds": 9.743,
+    "steps": 20,
+    "cuda_allocated_peak_bytes": [
+      11136950272,
+      10834002432,
+      11140075520,
+      10834002432,
+      7299859456,
+      3508540416
+    ],
+    "cuda_reserved_peak_bytes": [
+      13100908544,
+      12759072768,
+      13107200000,
+      12759072768,
+      7451181056,
+      4313841664
+    ],
+    "container_memory_peak_bytes": 3127160832,
+    "vertical": {
+      "width": 468,
+      "height": 832,
+      "frames": 33,
+      "fps": 16,
+      "duration_seconds": 2.0625,
+      "bytes": 287984,
+      "encode_seconds": 0.98,
+      "codec": "h264",
+      "native_size": [
+        480,
+        832
+      ],
+      "generation_seconds": 157.604,
+      "total_seconds": 163.308,
+      "encoding_seconds": 1.307,
+      "sha256": "36293a984d6248dc7c137047d4cead55ad620edcd04be5181d2ab1d0c572e31f",
+      "final_frame_sha256": "ba6637e306fa7f01d2fcde7f71d45051d6c6e049b2c8f2d590076dd60672963d"
+    },
+    "continuation": {
+      "width": 468,
+      "height": 832,
+      "frames": 33,
+      "fps": 16,
+      "duration_seconds": 2.0625,
+      "bytes": 182123,
+      "encode_seconds": 0.788,
+      "codec": "h264",
+      "native_size": [
+        480,
+        832
+      ],
+      "generation_seconds": 157.228,
+      "total_seconds": 162.037,
+      "encoding_seconds": 1.189,
+      "sha256": "076dbb41730f29b6d226ee7fba083d675411a3f0a58d27a72fd481f707644f46",
+      "final_frame_sha256": "95ee821765d7a56c8a57c51b647e6832a1fa428d4a43d93b5cc0bf4c021057b0"
+    },
+    "continuation_input_sha256": "ba6637e306fa7f01d2fcde7f71d45051d6c6e049b2c8f2d590076dd60672963d",
+    "assembly": {
+      "width": 468,
+      "height": 832,
+      "frames": 66,
+      "fps": 16,
+      "duration_seconds": 4.125,
+      "bytes": 458101,
+      "encode_seconds": 0.768,
+      "codec": "h264"
+    },
+    "landscape": {
+      "width": 832,
+      "height": 480,
+      "frames": 33,
+      "fps": 16,
+      "duration_seconds": 2.0625,
+      "bytes": 223347,
+      "encode_seconds": 0.555,
+      "codec": "h264",
+      "native_size": [
+        832,
+        480
+      ],
+      "generation_seconds": 157.196,
+      "total_seconds": 161.723,
+      "encoding_seconds": 0.898,
+      "sha256": "43b63998eef634aba73543f410b05e37f5a3609a0eaafb627d79824a82d9d541",
+      "final_frame_sha256": "beb68ecfddfd172439fc5133b3197cb8c910c36e44bf5dbc5f97f867e02aa338"
+    },
+    "driver_peak_mib_utilization_c_by_visible_order": [
+      [
+        13095,
+        100,
+        70
+      ],
+      [
+        12759,
+        100,
+        71
+      ],
+      [
+        13101,
+        100,
+        66
+      ],
+      [
+        12759,
+        100,
+        64
+      ],
+      [
+        7697,
+        99,
+        66
+      ],
+      [
+        4707,
+        100,
+        65
+      ]
+    ]
+  },
+  "terminated": true,
+  "started_at_unix": 1798370346,
+  "finished_at_unix": 1798370994,
+  "checkpoint_revision": "5df3a4a3ed0628002308022198249dbbbd045d09"
+}

@@ -15,6 +15,12 @@ from tools.live_qualification import HOSTS, ControlBridge, request_ok, ssh_base
 
 CONTROLLER = "100.119.169.43"
 TARGETS = {"wan2.2-i2v-a14b-fp8": "rig3", "qwen-image-2512-fp8": "rig4"}
+ALTERNATIVES = {
+    "wan2.2-t2v-a14b-fp8": {"rig3", "rig4"},
+    "wan2.2-i2v-a14b-fp8": {"rig2"},
+    "qwen-image-2512-fp8": {"rig2"},
+    "flux2-klein-4b-fp8": {"rig2"},
+}
 
 INSTALL = """
 import json
@@ -67,10 +73,15 @@ if role == "controller":
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("cache_id", choices=TARGETS)
+    parser.add_argument("cache_id", choices=sorted(TARGETS.keys() | ALTERNATIVES.keys()))
+    parser.add_argument("--rig", choices=HOSTS)
     args = parser.parse_args()
-    cache_id, rig = args.cache_id, TARGETS[args.cache_id]
-    data = (ROOT / "models/candidates" / (cache_id + ".json")).read_bytes()
+    cache_id = args.cache_id
+    rig = args.rig or TARGETS.get(cache_id)
+    if not rig or (rig != TARGETS.get(cache_id) and rig not in ALTERNATIVES.get(cache_id, ())):
+        parser.error("Choose an explicit approved target for this qualification cache.")
+    collection = "cache" if cache_id == "flux2-klein-4b-fp8" else "candidates"
+    data = (ROOT / "models" / collection / (cache_id + ".json")).read_bytes()
     manifest = json.loads(data)
     vps_key = Path.home() / ".ssh/pcg-hostinger-edge-ed25519"
     rig_key = Path.home() / ".ssh/pcg-rig-audit-ed25519"
@@ -86,8 +97,17 @@ def main():
             raise RuntimeError(f"{rig} is not idle and eligible for the targeted candidate import.")
         cache = host["model_cache"]
         validate_manifest(manifest, budget_bytes=cache["budget_bytes"])
-        if cache["free_bytes"] <= manifest["total_bytes"]:
-            raise RuntimeError("The candidate exceeds the target host's cache budget.")
+        if any(item["cache_id"] == cache_id and item["state"] == "ready"
+               and item["revision"] == manifest["revision"] for item in cache["entries"]):
+            print(json.dumps({"cache_id": cache_id, "rig": rig, "state": "ready"}))
+            return
+        storage = host["storage"]
+        if storage["cache_outstanding_bytes"]:
+            raise RuntimeError("Wait for the existing host cache reservation to complete.")
+        remaining = min(cache["free_bytes"], storage["remaining_uncommitted_bytes"],
+                        storage["physical_available_bytes"] - storage["mandatory_reserve_bytes"])
+        if remaining <= manifest["total_bytes"]:
+            raise RuntimeError("The cache cannot fit without using committed capacity or the filesystem reserve.")
         args = [cache_id, manifest["revision"]]
         remote = shlex.join(["python3", "-c", INSTALL, "controller", *args])
         token = subprocess.run(vps + [remote], input=data, capture_output=True, timeout=30, check=True).stdout.decode().strip()

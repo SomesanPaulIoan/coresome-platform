@@ -1,0 +1,66 @@
+{
+  "suite": "training-studio-qualification",
+  "rig": "rig4",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 8,
+    "memory_mb": 16384,
+    "storage_gb": 228
+  },
+  "model_id": "qwen3-0.6b",
+  "model_cache_ids": [
+    "qwen3-0.6b"
+  ],
+  "gpu_driver_versions": [
+    "580.196.07"
+  ],
+  "registry_digest": "sha256:adfcc1b95474ccd0e593174ba508fc86a051dca196fbbfb2ec521fe20d10b174",
+  "image_id": "sha256:d6fdc54f77dadf7907304289f84a437b215b028636490370183553d5e9c1fc39",
+  "provisioning_seconds": 128.065,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "workload": {
+    "guided_routes": true,
+    "dataset": {
+      "duplicates": 0,
+      "invalid": 0,
+      "invalid_examples": [],
+      "records": 32,
+      "sha256": "af5060bd11b88617b0c362a0f4f49ee4763b2ebff23eebc6f221714ac543cd10",
+      "training_rows": 26,
+      "unique_valid": 32,
+      "validation_rows": 6
+    },
+    "mode": "lora",
+    "precision": "FP16",
+    "max_length": 128,
+    "batch_size": 1,
+    "gradient_accumulation": 2,
+    "interrupted_at_step": 3,
+    "resumed_from": "checkpoint-3",
+    "final_step": 20,
+    "adapter_sha256": "9bdbf6fbd618b36a1289922f97d12d773f3c558212820aa0c2039de3b0f24524",
+    "metrics": {
+      "first_loss": 5.246246814727783,
+      "last_loss": 0.537685751914978,
+      "evaluation_loss": 0.5401635766029358,
+      "training_seconds": 17.567166490945965,
+      "tokens_per_second": 62.5,
+      "peak_gpu_memory_mb": 2337.3,
+      "checkpoint_bytes": {
+        "checkpoint-18": 72406585,
+        "checkpoint-20": 72407389
+      },
+      "adapter_bytes": 20236472,
+      "base_output": "Also, explain what a GPU lease is in two sentences. Additionally, explain what a GPU lease is in three sentences. Additionally, explain what a GPU lease is",
+      "inference_text": "GPU lease refers to a contract where a GPU is leased to a user for a certain period of time. This contract is typically signed between a GPU manufacturer and a"
+    }
+  },
+  "terminated": true,
+  "base_model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "preflight_target_claims": 0
+}

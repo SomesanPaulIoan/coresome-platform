@@ -1,6 +1,6 @@
 # Coresome Advanced Model Catalog
 
-Phase 3D model review and qualification date: 2026-12-19 UTC.
+Model review updated 2026-12-27 UTC. The Phase 3D scope below preserves the original measurements alongside the newer creative profiles.
 
 This catalog lists the advanced open-weight models currently approved for the
 Coresome fleet. The authoritative deployability source is the commercial
@@ -91,11 +91,13 @@ upscale paths remain available.
 | Wan 2.2 TI2V 5B | `Comfy-Org/Wan_2.2_ComfyUI_Repackaged` `5df3a4a3ed0628002308022198249dbbbd045d09`; 18,144,966,705 bytes total; Apache-2.0 | FP16 diffusion, FP8 text encoder, VAE | Rig 2, 1 × RTX 4090. Text-to-video: 832×480, 49 frames, 37.07 s; image-to-video: 832×480, 49 frames, 23.05 s; VP9/WebM decoded; 23,164 MiB peak; zero workspace model bytes. |
 | Wan 2.1 T2V 1.3B | Existing pinned ComfyUI repackaged artifacts; Apache-2.0 | FP16 + FP8 text encoder | Retained bounded 480p fallback workflow on the signed ComfyUI image. |
 
-Wan 2.2 720p is not advertised because it was not measured. Wan 2.1/2.2 14B,
-A14B, LTX-Video successors and HunyuanVideo variants remain disabled until a
-pinned native runtime, manifest, VRAM/speed benchmark and output-integrity
-check exist. ComfyUI is a single-GPU workflow runtime; no aggregate-VRAM claim
-is made for these creative models.
+Managed production profiles now include Wan 2.2 T2V-A14B FP8 on four RTX 4090s,
+Wan 2.2 I2V-A14B FP8 on five RTX 5080s, and Qwen-Image-2512 FP8 on four RTX 5080s.
+The Wan text-to-video worker places the two denoisers, text encoder and VAE on
+four separate GPUs. The image-to-video worker splits each denoiser across two
+devices and places the text encoder and VAE on the fifth. The measured native
+T2V profiles include a true 1280 × 720, 49-frame output and shorter-resolution
+profiles of up to 161 frames at 16 fps. [Physical acceptance](PHASE_22_CREATOR_STUDIO_PRO_REPORT.md)
 
 ## Audio transcription
 
@@ -142,11 +144,11 @@ on permanent termination.
 
 ## Disabled or deferred candidates
 
-The following are intentionally not deployable in Phase 3D:
+The following candidates still need qualification or licensing work:
 
 - FLUX.1 Dev, FLUX.2 Dev/9B and other models with unresolved commercial terms;
-- Wan 2.1/2.2 14B, LTX-Video successors, HunyuanVideo and unmeasured 720p
-  Wan 2.2 workflows;
+- Other Wan 14B placements and clip settings, LTX-Video successors and
+  HunyuanVideo variants outside the measured commercial profiles;
 - ComfyUI inpainting/outpainting/ControlNet/LoRA workflows without a pinned
   runtime workflow and measured compatibility;
 - Llama, Gemma, additional Qwen/Mistral/DeepSeek sizes and formats that have

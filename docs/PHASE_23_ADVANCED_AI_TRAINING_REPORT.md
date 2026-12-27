@@ -24,6 +24,8 @@ The guided canary passed again with restricted tensor deserialization enabled. T
 
 The signed Ollama replacement retained 0.40.24. Early managed requests timed out at an 85-second test deadline while the runtime was still handling the cold request. Native generation and subsequent warmed Chat completed. Removing the separate warm-up request and testing a single cold Chat stream with a 130-second bound produced complete responses on RTX 4080 SUPER and RTX 5080. Both used the same Qwen 2.5 0.5B digest with a 1,024-token context, and the sampled model occupied 440,915,721 GPU-resident bytes.
 
+The remediated fine-tuning image was published to the private registry and verified against its immutable signature and SPDX attestation. Its Blackwell guided canary ran Qwen3 0.6B LoRA at 62.50 tokens/s with 2,337.3 MiB peak GPU memory. The run resumed from checkpoint 3, finished at step 20 and exported a 20,236,472-byte adapter. The Ada RTX 4080 SUPER QLoRA canary resumed from checkpoint 3 and completed at step 12, measuring 46.48 tokens/s and 1,797.6 MiB peak GPU memory. A new process reloaded the Ada adapter and checked that it changed the base model's logits. Both canaries released their claims and verified the other miners. [Signed image](evidence/phase23/training-candidate-supply-chain/publication.json) · [Blackwell guided canary](evidence/phase23/guided-training-blackwell-replacement.json) · [Ada QLoRA canary](evidence/phase23/training-ada-replacement.json)
+
 | Cold managed test | First visible text | Complete response | Output tokens |
 | --- | ---: | ---: | ---: |
 | 1 × RTX 4080 SUPER | 86.673 s | 95.780 s | 16 |

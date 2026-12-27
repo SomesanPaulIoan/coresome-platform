@@ -58,12 +58,15 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--wait", type=int, default=1200)
     parser.add_argument("--shard-denoisers", action="store_true", help="Use five RTX 5080s for split Wan denoisers.")
+    parser.add_argument("--separate-vae", action="store_true", help="Reserve a sixth RTX 5080 for the VAE during controlled qualification.")
     parser.add_argument("--managed", action="store_true", help="Require the guided application and Stop/Start.")
     args = parser.parse_args()
     cache_id, rig = args.cache_id, TARGETS[args.cache_id]
     script, template, timeout, allowed_outputs = PROBES[cache_id]
     if args.shard_denoisers and template != "comfyui-video":
         parser.error("Denoiser sharding applies to the Wan candidate.")
+    if args.separate_vae and (not args.shard_denoisers or args.managed):
+        parser.error("The sixth GPU requires the experimental split-denoiser probe.")
     if args.managed and template == "comfyui-image":
         script, allowed_outputs = "probe_managed_qwen_image.py", {"qwen-image-2512-managed.png"}
         managed_model = "comfyui-image-qwen-image-2512-fp8"
@@ -74,7 +77,7 @@ def main():
         managed_model = "comfyui-video-wan22-i2v-a14b-fp8"
     else:
         managed_model = None
-    gpu_count = 5 if args.shard_denoisers else 4
+    gpu_count = 6 if args.separate_vae else 5 if args.shard_denoisers else 4
     if args.shard_denoisers:
         timeout = 960
     manifest = json.loads((ROOT / "models/candidates" / (cache_id + ".json")).read_bytes())
@@ -130,7 +133,7 @@ def main():
             raise RuntimeError("The candidate returned unexpected artifacts.")
         for name, encoded in files.items():
             (args.output / name).write_bytes(base64.b64decode(encoded, validate=True))
-        for field in ("host_key_fingerprint", "gpu_topologies"):
+        for field in ("deployment_id", "host_key_fingerprint", "gpu_topologies", "image_ref", "name"):
             result.pop(field, None)
         result["gpu_driver_versions"] = sorted(set(result["gpu_driver_versions"].values()))
         result["started_at_unix"] = started

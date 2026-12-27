@@ -1,0 +1,48 @@
+{
+  "suite": "flux-cross-architecture",
+  "rig": "rig1",
+  "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4080 SUPER"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 7,
+    "memory_mb": 16384,
+    "storage_gb": 261
+  },
+  "model_id": "comfyui-image-flux2-klein-4b",
+  "model_cache_ids": [
+    "flux2-klein-4b-fp8"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "provisioning_seconds": 76.835,
+  "unrelated_miners_verified": 3,
+  "power_limits_unchanged": true,
+  "workload": {
+    "peak_gpu_memory_mb": 12952,
+    "peak_gpu_driver_utilization_percent": 100,
+    "peak_gpu_temperature_c": 57,
+    "peak_container_memory_bytes": 14268063744,
+    "gpu_samples": 22,
+    "cgroup_vcpus": 7.0,
+    "cgroup_memory_limit_bytes": 17179869184,
+    "cgroup_oom_kills": 0,
+    "workspace_filesystem_bytes": 274695135232,
+    "prompt": "Photorealistic studio photograph of a cobalt-blue glass perfume bottle with a brass cap on wet dark basalt, tiny beads of water on the glass, a soft amber rim light and blue window reflections. Behind it a minimal paper card printed 'BLUE HOUR' in clean lettering.",
+    "steps": 4,
+    "elapsed_job_seconds": 11.037549586966634,
+    "output": {
+      "width": 1024,
+      "height": 1024,
+      "bytes": 1306485,
+      "sha256": "f0d8c3a698b7b657f7d62235746f8b1aa6cb78ca7b53f26a58516c97c8c94557"
+    }
+  },
+  "terminated": true,
+  "cache_revision": "5b4408e59397a4a37ccb46afe426d8ed86379441"
+}
