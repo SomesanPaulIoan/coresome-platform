@@ -6,13 +6,11 @@ Find an AI model and compare the GPU configurations Coresome has tested. Select 
 
 ## How to read a model entry
 
-Start in [Apps](/apps) and open an application category to compare models. Model cards show the version, supported tasks and current availability. Where measurements exist, the cards also show example output, timing, a tested hardware configuration and a starting hourly rate.
+Start in [Apps](/apps) and search by task, model or family. A category shows currently qualified choices and the lowest available hourly rate where capacity allows. Select **Preview** to play a muted model sample where one is available. Additional details include version, precision and license.
 
-Select a model to see every qualified setup. Each card shows the GPU count, memory per GPU, included CPU, RAM and SSD, and hourly rate. Matching packages share one card and each location has its own availability and **Review deployment** action. You can sort by availability, hourly price or measured performance for matching benchmark workloads. The signed quote confirms the configuration and price for the location you chose. GPU Cloud remains the hardware-first path when you already know which GPU family and count you need.
+Select a model to compare every qualified setup. Each row shows device count, memory per GPU, distributed memory, included vCPU, RAM and SSD, location and hourly total. Each device has its own memory. Availability refreshes while you view the page. Select an available row and choose **Continue to deployment** to review the signed quote. [GPU Cloud](/gpus) starts with hardware instead.
 
-The live deployment flow revalidates the chosen entry. A model in the catalog is not a promise that every GPU count or every host is equivalent. A configuration becomes deployable only when the selected host, image qualification, GPU topology, cache readiness and resource limits all match.
-
-A tested configuration stays visible when it runs out of capacity. Its location shows the availability reason until you can deploy there again. **Other GPU configurations** shows hardware that still requires workload qualification and configurations incompatible with the current model requirements. The recommendation considers available configurations. **Best measured value** uses measured throughput and hourly price for comparable runs. The lowest hourly price guides the recommendation when the available measurements cover different workloads.
+**Lowest hourly price** compares rental rates. **Fastest measured** compares throughput for matching workloads. **Lowest cost/job** combines measured generation time with the hourly rate. The benchmark excludes other billable Ready time. Your prompt and settings can change the result. A busy setup remains visible for comparison. Only the scheduler can confirm capacity at launch.
 
 ## Managed Creator Studio video
 

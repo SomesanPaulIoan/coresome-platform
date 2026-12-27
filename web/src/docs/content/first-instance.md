@@ -11,10 +11,12 @@ The available GPU quantity describes current capacity, not a reservation. Capaci
 ## Start with an application
 
 1. Open [Apps](/apps) and choose what you want to do.
-2. Compare models on the category page. Each card shows the model’s purpose, current availability and any verified timing or examples.
-3. Choose a model. Coresome highlights a recommended setup using live capacity. Other qualified setups appear below it when available.
-4. Choose **Review deployment** to see the signed hourly price and included CPU, RAM and SSD. Sign in with an approved account to deploy. Coresome assigns the instance name.
+2. Search by model or task. Open a category for previews, starting rates and qualified setup counts.
+3. Choose a model. Compare hourly totals, individual GPU memory and included resources side by side. Occupied setups remain visible. Combined GPU memory is distributed across devices.
+4. Select an available setup and **Continue to deployment**. Review the signed quote, available credit and suggested name. You can edit the name. **Launch application** shows the hourly rate.
 5. Open the ready application from your instance page. For supported creative models, choose **Open Creator Studio**.
+
+The runtime estimate considers other active hourly charges, pending usage and eligible grant expirations. It changes with your account activity. An expired quote requires a refresh and review. Provisioning before Ready is free. Billing continues throughout the Ready interval.
 
 If a selected configuration loses capacity before submission, return to its model and choose another available option.
 

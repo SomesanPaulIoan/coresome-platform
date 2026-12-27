@@ -16,12 +16,24 @@ All five configurations share the project editor, included CPU storyboard and vo
 
 The signed quote confirms the current rate and included resources. Storyboard and voice-over use the existing rental. No additional Ollama workspace or GPU rental is needed.
 
+## Make a single continuous shot
+
+Choose **Continuous shot** for one native generation. Select a camera path or describe the motion yourself. Keep one subject, one direction and one action in the prompt. A forward glide along a shoreline works well as a starting point. Use **Negative prompt** to exclude equipment or lettering. Check landmarks, the horizon and motion before keeping a take. The model can still produce jumps or artifacts.
+
+Choose the aspect before setting **Clip duration**. On four RTX 4090s, T2V-A14B supports a 121-frame take at 832 × 480 (7.56 seconds at 16 fps, center-cropped to 832 × 468 for 16:9). The native 1280 × 720 landscape profile supports 49 frames (3.06 seconds). The longer 161–321 frame options require smaller vertical canvases. The controls show only tested durations for the current model, hardware and canvas.
+
+Each submission queues one clip. Extending an existing clip starts a separate generation from its final frame on compatible image-conditioned models. A frame can guide composition but cannot preserve camera velocity or guarantee matching geometry. Looping repeats existing content. Interpolation adds intermediate frames within the existing playback time.
+
 ## Plan an original short video
 
 1. Open **Studio** and enter a project name. Pick an aspect ratio for your destination.
 2. Describe a subject, setting and action in **Story idea**. Add recurring clothing, palette and lighting in **Visual direction**.
-3. Select **Generate storyboard**, then review the editable scene prompts. Long project targets use multiple native clips.
+3. Add feedback and exclusions under the storyboard controls. Select **Generate storyboard**. Watch the current group, elapsed time and number of validated scenes. Cancellation discards the plan after the current request returns. Review each prompt and its exclusions before generating video.
 4. Arrange the clips on the timeline and generate a sample scene first. Review its framing and movement before spending instance time on the rest of the sequence.
+
+Use the arrow keys to move through a timeline. Home and End take you to the first and last scenes. Watch the save status before leaving. Returning to a saved project in the same tab restores your scene when browser storage is available.
+
+**Generate missing scenes** leaves completed clips in place. Review replacements before generating all scenes. The queue runs in order. Pause between jobs, cancel a job, or retry failed scenes. A native step counter appears only when the worker reports steps. The project counter tracks completed scenes separately. Estimates use comparable timings where available. Your bill covers all Ready time, including editing and waiting.
 
 Choose **Vertical** for TikTok, Reels and Shorts. Keep key subjects near the center so the 9:16 crop retains them. The clip settings show the model canvas and native frame rate. A social export can crop or resize the output after generation.
 
@@ -37,9 +49,9 @@ The continuation is generated on the running image-to-video instance. The previe
 
 Enter captions for each scene and check their timing against the preview. Separate SRT and VTT files let you upload captions to the destination platform. Burned captions become part of the picture.
 
-Upload narration or background audio you have rights to use. Review start offsets, trims and fades under **Audio and export settings**. Narration can lower the background tracks in the mix. Preview the export to check spoken timing and subtitle placement.
+Upload narration or background audio you have rights to use. Review start offsets, trims and fades under **Audio & export**. Narration can lower the background tracks in the mix. Preview the export to check spoken timing and subtitle placement.
 
-Under **Voice-over**, choose English, Romanian, German, Spanish or French and select **Preview voice**. Enter narration for a scene, set the speaking rate, then select **Generate scene narration** or **Generate project narration**. Keep **Use timed speech as scene captions** selected to use the generated timing. Review the audio tracks and captions before exporting your MP4. Voice-over uses the included CPU on the same rental.
+For a silent film, leave narration and captions empty and omit background tracks. Under **Voice-over**, choose English, Romanian, German, Spanish or French and select **Preview voice**. Enter narration for a scene, set the speaking rate, then select **Generate scene narration** or **Generate project narration**. Keep **Use timed speech as scene captions** selected to use the generated timing. Review the audio tracks and captions before exporting your MP4. Voice-over uses the included CPU on the same rental.
 
 Advanced export options upscale vertical and landscape projects up to 30 seconds to 4K at up to 30 fps. Short supported 480p source clips can also be exported up to 720p with 60 fps motion interpolation. These export options apply to the generated clips after rendering.
 

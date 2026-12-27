@@ -25,6 +25,8 @@ In [AI Fine-Tuning](/apps/training), choose **Qwen3 0.6B Fine-Tuning** and revie
 
 The guided profile supplies the adapter method for its GPU. The RTX 4080 SUPER profile uses QLoRA with 4-bit NF4 weights. The RTX 5080 profile uses LoRA. Start with short sequences and a small adapter, and choose a checkpoint interval you can afford to repeat. The instance’s normal GPU-hour rate applies.
 
+The upload meter counts transferred bytes. Validation follows the upload. Check the preview and token limits before starting. If you change a dataset or configuration, validate again. The run selector lets you return to a saved run and check its reported steps, loss, checkpoints and downloadable artifacts. Status updates reconnect automatically after a temporary network interruption.
+
 ## Review and reuse outputs
 
 The training view shows completed steps and observed loss. **Checkpoint and stop** requests a save after a training step. **Resume from checkpoint** uses the same workspace and data. A new dataset, tokenizer choice or adapter configuration belongs in a separate run.

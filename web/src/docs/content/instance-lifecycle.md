@@ -2,6 +2,10 @@
 
 An instance follows an audited lifecycle. The dashboard reflects the latest authoritative state rather than predicting progress from a countdown. Authenticated live updates push committed state transitions to open instance views immediately; if the live connection is interrupted, the page reconnects automatically and falls back to bounded polling until the stream returns.
 
+## Follow provisioning and metrics
+
+Watch the current stage and elapsed time on the instance page. When Ready appears, open the application or use the browser tools. Add a key if you need SSH. Monitoring waits for fresh samples from the current allocation. Missing readings do not mean zero load. Check the timestamp before interpreting a graph. If the live connection drops, the page checks again automatically.
+
 ## States
 
 | State | What is happening | GPU allocation | Billing behavior |

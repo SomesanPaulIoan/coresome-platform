@@ -6,6 +6,10 @@ Coresome separates the public product, commercial control plane, resource schedu
 
 :::platform-status
 
+## Activity and ownership
+
+The browser reads lifecycle transitions from the instance event stream and reconciles state after a reconnect. Managed applications reload persistent jobs from the workspace. A moving bar without a numeric value means that an operation is pending. Step counts, transferred bytes and completed scenes come from observed work. Customer GPU readings require current allocation ownership and recent running samples.
+
 ## Request path
 
 The browser talks only to the Coresome web application and its authenticated API. The account layer establishes who you are, checks approval and session state, and enforces authorization for every instance, file, log, metric, invoice and support resource.
