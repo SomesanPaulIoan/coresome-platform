@@ -10,6 +10,8 @@ Coresome is a production-oriented GPU compute platform operated directly by its 
 
 Start with [Apps](https://coresome.eu/apps) to compare qualified setups for a model, or [GPU Cloud](https://coresome.eu/gpus) to choose hardware first. Review the exact resources and signed price before launch. The console brings together instance access, persistent files, balances and usage. Creator Studio, Playground and Training Studio use the tools supported by each deployment.
 
+[Phase 24.1](docs/PHASE_24_1_NEXT_LEVEL_PRODUCT_EXPERIENCE_REPORT.md) covers the application marketplace, signed deployment review, allocation-scoped monitoring and Creator Studio production tools. See the [visual comparison](screenshots/phase24-1/index.html) locally and the [Creator Studio guide](web/src/docs/content/creator-studio-projects.md) for native shot limits, planning, generation and delivery.
+
 The [Phase 24 release report](docs/PHASE_24_PREMIUM_PRODUCT_EXPERIENCE_REPORT.md) records production checks, open owner acceptance steps and the visual review. Open [the comparison gallery](screenshots/phase24/index.html) locally from a checkout. For component development, run the web development server and open `/design-system`. Keep the gateway palette synchronized with `python3 scripts/phase24/sync_tokens.py --check`.
 
 ## Mission and vision
