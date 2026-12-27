@@ -1,0 +1,19 @@
+{
+    "activated": true,
+    "registry_digest": "sha256:dda9932d1ccb2484f9803c1ea324a9c1e13152dea348cc9bad153ec0f86b9278",
+    "voice_count": 5,
+    "signed_quote_verified": true,
+    "included_storage_gib": 131,
+    "hourly_usd": 0.35,
+    "gpu_count": 1,
+    "model_id": "comfyui-video-wan22-ti2v-5b",
+    "all_storyboard_scopes_preserved": true,
+    "protected_state_preserved": true,
+    "service_restarts": [],
+    "backup": {
+        "verified_at": "2026-12-27T19:29:54Z",
+        "backup_sha256": "355317007ad55c1195f977e6c591ec25704f694c17241cd3d40bcce42ad5233d",
+        "restore_verified": true,
+        "replica_verified": true
+    }
+}

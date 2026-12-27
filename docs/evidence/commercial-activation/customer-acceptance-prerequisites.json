@@ -1,0 +1,12 @@
+{
+  "controlled_tests_authorized": true,
+  "active_designated_internal_campaigns_identified": 0,
+  "approved_designated_internal_customer_accounts_identified": 0,
+  "active_designated_internal_promotional_grants_identified": 0,
+  "customer_service_credit_enforced": true,
+  "customer_inference_gate_enabled": false,
+  "live_two_account_api_acceptance_completed": false,
+  "authenticated_training_ui_acceptance_completed": false,
+  "authenticated_playground_ui_acceptance_completed": false,
+  "production_funding_or_account_status_changed": false
+}

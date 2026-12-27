@@ -55,6 +55,11 @@ def job(identifier):
 meta = request("api/meta")["creator_studio"]
 assert meta["local_storyboard"] and meta["edited_exports"]
 assert {voice["id"] for voice in meta["narration_voices"]} == set(VOICES)
+storyboard = request("api/creator/storyboard/generate", {
+    "canvas": {"aspect": "16:9"}, "lengths": [49, 49],
+    "prompt": "Plan two shots of a quiet harbor at sunrise.",
+})
+assert storyboard.get("source") in (None, "qwen3-0.6b") and len(storyboard["scenes"]) == 2
 audio_dir = Path("/workspace/ComfyUI/input")
 previews = []
 for voice in VOICES:
@@ -63,8 +68,11 @@ for voice in VOICES:
         assert track.getframerate() == 22050 and track.getnchannels() == 1 and track.getnframes() > 0
     previews.append({"voice": voice, "duration_ms": result["duration_ms"]})
 
-speech = request("api/creator/narration", {"voice": "en_US-joe-medium", "rate": 1.15,
-                 "segments": [{"text": "Good morning.", "start_ms": 150, "end_ms": 1950}]})
+script = {"voice": "en_US-joe-medium",
+          "segments": [{"text": "Good morning.", "start_ms": 150, "end_ms": 1950}]}
+original = request("api/creator/narration", script)
+speech = request("api/creator/narration", {**script, "rate": 1.15})
+assert original["file"] != speech["file"] and original["duration_ms"] > 0 and speech["duration_ms"] > 0
 cue, = speech["cues"]
 scene_id = str(uuid.uuid4())
 background = "creator-qualification-background.wav"
@@ -89,6 +97,8 @@ render, = request("api/creator/projects/generate", {
 job(render)
 project = request("api/creator/projects/" + project["id"])
 export = job(request("api/creator/projects/assemble", {"id": project["id"], "version": project["version"]})["id"])
+assert export["output"]["burned_captions"] and export["output"]["exported_audio"]
+assert all(cue["text"].encode() in request(export["output"][f"{kind}_url"]) for kind in ("srt", "vtt"))
 media = request(export["output"]["url"])
 with av.open(io.BytesIO(media)) as container:
     video, audio = container.streams.video[0], container.streams.audio[0]
@@ -101,9 +111,12 @@ with av.open(io.BytesIO(media)) as container:
 assert frame_count == 49 and samples > 0
 print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     "voice_previews": previews, "narration_regenerated": True, "audio_tracks": len(project["export_options"]["audio"]),
-    "captions_burn_requested": True, "cue_ms": [cue["start_ms"], cue["end_ms"]],
+    "captions_burned": True, "subtitle_formats_verified": ["srt", "vtt"],
+    "cue_ms": [cue["start_ms"], cue["end_ms"]],
+    "narration_duration_ms": {"at_rate_1": original["duration_ms"], "at_rate_1_15": speech["duration_ms"]},
     "mp4_decoded_frames": frame_count, "mp4_decoded_audio_samples": samples, "av_drift_seconds": av_drift,
-    "secondary_rental": False, "visible_gpu_ids": subprocess.check_output(
+    "secondary_rental": False, "local_storyboard_regression_passed": True,
+    "visible_gpu_ids": subprocess.check_output(
         ["nvidia-smi", "--query-gpu=uuid", "--format=csv,noheader"], text=True).split(),
 }))
 """
@@ -149,6 +162,10 @@ def main():
         output.write("\n")
 
 
+def interrupted(*_):
+    raise KeyboardInterrupt
+
+
 if __name__ == "__main__":
-    signal.signal(signal.SIGTERM, lambda *_: signal.default_int_handler(signal.SIGINT, None))
+    signal.signal(signal.SIGTERM, interrupted)
     main()

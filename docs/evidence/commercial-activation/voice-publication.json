@@ -1,0 +1,13 @@
+{
+  "registry_digest": "sha256:dda9932d1ccb2484f9803c1ea324a9c1e13152dea348cc9bad153ec0f86b9278",
+  "local_source_id": "sha256:dda9932d1ccb2484f9803c1ea324a9c1e13152dea348cc9bad153ec0f86b9278",
+  "published_at": "2026-12-27T19:48:18Z",
+  "signature_verified": true,
+  "sbom_verified": true,
+  "publication_blockers": 0,
+  "image_raw_findings": 369,
+  "inventory_raw_findings": 0,
+  "image_scan_sha256": "38c42911ed9d6aacc8d3088c77ed6e05c3895c333462941021372882103dc57e",
+  "sbom_sha256": "6763c3fb78c19ce0cd38acafde2ee4a911af5c2d60d4fe0611dbff0bbe32f3ed",
+  "inventory_scan_sha256": "fa76b37b1ecc71777f200c7f05677538cfe0cfe9f61f21ce54923257d860ca41"
+}

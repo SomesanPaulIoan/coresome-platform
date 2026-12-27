@@ -1,0 +1,18 @@
+{
+  "source_commit": "2581f7e",
+  "release": "0.4.41-creator-voices",
+  "registry_digest": "sha256:dda9932d1ccb2484f9803c1ea324a9c1e13152dea348cc9bad153ec0f86b9278",
+  "archive_sha256": "7d49c73d8dee7d1003728370b4acf3806cff999092ba9805fd67f4dc055fb583",
+  "activated": true,
+  "baseline": "0.4.40-inference-rtx4090",
+  "agent_online": true,
+  "rig": "rig2",
+  "uninterrupted_miners": 5,
+  "power_limits_unchanged": true,
+  "backup": {
+    "verified_at": "2026-12-27T19:29:54Z",
+    "backup_sha256": "355317007ad55c1195f977e6c591ec25704f694c17241cd3d40bcce42ad5233d",
+    "restore_verified": true,
+    "replica_verified": true
+  }
+}

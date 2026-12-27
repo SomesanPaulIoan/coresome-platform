@@ -25,6 +25,8 @@ When the export controls are available, enter captions for each scene and check 
 
 Upload narration or background audio you have rights to use. Review start offsets, trims and fades under **Audio and export settings**. Narration can lower the background tracks in the mix. Preview the export to check spoken timing and subtitle placement.
 
+On rentals that show **Voice-over**, choose English, Romanian, German, Spanish or French and select **Preview voice**. Enter narration for a scene, set the speaking rate, then select **Generate scene narration** or **Generate project narration**. Keep **Use timed speech as scene captions** selected to use the generated timing. Review the audio tracks and captions before exporting your MP4. Voice-over uses the included CPU on the same rental.
+
 Workspaces with advanced export options can upscale vertical and landscape projects up to 30 seconds to 4K at up to 30 fps. Short supported 480p source clips can also be exported up to 720p with 60 fps motion interpolation. These export options apply to the generated clips after rendering.
 
 ## Create a long-form loop

@@ -1,0 +1,56 @@
+{
+  "observed_at": "2026-12-27T19:42:54.825270+00:00",
+  "video_storyboard_contracts": [
+    {
+      "model": "comfyui-video-wan22-ti2v-5b",
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "gpu_count": 1,
+      "hourly_usd": 0.35,
+      "included_cpu_storyboard": true
+    },
+    {
+      "model": "comfyui-video-wan22-t2v-a14b-fp8",
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "gpu_count": 4,
+      "hourly_usd": 1.4,
+      "included_cpu_storyboard": true
+    },
+    {
+      "model": "comfyui-video-wan22-t2v-a14b-fp8",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "gpu_count": 5,
+      "hourly_usd": 1.35,
+      "included_cpu_storyboard": true
+    },
+    {
+      "model": "comfyui-video-wan22-t2v-a14b-fp8",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "gpu_count": 6,
+      "hourly_usd": 1.62,
+      "included_cpu_storyboard": true
+    },
+    {
+      "model": "comfyui-video-wan22-i2v-a14b-fp8",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "gpu_count": 5,
+      "hourly_usd": 1.35,
+      "included_cpu_storyboard": true
+    }
+  ],
+  "guided_training": [
+    {
+      "model": "finetune-qwen3-0.6b-pytorch",
+      "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+      "hourly_usd": 0.2,
+      "signed_quote_verified": true
+    },
+    {
+      "model": "finetune-qwen3-0.6b-pytorch",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "hourly_usd": 0.27,
+      "signed_quote_verified": true
+    }
+  ],
+  "inference_tls_candidate_gate": 404,
+  "authenticated_customer_session": false
+}

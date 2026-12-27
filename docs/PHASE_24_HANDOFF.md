@@ -2,6 +2,11 @@
 
 Phase 24 can begin after review of the functional closure and remaining activation gates. This handoff reflects the Founding Beta product and existing workflows. [Phase 22.2 creative closure](PHASE_22_2_FINAL_CREATIVE_CLOSURE.md) · [Phase 23.2 inference and training closure](PHASE_23_2_FINAL_INFERENCE_AND_TRAINING_CLOSURE.md) · [Requirements matrix](PHASE_22_23_COMPLETE_REQUIREMENTS_MATRIX.md)
 
+## Commercial activation status
+
+- Creator Studio voice-over is active on new Wan 2.2 TI2V 5B rentals with one RTX 4090 at $0.35/hour. The signed runtime offers five presets on the rental's CPU. Hosted checks covered previews, speaking rate and regeneration, mixed audio, timed captions, SRT/VTT and decoded MP4. All five qualified Creator Studio video configurations retain their included CPU storyboard. [Signed voice offer](evidence/commercial-activation/voice-catalog-release.json) · [Hosted verification](evidence/commercial-activation/voice-production.json) · [Voice provenance and licenses](../containers/creator-narration/NOTICES.md)
+- The inference acceptance release supports an explicit account allowlist. Production customer access remains disabled pending funded, isolated Founding Beta accounts and the authenticated two-account flow. Both guided Training Studio profiles remain commercially listed. Playground history remains active on its qualified Blackwell placement. Authenticated Training Studio and Playground acceptance also needs funded test accounts. [Customer acceptance prerequisites](evidence/commercial-activation/customer-acceptance-prerequisites.json) · [Live catalog preflight](evidence/commercial-activation/public-preflight.json)
+
 ## Architecture and ownership
 
 - The React and TypeScript commercial frontend calls the commercial API through its same-origin session and CSRF contract. The commercial service owns customer identity, account approval, MFA, offers, quote signatures, credit, ledger, invoices, support and deployment metadata in PostgreSQL.

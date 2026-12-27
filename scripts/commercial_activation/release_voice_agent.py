@@ -84,7 +84,7 @@ def stage(directory, revision, digest):
                     "from coresome.workloads import InstancesManager; from coresome import application_server"],
                    cwd=source, check=True, timeout=15)
     subprocess.run(["bash", str(ROOT / "scripts/phase2b2/build-agent-release.sh"), str(source), str(directory)],
-                   check=True, timeout=30, stdout=subprocess.DEVNULL)
+                   cwd=source, check=True, timeout=30, stdout=subprocess.DEVNULL)
     after = {**before, **{f"coresome/{name}": wan.digest(runtime / name)
                            for name in (*names, "creator_narration.py")}}
     return directory / f"coresome-agent-{RELEASE}.tar.gz", before, after

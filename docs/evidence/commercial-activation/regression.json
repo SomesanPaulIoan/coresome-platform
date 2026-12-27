@@ -1,0 +1,9 @@
+{
+  "tests": 601,
+  "elapsed_seconds": 296.37,
+  "failures": 0,
+  "skips": 0,
+  "isolated_postgresql": true,
+  "frontend_and_workspace_builds": true,
+  "documentation_examples_validated": 59
+}
