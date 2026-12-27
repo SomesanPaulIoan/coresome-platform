@@ -189,7 +189,10 @@ def inspect_local(target):
     current = Path("/opt/coresome/current").resolve(strict=True)
     if str(current) != target:
         raise RuntimeError("Unexpected local current release path.")
-    return {name: digest(current / name) for name in (PROFILE_PATH, WORKER_PATH, QUEUE_PATH)}
+    files = (PROFILE_PATH, WORKER_PATH, QUEUE_PATH)
+    observed = subprocess.check_output(["sudo", "-n", "sha256sum", *(str(current / name) for name in files)],
+                                       text=True, timeout=15).splitlines()
+    return {name: row.split()[0] for name, row in zip(files, observed, strict=True)}
 
 
 def main():
