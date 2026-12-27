@@ -281,8 +281,8 @@
     .creator-editor .creator-actions button {flex:auto}
     .creator-aspects {grid-template-columns:repeat(auto-fit,minmax(78px,1fr))}
     #creator-export-settings summary {font-weight:650;color:var(--accent)}
-    .creator-timeline {padding:8px 3px;scroll-snap-type:x proximity;overflow:auto;scrollbar-width:thin}
-    .creator-shot {flex-basis:144px; scroll-snap-align:start}
+    .creator-timeline {padding:8px 3px;overflow:auto;overflow-anchor:none;scrollbar-width:thin;overscroll-behavior-x:contain}
+    .creator-shot {flex-basis:144px}
     .creator-shot strong,.creator-shot small {font-size:12px}
     .creator-shot:focus-visible {outline-offset:-3px}
     .creator-queue-list:empty,.creator-actions:empty,.creator-stats:empty {display:none}

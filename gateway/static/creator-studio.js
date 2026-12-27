@@ -608,7 +608,9 @@
               JSON.stringify(current) !== JSON.stringify(project)) {
             const changedVersion = project.version !== current.version;
             if (changedVersion && $("creator-project").contains(document.activeElement)) return;
+            const selectedId = scene()?.id;
             project = current;
+            activeScene = Math.max(0, project.scenes.findIndex(item => item.id === selectedId));
             if (changedVersion) loadProjectFields();
             else { if (!dragging) renderTimeline(); renderSceneStatus(); }
           }
@@ -655,7 +657,7 @@
       loadProjectFields();
     }
 
-    function loadProjectFields() {
+    function loadProjectFields(restoreLeft) {
       $("creator-project-title").value = project.title;
       $("creator-story-idea").value = project.instruction || "";
       $("creator-visual-guide").value = project.visual_guide || "";
@@ -671,7 +673,7 @@
       if (editedExports) loadExportOptions();
       projectCanvas.set(project.canvas);
       updateStoryLength();
-      renderTimeline();
+      renderTimeline(undefined, restoreLeft);
       loadSceneFields();
     }
 
@@ -680,9 +682,11 @@
       project = await get("projects/" + id);
       batch.clear();
       sessionStorage.setItem(sessionKey + ":project", id);
-      activeScene = 0;
+      let saved;
+      try { saved = JSON.parse(sessionStorage.getItem(sessionKey + ":timeline:" + id)); } catch {}
+      activeScene = Math.max(0, project.scenes.findIndex(item => item.id === saved?.id));
       dirty = false;
-      loadProjectFields();
+      loadProjectFields(Number.isFinite(saved?.left) ? saved.left : 0);
     }
 
     function scene() {
@@ -706,65 +710,119 @@
       $("draft-copy").textContent = prompt || (studio ? "Plan a storyboard or edit a scene to begin." : "Describe a shot to plan your first clip.");
     }
 
-    function renderTimeline(focusId) {
+    const timeline = $("creator-timeline");
+    let lastSelected;
+    let lastProject;
+    function rememberTimeline() {
+      if (!project?.id || !scene() || timeline.clientWidth === 0) return;
+      try {
+        sessionStorage.setItem(sessionKey + ":timeline:" + project.id,
+          JSON.stringify({ id: scene().id, left: timeline.scrollLeft }));
+      } catch { /* The editor also works without persistent browser storage. */ }
+    }
+    timeline.addEventListener("scroll", rememberTimeline, { passive: true });
+
+    function selectScene(index) {
+      if (index < 0 || index >= project.scenes.length) return;
+      activeScene = index;
+      renderTimeline(scene().id);
+      loadSceneFields();
+      if (scene().job?.output) { followLatest = false; preview(scene().job); }
+    }
+
+    timeline.addEventListener("keydown", event => {
+      const current = project.scenes.findIndex(item => item.id === event.target.dataset.sceneId);
+      if (current < 0 || event.altKey || event.metaKey || event.ctrlKey) return;
+      const next = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: project.scenes.length - 1 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      selectScene(next);
+    });
+
+    function sceneCard(id) {
+      const card = button(undefined, () => selectScene(project.scenes.findIndex(item => item.id === id)), "creator-shot");
+      card.dataset.sceneId = id;
+      card.append(node("figure"), node("strong"), node("small"));
+      card.addEventListener("dragstart", event => {
+        dragging = id;
+        event.dataTransfer.setData("text/plain", id);
+        event.dataTransfer.effectAllowed = "move";
+      });
+      card.addEventListener("dragend", () => { dragging = null; });
+      card.addEventListener("dragover", event => {
+        if (dragging && dragging !== id) event.preventDefault();
+      });
+      card.addEventListener("drop", event => {
+        if (!dragging || !card.draggable) return;
+        event.preventDefault();
+        const from = project.scenes.findIndex(item => item.id === dragging);
+        const to = project.scenes.findIndex(item => item.id === id);
+        dragging = null;
+        if (from < 0 || to < 0 || from === to) return;
+        const [moved] = project.scenes.splice(from, 1);
+        project.scenes.splice(to, 0, moved);
+        repairFirst();
+        selectScene(to);
+        changed();
+      });
+      return card;
+    }
+
+    function renderTimeline(focusId, restoreLeft) {
       updateDraft();
-      const timeline = $("creator-timeline");
       const focused = focusId || document.activeElement?.dataset.sceneId;
-      timeline.replaceChildren();
+      const before = restoreLeft ?? timeline.scrollLeft;
+      const existing = new Map([...timeline.children].map(card => [card.dataset.sceneId, card]));
+      const selected = scene().id;
       project.scenes.forEach((shot, index) => {
-        const card = button(undefined, () => {
-          activeScene = index;
-          renderTimeline();
-          loadSceneFields();
-          if (shot.job?.output) { followLatest = false; preview(shot.job); }
-        }, "creator-shot");
-        card.dataset.sceneId = shot.id;
-        if (batch.has(shot.id)) card.dataset.batch = "true";
-        if (managedProjects && !project.archived_at) {
-          card.draggable = true;
-          card.addEventListener("dragstart", (event) => {
-            dragging = shot.id;
-            event.dataTransfer.setData("text/plain", shot.id);
-            event.dataTransfer.effectAllowed = "move";
-          });
-          card.addEventListener("dragend", () => { dragging = null; });
-          card.addEventListener("dragover", (event) => {
-            if (dragging && dragging !== shot.id) event.preventDefault();
-          });
-          card.addEventListener("drop", (event) => {
-            if (!dragging) return;
-            event.preventDefault();
-            const from = project.scenes.findIndex((item) => item.id === dragging);
-            dragging = null;
-            if (from < 0 || from === index) return;
-            const [moved] = project.scenes.splice(from, 1);
-            project.scenes.splice(index, 0, moved);
-            activeScene = index;
-            repairFirst();
-            renderTimeline(moved.id);
-            loadSceneFields();
-            changed();
-          });
+        const card = existing.get(shot.id) || sceneCard(shot.id);
+        existing.delete(shot.id);
+        const active = shot.id === selected;
+        card.tabIndex = active ? 0 : -1;
+        card.draggable = managedProjects && !project.archived_at;
+        card.setAttribute("aria-pressed", String(active));
+        if (batch.has(shot.id)) {
+          card.dataset.batch = "true";
+          card.setAttribute("aria-description", "In generation batch");
+        } else {
+          delete card.dataset.batch;
+          card.removeAttribute("aria-description");
         }
-        card.setAttribute("aria-pressed", String(index === activeScene));
-        const title = shot.title || `Scene ${index + 1}`;
-        const state = shot.stale ? "Reference or settings changed" : shot.job ? queueStatus(shot.job) : "Draft";
-        const frame = node("figure", `Scene ${index + 1}`);
-        if (shot.job?.output?.last_frame_url) {
+        const title = shot.title || "Untitled";
+        const state = shot.stale ? "Settings changed" : shot.job ? queueStatus(shot.job) : "Draft";
+        const [frame, label, detail] = card.children;
+        const source = shot.job?.output?.last_frame_url;
+        if (source && frame.dataset.source !== source) {
           const image = node("img");
           image.loading = "lazy";
           image.alt = "";
-          image.src = media(shot.job.output.last_frame_url);
+          image.src = media(source);
           frame.replaceChildren(image);
+          frame.dataset.source = source;
+        } else if (!source) {
+          delete frame.dataset.source;
+          frame.textContent = "Scene " + (index + 1);
         }
-        card.append(frame, document.createTextNode(" "), node("strong", title), document.createTextNode(" "), node("small", state + " · " + clipSeconds(shot.length, caps.fps)));
-        timeline.append(card);
-        const visibleName = card.innerText.trim().replace(/\s+/g, " ");
-        card.setAttribute("aria-label", visibleName.startsWith(`Scene ${index + 1}`) ? visibleName
-          : `Scene ${index + 1} ${visibleName}`);
-        if (batch.has(shot.id)) card.setAttribute("aria-description", "In generation batch");
+        card.dataset.number = String(index + 1);
+        card.dataset.state = shot.stale ? "stale" : shot.job?.state || "draft";
+        label.textContent = title;
+        detail.textContent = state + " · " + clipSeconds(shot.length, caps.fps);
+        card.setAttribute("aria-label", "Scene " + (index + 1) + " " + title + " " + detail.textContent);
+        if (timeline.children[index] !== card) timeline.insertBefore(card, timeline.children[index] || null);
       });
-      if (focused) [...timeline.children].find((item) => item.dataset.sceneId === focused)?.focus({ preventScroll: true });
+      for (const card of existing.values()) card.remove();
+      const target = timeline.children[activeScene];
+      if (focused === selected) target.focus({preventScroll:true});
+      timeline.scrollLeft = before;
+      if (selected !== lastSelected || lastProject !== project.id || focusId || restoreLeft != null) {
+        const bounds = timeline.getBoundingClientRect();
+        const tile = target.getBoundingClientRect();
+        if (tile.left < bounds.left) timeline.scrollLeft -= bounds.left - tile.left + 2;
+        else if (tile.right > bounds.right) timeline.scrollLeft += tile.right - bounds.right + 2;
+      }
+      lastSelected = selected;
+      lastProject = project.id;
+      rememberTimeline();
       $("creator-add-scene").disabled = project.scenes.length >= 30;
       $("creator-duplicate-scene").disabled = project.scenes.length >= 30;
       $("creator-move-left").disabled = activeScene === 0;
@@ -1388,7 +1446,7 @@
       activeScene = project.scenes.length - 1;
       renderTimeline();
       loadSceneFields();
-      $("creator-scene-title").focus();
+      $("creator-scene-title").focus({preventScroll:true});
       changed();
     });
     function repairFirst() {
