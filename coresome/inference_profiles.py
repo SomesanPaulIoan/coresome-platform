@@ -16,6 +16,8 @@ class InferenceProfile:
     image: str
     gpu: str
     context: int
+    gpu_count: int = 2
+    template_version: str = "phase23-1-candidate"
 
     @property
     def output_limit(self) -> int:
@@ -32,6 +34,14 @@ PROFILES = {
         "qwen3-32b-awq", "0499c3ac83fdef8810b907a23894ba91e95eddd8",
         REGISTRY_DIGEST, "NVIDIA GeForce RTX 4080 SUPER", 4096,
     ),
+    "vllm-deepseek-r1-distill-qwen-7b": InferenceProfile(
+        "deepseek-r1-distill-qwen-7b", "916b56a44061fd5cd7d6a8fb632557ed4f724f60",
+        REGISTRY_DIGEST, "NVIDIA GeForce RTX 4090", 2048, 1, "phase23-2-managed-candidate",
+    ),
+    "vllm-qwen2.5-72b-instruct-awq": InferenceProfile(
+        "qwen2.5-72b-instruct-awq", "698703eae6604af048a3d2f509995dc302088217",
+        REGISTRY_DIGEST, "NVIDIA GeForce RTX 4090", 4096, 4, "phase23-2-managed-candidate",
+    ),
 }
 
 
@@ -39,9 +49,9 @@ def matched_profile(model_id, contract, gpu_count):
     profile = PROFILES.get(model_id)
     if (
         profile is not None
-        and gpu_count == 2
+        and gpu_count == profile.gpu_count
         and contract.get("template_id") == "vllm-cuda"
-        and contract.get("template_version") == "phase23-1-candidate"
+        and contract.get("template_version") == profile.template_version
         and contract.get("signature_required") is True
         and contract.get("sbom_required") is True
         and contract.get("require_same_numa") is True

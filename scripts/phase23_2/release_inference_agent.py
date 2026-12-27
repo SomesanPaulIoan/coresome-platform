@@ -35,48 +35,85 @@ def prepare_overlay(root, revision, version, previous_version):
     paths["coresome/__init__.py"] = wan.digest(version_path)
     for bytecode in (source / "coresome" / "__pycache__").glob("__init__.*.pyc"):
         bytecode.unlink()
-    subprocess.run(["bash", str(source / "scripts/phase2b2/build-agent-release.sh"), str(source), str(root)],
+    packager = source / "scripts/phase2b2/build-agent-release.sh"
+    if not packager.is_file():
+        packager = ROOT / "scripts/phase2b2/build-agent-release.sh"
+    subprocess.run(["bash", str(packager), str(source), str(root)],
                    cwd=source, check=True, timeout=30, stdout=subprocess.DEVNULL)
     return root / f"coresome-agent-{version}.tar.gz", paths
+
+
+def prepare_local_creator(root):
+    previous_version = "0.4.34-wan-long-native"
+    target = Path("/opt/coresome/releases") / previous_version
+    current = subprocess.check_output(["sudo", "-n", "readlink", "-f", "/opt/coresome/current"],
+                                      timeout=15, text=True).strip()
+    if Path(current) != target:
+        raise RuntimeError("The four-card Creator Studio agent differs from the verified baseline.")
+    source = root / "source"
+    source.mkdir()
+    baseline = subprocess.check_output(
+        ["sudo", "-n", "tar", "-cf", "-", "-C", str(target), "coresome", "agent-entrypoint.py"], timeout=20,
+    )
+    subprocess.run(["tar", "-xf", "-", "-C", str(source)], input=baseline, check=True, timeout=20)
+    (source / "packaging").mkdir()
+    (source / "agent-entrypoint.py").rename(source / "packaging/agent-entrypoint.py")
+    subprocess.run(["bash", str(ROOT / "scripts/phase2b2/build-agent-release.sh"), str(source), str(root)],
+                   cwd=source, check=True, timeout=30, stdout=subprocess.DEVNULL)
+    record = json.loads((ROOT / "docs/evidence/phase22-1/production-agent-long-native.json").read_text())
+    archive = root / f"coresome-agent-{previous_version}.tar.gz"
+    if wan.digest(archive) != record["archive_sha256"]:
+        raise RuntimeError("The installed Creator Studio agent archive differs from the verified baseline.")
+    baseline = {
+        str(path.relative_to(source)): wan.digest(path)
+        for path in (source / "coresome").glob("*.py")
+    }
+    return previous_version, baseline
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-commit", required=True)
-    parser.add_argument("--host", choices=PROFILES, required=True)
+    parser.add_argument("--host", choices=(*PROFILES, "rig2"), required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--activate", action="store_true")
     parser.add_argument("--replace-candidate", type=Path, help="Verified evidence for the installed initial inference agent.")
     args = parser.parse_args()
     if args.output.exists() or not re.fullmatch(r"[a-f0-9]{7,40}", args.source_commit):
         parser.error("Provide a committed source revision and a new evidence path.")
-    base, baseline_version, previous_version, label, _method, miners, _gpu = PROFILES[args.host]
-    architecture = label.split("-", 1)[0]
-    initial_candidate = "0.4.35-inference-" + architecture
-    version = "0.4.36-inference-" + architecture if args.replace_candidate else initial_candidate
-    previous_commit = "cdd1bd7"
-    helper_sources = {name: agent.git_file(previous_commit, f"coresome/{name}.py") for name in agent.HELPERS}
     with tempfile.TemporaryDirectory(prefix="coresome-inference-agent-") as directory:
         root = Path(directory)
-        old_package, _, baseline = agent.make_archive(
-            root, previous_commit, helper_sources, baseline=base, baseline_version=baseline_version,
-            version=previous_version, extra_helpers=("runtime_supervisor",),
-        )
-        expected_previous = json.loads(
-            (ROOT / f"docs/evidence/phase23-1/guided-training-agent-fixed-{label.split('-', 1)[0]}.json").read_text()
-        )
-        if wan.digest(old_package) != expected_previous["archive_sha256"]:
-            raise RuntimeError("The reconstructed agent release differs from the verified production baseline.")
-        if args.replace_candidate:
-            record = json.loads(args.replace_candidate.read_text())
-            if (record.get("rig") != args.host or record.get("release") != initial_candidate
-                    or record.get("activated") is not True):
-                raise RuntimeError("The replacement requires the actual installed inference release evidence.")
-            reconstructed, history = prepare_overlay(root, record["source_commit"], initial_candidate, previous_version)
-            if wan.digest(reconstructed) != record["archive_sha256"]:
-                raise RuntimeError("The installed inference archive could not be reconstructed.")
-            baseline = {**baseline, **history}
-            previous_version = initial_candidate
+        if args.host == "rig2":
+            if args.replace_candidate:
+                parser.error("Use the existing Creator Studio baseline for the first RTX 4090 release.")
+            previous_version, baseline = prepare_local_creator(root)
+            miners, version = 5, "0.4.37-inference-rtx4090"
+        else:
+            base, baseline_version, previous_version, label, _method, miners, _gpu = PROFILES[args.host]
+            architecture = label.split("-", 1)[0]
+            initial_candidate = "0.4.35-inference-" + architecture
+            version = "0.4.36-inference-" + architecture if args.replace_candidate else initial_candidate
+            previous_commit = "cdd1bd7"
+            helpers = {name: agent.git_file(previous_commit, f"coresome/{name}.py") for name in agent.HELPERS}
+            old_package, _, baseline = agent.make_archive(
+                root, previous_commit, helpers, baseline=base, baseline_version=baseline_version,
+                version=previous_version, extra_helpers=("runtime_supervisor",),
+            )
+            expected_previous = json.loads(
+                (ROOT / f"docs/evidence/phase23-1/guided-training-agent-fixed-{architecture}.json").read_text()
+            )
+            if wan.digest(old_package) != expected_previous["archive_sha256"]:
+                raise RuntimeError("The reconstructed agent release differs from the verified production baseline.")
+            if args.replace_candidate:
+                record = json.loads(args.replace_candidate.read_text())
+                if (record.get("rig") != args.host or record.get("release") != initial_candidate
+                        or record.get("activated") is not True):
+                    raise RuntimeError("The replacement requires the actual installed inference release evidence.")
+                archive, history = prepare_overlay(root, record["source_commit"], initial_candidate, previous_version)
+                if wan.digest(archive) != record["archive_sha256"]:
+                    raise RuntimeError("The installed inference archive could not be reconstructed.")
+                baseline = {**baseline, **history}
+                previous_version = initial_candidate
         package, installed = prepare_overlay(root, args.source_commit, version, previous_version)
         evidence = {"source_commit": args.source_commit, "release": version,
                     "archive_sha256": wan.digest(package), "activated": False}
@@ -88,7 +125,8 @@ def main():
             bridge = ControlBridge(operator_key, wan.CONTROLLER)
             try:
                 evidence.update(agent.activate(
-                    bridge, ssh_base(audit_key, *HOSTS[args.host]), controller, audit_key, package, baseline,
+                    bridge, [] if args.host == "rig2" else ssh_base(audit_key, *HOSTS[args.host]),
+                    controller, audit_key, package, baseline,
                     {**baseline, **installed}, rig=args.host, baseline=previous_version, version=version,
                     miner_count=miners, feature="managed inference candidate",
                 ))

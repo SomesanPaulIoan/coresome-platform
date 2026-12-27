@@ -149,6 +149,23 @@ class GatewayTransportTests(unittest.TestCase):
             with self.subTest(overrides=overrides), self.assertRaises(InferenceError):
                 chat_payload(json.dumps({**base, **overrides}).encode(), PROFILE)
 
+    def test_concurrency_and_stream_limits_are_scoped(self):
+        gateway = InferenceGateway(
+            {"inference_api": {"enabled": True, "instance_concurrency": 2, "instance_streams": 1}},
+            None, None,
+        )
+        gateway._reserve("deployment-a", "account-a", True)
+        with self.assertRaises(InferenceError) as error:
+            gateway._reserve("deployment-a", "account-a", True)
+        self.assertEqual(error.exception.status, 429)
+        gateway._reserve("deployment-a", "account-a", False)
+        with self.assertRaises(InferenceError) as error:
+            gateway._reserve("deployment-a", "account-a", False)
+        self.assertEqual(error.exception.status, 429)
+        gateway._reserve("deployment-b", "account-b", True)
+        gateway._release("deployment-a", "account-a", True)
+        gateway._reserve("deployment-a", "account-a", True)
+
     def test_openai_models_and_real_http_stream_through_gateway(self):
         # The subprocess is a deterministic engine transport fixture. This test
         # exercises real HTTP framing and pipes without allocating a GPU.

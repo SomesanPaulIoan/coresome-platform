@@ -114,7 +114,8 @@ def _application_command(kind: str) -> list[str] | None:
             return None
         return [
             executable, "serve", f"/opt/coresome/models/{model}", "--served-model-name", model,
-            "--host", "127.0.0.1", "--port", "8899", "--tensor-parallel-size", "2",
+            "--host", "127.0.0.1", "--port", "8899",
+            "--tensor-parallel-size", str(config.get("gpu_count", 2)),
             "--dtype", "float16", "--max-model-len", str(config["context"]),
             "--max-num-seqs", "8", "--gpu-memory-utilization", "0.87", "--cpu-offload-gb", "0",
             "--enforce-eager", "--disable-uvicorn-access-log",

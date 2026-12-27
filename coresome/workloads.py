@@ -1266,7 +1266,7 @@ class InstancesManager:
         configured = {"kind": kind, **(creator_config or {})}
         if kind == "inference":
             inference = PROFILES[profile]
-            configured.update(model=inference.model, context=inference.context)
+            configured.update(model=inference.model, context=inference.context, gpu_count=inference.gpu_count)
         if kind == "training" and profile == "qlora":
             configured["training_method"] = "qlora"
         return configured

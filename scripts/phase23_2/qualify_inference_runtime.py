@@ -12,9 +12,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from coresome.inference_profiles import PROFILES, REGISTRY_DIGEST
-from scripts.phase23.qualify_vllm_remediation import SCOPES
+from scripts.phase23.qualify_vllm_remediation import SCOPES as TP2_SCOPES
 from tools.live_qualification import ControlBridge, qualify_case, request_ok
 
+
+SCOPES = {
+    **TP2_SCOPES,
+    "single": ("rig2", "NVIDIA GeForce RTX 4090", "deepseek-r1-distill-qwen-7b", 2048),
+    "large": ("rig2", "NVIDIA GeForce RTX 4090", "qwen2.5-72b-instruct-awq", 4096),
+}
 
 TRANSPORT = r"""
 import json
@@ -177,8 +183,10 @@ def main():
     try:
         baseline = request_ok(bridge_client, "GET", "/api/v1/overview")[1]
         host = next(item for item in baseline["hosts"] if item["host_id"] == rig)
-        version = f"0.4.36-inference-{args.scope}"
-        if (host["agent_version"] != version or host["status"] != "ONLINE" or not host["scheduling_enabled"]
+        version = "0.4.37-inference-rtx4090" if rig == "rig2" else f"0.4.36-inference-{args.scope}"
+        available_pins = {row["cache_id"]: row["revision"] for row in host["model_cache"]["entries"] if row["state"] == "ready"}
+        if (available_pins.get(model) != profile.revision or host["agent_version"] != version
+                or host["status"] != "ONLINE" or not host["scheduling_enabled"]
                 or any(row.get("instance_id") or row.get("orphaned_local_claim")
                        for row in baseline["gpus"] if row["host_id"] == rig)):
             raise RuntimeError("The exact candidate host must be idle and running the verified inference agent.")
@@ -190,8 +198,9 @@ def main():
                 key.with_suffix(".pub").read_text().strip(),
                 image_ref="100.106.202.56:9500/phase23/vllm-cuda-remediated@" + REGISTRY_DIGEST,
                 image_id=profile.image, registry_digest=REGISTRY_DIGEST,
-                template_id="vllm-cuda", template_version="phase23-1-candidate", cuda_version="13.2",
-                suite="phase23-2-managed-inference", rig=rig, gpu_models=[gpu], gpu_count=2, require_same_numa=True,
+                template_id="vllm-cuda", template_version=profile.template_version, cuda_version="13.2",
+                suite="phase23-2-managed-inference", rig=rig, gpu_models=[gpu], gpu_count=profile.gpu_count,
+                require_same_numa=True,
                 model_id=profile_id, model_cache_ids=[model], model_cache_revisions=pins,
                 custom_script=source + PROBE, workload_timeout_s=270, managed_inference=True,
                 persistent_output_probe=source + PERSISTENCE, persistence_timeout_s=125,
