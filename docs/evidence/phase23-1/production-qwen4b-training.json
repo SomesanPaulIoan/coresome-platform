@@ -1,0 +1,15 @@
+{
+  "model": "finetune-qwen3-4b-instruct-2507-pytorch",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_count": 1,
+  "hourly_usd": 0.27,
+  "activated": true,
+  "signed_quote": true,
+  "interface": "terminal",
+  "backup": {
+    "verified_at": "2026-12-27T16:40:01Z",
+    "backup_sha256": "31de8797e8b1b7e59389f1fd0b6583733b5d4fdbc1da708fb858b14ae177a7c6",
+    "restore_verified": true,
+    "replica_verified": true
+  }
+}

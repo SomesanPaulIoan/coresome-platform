@@ -1,0 +1,174 @@
+{
+  "suite": "wan-t2v-layer-split",
+  "rig": "rig3",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 5,
+  "requested_resources": {
+    "vcpus": 35,
+    "memory_mb": 81920,
+    "storage_gb": 900
+  },
+  "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+  "model_cache_ids": [
+    "wan2.2-t2v-a14b-fp8",
+    "wan2.2-i2v-a14b-fp8"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+  "provisioning_seconds": 114.272,
+  "unrelated_miners_verified": 1,
+  "power_limits_unchanged": true,
+  "workload": {
+    "native_width": 832,
+    "native_height": 480,
+    "native_frames": 49,
+    "native_fps": 16,
+    "steps": 20,
+    "seed": 27101,
+    "runtime": {
+      "model_load_seconds": 9.577,
+      "text_encode_seconds": 0.887,
+      "denoising_seconds": 264.857,
+      "vae_decode_seconds": 3.338,
+      "native_encode_seconds": 0.661,
+      "peak_allocated_bytes_by_device": [
+        10117920256,
+        9840521728,
+        10123291136,
+        9840521728,
+        10300749312
+      ],
+      "peak_reserved_bytes_by_device": [
+        11532238848,
+        11039408128,
+        11553210368,
+        11039408128,
+        11607736320
+      ],
+      "parameter_placement": {
+        "loaded": {
+          "high_noise": [
+            "cuda:0",
+            "cuda:1"
+          ],
+          "low_noise": [
+            "cuda:2",
+            "cuda:3"
+          ],
+          "text_encoder": "cuda:4",
+          "vae": "cuda:4"
+        },
+        "text_encoded": {
+          "high_noise": [
+            "cuda:0",
+            "cuda:1"
+          ],
+          "low_noise": [
+            "cuda:2",
+            "cuda:3"
+          ],
+          "text_encoder": "cuda:4",
+          "vae": "cuda:4"
+        },
+        "high_noise_sampled": {
+          "high_noise": [
+            "cuda:0",
+            "cuda:1"
+          ],
+          "low_noise": [
+            "cuda:2",
+            "cuda:3"
+          ],
+          "text_encoder": "cuda:4",
+          "vae": "cuda:4"
+        },
+        "low_noise_sampled": {
+          "high_noise": [
+            "cuda:0",
+            "cuda:1"
+          ],
+          "low_noise": [
+            "cuda:2",
+            "cuda:3"
+          ],
+          "text_encoder": "cuda:4",
+          "vae": "cuda:4"
+        },
+        "decoded": {
+          "high_noise": [
+            "cuda:0",
+            "cuda:1"
+          ],
+          "low_noise": [
+            "cuda:2",
+            "cuda:3"
+          ],
+          "text_encoder": "cuda:4",
+          "vae": "cuda:4"
+        }
+      }
+    },
+    "elapsed_seconds": 289.47,
+    "driver_peak_mib_and_celsius": [
+      [
+        11599,
+        70
+      ],
+      [
+        11119,
+        70
+      ],
+      [
+        11619,
+        64
+      ],
+      [
+        11119,
+        63
+      ],
+      [
+        11671,
+        76
+      ]
+    ],
+    "sha256": "b9c8e1d5d5197d1aafced0fb22e1687de0b2004a6b87618d01c233e1e528fc76",
+    "creator_routes": true,
+    "cancelled_worker_reaped": true,
+    "export_full_decode": true,
+    "frame_previews": true,
+    "stop_start": {
+      "workspace_storage_retained": true,
+      "ssh_identity_preserved": true,
+      "outputs_verified": 2,
+      "application_ready": true
+    }
+  },
+  "terminated": true,
+  "preflight_target_claims": 0,
+  "cache_revisions": {
+    "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+  },
+  "worker_sha256": "fdbe2bbbb05051060f223094ea66c655d26a7ac9ea84e9d27fb7b59cb3e6f7ef",
+  "source_sha256": {
+    "creator_capabilities": "4cad1fd255a701d1afc215fccfc1baf508a131f608dbbbb4887b28d83ce78b3d",
+    "creator_wan_i2v": "8143e8483ff4c22dd114b8cff2efee1df2eb1074543493f23a9ef7f87cb364bc",
+    "creator_media": "3e597aa07596f33e65bfe6589ef1c9578e71a9158d1efaa7fc07b4b5237ce99e",
+    "application_server": "4684d9707016f1a7c88828c776b907d99d03f87970bd9f9b2d89b7073984ddff",
+    "creator_a14b": "5a8048d98c52962e7f72e4aab42c14bb7b2be71fd24dd0160f0a948a44012401",
+    "creator_queue": "b14bc41a3524570c10a5dcf6c4167f0638dc3212a974d4782f5339bfcff3d8b2",
+    "creator_qwen_image": "897ee22934a79593711bb7be7c50f0c02fefbe4aea594d6e8320cf581235462f",
+    "creator_storyboard": "1078609425226e552c5dd67f70b1decbe2cb9c3a9938464ad98b50ea548c042c",
+    "creator_storyboard_cpu": "83be3b3bb742ec10e2976388594c3c7b6f138f06c6dbb1d1f4970bb59ae45d5d"
+  },
+  "managed_candidate_routes": true,
+  "benchmark_protocol": "wan-a14b-lighthouse-832x480-49f-20steps",
+  "hourly_gpu_offer_usd": 1.35,
+  "estimated_processing_charge_usd": 0.1086
+}

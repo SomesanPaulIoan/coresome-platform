@@ -1,0 +1,30 @@
+{
+  "source_digest": "sha256:210cce2b20b0b6eb09b1c6cc451d84b3c722f996bf477ef66300be741a51820c",
+  "scan_sha256": "fa1d4d4f4c4aca2fab2fab7aff43b3b629e283eb6c7ca8b7fc83e67053788a50",
+  "results": [
+    {
+      "class": "os-pkgs",
+      "type": "ubuntu",
+      "high_critical": 369,
+      "with_fix": 0
+    },
+    {
+      "class": "lang-pkgs",
+      "type": "python-pkg",
+      "high_critical": 0,
+      "with_fix": 0
+    },
+    {
+      "class": "lang-pkgs",
+      "type": "rustbinary",
+      "high_critical": 0,
+      "with_fix": 0
+    },
+    {
+      "class": "lang-pkgs",
+      "type": "rustbinary",
+      "high_critical": 0,
+      "with_fix": 0
+    }
+  ]
+}

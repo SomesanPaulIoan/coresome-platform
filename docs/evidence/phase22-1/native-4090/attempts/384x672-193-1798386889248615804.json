@@ -1,0 +1,8 @@
+{
+  "case": "384x672:193",
+  "requested_gpu_count": 4,
+  "requested_gpu_model": "NVIDIA GeForce RTX 4090",
+  "accepted": false,
+  "reason": "Qualification did not complete",
+  "attempt_wall_seconds": 4.444
+}

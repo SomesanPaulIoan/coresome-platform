@@ -1,0 +1,94 @@
+{
+  "suite": "dataset-lora-qualification",
+  "rig": "rig1",
+  "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4080 SUPER"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 7,
+    "memory_mb": 16384,
+    "storage_gb": 252
+  },
+  "model_id": "qwen2.5-7b-instruct",
+  "model_cache_ids": [
+    "qwen2.5-7b-instruct"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:adfcc1b95474ccd0e593174ba508fc86a051dca196fbbfb2ec521fe20d10b174",
+  "image_id": "sha256:adfcc1b95474ccd0e593174ba508fc86a051dca196fbbfb2ec521fe20d10b174",
+  "provisioning_seconds": 70.204,
+  "unrelated_miners_verified": 3,
+  "power_limits_unchanged": true,
+  "workload": {
+    "dataset": {
+      "sha256": "ce93deb8cbbf7a5379bae3d764c068a47d01050aefd761e3ea67852f791473b8",
+      "records": 24,
+      "unique_valid": 24,
+      "duplicates": 0,
+      "invalid": 0,
+      "invalid_examples": [],
+      "training_rows": 19,
+      "validation_rows": 5
+    },
+    "mode": "qlora",
+    "max_length": 128,
+    "batch_size": 1,
+    "gradient_accumulation": 2,
+    "precision": "FP16",
+    "first_run": {
+      "global_step": 3,
+      "loss_samples": [
+        6.0886993408203125,
+        4.218453407287598,
+        3.1643447875976562
+      ],
+      "checkpoint_bytes": {
+        "checkpoint-2": 133716733,
+        "checkpoint-3": 133717021
+      },
+      "training_seconds": 4.51356614602264,
+      "peak_gpu_memory_mb": 8889.0,
+      "interrupted": true,
+      "tokens_per_second": 64.69
+    },
+    "resumed_run": {
+      "global_step": 12,
+      "loss_samples": [
+        6.0886993408203125,
+        4.218453407287598,
+        3.1643447875976562,
+        2.631331443786621,
+        2.0992956161499023,
+        1.7743339538574219,
+        1.5060791969299316,
+        1.2599952220916748,
+        1.0791890621185303,
+        0.9681246280670166,
+        0.9604787826538086,
+        0.8701918125152588
+      ],
+      "checkpoint_bytes": {
+        "checkpoint-10": 134735078,
+        "checkpoint-12": 134735913
+      },
+      "training_seconds": 12.392450220999308,
+      "peak_gpu_memory_mb": 8914.1,
+      "evaluation_loss": 0.7958893775939941,
+      "tokens_per_second": 68.11,
+      "base_output": "The color of the beacon number 5 is red.\nThe paint for beacon number 5 is red.",
+      "inference_text": "The color of beacon 5 is amber.",
+      "adapter_bytes": 80792096
+    },
+    "resumed_from": "checkpoint-3",
+    "adapter_reloaded": true,
+    "adapter_sha256": "72bffc64c64a17ddc14c87dcbc6873d1a8d5cea0708322282e96721610bbc03b",
+    "reloaded_max_logit_difference": 7.41357421875
+  },
+  "terminated": true,
+  "base_model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "preflight_target_claims": 0
+}

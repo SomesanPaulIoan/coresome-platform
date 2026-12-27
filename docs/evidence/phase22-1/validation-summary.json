@@ -1,0 +1,57 @@
+{
+  "backend": {
+    "tests": 593,
+    "seconds": 240.29,
+    "skipped": 20,
+    "passed": true
+  },
+  "postgresql_17": {
+    "tests": 16,
+    "seconds": 44.445,
+    "skipped": 0,
+    "passed": true
+  },
+  "scheduler_and_included_resources": {
+    "tests": 52,
+    "seconds": 8.919,
+    "skipped": 0,
+    "passed": true
+  },
+  "frontend": {
+    "typescript": true,
+    "commercial_build": true,
+    "workspace_build": true,
+    "documentation_articles": 41,
+    "sitemap_urls": 86,
+    "validated_code_examples": 59
+  },
+  "production_qualified_quotes": {
+    "production": true,
+    "physicalPhoneTested": false,
+    "browser": "140.0.7339.186",
+    "wanSignedQuotes": [
+      5,
+      6
+    ],
+    "guidedTrainingSignedQuotes": [
+      "RTX 4080 SUPER",
+      "RTX 5080"
+    ],
+    "fourBVisible": true,
+    "fourBSignedQuote": true,
+    "sevenBSignedQuote": true,
+    "adaTp2SignedQuote": true,
+    "blackwellTp2SignedQuote": true,
+    "videoAccessibility": true,
+    "trainingAccessibility": true
+  },
+  "repository_security_scan": {
+    "high_critical": 0,
+    "secrets": 0
+  },
+  "browser_limits": {
+    "physical_phone_tested": false,
+    "webkit_available": false,
+    "webkit_missing_system_library": "libvpx.so.9"
+  }
+}

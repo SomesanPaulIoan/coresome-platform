@@ -1,0 +1,23 @@
+{
+  "registry_digest": "sha256:6d878308d7c1b72c59c5be6119d12f2ea4cbb8a5b2aac74d9adf5aebaa24fbfd",
+  "runtime": "vLLM 0.36.0",
+  "signature_verified": true,
+  "spdx_attestation_verified": true,
+  "image": {
+    "policy_version": 2,
+    "raw_high_critical_count": 369,
+    "disposition": "assessed-not-affected",
+    "scan_sha256": "ba0250b8e17d9c2879fc0c57e6509c4200c164d8739692576e7e7f857dfcaa05",
+    "blocking_findings": 0,
+    "header_only_advisories": 369
+  },
+  "sbom": {
+    "policy_version": 2,
+    "raw_high_critical_count": 0,
+    "disposition": "clean",
+    "scan_sha256": "745646c380016cd62e7102c766b5aa59f319704b080883f1ff0cc5c94b3687aa",
+    "blocking_findings": 0,
+    "header_only_advisories": 0
+  },
+  "spdx_sha256": "a925c1f04b602c82d143ef403c26b789d8e4ddc6e6bd5a8f88b22e6d16cea068"
+}

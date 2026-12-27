@@ -1,0 +1,26 @@
+{
+  "release": "numa-restart-b5ccf1d",
+  "rollback_release": "phase20-2-cache-8dc1105",
+  "scheduler_sha256": "a51639e71d6c01a30b9fb627e7309a71b7667f9777a68b40a42fb6e20b65fef6",
+  "fleet_before": {
+    "hosts": 4,
+    "gpus": 20,
+    "mining": 20,
+    "claims": 0,
+    "active": 0
+  },
+  "fleet_after": {
+    "hosts": 4,
+    "gpus": 20,
+    "mining": 20,
+    "claims": 0,
+    "active": 0
+  },
+  "backup": {
+    "verified_at": "2026-12-27T17:22:27Z",
+    "backup_sha256": "4fe7c231f3ca2f27240a34df2019663421864a2d414585e7f2d774a1a3090fa7",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "protected_services_and_financial_state_preserved": true
+}

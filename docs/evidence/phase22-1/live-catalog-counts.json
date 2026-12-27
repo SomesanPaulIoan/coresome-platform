@@ -1,0 +1,42 @@
+{
+  "published_models": 29,
+  "models_with_qualified_configurations": 23,
+  "models_deployable_at_sample": 17,
+  "qualified_configurations": 71,
+  "wan": [
+    {
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "gpu_count": 5,
+      "available": true,
+      "hourly_usd": 1.35,
+      "recommended": true,
+      "availability_status": "available",
+      "included_vcpus": 35,
+      "included_memory_gib": 80,
+      "included_storage_gib": 900
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "gpu_count": 6,
+      "available": true,
+      "hourly_usd": 1.62,
+      "recommended": false,
+      "availability_status": "available",
+      "included_vcpus": 42,
+      "included_memory_gib": 96,
+      "included_storage_gib": 1080
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "gpu_count": 4,
+      "available": false,
+      "hourly_usd": 1.4,
+      "recommended": false,
+      "availability_status": "temporarily_unavailable",
+      "included_vcpus": 32,
+      "included_memory_gib": 80,
+      "included_storage_gib": 392
+    }
+  ],
+  "capacity_is_dynamic": true
+}

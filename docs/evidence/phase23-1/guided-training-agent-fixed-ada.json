@@ -1,0 +1,18 @@
+{
+  "source_commit": "cdd1bd7",
+  "release": "0.4.32-training-ada",
+  "activated": true,
+  "method": "qlora",
+  "archive_sha256": "dc639b6e35c3fb374bcc353557a78b0ba0f4129819a9316924c72ac6f71ece10",
+  "baseline": "0.4.31-training-ada",
+  "agent_online": true,
+  "rig": "rig1",
+  "uninterrupted_miners": 4,
+  "power_limits_unchanged": true,
+  "backup": {
+    "verified_at": "2026-12-27T15:53:25Z",
+    "backup_sha256": "35aae52297bed0b5b8a7e7fb0d38451f3a14dde2ef88e9d7e2f7c2801b0a7c9b",
+    "restore_verified": true,
+    "replica_verified": true
+  }
+}

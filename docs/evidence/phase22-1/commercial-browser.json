@@ -1,0 +1,20 @@
+{
+  "production": true,
+  "physicalPhoneTested": false,
+  "browser": "140.0.7339.186",
+  "wanSignedQuotes": [
+    5,
+    6
+  ],
+  "guidedTrainingSignedQuotes": [
+    "RTX 4080 SUPER",
+    "RTX 5080"
+  ],
+  "fourBVisible": true,
+  "fourBSignedQuote": true,
+  "sevenBSignedQuote": true,
+  "adaTp2SignedQuote": true,
+  "blackwellTp2SignedQuote": true,
+  "videoAccessibility": true,
+  "trainingAccessibility": true
+}

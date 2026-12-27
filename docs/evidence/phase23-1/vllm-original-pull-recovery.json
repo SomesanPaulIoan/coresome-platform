@@ -1,0 +1,20 @@
+{
+  "case": "initial signed image pull exceeded provisioning probe window",
+  "attempts": [
+    {
+      "gpu_family": "RTX 5080",
+      "terminated": true,
+      "storage_released": true,
+      "recorded_compute_intervals": 0
+    },
+    {
+      "gpu_family": "RTX 4080 SUPER",
+      "terminated": true,
+      "storage_released": true,
+      "recorded_compute_intervals": 0
+    }
+  ],
+  "operator_did_not_force_release": true,
+  "recovery": "Existing fenced cleanup reconciled after the image pull completed",
+  "later_probes_require_the_exact_image_in_host_cache_before_allocation": true
+}

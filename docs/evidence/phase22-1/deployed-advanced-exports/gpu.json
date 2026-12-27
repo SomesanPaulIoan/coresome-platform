@@ -1,0 +1,77 @@
+{
+  "suite": "creator-video-extension",
+  "rig": "rig2",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 8,
+    "memory_mb": 20480,
+    "storage_gb": 133
+  },
+  "model_id": "comfyui-video-wan22-ti2v-5b",
+  "model_cache_ids": [
+    "wan2.2-ti2v-5b",
+    "qwen3-0.6b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "provisioning_seconds": 89.209,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "workload": {
+    "deployed_creator_routes": true,
+    "confirmed_archived_project_deletion": true,
+    "native_clip_retained": true,
+    "exports": [
+      {
+        "width": 2160,
+        "height": 3840,
+        "fps": 24,
+        "decoded_frames": 49,
+        "bytes": 2891604,
+        "scaled": true,
+        "interpolated": false,
+        "audio_end_seconds": 2.0416666666666665,
+        "video_end_seconds": 2.0416666666666665,
+        "burned_captions": true,
+        "subtitle_sidecars": true
+      },
+      {
+        "width": 720,
+        "height": 1280,
+        "fps": 60,
+        "decoded_frames": 122,
+        "bytes": 785724,
+        "scaled": true,
+        "interpolated": true,
+        "audio_end_seconds": 2.0416666666666665,
+        "video_end_seconds": 2.033333333333333,
+        "burned_captions": true,
+        "subtitle_sidecars": true
+      }
+    ]
+  },
+  "terminated": true,
+  "previous_host_claims": 0,
+  "previous_claim_identity_preserved": true,
+  "source_commit": "4f4061864b00fdf0801a760c5e0f4cec01c95906",
+  "source_sha256": {
+    "application_server.py": "b9289d99e971b49f5496bcaacf104d10005e57c82fac9cc3d0065ba710096aed",
+    "creator_a14b.py": "5a8048d98c52962e7f72e4aab42c14bb7b2be71fd24dd0160f0a948a44012401",
+    "creator_capabilities.py": "414b7cd115c60907b71394b833552a5ff54478c63ad7e352310500e1003799c8",
+    "creator_media.py": "9147e1020afcf54f0acf9e226334b33939de4f3525a78c8f33c92d06f97b9813",
+    "creator_narration.py": "2990bd8f34e7858374d97db1206ea04fa690fa0c4ba9ebe062453f0c9c26a26e",
+    "creator_queue.py": "2fcad59cd8e79650ff905558fdf017b3e0bce581163dd8954f7756a240076104",
+    "creator_qwen_image.py": "897ee22934a79593711bb7be7c50f0c02fefbe4aea594d6e8320cf581235462f",
+    "creator_wan_i2v.py": "8143e8483ff4c22dd114b8cff2efee1df2eb1074543493f23a9ef7f87cb364bc",
+    "creator_storyboard.py": "1078609425226e552c5dd67f70b1decbe2cb9c3a9938464ad98b50ea548c042c",
+    "creator_storyboard_cpu.py": "83be3b3bb742ec10e2976388594c3c7b6f138f06c6dbb1d1f4970bb59ae45d5d"
+  },
+  "artifacts": {}
+}

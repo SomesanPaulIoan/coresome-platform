@@ -1,0 +1,56 @@
+{
+  "suite": "ollama-playground-replacement",
+  "rig": "rig3",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 7,
+    "memory_mb": 16384,
+    "storage_gb": 180
+  },
+  "model_id": "ollama-qwen2.5-0.5b",
+  "model_cache_ids": [
+    "ollama-qwen2.5-0.5b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:b3d0ac254545dc4ea8e4d6d9cc0a3b770533d53c0c5243a392a1ac993147761c",
+  "image_id": "sha256:bc5f5be4cba9071b3c98a9dc993c3dd0cd7a4e35398146b51d4c11565c38be1b",
+  "provisioning_seconds": 94.652,
+  "unrelated_miners_verified": 5,
+  "power_limits_unchanged": true,
+  "workload": {
+    "ollama_version": "0.40.24",
+    "loading_event_seconds": 0.107,
+    "first_visible_text_seconds": 107.338,
+    "terminal_event": {
+      "type": "done",
+      "context_limit": 1024,
+      "output_tokens": 16,
+      "input_tokens": 25,
+      "load_seconds": 45.178805,
+      "evaluation_seconds": 8.800639,
+      "tokens_per_second": 1.82
+    },
+    "managed_elapsed_seconds": 116.201,
+    "delta_events": 16,
+    "managed_passed": true,
+    "durable_history_roundtrip_and_clear": true,
+    "native_diagnostics": [],
+    "loaded_models": [
+      {
+        "model": "qwen2.5:0.5b",
+        "size": 440915721,
+        "size_vram": 440915721,
+        "context_length": 1024
+      }
+    ]
+  },
+  "terminated": true,
+  "base_model_revision": "sha256:a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+  "preflight_target_claims": 0
+}

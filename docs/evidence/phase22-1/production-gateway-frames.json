@@ -1,0 +1,17 @@
+{
+  "release": "creator-studio-pro-9aeb09f",
+  "rollback_release": "creator-studio-pro-46af1ef",
+  "gateway_role_health": true,
+  "protected_sites_and_financial_state_preserved": true,
+  "backup": {
+    "verified_at": "2026-12-27T17:22:27Z",
+    "backup_sha256": "4fe7c231f3ca2f27240a34df2019663421864a2d414585e7f2d774a1a3090fa7",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "asset_sha256": {
+    "gateway/static/application.html": "042173e0aa73627c3ab8acf767ab8b0979c02ff028090ddcf610c28156e35fdb",
+    "gateway/static/application.js": "336e329bb6a575fc6818be40ba530a3ee0285afe5d060a20629793325c0e1c1f",
+    "gateway/static/creator-studio.js": "28a9ee3fbf6bb6a99d495342b9ad12c8555e12be25297b49d8c6f19685763159"
+  }
+}

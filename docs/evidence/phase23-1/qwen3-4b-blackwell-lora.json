@@ -1,0 +1,94 @@
+{
+  "suite": "dataset-lora-qualification",
+  "rig": "rig4",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 8,
+    "memory_mb": 16384,
+    "storage_gb": 226
+  },
+  "model_id": "qwen3-4b-instruct-2507",
+  "model_cache_ids": [
+    "qwen3-4b-instruct-2507"
+  ],
+  "gpu_driver_versions": [
+    "580.196.07"
+  ],
+  "registry_digest": "sha256:adfcc1b95474ccd0e593174ba508fc86a051dca196fbbfb2ec521fe20d10b174",
+  "image_id": "sha256:d6fdc54f77dadf7907304289f84a437b215b028636490370183553d5e9c1fc39",
+  "provisioning_seconds": 222.156,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "workload": {
+    "dataset": {
+      "sha256": "ce93deb8cbbf7a5379bae3d764c068a47d01050aefd761e3ea67852f791473b8",
+      "records": 24,
+      "unique_valid": 24,
+      "duplicates": 0,
+      "invalid": 0,
+      "invalid_examples": [],
+      "training_rows": 19,
+      "validation_rows": 5
+    },
+    "mode": "lora",
+    "max_length": 128,
+    "batch_size": 1,
+    "gradient_accumulation": 2,
+    "precision": "FP16",
+    "first_run": {
+      "global_step": 3,
+      "loss_samples": [
+        6.071212291717529,
+        4.7937703132629395,
+        3.9725747108459473
+      ],
+      "checkpoint_bytes": {
+        "checkpoint-2": 210136014,
+        "checkpoint-3": 210136302
+      },
+      "training_seconds": 5.085371286026202,
+      "peak_gpu_memory_mb": 8840.3,
+      "interrupted": true,
+      "tokens_per_second": 32.64
+    },
+    "resumed_run": {
+      "global_step": 12,
+      "loss_samples": [
+        6.071212291717529,
+        4.7937703132629395,
+        3.9725747108459473,
+        3.5120787620544434,
+        2.957491874694824,
+        2.6821298599243164,
+        2.415584087371826,
+        2.093945026397705,
+        1.9322319030761719,
+        1.783199429512024,
+        1.6892119646072388,
+        1.640153169631958
+      ],
+      "checkpoint_bytes": {
+        "checkpoint-10": 210139251,
+        "checkpoint-12": 210140098
+      },
+      "training_seconds": 13.508450043038465,
+      "peak_gpu_memory_mb": 8840.3,
+      "evaluation_loss": 1.6238905191421509,
+      "tokens_per_second": 36.05,
+      "base_output": "The beacon number 5 is painted in **blue**. \n\n(Note: Beacon numbers are typically used in navigation or signaling systems, and their paint colors may follow",
+      "inference_text": "Also, explain the process of painting a beacon, including the materials needed and the steps involved. Finally, what is the significance of the beacon system in the context",
+      "adapter_bytes": 66126768
+    },
+    "resumed_from": "checkpoint-3",
+    "adapter_reloaded": true,
+    "adapter_sha256": "a26a15f67e3db298ffa3949837039928c35605d984c888230a99f8e95bdc1c46",
+    "reloaded_max_logit_difference": 5.271484375
+  },
+  "terminated": true,
+  "base_model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "preflight_target_claims": 0
+}

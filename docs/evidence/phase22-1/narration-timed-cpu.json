@@ -1,0 +1,101 @@
+{
+  "suite": "candidate CPU narration",
+  "customer_activated": false,
+  "voices": [
+    {
+      "voice": "en_US-joe-medium",
+      "speaking_rate": 1.1,
+      "decoded": true,
+      "bytes": 378342,
+      "duration_ms": 8578,
+      "cues": [
+        {
+          "start_ms": 0,
+          "end_ms": 2055,
+          "text": "The morning opens over the island."
+        },
+        {
+          "start_ms": 6500,
+          "end_ms": 8578,
+          "text": "The morning opens over the island."
+        }
+      ]
+    },
+    {
+      "voice": "ro_RO-mihai-medium",
+      "speaking_rate": 1.1,
+      "decoded": true,
+      "bytes": 413670,
+      "duration_ms": 9379,
+      "cues": [
+        {
+          "start_ms": 0,
+          "end_ms": 2879,
+          "text": "Dimineața se deschide deasupra insulei."
+        },
+        {
+          "start_ms": 6500,
+          "end_ms": 9379,
+          "text": "Dimineața se deschide deasupra insulei."
+        }
+      ]
+    },
+    {
+      "voice": "de_DE-thorsten-medium",
+      "speaking_rate": 1.1,
+      "decoded": true,
+      "bytes": 363494,
+      "duration_ms": 8241,
+      "cues": [
+        {
+          "start_ms": 0,
+          "end_ms": 1811,
+          "text": "Der Morgen erwacht über der Insel."
+        },
+        {
+          "start_ms": 6500,
+          "end_ms": 8241,
+          "text": "Der Morgen erwacht über der Insel."
+        }
+      ]
+    },
+    {
+      "voice": "es_ES-davefx-medium",
+      "speaking_rate": 1.1,
+      "decoded": true,
+      "bytes": 379878,
+      "duration_ms": 8613,
+      "cues": [
+        {
+          "start_ms": 0,
+          "end_ms": 2067,
+          "text": "La mañana despierta sobre la isla."
+        },
+        {
+          "start_ms": 6500,
+          "end_ms": 8613,
+          "text": "La mañana despierta sobre la isla."
+        }
+      ]
+    },
+    {
+      "voice": "fr_FR-mls-medium",
+      "speaking_rate": 1.1,
+      "decoded": true,
+      "bytes": 433638,
+      "duration_ms": 9832,
+      "cues": [
+        {
+          "start_ms": 0,
+          "end_ms": 4272,
+          "text": "Le jour se lève au-dessus de l’île."
+        },
+        {
+          "start_ms": 6500,
+          "end_ms": 9832,
+          "text": "Le jour se lève au-dessus de l’île."
+        }
+      ]
+    }
+  ]
+}

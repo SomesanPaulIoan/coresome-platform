@@ -1,0 +1,16 @@
+{
+  "model": "finetune-qwen2.5-7b-instruct-pytorch",
+  "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+  "gpu_count": 1,
+  "hourly_usd": 0.2,
+  "activated": true,
+  "signed_quote": true,
+  "interface": "terminal",
+  "backup": {
+    "verified_at": "2026-12-27T17:22:27Z",
+    "backup_sha256": "4fe7c231f3ca2f27240a34df2019663421864a2d414585e7f2d774a1a3090fa7",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "financial_records_and_protected_services_preserved": true
+}

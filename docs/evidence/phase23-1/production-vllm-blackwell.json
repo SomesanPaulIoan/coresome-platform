@@ -1,0 +1,20 @@
+{
+  "activated": true,
+  "registry_digest": "sha256:6d878308d7c1b72c59c5be6119d12f2ea4cbb8a5b2aac74d9adf5aebaa24fbfd",
+  "offers": [
+    {
+      "model": "vllm-qwen3-14b-awq",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "gpu_count": 2,
+      "hourly_usd": 0.54,
+      "signed_quote": true
+    }
+  ],
+  "backup": {
+    "verified_at": "2026-12-27T17:22:27Z",
+    "backup_sha256": "4fe7c231f3ca2f27240a34df2019663421864a2d414585e7f2d774a1a3090fa7",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "financial_records_and_protected_services_preserved": true
+}

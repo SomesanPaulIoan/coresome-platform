@@ -1,0 +1,9 @@
+{
+  "production": true,
+  "routes": [
+    "creator-studio-projects",
+    "compute-benchmarks",
+    "fine-tuning"
+  ],
+  "browser": "140.0.7339.186"
+}

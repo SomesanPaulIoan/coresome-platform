@@ -1,0 +1,15 @@
+{
+  "source_image_id": "sha256:6d878308d7c1b72c59c5be6119d12f2ea4cbb8a5b2aac74d9adf5aebaa24fbfd",
+  "registry_digest": "sha256:6d878308d7c1b72c59c5be6119d12f2ea4cbb8a5b2aac74d9adf5aebaa24fbfd",
+  "size_bytes": 10576267116,
+  "signature_verified": true,
+  "spdx_attestation_verified": true,
+  "image_publication_blockers": 0,
+  "host_image_ids": {
+    "rig1": "sha256:6d878308d7c1b72c59c5be6119d12f2ea4cbb8a5b2aac74d9adf5aebaa24fbfd",
+    "rig4": "sha256:7c03a7f899b1c13d23e60fcd0d3a9631156c9c969da661b96f83e61292632a56"
+  },
+  "unchanged_miner_count": 5,
+  "catalog_activated": false,
+  "runtime": "vLLM 0.36.0"
+}

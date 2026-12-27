@@ -1,0 +1,136 @@
+{
+  "release": "apps-compatibility-a0edaf6",
+  "rollback_release": "creator-training-docs-304e343",
+  "backup": {
+    "verified_at": "2026-12-27T15:53:25Z",
+    "backup_sha256": "35aae52297bed0b5b8a7e7fb0d38451f3a14dde2ef88e9d7e2f7c2801b0a7c9b",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "sites_finances_and_claims_preserved": true,
+  "restarted": [
+    "coresome-commercial.service"
+  ],
+  "public": {
+    "https://coresome.eu/": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/admin": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/docs": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/docs/quickstart": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/docs/security-model": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/legal-center": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/docs/pricing-calculator": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/docs/model-catalog": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/sitemap.xml": {
+      "http_status": 200,
+      "bytes": 9237,
+      "content_type": "application/xml"
+    },
+    "https://coresome.eu/robots.txt": {
+      "http_status": 200,
+      "bytes": 64,
+      "content_type": "text/plain"
+    },
+    "https://coresome.eu/api/v1/public/status": {
+      "http_status": 200,
+      "bytes": 1702,
+      "content_type": "application/json; charset=utf-8"
+    },
+    "https://coresome.eu/api/v1/public/pricing": {
+      "http_status": 200,
+      "bytes": 6955,
+      "content_type": "application/json; charset=utf-8"
+    },
+    "https://coresome.eu/api/v1/public/models": {
+      "http_status": 200,
+      "bytes": 142964,
+      "content_type": "application/json; charset=utf-8"
+    },
+    "https://coresome.eu/internal/v1/workspace/authorize": {
+      "http_status": 404,
+      "bytes": 9,
+      "content_type": "text/plain; charset=utf-8"
+    },
+    "https://zecelaexamene.ro/": {
+      "http_status": 200,
+      "bytes": 81871,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://zecelainfo.ro/": {
+      "http_status": 200,
+      "bytes": 126661,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/api/v1/admin/overview": {
+      "http_status": 401,
+      "authentication_required": true
+    },
+    "https://coresome.eu/api/v1/admin/financial/overview": {
+      "http_status": 401,
+      "authentication_required": true
+    },
+    "frontend_entry_asset": {
+      "path": "/assets/index-CwFAXYHK.js",
+      "sha256": "1d06af6849976be0a91a8cf382024b9cbb98083985f0b0cd44c6dcf0c040e329",
+      "matches_build": true
+    }
+  },
+  "catalog": {
+    "published_models": 29,
+    "signed_quotes": {
+      "vllm-qwen3-14b-awq": {
+        "signed": true,
+        "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+        "gpu_count": 2,
+        "qualified_configurations": 13,
+        "available_configurations": 5
+      },
+      "comfyui-image-sd15": {
+        "signed": true,
+        "gpu_model": "NVIDIA GeForce RTX 5080",
+        "gpu_count": 1,
+        "qualified_configurations": 5,
+        "available_configurations": 1
+      },
+      "finetune-qwen3-0.6b-pytorch": {
+        "signed": true,
+        "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+        "gpu_count": 1,
+        "qualified_configurations": 4,
+        "available_configurations": 3
+      }
+    },
+    "inference_compatibility_combinations": 20
+  }
+}

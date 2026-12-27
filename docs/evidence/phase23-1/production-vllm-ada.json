@@ -1,0 +1,20 @@
+{
+  "activated": true,
+  "registry_digest": "sha256:6d878308d7c1b72c59c5be6119d12f2ea4cbb8a5b2aac74d9adf5aebaa24fbfd",
+  "offers": [
+    {
+      "model": "vllm-qwen3-32b-awq",
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "gpu_count": 2,
+      "hourly_usd": 0.4,
+      "signed_quote": true
+    }
+  ],
+  "backup": {
+    "verified_at": "2026-12-27T16:58:14Z",
+    "backup_sha256": "74497dddc1676e3d07f5552fa33a6b6bfcce8c0996727e74dd12194dae494eaf",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "financial_records_and_protected_services_preserved": true
+}
