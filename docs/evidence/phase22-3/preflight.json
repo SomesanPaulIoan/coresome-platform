@@ -1,0 +1,45 @@
+{
+  "origin_main": "07839dd",
+  "public_catalog_observed_at": "2026-12-27T20:06:51Z",
+  "published_model_count": 31,
+  "qualified_model_count": 25,
+  "qualified_configuration_count": 75,
+  "creator_video_configurations": [
+    {
+      "model_id": "comfyui-video-wan22-ti2v-5b",
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "gpu_count": 1,
+      "hourly_usd": 0.35
+    },
+    {
+      "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "gpu_count": 4,
+      "hourly_usd": 1.4
+    },
+    {
+      "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "gpu_count": 5,
+      "hourly_usd": 1.35
+    },
+    {
+      "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "gpu_count": 6,
+      "hourly_usd": 1.62
+    },
+    {
+      "model_id": "comfyui-video-wan22-i2v-a14b-fp8",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "gpu_count": 5,
+      "hourly_usd": 1.35
+    }
+  ],
+  "initial_agents": {
+    "rig1": "0.4.36-inference-ada",
+    "rig2": "0.4.41-creator-voices",
+    "rig3": "0.4.31-playground-history",
+    "rig4": "0.4.36-inference-blackwell"
+  }
+}

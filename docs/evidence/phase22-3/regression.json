@@ -1,0 +1,40 @@
+{
+  "backend": {
+    "passed": 601,
+    "failed": 0,
+    "skipped": 0,
+    "postgresql_major": 17,
+    "verification_runs": 2
+  },
+  "frontend": {
+    "typescript": true,
+    "commercial_build": true,
+    "workspace_build": true,
+    "documentation_validation": true,
+    "documentation_articles": 41,
+    "documentation_examples": 59,
+    "sitemap_urls": 86
+  },
+  "browser": {
+    "uses_browser_fixture": true,
+    "native_profiles_exercised": 5,
+    "automated_accessibility_checks": 8,
+    "accessibility_violations": 0,
+    "mobile_emulations": [
+      "Pixel 7 Chromium emulation",
+      "iPhone 13 WebKit emulation"
+    ]
+  },
+  "dependency_audit": {
+    "npm": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "source_trivy_high_or_critical_vulnerabilities": 0,
+    "source_trivy_high_or_critical_secrets": 0
+  }
+}

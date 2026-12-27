@@ -27,6 +27,18 @@ const i2vVideo = readFileSync(resolve(repo, "docs/evidence/phase21-2/wan-i2v-man
 let premiumMode = false;
 let imageToVideoMode = false;
 let proMode = false;
+let parityProfile;
+const parityProfiles = JSON.parse(execFileSync("python3", ["-c", `
+import json
+from coresome.creator_capabilities import VIDEO_SCOPES, studio_controls
+from coresome.creator_narration import VOICE_PRESETS
+voices = [{"id": name, "language": details[0], "name": details[1], "notice": "Voice license"}
+          for name, details in VOICE_PRESETS.items()]
+print(json.dumps([{"renderer": scope.renderer, "gpus": scope.count, "gpu": scope.gpu,
+                   "controls": studio_controls(scope.renderer, storyboard=True, voices=voices)}
+                  for scope in VIDEO_SCOPES]))
+`], { cwd: repo }));
+const previewVoices = [];
 const jobs = new Map();
 const projects = new Map();
 const uploaded = new Map();
@@ -102,6 +114,20 @@ const server = createServer(async (request, response) => {
   const raw = Buffer.concat(chunks);
   const body = request.headers["content-type"]?.includes("json") && raw.length ? JSON.parse(raw) : {};
   const action = route.replace(/^proxy\/api\/creator\//, "");
+  if (parityProfile && action === "narration" && body.preview) {
+    assert(parityProfile.controls.narration_voices.some((voice) => voice.id === body.voice));
+    previewVoices.push(body.voice);
+    return json(response, { file: "studio-preview.wav", duration_ms: 750 }, 201);
+  }
+  if (parityProfile && route === "proxy/api/meta") {
+    const { renderer, controls } = parityProfile;
+    const workflows = controls.image_required ? ["image_to_video"]
+      : controls.image_conditioning ? ["text_to_video", "image_to_video"] : ["text_to_video"];
+    return json(response, {
+      kind: "comfyui", name: "Creator Studio", profile: "video", creator_studio: controls, upstream_healthy: true,
+      selected_model_id: renderer, workflows, models: [{ id: renderer, name: controls.name, state: "ready", workflows }],
+    });
+  }
   if (route === "creator-planners" || action === "storyboard/generate") {
     if (request.method === "GET") return json(response, { workspaces: [{ id: "ollama-fixture", name: "Story planner" }] });
     if (action === "storyboard/generate") assert(localStoryboard && body.lengths.length <= 3);
@@ -502,6 +528,37 @@ try {
     await page.screenshot({ path: resolve(output, "studio-export-mobile.jpg"), type: "jpeg", quality: 87, fullPage: true });
     testedPro = true;
   }
+  const parity = [];
+  if (testedPro) {
+    jobs.clear();
+    projects.clear();
+    for (const profile of parityProfiles) {
+      parityProfile = profile;
+      const { controls } = profile;
+      await page.reload();
+      await page.getByRole("button", { name: "Studio", exact: true }).click();
+      await expect(page.getByText("The local planner uses this instance’s included CPU when video generation is idle.")).toBeVisible();
+      await expect(page.getByLabel("Storyboard workspace")).toBeHidden();
+      const audioExport = page.getByText("Audio and export settings", { exact: true });
+      const voice = page.locator("#creator-narration-voice");
+      if (!await voice.isVisible()) await audioExport.click();
+      await expect(voice.locator("option")).toHaveCount(5);
+      await voice.selectOption("fr_FR-gilles-medium");
+      await page.getByRole("button", { name: "Preview voice" }).click();
+      await expect(page.locator("#creator-narration-player")).toBeVisible();
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const theme of ["light", "dark"]) {
+          await page.evaluate((value) => document.documentElement.dataset.theme = value, theme);
+          await expect(voice).toBeVisible();
+          assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+        }
+      }
+      parity.push({ renderer: profile.renderer, gpus: profile.gpus, gpu: profile.gpu,
+        voices: controls.narration_voices.length, local_storyboard: true });
+    }
+    assert.deepEqual(previewVoices, parityProfiles.map(() => "fr_FR-gilles-medium"));
+  }
   assert.deepEqual(pageErrors, []);
   const recording = page.video();
   await desktop.close();
@@ -522,7 +579,7 @@ try {
     storyboard_provider: localStoryboard ? "Local CPU route with browser fixture" : "Customer Ollama route with browser fixture",
     premium_playback: "Physical four-GPU MP4 with model-specific controls",
     image_to_video_playback: "Physical five-GPU vertical MP4, reference required and vertical preset verified",
-    pro_controls_fixture: testedPro, accessibility,
+    pro_controls_fixture: testedPro, accessibility, parity,
   }, null, 2) + "\n");
 } finally {
   await browser.close();

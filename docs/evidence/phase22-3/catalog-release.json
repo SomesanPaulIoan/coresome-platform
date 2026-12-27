@@ -1,0 +1,47 @@
+{
+    "activated": true,
+    "backup": {
+        "verified_at": "2026-12-27T20:40:26Z",
+        "backup_sha256": "82fd1fafa1f0f0bfc0eaf5974058ac99ec94ab65fd156978306c49708b9e9faa",
+        "restore_verified": true,
+        "replica_verified": true
+    },
+    "protected_state_preserved": true,
+    "offers": [
+        {
+            "scope": "ti2v-4090",
+            "gpu": "RTX 4090",
+            "gpu_count": 1,
+            "hourly_usd": 0.35,
+            "signed_quote_verified": true
+        },
+        {
+            "scope": "t2v-4090-4",
+            "gpu": "RTX 4090",
+            "gpu_count": 4,
+            "hourly_usd": 1.4,
+            "signed_quote_verified": true
+        },
+        {
+            "scope": "t2v-5080-5",
+            "gpu": "RTX 5080",
+            "gpu_count": 5,
+            "hourly_usd": 1.35,
+            "signed_quote_verified": true
+        },
+        {
+            "scope": "t2v-5080-6",
+            "gpu": "RTX 5080",
+            "gpu_count": 6,
+            "hourly_usd": 1.62,
+            "signed_quote_verified": true
+        },
+        {
+            "scope": "i2v-5080-5",
+            "gpu": "RTX 5080",
+            "gpu_count": 5,
+            "hourly_usd": 1.35,
+            "signed_quote_verified": true
+        }
+    ]
+}

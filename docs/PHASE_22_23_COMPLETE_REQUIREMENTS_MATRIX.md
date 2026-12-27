@@ -2,6 +2,8 @@
 
 This ledger carries forward the original Creator Studio Pro, Advanced AI and Training Studio requirements, the Phase 22.1 and 23.1 additions, and the Phase 22.2 and 23.2 closure brief. A production workbench canary, isolated browser fixture and authenticated customer-browser acceptance are separate evidence. LIVE AND VERIFIED applies only to the scope in that row.
 
+The Creative Studio rows below record Phase 22.2 status. The newer matrix tracks the rollout of hosted narration and the unified Studio for all five video configurations. [Phase 22.3 Creator Studio feature matrix](PHASE_22_3_CREATOR_STUDIO_PARITY.md)
+
 [Original Creator Studio report](PHASE_22_CREATOR_STUDIO_PRO_REPORT.md) · [Original Advanced AI report](PHASE_23_ADVANCED_AI_TRAINING_REPORT.md) · [Phase 22.1](PHASE_22_1_CREATOR_STUDIO_FINAL_COMPLETION.md) · [Phase 23.1](PHASE_23_1_ADVANCED_AI_FINAL_COMPLETION.md) · [Earlier requirements ledger](PHASE_22_23_FINAL_COMMERCIAL_READINESS.md)
 
 ## Creator Studio from the original ledger

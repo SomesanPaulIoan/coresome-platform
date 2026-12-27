@@ -1,12 +1,12 @@
 # Video generation with Wan
 
-Open [Apps](/apps) and choose a video model to see available configurations. **Wan 2.2 TI2V 5B** on one RTX 4090 is the fast Creator Studio option for text and reference images. **Wan 2.2 T2V-A14B FP8** has qualified text-to-video setups on four RTX 4090s, five RTX 5080s and six RTX 5080s. The model page shows current availability and the live hourly quote. The separate Wan 2.1 guided workflow produces short WebM clips.
+Open [Apps](/apps) and choose a video model to see available configurations. **Wan 2.2 TI2V 5B** on one RTX 4090 is the fast Creator Studio option for text and reference images. **Wan 2.2 T2V-A14B FP8** has qualified text-to-video setups on four RTX 4090s, five RTX 5080s and six RTX 5080s. The model page shows current availability and the live hourly quote. All qualified Creator Studio video profiles share [projects, storyboard, voices and export controls](/docs/creator-studio-projects). The separate Wan 2.1 guided workflow produces short WebM clips.
 
 ## Generate a premium landscape clip
 
 Select **Wan 2.2 T2V-A14B FP8** in Video Generation. Compare the available four-, five- and six-GPU offers, then review the signed quote for your chosen configuration. Open **Creator Studio**, describe the shot and select **Generate clip**. The measured preset uses 20 sampling steps and produces 49 frames at 16 fps, for about 3.06 seconds per clip. Choose the 832 × 480 native canvas with **Custom** or use the centered 832 × 468 landscape export.
 
-Choose **Vertical** for the measured 81-frame preset. It generates natively at 480 × 832 and exports at 468 × 832 for exact 9:16. At 16 fps it plays for about 5.06 seconds. One measured four-RTX 4090 render took 446 seconds including model load and output verification. The 121-frame **Landscape** preset, where offered, plays for about 7.56 seconds. It uses 832 × 480 native frames and an exact 832 × 468 export. The measured 121-frame job took 823 seconds.
+On the four-RTX 4090 profile, choose **Vertical** for the measured 81-frame preset. It generates natively at 480 × 832 and exports at 468 × 832 for exact 9:16. At 16 fps it plays for about 5.06 seconds. One measured render took 446 seconds including model load and output verification. The same profile offers a 121-frame **Landscape** preset, which plays for about 7.56 seconds. It uses 832 × 480 native frames and an exact 832 × 468 export. The measured 121-frame job took 823 seconds.
 
 The **9:16 Compact** preset, where offered, fits a longer native clip by using a smaller canvas. It produces 161 native frames at 384 × 672 and exports at 378 × 672. At 16 fps the clip plays for about 10.06 seconds. The measured render and verification took 631 seconds.
 
@@ -41,7 +41,7 @@ In Studio, select an image for the first scene and choose **Continue from previo
 
 Choose **Vertical** for YouTube Shorts, Instagram Reels or TikTok. Leave space around the edge of the subject for the export crop. **Custom** accepts the three measured native canvases in the table. Manual 672 × 896 uses the same native canvas as Portrait 3:4.
 
-A 49-frame clip plays for about **2.04 seconds**. The 480 × 832 native canvas also offers 81 frames, or **3.38 seconds**. Both use the native 24 fps rate. Create longer videos by adding scenes. Studio supports up to 30 scenes per project, subject to your storage and available runtime. There is no frame interpolation.
+A 49-frame clip plays for about **2.04 seconds**. The 480 × 832 native canvas also offers 81 frames, or **3.38 seconds**. Both use the native 24 fps rate. Create longer videos by adding scenes. Studio supports up to 30 scenes per project, subject to your storage and available runtime. Advanced MP4 export can interpolate eligible short clips to 60 fps after generation.
 
 Each model has its own native clip lengths. At 16 fps, a 49-frame A14B clip runs for 3.06 seconds. A sequence of clips can play for much longer than a single generation. Check the timeline for assembled playback duration and the clip settings for native frames and resolution.
 

@@ -1,0 +1,95 @@
+{
+  "suite": "phase22-3-t2v-5080-6",
+  "rig": "rig3",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 6,
+  "requested_resources": {
+    "vcpus": 42,
+    "memory_mb": 98304,
+    "storage_gb": 1080
+  },
+  "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+  "model_cache_ids": [
+    "wan2.2-t2v-a14b-fp8",
+    "wan2.2-i2v-a14b-fp8",
+    "qwen3-0.6b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+  "provisioning_seconds": 103.313,
+  "unrelated_miners_verified": 0,
+  "power_limits_unchanged": true,
+  "workload": {
+    "voice_samples": [
+      {
+        "voice": "en_US-joe-medium",
+        "preview_ms": 2218,
+        "narration_ms": 1067
+      },
+      {
+        "voice": "ro_RO-mihai-medium",
+        "preview_ms": 3019,
+        "narration_ms": 1230
+      },
+      {
+        "voice": "de_DE-thorsten-medium",
+        "preview_ms": 1904,
+        "narration_ms": 1114
+      },
+      {
+        "voice": "es_ES-davefx-medium",
+        "preview_ms": 2218,
+        "narration_ms": 1230
+      },
+      {
+        "voice": "fr_FR-gilles-medium",
+        "preview_ms": 2276,
+        "narration_ms": 1416
+      }
+    ],
+    "narration_regenerated": true,
+    "audio_tracks": 2,
+    "local_storyboard": "qwen3-0.6b",
+    "editable_scene_count": 1,
+    "captions_burned": true,
+    "subtitle_formats_verified": [
+      "srt",
+      "vtt"
+    ],
+    "cue_ms": [
+      150,
+      1067
+    ],
+    "mp4_decoded_frames": 49,
+    "mp4_decoded_audio_samples": 147000,
+    "av_drift_seconds": 0.0,
+    "native_fps": 16,
+    "native_size": [
+      832,
+      480
+    ],
+    "video_extension_verified": false,
+    "initial_reference_verified": false,
+    "frame_previews": 2,
+    "scaled_interpolated_export": "1280x720 at 60 fps",
+    "loop_repeats_decoded": 3,
+    "processing_seconds": 371.07,
+    "stop_start": {
+      "workspace_storage_retained": true,
+      "ssh_identity_preserved": true,
+      "outputs_verified": 7,
+      "application_ready": true,
+      "paused_job_retained": true
+    }
+  },
+  "terminated": true,
+  "scope": "t2v-5080-6",
+  "voice_revision": "6992629d6fdfcf57cbf19cae34e747a532a390f6",
+  "exact_gpu_isolation": true
+}

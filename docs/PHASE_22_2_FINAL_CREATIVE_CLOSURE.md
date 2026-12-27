@@ -1,5 +1,7 @@
 # Phase 22.2 final creative closure
 
+The record below captures the original Phase 22.2 release. See the later per-configuration matrix for signed hosted narration and unified Studio acceptance. [Phase 22.3 Creator Studio feature matrix](PHASE_22_3_CREATOR_STUDIO_PARITY.md)
+
 The production catalog now supplies the pinned local Qwen3 0.6B storyboard planner on all five qualified Creator Studio video configurations. The blocked five-RTX 5080 T2V-A14B workflow passed a scheduler-owned production canary. Commercial preset voice delivery and owner-authenticated browser acceptance remain open.
 
 ## Owner-reported storyboard failure

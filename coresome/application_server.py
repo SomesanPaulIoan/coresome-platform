@@ -608,17 +608,9 @@ def _qwen_image_selected() -> bool:
 
 
 def _creator_controls(model):
-    return {
-        **creator_capabilities.capability(model, studio=True),
-        "local_storyboard": creator_storyboard_cpu.available(),
-        "project_management": True,
-        "project_deletion": True,
-        "edited_exports": True,
-        "advanced_exports": True,
-        "video_extension": creator_capabilities.capability(model, studio=True)["image_conditioning"],
-        "ambient_loop": True,
-        "narration_voices": creator_narration.public_voices(),
-    }
+    return creator_capabilities.studio_controls(
+        model, storyboard=creator_storyboard_cpu.available(), voices=creator_narration.public_voices(),
+    )
 
 
 def _creator() -> CreatorQueue:

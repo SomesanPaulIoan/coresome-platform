@@ -1,0 +1,84 @@
+{
+  "serving_hosts": {
+    "rig2": {
+      "files": 1330,
+      "bytes": 489732283,
+      "payload_sha256": "6b2131990d9716bd4fa05ebad4c5e328d77f12350fbbe2a3b4550c6317435cc8",
+      "registry_digest": "sha256:dda9932d1ccb2484f9803c1ea324a9c1e13152dea348cc9bad153ec0f86b9278",
+      "image_id": "sha256:dda9932d1ccb2484f9803c1ea324a9c1e13152dea348cc9bad153ec0f86b9278",
+      "signature_verified": true,
+      "spdx_attestation_verified": true
+    },
+    "rig3": {
+      "files": 1330,
+      "bytes": 489732283,
+      "payload_sha256": "6b2131990d9716bd4fa05ebad4c5e328d77f12350fbbe2a3b4550c6317435cc8",
+      "registry_digest": "sha256:dda9932d1ccb2484f9803c1ea324a9c1e13152dea348cc9bad153ec0f86b9278",
+      "image_id": "sha256:c928f13ee06178f1f34249352ede9f096375d81283eeca8980056610b7393604",
+      "signature_verified": true,
+      "spdx_attestation_verified": true
+    }
+  },
+  "narration_image": {
+    "registry_digest": "sha256:dda9932d1ccb2484f9803c1ea324a9c1e13152dea348cc9bad153ec0f86b9278",
+    "local_source_id": "sha256:dda9932d1ccb2484f9803c1ea324a9c1e13152dea348cc9bad153ec0f86b9278",
+    "published_at": "2026-12-27T19:48:18Z",
+    "signature_verified": true,
+    "sbom_verified": true,
+    "publication_blockers": 0,
+    "image_raw_findings": 369,
+    "inventory_raw_findings": 0,
+    "image_scan_sha256": "38c42911ed9d6aacc8d3088c77ed6e05c3895c333462941021372882103dc57e",
+    "sbom_sha256": "6763c3fb78c19ce0cd38acafde2ee4a911af5c2d60d4fe0611dbff0bbe32f3ed",
+    "inventory_scan_sha256": "fa76b37b1ecc71777f200c7f05677538cfe0cfe9f61f21ce54923257d860ca41"
+  },
+  "renderer_image": {
+    "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "scanner": "Trivy 0.77.0",
+    "signature_verified": true,
+    "spdx_attestation_verified": true,
+    "raw_high_critical": 369,
+    "raw_spdx_high_critical": 0,
+    "assessed_header_only_linux_libc_dev": 369,
+    "blocked_high_critical": 0,
+    "secret_findings": 0,
+    "image_scan_sha256": "7520a8d51a977d7507ddea0d4c79d2f63483807502a71f285d956bc38e77dcfa",
+    "sbom_scan_sha256": "5677a86c9aacf1387acd0da9db6cea8c77a9534d2c66883ac1ec1c24cf9c2c10",
+    "signature_trust": "Coresome pinned Cosign public key and authenticated private registry TLS",
+    "tested_comfyui_revision": "3345662d7ab15b79fad722a618152b8d3d4dc7a7"
+  },
+  "fresh_image_scans": {
+    "base": {
+      "image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "image_scan_sha256": "8fd384c0d07934a89e830a64f515c9f32103b3c2cc1c135fad97d912a4d43457",
+      "high_or_critical_findings": 369,
+      "findings_covered_by_header_only_policy": 369,
+      "blocking_findings": 0,
+      "secret_findings": 0,
+      "policy_version": 2,
+      "inspected_header_packages": [
+        {
+          "package": "linux-libc-dev",
+          "files": 1043,
+          "confirmed_no_kernel_artifacts": true
+        }
+      ]
+    },
+    "narration": {
+      "image_id": "sha256:dda9932d1ccb2484f9803c1ea324a9c1e13152dea348cc9bad153ec0f86b9278",
+      "image_scan_sha256": "e22ccca759a7192864b996af4a4c87cbf0409de5f0959c04597aabe3db8727f8",
+      "high_or_critical_findings": 369,
+      "findings_covered_by_header_only_policy": 369,
+      "blocking_findings": 0,
+      "secret_findings": 0,
+      "policy_version": 2,
+      "inspected_header_packages": [
+        {
+          "package": "linux-libc-dev",
+          "files": 1043,
+          "confirmed_no_kernel_artifacts": true
+        }
+      ]
+    }
+  }
+}

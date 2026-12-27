@@ -14,8 +14,19 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 
-VOICE_ROOT = Path("/opt/coresome/voices")
-VOICE_DEPENDENCIES = Path("/opt/coresome/voice-python")
+# The same package is available to older signed renderers through their existing
+# read-only runtime mount. Rentals with the signed narration image retain fallback.
+if __package__:
+    from .creator_capabilities import NARRATION_BUNDLE
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from creator_capabilities import NARRATION_BUNDLE
+    sys.path.pop(0)
+
+TOOLKIT = Path("/run/coresome") / NARRATION_BUNDLE
+VOICE_HOME = TOOLKIT if TOOLKIT.is_dir() else Path("/opt/coresome")
+VOICE_ROOT = VOICE_HOME / "voices"
+VOICE_DEPENDENCIES = VOICE_HOME / "voice-python"
 REVISION = "6992629d6fdfcf57cbf19cae34e747a532a390f6"
 VOICE_PRESETS = {
     "en_US-joe-medium": ("English", "Joe", "The morning opens over the island."),

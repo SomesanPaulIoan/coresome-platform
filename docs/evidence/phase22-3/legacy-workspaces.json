@@ -1,0 +1,21 @@
+{
+  "fixture_only": true,
+  "previous_agent_releases": {
+    "rig2": {
+      "project_preserved": true,
+      "pending_job_preserved": true,
+      "paused_state_preserved": true,
+      "mp4_bytes_preserved": true
+    },
+    "rig3": {
+      "project_preserved": true,
+      "pending_job_preserved": true,
+      "paused_state_preserved": true,
+      "mp4_bytes_preserved": true
+    }
+  },
+  "production_snapshot_inventory": {
+    "retained_or_active_customer_creator_instances": 0,
+    "without_catalog_cpu_planner_pin": 0
+  }
+}

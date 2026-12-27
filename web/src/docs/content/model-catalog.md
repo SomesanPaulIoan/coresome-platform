@@ -14,6 +14,10 @@ The live deployment flow revalidates the chosen entry. A model in the catalog is
 
 A tested configuration stays visible when it runs out of capacity. Its location shows the availability reason until you can deploy there again. **Other GPU configurations** shows hardware that still requires workload qualification and configurations incompatible with the current model requirements. The recommendation considers available configurations. **Best measured value** uses measured throughput and hourly price for comparable runs. The lowest hourly price guides the recommendation when the available measurements cover different workloads.
 
+## Managed Creator Studio video
+
+The five qualified Wan Creator Studio video configurations include the same CPU storyboard, multilingual voice-over, project timeline and export tools. Review the [configuration matrix](/docs/creator-studio-projects#compare-qualified-creator-studio-video-configurations) for native canvas sizes, frame counts, available continuation workflows and current offer rates. The Wan 2.1 guided workflow is a separate application.
+
 ## Cache and license status
 
 `Pre-downloaded` means the approved model revision is available from a host cache and is mounted read-only. Shared model preparation takes place before deployment and uses no workspace quota. An application can still need time to load the cached weights into GPU memory during start or on its first request.

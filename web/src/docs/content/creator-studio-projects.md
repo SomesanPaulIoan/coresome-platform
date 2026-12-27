@@ -2,11 +2,25 @@
 
 Open [Video Generation](/apps/video), select a model, and review its available GPU configuration and rate. The workspace shows the tools and native clip durations supported by that instance.
 
+## Compare qualified Creator Studio video configurations
+
+All five configurations share the project editor, included CPU storyboard and voice-over, timeline, audio and caption editing, synchronized MP4 export and long-form loop assembly. The native video settings and available image conditioning depend on the configuration.
+
+| Model | GPU configuration | Native generation | Final-frame continuation | Hourly rate |
+| --- | --- | --- | --- | ---: |
+| Wan 2.2 TI2V 5B | 1 × RTX 4090 | 24 fps and 49–81 frames on qualified canvases | Available | $0.35 |
+| Wan 2.2 T2V-A14B FP8 | 4 × RTX 4090 | 16 fps and 49–321 frames on qualified canvases | Text prompts | $1.40 |
+| Wan 2.2 T2V-A14B FP8 | 5 × RTX 5080 | 832 × 480, 49 frames at 16 fps | Text prompts | $1.35 |
+| Wan 2.2 T2V-A14B FP8 | 6 × RTX 5080 | 832 × 480, 49 frames at 16 fps | Text prompts | $1.62 |
+| Wan 2.2 I2V-A14B FP8 | 5 × RTX 5080 | 832 × 480 or 480 × 832, 49 frames at 16 fps | Available, first clip needs an image | $1.35 |
+
+The signed quote confirms the current rate and included resources. Storyboard and voice-over use the existing rental. No additional Ollama workspace or GPU rental is needed.
+
 ## Plan an original short video
 
 1. Open **Studio** and enter a project name. Pick an aspect ratio for your destination.
 2. Describe a subject, setting and action in **Story idea**. Add recurring clothing, palette and lighting in **Visual direction**.
-3. Select **Generate storyboard** with **This instance · included CPU** on a new qualified deployment, then review the editable prompts. This includes the five- and six-RTX 5080 T2V-A14B offers. Long project targets use multiple native clips.
+3. Select **Generate storyboard**, then review the editable scene prompts. Long project targets use multiple native clips.
 4. Arrange the clips on the timeline and generate a sample scene first. Review its framing and movement before spending instance time on the rest of the sequence.
 
 Choose **Vertical** for TikTok, Reels and Shorts. Keep key subjects near the center so the 9:16 crop retains them. The clip settings show the model canvas and native frame rate. A social export can crop or resize the output after generation.
@@ -21,16 +35,20 @@ The continuation is generated on the running image-to-video instance. The previe
 
 ## Prepare captions and audio
 
-When the export controls are available, enter captions for each scene and check their timing against the preview. Separate SRT and VTT files let you upload captions to the destination platform. Burned captions become part of the picture.
+Enter captions for each scene and check their timing against the preview. Separate SRT and VTT files let you upload captions to the destination platform. Burned captions become part of the picture.
 
 Upload narration or background audio you have rights to use. Review start offsets, trims and fades under **Audio and export settings**. Narration can lower the background tracks in the mix. Preview the export to check spoken timing and subtitle placement.
 
-On rentals that show **Voice-over**, choose English, Romanian, German, Spanish or French and select **Preview voice**. Enter narration for a scene, set the speaking rate, then select **Generate scene narration** or **Generate project narration**. Keep **Use timed speech as scene captions** selected to use the generated timing. Review the audio tracks and captions before exporting your MP4. Voice-over uses the included CPU on the same rental.
+Under **Voice-over**, choose English, Romanian, German, Spanish or French and select **Preview voice**. Enter narration for a scene, set the speaking rate, then select **Generate scene narration** or **Generate project narration**. Keep **Use timed speech as scene captions** selected to use the generated timing. Review the audio tracks and captions before exporting your MP4. Voice-over uses the included CPU on the same rental.
 
-Workspaces with advanced export options can upscale vertical and landscape projects up to 30 seconds to 4K at up to 30 fps. Short supported 480p source clips can also be exported up to 720p with 60 fps motion interpolation. These export options apply to the generated clips after rendering.
+Advanced export options upscale vertical and landscape projects up to 30 seconds to 4K at up to 30 fps. Short supported 480p source clips can also be exported up to 720p with 60 fps motion interpolation. These export options apply to the generated clips after rendering.
 
 ## Create a long-form loop
 
-Where **Create long-form loop** is offered, select a completed MP4 and choose a target of roughly 5, 10 or 30 minutes or 1, 2 or 3 hours. You can also enter a custom repeat count. The available targets depend on the source length and size. Preview the cut first. A sequence with a similar opening and closing composition is more suitable for repetition. A source with a well-timed audio mix keeps that mix in each repeat. Playback time and estimated size appear before you submit.
+Under **Create long-form loop**, select a completed MP4 and choose a target of roughly 5, 10 or 30 minutes or 1, 2 or 3 hours. You can also enter a custom repeat count. The available targets depend on the source length and size. Preview the cut first. A sequence with a similar opening and closing composition is more suitable for repetition. A source with a well-timed audio mix keeps that mix in each repeat. Playback time and estimated size appear before you submit.
 
 The long-form export limit is three hours and 4 GiB, subject to your workspace quota. In a one-hour test, looping a 30-second source with its existing audio mix 120 times produced an MP4 with synchronized audio and video. Downloads use the authenticated workspace. See [video generation](/docs/video-generation) for model-specific lengths and [hourly pricing](/docs/credits-and-pricing) for instance time and included resources.
+
+## Update an existing Studio workspace
+
+Let active jobs finish and save your project. From the instance page, select **Stop** and then **Start** when capacity is available. The next start loads the current Studio tools using the existing workspace. Projects, queued jobs, uploaded reference images, and exports remain in the workspace. Review the existing rental’s storage terms before stopping. Keep the instance if you want to retain its files. Termination deletes the workspace.

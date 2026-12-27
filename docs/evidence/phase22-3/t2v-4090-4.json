@@ -1,0 +1,95 @@
+{
+  "suite": "phase22-3-t2v-4090-4",
+  "rig": "rig2",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_count": 4,
+  "requested_resources": {
+    "vcpus": 32,
+    "memory_mb": 81920,
+    "storage_gb": 524
+  },
+  "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+  "model_cache_ids": [
+    "wan2.2-ti2v-5b",
+    "wan2.2-t2v-a14b-fp8",
+    "qwen3-0.6b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "provisioning_seconds": 107.843,
+  "unrelated_miners_verified": 1,
+  "power_limits_unchanged": true,
+  "workload": {
+    "voice_samples": [
+      {
+        "voice": "en_US-joe-medium",
+        "preview_ms": 2159,
+        "narration_ms": 1125
+      },
+      {
+        "voice": "ro_RO-mihai-medium",
+        "preview_ms": 3088,
+        "narration_ms": 1230
+      },
+      {
+        "voice": "de_DE-thorsten-medium",
+        "preview_ms": 1800,
+        "narration_ms": 1148
+      },
+      {
+        "voice": "es_ES-davefx-medium",
+        "preview_ms": 2252,
+        "narration_ms": 1218
+      },
+      {
+        "voice": "fr_FR-gilles-medium",
+        "preview_ms": 2136,
+        "narration_ms": 1276
+      }
+    ],
+    "narration_regenerated": true,
+    "audio_tracks": 2,
+    "local_storyboard": "qwen3-0.6b",
+    "editable_scene_count": 1,
+    "captions_burned": true,
+    "subtitle_formats_verified": [
+      "srt",
+      "vtt"
+    ],
+    "cue_ms": [
+      150,
+      1125
+    ],
+    "mp4_decoded_frames": 49,
+    "mp4_decoded_audio_samples": 147000,
+    "av_drift_seconds": 0.0,
+    "native_fps": 16,
+    "native_size": [
+      832,
+      480
+    ],
+    "video_extension_verified": false,
+    "initial_reference_verified": false,
+    "frame_previews": 2,
+    "scaled_interpolated_export": "1280x720 at 60 fps",
+    "loop_repeats_decoded": 3,
+    "processing_seconds": 323.91,
+    "stop_start": {
+      "workspace_storage_retained": true,
+      "ssh_identity_preserved": true,
+      "outputs_verified": 7,
+      "application_ready": true,
+      "paused_job_retained": true
+    }
+  },
+  "terminated": true,
+  "scope": "t2v-4090-4",
+  "voice_revision": "6992629d6fdfcf57cbf19cae34e747a532a390f6",
+  "exact_gpu_isolation": true
+}

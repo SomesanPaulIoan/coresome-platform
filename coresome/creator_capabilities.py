@@ -1,5 +1,7 @@
 """Guided generation limits and the browser's capability contract."""
 
+from dataclasses import dataclass
+
 if __package__:
     from . import creator_qwen_image, creator_wan_i2v
 else:
@@ -12,73 +14,75 @@ A14B = "wan22-t2v-a14b-fp8"
 A14B_SCOPE = "comfyui-video-wan22-t2v-a14b-fp8"
 A14B_CACHE = "wan2.2-t2v-a14b-fp8"
 A14B_BLACKWELL = {5: "wan22-t2v-a14b-fp8-5gpu", 6: "wan22-t2v-a14b-fp8-6gpu"}
-STUDIO_MODELS = {WAN_SCOPE: WAN, A14B_SCOPE: A14B, creator_wan_i2v.SCOPE: creator_wan_i2v.MODEL}
 
 WAN_IMAGE = "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488"
 CLASSIC_CREATIVE_IMAGE = "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d"
 WAN_REVISION = "5df3a4a3ed0628002308022198249dbbbd045d09"
 
 
-def qualified_scope(host, spec):
-    contract = spec.get("template_qualification") or {}
-    revisions = {mount.get("cache_id"): mount.get("revision") for mount in spec.get("model_cache_mounts") or ()}
-    if spec.get("model_id") == creator_qwen_image.SCOPE:
+VOICE_IMAGE = "sha256:dda9932d1ccb2484f9803c1ea324a9c1e13152dea348cc9bad153ec0f86b9278"
+NARRATION_BUNDLE = "creator-narration-" + VOICE_IMAGE.removeprefix("sha256:")
+UNIVERSAL_VIDEO_FEATURES = {
+    "project_management": True,
+    "project_deletion": True,
+    "edited_exports": True,
+    "advanced_exports": True,
+    "ambient_loop": True,
+}
+
+
+@dataclass(frozen=True)
+class StudioScope:
+    host: str
+    gpu: str
+    count: int
+    model_id: str
+    renderer: str
+    vcpus: int
+    memory_mb: int
+    caches: tuple[tuple[str, str], ...]
+    image_id: str
+    registry_digest: str = WAN_IMAGE
+
+    def matches(self, host, spec):
+        contract = spec.get("template_qualification") or {}
+        revisions = {mount.get("cache_id"): mount.get("revision") for mount in spec.get("model_cache_mounts") or ()}
+        gpus = spec.get("gpu_uuids") or ()
         return (
-            host == "rig4" and len(set(spec.get("gpu_uuids") or ())) == 4
-            and spec.get("image_id") == CLASSIC_CREATIVE_IMAGE
-            and contract.get("registry_digest") == WAN_IMAGE
-            and contract.get("template_id") == "comfyui-image"
-            and contract.get("gpu_model") == "NVIDIA GeForce RTX 5080"
+            host == self.host and spec.get("model_id") == self.model_id
+            and len(gpus) == len(set(gpus)) == self.count
+            and (spec.get("image_id"), contract.get("registry_digest")) in self.runtime_images
+            and contract.get("template_id") == ("comfyui-image" if self.model_id == creator_qwen_image.SCOPE else "comfyui-video")
+            and contract.get("gpu_model") == "NVIDIA GeForce " + self.gpu
             and _signed_creative_runtime(contract)
-            and int(spec.get("memory_mb") or 0) >= 65536
-            and int(spec.get("vcpus") or 0) >= 32
-            and revisions.get(creator_qwen_image.MODEL) == creator_qwen_image.REVISION
+            and int(spec.get("memory_mb") or 0) >= self.memory_mb
+            and int(spec.get("vcpus") or 0) >= self.vcpus
+            and all(revisions.get(cache_id) == revision for cache_id, revision in self.caches)
         )
-    if spec.get("model_id") == creator_wan_i2v.SCOPE:
-        return (
-            host == "rig3" and len(set(spec.get("gpu_uuids") or ())) == 5
-            and spec.get("image_id") == CLASSIC_CREATIVE_IMAGE
-            and contract.get("registry_digest") == WAN_IMAGE
-            and contract.get("template_id") == "comfyui-video"
-            and contract.get("gpu_model") == "NVIDIA GeForce RTX 5080"
-            and _signed_creative_runtime(contract)
-            and int(spec.get("memory_mb") or 0) >= 81920
-            and int(spec.get("vcpus") or 0) >= 35
-            and revisions.get(creator_wan_i2v.CACHE) == creator_wan_i2v.REVISION
-        )
-    model = STUDIO_MODELS.get(spec.get("model_id"))
-    if model is None:
-        return False
-    gpu_count = len(set(spec.get("gpu_uuids") or ()))
-    if model == A14B and host == "rig3":
-        return (
-            gpu_count in A14B_BLACKWELL
-            and spec.get("image_id") == CLASSIC_CREATIVE_IMAGE
-            and contract.get("registry_digest") == WAN_IMAGE
-            and contract.get("template_id") == "comfyui-video"
-            and contract.get("gpu_model") == "NVIDIA GeForce RTX 5080"
-            and _signed_creative_runtime(contract)
-            and int(spec.get("memory_mb") or 0) >= 16384 * gpu_count
-            and int(spec.get("vcpus") or 0) >= 7 * gpu_count
-            and revisions.get(A14B_CACHE) == WAN_REVISION
-            and revisions.get(creator_wan_i2v.CACHE) == creator_wan_i2v.REVISION
-        )
-    gpu_count, min_cpu, min_memory = (4, 32, 81920) if model == A14B else (1, 8, 20480)
-    needed_caches = {"wan2.2-ti2v-5b": WAN_REVISION}
-    if model == A14B:
-        needed_caches[A14B_CACHE] = WAN_REVISION
-    return (
-        host == "rig2"
-        and len(set(spec.get("gpu_uuids") or ())) == gpu_count
-        and spec.get("image_id") == WAN_IMAGE
-        and contract.get("registry_digest") == WAN_IMAGE
-        and contract.get("template_id") == "comfyui-video"
-        and contract.get("gpu_model") == "NVIDIA GeForce RTX 4090"
-        and _signed_creative_runtime(contract)
-        and int(spec.get("memory_mb") or 0) >= min_memory
-        and int(spec.get("vcpus") or 0) >= min_cpu
-        and all(revisions.get(cache_id) == revision for cache_id, revision in needed_caches.items())
-    )
+
+    @property
+    def runtime_images(self):
+        images = {(self.image_id, self.registry_digest)}
+        if self.model_id == WAN_SCOPE and self.host == "rig2":
+            images.add((VOICE_IMAGE, VOICE_IMAGE))
+        return images
+
+
+WAN_CACHE = ("wan2.2-ti2v-5b", WAN_REVISION)
+A14B_WEIGHTS = (A14B_CACHE, WAN_REVISION)
+I2V_WEIGHTS = (creator_wan_i2v.CACHE, creator_wan_i2v.REVISION)
+VIDEO_SCOPES = (
+    StudioScope("rig2", "RTX 4090", 1, WAN_SCOPE, WAN, 8, 20480, (WAN_CACHE,), WAN_IMAGE),
+    StudioScope("rig2", "RTX 4090", 4, A14B_SCOPE, A14B, 32, 81920, (WAN_CACHE, A14B_WEIGHTS), WAN_IMAGE),
+    *(StudioScope("rig3", "RTX 5080", count, A14B_SCOPE, renderer, 7 * count, 16384 * count,
+                 (A14B_WEIGHTS, I2V_WEIGHTS), CLASSIC_CREATIVE_IMAGE)
+      for count, renderer in A14B_BLACKWELL.items()),
+    StudioScope("rig3", "RTX 5080", 5, creator_wan_i2v.SCOPE, creator_wan_i2v.MODEL, 35, 81920,
+                (I2V_WEIGHTS,), CLASSIC_CREATIVE_IMAGE),
+)
+STUDIO_MODELS = {scope.model_id: scope.renderer for scope in reversed(VIDEO_SCOPES)}
+IMAGE_SCOPE = StudioScope("rig4", "RTX 5080", 4, creator_qwen_image.SCOPE, creator_qwen_image.MODEL, 32, 65536,
+                          ((creator_qwen_image.MODEL, creator_qwen_image.REVISION),), CLASSIC_CREATIVE_IMAGE)
 
 
 def _signed_creative_runtime(contract):
@@ -88,13 +92,33 @@ def _signed_creative_runtime(contract):
     )
 
 
+def _qualified_scope(host, spec):
+    return next((scope for scope in (*VIDEO_SCOPES, IMAGE_SCOPE) if scope.matches(host, spec)), None)
+
+
+def qualified_scope(host, spec):
+    return _qualified_scope(host, spec) is not None
+
+
 def runtime_config(host, spec):
-    if not qualified_scope(host, spec):
+    scope = _qualified_scope(host, spec)
+    if scope is None:
         return {}
     config = {"creator_studio": True}
-    if host == "rig3" and spec.get("model_id") == A14B_SCOPE:
-        config["creator_model"] = A14B_BLACKWELL[len(set(spec["gpu_uuids"]))]
+    if scope.renderer != STUDIO_MODELS.get(scope.model_id, scope.renderer):
+        config["creator_model"] = scope.renderer
     return config
+
+
+def studio_controls(model, *, storyboard, voices):
+    native = capability(model, studio=True)
+    return {
+        **native,
+        **UNIVERSAL_VIDEO_FEATURES,
+        "local_storyboard": storyboard,
+        "video_extension": native["image_conditioning"],
+        "narration_voices": voices,
+    }
 
 
 # Native inference and encoded output are independent. Post-processing never

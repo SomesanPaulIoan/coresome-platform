@@ -30,7 +30,7 @@ from .network_policy import (
     remove_instance_rate_limit,
 )
 from .inference_profiles import PROFILES, matched_profile
-from .creator_capabilities import runtime_config as creator_runtime_config
+from .creator_capabilities import NARRATION_BUNDLE, runtime_config as creator_runtime_config
 from .state import AgentState
 from .storage import LocalEncryptedStorage, StorageError
 from .template_qualification import (
@@ -1355,6 +1355,22 @@ class InstancesManager:
         instance_id = str(record.get("instance_id") or "")
         return hashlib.sha256(instance_id.encode("utf-8")).hexdigest()[:32]
 
+    def _prepare_creator_narration(self, runtime: Path) -> None:
+        # The operator installs this exact, verified OCI payload in the same
+        # storage root. Hardlinks share the immutable files across rentals.
+        source = self.instances_dir / ".creator-assets" / NARRATION_BUNDLE
+        if not source.is_dir():
+            return
+        target = runtime / NARRATION_BUNDLE
+        if target.is_dir():
+            return
+        if source.is_symlink() or source.stat().st_uid != 0 or source.stat().st_mode & 0o222:
+            raise WorkloadError("The installed Creator Studio narration package is not immutable")
+        with tempfile.TemporaryDirectory(prefix=".creator-assets-", dir=runtime) as staging:
+            candidate = Path(staging) / "bundle"
+            shutil.copytree(source, candidate, copy_function=os.link)
+            os.replace(candidate, target)
+
     def _prepare_runtime(
         self,
         paths: dict[str, str],
@@ -1440,6 +1456,8 @@ class InstancesManager:
                 source.read_bytes(),
                 0o444,
             )
+        if application_kind == "comfyui" and application_profile == "video" and (creator_config or {}).get("creator_studio"):
+            self._prepare_creator_narration(runtime)
         if application_kind == "training":
             source = Path(__file__).with_name("training_studio.py")
             self._atomic_runtime_write(runtime / source.name, source.read_bytes(), 0o444)
