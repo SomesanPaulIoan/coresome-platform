@@ -50,6 +50,7 @@ function complete(job) {
   job.finished_at = Date.now() / 1000;
   job.output = {
     width: 468, height: 832, fps: 24, frames: job.kind === "assembly" ? 179 : 49,
+    duration_seconds: (job.kind === "assembly" ? 179 : 49) / 24,
     bytes: job.kind === "assembly" ? finalVideo.length : clipVideo.length,
     filename: "amber-river.mp4", url: `api/creator/media/${job.id}/video`,
     ...(job.kind === "video" ? { last_frame_url: `api/creator/media/${job.id}/last-frame` } : {}),
@@ -445,7 +446,10 @@ try {
     await expect(page.locator("#creator-preview-state")).toHaveText("Extended preview", { timeout: 12000 });
     await expect(page.getByRole("button", { name: "Regenerate extension" })).toBeVisible();
     await page.getByRole("button", { name: "Create long-form loop" }).click();
-    await page.getByLabel("Repeat count").fill("4");
+    await page.getByLabel("Target length").selectOption("300");
+    await expect(page.getByRole("spinbutton", { name: "Repeat count" })).toHaveValue("40");
+    await page.getByRole("spinbutton", { name: "Repeat count" }).fill("4");
+    await expect(page.locator("#creator-ambient-duration")).toHaveValue("");
     await expect(page.getByRole("dialog", { name: "Long-form & Ambient Studio" })).toBeVisible();
     await expect(page.getByText(/Expect a visible cut on each repeat/)).toBeVisible();
     await page.screenshot({ path: resolve(output, "studio-ambient-dialog.jpg"), type: "jpeg", quality: 87 });

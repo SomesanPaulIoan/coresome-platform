@@ -1104,11 +1104,18 @@
     function openAmbient(job) {
       ambient = job;
       const { duration_seconds: seconds, bytes: sourceSize } = job.output;
+      if (!(seconds > 0) || !(sourceSize > 0)) { announce("The source clip has no verified playback duration.", true); return; }
       const limit = Math.min(Math.floor(10800 / seconds), Math.floor((4 * 1024 ** 3 - 32 * 1024 ** 2) / (sourceSize + 65536)));
       if (limit < 2) { announce("This video is too large to repeat within the export limit.", true); return; }
       const input = $("creator-ambient-repeats");
       input.max = limit;
       input.value = 2;
+      const duration = $("creator-ambient-duration");
+      duration.value = "";
+      for (const option of duration.options) {
+        const repeats = Math.floor(Number(option.value) / seconds);
+        option.disabled = Boolean(option.value) && (repeats < 2 || repeats > limit);
+      }
       updateAmbientEstimate();
       const seam = $("creator-ambient-seam");
       seam.textContent = "Checking the loop cut…";
@@ -1122,12 +1129,18 @@
     }
 
     function updateAmbientEstimate() {
-      const repeats = Number($("creator-ambient-repeats").value);
+      const input = $("creator-ambient-repeats");
+      const estimate = $("creator-ambient-estimate");
+      if (!input.validity.valid) {
+        estimate.textContent = `Choose between 2 and ${input.max} repeats for this source.`;
+        return;
+      }
+      const repeats = input.valueAsNumber;
       const seconds = ambient.output.duration_seconds * repeats;
       const hours = Math.floor(seconds / 3600);
       const minutes = Math.floor((seconds % 3600) / 60);
       const remainder = Math.floor(seconds % 60);
-      $("creator-ambient-estimate").textContent = `${hours}h ${minutes}m ${remainder}s · approximately ${bytes(ambient.output.bytes * repeats)}`;
+      estimate.textContent = `${hours}h ${minutes}m ${remainder}s · approximately ${bytes(ambient.output.bytes * repeats)}`;
     }
 
     $("creator-extension-length").addEventListener("change", () => void updateExtensionEstimate());
@@ -1141,7 +1154,16 @@
       announce("Continuation queued. Studio will append it automatically.");
       await poll();
     }));
-    $("creator-ambient-repeats").addEventListener("input", updateAmbientEstimate);
+    $("creator-ambient-duration").addEventListener("change", (event) => {
+      if (event.target.value) {
+        $("creator-ambient-repeats").value = Math.floor(Number(event.target.value) / ambient.output.duration_seconds);
+      }
+      updateAmbientEstimate();
+    });
+    $("creator-ambient-repeats").addEventListener("input", () => {
+      $("creator-ambient-duration").value = "";
+      updateAmbientEstimate();
+    });
     $("creator-ambient-close").addEventListener("click", () => $("creator-ambient").close());
     $("creator-ambient-run").addEventListener("click", (event) => void action(event.currentTarget, async () => {
       if (!$("creator-ambient-repeats").reportValidity()) return;

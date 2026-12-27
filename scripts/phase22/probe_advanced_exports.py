@@ -20,6 +20,8 @@ def main():
     parser.add_argument("vertical", type=Path)
     parser.add_argument("narrated_source", type=Path)
     parser.add_argument("workspace", type=Path)
+    parser.add_argument("--check-4k-30", action="store_true",
+                        help="Check the additional 30 FPS 4K matrix without repeating the baseline cases.")
     args = parser.parse_args()
     audio = args.workspace / "input" / "narration.m4a"
     audio.parent.mkdir()
@@ -36,6 +38,9 @@ def main():
         ("landscape-720p60", args.landscape, (832, 468), 49, (1280, 720), 60, True),
         ("vertical-720p60", args.vertical, (468, 832), 81, (720, 1280), 60, True),
     )
+    if args.check_4k_30:
+        cases = tuple((f"{case}-30", source, native, frames, size, 30, interpolate)
+                      for case, source, native, frames, size, _, interpolate in cases if case.endswith("-4k"))
     results = []
     for label, source, native, frames, size, fps, interpolate in cases:
         edit = {"interpolate": interpolate, "burn": True, "style": "outline",

@@ -447,7 +447,18 @@
               <dialog id="creator-ambient" class="creator-review" aria-labelledby="creator-ambient-title">
                 <h2 id="creator-ambient-title">Long-form &amp; Ambient Studio</h2>
                 <div class="form">
-                  <label>Repeat count<input id="creator-ambient-repeats" type="number" min="2" step="1" value="2"></label>
+                  <label>Target length
+                    <select id="creator-ambient-duration">
+                      <option value="">Custom repeat count</option>
+                      <option value="300">About 5 minutes</option>
+                      <option value="600">About 10 minutes</option>
+                      <option value="1800">About 30 minutes</option>
+                      <option value="3600">About 1 hour</option>
+                      <option value="7200">About 2 hours</option>
+                      <option value="10800">About 3 hours</option>
+                    </select>
+                  </label>
+                  <label>Repeat count<input id="creator-ambient-repeats" type="number" min="2" step="1" value="2" required></label>
                   <p class="note" id="creator-ambient-estimate" role="status"></p>
                   <p class="note" id="creator-ambient-seam" role="status"></p>
                   <p class="note">Repeats the exported video and its audio at its existing cut. Burn captions into the source to include them.</p>

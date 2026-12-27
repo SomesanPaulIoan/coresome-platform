@@ -1,0 +1,56 @@
+{
+  "cpu_limit": 2,
+  "ram_limit_mib": 2048,
+  "network": false,
+  "image_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "cases": [
+    {
+      "width": 3840,
+      "height": 2160,
+      "frames": 92,
+      "fps": 30,
+      "duration_seconds": 3.066666666666667,
+      "bytes": 3873417,
+      "encode_seconds": 23.246,
+      "codec": "h264",
+      "case": "landscape-4k-30",
+      "native_size": [
+        832,
+        468
+      ],
+      "native_fps": 16,
+      "native_frames": 49,
+      "upscaled": true,
+      "motion_interpolated": false,
+      "captions_burned": true,
+      "audio_end_seconds": 3.0625,
+      "video_end_seconds": 3.066666666666667,
+      "sha256": "a9049c6d56d607ff23652ff818f4db2eabc16c3a5aaf860bb412305e1a4caae1",
+      "processing_and_validation_seconds": 23.311
+    },
+    {
+      "width": 2160,
+      "height": 3840,
+      "frames": 152,
+      "fps": 30,
+      "duration_seconds": 5.066666666666666,
+      "bytes": 5877633,
+      "encode_seconds": 34.36,
+      "codec": "h264",
+      "case": "vertical-4k-30",
+      "native_size": [
+        468,
+        832
+      ],
+      "native_fps": 16,
+      "native_frames": 81,
+      "upscaled": true,
+      "motion_interpolated": false,
+      "captions_burned": true,
+      "audio_end_seconds": 5.0625,
+      "video_end_seconds": 5.066666666666666,
+      "sha256": "95567a3d1aa05810d5dc7adf3173e6467c1bace0abf5b752d41d17f8b235bd41",
+      "processing_and_validation_seconds": 34.405
+    }
+  ]
+}
