@@ -239,7 +239,8 @@ export function DeployPage({ user }: { user: User }) {
   const previewRate = offer ? hardwareRate(offer, count) : null;
   const price = currentQuote?.totals.per_hour_usd ?? previewRate?.hourly_usd ?? null;
   const stats = [
-    ["Aggregate VRAM", `${nominal * count} GiB`],
+    ["VRAM per GPU", `${nominal} GiB`],
+    ...(count > 1 ? [["Aggregate VRAM", `${nominal * count} GiB · separate devices`]] : []),
     ["Included vCPU", fixed?.vcpus ?? (offer?.standard_package.vcpus_per_gpu ?? 0) * count],
     ["Included system RAM", `${fixed?.memory_gib ?? (offer?.standard_package.ram_gib_per_gpu ?? 0) * count} GiB`],
     ["Included SSD", `${fixed?.storage_gib ?? (offer?.standard_package.included_storage_gib_per_gpu ?? 0) * count} GiB`],
@@ -392,6 +393,7 @@ export function DeployPage({ user }: { user: User }) {
         </section>
         <aside className="deployment-summary" aria-label="Configuration summary">
           <h2>{step === 3 ? "Deployment summary" : "Configuration"}</h2>
+          {offer && !currentQuote && <p className="deployment-muted">Package preview · exact resources confirmed at review</p>}
           {offer && countAvailable ? <>
             <div className="deployment-summary-hardware">
               <strong>{count} × {gpuName(offer)}</strong>
@@ -399,8 +401,8 @@ export function DeployPage({ user }: { user: User }) {
             </div>
             {chosen && <div className="deployment-summary-environment">{chosen.name}</div>}
             <dl>{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-            {step > 1 && price !== null && <div className="deployment-price">
-              <span>GPU compute</span><strong>{!currentQuote && previewRate?.from ? "From " : ""}{formatUsd(price, 2)}<small> / hr</small></strong>
+            {price !== null && <div className="deployment-price">
+              <span>{currentQuote ? "Signed quote" : "Estimated total"}</span><strong>{!currentQuote && previewRate?.from ? "From " : ""}{formatUsd(price, 2)}<small> / hr</small></strong>
             </div>}
             {step === 3 && currentQuote && <p className="deployment-muted">
               {currentQuote.stopped_totals.per_hour_usd === 0 ? "$0 ongoing charge when stopped. Workspace retention policy applies." : `${formatUsd(currentQuote.stopped_totals.per_hour_usd, 6)}/hr when stopped.`}

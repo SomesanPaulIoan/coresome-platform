@@ -29,7 +29,7 @@ import {
   newIdempotencyKey,
 } from "./api";
 import {
-  Badge,
+  Badge, SectionLinks,
   Button,
   Card,
   EmptyState,
@@ -189,9 +189,9 @@ function RealLedgerSection({ real }: { real: RealBillingSummary }) {
       <div className="billing5-chart-card card">
         <div className="billing5-section-head">
           <div>
-            <p className="eyebrow">Real metered activity</p>
+            <p className="eyebrow">Last 30 days · USD</p>
             <h2>Purchases and service consumption</h2>
-            <p>Last 30 days in USD. Usage bars show confirmed paid and promotional credit consumption.</p>
+            <p>Usage includes finalized charges against purchased and promotional credit.</p>
           </div>
           <div className="billing5-chart-legend" aria-label="Chart legend">
             <span><i className="legend-dot legend-purchase" /> Credits purchased</span>
@@ -205,9 +205,10 @@ function RealLedgerSection({ real }: { real: RealBillingSummary }) {
             description="Verified purchases and finalized GPU or storage usage will appear here."
           />
         ) : (
+          <>
           <div className="billing5-chart" role="img" aria-label="Daily purchases and usage over the last 30 days">
             {chart.map((item) => {
-              const purchaseHeight = Math.max(2, (item.purchases_usd / maxValue) * 100);
+              const purchaseHeight = item.purchases_usd > 0 ? Math.max(2, (item.purchases_usd / maxValue) * 100) : 0;
               const usage = item.gpu_usage_usd + item.storage_usage_usd;
               const usageHeight = Math.max(usage > 0 ? 2 : 0, (usage / maxValue) * 100);
               return (
@@ -220,6 +221,10 @@ function RealLedgerSection({ real }: { real: RealBillingSummary }) {
               );
             })}
           </div>
+          <details className="chart-data"><summary>Daily amounts in USD</summary>
+            <div className="responsive-table" tabIndex={0}><table><thead><tr><th>Date</th><th>Purchased</th><th>GPU usage</th><th>Storage</th></tr></thead>
+              <tbody>{chart.map(d=><tr key={d.date}><td>{d.date}</td><td>{formatUsd(d.purchases_usd,2)}</td><td>{formatUsd(d.gpu_usage_usd,6)}</td><td>{formatUsd(d.storage_usage_usd,6)}</td></tr>)}</tbody>
+            </table></div></details></>
         )}
       </div>
 
@@ -264,7 +269,7 @@ function InvoiceTable({
   return (
     <Card className="table-card billing5-history-card">
       <div className="card-heading">
-        <div><h2>Invoices</h2><p>Invoices are issued by ZECE LA GRILE S.R.L. after Coresome confirms your payment.</p></div>
+        <div><h2 id="section-invoices">Invoices</h2><p>Invoices are issued by ZECE LA GRILE S.R.L. after Coresome confirms your payment.</p></div>
       </div>
       {invoices.length === 0 ? (
         <EmptyState
@@ -273,7 +278,7 @@ function InvoiceTable({
           description="Your invoice will appear here after a verified credit purchase."
         />
       ) : (
-        <div className="responsive-table">
+        <div className="responsive-table" tabIndex={0}>
           <table>
             <thead><tr><th>Invoice</th><th>Status</th><th>Issued</th><th>Total</th><th>PDF</th></tr></thead>
             <tbody>
@@ -679,14 +684,11 @@ export function BillingPanel({ user }: { user: User }) {
     <main className="app-page billing-page billing5-page">
       <div className="app-page-container">
         <PageHeader
-          eyebrow="Wallet & commercial billing"
+          eyebrow="Account"
           title="Usage & billing"
-          description="Buy prepaid USD service credits, review real metered consumption, download invoices, and manage billing profiles."
+          description="Manage prepaid USD credit, payment records and invoices."
           actions={
             <div className="billing5-header-actions">
-              <Badge tone="green">
-                Paid &amp; promotional credit
-              </Badge>
               {checkoutEnabled ? (
                 <Button onClick={openCredits}>
                   <Plus size={16} /> Add credits
@@ -730,6 +732,7 @@ export function BillingPanel({ user }: { user: User }) {
               <Stat label="Available after pending" value={formatUsd(displayAvailable, 2)} detail={data.estimated_remaining_seconds != null ? `About ${formatDuration(data.estimated_remaining_seconds)} at the current rate` : "No active spending rate"} icon={<ShieldCheck size={17} />} />
             </div>
 
+            <SectionLinks label="Billing sections" sections={{"section-profiles": "Profiles", "section-search": "Search", "section-payments": "Payments", "section-invoices": "Invoices", "section-credit-ledger": "Credit ledger", "section-usage": "Usage"}}/>
             {real ? <RealLedgerSection real={real} /> : (
               <Notice tone="warning" title="Balance temporarily unavailable">
                 Your confirmed balance and current charges cannot be displayed right now. Checkout and new deployments remain disabled until billing is available.
@@ -747,7 +750,7 @@ export function BillingPanel({ user }: { user: User }) {
                 {promotionalTransactions.length === 0 ? (
                   <EmptyState icon={<CreditCard size={28} />} title="No promotional activity" description="Promotional grants and expirations appear here separately from paid USD credits." />
                 ) : (
-                  <div className="responsive-table">
+                  <div className="responsive-table" tabIndex={0}>
                     <table>
                       <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th><th>Balance after</th></tr></thead>
                       <tbody>
@@ -770,7 +773,7 @@ export function BillingPanel({ user }: { user: User }) {
             {openUsage.length > 0 && (
             <Card className="table-card billing5-history-card">
                 <div className="card-heading"><div><h2>Active charges</h2><p>Open usage appears as an estimate for a short time until it is finalized.</p></div></div>
-                <div className="responsive-table">
+                <div className="responsive-table" tabIndex={0}>
                   <table>
                     <thead><tr><th>Instance</th><th>Charge</th><th>Started</th><th>Current estimate</th></tr></thead>
                     <tbody>
@@ -807,12 +810,12 @@ export function BillingPanel({ user }: { user: User }) {
             </div>
 
             <Notice tone="info" title="Stopping preserves files; termination deletes them">
-              Stop confirms workload shutdown, returns the GPU to its independent miner, and keeps the encrypted workspace on its original host. Termination requires explicit confirmation and permanently deletes that instance&apos;s workspace.
+              Stop releases compute and retains the encrypted workspace under your accepted terms. Terminate permanently removes its files.
             </Notice>
 
             <Card className="billing5-history-card billing5-filter-card">
               <div className="card-heading">
-                <div><h2>Filter billing history</h2><p>Search payment, invoice and usage records. Date filters use your local calendar date; timestamps include your timezone.</p></div>
+                <div><h2 id="section-search">Filter billing history</h2><p>Search payment, invoice and usage records. Date filters use your local calendar date; timestamps include your timezone.</p></div>
                 {historyFilterActive && <Button variant="ghost" size="sm" onClick={() => { setHistorySearch(""); setHistoryType("all"); setHistoryFrom(""); setHistoryTo(""); }}>Clear filters</Button>}
               </div>
               <div className="billing5-filter-grid">
@@ -842,7 +845,7 @@ export function BillingPanel({ user }: { user: User }) {
             <div className="billing5-grid-two billing5-profiles">
               <Card className="billing5-breakdown-card">
                 <div className="billing5-section-head">
-                  <div><p className="eyebrow">Billing profile</p><h2>Saved billing details</h2><p>Reuse legal and address information for faster checkout.</p></div>
+                  <div><p className="eyebrow">Billing profile</p><h2 id="section-profiles">Saved billing details</h2><p>Reuse legal and address information for faster checkout.</p></div>
                   <Button variant="secondary" size="sm" onClick={() => openProfileModal()}><Plus size={14} /> Add billing profile</Button>
                 </div>
                 {savedProfiles.length === 0 ? (
@@ -913,11 +916,11 @@ export function BillingPanel({ user }: { user: User }) {
             </div>
 
             <Card className="table-card billing5-history-card">
-              <div className="card-heading"><div><h2>Payment history</h2><p>Confirmed purchases, the actual amount paid, and the matching invoice.</p></div></div>
+              <div className="card-heading"><div><h2 id="section-payments">Payment history</h2><p>Confirmed purchases, the actual amount paid, and the matching invoice.</p></div></div>
               {filteredOrders.length === 0 ? (
                 <EmptyState icon={<CreditCard size={28} />} title={historyFilterActive ? "No matching payments" : "No payments yet"} description={historyFilterActive ? "Change or clear the billing history filters." : checkoutEnabled ? "Add credits to continue to Revolut hosted checkout." : "Online checkout is currently unavailable."} />
               ) : (
-                <div className="responsive-table">
+                <div className="responsive-table" tabIndex={0}>
                   <table>
                     <thead><tr><th>Date</th><th>Credits</th><th>Paid</th><th>Status</th><th>Invoice</th><th></th></tr></thead>
                     <tbody>
@@ -945,7 +948,7 @@ export function BillingPanel({ user }: { user: User }) {
               {!real || (refunds.length === 0 && disputes.length === 0) ? (
                 <EmptyState icon={<RefreshCw size={24} />} title="No refunds or disputes" description="There are no refunds or disputes on your account." />
               ) : (
-                <div className="responsive-table">
+                <div className="responsive-table" tabIndex={0}>
                   <table>
                     <thead><tr><th>Recorded</th><th>Type</th><th>Payment order</th><th>Amount</th><th>Status</th><th>Reason</th></tr></thead>
                     <tbody>
@@ -962,11 +965,11 @@ export function BillingPanel({ user }: { user: User }) {
             </Card>
 
             <Card className="table-card billing5-history-card">
-              <div className="card-heading"><div><h2>Account activity</h2><p>Credit purchases, usage charges, refunds, credits and corrections in USD.</p></div></div>
+              <div className="card-heading"><div><h2 id="section-credit-ledger">Account activity</h2><p>Credit purchases, usage charges, refunds, credits and corrections in USD.</p></div></div>
               {filteredTransactions.length === 0 ? (
                 <EmptyState icon={<Wallet size={28} />} title={historyFilterActive ? "No matching activity" : "No account activity yet"} description={historyFilterActive ? "Change or clear the billing history filters." : "Confirmed credit purchases and metered charges appear here."} />
               ) : (
-                <div className="responsive-table">
+                <div className="responsive-table" tabIndex={0}>
                   <table>
                     <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th><th>Balance after</th></tr></thead>
                     <tbody>
@@ -986,11 +989,11 @@ export function BillingPanel({ user }: { user: User }) {
             </Card>
 
             <Card className="table-card billing5-history-card">
-              <div className="card-heading"><div><h2>Metered usage</h2><p>GPU rental and usage under earlier quotes.</p></div></div>
+              <div className="card-heading"><div><h2 id="section-usage">Metered usage</h2><p>GPU rental and usage under earlier quotes.</p></div></div>
               {filteredUsage.length === 0 ? (
                 <EmptyState title={historyFilterActive ? "No matching metered usage" : "No metered usage yet"} description={historyFilterActive ? "Change or clear the billing history filters." : "Usage begins only after an instance reaches READY."} />
               ) : (
-                <div className="responsive-table">
+                <div className="responsive-table" tabIndex={0}>
                   <table>
                     <thead><tr><th>Instance</th><th>Charge</th><th>Started</th><th>Duration</th><th>GPU seconds</th><th>Cost</th><th>State</th></tr></thead>
                     <tbody>

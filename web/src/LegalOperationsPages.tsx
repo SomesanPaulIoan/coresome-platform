@@ -529,7 +529,7 @@ export function AccountLegalPanel() {
         <Card className="table-card legal-account-table-card">
           <div className="card-heading"><div><h2>Privacy requests</h2><p>Export, erasure, correction and objection records.</p></div><Button variant="ghost" size="sm" onClick={data.reload}><RefreshCw size={14} /> Refresh</Button></div>
           {legal.privacy_requests.length === 0 ? <EmptyState title="No privacy requests" description="Create an export or request above when needed." /> : (
-            <div className="responsive-table"><table><thead><tr><th>Type</th><th>Status</th><th>Received</th><th>Response due</th><th>Export</th></tr></thead><tbody>
+            <div className="responsive-table" tabIndex={0}><table><thead><tr><th>Type</th><th>Status</th><th>Received</th><th>Response due</th><th>Export</th></tr></thead><tbody>
               {legal.privacy_requests.map((item) => <tr key={item.id}><td><strong>{item.request_type}</strong><small>{item.response_summary || "Awaiting review"}</small></td><td><Badge tone={statusTone(item.status)}>{item.status.replaceAll("_", " ")}</Badge></td><td>{formatDate(item.received_at)}</td><td>{formatDate(item.due_at)}</td><td>{item.export?.download_available ? <Button size="sm" variant="secondary" onClick={() => void downloadExport(item.export!.artifact_id)}><Download size={14} /> Download JSON</Button> : item.export ? <span className="billing5-muted">Expired {formatDate(item.export.expires_at)}</span> : <span className="billing5-muted">Not applicable</span>}</td></tr>)}
             </tbody></table></div>
           )}
@@ -538,7 +538,7 @@ export function AccountLegalPanel() {
         <Card className="table-card legal-account-table-card">
           <div className="card-heading"><div><h2>Account closure requests</h2><p>No closure request deletes a workspace until terminal cleanup is confirmed.</p></div></div>
           {legal.closure_requests.length === 0 ? <EmptyState title="No closure requests" description="Your account remains active." /> : (
-            <div className="responsive-table"><table><thead><tr><th>Status</th><th>Recorded</th><th>Active resources</th><th>Decision</th><th></th></tr></thead><tbody>
+            <div className="responsive-table" tabIndex={0}><table><thead><tr><th>Status</th><th>Recorded</th><th>Active resources</th><th>Decision</th><th></th></tr></thead><tbody>
               {legal.closure_requests.map((item) => <tr key={item.id}><td><Badge tone={statusTone(item.status)}>{item.status.replaceAll("_", " ")}</Badge></td><td>{formatDate(item.created_at)}</td><td>{item.active_instance_count}</td><td>{item.decision_note || "Awaiting review"}</td><td>{["REQUESTED", "UNDER_REVIEW", "BLOCKED_ACTIVE_RESOURCES", "APPROVED"].includes(item.status) && <Button size="sm" variant="ghost" disabled={busy === item.id} onClick={() => void cancelClosure(item.id)}>Cancel</Button>}</td></tr>)}
             </tbody></table></div>
           )}

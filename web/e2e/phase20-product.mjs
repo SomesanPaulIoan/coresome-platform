@@ -29,7 +29,7 @@ try {
         assert.ok(await table.evaluate((element) => element.scrollWidth <= element.clientWidth + 1));
       }
       const samples = page.locator("main img[src^='/docs/benchmarks/']");
-      assert.equal(await samples.count(), 2);
+      assert.equal(await samples.count(), 5);
       for (const sample of await samples.all()) {
         await sample.scrollIntoViewIfNeeded();
         await sample.evaluate((image) => image.decode());

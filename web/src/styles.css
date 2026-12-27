@@ -18,14 +18,10 @@
 :root {
   --display: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
   --brand-blue: #005bff;
-  --action: #0059e8;
-  --action-hover: #004ac8;
   --brand-lockup: url("./brand/coresome-eu-horizontal-dark.svg");
   --brand-wordmark: url("./brand/coresome-horizontal-dark.svg");
   --brand-stacked: url("./brand/coresome-eu-stacked-dark.svg");
   --brand-symbol: url("./brand/coresome-symbol-dark.svg");
-  --motion: 150ms ease;
-  --space: 8px;
   --gutter: clamp(16px, 3vw, 32px);
   --mono: "IBM Plex Mono", monospace;
   color-scheme: dark;
@@ -42,33 +38,10 @@
   background: var(--bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --bg: #05070e;
-  --bg-elevated: #0d121c;
-  --bg-soft: #131b28;
-  --bg-hover: #1a2535;
-  --surface: #0d121c;
-  --surface-strong: #151e2c;
-  --border: rgba(161, 175, 214, 0.14);
-  --border-strong: rgba(161, 175, 214, 0.25);
-  --text: #f8faff;
-  --text-soft: #c0cbda;
-  --muted: #9aa8be;
-  --accent: #4c94ff;
-  --accent-bright: #79b4ff;
-  --accent-rgb: 48, 132, 255;
-  --accent-soft: rgba(var(--accent-rgb), 0.14);
-  --green: #48d597;
   --green-soft: rgba(72, 213, 151, 0.12);
-  --amber: #e5b85c;
   --amber-soft: rgba(229, 184, 92, 0.12);
-  --red: #f07482;
   --red-soft: rgba(240, 116, 130, 0.12);
-  --cyan: #61cee4;
   --cyan-soft: rgba(97, 206, 228, 0.12);
-  --shadow: 0 22px 70px rgba(0, 0, 0, 0.3);
-  --radius-sm: 6px;
-  --radius: 8px;
-  --radius-lg: 12px;
   --container: 1180px;
   --header-height: 70px;
 }
@@ -79,30 +52,10 @@
   --brand-stacked: url("./brand/coresome-eu-stacked-light.svg");
   --brand-symbol: url("./brand/coresome-symbol-light.svg");
   color-scheme: light;
-  --bg: #f7f9fc;
-  --bg-elevated: #ffffff;
-  --bg-soft: #ecf1f8;
-  --bg-hover: #e4ebf6;
-  --surface: #ffffff;
-  --surface-strong: #f3f6fb;
-  --border: rgba(26, 40, 77, 0.12);
-  --border-strong: rgba(26, 40, 77, 0.23);
-  --text: #070d16;
-  --text-soft: #42526a;
-  --muted: #51627a;
-  --accent: #0059e8;
-  --accent-bright: #004fce;
-  --accent-rgb: 0, 97, 254;
-  --accent-soft: rgba(var(--accent-rgb), 0.08);
-  --green: #087249;
   --green-soft: rgba(24, 138, 91, 0.1);
-  --amber: #855909;
   --amber-soft: rgba(156, 107, 12, 0.1);
-  --red: #c73749;
   --red-soft: rgba(199, 55, 73, 0.1);
-  --cyan: #006782;
   --cyan-soft: rgba(0, 103, 130, 0.1);
-  --shadow: 0 18px 55px rgba(33, 44, 78, 0.12);
 }
 
 * {
@@ -6722,8 +6675,8 @@ input[type="checkbox"]::after {
 }
 
 input[type="checkbox"]:checked {
-  border-color: var(--accent);
-  background: var(--accent);
+  border-color: var(--action);
+  background: var(--action);
   color: #fff;
 }
 

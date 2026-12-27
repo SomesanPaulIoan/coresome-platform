@@ -92,13 +92,17 @@ export function AdminPage({ user }: { user: User }) {
   const notificationsView = tab === "notifications";
   const financialView = tab === "financial";
   const promotionsView = tab === "promotions";
-  const overviewView = !supportView && !notificationsView && !financialView && !promotionsView;
+  const overviewView = tab === "fleet";
+  const [page, setPage] = useState(0);
   const [error, setError] = useState("");
   const [actionInstance, setActionInstance] = useState<{
     id: string;
     name: string;
     action: "stop" | "start" | "terminate";
   } | null>(null);
+  const [suspendAccount, setSuspendAccount] = useState<{id:string; email:string} | null>(null);
+  const [auditReason, setAuditReason] = useState("");
+  const [savingStatus, setSavingStatus] = useState(false);
   const [confirmation, setConfirmation] = useState("");
   const [cacheBusy, setCacheBusy] = useState("");
   const [cacheSelections, setCacheSelections] = useState<Record<string, string>>({});
@@ -158,6 +162,29 @@ export function AdminPage({ user }: { user: User }) {
 
   const data = overview.data;
   const summary = data.infrastructure.summary;
+  const fleet = data.infrastructure.gpus;
+  const matches = (...values: unknown[]) => values.join(" ").toLowerCase().includes(search.trim().toLowerCase());
+  const customers = data.customers.filter(row=>matches(row.id,row.display_name,row.email,row.status));
+  const instances = data.instances.filter(row=>matches(row.id,row.name,row.status,row.customer_email));
+  const devices = fleet.filter(row=>matches(row.uuid,row.host_id,row.model,row.state,row.health_status));
+  const total = tab === "fleet" ? devices.length : tab === "accounts" ? customers.length : instances.length;
+  const securityEvents = tab === "events" ? data.security_events.filter(event => matches(event.action, event.outcome, event.target_id)) : [];
+  const infrastructureEvents = tab === "events" ? data.infrastructure.infrastructure_events.filter(raw => {
+    const event = raw as Record<string, unknown>;
+    return matches(event.kind, event.severity, event.message);
+  }) : [];
+  const gpuEvents = tab === "events" ? data.infrastructure.gpu_history.filter(raw => {
+    const event = raw as Record<string, unknown>;
+    return matches(event.gpu_uuid, event.reason, event.to_state, event.from_state);
+  }) : [];
+  const size = 25;
+  const offset = Math.min(page, Math.max(0, Math.ceil(total / size)-1))*size;
+  const controls = <div className="record-controls">
+    <input className="record-search" type="search" aria-label="Filter records" placeholder={tab==="fleet" ? "GPU, host, UUID or state" : "Name, email, ID or state"} value={search} onChange={e=>{setSearch(e.target.value); setPage(0);}}/>
+    <span role="status">{total ? `${offset+1}–${Math.min(offset+size,total)} of ${total}` : "No records"}</span>
+    {total>size && <><Button size="sm" variant="secondary" disabled={!offset} onClick={()=>setPage(offset/size-1)}>Previous</Button>
+      <Button size="sm" variant="secondary" disabled={offset+size>=total} onClick={()=>setPage(offset/size+1)}>Next</Button></>}
+  </div>;
   const operations = data.infrastructure.operations as Record<string, any>;
   const activeInstances = data.instances.filter((item) =>
     [
@@ -165,6 +192,7 @@ export function AdminPage({ user }: { user: User }) {
       "READY",
       "STOPPING",
       "STARTING",
+      "RESTARTING",
       "TERMINATING",
       "INTERRUPTED"
     ].includes(item.status)
@@ -196,24 +224,22 @@ export function AdminPage({ user }: { user: User }) {
     }
   }
 
-  async function setAccountStatus(
-    customerId: string,
-    status: string
-  ) {
-    let reason = "";
-    if (status === "SUSPENDED" || status === "REJECTED") {
-      reason = window.prompt("Enter the audit reason:") ?? "";
-      if (!reason.trim()) return;
-    }
+  async function setAccountStatus(customerId: string, status: "APPROVED" | "SUSPENDED", reason = "") {
+    if (savingStatus || (status === "SUSPENDED" && !reason.trim())) return;
+    setSavingStatus(true);
     setError("");
     try {
       await api(`/api/v1/admin/accounts/${customerId}/status`, {
         method: "POST",
         body: { status, reason }
       });
+      setSuspendAccount(null);
+      setAuditReason("");
       overview.reload();
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Account update failed.");
+    } finally {
+      setSavingStatus(false);
     }
   }
 
@@ -323,7 +349,7 @@ export function AdminPage({ user }: { user: User }) {
                 : financialView
                   ? "Reconcile revenue, credits, Revolut payments, invoices, exchange rates and accounting exports."
                 : promotionsView
-                  ? "Manage the invitation-only Coresome Founding Beta, generate single or bulk codes, personalize messages, review redemptions and use emergency controls."
+                  ? "Create invitations, personalize messages and review redemptions."
                 : "Infrastructure actions require confirmation and are audited."
           }
           actions={
@@ -339,14 +365,14 @@ export function AdminPage({ user }: { user: User }) {
         {error && <Notice tone="danger" title="Administrative action failed">{error}</Notice>}
         {overviewView && (
           <>
-            <Notice tone="warning" title="Public launch remains blocked">
-              {data.launch_state.blockers.length} launch gates remaining. Approved internal workloads only.
-            </Notice>
+            {data.launch_state.public_launch_blocked && <Notice tone="warning" title="Public launch remains blocked">
+              {data.launch_state.blockers.length} launch gates remaining. Access follows the current Founding Beta policy.
+            </Notice>}
             <div className="stat-grid four">
               <Stat
                 label="Hosts online"
                 value={`${summary.hosts_online ?? 0} / ${summary.hosts_total ?? 0}`}
-                detail="Agent heartbeat and certificate protected"
+                detail={`${(summary.hosts_total ?? 0) - (summary.hosts_online ?? 0)} offline`}
                 icon={<Server size={17} />}
               />
               <Stat
@@ -362,12 +388,17 @@ export function AdminPage({ user }: { user: User }) {
                 icon={<Activity size={17} />}
               />
               <Stat
-                label="Test customers"
+                label="Customers"
                 value={data.customers.filter((item) => item.role === "customer").length}
-                detail={`${data.customers.filter((item) => item.status === "APPROVED").length} approved accounts`}
+                detail={`${data.customers.filter((item) => item.role === "customer" && item.status === "APPROVED").length} approved accounts`}
                 icon={<KeyRound size={17} />}
               />
             </div>
+            {fleet.length > 0 && <div className="fleet-strip" aria-label="GPU inventory by state">
+              <strong>{fleet.length} GPUs</strong>
+              {[...new Set(fleet.map(g=>String(g.state || "Unknown")))].map(state=><span key={state}>{state.replaceAll("_"," ")} <b>{fleet.filter(g=>String(g.state || "Unknown")===state).length}</b></span>)}
+              <span>Quarantined <b>{fleet.filter(g=>g.operator_quarantine).length}</b></span>
+            </div>}
           </>
         )}
         <Tabs
@@ -387,7 +418,7 @@ export function AdminPage({ user }: { user: User }) {
           active={tab}
           onChange={(id) => {
             const nextTab = id as AdminTab;
-            setSearch("");
+            setSearch(""); setPage(0);
             if (nextTab === tab) return;
             navigate(nextTab === "fleet" ? "/admin" : `/admin?tab=${encodeURIComponent(nextTab)}`);
           }}
@@ -396,7 +427,7 @@ export function AdminPage({ user }: { user: User }) {
         {financialView && <AdminFinancialPanel />}
         {promotionsView && <AdminPromotionsPanel />}
 
-        {(tab === "accounts" || tab === "instances") && <input className="admin-search" type="search" aria-label="Filter records" placeholder="Filter by name or ID" value={search} onChange={e=>setSearch(e.target.value)}/>}
+        {(tab === "accounts" || tab === "instances") && controls}
         {tab === "fleet" && (
           <div className="admin-grid">
             <Card className="table-card wide-card location-monitor">
@@ -409,7 +440,7 @@ export function AdminPage({ user }: { user: User }) {
                   </p>
                 </div>
               </div>
-              <div className="responsive-table">
+              <div className="responsive-table" tabIndex={0}>
                 <table>
                   <thead>
                     <tr>
@@ -460,7 +491,7 @@ export function AdminPage({ user }: { user: User }) {
                   <p>Dedicated infrastructure rigs preserving stable GPU UUID identity.</p>
                 </div>
               </div>
-              <div className="responsive-table">
+              <div className="responsive-table" tabIndex={0}>
                 <table>
                   <thead>
                     <tr>
@@ -519,10 +550,10 @@ export function AdminPage({ user }: { user: User }) {
               <div className="card-heading">
                 <div>
                   <h2>GPU inventory</h2>
-                  <p>Qualification, mining, reservation, health, and telemetry.</p>
+                  {controls}
                 </div>
               </div>
-              <div className="responsive-table">
+              <div className="responsive-table" tabIndex={0}>
                 <table>
                   <thead>
                     <tr>
@@ -537,7 +568,7 @@ export function AdminPage({ user }: { user: User }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {data.infrastructure.gpus.map((raw) => {
+                    {devices.slice(offset,offset+size).map((raw) => {
                       const gpu = raw as Record<string, any>;
                       return (
                         <tr key={gpu.uuid}>
@@ -590,7 +621,7 @@ export function AdminPage({ user }: { user: User }) {
                   </p>
                 </div>
               </div>
-              <div className="responsive-table">
+              <div className="responsive-table" tabIndex={0}>
                 <table>
                   <thead>
                     <tr>
@@ -669,7 +700,7 @@ export function AdminPage({ user }: { user: User }) {
                   {formatBytes(summary.model_cache_used_bytes ?? 0)} used
                 </Badge>
               </div>
-              <div className="responsive-table">
+              <div className="responsive-table" tabIndex={0}>
                 <table role="table">
                   <thead>
                     <tr>
@@ -777,7 +808,7 @@ export function AdminPage({ user }: { user: User }) {
                     <p>Pinned public revisions with exact sizes and checksums.</p>
                   </div>
                 </div>
-                <div className="responsive-table">
+                <div className="responsive-table" tabIndex={0}>
                   <table role="table">
                     <thead>
                       <tr><th>Model</th><th>Revision</th><th>Size</th><th>State</th><th>Progress / integrity</th></tr>
@@ -840,7 +871,7 @@ export function AdminPage({ user }: { user: User }) {
                 <p>Review account verification, access and spendable credit.</p>
               </div>
             </div>
-            <div className="responsive-table">
+            <div className="responsive-table" tabIndex={0}>
               <table>
                 <thead>
                   <tr>
@@ -853,7 +884,7 @@ export function AdminPage({ user }: { user: User }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.customers.filter(row => [row.id, row.display_name].join(" ").toLowerCase().includes(search.toLowerCase())).map((customer) => (
+                  {customers.slice(offset,offset+size).map((customer) => (
                     <tr key={customer.id}>
                       <td><strong>{customer.display_name}</strong><small>{customer.email}</small></td>
                       <td><Badge>{customer.role}</Badge> <StatusBadge status={customer.status} /></td>
@@ -863,12 +894,16 @@ export function AdminPage({ user }: { user: User }) {
                       <td>
                         <div className="row-actions">
                           {customer.status !== "APPROVED" && (
-                            <Button size="sm" variant="secondary" onClick={() => setAccountStatus(customer.id, "APPROVED")}>
+                            <Button size="sm" variant="secondary" disabled={savingStatus} onClick={() => setAccountStatus(customer.id, "APPROVED")}>
                               <CheckCircle2 size={14} /> Approve
                             </Button>
                           )}
                           {customer.status !== "SUSPENDED" && customer.id !== user.id && (
-                            <Button size="sm" variant="quiet" onClick={() => setAccountStatus(customer.id, "SUSPENDED")}>
+                            <Button size="sm" variant="quiet" disabled={savingStatus} onClick={() => {
+                              setError("");
+                              setAuditReason("");
+                              setSuspendAccount({id:customer.id, email:customer.email});
+                            }}>
                               <Ban size={14} /> Suspend
                             </Button>
                           )}
@@ -891,7 +926,7 @@ export function AdminPage({ user }: { user: User }) {
                 <p>Infrastructure-interrupting actions require the exact instance ID.</p>
               </div>
             </div>
-            <div className="responsive-table">
+            <div className="responsive-table" tabIndex={0}>
               <table>
                 <thead>
                   <tr>
@@ -905,7 +940,7 @@ export function AdminPage({ user }: { user: User }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.instances.filter(row => [row.id, row.name].join(" ").toLowerCase().includes(search.toLowerCase())).map((instance) => (
+                  {instances.slice(offset,offset+size).map((instance) => (
                     <tr key={instance.id}>
                       <td><strong>{instance.name}</strong><small>{instance.id}</small></td>
                       <td>{instance.customer_email}</td>
@@ -1015,11 +1050,16 @@ export function AdminPage({ user }: { user: User }) {
 
         {tab === "events" && (
           <>
+            <div className="record-controls">
+              <input className="record-search" type="search" aria-label="Filter recent events" placeholder="Action, status, message or GPU" value={search} onChange={event => setSearch(event.target.value)} />
+              <span role="status">{securityEvents.length} account · {infrastructureEvents.length} infrastructure · {gpuEvents.length} GPU events</span>
+            </div>
             <div className="two-column event-columns">
             <Card className="table-card">
               <h2>Security and administrative events</h2>
-              <div className="event-compact-list">
-                {data.security_events.map((event) => (
+              <div className="event-compact-list" tabIndex={0}>
+                {securityEvents.length === 0 && <p>No recent events match this view.</p>}
+                {securityEvents.map((event) => (
                   <div key={event.id}>
                     <Badge tone={event.outcome === "success" ? "green" : "red"}>{event.outcome}</Badge>
                     <span><strong>{event.action}</strong><small>{event.target_id ?? "—"} · {formatDate(event.created_at)}</small></span>
@@ -1029,8 +1069,9 @@ export function AdminPage({ user }: { user: User }) {
             </Card>
             <Card className="table-card">
               <h2>Infrastructure events</h2>
-              <div className="event-compact-list">
-                {data.infrastructure.infrastructure_events.slice(0, 80).map((raw) => {
+              <div className="event-compact-list" tabIndex={0}>
+                {infrastructureEvents.length === 0 && <p>No recent events match this view.</p>}
+                {infrastructureEvents.map((raw) => {
                   const event = raw as Record<string, any>;
                   return (
                     <div key={event.id}>
@@ -1044,8 +1085,9 @@ export function AdminPage({ user }: { user: User }) {
             </div>
             <Card className="table-card">
               <h2>GPU state and health history</h2>
-              <div className="event-compact-list">
-                {data.infrastructure.gpu_history.slice(0, 120).map((raw) => {
+              <div className="event-compact-list" tabIndex={0}>
+                {gpuEvents.length === 0 && <p>No recent events match this view.</p>}
+                {gpuEvents.map((raw) => {
                   const event = raw as Record<string, any>;
                   return (
                     <div key={event.id}>
@@ -1068,6 +1110,25 @@ export function AdminPage({ user }: { user: User }) {
         )}
         {tab === "support" && <AdminSupportPanel adminId={user.id} />}
       </div>
+      <Modal
+        open={Boolean(suspendAccount)}
+        title="Suspend customer access?"
+        description="This restricts account access. The reason is recorded in the audit log."
+        onClose={() => { if (!savingStatus) setSuspendAccount(null); }}
+        footer={<>
+          <Button variant="secondary" disabled={savingStatus} onClick={() => setSuspendAccount(null)}>Cancel</Button>
+          <Button variant="danger" disabled={savingStatus || !auditReason.trim()}
+            onClick={() => suspendAccount && setAccountStatus(suspendAccount.id, "SUSPENDED", auditReason.trim())}>
+            {savingStatus ? "Suspending…" : "Suspend access"}
+          </Button>
+        </>}
+      >
+        <strong>{suspendAccount?.email}</strong>
+        <Field label="Audit reason" htmlFor="suspend-reason">
+          <textarea id="suspend-reason" required rows={3} value={auditReason} onChange={event => setAuditReason(event.target.value)} />
+        </Field>
+        {error && <Notice tone="danger" title="Suspension failed">{error}</Notice>}
+      </Modal>
       <Modal
         open={Boolean(actionInstance)}
         title={`Confirm ${actionInstance?.action ?? ""} action`}

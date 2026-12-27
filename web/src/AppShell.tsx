@@ -81,7 +81,7 @@ export function AppShell({
 }) {
   const { pathname, query } = useRouter();
   const [collapsed, setCollapsed] = useState(
-    () => window.localStorage.getItem("coresome-sidebar-collapsed") === "1",
+    () => { try { return window.localStorage.getItem("coresome-sidebar-collapsed") === "1"; } catch { return false; } },
   );
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -163,10 +163,7 @@ export function AppShell({
   function toggleCollapsed() {
     setCollapsed((current) => {
       const next = !current;
-      window.localStorage.setItem(
-        "coresome-sidebar-collapsed",
-        next ? "1" : "0",
-      );
+      try { window.localStorage.setItem("coresome-sidebar-collapsed", next ? "1" : "0"); } catch { /* session only */ }
       return next;
     });
   }
@@ -238,6 +235,27 @@ export function AppShell({
     },
   ];
   const adminDestination = "/admin";
+  const section = [...computeNav, ...accountNav, ...helpNav].find(item => isActive(pathname, item))?.label;
+  const menu = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const sidebar = document.getElementById("app-sidebar");
+    const main = document.getElementById("main-content");
+    const header = document.querySelector<HTMLElement>(".app-header");
+    sidebar?.querySelector("button")?.focus();
+    if (main) main.inert = true;
+    if (header) header.inert = true;
+    const wide = matchMedia("(min-width: 981px)");
+    const close = () => setMobileOpen(false);
+    wide.addEventListener("change", close);
+    return () => {
+      wide.removeEventListener("change", close);
+      if (main) main.inert = false;
+      if (header) header.inert = false;
+      menu.current?.focus({preventScroll:true});
+    };
+  }, [mobileOpen]);
+
 
   const sidebar = (
     <aside id="app-sidebar" className="app-sidebar" aria-label="Workspace navigation">
@@ -368,7 +386,7 @@ export function AppShell({
       <header className="app-header">
         <button
           type="button"
-          className="icon-button app-mobile-menu"
+          ref={menu} className="icon-button app-mobile-menu"
           aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
           aria-expanded={mobileOpen}
           aria-controls="app-sidebar"
@@ -378,8 +396,9 @@ export function AppShell({
         </button>
         <Logo to={adminVariant ? "/admin" : "/dashboard"} wordmark />
         <div className="app-header-context">
-          <span>{adminVariant ? "Administration" : "Customer workspace"}</span>
-          <small>{adminVariant ? "Authenticated administration" : "GPU compute console"}</small>
+          <Link to={adminVariant ? "/admin" : "/dashboard"}>{adminVariant ? "Administration" : "Workspace"}</Link>
+          <ChevronRight size={14} aria-hidden="true"/>
+          <span>{adminVariant ? (pathname.endsWith("legal-operations") ? "Legal" : "Operations") : section ?? "Create instance"}</span>
         </div>
         <div className="app-header-actions">
           <Link to="/docs" className="app-header-link" aria-label="Docs">
@@ -495,7 +514,7 @@ export function AppShell({
         />
       )}
       {sidebar}
-      <div id="main-content" className="app-content">{children}</div>
+      <div id="main-content" tabIndex={-1} className="app-content">{children}</div>
     </div>
   );
 }

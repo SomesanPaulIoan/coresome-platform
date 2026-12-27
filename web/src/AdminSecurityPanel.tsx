@@ -379,7 +379,7 @@ function EmailHealthPanel() {
             The independent Rig 2 alert monitor tests <code>alerts@coresome.eu</code>.
             Test messages are clearly labelled and are never sent to educational customers.
           </Notice>
-          <div className="responsive-table">
+          <div className="responsive-table" tabIndex={0}>
             <table>
               <thead>
                 <tr>
@@ -463,7 +463,7 @@ function EmailHealthPanel() {
             {data.failed_messages.length === 0 ? (
               <p className="muted">No failed or credential-pending messages.</p>
             ) : (
-              <div className="responsive-table">
+              <div className="responsive-table" tabIndex={0}>
                 <table>
                   <thead>
                     <tr>
@@ -944,7 +944,7 @@ export function AdminSecurityPanel({ adminEmail }: { adminEmail: string }) {
                 {groupedCategories.map(([group, entries]) => (
                   <section key={group}>
                     <h3>{group}</h3>
-                    <div className="responsive-table">
+                    <div className="responsive-table" tabIndex={0}>
                       <table>
                         <thead>
                           <tr>

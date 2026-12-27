@@ -569,6 +569,10 @@ export function DocsPortal({ pathname }: { pathname: string }) {
                   <button type="button" onClick={openSearch}><Search size={14} aria-hidden="true" /> Search docs</button>
                 </div>
               </header>
+              {article.headings.length > 1 && <details className="compact-contents" key={article.slug}>
+                <summary>On this page</summary>
+                {article.headings.filter(h => h.level === 2).map(h => <a key={h.id} href={`#${h.id}`}>{h.text}</a>)}
+              </details>}
               <DocsMarkdown source={article.content} renderDynamic={(name) => <DocsDynamic name={name} />} />
               {(previous || next) && (
                 <nav className="docs-pagination" aria-label="Previous and next articles">

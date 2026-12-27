@@ -17,7 +17,7 @@ import "./apps.css";
 const categories = [
   { id: "image", title: "Image Generation", icon: Image, preview: "/docs/benchmarks/flux-klein-observatory.jpg", description: "Create or edit images from a prompt.", templates: ["comfyui-image"] },
   { id: "video", title: "Video Generation", icon: Film, preview: "/docs/benchmarks/wan-tram-frame.jpg", description: "Animate a reference image or create a video from a story.", templates: ["comfyui-video"] },
-  { id: "llm", title: "LLM Inference", icon: BrainCircuit, description: "Chat with a model or serve it through an API.", templates: ["ollama", "vllm-cuda"] },
+  { id: "llm", title: "LLM Inference", icon: BrainCircuit, description: "Chat in Playground or run an inference server in your workspace.", templates: ["ollama", "vllm-cuda"] },
   { id: "training", title: "AI Fine-Tuning", icon: GraduationCap, description: "Adapt a model to your own data.", templates: ["pytorch-finetune", "jupyter-finetune"] },
   { id: "audio", title: "Audio & Transcription", icon: AudioLines, description: "Turn recorded speech into text.", templates: ["audio-transcribe"] },
   { id: "development", title: "AI Development", icon: Code2, description: "Build and test CUDA workloads in a notebook or terminal.", templates: ["jupyterlab", "pytorch-cuda", "ubuntu-cuda"] },
@@ -200,8 +200,10 @@ function useAppsCatalog() {
   const models = useApi<ModelCatalogResponse>("/api/v1/public/models");
   const reload = () => { apps.reload(); models.reload(); };
   useEffect(() => {
-    const timer = window.setInterval(() => { apps.reload(); models.reload(); }, 30_000);
-    return () => window.clearInterval(timer);
+    const refreshVisible = () => { if (!document.hidden) { apps.reload(); models.reload(); } };
+    const timer = window.setInterval(refreshVisible, 30_000);
+    document.addEventListener("visibilitychange", refreshVisible);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", refreshVisible); };
   }, [apps.reload, models.reload]);
   return {
     options: buildOptions(apps.data?.apps ?? [], models.data?.models ?? []),
@@ -230,7 +232,7 @@ function HardwareDetails({ configuration, quote, showLocation = true }: {
     <details className="deployment-details">
       <summary>Hardware details</summary>
       <dl className="apps-specs">
-        {hardware.gpu_count > 1 && <div><dt>Total across allocated GPUs</dt><dd>{hardware.aggregate_vram_gb} GiB</dd></div>}
+        {hardware.gpu_count > 1 && <div><dt>Distributed VRAM · separate devices</dt><dd>{hardware.aggregate_vram_gb} GiB</dd></div>}
         {model?.context_length && <div><dt>Context window</dt><dd>{model.context_length.toLocaleString()} tokens</dd></div>}
       </dl>
       {model?.parallelism && model.gpu_count > 1 && <p className="apps-measured">
@@ -366,6 +368,11 @@ export function AppsCatalogPage() {
     const priority = (item: Option) => Number(item.status !== "not_qualified") + Number(Boolean(creativeProfile(item)));
     return priority(right) - priority(left);
   });
+  const [search, setSearch] = useState("");
+  useEffect(() => setSearch(""), [category?.id]);
+  const matches = (item: Option) => [optionName(item), item.category.title, interfaceName(item), item.model?.family]
+    .join(" ").toLowerCase().includes(search.trim().toLowerCase());
+  const shown = (category ? options : catalog.options).filter(matches);
   const [sort, setSort] = useState<SetupSort>("availability");
   const groups = setupGroups(selected?.configurations ?? [], sort);
   const heading = useRef<HTMLDivElement>(null);
@@ -391,18 +398,24 @@ export function AppsCatalogPage() {
       </div>
       {catalog.error && <ErrorState title="Applications unavailable" message={catalog.error.message} retry={catalog.reload} />}
       {!catalog.ready && !catalog.error && <LoadingBlock label="Checking applications and model availability" />}
-      {catalog.ready && !category && <nav className="apps-jobs" aria-label="Applications">
+      {catalog.ready && !selected && <div className="model-search">
+        <input type="search" aria-label="Search models and environments" placeholder="Find a model or environment" value={search} onChange={e => setSearch(e.target.value)}/>
+        <span role="status">{search && `${shown.length} results`}</span>
+        <Link to="/docs/model-catalog">Model catalog <ArrowRight size={14}/></Link>
+      </div>}
+      {catalog.ready && !category && !search && <nav className="apps-jobs" aria-label="Applications">
         {visibleCategories.map((item) => <Link key={item.id} to={`/apps/${item.id}`}>
           <div className="apps-job-visual">
             <span className="app-card-icon"><item.icon size={22} /></span>
             {item.preview && <img src={item.preview} alt="" decoding="async" />}
           </div>
           <strong>{item.title}</strong><span>{item.description}</span>
-          <span className="apps-category-action">{item.id === "development" ? "Explore environments" : "Explore models"} <ArrowRight size={15} /></span>
+          <span className="apps-category-action">{catalog.options.filter(o => o.category === item && o.status !== "not_qualified").length} {item.id === "development" ? "environments" : "models"} <ArrowRight size={15} /></span>
         </Link>)}
       </nav>}
-      {catalog.ready && category && !selected && <section className="apps-stage apps-models" aria-label={`${category.title} choices`}>
-        {options.map((option) => <ModelCard key={option.id} option={option} />)}
+      {catalog.ready && (category || search) && !selected && <section className="apps-stage apps-models" aria-label={`${category?.title ?? "Search"} choices`}>
+        {!shown.length && <p>No matches. Try a model family or clear your search.</p>}
+        {shown.map((option) => <ModelCard key={option.id} option={option} />)}
       </section>}
       {catalog.ready && category && selected && <section className="apps-stage" aria-labelledby="apps-configs">
         <div className="apps-section-heading">
@@ -471,7 +484,7 @@ export function AppDeployPage({ user }: { user: User | null }) {
   const inFlight = useRef(false);
 
   async function deploy() {
-    if (!user?.can_deploy || !option || !configuration || !available || !quote || lookup.loading || inFlight.current || !automaticName.reservationToken) return;
+    if (!user?.can_deploy || !option || !configuration || !available || !quote || lookup.loading || inFlight.current || !automaticName.name.trim() || !automaticName.reservationToken) return;
     inFlight.current = true;
     setBusy(true);
     setFailure("");
@@ -517,7 +530,9 @@ export function AppDeployPage({ user }: { user: User | null }) {
         {quote && <div className="apps-review-price"><strong>{formatUsd(quote.totals.per_hour_usd, 4)}/hr</strong>
           <p>GPU billing begins when the instance is ready.</p>
           <p>{quote.stopped_totals.per_hour_usd === 0 ? "$0 ongoing charge when stopped under the current workspace retention policy." : `${formatUsd(quote.stopped_totals.per_hour_usd, 6)}/hr when stopped.`}</p>
-          {automaticName.name && <p>Instance name · <strong>{automaticName.name}</strong></p>}
+          {user?.can_deploy && <label className="field">Instance name
+            <input maxLength={80} aria-busy={automaticName.loading} value={automaticName.name} onChange={event=>automaticName.setName(event.target.value)} />
+          </label>}
         </div>}
         {!user && quote && <LinkButton to={`/login?next=${encodeURIComponent(location)}`}>Sign in to deploy <ArrowRight size={16} /></LinkButton>}
         {user && !user.can_deploy && <p role="status">{user.email_verified ? "Your account needs approval before you can deploy." : "Verify your email before deploying."}</p>}
@@ -525,7 +540,7 @@ export function AppDeployPage({ user }: { user: User | null }) {
         {lookup.error && <ErrorState title="Deployment quote unavailable" message={lookup.error.message} retry={lookup.reload} />}
         {candidateQuote && !quote && <ErrorState title="Deployment quote changed" message="Refresh to review a quote for this configuration." retry={lookup.reload} />}
         {automaticName.error && <ErrorState title="Instance name unavailable" message={automaticName.error} retry={automaticName.retry} />}
-        {user?.can_deploy && <Button disabled={busy || lookup.loading || !quote?.quote_signature || !automaticName.reservationToken} onClick={() => void deploy()}>
+        {user?.can_deploy && <Button disabled={busy || lookup.loading || !quote?.quote_signature || !automaticName.name.trim() || !automaticName.reservationToken} onClick={() => void deploy()}>
           <Rocket size={16} />{busy ? "Submitting…" : "Deploy application"}
         </Button>}
       </Card>}

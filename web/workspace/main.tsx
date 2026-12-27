@@ -4,6 +4,8 @@ import { RouterProvider } from "../src/router";
 import { WorkspacePage } from "../src/WorkspacePage";
 import { applyTheme, initializeThemeSync, preferredTheme } from "../src/theme";
 import "../src/styles.css";
+import "../src/tokens.css";
+import "../src/product.css";
 
 applyTheme(preferredTheme());
 initializeThemeSync();

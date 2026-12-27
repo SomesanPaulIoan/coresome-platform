@@ -92,6 +92,8 @@
     show($("creator-scene-seed").closest("label"), managedProjects);
     show($("creator-caption-fields"), editedExports);
     show($("creator-export-settings"), editedExports);
+    show($("caption-tool"), editedExports);
+    show($("audio-tool"), editedExports);
     if (caps.advanced_exports) {
       for (const [id, value] of [["creator-export-resolution", "2160"], ["creator-export-fps", "60"]]) {
         $(id).querySelector('option[value="' + value + '"]').hidden = false;
@@ -435,7 +437,7 @@
       $("creator-screen").replaceChildren(video);
       $("creator-preview-state").textContent = settings.title;
       $("creator-preview-details").replaceChildren(
-        node("span", `${output.width} × ${output.height}`), node("span", clipSeconds(output.frames, output.fps)),
+        node("span", `${job.kind === "video" ? "Native" : job.kind === "loop" ? "Looped output" : "Output"} · ${output.width} × ${output.height}`), node("span", clipSeconds(output.frames, output.fps)),
         node("span", `${output.frames} frames · ${output.fps} fps`), node("span", bytes(output.bytes)),
         node("span", new Date(job.finished_at * 1000).toLocaleString()),
       );
@@ -627,6 +629,8 @@
 
     function setMode(next) {
       mode = next;
+      show($("timeline-panel"), next === "studio");
+      if (next === "simple" || project) updateDraft();
       $("creator-simple-mode").setAttribute("aria-pressed", String(next === "simple"));
       $("creator-studio-mode").setAttribute("aria-pressed", String(next === "studio"));
       show($("creator-simple"), next === "simple");
@@ -685,7 +689,25 @@
       return project.scenes[activeScene];
     }
 
+    function updateDraft() {
+      const studio = mode === "studio";
+      if (studio && !project) return;
+      if (studio) {
+        const frames = project.scenes.reduce((sum, item) => sum + Number(item.length), 0);
+        $("timeline-duration").textContent = project.scenes.length + " clips · " + clipSeconds(frames, caps.fps) + " planned";
+      }
+      if (!$("clip-draft")) return;
+      let settings;
+      try { settings = studio ? projectCanvas.settings() : simpleCanvas.settings(); }
+      catch { $("draft-format").textContent = "Choose a supported canvas"; return; }
+      const frames = studio ? scene().length : settings.length;
+      $("draft-format").textContent = settings.width + " × " + settings.height + " · " + caps.fps + " fps · " + clipSeconds(frames, caps.fps);
+      const prompt = studio ? scene().visual_prompt || project.instruction : $("creator-prompt").value;
+      $("draft-copy").textContent = prompt || (studio ? "Plan a storyboard or edit a scene to begin." : "Describe a shot to plan your first clip.");
+    }
+
     function renderTimeline(focusId) {
+      updateDraft();
       const timeline = $("creator-timeline");
       const focused = focusId || document.activeElement?.dataset.sceneId;
       timeline.replaceChildren();
@@ -735,7 +757,7 @@
           image.src = media(shot.job.output.last_frame_url);
           frame.replaceChildren(image);
         }
-        card.append(frame, document.createTextNode(" "), node("strong", title), document.createTextNode(" "), node("small", state));
+        card.append(frame, document.createTextNode(" "), node("strong", title), document.createTextNode(" "), node("small", state + " · " + clipSeconds(shot.length, caps.fps)));
         timeline.append(card);
         const visibleName = card.innerText.trim().replace(/\s+/g, " ");
         card.setAttribute("aria-label", visibleName.startsWith(`Scene ${index + 1}`) ? visibleName
@@ -821,6 +843,7 @@
     }
 
     function changed() {
+      updateDraft();
       projectEdit++;
       dirty = true;
       renderSceneStatus();
@@ -1227,12 +1250,15 @@
       scene().fit = fit;
       changed();
     });
-    const simpleCanvas = canvas($("creator-simple-canvas"), () => {}, true);
+    const simpleCanvas = canvas($("creator-simple-canvas"), () => queueMicrotask(updateDraft), true);
+    $("creator-prompt").addEventListener("input", updateDraft);
+    queueMicrotask(updateDraft);
     const projectCanvas = canvas($("creator-project-canvas"), () => {
       const lengths = projectCanvas.lengths();
       if (lengths.length) {
         for (const shot of project.scenes) if (!lengths.includes(shot.length)) shot.length = lengths[0];
       }
+      renderTimeline();
       loadSceneFields();
       updateStoryLength();
       changed();
@@ -1244,6 +1270,7 @@
       const expanded = event.currentTarget.getAttribute("aria-expanded") === "true";
       event.currentTarget.setAttribute("aria-expanded", String(!expanded));
       openFiles(!expanded);
+      if (!expanded) $("files-title").scrollIntoView({block:"start"});
     });
     $("creator-simple").addEventListener("submit", (event) => {
       event.preventDefault();
@@ -1334,7 +1361,7 @@
         changed();
       });
     }
-    $("creator-scene-length").addEventListener("change", (event) => { scene().length = Number(event.target.value); changed(); });
+    $("creator-scene-length").addEventListener("change", (event) => { scene().length = Number(event.target.value); renderTimeline(); changed(); });
     $("creator-scene-seed").addEventListener("input", (event) => {
       scene().seed = event.target.value === "" ? null : event.target.valueAsNumber;
       changed();

@@ -20,7 +20,7 @@ import {
   newIdempotencyKey,
 } from "./api";
 import {
-  Badge,
+  Badge, SectionLinks,
   Button,
   Card,
   EmptyState,
@@ -652,10 +652,11 @@ export function AdminFinancialPanel() {
         {data.revenue.payment_processing_fees.reason}. Fees are not deduced or estimated until a reconciled Revolut statement is imported.
       </Notice>
 
+            <SectionLinks label="Financial operations" sections={{"section-notifications": "Notifications", "section-tax": "Tax", "section-exports": "Exports", "section-payments": "Payments", "section-invoices": "Invoices", "section-balances": "Balances", "section-revenue": "Revenue", "section-health": "Health"}}/>
       <Card className="admin-financial-card">
         <div className="card-heading">
           <div>
-            <h2>Usage-aware balance notifications</h2>
+            <h2 id="section-notifications">Usage-aware balance notifications</h2>
             <p>Warnings are sent only during billable usage. Sender: {balanceSettings.data?.sender ?? "Coresome Billing <billing@coresome.eu>"}.</p>
           </div>
         </div>
@@ -682,7 +683,7 @@ export function AdminFinancialPanel() {
       <Card className="table-card admin-financial-card">
         <div className="card-heading">
           <div>
-            <h2>Fiscal threshold monitoring</h2>
+            <h2 id="section-tax">Fiscal threshold monitoring</h2>
             <p>Proactive alerts combine completed Coresome sales, optional company-wide turnover from other activities and official BNR conversion where needed. Monitoring never changes checkout eligibility.</p>
           </div>
           <Button variant="quiet" onClick={fiscalThresholds.reload} disabled={fiscalThresholds.loading}><RefreshCw size={14} /> Refresh</Button>
@@ -694,7 +695,7 @@ export function AdminFinancialPanel() {
             <Notice tone={thresholdData.owner_alert_recipient_configured ? "info" : "warning"} title={`${thresholdData.period_key} calendar-period monitoring`}>
               Alerts are queued through {thresholdData.sender}. {thresholdData.owner_alert_recipient_configured ? "The private owner recipient is configured." : "No private owner alert recipient is configured."}
             </Notice>
-            <div className="responsive-table">
+            <div className="responsive-table" tabIndex={0}>
               <table>
                 <thead><tr><th>Threshold</th><th>Measured</th><th>Projection</th><th>Alert state</th><th>Legal action</th><th></th></tr></thead>
                 <tbody>
@@ -746,7 +747,7 @@ export function AdminFinancialPanel() {
         ) : (checkoutPolicies.data.groups ?? []).length === 0 ? (
           <EmptyState title="No commercial groups" description="No billing category can quote until an active commercial group is recorded." />
         ) : (
-          <div className="responsive-table">
+          <div className="responsive-table" tabIndex={0}>
             <table>
               <thead><tr><th>Group</th><th>Scope</th><th>Currency</th><th>Availability</th><th>Policy</th><th>Prerequisite or exception</th></tr></thead>
               <tbody>
@@ -771,7 +772,7 @@ export function AdminFinancialPanel() {
 
       <Card className="table-card admin-financial-card">
         <div className="card-heading">
-          <div><h2>Accounting exports</h2><p>Authenticated private CSV downloads. Every export is written to the administrator audit log.</p></div>
+          <div><h2 id="section-exports">Accounting exports</h2><p>Authenticated private CSV downloads. Every export is written to the administrator audit log.</p></div>
           <Button variant="quiet" onClick={overview.reload}><RefreshCw size={15} /> Refresh</Button>
         </div>
         <div className="admin-export-grid">
@@ -792,9 +793,9 @@ export function AdminFinancialPanel() {
 
       <div className="admin-financial-grid">
         <Card className="table-card admin-financial-card">
-          <div className="card-heading"><div><h2>Payment orders</h2><p>Revolut lifecycle, pending payments and failures. Refunds require explicit confirmation.</p></div></div>
+          <div className="card-heading"><div><h2 id="section-payments">Payment orders</h2><p>Revolut lifecycle, pending payments and failures. Refunds require explicit confirmation.</p></div></div>
           {data.orders.length === 0 ? <EmptyState icon={<ReceiptText size={26} />} title="No payment orders" description="Verified and pending Revolut orders will appear here." /> : (
-            <div className="responsive-table">
+            <div className="responsive-table" tabIndex={0}>
               <table>
                 <thead><tr><th>Customer</th><th>Credits</th><th>Payment</th><th>Status</th><th>Created</th><th></th></tr></thead>
                 <tbody>
@@ -817,7 +818,7 @@ export function AdminFinancialPanel() {
         <Card className="table-card admin-financial-card">
           <div className="card-heading"><div><h2>Revolut webhook delivery</h2><p>Verified signed deliveries, retry state and exact duplicate suppression. Secret material and raw callback bodies are never exposed.</p></div></div>
           {data.webhooks.length === 0 ? <EmptyState icon={<RefreshCw size={26} />} title="No webhook deliveries" description="Real signed Revolut events will appear here after production activation." /> : (
-            <div className="responsive-table">
+            <div className="responsive-table" tabIndex={0}>
               <table>
                 <thead><tr><th>Received</th><th>Event</th><th>Order / reference</th><th>Outcome</th><th>Duplicates</th><th>Processing note</th></tr></thead>
                 <tbody>
@@ -840,7 +841,7 @@ export function AdminFinancialPanel() {
         <Card className="table-card admin-financial-card">
           <div className="card-heading"><div><h2>Payment lifecycle audit</h2><p>Server-side order transitions, webhook reconciliation, refunds and disputes without customer payment credentials.</p></div></div>
           {data.payment_events.length === 0 ? <EmptyState icon={<ReceiptText size={26} />} title="No payment lifecycle events" description="Order creation and verified provider transitions appear here." /> : (
-            <div className="responsive-table">
+            <div className="responsive-table" tabIndex={0}>
               <table>
                 <thead><tr><th>Time</th><th>Reference</th><th>Event</th><th>Actor</th><th>Outcome</th><th>Detail</th></tr></thead>
                 <tbody>
@@ -861,9 +862,9 @@ export function AdminFinancialPanel() {
         </Card>
 
         <Card className="table-card admin-financial-card admin-financial-invoice-card">
-          <div className="card-heading"><div><h2>Invoice management</h2><p>Durable fiscal queue. Ambiguous provider outcomes cannot be blindly retried.</p></div></div>
+          <div className="card-heading"><div><h2 id="section-invoices">Invoice management</h2><p>Durable fiscal queue. Ambiguous provider outcomes cannot be blindly retried.</p></div></div>
           {data.invoices.length === 0 ? <EmptyState icon={<FileText size={26} />} title="No invoices" description="Invoice records appear after verified payments." /> : (
-            <div className="responsive-table">
+            <div className="responsive-table" tabIndex={0}>
               <table>
                 <thead><tr><th>Invoice</th><th>Customer</th><th>Total</th><th>Status</th><th>PDF / email</th><th></th></tr></thead>
                 <tbody>
@@ -906,9 +907,9 @@ export function AdminFinancialPanel() {
         </Card>
 
         <Card className="table-card admin-financial-card">
-          <div className="card-heading"><div><h2>Customer credit balances</h2><p>Paid credits and expiring promotional credits come from separate append-only ledgers.</p></div></div>
+          <div className="card-heading"><div><h2 id="section-balances">Customer credit balances</h2><p>Paid credits and expiring promotional credits come from separate append-only ledgers.</p></div></div>
           {data.customer_balances.length === 0 ? <EmptyState title="No customer wallets" description="No customer real-credit balances exist yet." /> : (
-            <div className="responsive-table">
+            <div className="responsive-table" tabIndex={0}>
               <table>
                 <thead><tr><th>Customer</th><th>Paid</th><th>Promotional</th><th>Spendable</th><th>Account</th><th></th></tr></thead>
                 <tbody>
@@ -929,9 +930,9 @@ export function AdminFinancialPanel() {
         </Card>
 
         <Card className="table-card admin-financial-card">
-          <div className="card-heading"><div><h2>Revenue per rig</h2><p>Finalized GPU usage and any storage billed under historical pricing, by physical host.</p></div></div>
+          <div className="card-heading"><div><h2 id="section-revenue">Revenue per rig</h2><p>Finalized GPU usage and any storage billed under historical pricing, by physical host.</p></div></div>
           {Object.keys(data.revenue_by_rig).length === 0 ? <EmptyState title="No real service revenue yet" description="Real GPU and storage consumption will be grouped by rig." /> : (
-            <div className="responsive-table">
+            <div className="responsive-table" tabIndex={0}>
               <table>
                 <thead><tr><th>Rig</th><th>GPU rental</th><th>Storage</th><th>Total consumed</th></tr></thead>
                 <tbody>
@@ -946,7 +947,7 @@ export function AdminFinancialPanel() {
 
         <Card className="table-card admin-financial-card">
           <div className="card-heading"><div><h2>GPU utilization and revenue</h2><p>Current state from scheduler telemetry plus real GPU rental consumption attributed by GPU UUID.</p></div></div>
-          <div className="responsive-table">
+          <div className="responsive-table" tabIndex={0}>
             <table>
               <thead><tr><th>GPU UUID</th><th>Rig</th><th>State</th><th>Utilization</th><th>Power / temp</th><th>GPU revenue</th></tr></thead>
               <tbody>
@@ -971,7 +972,7 @@ export function AdminFinancialPanel() {
         <Card className="table-card admin-financial-card">
           <div className="card-heading"><div><h2>Exchange-rate history</h2><p>Verified official BNR USD/RON publications stored with retrieval timestamps and response hashes.</p></div></div>
           {data.exchange_rates.length === 0 ? <EmptyState icon={<Landmark size={26} />} title="No BNR rates stored" description="Romanian checkout quotes will disable until a valid official rate is available." /> : (
-            <div className="responsive-table">
+            <div className="responsive-table" tabIndex={0}>
               <table>
                 <thead><tr><th>Publication</th><th>Rate</th><th>Retrieved</th><th>Source hash</th></tr></thead>
                 <tbody>
@@ -986,7 +987,7 @@ export function AdminFinancialPanel() {
       </div>
 
       <Card className="admin-financial-health">
-        <div className="card-heading"><div><h2>Payment integration health</h2><p>Feature flags, secret availability and invoice provider readiness. Secret values are never included.</p></div></div>
+        <div className="card-heading"><div><h2 id="section-health">Payment integration health</h2><p>Feature flags, secret availability and invoice provider readiness. Secret values are never included.</p></div></div>
         <div className="admin-health-grid">
           <div><span>Payments enabled</span><Badge tone={data.integration_health.payments_enabled ? "green" : "amber"}>{String(data.integration_health.payments_enabled)}</Badge></div>
           <div><span>Checkout enabled</span><Badge tone={data.integration_health.checkout_enabled ? "green" : "amber"}>{String(data.integration_health.checkout_enabled)}</Badge></div>

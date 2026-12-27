@@ -356,7 +356,7 @@ export function FounderNotificationsPanel() {
 
           <section className="founder-settings-section">
             <h3>Notification categories</h3>
-            <div className="responsive-table">
+            <div className="responsive-table" tabIndex={0}>
               <table>
                 <thead>
                   <tr><th>Event</th><th>Enabled</th><th>Delivery</th><th>Policy</th></tr>
@@ -476,7 +476,7 @@ export function FounderNotificationsPanel() {
             {data.history.length === 0 ? (
               <EmptyState title="No founder notifications yet" description="Activity and controlled test messages will appear here after they are generated." />
             ) : (
-              <div className="responsive-table">
+              <div className="responsive-table" tabIndex={0}>
                 <table>
                   <thead>
                     <tr><th>Event</th><th>Recipient</th><th>Status</th><th>Attempts</th><th>Time</th><th /></tr>

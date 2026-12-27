@@ -774,9 +774,9 @@ export function AdminPromotionsPanel() {
                   <code>{invitation.invite_code}</code>
                   <code>{invitation.share_url}</code>
                   <div className="promotion-actions">
-                    <Button variant="secondary" size="sm" onClick={() => copyText(invitation.invite_code ?? "", "Invitation code")}><Copy size={14} /> Copy code</Button>
-                    <Button variant="secondary" size="sm" onClick={() => copyText(invitation.share_url ?? "", "Invitation link")}><Link2 size={14} /> Copy link</Button>
-                    <Button variant="secondary" size="sm" onClick={() => copyText(renderInvitationMessage(activeMessageTemplate, invitation.share_url ?? ""), "Invitation message")}><MessageSquareText size={14} /> Copy message</Button>
+                    <Button variant="secondary" size="sm" disabled={!invitation.invite_code} onClick={() => copyText(invitation.invite_code ?? "", "Invitation code")}><Copy size={14} /> Copy code</Button>
+                    <Button variant="secondary" size="sm" disabled={!invitation.share_url} onClick={() => copyText(invitation.share_url ?? "", "Invitation link")}><Link2 size={14} /> Copy link</Button>
+                    <Button variant="secondary" size="sm" disabled={!invitation.share_url} onClick={() => copyText(renderInvitationMessage(activeMessageTemplate, invitation.share_url ?? ""), "Invitation message")}><MessageSquareText size={14} /> Copy message</Button>
                     <Button variant="secondary" size="sm" onClick={() => { setCopyNotice(""); setMessagePreview({ invitation, message: renderInvitationMessage(activeMessageTemplate, invitation.share_url ?? "") }); }}><Search size={14} /> Preview message</Button>
                   </div>
                 </div>
@@ -892,7 +892,7 @@ export function AdminPromotionsPanel() {
           ) : (
             <>
               <p className="field-hint">Showing {history.invitations.length.toLocaleString()} of {history.total_matching.toLocaleString()} matching invitations ({history.total_for_campaign.toLocaleString()} total in this campaign).</p>
-              <div className="responsive-table">
+              <div className="responsive-table" tabIndex={0}>
                 <table>
                   <thead><tr><th>Recipient / label</th><th>Status</th><th>Expiration</th><th>Redemption</th><th /></tr></thead>
                   <tbody>

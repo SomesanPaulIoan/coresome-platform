@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import {
   Activity,
+  AppWindow,
   ArrowRight,
   BadgeDollarSign,
   BookOpen,
@@ -230,12 +231,12 @@ function OverviewPanel({ user }: { user: User }) {
     <main className="app-page overview-page">
       <div className="app-page-container">
         <PageHeader
-          eyebrow="Compute"
+          eyebrow="Overview"
           title={`Welcome back, ${user.display_name}`}
-          description="Review active capacity, service-credit spend, and the next action for your account."
           actions={
             <>
               <LinkButton to="/dashboard/support?feedback=dashboard" variant="secondary">Beta feedback</LinkButton>
+              <LinkButton to="/apps" variant="secondary"><AppWindow size={16}/> Launch an app</LinkButton>
               <LinkButton to="/deploy">
                 <Plus size={16} /> Deploy GPU
               </LinkButton>
@@ -260,73 +261,32 @@ function OverviewPanel({ user }: { user: User }) {
               </div>
             )}
             <div className="stat-grid four">
-              <Stat
-                label="Running instances"
-                value={summary.running_instances}
-                detail={`${summary.stopped_workspaces ?? 0} stopped workspace${summary.stopped_workspaces === 1 ? "" : "s"} retaining storage only`}
-                icon={<Activity size={17} />}
-              />
-              <Stat
-                label="Reserved GPUs"
-                value={summary.reserved_gpus}
-                detail="Held only by running or transitioning compute"
-                icon={<Gauge size={17} />}
-              />
-              <Stat
-                label="Spendable credit"
-                value={formatUsd(summary.balance_usd)}
-                detail={`${formatUsd(summary.paid_balance_usd ?? 0)} paid · ${formatUsd(summary.promotional_balance_usd ?? 0)} promotional · ${formatUsd(summary.open_usage_usd, 4)} pending`}
-                icon={<CircleDollarSign size={17} />}
-              />
-              <Stat
-                label="Current hourly cost"
-                value={`${formatUsd(summary.current_spending_rate_usd, 4)}/h`}
-                detail="Current rate under accepted quotes"
-                icon={<BadgeDollarSign size={17} />}
-              />
+              <Stat label="Available credit" value={formatUsd(summary.available_after_open_usage_usd)}
+                detail={`${formatUsd(summary.balance_usd)} total · ${formatUsd(summary.open_usage_usd, 4)} pending`}
+                icon={<CircleDollarSign size={17} />} />
+              <Stat label="Current hourly cost" value={`${formatUsd(summary.current_spending_rate_usd, 4)}/h`}
+                detail={summary.estimated_remaining_seconds == null ? "No active spending" : `Estimated time left · ${formatRemaining(summary.estimated_remaining_seconds)}`}
+                icon={<BadgeDollarSign size={17} />} />
+              <Stat label="Running instances" value={summary.running_instances}
+                detail={`${summary.stopped_workspaces ?? 0} stopped · files retained`} icon={<Activity size={17} />} />
+              <Stat label="Reserved GPUs" value={summary.reserved_gpus}
+                detail="Running or changing state" icon={<Gauge size={17} />} />
             </div>
-            <Card className="overview-runway">
-              <div>
-                <p className="eyebrow">Service-credit runway</p>
-                <h2>{formatRemaining(summary.estimated_remaining_seconds)}</h2>
-                <p>
-                  At the current reserved spending rate, after outstanding open
-                  usage. This estimate is not a payment or billing guarantee.
-                </p>
-              </div>
-              <dl>
-                <div>
-                  <dt>After open usage</dt>
-                  <dd>{formatUsd(summary.available_after_open_usage_usd)}</dd>
-                </div>
-                <div>
-                  <dt>Reserved rate</dt>
-                  <dd>{formatUsd(summary.current_spending_rate_usd, 4)}/hour</dd>
-                </div>
-                <div>
-                  <dt>Support</dt>
-                  <dd>{summary.support_unread_count ? `${summary.support_unread_count} unread repl${summary.support_unread_count === 1 ? "y" : "ies"}` : "No unread replies"}</dd>
-                </div>
-              </dl>
-            </Card>
+            <div className="credit-rail">
+              <span>{formatUsd(summary.paid_balance_usd ?? 0)} purchased · {formatUsd(summary.promotional_balance_usd ?? 0)} promotional</span>
+              <Link className="inline-link" to="/dashboard/billing">Manage credit <ArrowRight size={15}/></Link>
+            </div>
             {overview.data.recent_instances.length === 0 ? (
               <div className="overview-empty-grid">
                 <Card className="overview-onboarding">
                   <span className="icon-tile"><Server size={21} /></span>
                   <p className="eyebrow">First deployment</p>
                   <h2>Launch your first GPU instance</h2>
-                  <p>
-                    Choose live capacity, select a preconfigured AI environment,
-                    and connect from the browser without a personal SSH key.
-                  </p>
-                  <ol>
-                    <li>Choose an available GPU configuration and environment.</li>
-                    <li>Review the hourly quote with CPU, RAM and local SSD included.</li>
-                    <li>Connect when the instance is ready. Stop the instance to end compute charges.</li>
-                  </ol>
+                  <p>Start with a task and compare tested setups, or pick your own hardware. Review the hourly price before you launch.</p>
                   <div className="overview-onboarding-actions">
-                    <LinkButton to="/gpus">Browse GPUs <ArrowRight size={15} /></LinkButton>
-                    <LinkButton to="/docs" variant="secondary"><BookOpen size={15} /> Quickstart</LinkButton>
+                    <LinkButton to="/apps">Choose an app <ArrowRight size={15} /></LinkButton>
+                    <LinkButton to="/gpus" variant="secondary">Browse GPUs</LinkButton>
+                    <LinkButton to="/docs/quickstart" variant="quiet"><BookOpen size={15} /> Quickstart</LinkButton>
                   </div>
                 </Card>
                 <Card className="overview-activity-card">
@@ -347,7 +307,7 @@ function OverviewPanel({ user }: { user: User }) {
                     <div><h2>Recent instances</h2><p>Latest deployments and their accumulated service cost.</p></div>
                     <Link to="/dashboard/instances" className="inline-link">All instances <ArrowRight size={14} /></Link>
                   </div>
-                  <div className="responsive-table">
+                  <div className="responsive-table" tabIndex={0}>
                     <table>
                       <thead><tr><th>Instance</th><th>State</th><th>GPUs</th><th>Hourly</th><th>Accumulated</th><th /></tr></thead>
                       <tbody>
@@ -356,8 +316,8 @@ function OverviewPanel({ user }: { user: User }) {
                             <td><Link to={`/dashboard/instances/${instance.id}`}><strong>{instance.name}</strong></Link><small>{formatDate(instance.created_at)}</small></td>
                             <td><StatusBadge status={instance.status} /></td>
                             <td>{formatGpuModels(instance.gpu.models, instance.gpu.model, instance.gpu.count)}</td>
-                            <td>{formatUsd(instance.hourly_estimate_usd, 4)}</td>
-                            <td>{formatUsd(instance.estimated_cost_usd, 4)}</td>
+                            <td data-label="USD per hour">{formatUsd(instance.current_hourly_estimate_usd ?? instance.hourly_estimate_usd, 4)}</td>
+                            <td data-label="Accumulated USD">{formatUsd(instance.estimated_cost_usd, 4)}</td>
                             <td><Link to={`/dashboard/instances/${instance.id}`} className="row-link" aria-label={`Open ${instance.name}`}><ArrowRight size={16} /></Link></td>
                           </tr>
                         ))}
@@ -395,7 +355,7 @@ function ActivityList({ events }: { events: AuditEvent[] }) {
             <span className={`activity-dot ${event.outcome === "success" ? "success" : "failed"}`} />
             <div>
               <strong>{eventLabel(event.action)}</strong>
-              <small>{detail || targetLabel(event.target_type)} · {formatDate(event.created_at)}</small>
+              <small>{event.outcome === "success" ? "Succeeded" : event.outcome} · {detail || targetLabel(event.target_type)} · {formatDate(event.created_at)}</small>
             </div>
           </div>
         );
@@ -435,9 +395,9 @@ function InstancesPanel({ user }: { user: User }) {
     },
     poll: instances.reload,
   });
-  const visible = includeHistory
-    ? all
-    : all.filter((instance) => ACTIVE_STATUSES.has(instance.status));
+  const [filter, setFilter] = useState("");
+  const visible = all.filter(item => (includeHistory || ACTIVE_STATUSES.has(item.status)) &&
+    [item.name, item.status, item.gpu.model, item.location, item.template_id].join(" ").toLowerCase().includes(filter.trim().toLowerCase()));
   const running = all.filter((instance) => instance.status === "READY");
   const stopped = all.filter((instance) => instance.status === "STOPPED");
   const reservedGpus = all
@@ -462,7 +422,7 @@ function InstancesPanel({ user }: { user: User }) {
         <PageHeader
           eyebrow="Compute"
           title="Instances"
-          description="Manage GPU allocations, open browser tools, review costs, and inspect monitoring."
+          description="Open a workspace or select an instance to manage access, costs and lifecycle."
           actions={
             <>
               <Button variant="secondary" onClick={instances.reload} disabled={instances.loading}><RefreshCw size={15} /> Refresh</Button>
@@ -473,7 +433,7 @@ function InstancesPanel({ user }: { user: User }) {
         <AccountGate user={user} />
         <div className="stat-grid four">
           <Stat label="Running" value={running.length} detail="Ready for interactive work" icon={<Activity size={17} />} />
-          <Stat label="Stopped workspaces" value={stopped.length} detail="Files retained · full reserved SSD billed · no GPU reservation" icon={<Clock3 size={17} />} />
+          <Stat label="Stopped workspaces" value={stopped.length} detail="Files retained · rates follow your quote" icon={<Clock3 size={17} />} />
           <Stat label="Reserved GPUs" value={reservedGpus} detail="Held only by active compute" icon={<Gauge size={17} />} />
           <Stat label="Current hourly cost" value={formatUsd(all.filter((item) => ["READY", "STOPPED"].includes(item.status)).reduce((sum, item) => sum + (item.current_hourly_estimate_usd ?? item.hourly_estimate_usd), 0), 4)} detail="Current charges under accepted quotes" icon={<BadgeDollarSign size={17} />} />
         </div>
@@ -481,9 +441,10 @@ function InstancesPanel({ user }: { user: User }) {
         <Card className="table-card instance-list">
           <div className="card-heading">
             <div>
-              <h2>Your GPU allocations</h2>
-              <p>Storage-only Stop releases compute and retains encrypted files subject to your accepted quote and the retention policy. Terminate permanently removes the workspace.</p>
+              <h2>Your instances</h2>
+              <p>Stop keeps your encrypted files under your retention policy. Terminate deletes them permanently.</p>
             </div>
+            <input type="search" className="record-search" aria-label="Find instances" placeholder="Name, GPU, location or state" value={filter} onChange={e=>setFilter(e.target.value)}/>
             <label className="check-control">
               <input type="checkbox" checked={includeHistory} onChange={(event) => setIncludeHistory(event.target.checked)} />
               Include terminated
@@ -494,9 +455,9 @@ function InstancesPanel({ user }: { user: User }) {
           {instances.data && !instances.loading && visible.length === 0 && (
             <EmptyState
               icon={<Server size={28} />}
-              title={includeHistory ? "No instances yet" : "No active instances"}
-              description="Choose a GPU and environment, then open the terminal directly in your browser."
-              action={<LinkButton to="/gpus">Browse GPU Cloud</LinkButton>}
+              title={filter ? "No matching instances" : includeHistory ? "No instances yet" : "No active instances"}
+              description={filter ? "Try a different GPU or clear your search." : "Choose a GPU and environment, then open the terminal directly in your browser."}
+              action={filter ? <Button onClick={()=>setFilter("")}>Clear search</Button> : <LinkButton to="/gpus">Browse GPU Cloud</LinkButton>}
             />
           )}
           {visible.length > 0 && (
@@ -519,7 +480,7 @@ function InstancesPanel({ user }: { user: User }) {
                         <td><StatusBadge status={instance.status} /></td>
                         <td>
                           <strong>{formatGpuModels(instance.gpu.models, instance.gpu.model, instance.gpu.count)}</strong>
-                          <small>{(instance.gpu.aggregate_vram_mb / 1024).toFixed(1)} GB aggregate · distributed VRAM</small>
+                          <small>{(instance.gpu.aggregate_vram_mb / 1024).toFixed(1)} GiB distributed VRAM</small>
                         </td>
                         <td>
                           <strong>{TEMPLATE_LABELS[instance.template_id] ?? instance.template_id}</strong>
@@ -538,6 +499,7 @@ function InstancesPanel({ user }: { user: User }) {
                         </td>
                         <td>
                           <div className="instance-quick-actions">
+                            {supported?.application && <button type="button" className="instance-quick-action" disabled={!active || !tools?.application || Boolean(busyTool)} onClick={() => openTool(instance, "application")} aria-label={`Open application for ${instance.name}`} title="Open application"><AppWindow size={16}/></button>}
                             {supported?.terminal && (
                               <button type="button" className="instance-quick-action" disabled={!active || !tools?.terminal || Boolean(busyTool)} onClick={() => openTool(instance, "terminal")} aria-label={`Open Web Terminal for ${instance.name}`} title="Web Terminal"><SquareTerminal size={16} /></button>
                             )}

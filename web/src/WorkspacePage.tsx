@@ -36,7 +36,7 @@ import {
   X
 } from "lucide-react";
 import { formatBytes } from "./api";
-import { Button, Modal, Notice } from "./components";
+import { Button, Modal, Notice, ThemeToggle } from "./components";
 
 type WorkspaceTool = "terminal" | "files";
 
@@ -239,6 +239,7 @@ function TerminalWorkspace({ deploymentId }: { deploymentId: string }) {
           <h1>Web Terminal</h1>
         </div>
         <div className="workspace-header-actions">
+          {!embedded && <ThemeToggle />}
           <Button variant="secondary" size="sm" onClick={addTerminal}>
             <Plus size={15} /> New terminal
           </Button>
@@ -259,6 +260,16 @@ function TerminalWorkspace({ deploymentId }: { deploymentId: string }) {
                 type="button"
                 role="tab"
                 aria-selected={activeId === tab.id}
+                tabIndex={activeId === tab.id ? 0 : -1}
+                onKeyDown={(event) => {
+                  const i = tabs.indexOf(tab);
+                  const index = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
+                  if (index === undefined) return;
+                  event.preventDefault();
+                  const next = (index + tabs.length) % tabs.length;
+                  setActiveId(tabs[next].id);
+                  event.currentTarget.closest('[role="tablist"]')?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+                }}
                 onClick={() => setActiveId(tab.id)}
               >
                 <TerminalSquare size={14} /> {tab.label}
@@ -1199,6 +1210,7 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
           <p>Drop files here to upload. Encrypted files survive restarts and are deleted on termination.</p>
         </div>
         <div className="workspace-header-actions">
+          {!embedded && <ThemeToggle />}
           <input
             ref={fileInput}
             type="file"
@@ -1521,12 +1533,13 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
             <strong>{searchResults === null ? "This folder is empty" : "No matches"}</strong>
             <span>
               {searchResults === null
-                ? "Upload files or create a folder to get started."
+                ? "Files stay here through stops and restarts. Terminating the instance deletes them."
                 : "Try a different search term or folder."}
             </span>
+            {searchResults === null && <Button variant="secondary" onClick={() => fileInput.current?.click()}><Upload size={15} /> Choose files</Button>}
           </div>
         )}
-        {loading && <div className="file-loading">Loading folder…</div>}
+        {loading && <div className="file-loading" role="status">Loading folder…</div>}
       </section>
 
       {(uploads.length > 0 || downloads.length > 0) && (

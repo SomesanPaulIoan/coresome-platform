@@ -568,8 +568,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
             tone="danger"
             title={application ? "Application failed" : "Deployment failed"}
           >
-            {instance.status_reason || "Provisioning did not complete."} Resources
-            remain fenced until the scheduler confirms cleanup.
+            {instance.status_reason || "Provisioning did not complete."} We’ll confirm when the resources have been released.
           </Notice>
         )}
         {terminal && status === "TERMINATED" && (
@@ -584,8 +583,8 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
             value={gpuStatValue}
             detail={
               heterogeneousGpus
-                ? `${gpuAllocation} · ${(instance.gpu.aggregate_vram_mb / 1024).toFixed(1)} GB aggregate VRAM`
-                : `${(instance.gpu.aggregate_vram_mb / 1024).toFixed(1)} GB aggregate VRAM`
+                ? `${gpuAllocation} · ${(instance.gpu.aggregate_vram_mb / 1024).toFixed(1)} GiB distributed VRAM`
+                : `${(instance.gpu.aggregate_vram_mb / 1024).toFixed(1)} GiB distributed VRAM`
             }
             icon={<Gauge size={17} />}
           />
@@ -604,7 +603,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
           <Stat
             label="Estimated cost"
             value={formatUsd(instance.estimated_cost_usd, 4)}
-            detail={`${formatUsd(instance.current_hourly_estimate_usd ?? (stopped ? instance.pricing.stopped_totals.per_hour_usd : instance.hourly_estimate_usd), 4)} / hour ${stopped ? "stopped" : "running"}`}
+            detail={running || stopped ? `${formatUsd(instance.current_hourly_estimate_usd ?? (stopped ? instance.pricing.stopped_totals.per_hour_usd : instance.hourly_estimate_usd), 4)} / hour ${stopped ? "stopped" : "running"}` : terminal ? "Rental ended" : "See lifecycle and accepted rates"}
             icon={<Activity size={17} />}
           />
         </div>

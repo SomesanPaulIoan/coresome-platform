@@ -337,11 +337,14 @@ export function AuthPage({
     }
   }
 
+  useEffect(() => {
+    if (mfaRequired) document.getElementById("auth-mfa-code")?.focus();
+  }, [mfaRequired]);
   const copy = {
     login: {
       eyebrow: "Welcome back",
       title: "Sign in to Coresome",
-      description: "Use your invited account to access GPU instances.",
+      description: "Continue to your instances, projects and billing.",
       button: "Sign in"
     },
     register: {
@@ -372,7 +375,7 @@ export function AuthPage({
   }[mode];
 
   return (
-    <main className="auth-page">
+    <main className={`auth-page auth-${mode}`}>
       <ThemeToggle />
       <div className="auth-brand">
         <Logo />
@@ -445,7 +448,7 @@ export function AuthPage({
                     <Field
                       label="Invitation code"
                       htmlFor="auth-invite"
-                      hint="One-time code issued by a Coresome administrator."
+                      hint="Use the code from your Founding Beta invitation."
                     >
                       <div className="input-with-icon">
                         <KeyRound size={16} />

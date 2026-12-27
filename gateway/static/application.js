@@ -32,7 +32,8 @@
   const MAX_UPLOAD_BYTES = 8 * 1024 * 1024 * 1024;
 
   function preferredTheme() {
-    var preference = localStorage.getItem("coresome-theme-preference");
+    var preference = document.documentElement.dataset.theme;
+    try { preference = localStorage.getItem("coresome-theme-preference") || preference; } catch {}
     return preference === "light" || preference === "dark" ? preference : "dark";
   }
   function themeIcon(theme) {
@@ -46,9 +47,11 @@
     if (theme !== "light" && theme !== "dark") theme = "dark";
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
-    localStorage.setItem("coresome-theme", theme);
-    localStorage.setItem("coresome-theme-preference", theme);
-    document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f7f9fc" : "#05070e";
+    try {
+      localStorage.setItem("coresome-theme", theme);
+      localStorage.setItem("coresome-theme-preference", theme);
+    } catch {}
+    document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f7f8fa" : "#0b0e13";
     var toggle = $("theme-toggle");
     toggle.innerHTML = themeIcon(theme);
     toggle.setAttribute("aria-label", theme === "light" ? "Switch to dark mode" : "Switch to light mode");
@@ -140,6 +143,24 @@
   function audioExtension(name) {
     return /.(wav|mp3|m4a|flac|ogg|opus|webm|mp4)$/i.test(String(name || ""));
   }
+  document.querySelectorAll("[data-tool]").forEach(button => button.addEventListener("click", () => {
+    const target = $(button.dataset.tool);
+    if (target.tagName === "DETAILS") target.open = true;
+    const focus = target.querySelector("summary") || target;
+    if (focus.tabIndex < 0) focus.tabIndex = -1;
+    focus.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "start" });
+  }));
+
+  let localPreview;
+  function previewReference(file, entry) {
+    if (localPreview) URL.revokeObjectURL(localPreview);
+    localPreview = file ? URL.createObjectURL(file) : null;
+    const img = $("source-preview");
+    img.src = localPreview || fileDownloadUrl(entry.path, true, true);
+    img.classList.remove("hidden");
+    img.onerror = () => img.classList.add("hidden");
+  }
   function setSourceFile(file) {
     if (!file || !imageExtension(file.name)) {
       $("source-file-note").textContent = "Choose a PNG, JPEG or WebP image.";
@@ -148,6 +169,7 @@
     const transfer = new DataTransfer();
     transfer.items.add(file);
     $("comfy-image").files = transfer.files;
+    previewReference(file);
     uploadedImage = "";
     $("source-file-note").textContent = file.name + " · " + bytes(file.size) + " · " + formatSpeed(0);
   }
@@ -418,6 +440,14 @@
     const isTraining = meta.kind === "training";
     document.body.classList.toggle("training-active", isTraining);
     const creator = isComfy && meta.creator_studio && window.mountCreatorStudio;
+    document.body.dataset.workspace = creator ? "creator" : meta.kind;
+    $("workspace-jumps").classList.toggle("hidden", Boolean(creator));
+    $("library-jump").classList.toggle("hidden", isTraining);
+    $("models-jump").classList.toggle("hidden", !isComfy || Boolean(creator));
+    $("library-jump").dataset.tool = isOllama ? "models-section" : "files-view";
+    $("library-jump").textContent = isOllama ? "Models" : "Media library";
+    $("result-jump").textContent = isOllama ? "Conversation" : isTraining ? "Run details" : isAudio ? "Transcript" : "Preview";
+    if (isAudio) $("result-jump").dataset.tool = "audio-form";
     const tier = isComfy ? CREATIVE_TIERS.get(meta.selected_model_id) : null;
     $("creative-tier").textContent = tier || "";
     $("creative-tier").classList.toggle("hidden", !tier);
@@ -517,7 +547,7 @@
         ? "Transcribe audio with timestamps"
         : meta.kind === "comfyui"
           ? (meta.profile === "video" ? "Generate short videos" : "Generate and transform images")
-          : meta.kind === "training" ? "Train a model adapter" : "Run local language models";
+          : meta.kind === "training" ? "Train a model adapter" : "Language model playground";
       $("subtitle").textContent = meta.kind === "audio"
         ? "Use the verified Whisper model in your encrypted workspace. Download text, SRT, or VTT subtitles."
         : meta.kind === "comfyui"
@@ -530,10 +560,11 @@
       status.textContent = meta.upstream_healthy ? "Application ready" : "Starting application";
       status.className = "status " + (meta.upstream_healthy ? "ok" : "");
       $("setup-title").textContent = meta.kind === "audio" ? "Audio transcription" : meta.kind === "comfyui" ? "Create"
-        : meta.kind === "training" ? "Configure training" : "Chat with Ollama";
+        : meta.kind === "training" ? "Configure training" : "Playground";
       if (meta.kind === "training") {
         $("setup-description").textContent = "Validate your data before starting a run.";
         const method = meta.workflows?.includes("qlora") ? "QLoRA" : "LoRA";
+        $("training-profile").textContent = "Qwen3 0.6B · " + method + " · selected at deployment";
         $("training-start").textContent = `Start ${method} training`;
         if (!trainingLoaded) $("result-panel").replaceChildren(el("p", "Dataset preview and training progress appear here."));
       }
@@ -1040,7 +1071,7 @@
         const use = el("button", "Use in workflow");
         use.type = "button";
         use.addEventListener("click", () => {
-          uploadedImage = entry.name;
+          uploadedImage = entry.name; previewReference(null, entry);
           $("comfy-image").value = "";
           $("source-file-note").textContent = entry.name + " · ready from Inputs";
           $("comfy-workflow").value = meta.profile === "video" ? "image_to_video" : "image_to_image";
@@ -1139,6 +1170,7 @@
     if (!["inputs", "outputs", "all"].includes(view)) return;
     for (const button of $("app-tabs").querySelectorAll("button[data-view]")) {
       button.setAttribute("aria-selected", String(button.dataset.view === view));
+      button.tabIndex = button.dataset.view === view ? 0 : -1;
     }
     fileView = view === "inputs" ? "input" : view === "outputs" ? "output" : "all";
     selectedFiles = new Set();
@@ -1146,6 +1178,17 @@
     void loadFiles();
   }
   $("comfy-workflow").addEventListener("change", () => syncComfyFields(true));
+  $("app-tabs").addEventListener("keydown", (event) => {
+    const buttons = Array.from($("app-tabs").querySelectorAll("button[data-view]"));
+    const index = buttons.indexOf(event.target);
+    const target = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: buttons.length - 1 }[event.key];
+    if (target === undefined || index < 0) return;
+    event.preventDefault();
+    const next = buttons[(target + buttons.length) % buttons.length];
+    next.focus();
+    next.click();
+  });
+
   $("ollama-model").addEventListener("change", () => {
     syncOllamaTokenLimit();
     if (meta?.chat_history) void restoreChat();
@@ -1357,6 +1400,24 @@
           if (Number.isFinite(value)) rows.append(el("span", `${label} ${value.toFixed(digits)}`));
         }
         items.push(rows);
+        const samples = Array.isArray(metrics.loss_samples) ? metrics.loss_samples.filter(Number.isFinite) : [];
+        if (samples.length > 1) {
+          const figure = el("figure", undefined, "loss-chart");
+          figure.append(el("figcaption", "Training loss · " + samples.length + " reported samples"));
+          const bars = el("div");
+          const maximum = Math.max(...samples, Number.EPSILON);
+          samples.forEach((value, i) => {
+            const bar = el("span");
+            bar.style.height = (100 * value / maximum) + "%";
+            bar.title = "Sample " + (i + 1) + " · " + value;
+            bars.append(bar);
+          });
+          bars.setAttribute("aria-hidden", "true");
+          const values = el("details");
+          values.append(el("summary", "Loss values in sample order"), el("p", samples.join(" · ")));
+          figure.append(bars, values);
+          items.push(figure);
+        }
         const comparison = el("details", undefined, "advanced-settings");
         comparison.append(el("summary", "Base and adapter comparison"), el("strong", "Base"),
           el("div", metrics.base_output, "output"), el("strong", "Adapter"), el("div", metrics.inference_text, "output"));
@@ -1466,12 +1527,57 @@
     $("ollama-model").disabled = Boolean(chatRequest);
   }
 
+  // Text-only rendering. Never interpret model-provided HTML, links or attributes.
+  function renderAnswer(output, content) {
+    output.replaceChildren();
+    content.split(/^\x60\x60\x60[^\S\r\n]*[\w+-]*\r?$/m).forEach((block, index) => {
+      if (index % 2) {
+        const code = block.replace(/^\r?\n|\r?\n$/g, "");
+        const pre = el("pre");
+        const copy = el("button", "Copy code", "secondary");
+        copy.type = "button";
+        copy.addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(code); message("Code copied."); }
+          catch { message("Select the code and copy it manually.", true); }
+        });
+        pre.append(el("code", code));
+        output.append(pre, copy);
+        return;
+      }
+      const text = el("div");
+      for (const token of block.trim().split(/(\*\*[^*\n]+\*\*|\x60[^\x60\n]+\x60)/g)) {
+        if (token.startsWith("**") && token.endsWith("**") && token.length > 4) text.append(el("strong", token.slice(2,-2)));
+        else if (token.startsWith("\x60") && token.endsWith("\x60") && token.length > 2) text.append(el("code", token.slice(1,-1)));
+        else text.append(document.createTextNode(token));
+      }
+      output.append(text);
+    });
+  }
+
   function chatTurn(role, value) {
     const article = el("article", undefined, "chat-turn");
-    const heading = el("strong", role);
+    article.dataset.speaker = role;
     const output = el("div", value, "output");
-    article.append(heading, output);
+    if (role === "Assistant" && value) renderAnswer(output, value);
+    article.append(el("strong", role), output);
     return { article, output };
+  }
+
+  function updateTurnList() {
+    const list = $("turn-list");
+    const prompts = $("result-panel").querySelectorAll('[data-speaker="You"]');
+    list.classList.toggle("hidden", !prompts.length);
+    list.replaceChildren(el("strong", "In this conversation"));
+    prompts.forEach((turn, i) => {
+      const jump = el("button", (i + 1) + " · " + turn.querySelector(".output").textContent.slice(0, 100));
+      jump.type = "button";
+      jump.addEventListener("click", () => {
+        turn.tabIndex = -1;
+        turn.focus({preventScroll:true});
+        turn.scrollIntoView({block:"start"});
+      });
+      list.append(jump);
+    });
   }
 
   async function restoreChat() {
@@ -1499,6 +1605,7 @@
         panel.className = "panel results";
         panel.replaceChildren(el("p", "Start a new conversation."));
       }
+      updateTurnList();
       chatControls();
     } catch (error) {
       if (historyModel === model) {
@@ -1509,14 +1616,7 @@
   }
 
   function finishChatTurn(turn, content, metrics, model, firstText) {
-    // Create markup from a fixed set of elements. Customer/model text never becomes HTML.
-    const blocks = content.split(/^\x60\x60\x60[^\S\r\n]*[\w+-]*\r?$/m);
-    turn.output.replaceChildren(...blocks.map((block, index) => {
-      if (index % 2 === 0) return el("div", block.trim());
-      const pre = el("pre");
-      pre.append(el("code", block.replace(/^\r?\n|\r?\n$/g, "")));
-      return pre;
-    }));
+    renderAnswer(turn.output, content);
     const facts = el("div", undefined, "metric");
     facts.append(el("span", model + " · Ollama"));
     if (Number.isFinite(firstText)) facts.append(el("span", `First text ${firstText.toFixed(2)} s`));
@@ -1560,6 +1660,7 @@
     const previousTurns = history.map((item) => chatTurn(item.role === "user" ? "You" : "Assistant", item.content));
     const answer = chatTurn("Assistant", "");
     panel.replaceChildren(...previousTurns.map((turn) => turn.article), chatTurn("You", prompt).article, answer.article);
+    updateTurnList();
     const controller = new AbortController();
     chatRequest = controller;
     chatControls();
@@ -1641,6 +1742,7 @@
     const panel = $("result-panel");
     panel.className = "panel results";
     panel.replaceChildren(el("p", "Start a new conversation."));
+    updateTurnList();
     $("ollama-prompt").focus();
     chatControls();
   });
@@ -1803,7 +1905,7 @@
       void window.creatorStudio.useWorkspaceImage(entry, "input").catch((error) => setFilesMessage(error.message, true));
       return;
     }
-    uploadedImage = entry.name;
+    uploadedImage = entry.name; previewReference(null, entry);
     $("comfy-image").value = "";
     $("source-file-note").textContent = entry.name + " · ready from Inputs";
     $("comfy-workflow").value = meta.profile === "video" ? "image_to_video" : "image_to_image";

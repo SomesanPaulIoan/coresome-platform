@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api, formatDate } from "./api";
-import { Button, Card, ErrorState, LoadingBlock, Notice, Stat } from "./components";
+import { Button, Card, ErrorState, LoadingBlock, Notice, Stat, Tabs, Badge } from "./components";
 import { useApi } from "./hooks";
 
 type InferenceAccess = {
@@ -40,6 +40,7 @@ export function InferenceAccessPanel({ deploymentId, status }: { deploymentId: s
   const [secret, setSecret] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [language, setLanguage] = useState("Python");
   const [copied, setCopied] = useState("");
 
   async function change(operation: () => Promise<void>) {
@@ -105,11 +106,16 @@ console.log(result.choices[0].message.content);`
   return <div className="instance-column inference-access-panel">
     {error && <Notice tone="danger" title="API Access">{error}</Notice>}
     <Card>
-      <h2>API Access</h2>
+      <div className="card-heading"><h2>API Access</h2>
+        <Badge tone={detail.enabled && status === "READY" ? "blue" : "neutral"}>
+          {!detail.enabled ? "Disabled" : status === "READY" ? "Enabled" : "Waiting for instance"}
+        </Badge>
+      </div>
       <p>{!detail.enabled ? "API access is disabled." : status === "READY"
         ? "API access is enabled. Requests check model runtime readiness."
         : "API requests are unavailable until this instance is READY."}</p>
       <p>Requests use your existing GPU rental. Usage metrics carry no separate charge.</p>
+      <div className="api-addresses">
       <div className="field">
         <label htmlFor="inference-url">Base URL</label>
         <input id="inference-url" readOnly value={detail.base_url} />
@@ -120,6 +126,7 @@ console.log(result.choices[0].message.content);`
         <input id="inference-model" readOnly value={detail.model} />
         <Button onClick={() => void copy("Model identifier", detail.model)}>Copy model identifier</Button>
       </div>
+      </div>
       <p>{detail.context_tokens.toLocaleString()} context tokens · up to {detail.max_output_tokens.toLocaleString()} output tokens</p>
       <Button disabled={busy || ended} onClick={() => void change(async () => {
         await api(path, { method: "PUT", body: { enabled: !detail.enabled } });
@@ -128,7 +135,7 @@ console.log(result.choices[0].message.content);`
     </Card>
     <Card>
       <h2>API keys</h2>
-      <form onSubmit={(event) => {
+      <form className="api-credentials" onSubmit={(event) => {
         event.preventDefault();
         void change(async () => {
           const key = await api<{ secret: string }>(`${path}/keys`, {
@@ -198,11 +205,12 @@ console.log(result.choices[0].message.content);`
     <Card>
       <h2>Example requests</h2>
       <p>Set CORESOME_API_KEY in your server environment. A 401 means the key is invalid for this instance. A 429 means a request limit was reached. A 503 can indicate the model is still loading.</p>
-      {Object.entries(examples).map(([label, code]) => <details key={label}>
-        <summary>{label}</summary>
+      <Tabs active={language} onChange={setLanguage} tabs={Object.keys(examples).map(label => ({id:label, label}))} />
+      {Object.entries(examples).map(([label, code]) => label === language && <div key={label}>
         <pre tabIndex={0} aria-label={`${label} example`}><code>{code}</code></pre>
-        <Button onClick={() => void copy(`${label} example`, code)}>Copy {label} example</Button>
-      </details>)}
+        <Button variant="secondary" onClick={() => void copy(`${label} example`, code)}>Copy {label} example</Button>
+        {copied === label + " example" && <span role="status"> Copied</span>}
+      </div>)}
     </Card>
   </div>;
 }

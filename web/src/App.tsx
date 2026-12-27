@@ -1,8 +1,11 @@
+/// <reference types="vite/client" />
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { AdminMfaStepUpDialog } from "./AdminMfaStepUpDialog";
 import { AppShell } from "./AppShell";
-import { AppDeployPage, AppsCatalogPage } from "./AppsPages";
+const AppDeployPage = React.lazy(async () => ({default: (await import("./AppsPages")).AppDeployPage}));
+const AppsCatalogPage = React.lazy(async () => ({default: (await import("./AppsPages")).AppsCatalogPage}));
+const Showcase = React.lazy(() => import("./Showcase"));
 import {
   LoadingBlock,
   SiteFooter,
@@ -170,6 +173,8 @@ function AppFrame() {
         </div>
       </main>
     );
+  } else if (import.meta.env.DEV && pathname === "/design-system") {
+    page = <Showcase />;
   } else if (authRoute) {
     const mode =
       pathname === "/register"
@@ -267,7 +272,7 @@ function AppFrame() {
           <React.Suspense fallback={<LoadingBlock />}>{page}</React.Suspense>
         </AppShell>
       ) : (
-        <div id="main-content"><React.Suspense fallback={<LoadingBlock />}>{page}</React.Suspense></div>
+        <div id="main-content" tabIndex={-1}><React.Suspense fallback={<LoadingBlock />}>{page}</React.Suspense></div>
       )}
       {showMarketingFooter && <SiteFooter />}
       {pathname === "/" && !authRoute && <SiteFooter />}

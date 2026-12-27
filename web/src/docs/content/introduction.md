@@ -4,6 +4,8 @@ Coresome is a European GPU compute service for running Linux workloads on physic
 
 Coresome operates its own GPU hosts. The catalog is built from qualified hardware and container images; it does not resell anonymous capacity from a third-party marketplace. Each allocation is tied to exact physical GPU devices on one host, so capacity and memory are not guessed from an advertising tier.
 
+Choose [Apps](/apps) to start with a task and compare tested setups for a model. Choose [GPU Cloud](/gpus) to select your hardware first. Both paths show the included resources and the full hourly rate before you launch.
+
 ![Coresome platform overview](/docs/screenshots/platform-overview-light.png)
 
 ## What the current service provides

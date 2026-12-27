@@ -177,11 +177,188 @@
     @media(max-width:820px){.creator-workspace{grid-template-columns:minmax(0,1fr)}.creator-screen{min-height:165px}.creator-editor,.creator-preview{padding:13px}}
     @media(max-width:445px){.creator-reference{grid-template-columns:minmax(0,1fr)}.creator-reference input{max-width:100%}.creator-aspects{grid-template-columns:repeat(4,minmax(0,1fr))}}
   </style>
+  <style id="design-tokens">
+/* Shared by the console, browser tools and the gateway's inline, CSP-safe stylesheet. */
+:root {
+  --bg: #0b0e13;
+  --surface: #12161d;
+  --bg-soft: #1b212b;
+  --bg-hover: #232c38;
+  --border: #2a323e;
+  --border-strong: #48566b;
+  --text: #f3f6fc;
+  --text-soft: #c1ccdc;
+  --muted: #9facc0;
+  --accent: #76adff;
+  --accent-bright: #9bc4ff;
+  --accent-rgb: 82, 148, 255;
+  --green: #60d9ae;
+  --amber: #f3c578;
+  --red: #ff909a;
+  --cyan: #7cd7e8;
+  --shadow: 0 12px 32px #0005, 0 2px 6px #0003;
+}
+:root[data-theme="light"] {
+  --bg: #f7f8fa;
+  --surface: #fff;
+  --bg-soft: #eef1f6;
+  --bg-hover: #e4eaf3;
+  --border: #dce1e9;
+  --border-strong: #a7b3c5;
+  --text: #101725;
+  --text-soft: #354459;
+  --muted: #526179;
+  --accent: #0756ce;
+  --accent-bright: #0047b8;
+  --accent-rgb: 0, 86, 222;
+  --green: #006a47;
+  --amber: #804b00;
+  --red: #b51c38;
+  --cyan: #006579;
+  --shadow: 0 12px 32px #1e345413, 0 2px 6px #1e34540a;
+}
+:root, :root[data-theme="light"] {
+  --unit: 4px;
+  --space: calc(var(--unit) * 2);
+  --gap: calc(var(--space) * 2);
+  --inset: clamp(16px,2vw,24px);
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 10px;
+  --action: #095ce0;
+  --action-hover: #034abf;
+  --accent-soft: rgba(var(--accent-rgb), .1);
+  --bg-elevated: var(--surface);
+  --surface-strong: var(--bg-soft);
+  --soft: var(--bg-soft);
+  --blue: var(--accent);
+  --rule: 1px solid var(--border);
+  --caption: .8125rem;
+  --body: .9375rem;
+  --title: clamp(1.65rem,2.25vw,2.125rem);
+  --motion: 140ms ease-out;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important }
+}
+</style>
+  <style>
+    body { font: 14px/1.52 Inter, system-ui, sans-serif; font-variant-numeric:tabular-nums }
+    :is(button,input,textarea,select,summary,a):focus-visible { outline:2px solid var(--accent);outline-offset:3px }
+    :where(button,select,input,textarea,article,nav,section,div,figure,form,details,fieldset) {min-width:0}
+    [id],.chat-turn {scroll-margin-top:78px}
+    .studio-page { width:min(calc(100% - 48px),1640px); margin-block:24px; gap:14px }
+    .studio-hero h1 {font-size:clamp(23px,2.1vw,30px);letter-spacing:-.04em}
+    .studio-hero p {color:var(--text-soft);font-size:14px}
+    .panel {box-shadow:none;border:var(--rule);border-radius:var(--radius-lg)}
+    .studio-page :is(.primary,.secondary,.generate-button) {border-radius:var(--radius-sm);min-height:38px;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+    .studio-page .primary {background:var(--action);color:white}
+    .studio-page :is(input,textarea,select) {border-color:var(--border-strong);font-size:14px;max-width:100%;border-radius:var(--radius-sm)}
+    .studio-page label,.creator-shell label,.creator-shell legend {font-size:13px;font-weight:550}
+    .studio-page .note,.studio-page .advanced-settings summary {font-size:13px;line-height:1.55}
+    .studio-page .advanced-settings summary {color:var(--text-soft)}
+    .studio-page .advanced-settings[open] {padding-bottom:12px}
+    .tool-rail,.creator-mode-tabs {display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+    .tool-rail {border-block:var(--rule);padding:4px 0}
+    .tool-rail button,#turn-list button {color:var(--text-soft);background:transparent;min-height:36px;font-size:13px;font-weight:550;border:0;border-radius:var(--radius-sm);padding:6px 12px}
+    .tool-rail button:hover,#turn-list button:hover {color:var(--accent);background:var(--bg-soft)}
+    .creator-mode-tabs button[aria-pressed=true] {background:var(--accent-soft);color:var(--accent);border-color:transparent}
+    .creator-shell:has(#creator-simple-mode[aria-pressed=true]) .tool-rail {display:none}
+    .creator-editor,.creator-preview,.creator-queue,#timeline-panel {padding:18px}
+    .creator-workspace {grid-template-columns: minmax(350px,35%) minmax(0,1fr);gap:18px}
+    .monitor-stack {display:grid;align-content:start;gap:12px}
+    .creator-preview {gap:10px}
+    .creator-screen {aspect-ratio:16/9; width:100%; max-height:48vh; background:#090e17; background-image:radial-gradient(#253043 1px, transparent 1px);background-size:18px 18px}
+    #clip-draft {max-width:75%;background:#090e17;padding:18px;overflow-wrap:anywhere;border-block:1px solid #344255}
+    #clip-draft span {font:12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:#93bbff}
+    #clip-draft strong {font-size:17px;margin:6px 0}
+    #draft-copy {color:#c4cfe0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13px}
+    .creator-screen video {max-height:48vh}
+    .creator-editor :is(h2,h3),.creator-preview h2,.creator-queue h2,#timeline-panel h2 {margin:0;font-size:16px;letter-spacing:-.02em}
+    .creator-editor textarea {min-height:80px}
+    .creator-editor>section,#creator-scene-editor,.project-commands {padding-top:16px;border-top:var(--rule)}
+    .creator-editor .creator-actions button {flex:auto}
+    .creator-aspects {grid-template-columns:repeat(auto-fit,minmax(78px,1fr))}
+    #creator-export-settings summary {font-weight:650;color:var(--accent)}
+    .creator-timeline {padding:8px 3px;scroll-snap-type:x proximity;overflow:auto;scrollbar-width:thin}
+    .creator-shot {flex-basis:144px; scroll-snap-align:start}
+    .creator-shot strong,.creator-shot small {font-size:12px}
+    .creator-shot:focus-visible {outline-offset:-3px}
+    .creator-queue-list:empty,.creator-actions:empty,.creator-stats:empty {display:none}
+    .creator-review {max-height:90dvh;overflow:auto}
+    .creator-queue-list .creator-job {background:var(--bg);border:var(--rule)}
+    .creator-state {font-size:12px}
+    .creator-preview a.download,.creator-preview a:first-child {display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;background:var(--action);color:white;border-radius:6px}
+    body[data-workspace="ollama"] .studio-layout {grid-template-columns:1fr}
+    body[data-workspace="ollama"] #create-view,body[data-workspace="comfyui"] #create-view {grid-template-columns:minmax(320px,34%) minmax(0,1fr);align-items:start}
+    body[data-workspace="comfyui"] .studio-layout {grid-template-columns:1fr}
+    body[data-workspace="comfyui"] .asset-panel {position:static;max-height:none}
+    body[data-workspace="comfyui"] .file-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))}
+    body[data-workspace="comfyui"] #result-panel {min-height:min(480px,54vh)}
+    #source-preview {display:block;max-height:150px;max-width:100%;object-fit:contain}
+    #turn-list {display:grid;gap:4px;max-height:170px;overflow:auto;border-bottom:var(--rule);margin-bottom:14px;padding-bottom:12px}
+    #turn-list button {text-align:left;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;padding-inline:6px}
+    body:is([data-workspace="ollama"],[data-workspace="comfyui"]) #models-section {order:2}
+    body[data-workspace="comfyui"] .studio-main {display:flex;flex-direction:column}
+    .chat-results .chat-turn {width:100%;max-width:78ch;justify-self:start}
+    .chat-results .chat-turn pre {white-space:pre-wrap;overflow-wrap:anywhere}
+    body[data-workspace="ollama"] .studio-main {display:flex;flex-direction:column}
+    body[data-workspace="ollama"] .chat-results {align-self:start;display:grid;align-content:start;justify-items:stretch}
+    .chat-results .chat-turn {text-align:left;gap:10px;padding:18px 12px;min-width:0}
+    .chat-turn[data-speaker="You"]>strong {color:var(--accent)}
+    .chat-turn .output {font:15px/1.7 Inter,system-ui,sans-serif;white-space:pre-wrap;background:none;padding:0;border:0;max-height:none}
+    .chat-turn :is(pre,code) {font:13px/1.65 ui-monospace,monospace;background:var(--bg-soft);border-radius:5px}
+    .chat-turn pre {padding:14px;overflow:auto;white-space:pre}
+    .chat-turn .secondary {width:fit-content}
+    #training-profile {margin:0;color:var(--accent);font-weight:600}
+    #training-form h3 {border-top:var(--rule);padding-top:14px;margin:0;font-size:14px}
+    #training-form p {margin:0}
+    body.training-active #create-view {grid-template-columns:minmax(335px,.8fr) minmax(0,1.2fr)}
+    body.training-active #result-panel {display:grid;align-content:start;text-align:left;gap:12px}
+    body.training-active #result-panel>* {margin:0;max-width:100%;overflow-wrap:anywhere}
+    body.training-active #result-panel .metric {display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+    body.training-active #result-panel .metric span {padding:12px;background:var(--bg-soft);border-radius:5px;font-size:13px}
+    .loss-chart {display:grid;gap:8px;font-size:13px}
+    .loss-chart>div {display:flex;align-items:end;gap:3px;height:110px;border-bottom:var(--rule)}
+    .loss-chart>div span {background:var(--accent);flex:1}
+    .loss-chart summary {cursor:pointer;color:var(--accent)}
+    @media(min-width:901px){
+      .creator-workspace {align-items:start}
+      .creator-editor {max-height:calc(100dvh - 110px);overflow-y:auto;scrollbar-width:thin;scroll-padding:10px}
+      .monitor-stack,body[data-workspace="comfyui"] #result-panel {position:sticky;top:80px}
+      .creator-shell:has(#creator-studio-mode[aria-pressed=true]) .creator-screen {max-height:36vh}
+      .creator-shell:has(#creator-studio-mode[aria-pressed=true]) .creator-screen video {max-height:36vh}
+      .creator-shell:has(#creator-studio-mode[aria-pressed=true]) .creator-editor {max-height:calc(100dvh - 140px)}
+    }
+    @media(max-width:900px){
+      .studio-page,body.training-active .studio-page {width:calc(100% - 28px);margin-top:16px}
+      .creator-workspace,body[data-workspace] #create-view,body.training-active #create-view {grid-template-columns:1fr}
+      .creator-shell:has(#creator-simple-mode[aria-pressed=true]) .tool-rail {display:flex}
+      .creator-shell:has(#creator-simple-mode[aria-pressed=true]) .tool-rail button:nth-child(-n+5) {display:none}
+      .tool-rail button {padding:6px 9px;min-height:40px}
+      .tool-rail {position:sticky;top:64px;background:var(--bg);z-index:3}
+      [id],.chat-turn {scroll-margin-top:176px}
+      .creator-editor,.creator-preview,.creator-queue,#timeline-panel {padding:14px}
+      .creator-screen {min-height:185px}
+      .creator-reference {grid-template-columns:1fr}
+      .creator-shot {flex-basis:122px}
+      .studio-page .primary,.studio-page .secondary {min-height:42px}
+      .studio-page .asset-panel {gap:10px}
+    }
+    @media(max-width:460px){
+      .studio-page .creator-aspects {grid-template-columns:repeat(3,minmax(0,1fr))}
+      .creator-shell .creator-mode-tabs button {padding-inline:9px}
+      #clip-draft {max-width:100%;padding:10px}
+      #creator-files-toggle {font-size:12px}
+      .creator-screen {padding:4px}
+    }
+  </style>
 </head>
 <body>
   <header>
     <div class="brand-art" role="img" aria-label="Coresome — European GPU Cloud"></div>
-    <div class="app-title"><strong id="app-name">Application workspace</strong><small>Authenticated browser session</small></div>
+    <div class="app-title"><strong id="app-name">Application workspace</strong><small>Workspace</small></div>
     <div class="spacer"></div>
     <span id="status" class="status" role="status" aria-live="polite">Starting</span>
     <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
@@ -191,6 +368,12 @@
       <div><h1 id="headline">Preparing your workspace</h1><p id="subtitle">The application is starting on your allocated GPU.</p></div>
       <span id="creative-tier" class="pill hidden"></span>
     </section>
+    <nav class="tool-rail" id="workspace-jumps" aria-label="Workspace sections">
+      <button type="button" data-tool="controls">Controls</button>
+      <button type="button" data-tool="result-panel" id="result-jump">Preview</button>
+      <button type="button" data-tool="models-section" id="models-jump" class="hidden">Models</button>
+      <button type="button" data-tool="files-view" id="library-jump">Media library</button>
+    </nav>
     <div class="studio-layout">
       <div class="studio-main">
         <section id="models-section">
@@ -198,8 +381,8 @@
           <div id="models" class="models compact-models"></div>
         </section>
         <section id="create-view">
-          <div class="panel creation-panel">
-            <div class="creation-head"><div><h2 id="setup-title">Create</h2><p id="setup-description">Complete the form and run a real workload on this instance.</p></div></div>
+          <div class="panel creation-panel" id="controls">
+            <div class="creation-head"><div><h2 id="setup-title">Create</h2><p id="setup-description">Charges apply throughout the READY interval, including time between jobs.</p></div></div>
             <div id="message" class="message" role="status"></div>
             <section id="creator-shell" class="creator-shell hidden" aria-label="Creator Studio">
               <div class="creator-switch">
@@ -209,6 +392,15 @@
                 </div>
                 <button type="button" id="creator-files-toggle" class="secondary" aria-expanded="false">Workspace files</button>
               </div>
+              <nav class="tool-rail" aria-label="Studio tools">
+                <button type="button" data-tool="creator-project-title">Project</button>
+                <button type="button" data-tool="creator-story-idea">Storyboard</button>
+                <button type="button" data-tool="creator-scene-title">Edit scene</button>
+                <button type="button" data-tool="creator-scene-caption" id="caption-tool">Captions</button>
+                <button type="button" data-tool="creator-export-settings" id="audio-tool">Audio &amp; export</button>
+                <button type="button" data-tool="creator-preview-title">Preview</button>
+                <button type="button" data-tool="creator-queue-title">Queue</button>
+              </nav>
               <div class="creator-workspace">
                 <form id="creator-simple" class="creator-editor panel">
                   <h2>New clip</h2>
@@ -295,8 +487,7 @@
                       </div>
                     </details>
                   </section>
-                  <div class="creator-heading"><h2>Scenes</h2><button class="secondary" type="button" id="creator-add-scene">Add scene</button></div>
-                  <div id="creator-timeline" class="creator-timeline" role="group" aria-label="Scene order"></div>
+                  <h2>Scene editor</h2>
                   <div id="creator-scene-editor" class="form">
                     <div class="creator-actions">
                       <button class="secondary" id="creator-move-left" type="button">Move earlier</button>
@@ -391,7 +582,7 @@
                     </div>
                   </details>
                   <p class="note">Final frames carry the framing into the next clip. Subjects, camera motion and visual details can still drift.</p>
-                  <div class="creator-actions">
+                  <div class="creator-actions project-commands">
                     <button class="secondary" id="creator-save-project" type="button">Save project</button>
                     <button class="secondary" id="creator-regenerate-scene" type="button">Generate selected scene</button>
                       <button class="secondary hidden" id="creator-batch-toggle" type="button">Add scene to batch</button>
@@ -400,9 +591,10 @@
                     <button class="secondary" id="creator-assemble" type="button">Assemble MP4</button>
                   </div>
                 </div>
+                <div class="monitor-stack">
                 <div class="creator-preview panel" aria-labelledby="creator-preview-title">
                   <div class="creator-heading"><h2 id="creator-preview-title">Preview</h2><span id="creator-preview-state" class="note"></span></div>
-                  <div id="creator-screen" class="creator-screen"><div><strong>No clip selected</strong>Generated clips appear here.</div></div>
+                  <div id="creator-screen" class="creator-screen"><div id="clip-draft"><span>Native clip</span><strong id="draft-format"></strong><p id="draft-copy">Enter a prompt to plan your first clip.</p></div></div>
                   <div id="creator-preview-details" class="creator-stats"></div>
                   <div id="creator-preview-actions" class="creator-actions"></div>
                   <details id="creator-continuity" class="creator-continuity hidden">
@@ -410,6 +602,12 @@
                     <img id="creator-opening-image" alt="Opening frame from the native clip">
                     <img id="creator-continuity-image" alt="Final frame from the native clip">
                   </details>
+                </div>
+                <section id="timeline-panel" class="panel hidden" aria-label="Project timeline">
+                  <div class="creator-heading"><h2>Scenes</h2><span id="timeline-duration" class="note"></span><button class="secondary" type="button" id="creator-add-scene">Add scene</button></div>
+                  <div id="creator-timeline" class="creator-timeline" role="group" aria-label="Scene order"></div>
+                </section>
+                <p class="note billable-note">You pay for the full time the instance is READY, including time between generations.</p>
                 </div>
               </div>
               <section class="creator-queue panel" aria-labelledby="creator-queue-title">
@@ -481,7 +679,7 @@
                 <label id="comfy-aspect-wrap">Aspect ratio<select id="comfy-aspect"><option value="1:1">Square · 1:1</option><option value="4:3">Landscape · 4:3</option><option value="16:9">Wide · 16:9</option><option value="3:4">Portrait · 3:4</option></select></label>
                 <div id="comfy-resolution-meta" class="setting-readout"><span>Resolution</span><strong id="comfy-resolution-label">512 × 512</strong></div>
               </div>
-              <label id="comfy-image-wrap" class="hidden">Source image<input id="comfy-image" type="file" accept="image/png,image/jpeg,image/webp"><span id="source-file-note" class="note">Drop an image here or choose one from your device.</span></label>
+              <label id="comfy-image-wrap" class="hidden">Source image<input id="comfy-image" type="file" accept="image/png,image/jpeg,image/webp"><img id="source-preview" alt="Selected reference" class="hidden"><span id="source-file-note" class="note">Drop an image here or choose one from your device.</span></label>
               <label id="comfy-frame-wrap" class="hidden">Video length<select id="comfy-length"><option value="9">9 frames</option><option value="17" selected>17 frames</option><option value="25">25 frames</option><option value="33">33 frames</option><option value="49">49 frames</option><option value="81">81 frames</option></select></label>
               <details class="advanced-settings">
                 <summary>Advanced settings</summary>
@@ -491,6 +689,7 @@
               <button class="primary generate-button" id="comfy-run" type="submit">Generate</button>
               <p class="note">Generated assets appear automatically under Outputs. Files remain in the same encrypted workspace shown in File Manager.</p>
             </form>
+            <nav id="turn-list" class="hidden" aria-label="Conversation history"></nav>
             <form id="ollama-form" class="form hidden">
               <label>Installed model<select id="ollama-model"></select></label>
               <details id="ollama-playground-settings" class="advanced-settings hidden">
@@ -527,8 +726,11 @@
               </form>
             </details>
             <form id="training-form" class="form hidden">
-              <p class="note">Qwen3 0.6B · LoRA · one RTX 5080</p>
+              <p id="training-profile"></p>
+              <h3>1 · Prepare data</h3>
+              <p class="note">Upload JSONL, JSON or CSV up to 16 MiB. Check the preview before starting.</p>
               <label>Dataset<input id="training-file" type="file" accept=".jsonl,.json,.csv"></label>
+              <h3>2 · Configure the run</h3>
               <div class="row">
                 <label>Training steps<input id="training-steps" type="number" min="1" max="200" value="12" required></label>
                 <label>Save checkpoint every<input id="training-checkpoint" type="number" min="1" max="50" value="4" required></label>
@@ -545,6 +747,8 @@
                   <label>Seed<input id="training-seed" type="number" min="0" max="2147483647" value="42"></label>
                 </div>
               </details>
+              <h3>3 · Review &amp; start</h3>
+              <p class="note">Uses your existing GPUs at the accepted instance rate. Billing continues while READY, even after training finishes.</p>
               <div class="creator-actions">
                 <button id="training-validate" class="secondary" type="button">Validate dataset</button>
                 <button id="training-start" class="primary" type="submit" disabled>Start training</button>
@@ -584,7 +788,7 @@
             <button id="files-refresh" class="secondary" type="button">Refresh</button>
           </div>
         </div>
-        <nav id="app-tabs" class="asset-tabs" aria-label="Workspace asset views">
+        <nav id="app-tabs" role="tablist" class="asset-tabs" aria-label="Workspace asset views">
           <button type="button" role="tab" data-view="inputs" aria-selected="false">Inputs</button>
           <button type="button" role="tab" data-view="outputs" aria-selected="true">Outputs</button>
           <button type="button" role="tab" data-view="all" aria-selected="false">All files</button>

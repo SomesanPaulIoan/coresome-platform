@@ -156,8 +156,8 @@ export function Spinner({ label = "Loading" }: { label?: string }) {
 
 export function LoadingBlock({ label = "Loading data" }: { label?: string }) {
   return (
-    <div className="state-block">
-      <Spinner label={label} />
+    <div className="state-block loading-state">
+      <Spinner label={label} /><span className="skeleton" aria-hidden="true" />
       <p>{label}</p>
     </div>
   );
@@ -240,7 +240,7 @@ export function Modal({
         dialog.querySelectorAll<HTMLElement>(
           'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
         )
-      ).filter((element) => !element.hasAttribute("disabled"));
+      ).filter((element) => !element.hasAttribute("disabled") && element.getClientRects().length > 0 && element.tabIndex >= 0);
       if (!focusable.length) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
@@ -382,7 +382,7 @@ export function Notice({
   children: React.ReactNode;
 }) {
   return (
-    <div className={`notice notice-${tone}`} role={tone === "danger" ? "alert" : undefined}>
+    <div className={`notice notice-${tone}`} role={tone === "danger" ? "alert" : tone === "success" ? "status" : undefined}>
       {tone === "success" ? (
         <Check size={18} aria-hidden="true" />
       ) : tone === "warning" || tone === "danger" ? (
@@ -480,10 +480,22 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
   useEffect(() => setMobileOpen(false), [pathname]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    function close(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+        document.querySelector<HTMLButtonElement>(".mobile-menu-button")?.focus();
+      }
+    }
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [mobileOpen]);
   const primary = [
     ["/apps", "Apps"],
-    ["/gpus", "GPUs"],
+    ["/gpus", "GPU Cloud"],
     ["/pricing", "Pricing"],
+    ["/docs/compute-benchmarks", "Benchmarks"],
     ["/docs", "Docs"],
     ["/status", "Status"]
   ];
@@ -493,7 +505,7 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
         <Logo />
         <nav className="desktop-nav" aria-label="Primary navigation">
           {primary.map(([to, label]) => (
-            <Link key={to} to={to} className={pathname === to ? "active" : ""}>
+            <Link key={to} to={to} aria-current={pathname === to ? "page" : undefined} className={pathname === to || pathname.startsWith(to + "/") ? "active" : ""}>
               {label}
             </Link>
           ))}
@@ -589,4 +601,19 @@ export function SiteFooter() {
       </div>
     </footer>
   );
+}
+
+/** In-page navigation keeps forms, filter values and live subscriptions mounted. */
+export function SectionLinks({label, sections}: {label:string; sections: Record<string,string>}) {
+  return <nav className="section-links" aria-label={label}>
+    {Object.entries(sections).map(([id,title]) =>
+      <a key={id} href={`#${id}`} onClick={event => {
+        const heading = document.getElementById(id);
+        if (!heading) return;
+        event.preventDefault();
+        heading.tabIndex = -1;
+        heading.focus({preventScroll:true});
+        heading.scrollIntoView({block:"start"});
+      }}>{title}</a>)}
+  </nav>;
 }
