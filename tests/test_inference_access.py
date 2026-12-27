@@ -108,6 +108,19 @@ class KeyManagementTests(unittest.TestCase):
         self.keys.customer(self.customer, self.deployment, "revoke", {"key_id": key["id"]})
         self.assertEqual(self.keys.authorize(scope)["status"], 401)
 
+    def test_acceptance_allowlist_denies_existing_keys_outside_selected_accounts(self):
+        key = self.create()
+        scope = {"deployment_id": self.deployment, "key_hash": token_hash(key["secret"])}
+        settings = self.service.config["inference_api"]
+        settings["allow_account_ids"] = [self.other["user"]["id"]]
+        self.assertEqual(self.keys.customer(self.customer, self.deployment, "view", {}), {"supported": False})
+        with self.assertRaises(ServiceError) as error:
+            self.keys.customer(self.customer, self.deployment, "settings", {"enabled": True})
+        self.assertEqual(error.exception.status, 404)
+        self.assertEqual(self.keys.authorize(scope), {"status": 401})
+        settings["allow_account_ids"] = [self.customer["user"]["id"]]
+        self.assertEqual(self.keys.authorize(scope)["status"], 200)
+
     def test_expiry_health_funding_and_usage(self):
         key = self.create()
         scope = {"deployment_id": self.deployment, "key_hash": token_hash(key["secret"])}

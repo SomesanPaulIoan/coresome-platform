@@ -77,3 +77,14 @@ def inference_origin(config):
             and not parsed.query and not parsed.fragment):
         return f"https://{parsed.netloc}"
     return ""
+
+
+def inference_enabled_for(config, account_id):
+    """Restrict a production acceptance rollout to explicitly named accounts."""
+    settings = config.get("inference_api", {})
+    if not inference_origin(config):
+        return False
+    if "allow_account_ids" not in settings:
+        return True
+    accounts = settings["allow_account_ids"]
+    return isinstance(accounts, list) and account_id in accounts

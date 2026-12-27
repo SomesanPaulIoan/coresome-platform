@@ -93,4 +93,4 @@ The dashboard reports admitted requests and recent latency. It shows input and o
 
 ## Release gate
 
-Confirm the private agent route, scoped SSH host-key verification, signed digest and SBOM, and the existing GPU and billing fences. Run the authenticated production acceptance cases in the Phase 23.2 report. Publish this guide to the customer documentation site after the corresponding endpoint passes that gate.
+Confirm the private agent route, scoped SSH host-key verification, signed digest and SBOM, and the existing GPU and billing fences. During production acceptance, the commercial configuration can limit new managed rentals, key management and bearer authorization to an explicit account allowlist. Keep the rollout restricted until the two authorized accounts complete the authenticated production acceptance cases in the Phase 23.2 report. Publish this guide to the customer documentation site after the corresponding endpoint passes that gate.

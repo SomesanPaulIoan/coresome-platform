@@ -25,7 +25,7 @@ from coresome.alerting import (
     validate_settings,
 )
 from coresome.common import utc_iso
-from coresome.inference_profiles import inference_origin, matched_profile
+from coresome.inference_profiles import inference_enabled_for, matched_profile
 from coresome.database import Database
 from coresome.included_resources import (
     GIB,
@@ -10729,7 +10729,7 @@ class CommercialService:
                 row["qualification_json"] or "{}"
             ).get("qualification_id"),
             "inference_api_supported": bool(
-                inference_origin(self.config)
+                inference_enabled_for(self.config, row["user_id"])
                 and json.loads(row["qualification_json"] or "{}").get("managed_inference") is True
                 and matched_profile(row["model_id"], json.loads(row["qualification_json"]), row["gpu_count"])
             ),
@@ -12226,7 +12226,7 @@ class CommercialService:
                     if "application-proxy" not in capabilities:
                         capabilities_json = json.dumps([*capabilities, "application-proxy"])
                 if (
-                    inference_origin(self.config)
+                    inference_enabled_for(self.config, user["id"])
                     and model_id in self.config["inference_api"].get("managed_profiles", ())
                     and matched_profile(model_id, current_contract, gpu_count)
                 ):
