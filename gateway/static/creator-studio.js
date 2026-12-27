@@ -131,7 +131,7 @@
 
     const get = (path) => request(prefix + path);
     const safeMedia = (path) => typeof path === "string" &&
-      /^api\/creator\/media\/[a-f0-9-]{36}\/(video|last-frame|reference|prepared|srt|vtt)$/.test(path);
+      /^api\/creator\/media\/[a-f0-9-]{36}\/(video|start-frame|last-frame|reference|prepared|srt|vtt)$/.test(path);
 
     function media(path, download) {
       return safeMedia(path) ? base + "/proxy/" + path + (download ? "?download=1" : "") : "";
@@ -479,6 +479,9 @@
         details.append(node("summary", "Generation settings"),
           node("p", `${settings.width} × ${settings.height} native · ${settings.steps} steps · Seed ${settings.seed}`, "note"),
           node("p", settings.prompt, "note"));
+        if (output.last_frame_url && !imageConditioning) {
+          details.append(node("p", "To continue this shot, download its final frame. Upload it as a reference in an image-to-video workspace.", "note"));
+        }
         actions.push(details);
       }
       $("creator-preview-actions").replaceChildren(...actions);

@@ -1,6 +1,6 @@
 {
   "browser": "158.0.8127.107",
-  "desktop": "1440 × 1100",
+  "desktop": "1440 \u00d7 1100",
   "mobile": [
     "Pixel 7 Chromium emulation"
   ],
@@ -8,7 +8,8 @@
     "qualified manual portrait",
     "invalid custom width or height",
     "exact vertical crop",
-    "reference preview, replacement and removal"
+    "reference preview, replacement and removal",
+    "native opening and final frame decoding"
   ],
   "queue": [
     "keyboard submission",

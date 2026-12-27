@@ -53,7 +53,10 @@ function complete(job) {
     duration_seconds: (job.kind === "assembly" ? 179 : 49) / 24,
     bytes: job.kind === "assembly" ? finalVideo.length : clipVideo.length,
     filename: "amber-river.mp4", url: `api/creator/media/${job.id}/video`,
-    ...(job.kind === "video" ? { last_frame_url: `api/creator/media/${job.id}/last-frame` } : {}),
+    ...(job.kind === "video" ? {
+      start_frame_url: `api/creator/media/${job.id}/start-frame`,
+      last_frame_url: `api/creator/media/${job.id}/last-frame`,
+    } : {}),
   };
 }
 
@@ -151,7 +154,7 @@ const server = createServer(async (request, response) => {
     if (imageToVideoMode) return serveMedia(request, response, i2vVideo, "video/mp4",
       url.searchParams.has("download") ? job.output.filename : null);
     if (premiumMode) return serveMedia(request, response, premiumVideo, "video/mp4");
-    return type === "last-frame" ? serveMedia(request, response, fixtureImage, "image/jpeg")
+    return ["start-frame", "last-frame"].includes(type) ? serveMedia(request, response, fixtureImage, "image/jpeg")
       : serveMedia(request, response, job.kind === "assembly" ? finalVideo : clipVideo, "video/mp4", url.searchParams.has("download") ? job.output.filename : null);
   }
   if (action === "queue") return json(response, {
@@ -269,6 +272,9 @@ try {
   const player = page.locator("#creator-screen video");
   await expect(player).toBeVisible({ timeout: 12000 });
   await page.waitForFunction(() => document.querySelector("#creator-screen video")?.videoHeight === 832);
+  await page.getByText("Inspect clip frames", { exact: true }).click();
+  await page.waitForFunction(() => document.querySelector("#creator-opening-image")?.naturalWidth > 0
+    && document.querySelector("#creator-continuity-image")?.naturalWidth > 0);
   await player.evaluate(async (video) => { video.muted = true; await video.play(); });
   await page.waitForFunction(() => document.querySelector("#creator-screen video")?.currentTime > 0.15);
   await player.evaluate((video) => { video.pause(); video.currentTime = 0.4; });
@@ -506,7 +512,8 @@ try {
   writeFileSync(resolve(output, "creator-browser.json"), JSON.stringify({
     browser: browser.version(), desktop: "1440 × 1100",
     mobile: chromiumOnly ? ["Pixel 7 Chromium emulation"] : ["Pixel 7 Chromium emulation", "iPhone 13 WebKit emulation"],
-    settings: ["qualified manual portrait", "invalid custom width or height", "exact vertical crop", "reference preview, replacement and removal"],
+    settings: ["qualified manual portrait", "invalid custom width or height", "exact vertical crop",
+      "reference preview, replacement and removal", "native opening and final frame decoding"],
     queue: ["keyboard submission", "cancellation", "retry", "MP4 playback", "MP4 download"],
     studio: ["direct storyboard and template", "target duration", "scene duplication and editing", "invalid storyboard feedback", "JSON import and export", "keyboard controls", "ordering", "cost review", "assembly", "reconnect"],
     screenshots: ["studio-simple-dark.jpg", "studio-project-light.jpg", "studio-mobile-light.jpg", "studio-storyboard.jpg",
