@@ -1,3 +1,4 @@
+import { Activity } from "./Activity";
 import React, { useEffect, useId, useRef } from "react";
 import {
   AlertCircle,
@@ -157,8 +158,7 @@ export function Spinner({ label = "Loading" }: { label?: string }) {
 export function LoadingBlock({ label = "Loading data" }: { label?: string }) {
   return (
     <div className="state-block loading-state">
-      <Spinner label={label} /><span className="skeleton" aria-hidden="true" />
-      <p>{label}</p>
+      <Activity label={label}/>
     </div>
   );
 }

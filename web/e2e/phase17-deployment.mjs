@@ -327,7 +327,7 @@ try {
   await page.waitForURL(/\/apps\/deploy\?app=vllm-cuda&model=vllm-qwen3-14b-awq&selection=cfg-4090-2/);
   const review = page.locator(".apps-review");
   await review.locator(".apps-review-price").waitFor();
-  assert.match(await review.innerText(), /\$0\.7000\/hr/);
+  assert.match(await review.innerText(), /\$0\.70\/hr/);
   assert.match(await review.innerText(), /40 GiB/);
   const customName = review.getByRole("textbox", { name: "Instance name" });
   await page.waitForFunction(() => document.querySelector(".apps-review-price input")?.value === "vllm-1");

@@ -70,6 +70,8 @@ function SidebarLink({
   );
 }
 
+export const WalletContext = React.createContext<BillingSummary | null>(null);
+
 export function AppShell({
   user,
   adminVariant = false,
@@ -514,7 +516,7 @@ export function AppShell({
         />
       )}
       {sidebar}
-      <div id="main-content" tabIndex={-1} className="app-content">{children}</div>
+      <div id="main-content" tabIndex={-1} className="app-content"><WalletContext.Provider value={billingSummary}>{children}</WalletContext.Provider></div>
     </div>
   );
 }

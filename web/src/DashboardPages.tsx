@@ -1,3 +1,4 @@
+import { workloadName } from "./workload";
 import React, { useEffect, useState } from "react";
 import {
   Activity,
@@ -67,13 +68,6 @@ export type DashboardSection =
   | "ssh-keys"
   | "security"
   | "support";
-
-const TEMPLATE_LABELS: Record<string, string> = {
-  "ubuntu-cuda": "Ubuntu + CUDA",
-  "pytorch-cuda": "PyTorch + CUDA",
-  jupyterlab: "JupyterLab",
-  "vllm-cuda": "vLLM Inference",
-};
 
 const ACTIVE_STATUSES = new Set([
   "REQUESTING",
@@ -483,7 +477,7 @@ function InstancesPanel({ user }: { user: User }) {
                           <small>{(instance.gpu.aggregate_vram_mb / 1024).toFixed(1)} GiB distributed VRAM</small>
                         </td>
                         <td>
-                          <strong>{TEMPLATE_LABELS[instance.template_id] ?? instance.template_id}</strong>
+                          <strong>{workloadName(instance)}</strong>
                         </td>
                         <td>
                           {instance.resources.vcpus} vCPU · {(instance.resources.memory_mb / 1024).toFixed(0)} GiB RAM

@@ -1,3 +1,4 @@
+import { Activity as WorkProgress } from "./Activity";
 import React, {
   useCallback,
   useEffect,
@@ -71,6 +72,7 @@ type UploadTask = {
   id: string;
   name: string;
   size: number;
+  since: number;
   progress: number;
   state: "queued" | "uploading" | "complete" | "error" | "cancelled";
   error: string;
@@ -81,8 +83,9 @@ type DownloadTask = {
   id: string;
   name: string;
   size: number;
+  since: number;
   progress: number;
-  state: "downloading" | "complete" | "error" | "cancelled";
+  state: "handed-off" | "downloading" | "complete" | "error" | "cancelled";
   error: string;
 };
 
@@ -827,7 +830,7 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
       id: uploadId,
       name: file.name,
       size: file.size,
-      progress: 0,
+      since: Date.now(), progress: 0,
       state: "uploading",
       error: "",
       controller
@@ -1012,7 +1015,7 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
         id,
         name: entry.name,
         size: entry.size,
-        progress: 0,
+        since: Date.now(), progress: 0,
         state: "downloading",
         error: ""
       }
@@ -1039,9 +1042,8 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
       anchor.click();
       anchor.remove();
       updateDownload(id, {
-        state: "complete",
-        progress: 100,
-        error: "Started in the browser download manager."
+        state: "handed-off",
+        error: "Follow progress in your browser’s downloads."
       });
       return;
     }
@@ -1101,7 +1103,7 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
     } catch (caught) {
       if (writable) await writable.abort().catch(() => undefined);
       if (caught instanceof DOMException && caught.name === "AbortError") {
-        setDownloads((current) => current.filter((task) => task.id !== id));
+        updateDownload(id, { state: "cancelled", error: "Download cancelled" });
         return;
       }
       updateDownload(id, {
@@ -1144,8 +1146,8 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
           id: randomHex32(),
           name: `coresome-files.zip (${result.count} files)`,
           size: result.total_bytes,
-          progress: 100,
-          state: "complete",
+          since: Date.now(), progress: 0,
+          state: "handed-off",
           error: "Streamed ZIP started in the browser download manager."
         }
       ]);
@@ -1565,16 +1567,16 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
               <Upload size={14} />
               <div>
                 <strong>{task.name}</strong>
-                <span>
+                <span role="status">
                   {task.state === "complete"
                     ? "Upload complete"
                     : task.state === "error"
                       ? task.error
                       : task.state === "cancelled"
                         ? task.error || "Cancelled"
-                        : `${formatBytes(task.size)} · ${Math.round(task.progress)}%`}
+                        : formatBytes(task.size)}
                 </span>
-                <progress aria-label={task.name} max={100} value={task.progress} />
+                {task.state === "uploading" && <WorkProgress label="Uploading" since={task.since} done={Math.floor(task.progress)} total={100} unit="percent"/>}
               </div>
               {(task.state === "uploading" || task.state === "queued") && (
                 <button
@@ -1592,14 +1594,14 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
               <Download size={14} />
               <div>
                 <strong>{task.name}</strong>
-                <span>
-                  {task.state === "complete"
+                <span role="status">
+                  {task.state === "handed-off" || task.state === "cancelled" ? task.error || "Cancelled" : task.state === "complete"
                     ? task.error || "Download complete"
                     : task.state === "error"
                       ? task.error
-                      : `${formatBytes(task.size)} · ${Math.round(task.progress)}%`}
+                      : formatBytes(task.size)}
                 </span>
-                <progress aria-label={task.name} max={100} value={task.progress} />
+                {task.state === "downloading" && <WorkProgress label="Downloading" since={task.since} done={Math.floor(task.progress)} total={100} unit="percent"/>}
               </div>
             </div>
           ))}

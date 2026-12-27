@@ -402,10 +402,10 @@ try {
   await page.locator(".docs-price-table tbody tr").first().waitFor();
   assert.equal(await page.locator(".docs-price-table tbody tr").count(), 4);
   const calculatorText = await page.locator(".docs-calculator").innerText();
-  assert.match(calculatorText, /\$0\.1800/);
+  assert.match(calculatorText, /\$0\.18/);
   assert.match(calculatorText, /included SSD capacity/);
   await page.getByLabel("GPU count").fill("3");
-  assert.match(await page.locator(".docs-calculator-result").innerText(), /\$0\.5400/);
+  assert.match(await page.locator(".docs-calculator-result").innerText(), /\$0\.54/);
   evidence.checks.authoritative_pricing_table_and_calculator = true;
 
   await page.goto(`${base}/docs/model-catalog`, { waitUntil: "domcontentloaded" });

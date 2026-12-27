@@ -11,7 +11,7 @@ import {
 import { execFileSync as exec } from "node:child_process";
 import { resolve, sep } from "node:path";
 const stage = process.argv[2] || "after";
-const dest = resolve("screenshots/phase24", stage);
+const dest = resolve(process.env.PHASE241 ? "screenshots/phase24-1" : "screenshots/phase24", stage);
 mkdirSync(dest, { recursive: true });
 const dist = process.env.BASELINE || "web";
 const staticRoot = process.env.BASELINE ? dist + "/static" : "gateway/static";
@@ -66,6 +66,12 @@ Object.assign(routes, {
   feedback: "/dashboard/support?feedback=dashboard",
   catalog: "/docs/model-catalog",
 });
+if (process.env.PHASE241) {
+ Object.assign(routes, {
+  images:"/apps/image", llm:"/apps/llm", tuning:"/apps/training",
+  speech:"/apps/audio", development:"/apps/development"
+ });
+}
 if (process.env.CRAWL) {
   for (const group of JSON.parse(read("web/src/docs/manifest.json")).categories)
     for (const { slug } of group.articles)
@@ -298,6 +304,7 @@ const billing = {
     balance_usd: 6,
     spendable_balance_usd: 10,
     pending_usage_usd: 0.12,
+    promotional_grants:[{status:"ACTIVE",remaining_credit_usd:4,expires_at:new Date(Date.now()+3600*1000*48).toISOString()}],
     usage_chart: [],
     gpu_spending_30d_usd: 0,
     storage_spending_30d_usd: 0,
@@ -342,6 +349,14 @@ const publicData = (url) => {
   }
   return cache.get(path);
 };
+if (process.env.PHASE241) {
+  const {models} = publicData(new URL("https://coresome.eu/api/v1/public/models"));
+  const model = models.find(m => m.id === "comfyui-video-wan22-t2v-a14b-fp8");
+  const choice = model.configurations.find(c => c.available);
+  if (choice) routes.review = "/apps/deploy?" + new URLSearchParams({app:model.template_id,model:model.id,selection:choice.id});
+  routes.provision = routes.instance;
+  routes.monitor = routes.instance + "?view=monitoring";
+}
 if (process.env.ALL_MODELS) {
   const category = {
     "comfyui-image": "image",
@@ -377,6 +392,8 @@ try {
     );
     const page = await context.newPage();
     let name, path, errors;
+    let occupied = "", expired = false;
+    const videos = [];
     page.on("pageerror", (e) => errors.push(e.message.slice(0, 160)));
     await page.routeWebSocket("**/*", (ws) => ws.close());
     await page.route("**/*", async (route) => {
@@ -384,6 +401,7 @@ try {
         p = url.pathname;
       const send = (json) => route.fulfill({ json });
       if (url.origin !== "http://localhost") return route.abort();
+      if (p.endsWith(".mp4")) videos.push(p);
       if (p === "/connect")
         return route.fulfill({
           contentType: "text/html",
@@ -400,10 +418,20 @@ try {
           path: staticRoot + "/brand/" + p.split("/").pop(),
         });
       if (p.startsWith("/api/v1/public/") && route.request().method() === "GET")
-        return send(publicData(url));
+      {
+        const payload = structuredClone(publicData(url));
+        if (occupied && p.endsWith("/models")) {
+          for (const model of payload.models)
+            for (const c of model.configurations)
+              if (c.id === occupied) c.available = false;
+        }
+        if (process.env.MARKET && p.endsWith("/quote"))
+          payload.signature_expires_at = Math.floor(Date.now()/1000) + (expired ? -10 : 120);
+        return send(payload);
+      }
       if (p.startsWith("/api/")) {
         const role = path.startsWith("/admin") ? "admin" : "customer";
-        const authenticated = /^\/(dashboard|admin|deploy)/.test(path);
+        const authenticated = /^\/(dashboard|admin|deploy)/.test(path) || name === "review";
         const data = {
           "auth/session": authenticated
             ? {
@@ -435,6 +463,7 @@ try {
             statuses: {},
           },
           "billing/summary": billing,
+          "instance-names": {name:process.env.BASELINE ? "comfyui-5" : "wan-video-5",reservation_token:"fixture"},
           "billing/options": {
             payments_enabled: true,
             checkout_enabled: true,
@@ -465,6 +494,12 @@ try {
           instances: { instances },
           "instances/dep-browser": {
             ...instances[0],
+            ...(name === "provision" ? {
+              status:"PROVISIONING",created_at:new Date(Date.now()-42000).toISOString(),
+              updated_at:new Date(Date.now()-19000).toISOString(),ready_at:null,
+              progress:[{id:"reserved",label:"GPU allocation",state:"complete"},{id:"prepare",label:"Preparing workspace",state:"active"},{id:"ready",label:"Application ready",state:"pending"}],
+              workspace:{...instances[0].workspace,available:false,tools:{}}
+            } : {}),
             inference_api_supported: name === "api",
           },
           "instances/dep-browser/inference": inference,
@@ -558,6 +593,17 @@ try {
           .click({ timeout: 3000 });
       if (name === "studio")
         await page.locator("#creator-studio-mode").click({ timeout: 3000 });
+      if (process.env.MARKET) {
+        const { checkMarket } = await import("./phase24-1-market.mjs");
+        await checkMarket(page, name, videos, {
+          model: publicData(new URL("https://coresome.eu/api/v1/public/models"))
+            .models.find(m=>m.id==="comfyui-video-wan22-t2v-a14b-fp8"),
+          occupy(id) { occupied = id; },
+          expire(value) { expired = value; }
+        });
+        if (errors.length) throw Error(errors.join(", "));
+        continue;
+      }
       if (process.env.KEYBOARD) {
         const { inspectKeyboard } = await import("./phase24-keyboard.mjs");
         await inspectKeyboard(page, name);
@@ -582,7 +628,7 @@ try {
           heading: document.querySelector("main h1")?.textContent?.slice(0, 80),
           height: document.body.scrollHeight,
         }));
-        if ([390, 768, 1440].includes(width) && !process.env.CRAWL)
+        if ([390, 768, 1440, ...(process.env.PHASE241 ? [1280] : [])].includes(width) && !process.env.CRAWL)
           await page.screenshot({
             path: dest + "/" + name + "-" + width + "-" + theme + ".jpg",
             quality: 84,

@@ -220,6 +220,9 @@ export type OffersResponse = {
 };
 
 export type ApplicationConfiguration = {
+  included_vcpus?: number;
+  included_memory_gib?: number;
+  included_storage_gib?: number;
   offer_id: string;
   offer_model?: string;
   gpu_model: string;
@@ -755,7 +758,7 @@ export type MetricsResponse = {
   metrics: MetricPoint[];
   gpu: GpuTelemetry[];
   latest: MetricPoint | null;
-  sampled_at: string;
+  sampled_at: string | null;
   limits: {
     vcpus: number;
     memory_mb: number;

@@ -1,3 +1,4 @@
+import { Activity as WorkProgress } from "./Activity";
 import React, { useState } from "react";
 import {
   Activity,
@@ -824,7 +825,11 @@ export function AdminPage({ user }: { user: User }) {
                             <td data-label="Size">{formatBytes(entry.total_bytes)}</td>
                             <td data-label="State"><Badge tone={entry.state === "ready" ? "green" : entry.state === "missing" ? "neutral" : "amber"}>{entry.state === "missing" && progress.state ? progress.state : entry.state}</Badge></td>
                             <td data-label="Progress / integrity">
-                              {(progress.state === "downloading" || progress.state === "paused") && progress.total_bytes
+                              {progress.state === "downloading" ?
+                                <WorkProgress label={Number.isFinite(progress.bytes_downloaded) && progress.total_bytes
+                                  ? `Downloading · ${formatBytes(progress.bytes_downloaded)} of ${formatBytes(progress.total_bytes)}`
+                                  : "Downloading model"} done={progress.bytes_downloaded} total={progress.total_bytes} />
+                                : progress.state === "paused" && progress.total_bytes
                                 ? `${formatBytes(progress.bytes_downloaded)} / ${formatBytes(progress.total_bytes)}`
                                 : entry.full_checksum_verified
                                   ? "Full SHA-256 verified"

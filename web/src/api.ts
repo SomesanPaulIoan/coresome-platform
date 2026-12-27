@@ -1,3 +1,4 @@
+import { activityLabel, track } from "./operations";
 import { formatUtcDateTime } from "./datetime";
 
 export class ApiError extends Error {
@@ -173,7 +174,21 @@ async function performRequest<T>(
   return payload as T;
 }
 
-export async function api<T>(
+export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const method = options.method ?? "GET";
+  if (method === "GET" || typeof window === "undefined") return authenticatedRequest<T>(path, options);
+  const finish = track(activityLabel(path, method));
+  try {
+    const result = await authenticatedRequest<T>(path, options);
+    finish("complete");
+    return result;
+  } catch (error) {
+    finish(options.signal?.aborted ? "cancelled" : "failed");
+    throw error;
+  }
+}
+
+async function authenticatedRequest<T>(
   path: string,
   options: RequestOptions = {}
 ): Promise<T> {
@@ -196,7 +211,7 @@ export function formatUsd(value: number, digits = 2): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
-    minimumFractionDigits: digits,
+    minimumFractionDigits: Math.min(2, digits),
     maximumFractionDigits: digits
   }).format(value);
 }

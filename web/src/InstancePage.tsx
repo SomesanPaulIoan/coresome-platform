@@ -1,3 +1,6 @@
+import { parseTimestamp, type TimestampInput } from "./datetime";
+import { Activity as WorkProgress } from "./Activity";
+import { workloadName } from "./workload";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
@@ -66,13 +69,19 @@ type EmbeddedPanel = {
   loading: boolean;
 };
 
+function LocalTime({value}: {value: TimestampInput}) {
+  const date = parseTimestamp(value);
+  return date ? <time dateTime={date.toISOString()} title={date.toUTCString()}
+    aria-label={date.toLocaleString() + " · " + date.toUTCString()}>{date.toLocaleString()}</time> : <>—</>;
+}
+
 export function InstancePage({ deploymentId }: { deploymentId: string }) {
   const { navigate, query } = useRouter();
   const detail = useApi<Deployment>(
     `/api/v1/instances/${encodeURIComponent(deploymentId)}`
   );
   const metrics = useApi<MetricsResponse>(
-    detail.data ? `/api/v1/instances/${encodeURIComponent(deploymentId)}/metrics` : null
+    detail.data?.status === "READY" ? `/api/v1/instances/${encodeURIComponent(deploymentId)}/metrics` : null, [detail.data?.ready_at]
   );
   const [tab, setTab] = useState(() =>
     ["monitoring", "api"].includes(query.get("view") ?? "") ? query.get("view")! : "overview"
@@ -99,6 +108,14 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
   const filesDockRef = useRef<HTMLDivElement>(null);
 
   const currentStatus = detail.data?.status ?? "REQUESTING";
+  // Lifecycle SSE carries state transitions, not resource samples.
+  useEffect(() => {
+    if (currentStatus !== "READY" || metrics.loading) return;
+    const update = () => { if (!document.hidden) metrics.reload(); };
+    const timer = window.setInterval(update, Math.max(15, metrics.data?.refresh_after_s ?? 15) * 1000);
+    document.addEventListener("visibilitychange", update);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", update); };
+  }, [currentStatus, metrics.loading, metrics.reload, metrics.data?.refresh_after_s]);
   useInstanceEvents({
     enabled: Boolean(detail.data),
     transitional: [
@@ -119,7 +136,6 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
       if (event.deployment_id !== deploymentId) return;
       detail.reload();
       if (event.status === "READY") {
-        metrics.reload();
         setLiveNotice({
           tone: "success",
           title: "Instance ready",
@@ -137,7 +153,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
     },
     poll: () => {
       detail.reload();
-      if (detail.data?.status === "READY") metrics.reload();
+
     },
   });
 
@@ -165,7 +181,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
       );
       await closeAllEmbedded();
       detail.reload();
-      if (name !== "restart") metrics.reload();
+
     } catch (caught) {
       setActionError(caught instanceof ApiError ? caught.message : "Action failed.");
     } finally {
@@ -408,18 +424,20 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
   const sshConnection =
     instance.ssh ?? (publicSsh?.available ? publicSsh : null);
   const publicSshEnabled = Boolean(publicSsh?.host && publicSsh.port);
-  const applicationPreparing = Boolean(
-    application && ["REQUESTING", "PROVISIONING", "STARTING"].includes(status),
-  );
-  const points = metrics.data?.metrics ?? [];
-  const latest = metrics.data?.latest;
-  const telemetrySampledAt = metrics.data?.sampled_at
-    ? new Date(metrics.data.sampled_at).getTime()
-    : null;
-  const telemetryFresh =
-    telemetrySampledAt !== null &&
-    Date.now() - telemetrySampledAt <=
-      Math.max(60_000, (metrics.data?.refresh_after_s ?? 15) * 4 * 1000);
+  const boundary = parseTimestamp(instance.ready_at)?.getTime() ?? Infinity;
+  const samples = running && metrics.data?.deployment_id === instance.id ? metrics.data : null;
+  const valid = (time: string | null) => {
+    const at = parseTimestamp(time)?.getTime();
+    return !!at && at > boundary && at <= Date.now();
+  };
+  const points = samples?.metrics.filter(p => p.running && valid(p.collected_at)) ?? [];
+  const last = points[points.length - 1];
+  const telemetryFresh = !!last && Date.now() - Date.parse(last.collected_at) <= 60000;
+  const latest = telemetryFresh ? last : null;
+  const gpuReadings = samples?.gpu.filter(g => g.state === "RENTED" && g.current && valid(g.collected_at)
+    && Date.now() - Date.parse(g.collected_at!) <= 60000) ?? [];
+  const stage = instance.progress.find(item => item.state === "active");
+  const starting = ["PROVISIONING", "REQUESTING"].includes(status);
   const runtimeSeconds =
     running && instance.ready_at
       ? Math.max(0, (Date.now() - new Date(instance.ready_at).getTime()) / 1000)
@@ -444,7 +462,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
               <h1>{instance.name}</h1>
               <StatusBadge status={status} />
             </div>
-            <p className="instance-id">{instance.id}</p>
+            <p className="instance-id">{workloadName(instance)}</p>
           </div>
           <div className="instance-actions">
             {running && (
@@ -500,22 +518,15 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
             {liveNotice.message}
           </Notice>
         )}
-        {transition && (
-          <Notice
-            tone="info"
-            title={
-              applicationPreparing
-                ? status === "STARTING"
-                  ? "Starting application"
-                  : "Preparing environment"
-                : `Instance is ${status.toLowerCase()}`
-            }
-          >
-            {applicationPreparing
-              ? "The host is allocating your resources and starting the application. Browser access unlocks after the application health check passes. This page updates automatically."
-              : "The page updates automatically. You can leave this tab open."}
-          </Notice>
-        )}
+        {transition && status !== "INTERRUPTED" && <div className="work-banner">
+          <WorkProgress label={stage?.label || status[0] + status.slice(1).toLowerCase()}
+            since={parseTimestamp(starting ? instance.created_at : instance.updated_at)?.getTime()}/>
+          <p>{starting ? "Compute is free until Ready. Access opens after the host confirms the workspace is ready."
+            : status === "TERMINATING" ? "Removing the workspace and releasing resources."
+            : status === "STOPPING" ? "Waiting for shutdown confirmation before releasing compute."
+            : "Restoring your workspace and checking access."} This page updates automatically.</p>
+        </div>}
+        {status === "INTERRUPTED" && <Notice tone="warning">Instance interrupted. Check lifecycle events for details.</Notice>}
         {stopped && (
           <Notice
             tone={instance.storage?.gpu_released ? "success" : "warning"}
@@ -584,7 +595,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
             detail={
               heterogeneousGpus
                 ? `${gpuAllocation} · ${(instance.gpu.aggregate_vram_mb / 1024).toFixed(1)} GiB distributed VRAM`
-                : `${(instance.gpu.aggregate_vram_mb / 1024).toFixed(1)} GiB distributed VRAM`
+                : `${(instance.gpu.aggregate_vram_mb / 1024).toFixed(1)} GiB ${instance.gpu.count === 1 ? "VRAM" : "distributed VRAM"}`
             }
             icon={<Gauge size={17} />}
           />
@@ -597,7 +608,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
           <Stat
             label="Runtime"
             value={running ? formatDuration(runtimeSeconds) : "—"}
-            detail={running ? `Ready ${formatDate(instance.ready_at)}` : "Runtime begins at READY"}
+            detail={running ? <>Ready <LocalTime value={instance.ready_at}/></> : "Runtime begins at READY"}
             icon={<Clock3 size={17} />}
           />
           <Stat
@@ -747,7 +758,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                   <small>
                     {sshConnection
                       ? "Public Internet · SSH public key"
-                      : "Add an SSH key to continue"}
+                      : "Optional · add a public key"}
                   </small>
                 </span>
                 <ExternalLink size={15} />
@@ -760,7 +771,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
           {instance.workspace.available &&
             !instance.workspace.personal_ssh_available && (
               <p className="workspace-note">
-                Browser-only access · no personal SSH key attached.
+                Browser tools work without SSH. <Link to="/dashboard/ssh-keys">Set up optional SSH access</Link>
               </p>
             )}
           <p className="workspace-note">{instance.workspace.closing_note}</p>
@@ -812,7 +823,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                       {instance.infrastructure_events.map((event, index) => (
                         <div key={`${event.kind}-${index}`}>
                           <span>{event.kind.replaceAll("_", " ")}</span>
-                          <small>{formatDate(event.created_at)}</small>
+                          <small><LocalTime value={event.created_at}/></small>
                         </div>
                       ))}
                     </div>
@@ -835,7 +846,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                         ? sshConnection.publicly_exposed
                           ? "Public SSH"
                           : "Private route"
-                        : "SSH key needed"}
+                        : "Optional SSH setup"}
                     </Badge>
                   </div>
                   {!sshConnection && publicSsh ? (
@@ -936,7 +947,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 <dl className="detail-grid">
                   <div>
                     <dt>Environment</dt>
-                    <dd>{instance.template_id}</dd>
+                    <dd>{workloadName(instance)}<details><summary>Technical IDs</summary>{instance.template_id} · {instance.id}</details></dd>
                   </div>
                   <div><dt>Allocated GPUs</dt><dd>{gpuAllocation}</dd></div>
                   <div>
@@ -944,9 +955,9 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                     <dd>{formatUsd(instance.pricing.totals.per_hour_usd, 4)} / hour</dd>
                   </div>
                   <div><dt>Location</dt><dd>{instance.location}</dd></div>
-                  <div><dt>Storage</dt><dd>{instance.resources.storage_type}</dd></div>
-                  <div><dt>Created</dt><dd>{formatDate(instance.created_at)}</dd></div>
-                  <div><dt>Ready</dt><dd>{formatDate(instance.ready_at)}</dd></div>
+                  <div><dt>Storage</dt><dd>Encrypted local SSD. Files in /workspace survive Stop and Start within the retention period. Termination deletes them. Keep a separate backup.</dd></div>
+                  <div><dt>Created</dt><dd><LocalTime value={instance.created_at}/></dd></div>
+                  <div><dt>Ready</dt><dd><LocalTime value={instance.ready_at}/></dd></div>
                   <div><dt>VRAM model</dt><dd>{instance.gpu.aggregate_vram_note}</dd></div>
                 </dl>
               </Card>
@@ -958,7 +969,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                     <h2>Live snapshot</h2>
                     <p>
                       Refreshes every {metrics.data?.refresh_after_s ?? 15}s ·
-                      sampled {formatDate(metrics.data?.sampled_at ?? null)}
+                      sampled <LocalTime value={metrics.data?.sampled_at ?? null}/>
                     </p>
                   </div>
                   <Badge
@@ -973,7 +984,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                     {running
                       ? telemetryFresh
                         ? "LIVE"
-                        : "STALE"
+                        : last ? "STALE" : "WAITING"
                       : status}
                   </Badge>
                 </div>
@@ -983,8 +994,9 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 )}
                 {metrics.data && (
                   <>
+                    {!gpuReadings.length && <p role="status">Waiting for verified GPU samples from this Ready interval.</p>}
                     <div className="live-gpu-grid">
-                      {metrics.data.gpu.map((gpu, index) => (
+                      {gpuReadings.map((gpu, index) => (
                         <div key={index} className="live-gpu">
                           <span>GPU {index + 1}</span>
                           <strong>
@@ -1002,7 +1014,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                             <span>{gpu.power_draw_w?.toFixed(0) ?? "—"} W</span>
                             <span>
                               {gpu.vram_used_mb !== null
-                                ? `${(gpu.vram_used_mb / 1024).toFixed(1)} / ${(gpu.vram_total_mb / 1024).toFixed(1)} GB`
+                                ? `${(gpu.vram_used_mb / 1024).toFixed(1)} / ${(gpu.vram_total_mb / 1024).toFixed(1)} GiB`
                                 : "VRAM pending"}
                             </span>
                           </div>
@@ -1096,7 +1108,8 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
         )}
         {tab === "monitoring" && (
           <div className="monitoring-panel">
-            {!metrics.data && metrics.loading && <LoadingBlock />}
+            {!metrics.data && metrics.loading && <LoadingBlock label="Checking measurements" />}
+            {!running && <p>Monitoring starts when the instance is Ready.</p>}
             {metrics.data && (
               <>
                 <p className="rate">{points.length ? `${formatDate(points[0].collected_at)} – ${formatDate(points[points.length-1].collected_at)} UTC · ${points.length} samples` : "Waiting for telemetry"} · CPU relative to {instance.resources.vcpus} vCPU · SSD {formatBytes(latest?.storage_used_bytes)} / {formatBytes(latest?.storage_limit_bytes)}{!telemetryFresh && " · No fresh sample"}</p>
@@ -1116,6 +1129,8 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                       suffix=" MiB"
                     />
                   </Card>
+                  <Card><SimpleLineChart label="SSD use" suffix=" GiB"
+                    values={points.map(p => p.storage_used_bytes == null ? null : p.storage_used_bytes / 1024 ** 3)} /></Card>
                   <Card>
                     <SimpleLineChart
                       values={points.map((point) => point.download_mbps)}
@@ -1132,8 +1147,9 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                     />
                   </Card>
                 </div>
+                {!gpuReadings.length && <p>GPU samples are unavailable or no longer current.</p>}
                 <div className="gpu-monitor-grid">
-                  {metrics.data.gpu.map((gpu, index) => (
+                  {gpuReadings.map((gpu, index) => (
                     <Card key={index} className="gpu-monitor-card">
                       <div className="card-heading">
                         <div>
@@ -1161,6 +1177,10 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                               : "—"}
                           </strong>
                         </div>
+                        {gpu.utilization_status === "measured" && gpu.utilization_percent != null &&
+                          <meter min={0} max={100} value={gpu.utilization_percent} aria-label="GPU utilization"/>}
+                        {gpu.vram_used_mb != null && gpu.vram_total_mb > 0 &&
+                          <meter min={0} max={gpu.vram_total_mb} value={gpu.vram_used_mb} aria-label="VRAM use"/>}
                         <div><span>Temperature</span><strong>{gpu.temperature_c ?? "—"}°C</strong></div>
                         <div><span>Power</span><strong>{gpu.power_draw_w?.toFixed(0) ?? "—"} W</strong></div>
                       </div>
@@ -1172,7 +1192,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                         </Notice>
                       )}
                       <small>
-                        Sampled {formatDate(gpu.collected_at)}
+                        Sampled <LocalTime value={gpu.collected_at}/>
                         {gpu.age_seconds !== null
                           ? ` · ${gpu.age_seconds.toFixed(0)}s ago`
                           : ""}
@@ -1209,7 +1229,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 <span className="timeline-dot" />
                 <div>
                   <strong>{event.message}</strong>
-                  <small>{event.kind} · {formatDate(event.created_at)}</small>
+                  <small>{event.kind} · <LocalTime value={event.created_at}/></small>
                 </div>
               </div>
             ))}

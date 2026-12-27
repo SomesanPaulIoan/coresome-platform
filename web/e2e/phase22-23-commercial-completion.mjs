@@ -16,7 +16,8 @@ try {
   async function quote(offer, expectedRate, gpuCount) {
     const response = page.waitForResponse(item => item.url().includes("/public/pricing/quote?") &&
       new URL(item.url()).searchParams.get("gpu_count") === String(gpuCount));
-    await offer.getByRole("link", { name: /Review deployment/ }).first().click();
+    await offer.getByRole("radio").first().check();
+    await page.getByRole("link",{name:"Continue to deployment"}).click();
     const result = await (await response).json();
     assert.ok(result.quote_signature);
     assert.equal(result.configuration.gpu_count, gpuCount);
@@ -42,7 +43,7 @@ try {
   await expect(page.getByRole("heading", { name: "Choose a setup" })).toBeVisible();
   for (const [label, duration] of [["4 × RTX 4090", "226.71"], ["5 × RTX 5080", "289.47"], ["6 × RTX 5080", "290.55"]]) {
     const option = headings.filter({ has: page.getByRole("heading", { name: label, exact: true }) });
-    await expect(option.getByText(duration + " s generation", { exact: false })).toBeVisible();
+    await expect(option.getByText(duration + " s", { exact: false })).toBeVisible();
   }
   const videoAccessibility = await accessibility();
   await page.screenshot({ path: resolve(output, "wan-setup.jpg"), type: "jpeg" });
@@ -54,13 +55,14 @@ try {
 
   const training = "/apps/training/finetune-qwen3-0.6b-pytorch";
   await page.goto(origin + training);
-  const guided = headings.filter({ hasText: "Includes Training Studio and Web Terminal." });
-  await expect(guided).toHaveCount(2);
+  await expect(page.getByText("Includes Training Studio and Web Terminal.")).toBeVisible();
+  const guided = headings;
+  assert.ok(await guided.count() >= 2);
   const trainingAccessibility = await accessibility();
   await page.screenshot({ path: resolve(output, "training-setup.jpg"), type: "jpeg" });
   for (const [gpu, rate] of [["RTX 4080 SUPER", 0.20], ["RTX 5080", 0.27]]) {
     await page.goto(origin + training);
-    const offer = guided.filter({ has: page.getByRole("heading", { name: "1 × " + gpu, exact: true }) });
+    const offer = guided.filter({ has: page.getByRole("heading", { name: "1 × " + gpu, exact: true }) }).filter({has: page.locator("input:enabled")}).first();
     await quote(offer, rate, 1);
   }
 
@@ -68,7 +70,7 @@ try {
   const fourB = headings.filter({ has: page.getByRole("heading", { name: "1 × RTX 5080", exact: true }) });
   await expect(fourB.getByText(/36.05 training tokens\/s/)).toBeVisible();
   await page.screenshot({ path: resolve(output, "terminal-training-4b.jpg"), type: "jpeg" });
-  const fourBAvailable = await fourB.getByRole("link", { name: /Review deployment/ }).count() > 0;
+  const fourBAvailable = await fourB.getByRole("radio").isEnabled();
   if (fourBAvailable) await quote(fourB, 0.27, 1);
 
   await page.goto(origin + "/apps/training/finetune-qwen2.5-7b-instruct-pytorch");

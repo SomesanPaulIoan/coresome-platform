@@ -29,7 +29,7 @@ for (const [label, engine, viewport, theme] of [
     const hardware = page.locator(".apps-hardware");
     assert.ok(await hardware.count() >= 4);
     await expect(page.getByLabel("Sort by")).toBeVisible();
-    await page.getByText("Other GPU configurations", { exact: true }).click();
+    await page.getByText("Why some hardware is unsupported", { exact: true }).click();
     await expect(page.getByText("Qualification required", { exact: true }).first()).toBeVisible();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     const accessibility = process.env.CORESOME_AXE_PATH ? await page.evaluate(async () => {
@@ -48,11 +48,11 @@ for (const [label, engine, viewport, theme] of [
     await page.getByLabel("Sort by").selectOption("price");
     await expect(hardware.first().getByRole("heading")).toHaveText("1 × RTX 4080");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    const reviewed = page.getByRole("link", { name: /Review deployment: 1 × RTX 4080,/ }).first();
+    const reviewed = hardware.filter({has:page.getByRole("heading",{name:"1 × RTX 4080",exact:true})}).getByRole("radio");
     let adaSignedQuote = false;
-    if (await reviewed.isVisible()) {
+    if (await reviewed.isEnabled()) {
       const quote = page.waitForResponse((response) => response.url().includes("/public/pricing/quote?"));
-      await reviewed.click();
+      await reviewed.check(); await page.getByRole("link",{name:"Continue to deployment"}).click();
       const data = await (await quote).json();
       assert.equal(data.gpu_model, "NVIDIA GeForce RTX 4080");
       assert.equal(data.totals.per_hour_usd, 0.18);
@@ -61,15 +61,15 @@ for (const [label, engine, viewport, theme] of [
     }
     if (label === "desktop") {
       await page.goto(origin + "/apps/training/finetune-qwen3-0.6b-pytorch");
-      const ada = hardware.filter({ hasText: /46\.48 training tokens\/s measured/ });
-      const blackwell = hardware.filter({ hasText: /62\.5 training tokens\/s measured/ });
+      const ada = hardware.filter({ hasText: /46\.48 training tokens\/s/ });
+      const blackwell = hardware.filter({ hasText: /62\.5 training tokens\/s/ });
       await expect(ada).toBeVisible({ timeout: 20000 });
       await expect(blackwell).toBeVisible();
       await expect(ada.getByRole("heading")).toHaveText("1 × RTX 4080 SUPER");
       await expect(blackwell.getByRole("heading")).toHaveText("1 × RTX 5080");
       await page.screenshot({ path: resolve(evidence, "live-terminal-training.jpg"), type: "jpeg" });
       const quote = page.waitForResponse((response) => response.url().includes("/public/pricing/quote?"));
-      await ada.getByRole("link", { name: /Review deployment/ }).first().click();
+      await ada.getByRole("radio").check(); await page.getByRole("link",{name:"Continue to deployment"}).click();
       const offer = await (await quote).json();
       assert.equal(offer.totals.per_hour_usd, 0.20);
       assert.ok(offer.quote_signature);

@@ -1102,3 +1102,10 @@ button:focus-visible {
     align-items: flex-start;
   }
 }
+.instance-page .work-banner {margin:14px 0;box-shadow:none;background:var(--accent-soft)}
+.instance-page .work-banner p {font-size:.87rem;margin:10px 0 0;color:var(--text-soft)}
+.instance-page .workspace-action-primary:enabled {background:var(--action);border-color:var(--action);color:white}
+.instance-page .workspace-action-primary:enabled :is(svg,strong,small) {color:white}
+.instance-page .workspace-action-primary:enabled:hover {background:var(--action-hover)}
+.gpu-metrics-grid meter {width:100%;accent-color:var(--accent)}
+.state-block .work-progress {min-width:min(100%,260px)}

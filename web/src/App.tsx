@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { Operations } from "./Activity";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { AdminMfaStepUpDialog } from "./AdminMfaStepUpDialog";
@@ -276,6 +277,7 @@ function AppFrame() {
       )}
       {showMarketingFooter && <SiteFooter />}
       {pathname === "/" && !authRoute && <SiteFooter />}
+      <Operations />
       <AdminMfaStepUpDialog />
     </>
   );
