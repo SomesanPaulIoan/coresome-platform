@@ -232,6 +232,9 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
     trimmed = 0
     trimmed_by_clip = []
     edit = edit or {}
+    interpolate = edit.get("interpolate", False)
+    if interpolate and (fps != 60 or trim_boundaries):
+        raise ValueError("Choose a supported motion interpolation export.")
     cues = edit.get("captions", ())
     cue_index = 0
     cue_image = None
@@ -266,6 +269,26 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
                     mux.mux(packet)
                 audio_offset += frame.samples
 
+        def encode_video(normalized):
+            nonlocal count, cue_index, cue_image
+            moment = count * 1000 // fps
+            while cue_index < len(cues) and moment >= cues[cue_index]["end_ms"]:
+                cue_index += 1
+                cue_image = None
+            frame = normalized
+            if edit.get("burn") and cue_index < len(cues) and moment >= cues[cue_index]["start_ms"]:
+                if cue_image is None:
+                    cue_image = _caption_overlay(cues[cue_index]["text"], size, edit["style"])
+                picture = normalized.to_image()
+                picture.paste(cue_image, (0, max(0, size[1] - cue_image.height - size[1] // 10)), cue_image)
+                frame = av.VideoFrame.from_image(picture).reformat(format="yuv420p")
+            frame.pts = count
+            frame.time_base = Fraction(1, fps)
+            for packet in output.encode(frame):
+                mux.mux(packet)
+            count += 1
+            encode_audio(count * AUDIO_RATE // fps)
+
         for path, native_size, native_frames, native_fps in sources:
             segment_frames = 0
             segment_trim = 0
@@ -279,6 +302,30 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
                 video.codec_context.thread_count = 2
                 if video.average_rate and video.average_rate != native_fps:
                     raise ValueError("The source clip has an unexpected frame rate.")
+                graph = None
+                if interpolate:
+                    if not (9 <= native_frames <= 180 and native_size[0] * native_size[1] <= 832 * 480
+                            and native_fps in (16, 24, 30)):
+                        raise ValueError("Motion interpolation requires short source clips up to 480p.")
+                    graph = av.filter.Graph()
+                    graph.threads = 2
+                    graph.link_nodes(graph.add_buffer(template=video), graph.add(
+                        "minterpolate", "fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1",
+                    ), graph.add("buffersink"))
+                    graph.configure()
+                cut_end = round((playback + Fraction(native_frames, native_fps)) * fps)
+                first_pts = None
+                last_input = None
+
+                def emit_interpolated():
+                    while count < cut_end:
+                        try:
+                            motion_frame = graph.pull()
+                        except (av.error.BlockingIOError, av.error.EOFError):
+                            return
+                        check()
+                        encode_video(_normalize_frame(motion_frame, size))
+
                 for frame in clip.decode(video=0):
                     segment_frames += 1
                     if segment_frames > native_frames or (frame.width, frame.height) != native_size:
@@ -288,6 +335,16 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
                         final_frame = frame
                     if opening and first_frame is None:
                         first_frame = frame
+                    if graph is not None:
+                        if frame.pts is None:
+                            raise ValueError("A source clip is missing timestamps required for interpolation.")
+                        if first_pts is None:
+                            first_pts = frame.pts
+                        frame.pts -= first_pts
+                        graph.push(frame)
+                        emit_interpolated()
+                        last_input = frame
+                        continue
                     normalized = _normalize_frame(frame, size)
                     if trim_boundaries and segment_frames == 1 and boundary_frame is not None:
                         import numpy as np
@@ -301,23 +358,17 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
                         boundary_frame = normalized
                     target_count = round((playback + Fraction(segment_frames - segment_trim, native_fps)) * fps)
                     while count < target_count:
-                        moment = count * 1000 // fps
-                        while cue_index < len(cues) and moment >= cues[cue_index]["end_ms"]:
-                            cue_index += 1
-                            cue_image = None
-                        output_frame = normalized
-                        if edit.get("burn") and cue_index < len(cues) and moment >= cues[cue_index]["start_ms"]:
-                            if cue_image is None:
-                                cue_image = _caption_overlay(cues[cue_index]["text"], size, edit["style"])
-                            picture = normalized.to_image()
-                            picture.paste(cue_image, (0, max(0, size[1] - cue_image.height - size[1] // 10)), cue_image)
-                            output_frame = av.VideoFrame.from_image(picture).reformat(format="yuv420p")
-                        output_frame.pts = count
-                        output_frame.time_base = Fraction(1, fps)
-                        for packet in output.encode(output_frame):
-                            mux.mux(packet)
-                        count += 1
-                        encode_audio(count * AUDIO_RATE // fps)
+                        encode_video(normalized)
+                if graph is not None and last_input is not None:
+                    step = round(1 / (native_fps * video.time_base))
+                    for _ in range(3):
+                        if count >= cut_end:
+                            break
+                        last_input.pts += step
+                        graph.push(last_input)
+                        emit_interpolated()
+                    if count != cut_end:
+                        raise ValueError("Motion interpolation did not return all export frames.")
             if segment_frames != native_frames:
                 raise ValueError("The source clip could not be decoded in full.")
             playback += Fraction(native_frames - segment_trim, native_fps)

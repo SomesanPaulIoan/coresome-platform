@@ -849,7 +849,7 @@ class CreatorQueue:
         burn = source.get("burn", False)
         quality = source.get("quality", "high")
         if (preset not in ("project", "vertical", "landscape", "square") or type(resolution) is not int
-                or resolution not in (0, 720, 1080) or type(fps) is not int or fps not in (0, 24, 30)
+                or resolution not in (0, 720, 1080, 2160) or type(fps) is not int or fps not in (0, 24, 30, 60)
                 or style not in ("outline", "boxed", "amber") or type(burn) is not bool
                 or quality not in ("high", "compact")):
             raise ValueError("Choose an available MP4 export preset, resolution, quality and frame rate.")
@@ -894,6 +894,8 @@ class CreatorQueue:
         if options is None and not captions:
             return None
         options = options or self._export_options({})
+        if options["fps"] == 60:
+            options = {**options, "interpolate": True}
         return {**options, "captions": captions, "crf": 19 if options["quality"] == "high" else 24,
                 "playback_ms": round(base)}
 
@@ -941,11 +943,21 @@ class CreatorQueue:
                 ratio_unit = math.gcd(width, height)
                 w, h = {"vertical": (9, 16), "landscape": (16, 9), "square": (1, 1)}.get(
                     edit["preset"], (width // ratio_unit, height // ratio_unit))
+                if edit["resolution"] == 2160 and (
+                    (w, h) not in ((9, 16), (16, 9)) or edit["playback_ms"] > 30000 or edit["fps"] == 60
+                ):
+                    raise ValueError("4K upscaling supports vertical or landscape projects up to 30 seconds at up to 30 FPS.")
+                if edit["fps"] == 60:
+                    if (w, h) not in ((9, 16), (16, 9)) or edit["playback_ms"] > 30000 or edit["resolution"] > 720 or any(
+                        not 9 <= shot["length"] <= 180 for shot in project["scenes"]
+                    ) or width * height > 832 * 480:
+                        raise ValueError("60 FPS interpolation supports short vertical or landscape 480p clips and exports up to 720p.")
                 if edit["preset"] != "project" or edit["resolution"]:
                     edge = edit["resolution"] or min(width, height)
                     factor = max(2, 2 * round(edge / min(w, h) / 2))
                     settings.update(output_width=w * factor, output_height=h * factor)
-                if max(settings["output_width"], settings["output_height"]) > 2560:
+                max_edge = 3840 if edit["resolution"] == 2160 else 2560
+                if max(settings["output_width"], settings["output_height"]) > max_edge:
                     raise ValueError("Choose a smaller resolution for this aspect ratio.")
                 settings.update(fps=edit["fps"] or settings["fps"], edit=edit)
             job = self._enqueue("assembly", settings)
@@ -1353,6 +1365,7 @@ class CreatorQueue:
                     output[f"{kind}_url"] = f"api/creator/media/{job_id}/{kind}"
                 if edit:
                     output.update(exported_audio=bool(edit["audio"]), burned_captions=edit["burn"],
+                                  interpolated=bool(edit.get("interpolate")),
                                   frame_rate_converted=any(source[3] != settings["fps"] for source in sources),
                                   scaled=any(source[1] != (settings["output_width"], settings["output_height"])
                                              for source in sources))

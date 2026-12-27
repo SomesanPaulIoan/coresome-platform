@@ -564,6 +564,7 @@ def _creator_controls(model):
         "project_management": True,
         "project_deletion": True,
         "edited_exports": True,
+        "advanced_exports": True,
         "video_extension": creator_capabilities.capability(model, studio=True)["image_conditioning"],
         "ambient_loop": True,
         "narration_voices": creator_narration.public_voices(),

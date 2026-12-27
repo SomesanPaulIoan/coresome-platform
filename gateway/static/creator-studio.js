@@ -92,6 +92,12 @@
     show($("creator-scene-seed").closest("label"), managedProjects);
     show($("creator-caption-fields"), editedExports);
     show($("creator-export-settings"), editedExports);
+    if (caps.advanced_exports) {
+      for (const [id, value] of [["creator-export-resolution", "2160"], ["creator-export-fps", "60"]]) {
+        $(id).querySelector('option[value="' + value + '"]').hidden = false;
+      }
+      $("creator-export-processing").textContent = "4K upscales the source pixels. 60 FPS interpolates motion between existing frames.";
+    }
     $("creator-planner-settings").open = !localStoryboard;
     show($("creator-local-planner"), localStoryboard);
     show($("creator-simple-reference"), imageConditioning);

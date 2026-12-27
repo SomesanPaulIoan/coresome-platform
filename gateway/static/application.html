@@ -350,10 +350,12 @@
                         <label>Resolution<select id="creator-export-resolution">
                           <option value="0">Source dimensions</option><option value="720">720p resized</option>
                           <option value="1080">1080p resized</option>
+                          <option value="2160" hidden>4K upscaled</option>
                         </select></label>
                         <label>Frame rate<select id="creator-export-fps">
                           <option value="0">Native clip frame rate</option>
                           <option value="24">24 FPS conversion</option><option value="30">30 FPS conversion</option>
+                          <option value="60" hidden>60 FPS motion interpolation</option>
                         </select></label>
                         <label>H.264 quality<select id="creator-export-quality">
                           <option value="high">High quality</option><option value="compact">Smaller file</option>
@@ -366,7 +368,7 @@
                           <option value="amber">Amber outline</option>
                         </select></label>
                       </div>
-                      <p class="note">Resizing changes the export dimensions. Frame rate conversion repeats or drops frames.</p>
+                      <p class="note" id="creator-export-processing">Resizing changes the export dimensions. Frame rate conversion repeats or drops frames.</p>
                       <div id="creator-audio-tracks" class="form"></div>
                       <fieldset id="creator-narration" class="form hidden">
                         <legend>Voice-over</legend>

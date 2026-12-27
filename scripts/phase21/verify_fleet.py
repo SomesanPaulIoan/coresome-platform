@@ -62,6 +62,8 @@ def main():
     parser.add_argument("--since", type=int, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--qualification-prefix", action="append", default=None)
+    parser.add_argument("--qualification-since", type=int,
+                        help="Include only qualification names with a Unix timestamp at or after this value.")
     parser.add_argument("--allow-customer-claims", action="store_true")
     parser.add_argument("--baseline", type=Path, help="Compare power limits against a recorded sanitized fleet baseline.")
     args = parser.parse_args()
@@ -75,8 +77,16 @@ def main():
     gpus = data["gpus"]
     active = [instance for instance in data["instances"] if instance["status"] not in ("TERMINATED", "FAILED")]
     prefixes = tuple(args.qualification_prefix or ("qual-phase21-",))
-    test_instances = [instance for instance in data["instances"] if instance["name"].startswith(prefixes)]
-    test_intervals = [row for row in intervals if row["name"].startswith(prefixes)]
+    def included(name):
+        if not name.startswith(prefixes):
+            return False
+        if args.qualification_since is None:
+            return True
+        suffix = name.rsplit("-", 1)[-1]
+        return suffix.isdecimal() and int(suffix) >= args.qualification_since
+
+    test_instances = [instance for instance in data["instances"] if included(instance["name"])]
+    test_intervals = [row for row in intervals if included(row["name"])]
     instance_ids = {row["id"] for row in test_instances}
     latest_stop = {}
     overlaps = 0

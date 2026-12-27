@@ -14,7 +14,8 @@ from coresome.model_cache import validate_manifest
 from tools.live_qualification import HOSTS, ControlBridge, request_ok, ssh_base
 
 CONTROLLER = "100.119.169.43"
-TARGETS = {"wan2.2-i2v-a14b-fp8": "rig3", "qwen-image-2512-fp8": "rig4"}
+TARGETS = {"wan2.2-i2v-a14b-fp8": "rig3", "qwen-image-2512-fp8": "rig4",
+           "qwen3-4b-instruct-2507": "rig4"}
 ALTERNATIVES = {
     "wan2.2-t2v-a14b-fp8": {"rig3", "rig4"},
     "wan2.2-i2v-a14b-fp8": {"rig2"},

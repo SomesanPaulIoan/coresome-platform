@@ -24,13 +24,14 @@ CASES = {
         ((832, 480), (832, 468), (49, 81, 121, 161, 193)),
         ((480, 832), (468, 832), (49, 81, 121, 161, 193)),
         ((384, 672), (378, 672), (161, 193)),
+        ((288, 512), (288, 512), (241, 321)),
         ((1280, 720), (1280, 720), (49, 81)),
         ((720, 1280), (720, 1280), (49, 81)),
     )
     for frames in lengths
 }
 GPU = "NVIDIA GeForce RTX 4090"
-WORKER_DEADLINES = {49: 850, 81: 1050, 121: 1050, 161: 1750, 193: 1750}
+WORKER_DEADLINES = {49: 850, 81: 1050, 121: 1050, 161: 1750, 193: 1750, 241: 1600, 321: 1750}
 MEDIA_BASE = "1bab4f7"
 MEDIA_CLOCK_OLD = 'options={"movflags": "+faststart"}'
 MEDIA_CLOCK_FIXED = 'options={"movflags": "+faststart", "movie_timescale": "48000"}'
@@ -79,7 +80,9 @@ def main():
     if not 0 <= args.wait <= 3600:
         parser.error("--wait must be between 0 and 3600.")
     width, height, frames, output = CASES[args.case]
-    if width * height < 832 * 480:
+    if frames > 193:
+        deadline = WORKER_DEADLINES[frames]
+    elif width * height < 832 * 480:
         deadline = 1350
     else:
         deadline = max(WORKER_DEADLINES[frames], 1050 if width * height > 832 * 480 else 0)
