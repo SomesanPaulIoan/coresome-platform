@@ -37,6 +37,7 @@ function quote(config, storageGb = 20) {
   const stoppedHourly = storageGb * storageRate;
   return {
     quote_id: `quote-${config.gpu_count}-${storageGb}`,
+    quote_signature: "fixture-quote-signature",
     engine_version: 4,
     pricing_version: 1,
     policy_version: 1,
@@ -132,6 +133,7 @@ const matrix = {
 let theme = "light";
 let streamFailure = false;
 let sseConnections = 0;
+let submittedDeployment;
 const streams = new Set();
 const apiCounts = new Map();
 let instance = makeDeployment("PROVISIONING");
@@ -184,7 +186,7 @@ function serveStatic(res, pathname) {
   fs.createReadStream(file).pipe(res);
 }
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://127.0.0.1");
   const pathname = url.pathname;
   if (!pathname.startsWith("/api/")) return serveStatic(res, pathname);
@@ -218,6 +220,12 @@ const server = http.createServer((req, res) => {
     sendSse(res, "snapshot", { instances: [instance], event_cursor: 10 }, 10);
     res.on("close", () => streams.delete(res));
     return;
+  }
+  if (pathname === "/api/v1/instances" && req.method === "POST") {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    submittedDeployment = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    return json(res, 201, instance);
   }
   if (pathname === "/api/v1/instances") return json(res, 200, { instances: [instance] });
   if (pathname === `/api/v1/instances/${instance.id}`) return json(res, 200, instance);
@@ -315,24 +323,22 @@ try {
     result.checks.no_page_errors = true;
     await context.close();
   } else {
-    await page.goto(`${baseUrl}/apps/deploy?app=vllm-cuda`, { waitUntil: "domcontentloaded" });
-    await page.locator(".app-model-options").waitFor({ timeout: 20_000 });
-    result.checks.qualified_model_selectable = await page.getByRole("button", { name: /Qwen3 14B AWQ/i }).isEnabled();
-    assert.equal(result.checks.qualified_model_selectable, true);
-    await page.getByRole("button", { name: /Qwen3 14B AWQ/i }).click();
-    await page.getByRole("button", { name: /^Continue/ }).click();
-    await page.getByRole("heading", { name: "Workload profile" }).waitFor();
-    await page.getByRole("button", { name: /^Continue/ }).click();
-    await page.getByRole("heading", { name: "Recommended GPU configuration" }).waitFor();
-    await page.locator(".gpu-selection-card").first().waitFor();
-    const cardCount = await page.locator(".gpu-selection-card").count();
-    assert.equal(cardCount, 2);
-    const cardText = await page.locator(".gpu-selection-grid").textContent();
-    for (const required of ["RTX 4090", "RTX 5080", "VRAM / GPU", "Total VRAM", "Allocated compute", "Included SSD", "GPU hourly price", "Total instance price", "Available now", "Temporarily out of capacity", "Incompatible", "Not yet qualified"]) assert.match(cardText, new RegExp(required.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"));
+    await page.goto(`${baseUrl}/apps/llm`, { waitUntil: "domcontentloaded" });
+    const modelCard = page.locator(".apps-model-card").filter({ hasText: model.name });
+    await modelCard.getByRole("link").click();
+    await page.waitForURL(`**/apps/llm/${model.id}`);
+    result.checks.qualified_model_selectable = true;
+    const setupCards = page.locator(".apps-grid .apps-hardware");
+    await setupCards.first().waitFor();
+    assert.equal(await setupCards.count(), 3);
+    const cardText = await page.locator(".apps-grid").textContent();
+    for (const required of ["RTX 4090", "RTX 5080", "Available now", "temporarily out of capacity"]) {
+      assert.ok(cardText.toLowerCase().includes(required.toLowerCase()), required);
+    }
     result.checks.gpu_card_hierarchy = true;
-    const firstSegmented = page.locator(".gpu-selection-card").first().locator(".gpu-count-segmented button");
-    assert.equal(await firstSegmented.count(), 4);
-    assert.ok((await page.locator(".gpu-count-segmented button:disabled").count()) >= 2);
+    assert.equal(await setupCards.filter({ hasText: "RTX 5080" }).getByRole("link", { name: /Review deployment/ }).count(), 0);
+    await page.locator(".apps-compatibility summary").click();
+    await page.getByText("This exact model, GPU family and GPU count has not passed workload qualification.", { exact: true }).first().waitFor();
     result.checks.matrix_reasons_visible = true;
     await setTheme(page, "light");
     await capture(page, "gpu-selection-light-desktop");
@@ -347,18 +353,14 @@ try {
     result.checks.mobile_no_overflow = true;
     await page.setViewportSize({ width: 1440, height: 1000 });
     await setTheme(page, "light");
-    await page.getByRole("button", { name: /^Continue/ }).click();
-    await page.getByRole("heading", { name: "Local encrypted storage" }).waitFor();
-    await page.waitForFunction(() => !document.querySelector(".wizard-nav .button:last-child")?.hasAttribute("disabled"), null, { timeout: 20_000 });
-    await page.getByRole("button", { name: /^Continue/ }).click();
-    await page.getByRole("heading", { name: "Review and deploy" }).waitFor();
-    await page.locator("#app-instance-name").waitFor();
-    await page.waitForFunction(() => document.querySelector("#app-instance-name")?.value === "vllm-1", null, { timeout: 10_000 });
-    assert.equal(await page.locator("#app-instance-name").inputValue(), "vllm-1");
-    assert.match(await page.locator("body").innerText(), /You can change this name to identify your instance/);
-    await page.locator("#app-instance-name").fill("my-custom-run");
-    assert.equal(await page.locator("#app-instance-name").inputValue(), "my-custom-run");
-    result.checks.automatic_editable_name = true;
+    await page.getByRole("link", { name: /Review deployment: 1 × (NVIDIA GeForce )?RTX 4090/ }).click();
+    await page.getByRole("heading", { name: "Review application deployment" }).waitFor();
+    await page.getByText("vllm-1", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Deploy application" }).click();
+    await page.waitForURL("**/dashboard/instances/dep-browser");
+    assert.equal(submittedDeployment.model_configuration_id, configurations[0].configuration_id);
+    assert.equal(submittedDeployment.expected_quote_signature, "fixture-quote-signature");
+    result.checks.signed_exact_deployment_submitted = true;
 
     await page.goto(`${baseUrl}/dashboard/instances`, { waitUntil: "domcontentloaded" });
     await page.locator(".instances-table").waitFor({ timeout: 20_000 });
