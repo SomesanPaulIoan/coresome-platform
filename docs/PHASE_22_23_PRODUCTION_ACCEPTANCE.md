@@ -18,6 +18,8 @@ Gateway release `creator-studio-pro-99a1607` installed the new workspace browser
 
 The signed remediated PyTorch image now backs two new terminal fine-tuning configurations. Apps returned signed quotes for Qwen3 0.6B QLoRA on one RTX 4080 SUPER at $0.20/hour and LoRA on one RTX 5080 at $0.27/hour. The catalog change required no service restart. [Fine-tuning production evidence](evidence/phase23/cross-architecture/training-profiles-production.json)
 
+Static release `creator-training-docs-304e343` published the measured terminal training workflows with refreshed search and sitemap metadata. Live browser verification opened the RTX 4080 SUPER and RTX 5080 profiles, checked their measured progress figures and obtained the signed Ada training quote. [Documentation release](evidence/phase22/production-documentation-final.json) · [Live training configuration screenshot](evidence/phase23/live-terminal-training.jpg)
+
 ## Baseline catalog
 
 | Existing model | Live catalog GPU scope | Hourly USD |

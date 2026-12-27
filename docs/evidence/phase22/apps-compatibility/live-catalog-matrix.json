@@ -1,5 +1,5 @@
 {
-  "captured_utc": "2026-12-27T11:43:42.402466+00:00",
+  "captured_utc": "2026-12-27T12:20:58.236061+00:00",
   "source": "https://coresome.eu/api/v1/public/models",
   "models": [
     {
@@ -73,7 +73,7 @@
           "location": "Bistrița, Romania",
           "included_vcpus": 8,
           "included_memory_gib": 20,
-          "included_storage_gib": 144,
+          "included_storage_gib": 143,
           "hourly_usd": 0.35,
           "available": false,
           "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
@@ -152,7 +152,7 @@
           "location": "Bistrița, Romania",
           "included_vcpus": 8,
           "included_memory_gib": 20,
-          "included_storage_gib": 144,
+          "included_storage_gib": 143,
           "hourly_usd": 0.35,
           "available": false,
           "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
@@ -322,7 +322,7 @@
           "location": "Bistrița, Romania",
           "included_vcpus": 8,
           "included_memory_gib": 20,
-          "included_storage_gib": 144,
+          "included_storage_gib": 143,
           "hourly_usd": 0.35,
           "available": false,
           "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
@@ -345,7 +345,7 @@
           "location": "Bistrița, Romania",
           "included_vcpus": 8,
           "included_memory_gib": 20,
-          "included_storage_gib": 144,
+          "included_storage_gib": 143,
           "hourly_usd": 0.35,
           "precision": "FP16 diffusion weights and VAE, mixed FP8 text encoder",
           "parallelism": "comfyui",
@@ -369,7 +369,7 @@
       "name": "Wan 2.2 T2V-A14B FP8",
       "license": "Apache-2.0",
       "qualification_state": "qualified",
-      "compatibility_status": "temporarily_unavailable",
+      "compatibility_status": "available",
       "qualified_configurations": [
         {
           "gpu_model": "NVIDIA GeForce RTX 4090",
@@ -379,14 +379,14 @@
           "location": "Bistrița, Romania",
           "included_vcpus": 32,
           "included_memory_gib": 80,
-          "included_storage_gib": 576,
+          "included_storage_gib": 572,
           "hourly_usd": 1.4,
           "precision": "Scaled FP8 denoisers and UMT5 text encoder",
           "parallelism": "comfyui",
           "parallel_size": 4,
           "context_length": null,
-          "available": false,
-          "availability_reason": "Temporarily out of capacity.",
+          "available": true,
+          "availability_reason": "",
           "measured": {
             "generation_seconds": 203.294,
             "width": 832,
@@ -534,7 +534,7 @@
           "location": "Bistrița, Romania",
           "included_vcpus": 8,
           "included_memory_gib": 20,
-          "included_storage_gib": 144,
+          "included_storage_gib": 143,
           "hourly_usd": 0.35,
           "available": false,
           "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
@@ -733,7 +733,7 @@
           "location": "Bistrița, Romania",
           "included_vcpus": 16,
           "included_memory_gib": 40,
-          "included_storage_gib": 288,
+          "included_storage_gib": 286,
           "hourly_usd": 0.7,
           "available": true,
           "availability_reason": "",
@@ -789,7 +789,7 @@
           "location": "Bistrița, Romania",
           "included_vcpus": 8,
           "included_memory_gib": 20,
-          "included_storage_gib": 144,
+          "included_storage_gib": 143,
           "hourly_usd": 0.35,
           "available": false,
           "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
@@ -843,7 +843,7 @@
           "location": "Bistrița, Romania",
           "included_vcpus": 8,
           "included_memory_gib": 20,
-          "included_storage_gib": 144,
+          "included_storage_gib": 143,
           "hourly_usd": 0.35,
           "available": false,
           "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration.",
@@ -959,6 +959,29 @@
           }
         },
         {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "gpu_count": 3,
+          "vram_per_gpu_gb": 24.0,
+          "aggregate_vram_gb": 72.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 24,
+          "included_memory_gib": 60,
+          "included_storage_gib": 429,
+          "hourly_usd": 1.05,
+          "precision": "AWQ 4-bit / FP16 compute",
+          "parallelism": "data_parallel",
+          "parallel_size": 3,
+          "context_length": 4096,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "tokens_per_second": 94.2,
+            "tested_context_tokens": 3834,
+            "concurrent_tokens_per_second": 671.3,
+            "peak_gpu_memory_mib": 20048
+          }
+        },
+        {
           "gpu_model": "NVIDIA GeForce RTX 5080",
           "gpu_count": 4,
           "vram_per_gpu_gb": 15.9,
@@ -1051,6 +1074,29 @@
           }
         },
         {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "gpu_count": 5,
+          "vram_per_gpu_gb": 24.0,
+          "aggregate_vram_gb": 120.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 40,
+          "included_memory_gib": 100,
+          "included_storage_gib": 715,
+          "hourly_usd": 1.75,
+          "precision": "AWQ 4-bit / FP16 compute",
+          "parallelism": "data_parallel",
+          "parallel_size": 5,
+          "context_length": 4096,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "tokens_per_second": 27.38,
+            "tested_context_tokens": 3834,
+            "concurrent_tokens_per_second": 200.88,
+            "peak_gpu_memory_mib": 21274
+          }
+        },
+        {
           "gpu_model": "NVIDIA GeForce RTX 4080",
           "gpu_count": 1,
           "vram_per_gpu_gb": 16.0,
@@ -1104,7 +1150,7 @@
           "location": "Bistrița, Romania",
           "included_vcpus": 8,
           "included_memory_gib": 20,
-          "included_storage_gib": 144,
+          "included_storage_gib": 143,
           "hourly_usd": 0.35,
           "precision": "AWQ 4-bit / FP16 compute",
           "parallelism": "single",
@@ -1117,52 +1163,6 @@
             "tested_context_tokens": null,
             "concurrent_tokens_per_second": 319.21,
             "peak_gpu_memory_mib": 19706
-          }
-        },
-        {
-          "gpu_model": "NVIDIA GeForce RTX 4090",
-          "gpu_count": 3,
-          "vram_per_gpu_gb": 24.0,
-          "aggregate_vram_gb": 72.0,
-          "location": "Bistrița, Romania",
-          "included_vcpus": 24,
-          "included_memory_gib": 60,
-          "included_storage_gib": 432,
-          "hourly_usd": 1.05,
-          "precision": "AWQ 4-bit / FP16 compute",
-          "parallelism": "data_parallel",
-          "parallel_size": 3,
-          "context_length": 4096,
-          "available": false,
-          "availability_reason": "Temporarily out of capacity.",
-          "measured": {
-            "tokens_per_second": 94.2,
-            "tested_context_tokens": 3834,
-            "concurrent_tokens_per_second": 671.3,
-            "peak_gpu_memory_mib": 20048
-          }
-        },
-        {
-          "gpu_model": "NVIDIA GeForce RTX 4090",
-          "gpu_count": 5,
-          "vram_per_gpu_gb": 24.0,
-          "aggregate_vram_gb": 120.0,
-          "location": "Bistrița, Romania",
-          "included_vcpus": 40,
-          "included_memory_gib": 100,
-          "included_storage_gib": 720,
-          "hourly_usd": 1.75,
-          "precision": "AWQ 4-bit / FP16 compute",
-          "parallelism": "data_parallel",
-          "parallel_size": 5,
-          "context_length": 4096,
-          "available": false,
-          "availability_reason": "Temporarily out of capacity.",
-          "measured": {
-            "tokens_per_second": 27.38,
-            "tested_context_tokens": 3834,
-            "concurrent_tokens_per_second": 200.88,
-            "peak_gpu_memory_mib": 21274
           }
         }
       ]
@@ -1190,7 +1190,7 @@
           "location": "Bistrița, Romania",
           "included_vcpus": 16,
           "included_memory_gib": 40,
-          "included_storage_gib": 288,
+          "included_storage_gib": 286,
           "hourly_usd": 0.7,
           "precision": "AWQ 4-bit / FP16 compute",
           "parallelism": "tensor_parallel",
@@ -1220,7 +1220,7 @@
       "name": "Qwen 2.5 72B Instruct AWQ",
       "license": "Qwen 2.5 License",
       "qualification_state": "qualified",
-      "compatibility_status": "temporarily_unavailable",
+      "compatibility_status": "available",
       "qualified_configurations": [
         {
           "gpu_model": "NVIDIA GeForce RTX 4090",
@@ -1230,14 +1230,14 @@
           "location": "Bistrița, Romania",
           "included_vcpus": 32,
           "included_memory_gib": 80,
-          "included_storage_gib": 576,
+          "included_storage_gib": 572,
           "hourly_usd": 1.4,
           "precision": "AWQ 4-bit / FP16 compute",
           "parallelism": "pipeline_parallel",
           "parallel_size": 4,
           "context_length": 4096,
-          "available": false,
-          "availability_reason": "Temporarily out of capacity.",
+          "available": true,
+          "availability_reason": "",
           "measured": {
             "tokens_per_second": 22.31,
             "tested_context_tokens": 3855,
@@ -1253,14 +1253,14 @@
           "location": "Bistrița, Romania",
           "included_vcpus": 32,
           "included_memory_gib": 80,
-          "included_storage_gib": 576,
+          "included_storage_gib": 572,
           "hourly_usd": 1.4,
           "precision": "AWQ 4-bit / FP16 compute",
           "parallelism": "tensor_parallel",
           "parallel_size": 4,
           "context_length": 4096,
-          "available": false,
-          "availability_reason": "Temporarily out of capacity.",
+          "available": true,
+          "availability_reason": "",
           "measured": {
             "tokens_per_second": 57.85,
             "tested_context_tokens": 3855,
@@ -1293,7 +1293,7 @@
           "location": "Bistrița, Romania",
           "included_vcpus": 16,
           "included_memory_gib": 40,
-          "included_storage_gib": 288,
+          "included_storage_gib": 286,
           "hourly_usd": 0.7,
           "precision": "FP8 block / BF16 compute",
           "parallelism": "tensor_parallel",
@@ -1405,7 +1405,7 @@
           "location": "Bistrița, Romania",
           "included_vcpus": 8,
           "included_memory_gib": 20,
-          "included_storage_gib": 144,
+          "included_storage_gib": 143,
           "hourly_usd": 0.35,
           "precision": "CTranslate2 float16",
           "parallelism": "single",
@@ -1427,6 +1427,27 @@
       "compatibility_status": "available",
       "qualified_configurations": [
         {
+          "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 16.0,
+          "aggregate_vram_gb": 16.0,
+          "location": "Bistrița, Romania",
+          "included_vcpus": 7,
+          "included_memory_gib": 16,
+          "included_storage_gib": 261,
+          "hourly_usd": 0.2,
+          "precision": "QLoRA NF4 with FP16 compute",
+          "parallelism": "single",
+          "parallel_size": 1,
+          "context_length": null,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "peak_gpu_memory_mib": 1797.6,
+            "training_tokens_per_second": 46.48
+          }
+        },
+        {
           "gpu_model": "NVIDIA GeForce RTX 5080",
           "gpu_count": 1,
           "vram_per_gpu_gb": 15.9,
@@ -1444,6 +1465,27 @@
           "availability_reason": "",
           "measured": {
             "peak_gpu_memory_mib": 1582.5
+          }
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "gpu_count": 1,
+          "vram_per_gpu_gb": 15.9,
+          "aggregate_vram_gb": 15.9,
+          "location": "Năsăud, Romania",
+          "included_vcpus": 8,
+          "included_memory_gib": 16,
+          "included_storage_gib": 228,
+          "hourly_usd": 0.27,
+          "precision": "LoRA FP16",
+          "parallelism": "single",
+          "parallel_size": 1,
+          "context_length": null,
+          "available": true,
+          "availability_reason": "",
+          "measured": {
+            "peak_gpu_memory_mib": 2337.3,
+            "training_tokens_per_second": 62.5
           }
         },
         {
