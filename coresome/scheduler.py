@@ -1168,14 +1168,24 @@ class Scheduler:
                 mixed_models=len(models) > 1,
             )
 
-        by_host_model: dict[tuple[str, str], list[sqlite3.Row]] = {}
-        by_host: dict[str, list[sqlite3.Row]] = {}
+        same_numa = bool((request.get("template_qualification") or {}).get("require_same_numa"))
+        by_host_model: dict[tuple[str, str, int | None], list[sqlite3.Row]] = {}
+        by_host: dict[tuple[str, int | None], list[sqlite3.Row]] = {}
         for row in available:
-            by_host_model.setdefault((row["host_id"], row["model"]), []).append(row)
-            by_host.setdefault(row["host_id"], []).append(row)
+            node = None
+            if same_numa:
+                try:
+                    topology = json.loads(row["topology_json"] or "{}")
+                except (TypeError, ValueError):
+                    continue
+                node = topology.get("numa_node") if isinstance(topology, dict) else None
+                if type(node) is not int or node < 0:
+                    continue
+            by_host_model.setdefault((row["host_id"], row["model"], node), []).append(row)
+            by_host.setdefault((row["host_id"], node), []).append(row)
 
         candidates: list[tuple[tuple[Any, ...], Placement, int]] = []
-        for (host_id, model), gpus in by_host_model.items():
+        for (host_id, model, node), gpus in by_host_model.items():
             if len(gpus) < request["gpu_count"]:
                 continue
             _, _, _, load = self._host_usage(connection, host_id)
@@ -1192,6 +1202,7 @@ class Scheduler:
                 -(int(host["usable_memory_mb"] or 0)),
                 host_id,
                 model,
+                node,
             )
             candidates.append(
                 (
@@ -1211,12 +1222,11 @@ class Scheduler:
             return candidates[0][1]
 
         if request["same_model_only"]:
-            raise NoCapacityError(
-                f"no host has {request['gpu_count']} available GPUs of one model"
-            )
+            reason = " on one NUMA node" if same_numa else ""
+            raise NoCapacityError(f"no host has {request['gpu_count']} available GPUs of one model{reason}")
 
         mixed_candidates: list[tuple[tuple[Any, ...], Placement]] = []
-        for host_id, gpus in by_host.items():
+        for (host_id, node), gpus in by_host.items():
             if len(gpus) < request["gpu_count"]:
                 continue
             host = self._host_row(connection, host_id)
@@ -1230,6 +1240,7 @@ class Scheduler:
                 load,
                 -(int(host["usable_vcpus"] or 0)),
                 host_id,
+                node,
             )
             models = {row["model"] for row in chosen}
             mixed_candidates.append(

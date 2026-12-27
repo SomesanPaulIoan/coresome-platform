@@ -722,6 +722,53 @@ class SchedulerAndLifecycleTests(unittest.TestCase):
         with self.assertRaisesRegex(SchedulingError, "one NUMA node"):
             self.fixture.core.scheduler.create_instance(request)
 
+    def test_retained_workspace_starts_on_available_qualified_numa_node(self) -> None:
+        host = "numa-restart"
+        uuids = self.fixture.add_host(host, "numa", 4)
+        original_gpus = uuids[1:3]
+        connection = self.fixture.database.connect()
+        try:
+            for gpu_uuid, node in zip(uuids, (0, 1, 1, 2)):
+                connection.execute(
+                    "UPDATE gpus SET topology_json = ? WHERE gpu_uuid = ?",
+                    (json.dumps({"numa_node": node}), gpu_uuid),
+                )
+        finally:
+            connection.close()
+
+        image = "coresome/pytorch-cuda:phase2b2"
+        instance = self.request(
+            image=image, gpu_count=2, gpu_uuids=original_gpus, preferred_host=host,
+            same_model_only=True, stop_mode="storage_only",
+            template_qualification={
+                "qualification_id": "qual-numa-restart", "template_id": "pytorch-cuda",
+                "template_version": "phase2b2", "cuda_version": "12.8", "image": image,
+                "image_digest": None, "gpu_model": "Test GPU", "gpu_count": 2,
+                "driver_min": "580.0.0", "driver_max_exclusive": "581.0.0",
+                "allow_shared_pcie": True, "allow_shared_iommu": True, "require_same_numa": True,
+            },
+        )
+        self.fixture.complete(host, "prepare_gpus", {"prepared_at": utc_now(), "latencies_s": {}})
+        self.fixture.complete(host, "provision_instance", {
+            "ready_at": utc_now(), "ssh_host": "100.64.0.1", "ssh_port": 22000,
+            "container_name": "coresome-instance-numa-test", "latencies_s": {},
+        })
+        self.fixture.core.request_stop(instance["id"])
+        self.fixture.complete(host, "stop_instance", {
+            "stopped_at": utc_now(), "mining_recovered": True, "latencies_s": {},
+            "mining_started_by_gpu": dict.fromkeys(original_gpus, True),
+        })
+        stopped = self.fixture.core.scheduler.get_instance(instance["id"])
+        self.assertEqual(stopped["storage_allocation"]["state"], "RETAINED")
+        restarted = self.fixture.core.request_start(instance["id"])
+        self.assertEqual(restarted["status"], "STARTING")
+        self.assertEqual(restarted["storage_allocation"]["state"], "ACTIVE")
+        self.assertEqual(restarted["storage_allocation"]["id"], stopped["storage_allocation"]["id"])
+        self.assertEqual({gpu["gpu_uuid"] for gpu in restarted["gpus"]}, set(original_gpus))
+        prepare = self.fixture.core.claim_command(host)
+        self.assertEqual(prepare["kind"], "prepare_gpus")
+        self.assertEqual(set(prepare["payload"]["gpu_uuids"]), set(original_gpus))
+
     def test_standard_package_policy_update_recomputes_rentable_capacity(self) -> None:
         self.fixture.add_host("rig-policy", "efef1111", 6)
         initial = self.fixture.core.standard_package_policy()
