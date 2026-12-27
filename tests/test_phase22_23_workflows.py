@@ -66,6 +66,15 @@ class StudioProjects(unittest.TestCase):
         self.assertIsNone(copied["scenes"][0]["job_id"])
         self.assertEqual(copied["target_duration"], 15)
         self.assertEqual((copied["language"], copied["platform"]), ("ro", "reels"))
+        with self.assertRaises(ValueError):
+            self.queue.manage_project({**duplicate, "request_id": uid(), "action": "delete"})
+        deletion = {"request_id": uid(), "action": "delete", "confirm": True,
+                    "id": archived["id"], "version": archived["version"]}
+        self.assertEqual(self.queue.manage_project(deletion), {"id": archived["id"], "deleted": True})
+        self.assertEqual(self.queue.manage_project(deletion)["deleted"], True)
+        with self.assertRaises(FileNotFoundError):
+            self.queue.project(archived["id"])
+        self.assertEqual(self.queue.get_job(ids[0])["state"], "completed")
 
     def test_pause_cancel_waiting_and_deterministic_storyboard(self):
         self.queue.submit({"request_id": uid(), "prompt": "The water glows."})

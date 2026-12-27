@@ -140,7 +140,7 @@ def main() -> int:
     dataset_rows = validation_rows = []
     if args.dataset:
         import numpy as np
-        from training_dataset import load_dataset
+        from training_dataset import load_dataset, rendered_chat_rows
 
         # Trainer checkpoints contain PyTorch tensor states and NumPy's RNG
         # array. Force restricted deserialization even on resume paths that
@@ -221,10 +221,7 @@ def main() -> int:
     model.train()
 
     def input_rows(chats):
-        encoded_rows = [{"text": tokenizer.apply_chat_template(chat, tokenize=False, enable_thinking=False)}
-                        for chat in chats]
-        lengths = [len(tokens) for tokens in tokenizer([row["text"] for row in encoded_rows],
-                                                      add_special_tokens=False)["input_ids"]]
+        encoded_rows, lengths = rendered_chat_rows(tokenizer, chats)
         if any(length > args.max_length for length in lengths):
             raise ValueError(f"{sum(length > args.max_length for length in lengths)} records exceed the selected token length.")
         if lengths:

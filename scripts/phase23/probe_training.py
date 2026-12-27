@@ -17,7 +17,7 @@ def measure():
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", USE_HUB_KERNELS="NO")
-    base = Path("/opt/coresome/models/qwen3-0.6b")
+    base = Path("/opt/coresome/models") / BASE_CACHE
     assert os.statvfs(base).f_flag & os.ST_RDONLY and torch.cuda.device_count() == 1
     total = 24
     examples = [{"instruction": f"Name the paint for beacon number {number}.",
@@ -37,6 +37,7 @@ def measure():
             sys.executable, "-B", str(root / "finetune_lora.py"), "--dataset", str(data),
             "--validation-percent", "20", "--mode", MODE, "--max-length", "128",
             "--max-steps", "12", "--save-steps", "2", "--output-dir", str(output),
+            "--model-path", str(base),
             "--eval-prompt", "Name the paint for beacon number 5.",
         ]
         log_path = root / "training.log"

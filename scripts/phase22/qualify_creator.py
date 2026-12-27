@@ -44,7 +44,7 @@ def main():
         parser.error("Choose a new evidence directory.")
     if args.deployed_smoke and (args.first_person or args.narration or args.stop_start or args.candidate_smoke):
         parser.error("The deployed smoke test uses a short extension and loop.")
-    names = ("application_server", "creator_a14b", "creator_capabilities", "creator_media",
+    names = ("application_server", "creator_a14b", "creator_capabilities", "creator_media", "creator_narration",
              "creator_queue", "creator_qwen_image", "creator_wan_i2v", "creator_storyboard", "creator_storyboard_cpu")
     modules = {name + ".py": (ROOT / "coresome" / (name + ".py")).read_text() for name in names}
     source_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, timeout=10).strip()

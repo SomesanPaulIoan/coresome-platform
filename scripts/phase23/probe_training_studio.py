@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.request
 import uuid
 from pathlib import Path
@@ -64,6 +65,20 @@ def main():
             run = {"file": data.name, "id": uuid.uuid4().hex, "steps": 20, "checkpoint_steps": 2}
             validation = request("/api/training/dataset", run)
             assert validation["training_rows"] == 26 and validation["validation_rows"] == 6 and validation["invalid"] == 0
+            if not DEPLOYED:
+                token_lengths = validation["token_lengths"]
+                assert token_lengths["training"]["minimum"] > 0 and not token_lengths["validation"]["over_limit"]
+                oversized = directory / "oversized.jsonl"
+                oversized.write_text("\n".join(json.dumps({**row, "output": row["output"] * 100}) for row in samples[:3]) + "\n")
+                too_long = {**run, "file": oversized.name}
+                preflight = request("/api/training/dataset", too_long)
+                assert preflight["token_lengths"]["training"]["over_limit"] == 2
+                try:
+                    request("/api/training/runs", too_long)
+                except urllib.error.HTTPError as error:
+                    assert error.code == 400
+                else:
+                    raise RuntimeError("Training accepted records exceeding the sequence length.")
             response = request("/api/training/runs", run)
             assert response["state"] == "running" and response["method"].lower() == MODE
             assert request("/api/training/runs", run)["id"] == response["id"]

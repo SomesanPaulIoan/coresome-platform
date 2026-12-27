@@ -138,6 +138,18 @@ def load_dataset(path, *, columns=None, validation_percent=10, seed=42):
     }
 
 
+def rendered_chat_rows(tokenizer, chats):
+    """Render the training template and measure untruncated tokens in bounded batches."""
+    rows = [{"text": tokenizer.apply_chat_template(chat, tokenize=False, enable_thinking=False)}
+            for chat in chats]
+    lengths = []
+    for offset in range(0, len(rows), 128):
+        batch = rows[offset:offset + 128]
+        encoded = tokenizer([row["text"] for row in batch], add_special_tokens=False)["input_ids"]
+        lengths.extend(map(len, encoded))
+    return rows, lengths
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dataset", type=Path)

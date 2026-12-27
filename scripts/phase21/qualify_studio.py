@@ -51,7 +51,8 @@ def main():
         probe = probe.replace("qwen2.5-coder:7b", args.storyboard_model)
     if args.candidate:
         names = ("application_server", "creator_a14b", "creator_capabilities", "creator_media",
-                 "creator_queue", "creator_storyboard", "creator_storyboard_cpu")
+                 "creator_narration", "creator_queue", "creator_qwen_image", "creator_wan_i2v",
+                 "creator_storyboard", "creator_storyboard_cpu")
         candidate = {name + ".py": (ROOT / "coresome" / (name + ".py")).read_text() for name in names}
         if args.storyboard_model != "qwen2.5-coder:7b":
             candidate["application_server.py"] = candidate["application_server.py"].replace(

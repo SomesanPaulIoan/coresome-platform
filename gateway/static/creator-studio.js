@@ -653,6 +653,7 @@
       if (managedProjects) $("creator-story-duration").value = String(project.target_duration || 6);
       show($("creator-project-actions"), managedProjects && Boolean(project.id));
       $("creator-archive-project").textContent = project.archived_at ? "Restore project" : "Archive project";
+      show($("creator-delete-project"), caps.project_deletion === true && Boolean(project.archived_at));
       $("creator-save-state").textContent = project.archived_at ? "Archived project" : "";
       if (editedExports) loadExportOptions();
       projectCanvas.set(project.canvas);
@@ -792,6 +793,7 @@
       for (const [field, key] of Object.entries(sceneFields)) $("creator-scene-" + field).value = shot[key];
       $("creator-scene-seed").value = shot.seed ?? "";
       $("creator-scene-caption").value = shot.caption || "";
+      $("creator-narration-text").value = shot.narration_text || "";
       $("creator-caption-start").value = shot.caption_start_ms == null ? "" : shot.caption_start_ms / 1000;
       $("creator-caption-end").value = shot.caption_end_ms == null ? "" : shot.caption_end_ms / 1000;
       $("creator-variant").value = "";
@@ -882,6 +884,76 @@
       return project.export_options ||= { audio: [] };
     }
 
+    const voices = caps.narration_voices || [];
+    const narrationVoice = $("creator-narration-voice");
+    const narrationText = $("creator-narration-text");
+    const narrationPlayer = $("creator-narration-player");
+    show($("creator-narration"), editedExports && voices.length > 0);
+    narrationVoice.replaceChildren(...voices.map((voice) => option(voice.id, voice.language + " · " + voice.name)));
+    const voiceNotice = () => {
+      $("creator-narration-notice").textContent = voices.find((voice) => voice.id === narrationVoice.value)?.notice || "";
+    };
+    narrationVoice.addEventListener("change", voiceNotice);
+    voiceNotice();
+    narrationText.addEventListener("input", () => { scene().narration_text = narrationText.value; changed(); });
+    const narrationSettings = () => ({ voice: narrationVoice.value, rate: $("creator-narration-rate").valueAsNumber });
+    const audioUrl = (file) => base + "/files/download?" + new URLSearchParams({ path: "/ComfyUI/input/" + file, inline: "1" });
+    $("creator-narration-preview").addEventListener("click", (event) => {
+      void action(event.currentTarget, async () => {
+        const result = await post("narration", { ...narrationSettings(), preview: true });
+        narrationPlayer.src = audioUrl(result.file);
+        show(narrationPlayer, true);
+        await narrationPlayer.play().catch(() => {});
+      });
+    });
+
+    function generateNarration(control, entireProject) {
+      void action(control, async () => {
+        if (project?.archived_at) throw new Error("Restore this archived project before editing it.");
+        const draft = project;
+        const selected = scene();
+        const scope = entireProject ? "project" : selected.id;
+        const tracks = exportOptions().audio || [];
+        const index = tracks.findIndex((track) => track.narration_scope === scope);
+        if (index < 0 && tracks.length >= 4) throw new Error("Remove an audio track before adding narration.");
+        const fps = Number(caps.fps);
+        const selectedFrame = project.scenes.slice(0, activeScene).reduce((sum, shot) => sum + shot.length, 0);
+        const shots = entireProject ? project.scenes : [selected];
+        let frame = 0;
+        const items = shots.flatMap((shot) => {
+          const start = Math.round(frame * 1000 / fps);
+          frame += shot.length;
+          const end = Math.round(frame * 1000 / fps);
+          const text = shot.narration_text?.trim();
+          return text ? [{ shot, text, start_ms: start, end_ms: end }] : [];
+        });
+        if (!items.length) throw new Error("Enter narration text for at least one scene.");
+        const result = await post("narration", { ...narrationSettings(), segments: items.map(({ shot, ...segment }) => segment) });
+        if (project !== draft) return;
+        const track = { file: result.file, kind: "narration", volume: 1, narration_scope: scope,
+          offset_ms: entireProject ? 0 : Math.round(selectedFrame * 1000 / fps),
+          trim_ms: 0, length_ms: result.duration_ms, fade_in_ms: 0, fade_out_ms: 0 };
+        if (index < 0) tracks.push(track);
+        else tracks[index] = track;
+        exportOptions().audio = tracks;
+        if ($("creator-narration-captions").checked) {
+          result.cues.forEach((cue, cueIndex) => {
+            const item = items[cueIndex];
+            Object.assign(item.shot, { caption: cue.text, caption_start_ms: cue.start_ms - item.start_ms,
+              caption_end_ms: cue.end_ms - item.start_ms });
+          });
+        }
+        changed();
+        loadSceneFields();
+        renderAudioTracks();
+        $("creator-audio-status").textContent = "Narration added.";
+      });
+    }
+
+    for (const [id, entireProject] of [["creator-narration-scene", false], ["creator-narration-project", true]]) {
+      $(id).addEventListener("click", (event) => generateNarration(event.currentTarget, entireProject));
+    }
+
     function loadExportOptions() {
       for (const [id, [key, fallback]] of Object.entries(exportFields)) {
         $(id).value = String(project.export_options?.[key] ?? fallback);
@@ -901,7 +973,7 @@
         audio.controls = true;
         audio.preload = "none";
         audio.style.maxWidth = "100%";
-        audio.src = base + "/files/download?" + new URLSearchParams({ path: "/ComfyUI/input/" + track.file, inline: "1" });
+        audio.src = audioUrl(track.file);
         section.append(audio);
         const fields = node("div", undefined, "row");
         const kind = node("select");
@@ -1152,6 +1224,16 @@
     $("creator-new-project").addEventListener("click", () => {
       if (workingAction || saving) return;
       if (!dirty || window.confirm("Discard unsaved project edits?")) newProject();
+    });
+    $("creator-delete-project").addEventListener("click", (event) => {
+      if (!project?.archived_at || !window.confirm("Permanently delete this archived project record?")) return;
+      void action(event.currentTarget, async () => {
+        await post("projects/manage", { id: project.id, version: project.version, action: "delete", confirm: true });
+        sessionStorage.removeItem(sessionKey + ":project");
+        newProject();
+        await poll();
+        announce("Project deleted.");
+      });
     });
     $("creator-project-select").addEventListener("change", (event) => {
       const id = event.target.value;

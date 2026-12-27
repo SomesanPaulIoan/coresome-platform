@@ -56,7 +56,7 @@ def main():
         parser.error("Choose an empty evidence path.")
     names = ("creator_capabilities", "creator_wan_i2v", "creator_media")
     if args.managed:
-        names += ("application_server", "creator_a14b", "creator_queue", "creator_qwen_image",
+        names += ("application_server", "creator_a14b", "creator_narration", "creator_queue", "creator_qwen_image",
                   "creator_storyboard", "creator_storyboard_cpu")
     modules = {name: (ROOT / "coresome" / f"{name}.py").read_text() for name in names}
     worker = Path(__file__).with_name("probe_wan_t2v_managed.py" if args.managed

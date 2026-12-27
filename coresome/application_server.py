@@ -38,6 +38,7 @@ from typing import Any
 if __package__:
     from . import creator_a14b, creator_capabilities, creator_media, creator_qwen_image, creator_storyboard, creator_storyboard_cpu, creator_wan_i2v
     from .creator_queue import Conflict as CreatorConflict, CreatorQueue
+    from . import creator_narration
 else:
     # The supervisor uses -I. Only import siblings from the verified,
     # read-only runtime helper directory.
@@ -46,6 +47,7 @@ else:
         import creator_a14b
         import creator_capabilities
         import creator_media
+        import creator_narration
         import creator_qwen_image
         import creator_storyboard
         import creator_storyboard_cpu
@@ -560,9 +562,11 @@ def _creator_controls(model):
         **creator_capabilities.capability(model, studio=True),
         "local_storyboard": creator_storyboard_cpu.available(),
         "project_management": True,
+        "project_deletion": True,
         "edited_exports": True,
         "video_extension": creator_capabilities.capability(model, studio=True)["image_conditioning"],
         "ambient_loop": True,
+        "narration_voices": creator_narration.public_voices(),
     }
 
 
@@ -2106,6 +2110,11 @@ class Handler(BaseHTTPRequestHandler):
             self._json(201, queue.import_reference(data=self._body(creator_media.MAX_REFERENCE_BYTES)))
             return
         body = self._json_body()
+        if route == "narration":
+            if not creator_narration.public_voices():
+                raise FileNotFoundError("Narration is unavailable for this model configuration.")
+            self._json(201, queue.narrate(body, creator_narration.synthesize))
+            return
         if route == "references/import":
             self._json(201, queue.import_reference(source=body))
             return

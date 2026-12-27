@@ -578,6 +578,9 @@ class CreatorQueue:
                         raise ValueError("Seed must be between 0 and 4294967295.")
                     scene["seed"] = seed
                 caption = text(entry.get("caption", ""), 160, "Caption")
+                narration = text(entry.get("narration_text", ""), 160, "Narration")
+                if narration:
+                    scene["narration_text"] = narration
                 if caption:
                     duration_ms = round(length * 1000 / canvas["fps"])
                     start = caps.integer(entry.get("caption_start_ms", 0), "Caption start")
@@ -622,13 +625,20 @@ class CreatorQueue:
 
     def manage_project(self, body):
         action = body.get("action")
-        if action not in ("duplicate", "archive", "restore"):
+        if action not in ("duplicate", "archive", "restore", "delete"):
             raise ValueError("Choose a project action.")
         with self.transaction():
             key, digest, saved = self._existing("manage-project", body)
             if saved:
-                return self._project(saved["id"])
+                return saved if saved.get("deleted") else self._project(saved["id"])
             project = self._editable_project(body, allow_archived=True)
+            if action == "delete":
+                if body.get("confirm") is not True or not project.get("archived_at"):
+                    raise ValueError("Archive the project and confirm permanent deletion.")
+                deleted = {"id": project["id"], "deleted": True}
+                self.db.execute("DELETE FROM projects WHERE id=?", (project["id"],))
+                self._remember(key, digest, deleted)
+                return deleted
             if action == "duplicate":
                 if self.db.execute("SELECT count(*) FROM projects").fetchone()[0] >= MAX_PROJECTS:
                     raise ValueError("This workspace reached the video project limit.")
@@ -857,6 +867,9 @@ class CreatorQueue:
             if kind not in ("narration", "background") or type(volume) not in (int, float) or not 0 <= volume <= 2:
                 raise ValueError("Choose a track type and volume between 0 and 200 percent.")
             track = {"file": name, "kind": kind, "volume": volume}
+            narration_scope = item.get("narration_scope")
+            if narration_scope is not None and kind == "narration":
+                track["narration_scope"] = "project" if narration_scope == "project" else identifier(narration_scope)
             for key, default in (("offset_ms", 0), ("trim_ms", 0), ("length_ms", 120000),
                                  ("fade_in_ms", 0), ("fade_out_ms", 0)):
                 value = caps.integer(item.get(key, default), key)
@@ -883,6 +896,22 @@ class CreatorQueue:
         options = options or self._export_options({})
         return {**options, "captions": captions, "crf": 19 if options["quality"] == "high" else 24,
                 "playback_ms": round(base)}
+
+    def narrate(self, body, synthesis):
+        if not self.execution_slot.acquire(blocking=False):
+            raise Conflict("Wait for the current video operation before creating narration.")
+        try:
+            with self.transaction():
+                key, fingerprint, saved = self._existing("narrate", body)
+                if saved:
+                    return saved
+                self._workspace_space(16 * 1024**2, include_queue=True)
+            result = synthesis(self.base / "input", body)
+            with self.transaction():
+                self._remember(key, fingerprint, result)
+            return result
+        finally:
+            self.execution_slot.release()
 
     def assemble(self, body):
         with self.transaction():

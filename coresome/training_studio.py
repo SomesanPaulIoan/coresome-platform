@@ -16,10 +16,10 @@ from pathlib import Path
 
 if __package__:
     from .creator_media import open_owned
-    from examples.training_dataset import load_dataset
+    from examples.training_dataset import load_dataset, rendered_chat_rows
 else:
     from creator_media import open_owned
-    from training_dataset import load_dataset
+    from training_dataset import load_dataset, rendered_chat_rows
 
 
 MODEL = Path("/opt/coresome/models/qwen3-0.6b")
@@ -143,9 +143,21 @@ class TrainingStudio:
             with tempfile.NamedTemporaryFile(dir=self.base, suffix=suffix) as copy:
                 copy.write(data)
                 copy.flush()
-                train, _, summary = load_dataset(copy.name, columns=options["columns"],
-                                                 validation_percent=options["validation_percent"], seed=options["seed"])
-            return {**summary, "preview": train[:3]}
+                train, holdout, summary = load_dataset(copy.name, columns=options["columns"],
+                                                       validation_percent=options["validation_percent"], seed=options["seed"])
+            measures = {}
+            if train and not summary["invalid"]:
+                from transformers import AutoTokenizer
+
+                tokenizer = AutoTokenizer.from_pretrained(MODEL, local_files_only=True, trust_remote_code=False)
+                for name, split in (("training", train), ("validation", holdout)):
+                    if split:
+                        _, lengths = rendered_chat_rows(tokenizer, split)
+                        measures[name] = {
+                            "minimum": min(lengths), "maximum": max(lengths), "mean": round(sum(lengths) / len(lengths), 2),
+                            "over_limit": sum(length > options["sequence_length"] for length in lengths),
+                        }
+            return {**summary, "token_lengths": measures, "preview": train[:3]}
         finally:
             self.lock.release()
 
@@ -191,6 +203,8 @@ class TrainingStudio:
             summary = self.validate(body)
             if summary["sha256"] != fingerprint or summary["invalid"] or summary["training_rows"] < 2:
                 raise ValueError("Validate the dataset first. At least two valid unique training records are required.")
+            if any(row["over_limit"] for row in summary["token_lengths"].values()):
+                raise ValueError("Some records exceed the selected sequence length. Adjust the dataset or the sequence length.")
             if len(self._records()) >= MAX_RUNS:
                 raise ValueError("This workspace reached its 50-run history limit.")
             disk = shutil.disk_usage(self.base)

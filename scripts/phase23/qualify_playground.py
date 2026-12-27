@@ -31,7 +31,7 @@ def main():
                     "rig2": "r2-4090", "rig3": "r3-5080", "rig4": "r4-5080"}[args.scope]
         previous = json.loads((ROOT / f"docs/evidence/phase5_final/requalification/ollama-{evidence}.json").read_text())["result"]
         image, local_id, digest = (previous[field] for field in ("image_ref", "image_id", "registry_digest"))
-    names = ("application_server", "creator_a14b", "creator_capabilities", "creator_media",
+    names = ("application_server", "creator_a14b", "creator_capabilities", "creator_media", "creator_narration",
              "creator_queue", "creator_qwen_image", "creator_wan_i2v", "creator_storyboard", "creator_storyboard_cpu")
     modules = {name + ".py": (ROOT / "coresome" / (name + ".py")).read_text() for name in names}
     probe = f"MODULES = {modules!r}\nNATIVE_FIRST = {args.direct_cold_first!r}\n" + Path(__file__).with_name(

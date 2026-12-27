@@ -16,6 +16,7 @@ from tools.live_qualification import ControlBridge, qualify_case, request_ok
 
 
 MODEL = "qwen3-0.6b"
+LARGER_MODEL = "qwen3-4b-instruct-2507"
 DIGEST = "sha256:a355091411dacb45f1ada84689be0fdd9efb97f852199c1e194d5b696ac70040"
 SCOPES = {
     "blackwell-lora": ("rig4", "NVIDIA GeForce RTX 5080", "lora",
@@ -27,6 +28,7 @@ SCOPES = {
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scope", choices=SCOPES, required=True)
+    parser.add_argument("--base", choices=(MODEL, LARGER_MODEL), default=MODEL)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--guided", action="store_true", help="Exercise the candidate Training Studio API.")
     parser.add_argument("--deployed-guided", action="store_true",
@@ -55,17 +57,20 @@ def main():
         parser.error("Guided QLoRA qualification requires the signed Ada replacement image.")
     if args.ddp and (args.guided or args.scope != "blackwell-lora" or args.publication is None):
         parser.error("DDP qualification requires the signed Blackwell LoRA image.")
-    revision = json.loads((ROOT / "models/cache/qwen3-0.6b.json").read_text())["revision"]
+    if args.base != MODEL and (args.guided or args.ddp or not args.publication or args.scope != "blackwell-lora"):
+        parser.error("The larger model has an isolated single-GPU Blackwell LoRA candidate scope.")
+    collection = "cache" if args.base == MODEL else "candidates"
+    revision = json.loads((ROOT / "models" / collection / f"{args.base}.json").read_text())["revision"]
     parts = {name: (ROOT / "examples" / name).read_text() for name in ("training_dataset.py", "finetune_lora.py")}
     probe_name = "probe_training.py"
     if args.ddp:
         probe_name = "probe_ddp_training.py"
     if args.guided:
-        modules = ("application_server", "training_studio", "creator_a14b", "creator_capabilities", "creator_media",
+        modules = ("application_server", "training_studio", "creator_a14b", "creator_capabilities", "creator_media", "creator_narration",
                    "creator_queue", "creator_qwen_image", "creator_wan_i2v", "creator_storyboard", "creator_storyboard_cpu")
         parts.update({name + ".py": (ROOT / "coresome" / (name + ".py")).read_text() for name in modules})
         probe_name = "probe_training_studio.py"
-    probe = (f"SOURCES = {parts!r}\nMODE = {mode!r}\nDEPLOYED = {args.deployed_guided!r}\n"
+    probe = (f"SOURCES = {parts!r}\nMODE = {mode!r}\nDEPLOYED = {args.deployed_guided!r}\nBASE_CACHE = {args.base!r}\n"
              + Path(__file__).with_name(probe_name).read_text())
     bridge = ControlBridge(Path.home() / ".ssh/pcg-hostinger-edge-ed25519", "100.119.169.43")
     try:
@@ -73,7 +78,7 @@ def main():
         host = next(item for item in overview["hosts"] if item["host_id"] == rig)
         if any(card.get("instance_id") for card in overview["gpus"] if card["host_id"] == rig):
             raise RuntimeError("The target training host already has active claims.")
-        if not any(item["cache_id"] == MODEL and item["revision"] == revision and item["state"] == "ready"
+        if not any(item["cache_id"] == args.base and item["revision"] == revision and item["state"] == "ready"
                    for item in host["model_cache"]["entries"]):
             raise RuntimeError("The exact training base is not ready in the target host cache.")
         storage = host["storage"]
@@ -92,8 +97,8 @@ def main():
                 suite="training-studio-qualification" if args.guided else
                 "dataset-ddp-lora" if args.ddp else "dataset-lora-qualification",
                 rig=rig, gpu_models=[gpu], gpu_count=2 if args.ddp else 1, require_same_numa=rig == "rig4",
-                model_id=MODEL, model_cache_ids=[MODEL], model_cache_revisions={MODEL: revision},
-                custom_script=probe, workload_timeout_s=390,
+                model_id=args.base, model_cache_ids=[args.base], model_cache_revisions={args.base: revision},
+                custom_script=probe, workload_timeout_s=390 if args.base == MODEL else 480,
             )
         if args.ddp and set(result["workload"].pop("visible_gpu_ids")) != set(result["gpu_uuids"]):
             raise RuntimeError("The distributed job did not see exactly the reserved GPUs.")

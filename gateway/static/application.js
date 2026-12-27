@@ -1413,11 +1413,18 @@
       const result = await trainingPost("dataset", options);
       trainingData.validated = JSON.stringify(options);
       const panel = trainingPanel();
+      const lengths = Object.entries(result.token_lengths || {});
+      const overLimit = lengths.reduce((total, [, values]) => total + values.over_limit, 0);
       panel.replaceChildren(el("h2", "Dataset preview"),
         el("p", `${result.training_rows} training · ${result.validation_rows} validation · ${result.duplicates} duplicates · ${result.invalid} invalid`),
         el("pre", JSON.stringify(result.invalid ? result.invalid_examples : result.preview, null, 2), "output"));
-      $("training-start").disabled = result.invalid !== 0 || result.training_rows < 2;
-      message(result.invalid ? "Review invalid records before starting training." : "Dataset validated.", result.invalid !== 0);
+      for (const [split, values] of lengths) {
+        panel.append(el("p", `${split === "training" ? "Training" : "Validation"} tokens per record · ${values.minimum}–${values.maximum} · mean ${values.mean}`));
+      }
+      $("training-start").disabled = result.invalid !== 0 || result.training_rows < 2 || overLimit > 0;
+      const issue = result.invalid ? "Review invalid records before starting training."
+        : overLimit ? `${overLimit} records exceed the selected sequence length.` : "";
+      message(issue || "Dataset validated.", Boolean(issue));
     } catch (error) {
       message(error.message, true);
     } finally {

@@ -230,6 +230,7 @@
                   <div class="creator-actions hidden" id="creator-project-actions">
                     <button class="secondary" id="creator-copy-project" type="button">Duplicate project</button>
                     <button class="secondary" id="creator-archive-project" type="button">Archive project</button>
+                    <button class="secondary hidden" id="creator-delete-project" type="button">Delete project</button>
                   </div>
                   <p class="note" id="creator-save-state" role="status"></p>
                   <section class="form" aria-labelledby="creator-storyboard-title">
@@ -367,6 +368,22 @@
                       </div>
                       <p class="note">Resizing changes the export dimensions. Frame rate conversion repeats or drops frames.</p>
                       <div id="creator-audio-tracks" class="form"></div>
+                      <fieldset id="creator-narration" class="form hidden">
+                        <legend>Voice-over</legend>
+                        <div class="row">
+                          <label>Voice<select id="creator-narration-voice"></select></label>
+                          <label>Speaking rate<input id="creator-narration-rate" type="number" value="1" min="0.75" max="1.25" step="0.05"></label>
+                        </div>
+                        <label>Narration for selected scene<textarea id="creator-narration-text" maxlength="160" rows="2"></textarea></label>
+                        <label><input id="creator-narration-captions" type="checkbox" checked> Use timed speech as scene captions</label>
+                        <div class="creator-actions">
+                          <button class="secondary" id="creator-narration-preview" type="button">Preview voice</button>
+                          <button class="secondary" id="creator-narration-scene" type="button">Generate scene narration</button>
+                          <button class="secondary" id="creator-narration-project" type="button">Generate project narration</button>
+                        </div>
+                        <audio id="creator-narration-player" class="hidden" controls preload="none"></audio>
+                        <p class="note" id="creator-narration-notice"></p>
+                      </fieldset>
                       <label>Add audio from your device<input id="creator-audio-upload" type="file" accept=".wav,.mp3,.m4a,.flac,.ogg,.opus,.aac,.webm"></label>
                       <p class="note" id="creator-audio-status" role="status">Add up to four narration or background tracks you have rights to use. Background audio lowers during narration.</p>
                     </div>
