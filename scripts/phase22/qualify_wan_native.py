@@ -73,6 +73,7 @@ def main():
     if not 0 <= args.wait <= 3600:
         parser.error("--wait must be between 0 and 3600.")
     width, height, frames, output = CASES[args.case]
+    deadline = max(WORKER_DEADLINES[frames], 1050 if width * height > 832 * 480 else 0)
     label = args.case.replace(":", "-")
     destination = args.output / label
     if destination.exists():
@@ -82,7 +83,7 @@ def main():
     files["creator_media.py"] = exact_clock_exporter()
     probe = "\n".join((
         f"MODULES = {files!r}", f"CASE = {(width, height, frames)!r}", f"OUTPUT_SIZE = {output!r}",
-        f"WORKER_DEADLINE = {WORKER_DEADLINES[frames]}",
+        f"WORKER_DEADLINE = {deadline}",
         Path(__file__).with_name("probe_wan_native.py").read_text(),
     ))
     caches = {cache_id: caps.WAN_REVISION for cache_id in ("wan2.2-ti2v-5b", caps.A14B_CACHE)}
@@ -101,7 +102,7 @@ def main():
                 template_version="phase5s", cuda_version="12.8", suite="wan-a14b-native-duration",
                 rig="rig2", gpu_models=[GPU], gpu_count=4, model_id=caps.A14B_SCOPE,
                 model_cache_ids=list(caches), model_cache_revisions=caches,
-                custom_script=probe, workload_timeout_s=WORKER_DEADLINES[frames] + 90,
+                custom_script=probe, workload_timeout_s=deadline + 90,
             )
         workload = result["workload"]
         if set(workload.pop("visible_gpu_ids")) != set(result["gpu_uuids"]):

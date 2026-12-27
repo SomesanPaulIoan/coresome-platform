@@ -101,7 +101,8 @@ class CreatorQueue:
         self.image_required = self.capabilities.get("image_required", False)
         self.benchmarks = {
             caps.WAN: BENCHMARK_SECONDS, caps.A14B: {
-                (832, 480, 49, 20, False): 226.268, (480, 832, 81, 20, False): 446.306,
+                (832, 480, 49, 20, False): 226.268, (832, 480, 121, 20, False): 823.416,
+                (480, 832, 81, 20, False): 446.306,
             },
             creator_wan_i2v.MODEL: {(832, 480, 49, 20, True): 282, (480, 832, 49, 20, True): 282},
         }.get(model, {})

@@ -134,6 +134,10 @@ class CreatorQueueTests(unittest.TestCase):
         settings = job["settings"]
         self.assertEqual((settings["length"], settings["fps"], settings["steps"]), (49, 16, 20))
         self.assertEqual((settings["width"], settings["height"]), (832, 480))
+        landscape = queue.submit({"request_id": uid(), "prompt": "Floating lantern",
+                                  "aspect": "16:9", "length": 121})["settings"]
+        self.assertEqual((landscape["length"], landscape["fps"]), (121, 16))
+        self.assertEqual((landscape["output_width"], landscape["output_height"]), (832, 468))
         vertical = queue.submit({"request_id": uid(), "prompt": "Floating lantern", "aspect": "9:16"})["settings"]
         self.assertEqual((vertical["length"], vertical["fps"]), (81, 16))
         self.assertEqual((vertical["width"], vertical["height"], vertical["output_width"], vertical["output_height"]),

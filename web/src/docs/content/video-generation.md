@@ -6,7 +6,7 @@ Open [Apps](/apps) and choose a video model to see available configurations. **W
 
 Select **Wan 2.2 T2V-A14B FP8** in Video Generation. Review the four-GPU quote and deploy. Open **Creator Studio**, describe the shot and select **Generate clip**. The measured preset uses 20 sampling steps and produces 49 frames at 16 fps, for about 3.06 seconds per clip. Choose the 832 × 480 native canvas with **Custom** or use the centered 832 × 468 landscape export.
 
-Choose **Vertical** for the measured 81-frame preset. It generates natively at 480 × 832 and exports at 468 × 832 for exact 9:16. At 16 fps it plays for about 5.06 seconds. One measured four-RTX 4090 render took 446 seconds including model load and output verification. The wider landscape preset keeps its own native frame count.
+Choose **Vertical** for the measured 81-frame preset. It generates natively at 480 × 832 and exports at 468 × 832 for exact 9:16. At 16 fps it plays for about 5.06 seconds. One measured four-RTX 4090 render took 446 seconds including model load and output verification. The 121-frame **Landscape** preset, where offered, plays for about 7.56 seconds. It uses 832 × 480 native frames and an exact 832 × 468 export. The measured 121-frame job took 823 seconds.
 
 Studio can assemble separately prompted T2V-A14B scenes into an MP4. Choose an image-to-video profile to start from a reference or continue from the last frame. To switch profiles, review and deploy a separate instance from Apps. Before running a long project, use the hourly rate in your quote and allow time for loading, sampling and encoding. The [measured T2V-A14B render](/docs/compute-benchmarks#guided-video-generation) took roughly four minutes including application processing.
 

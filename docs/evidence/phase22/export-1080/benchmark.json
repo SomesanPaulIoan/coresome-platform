@@ -1,0 +1,20 @@
+{
+  "width": 1080,
+  "height": 1920,
+  "frames": 61,
+  "fps": 30,
+  "duration_seconds": 2.033333333333333,
+  "bytes": 453429,
+  "encode_seconds": 3.648,
+  "codec": "h264",
+  "native_frames": 49,
+  "native_fps": 24,
+  "processing": "scale and frame-rate conversion",
+  "cpu": "EPYC 7402P, two logical CPUs",
+  "original_source": "Physical RTX 4090 Wan 2.2 TI2V",
+  "source_export_dimensions": [
+    468,
+    832
+  ],
+  "sha256": "3297c8a1978d5ec23b0a27dd50320e264d93d924e9d8a24fbc3ca474d8ee8194"
+}

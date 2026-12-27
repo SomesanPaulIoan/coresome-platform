@@ -1,0 +1,18 @@
+{
+  "pyav_version": "19.1.0",
+  "cpu_filter": "FFmpeg motion-compensated interpolation",
+  "native_rate": 24.0,
+  "interpolated_rate": 60,
+  "source_frames": 49,
+  "fully_decoded_frames": 122,
+  "width": 468,
+  "height": 832,
+  "source_duration_seconds": 2.0416666666666665,
+  "output_duration_seconds": 2.033333333333333,
+  "elapsed_seconds": 16.373,
+  "bytes": 151341,
+  "sha256": "624eda04fbcc864b742f218ef1dc3ed564d3539c7dc410ba0960fab9a5363533",
+  "source": "Previously qualified RTX 4090 Wan 2.2 TI2V clip",
+  "cpu": "AMD EPYC 7402P, one logical CPU",
+  "commercially_enabled": false
+}

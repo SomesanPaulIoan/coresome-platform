@@ -33,7 +33,7 @@ A separate read-only verification received all five signed quotes at the rates a
 
 ## Regression evidence
 
-The full backend suite ran 588 tests with isolated PostgreSQL, including scheduler, billing, storage and workspace authentication. Three media cases were skipped in that Python environment. The signed creative image ran 25 workflow and media tests successfully, including the exact 121-frame MP4 duration regression. The frontend type check and production build passed. Documentation validation covered 41 articles, 312 headed sections, 83 sitemap URLs and 58 code examples.
+The full backend suite passed 589 tests with isolated PostgreSQL and the pinned PyAV version, including scheduler, billing, storage, media and workspace authentication. The signed creative image separately passed 25 workflow and media tests, including the exact 121-frame MP4 duration regression. The frontend type check and production build passed. Documentation validation covered 41 articles, 312 headed sections, 83 sitemap URLs and 58 code examples.
 
 Creator Studio browser checks covered Chromium and WebKit and tested widths of 1440, 1140, 820 and 390 pixels across light and dark themes. Axe reported zero violations at those widths. The guided training fixture reported zero violations on Chromium. [Creator Studio browser record](evidence/phase22/creator-browser.json) · [Training Studio browser record](evidence/phase23/training-browser.json)
 

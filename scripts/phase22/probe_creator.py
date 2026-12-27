@@ -10,6 +10,7 @@ import tempfile
 import time
 import urllib.request
 import uuid
+import wave
 from pathlib import Path
 
 import av
@@ -93,6 +94,22 @@ def verify_cancellation(scenario):
 def artifact(path):
     data = path.read_bytes()
     return {"content": base64.b64encode(data).decode("ascii"), "sha256": hashlib.sha256(data).hexdigest()}
+
+
+def write_surf_ambience(path, duration):
+    """Create an original nonmusical noise bed for the acceptance export."""
+    rate = 22050
+    length = round(duration * rate)
+    elapsed = np.arange(length) / rate
+    noise = np.random.default_rng(91023).normal(size=length)
+    frequency = np.fft.rfftfreq(length, 1 / rate)
+    band = (1 - np.exp(-frequency / 75)) * np.exp(-frequency / 950)
+    surf = np.fft.irfft(np.fft.rfft(noise) * band, n=length)
+    envelope = 0.4 + 0.45 * np.sin(elapsed * 0.69 + 0.18 * np.sin(elapsed * 0.27)) ** 4
+    samples = np.clip(surf * envelope * 2800, -16000, 16000).astype("<i2")
+    with wave.open(str(path), "wb") as track:
+        track.setparams((1, 2, rate, 0, "NONE", "not compressed"))
+        track.writeframes(samples.tobytes())
 
 
 def measure_image_motion(before, after):
@@ -253,6 +270,12 @@ def main():
                     audio.append({"file": filename, "kind": "narration", "volume": 0.7,
                                   "offset_ms": start, "trim_ms": 0, "length_ms": 3500,
                                   "fade_in_ms": 0, "fade_out_ms": 80})
+                background = "original-lagoon-surf.wav"
+                duration = frames / 24
+                write_surf_ambience(base / "input" / background, duration)
+                audio.append({"file": background, "kind": "background", "volume": 0.48,
+                              "offset_ms": 0, "trim_ms": 0, "length_ms": round(duration * 1000),
+                              "fade_in_ms": 500, "fade_out_ms": 700})
                 mixed = outputs / "lantern-cove-narrated.mp4"
                 edit = {"captions": captions, "burn": True, "style": "boxed", "audio": audio}
                 encode_mp4([(source, (468, 832), frames, 24)], mixed, (720, 1280), 30, lambda: None,
@@ -268,7 +291,8 @@ def main():
                 "exact_native_frame_handoffs": len(clips) - 1, "seams": seams, "storyboard_generated": True,
                 "storyboard_source": storyboard.get("source", "local_model"), "storyboard_reordered": True,
                 "earlier_sequence_and_clip_preserved": True,
-                "confirmed_gpu_job_cancellation": cancellation, "audio_caption_demo": bool(NARRATION), "artifacts": files,
+                "confirmed_gpu_job_cancellation": cancellation, "audio_caption_demo": bool(NARRATION),
+                "background_audio": "original procedural surf ambience" if NARRATION else None, "artifacts": files,
             }))
         finally:
             process.terminate()
