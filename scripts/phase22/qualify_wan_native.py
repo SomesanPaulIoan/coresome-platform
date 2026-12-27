@@ -98,16 +98,26 @@ def main():
         with tempfile.TemporaryDirectory(prefix="coresome-wan-native-") as directory:
             key = Path(directory) / "key"
             subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
-            result = qualify_case(
-                bridge, Path.home() / ".ssh/pcg-rig-audit-ed25519", key,
-                key.with_suffix(".pub").read_text().strip(),
-                image_ref="100.106.202.56:9500/phase20/comfyui-remediated@" + caps.WAN_IMAGE,
-                image_id=caps.WAN_IMAGE, registry_digest=caps.WAN_IMAGE, template_id="comfyui-video",
-                template_version="phase5s", cuda_version="12.8", suite="wan-a14b-native-duration",
-                rig="rig2", gpu_models=[GPU], gpu_count=4, model_id=caps.A14B_SCOPE,
-                model_cache_ids=list(caches), model_cache_revisions=caches,
-                custom_script=probe, workload_timeout_s=deadline + 90,
-            )
+            for attempt in range(2):
+                try:
+                    result = qualify_case(
+                        bridge, Path.home() / ".ssh/pcg-rig-audit-ed25519", key,
+                        key.with_suffix(".pub").read_text().strip(),
+                        image_ref="100.106.202.56:9500/phase20/comfyui-remediated@" + caps.WAN_IMAGE,
+                        image_id=caps.WAN_IMAGE, registry_digest=caps.WAN_IMAGE, template_id="comfyui-video",
+                        template_version="phase5s", cuda_version="12.8", suite="wan-a14b-native-duration",
+                        rig="rig2", gpu_models=[GPU], gpu_count=4, model_id=caps.A14B_SCOPE,
+                        model_cache_ids=list(caches), model_cache_revisions=caches,
+                        custom_script=probe, workload_timeout_s=deadline + 90,
+                    )
+                    break
+                except RuntimeError as error:
+                    if attempt or "POST /api/v1/instances returned 409" not in str(error) or (
+                        "Included SSD capacity changed" not in str(error)
+                    ):
+                        raise
+                    time.sleep(8)
+                    capacity = preflight(bridge, caches, args.wait)
         workload = result["workload"]
         if set(workload.pop("visible_gpu_ids")) != set(result["gpu_uuids"]):
             raise RuntimeError("The worker did not see exactly the reserved GPUs.")
@@ -130,6 +140,7 @@ def main():
             "duration does not match": "MP4 duration verification failed",
             "gpu temperature reached": "GPU temperature safety limit reached",
             "native worker elapsed-time limit": "Native worker elapsed-time limit reached",
+            "included ssd capacity changed": "Included SSD changed before reservation",
             "timeout": "Qualification timeout",
             "timed out": "Qualification timeout",
             "idle rig 2": "Required idle GPU capacity unavailable",

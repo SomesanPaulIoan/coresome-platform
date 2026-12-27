@@ -1,0 +1,158 @@
+{
+  "suite": "wan-a14b-native-duration",
+  "rig": "rig2",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_count": 4,
+  "requested_resources": {
+    "vcpus": 32,
+    "memory_mb": 81920,
+    "storage_gb": 116
+  },
+  "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+  "model_cache_ids": [
+    "wan2.2-ti2v-5b",
+    "wan2.2-t2v-a14b-fp8"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "provisioning_seconds": 89.155,
+  "unrelated_miners_verified": 1,
+  "power_limits_unchanged": true,
+  "workload": {
+    "model": "Wan 2.2 T2V-A14B FP8",
+    "native_width": 1280,
+    "native_height": 720,
+    "native_frames": 49,
+    "native_fps": 16,
+    "native_seconds": 3.0625,
+    "deployed_native_sizes": [
+      {
+        "frames": [
+          49,
+          121
+        ],
+        "size": [
+          832,
+          480
+        ]
+      },
+      {
+        "frames": [
+          81
+        ],
+        "size": [
+          480,
+          832
+        ]
+      }
+    ],
+    "steps": 20,
+    "seed": 27101,
+    "runtime": {
+      "model_load_seconds": 9.494,
+      "text_encode_seconds": 0.67,
+      "denoising_seconds": 740.803,
+      "vae_decode_seconds": 6.577,
+      "native_encode_seconds": 1.282,
+      "peak_allocated_bytes_by_device": [
+        20794506752,
+        20806618624,
+        7299859456,
+        7843845632
+      ],
+      "peak_reserved_bytes_by_device": [
+        24085790720,
+        24098373632,
+        7451181056,
+        10995367936
+      ],
+      "parameter_placement": {
+        "loaded": {
+          "high_noise": "cuda:0",
+          "low_noise": "cuda:1",
+          "text_encoder": "cuda:2",
+          "vae": "cuda:3"
+        },
+        "text_encoded": {
+          "high_noise": "cuda:0",
+          "low_noise": "cuda:1",
+          "text_encoder": "cuda:2",
+          "vae": "cuda:3"
+        },
+        "high_noise_sampled": {
+          "high_noise": "cuda:0",
+          "low_noise": "cuda:1",
+          "text_encoder": "cuda:2",
+          "vae": "cuda:3"
+        },
+        "low_noise_sampled": {
+          "high_noise": "cuda:0",
+          "low_noise": "cuda:1",
+          "text_encoder": "cuda:2",
+          "vae": "cuda:3"
+        },
+        "decoded": {
+          "high_noise": "cuda:0",
+          "low_noise": "cuda:1",
+          "text_encoder": "cuda:2",
+          "vae": "cuda:3"
+        }
+      }
+    },
+    "driver_peak_mib_and_celsius": [
+      [
+        23835,
+        71
+      ],
+      [
+        23843,
+        73
+      ],
+      [
+        8358,
+        57
+      ],
+      [
+        11347,
+        62
+      ]
+    ],
+    "container_peak_bytes": 3237089280,
+    "elapsed_seconds": 769.539,
+    "export": {
+      "width": 1280,
+      "height": 720,
+      "frames": 49,
+      "fps": 16,
+      "duration_seconds": 3.0625,
+      "bytes": 3866952,
+      "encode_seconds": 2.539,
+      "codec": "h264"
+    },
+    "full_decode_frames": 49,
+    "sha256": "41ea54f53d70e133b8d30da3dfad3f1e0f29a5afb16de6861d4d2232cf1cae46"
+  },
+  "terminated": true,
+  "capacity_before": {
+    "active_instances": 0,
+    "rig2_claims": 0,
+    "rig2_available_rtx4090": 5
+  },
+  "cache_revisions": {
+    "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+  },
+  "source_sha256": {
+    "creator_a14b.py": "6559723fd08ee33e9756cd25f84c5a48af12d2cfe39c9ba70508c395f9657d72",
+    "creator_capabilities.py": "7ca6a6621ee38200abc231fa07848c771f38965636f83a24cbe14be6548f5293",
+    "creator_media.py": "7ee702f0d6d17c22ec7c5628c794dc91f67e8190836558e0b1732420ce6517cd",
+    "creator_qwen_image.py": "897ee22934a79593711bb7be7c50f0c02fefbe4aea594d6e8320cf581235462f",
+    "creator_wan_i2v.py": "8143e8483ff4c22dd114b8cff2efee1df2eb1074543493f23a9ef7f87cb364bc"
+  }
+}

@@ -394,6 +394,8 @@ try {
   await page.getByRole("button", { name: "9:16 Compact Vertical" }).click();
   await expect(page.getByText("378 × 672 output · center crop from 384 × 672 native")).toBeVisible();
   await expect(page.getByText(/161 frames/).first()).toBeAttached();
+  await page.getByRole("button", { name: "16:9 HD 720p landscape" }).click();
+  await expect(page.getByText("1280 × 720 output · native")).toBeVisible();
   await page.getByRole("button", { name: "16:9 Landscape" }).click();
   await expect(page.getByText(/121 frames/).first()).toBeAttached();
   await page.waitForFunction(() => document.querySelector("#creator-screen video")?.videoWidth === 832);
@@ -462,17 +464,20 @@ try {
     await expect(page.getByLabel("Scene caption").filter({ visible: true })).toBeVisible();
     await page.getByText("Audio and export settings").click();
     await expect(page.getByLabel("Resolution")).toHaveValue("720");
-    for (const [width, height, theme] of [[1440, 1000, "light"], [1140, 850, "dark"], [820, 900, "light"], [390, 844, "dark"]]) {
+    if (process.env.CORESOME_AXE_PATH) await page.addScriptTag({ path: process.env.CORESOME_AXE_PATH });
+    for (const [width, height] of [[1440, 1000], [1140, 850], [820, 900], [390, 844]]) {
       await page.setViewportSize({ width, height });
-      await page.evaluate((value) => document.documentElement.dataset.theme = value, theme);
-      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-      if (process.env.CORESOME_AXE_PATH) {
-        await page.addScriptTag({ path: process.env.CORESOME_AXE_PATH });
-        const violations = await page.evaluate(async () => (await window.axe.run("#creator-shell"))
-          .violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map((entry) => entry.target) })));
-        accessibility.push({ width, theme, violations });
+      for (const theme of ["light", "dark"]) {
+        await page.evaluate((value) => document.documentElement.dataset.theme = value, theme);
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+        if (process.env.CORESOME_AXE_PATH) {
+          const violations = await page.evaluate(async () => (await window.axe.run("#creator-shell"))
+            .violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map((entry) => entry.target) })));
+          accessibility.push({ width, theme, violations });
+        }
       }
     }
+    assert.deepEqual(accessibility.flatMap(({ violations }) => violations), []);
     await page.screenshot({ path: resolve(output, "studio-export-mobile.jpg"), type: "jpeg", quality: 87, fullPage: true });
     testedPro = true;
   }

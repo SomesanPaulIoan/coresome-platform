@@ -13,5 +13,47 @@
     "mobile layout"
   ],
   "physical_device_tested": false,
+  "accessibility_checks": [
+    {
+      "width": 1440,
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "width": 1140,
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "width": 1140,
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "width": 820,
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "width": 820,
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "violations": []
+    }
+  ],
   "accessibility_violations": []
 }

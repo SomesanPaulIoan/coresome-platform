@@ -20,6 +20,7 @@ BASE = "1bab4f7"
 VERTICAL_RELEASE = "0.4.24-wan-native"
 LANDSCAPE_RELEASE = "0.4.25-wan-native"
 EXTENDED_RELEASE = "0.4.26-wan-native"
+SUPPLEMENTAL_RELEASE = "0.4.28-wan-native"
 HOST = "rig2"
 CONTROLLER = "100.119.169.43"
 PROFILE_PATH = "coresome/creator_capabilities.py"
@@ -55,7 +56,7 @@ def source_proof(width, height, frames):
     return record
 
 
-def make_archive(root, proof, landscape, additional=()):
+def make_archive(root, proof, landscape, additional=(), version=None):
     source = root / "source"
     source.mkdir()
     producer = subprocess.Popen(["git", "archive", BASE], cwd=ROOT, stdout=subprocess.PIPE)
@@ -76,7 +77,7 @@ def make_archive(root, proof, landscape, additional=()):
             raise RuntimeError(f"Unexpected source layout: {name}")
         path.write_text(contents.replace(old, updated))
 
-    version = EXTENDED_RELEASE if additional else LANDSCAPE_RELEASE if landscape else VERTICAL_RELEASE
+    version = version or (EXTENDED_RELEASE if additional else LANDSCAPE_RELEASE if landscape else VERTICAL_RELEASE)
     replace("coresome/__init__.py", '__version__ = "0.4.20"', f'__version__ = "{version}"')
     replace(PROFILE_PATH, '"native_sizes": [{"size": (832, 480), "frames": (49,)}],',
             '"native_sizes": [{"size": (832, 480), "frames": (49,)}, {"size": (480, 832), "frames": (81,)}],')
@@ -255,6 +256,7 @@ def main():
     parser.add_argument("--landscape-121", action="store_true", help="Also include the measured 121-frame landscape.")
     parser.add_argument("--include", action="append", choices=EXTENDED_CASES, default=[],
                         help="Include an additional exact case with verified physical evidence.")
+    parser.add_argument("--extends", type=Path, help="Extend an already active native configuration set.")
     parser.add_argument("--activate", action="store_true", help="Update the idle Rig 2 agent after verification.")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -266,8 +268,22 @@ def main():
     landscape = source_proof(832, 480, 121) if args.landscape_121 else None
     version = EXTENDED_RELEASE if args.include else LANDSCAPE_RELEASE if landscape else VERTICAL_RELEASE
     rollback = LANDSCAPE_RELEASE if args.include else VERTICAL_RELEASE if landscape else "0.4.20"
+    prior = None
+    if args.extends:
+        prior = json.loads(args.extends.read_text())
+        if (prior["release"] != EXTENDED_RELEASE or prior["activated"] is not True
+                or not set(prior["additional_profiles"]) < set(args.include)):
+            raise RuntimeError("The supplemental release must preserve the previously verified native profiles.")
+        version, rollback = SUPPLEMENTAL_RELEASE, EXTENDED_RELEASE
     with tempfile.TemporaryDirectory(prefix="coresome-wan-native-release-") as directory:
-        archive, before, after = make_archive(Path(directory), proof, landscape, args.include)
+        root = Path(directory)
+        archive, before, after = make_archive(root, proof, landscape, args.include, version=version)
+        if prior:
+            previous = root / "previous"
+            previous.mkdir()
+            old_archive, _, before = make_archive(previous, proof, landscape, prior["additional_profiles"])
+            if digest(old_archive) != prior["archive_sha256"]:
+                raise RuntimeError("The rebuilt fallback does not match the deployed native release.")
         result = {"release": version, "source_base_commit": BASE, "archive_sha256": digest(archive),
                   "activated": False, "additional_profiles": args.include}
         if args.activate:

@@ -37,9 +37,12 @@ def main():
     parser.add_argument("--narration", type=Path, nargs=3)
     parser.add_argument("--stop-start", action="store_true")
     parser.add_argument("--first-person", action="store_true", help="Request a first-person aerial view with no aircraft in frame.")
+    parser.add_argument("--deployed-smoke", action="store_true", help="Check the real deployed Creator Studio through its local routes.")
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Choose a new evidence directory.")
+    if args.deployed_smoke and (args.first_person or args.narration or args.stop_start):
+        parser.error("The deployed smoke test uses a short extension and loop.")
     names = ("application_server", "creator_a14b", "creator_capabilities", "creator_media",
              "creator_queue", "creator_qwen_image", "creator_wan_i2v", "creator_storyboard", "creator_storyboard_cpu")
     modules = {name + ".py": (ROOT / "coresome" / (name + ".py")).read_text() for name in names}
@@ -51,6 +54,7 @@ def main():
         narration[f"narration-{index}.wav"] = base64.b64encode(file.read_bytes()).decode("ascii")
     probe = (
         f"MODULES = {modules!r}\nNARRATION = {narration!r}\nFIRST_PERSON = {args.first_person!r}\n"
+        f"DEPLOYED_SMOKE = {args.deployed_smoke!r}\n"
         + Path(__file__).with_name("probe_creator.py").read_text()
     )
 

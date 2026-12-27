@@ -1378,7 +1378,7 @@
       }
       for (const file of run.artifacts || []) {
         if (!/^(adapter_model\.safetensors|adapter_config\.json|training-(result|contract)\.json)$/.test(file.name)) continue;
-        const link = el("a", `Download ${file.name} · ${bytes(file.bytes)}`);
+        const link = el("a", `Download ${file.name} · ${bytes(file.bytes)}`, "download");
         link.href = base + "/proxy/api/training/runs/" + id + "/artifact/" + file.name;
         link.download = file.name;
         items.push(link);

@@ -51,12 +51,32 @@
       "violations": []
     },
     {
+      "width": 1440,
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "width": 1140,
+      "theme": "light",
+      "violations": []
+    },
+    {
       "width": 1140,
       "theme": "dark",
       "violations": []
     },
     {
       "width": 820,
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "width": 820,
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "width": 390,
       "theme": "light",
       "violations": []
     },

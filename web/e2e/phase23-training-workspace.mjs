@@ -66,7 +66,7 @@ const server = createServer(async (req, res) => {
 });
 
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
-const browser = await chromium.launch({ channel: "chrome", args: ["--no-sandbox"] });
+const browser = await chromium.launch({ channel: "chrome", args: ["--no-sandbox", "--disable-gpu"] });
 const base = "http://127.0.0.1:" + server.address().port + scope + "/";
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -91,13 +91,23 @@ try {
   await expect(page.getByRole("link", { name: /Download adapter_config.json/ })).toBeVisible();
   await page.getByText("Base and adapter comparison").click();
   await expect(page.getByText(measured.inference_text.trim(), { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Switch to light mode" }).click();
   const checks = [];
-  if (process.env.CORESOME_AXE_PATH) {
-    await page.addScriptTag({ path: process.env.CORESOME_AXE_PATH });
-    checks.push(...await page.evaluate(async () => (await window.axe.run({ include: [["#training-form"], ["#result-panel"]] }))
-      .violations.map(({ id, impact, nodes }) => ({ id, impact, nodes: nodes.length }))));
+  if (process.env.CORESOME_AXE_PATH) await page.addScriptTag({ path: process.env.CORESOME_AXE_PATH });
+  for (const [width, height] of [[1440, 1000], [1140, 850], [820, 900], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate((value) => document.documentElement.dataset.theme = value, theme);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+      if (process.env.CORESOME_AXE_PATH) {
+        const violations = await page.evaluate(async () => (await window.axe.run({ include: [["#training-form"], ["#result-panel"]] }))
+          .violations.map(({ id, impact, nodes }) => ({ id, impact,
+            targets: nodes.map(({target, failureSummary}) => ({ target, failureSummary })) })));
+        checks.push({ width, theme, violations });
+      }
+    }
   }
+  const violations = checks.flatMap((check) => check.violations);
+  assert.deepEqual(violations, [], JSON.stringify(checks.filter((check) => check.violations.length)));
   const mobile = await browser.newContext(devices["Pixel 7"]);
   const phone = await mobile.newPage();
   await phone.goto(base);
@@ -109,7 +119,7 @@ try {
     uses_browser_fixture: true, metrics_source: "Measured single-GPU LoRA canary on physical RTX 5080",
     browser: browser.version(), tests: ["dataset upload and validation", "render data as text", "training progress",
       "checkpoint and stop", "resume", "artifact download link", "base/adapter comparison", "mobile layout"],
-    physical_device_tested: false, accessibility_violations: checks,
+    physical_device_tested: false, accessibility_checks: checks, accessibility_violations: violations,
   }, null, 2) + "\n");
 } finally {
   await browser.close();

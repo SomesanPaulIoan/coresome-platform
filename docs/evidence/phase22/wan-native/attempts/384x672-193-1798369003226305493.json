@@ -1,0 +1,10 @@
+{
+  "case": "384x672:193",
+  "requested_gpu_count": 4,
+  "requested_gpu_model": "NVIDIA GeForce RTX 4090",
+  "accepted": false,
+  "reason": "Included SSD capacity changed before reservation",
+  "attempt_wall_seconds": 3.876,
+  "scheduler_http_status": 409,
+  "workload_started": false
+}

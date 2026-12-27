@@ -80,7 +80,7 @@ WAN_NATIVE = {
 }
 # Four RTX 4090s, pinned FP8 worker and signed ComfyUI image. Each pair
 # records a fully decoded physical run of the exact native canvas.
-A14B_NATIVE = {(832, 480): (49, 121), (480, 832): (81,), (384, 672): (161,)}
+A14B_NATIVE = {(832, 480): (49, 121), (480, 832): (81,), (384, 672): (161,), (1280, 720): (49,)}
 WAN_ASPECTS = (
     ("16:9", "Landscape", (832, 480), (832, 468)),
     ("9:16", "Vertical", (480, 832), (468, 832)),
@@ -124,7 +124,8 @@ def capability(model, *, studio=False):
             "alignment": 32, "default": (832, 480), "fps": 16, "default_frames": 49,
             "native_sizes": [{"size": size, "frames": frames} for size, frames in A14B_NATIVE.items()],
             "presets": [*(_preset(*preset) for preset in WAN_ASPECTS if preset[0] in ("16:9", "9:16")),
-                        _preset("9:16 Compact", "Vertical", (384, 672), (378, 672))],
+                        _preset("9:16 Compact", "Vertical", (384, 672), (378, 672)),
+                        _preset("16:9 HD", "720p landscape", (1280, 720), (1280, 720))],
             "name": "Wan 2.2 T2V-A14B FP8", "image_conditioning": False, "fixed_steps": 20,
         }
     if model == WAN and studio:

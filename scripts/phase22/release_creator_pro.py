@@ -18,7 +18,7 @@ from scripts.phase22 import release_wan_native as wan
 from tools.live_qualification import ControlBridge, ssh_base
 
 
-VERSION = "0.4.27-creator-studio"
+VERSION = "0.4.29-creator-studio"
 HELPERS = ("application_server.py", "creator_media.py", "creator_queue.py", "creator_storyboard.py")
 QUEUE_DEPENDENCY = "creator_wan_i2v.py"
 ASSETS = ("application.html", "application.js", "creator-studio.js")
@@ -80,9 +80,8 @@ def selected_routes(base, candidate):
     return result
 
 
-def make_archive(root, helpers, additional=()):
-    baseline = wan.EXTENDED_RELEASE if additional else wan.LANDSCAPE_RELEASE
-    wan.make_archive(root, wan.source_proof(480, 832, 81), wan.source_proof(832, 480, 121), additional)
+def make_archive(root, helpers, additional=(), baseline=wan.LANDSCAPE_RELEASE):
+    wan.make_archive(root, wan.source_proof(480, 832, 81), wan.source_proof(832, 480, 121), additional, version=baseline)
     source = root / "source"
     checked = dict.fromkeys((wan.PROFILE_PATH, wan.WORKER_PATH, "coresome/workloads.py",
                             *("coresome/" + name for name in HELPERS)))
@@ -91,6 +90,13 @@ def make_archive(root, helpers, additional=()):
         target = source / "coresome" / name
         if name == "application_server.py":
             code = selected_routes(target.read_text(), code.decode()).encode()
+        if name == "creator_queue.py":
+            native_metrics = re.compile(rb"caps\.A14B:\s*\{[^}]*\}")
+            baseline_metrics = re.findall(rb"BENCHMARK_SECONDS if model == caps\.WAN else (\{[^}]*\})",
+                                          target.read_bytes())
+            if len(baseline_metrics) != 1 or len(native_metrics.findall(code)) != 1:
+                raise RuntimeError("The A14B benchmark table does not match the reviewed layout.")
+            code = native_metrics.sub(lambda _: b"caps.A14B: " + baseline_metrics[0], code)
         target.write_bytes(code)
     # The queue imports the Wan I2V definitions. The Rig 2 baseline predates
     # that helper, so extend its protected file materialization and hash checks.
@@ -144,13 +150,15 @@ def main():
         parser.error("Supply matching released gateway evidence for activation.")
     helpers = qualify_workflow(args.physical_evidence, args.source_commit)
     additional = ()
+    baseline = wan.LANDSCAPE_RELEASE
     if args.native_extension_release:
         native = json.loads(args.native_extension_release.read_text())
-        if native["release"] != wan.EXTENDED_RELEASE or native["activated"] is not True:
+        if native["release"] not in (wan.EXTENDED_RELEASE, wan.SUPPLEMENTAL_RELEASE) or native["activated"] is not True:
             raise RuntimeError("The extended native release must be active before layering Creator Studio.")
         additional = tuple(native["additional_profiles"])
+        baseline = native["release"]
     with tempfile.TemporaryDirectory(prefix="coresome-creator-pro-release-") as directory:
-        archive, before, after, baseline = make_archive(Path(directory), helpers, additional)
+        archive, before, after, baseline = make_archive(Path(directory), helpers, additional, baseline=baseline)
         result = {"release": VERSION, "source_commit": args.source_commit,
                   "archive_sha256": wan.digest(archive), "activated": False}
         if args.activate:

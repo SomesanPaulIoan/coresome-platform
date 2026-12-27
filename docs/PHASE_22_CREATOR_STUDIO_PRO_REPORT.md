@@ -22,6 +22,7 @@ The upstream Wan 2.2 TI2V and I2V generators each take one image. Passing earlie
 | 832 × 480 | 121 / 16 | 7.5625 s | 832 × 468 exact 16:9 | New physical result, 823.416 s from worker start through export validation |
 | 480 × 832 | 81 / 16 | 5.0625 s | 468 × 832 exact 9:16 | New physical result, 446.306 s from worker start through export validation |
 | 384 × 672 | 161 / 16 | 10.0625 s | 378 × 672 exact 9:16 | New physical result, 630.648 s from worker start through export validation |
+| 1280 × 720 | 49 / 16 | 3.0625 s | 1280 × 720 exact 16:9 | New physical result, 769.539 s from worker start through export validation |
 
 The new case used **four RTX 4090s**, 32 vCPU, 80 GiB RAM and 572 GiB included workspace. Model load took 13.165 s. Denoising took 416.334 s. Peak device memory reported by the driver was **21,538 MiB** and peak GPU temperature was **71 °C**. The high- and low-noise denoisers, text encoder and VAE each retained their assigned GPU at all five placement checks. The output decoded all 81 frames. The fifth miner retained its container ID, configured power limits stayed unchanged, and the scheduler released the test instance.
 
@@ -36,6 +37,8 @@ The first 121-frame landscape run passed native inference and the four-GPU resid
 Agent `0.4.25-wan-native` activated the 121-frame landscape preset and retained the 49-frame landscape and 81-frame vertical presets. The rollout verified the exact exporter and worker hashes, preserved all five miner identities and power limits, and retained `0.4.24-wan-native` for rollback. [121-frame production release](evidence/phase22/wan-native/production-agent-121.json)
 
 The 161-frame test selected the smaller 384 × 672 vertical canvas to leave headroom on this four-GPU allocation. All 161 frames decoded at 16 fps. Peak GPU memory was 22,803 MiB, peak temperature was 72 °C, and model placement remained GPU-resident throughout. The measured processing time corresponds to about $0.245 at $1.40/h. This result applies to the compact vertical canvas. [161-frame benchmark and sample](evidence/phase22/wan-native/384x672-161/)
+
+The 720p landscape canary used a native **1280 × 720** canvas with 49 frames. All frames decoded at 16 fps. It peaked at 23,843 MiB and 73 °C with all four model components resident on their assigned GPUs. Model load took 9.494 s and denoising took 740.803 s. The measured processing time corresponds to about $0.299 at $1.40/h. Agent `0.4.26-wan-native` activated native 720p and the compact 161-frame preset without changing any of the five miner identities or power limits. [Native 720p benchmark](evidence/phase22/wan-native/1280x720-49/) · [Extended production release](evidence/phase22/wan-native/production-agent-extended.json)
 
 ## Physical video extension
 

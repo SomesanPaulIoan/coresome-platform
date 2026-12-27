@@ -48,8 +48,9 @@ app.main()
 
 def request(route, body=None, timeout=120):
     data = json.dumps({"request_id": str(uuid.uuid4()), **body}).encode() if body is not None else None
+    port = 8899 if DEPLOYED_SMOKE else 8901
     with urllib.request.urlopen(urllib.request.Request(
-        "http://127.0.0.1:8901" + route, data=data, headers={"Content-Type": "application/json"},
+        f"http://127.0.0.1:{port}" + route, data=data, headers={"Content-Type": "application/json"},
     ), timeout=timeout) as response:
         return json.load(response)
 
@@ -140,7 +141,37 @@ def measure_image_motion(before, after):
             "median_radial_outward_pixels": round(float(np.median(radial)), 3)}
 
 
+def smoke_deployed():
+    meta = request("/api/meta", timeout=5)
+    options = meta["creator_studio"]
+    if not (meta["upstream_healthy"] and options["video_extension"] and options["project_management"]
+            and options["edited_exports"] and options["ambient_loop"]):
+        raise RuntimeError("The live Creator Studio feature contract is incomplete.")
+    start = wait(request("/api/creator/jobs", {"title": "Cove smoke test",
+                                               "prompt": "Glide across morning water toward a wooded island.",
+                                               "aspect": "9:16", "length": 49, "seed": 92014})["id"])
+    assert all(start["output"][key] for key in ("start_frame_url", "last_frame_url"))
+    submitted = request("/api/creator/extensions", {"source_id": start["id"], "length": 49})
+    continuation = wait(submitted["clip_id"])
+    assembly = wait(submitted["assembly_id"])
+    assert assembly["settings"]["clips"] == [start["id"], continuation["id"]]
+    request("/api/creator/exports/loop-estimate", {"source_id": assembly["id"]})
+    ambient = wait(request("/api/creator/exports/loop", {"source_id": assembly["id"], "repeats": 3})["id"])
+    result = ambient["output"]
+    assert (result["width"], result["height"], result["fps"]) == (468, 832, 24)
+    assert result["frames"] == assembly["output"]["frames"] * 3
+    with urllib.request.urlopen("http://127.0.0.1:8899/" + result["url"], timeout=10) as response:
+        assert response.headers.get("Content-Type") == "video/mp4" and response.read(8).endswith(b"ftyp")
+    print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
+        "deployed_creator_routes": True, "extension_frames": assembly["output"]["frames"],
+        "ambient_frames": result["frames"], "ambient_seconds": result["duration_seconds"], "artifacts": {},
+    }))
+
+
 def main():
+    if DEPLOYED_SMOKE:
+        smoke_deployed()
+        return
     if FIRST_PERSON:
         scenario = (
             "First-person aerial view, seen through the moving camera. Fly smoothly forward just above the "
