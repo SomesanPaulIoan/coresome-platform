@@ -141,14 +141,26 @@ def measure_image_motion(before, after):
             "median_radial_outward_pixels": round(float(np.median(radial)), 3)}
 
 
-def smoke_deployed():
+def smoke_workflow():
     meta = request("/api/meta", timeout=5)
     options = meta["creator_studio"]
     if not (meta["upstream_healthy"] and options["video_extension"] and options["project_management"]
             and options["edited_exports"] and options["ambient_loop"]):
-        raise RuntimeError("The live Creator Studio feature contract is incomplete.")
+        raise RuntimeError("The Creator Studio feature contract is incomplete.")
+    prompt = "Glide across morning water toward a wooded island."
+    cancellation = False
+    if CANDIDATE_SMOKE:
+        board = request("/api/creator/storyboard/generate", {
+            "prompt": prompt, "canvas": {"aspect": "9:16"}, "lengths": [49, 49, 49],
+        })
+        project = request("/api/creator/projects/save", {
+            "title": "Cove release check", "instruction": prompt, "target_duration": 15, "canvas": {"aspect": "9:16"},
+            "scenes": [{"id": str(uuid.uuid4()), **scene, "length": 49} for scene in board["scenes"]],
+        })
+        assert len(project["scenes"]) == 3
+        cancellation = verify_cancellation(prompt)
     start = wait(request("/api/creator/jobs", {"title": "Cove smoke test",
-                                               "prompt": "Glide across morning water toward a wooded island.",
+                                               "prompt": prompt,
                                                "aspect": "9:16", "length": 49, "seed": 92014})["id"])
     assert all(start["output"][key] for key in ("start_frame_url", "last_frame_url"))
     submitted = request("/api/creator/extensions", {"source_id": start["id"], "length": 49})
@@ -160,17 +172,20 @@ def smoke_deployed():
     result = ambient["output"]
     assert (result["width"], result["height"], result["fps"]) == (468, 832, 24)
     assert result["frames"] == assembly["output"]["frames"] * 3
-    with urllib.request.urlopen("http://127.0.0.1:8899/" + result["url"], timeout=10) as response:
+    port = 8899 if DEPLOYED_SMOKE else 8901
+    with urllib.request.urlopen(f"http://127.0.0.1:{port}/" + result["url"], timeout=10) as response:
         assert response.headers.get("Content-Type") == "video/mp4" and response.read(8).endswith(b"ftyp")
+    assert request("/api/creator/jobs/" + start["id"])["output"] == start["output"]
     print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
-        "deployed_creator_routes": True, "extension_frames": assembly["output"]["frames"],
+        "deployed_creator_routes": DEPLOYED_SMOKE, "candidate_creator_routes": CANDIDATE_SMOKE,
+        "confirmed_gpu_job_cancellation": cancellation, "extension_frames": assembly["output"]["frames"],
         "ambient_frames": result["frames"], "ambient_seconds": result["duration_seconds"], "artifacts": {},
     }))
 
 
 def main():
     if DEPLOYED_SMOKE:
-        smoke_deployed()
+        smoke_workflow()
         return
     if FIRST_PERSON:
         scenario = (
@@ -219,6 +234,9 @@ def main():
                 time.sleep(1)
             else:
                 raise RuntimeError(f"The candidate Creator Studio did not become ready: {diagnostics}")
+            if CANDIDATE_SMOKE:
+                smoke_workflow()
+                return
             started = time.monotonic()
             storyboard = request("/api/creator/storyboard/generate", {
                 "prompt": scenario, "canvas": {"aspect": "9:16"}, "lengths": [81] * 3,

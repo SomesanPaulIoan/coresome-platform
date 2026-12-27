@@ -12,6 +12,8 @@ The public documentation frontend first published as `creator-training-docs-4337
 
 Commercial release `apps-compatibility-2fcc391` adds the full model setup selector. The rollout verified live signed quotes for image generation, inference and fine-tuning, and preserved workload claims, payments, promotional grants, invoice records and protected services. The Phase 22 catalog additionally activates FLUX.2 Klein FP8 on one RTX 4080 at $0.18/hour and one RTX 4080 SUPER at $0.20/hour. [Apps release evidence](evidence/phase22/apps-compatibility/production.json) · [Ada catalog activation](evidence/phase22/cross-architecture/flux-ada-production.json)
 
+Release `apps-compatibility-41d8562` published the updated benchmark and inference guides and removed concrete GPU identifiers from public pricing and configuration responses. Exact internal qualification and signed-quote checks were preserved. The live browser walked the real Apps catalog and received a signed $0.18/h RTX 4080 quote on desktop, laptop, tablet and mobile emulation. [Production release](evidence/phase22/apps-compatibility/production-private-quotes.json) · [Public response verification](evidence/phase22/apps-compatibility/public-device-privacy.json) · [Live browser evidence](evidence/phase22/apps-compatibility/live-browser.json)
+
 Gateway release `creator-studio-pro-99a1607` installed the new workspace browser assets after its existing workspace connections drained. Workload controls still depend on the exact capabilities advertised by the running instance. [Gateway release evidence](evidence/phase22/production-creator-gateway.json)
 
 ## Baseline catalog
@@ -34,6 +36,7 @@ A separate read-only verification received all five signed quotes at the rates a
 - A second four-RTX 4090 qualification produced and decoded 121 native 832 × 480 frames at 16 fps. The exact 16:9 export played for 7.5625 seconds.
 - The compact four-RTX 4090 case generated 161 native 384 × 672 frames at 16 fps. All frames decoded and the 9:16 export played for 10.0625 seconds. [Physical benchmark](evidence/phase22/wan-native/384x672-161/)
 - The native 1280 × 720 landscape case generated and decoded 49 frames at 16 fps on four RTX 4090s. [Physical benchmark](evidence/phase22/wan-native/1280x720-49/)
+- Five and six RTX 5080s both ran the exact 49-frame Wan T2V-A14B FP8 layer-sharded probe. Every frame decoded, GPU parameters stayed resident after staging, and the two MP4 files had identical SHA-256 digests. Both are internal qualification profiles pending managed workspace acceptance. [Matched GPU benchmarks](CROSS_ARCHITECTURE_MODEL_COMPATIBILITY.md)
 - The four-RTX 4090 193-frame run reached cleanup after the worker returned. A real customer lease changed miner occupancy and the strict cleanup comparison timed out. The fixture terminated, but its output and qualified benchmark were not retained, so the 193-frame preset remains outside the commercial release. [Acceptance record](evidence/phase22/wan-native/attempts/384x672-193-1798371184115384043.json)
 - One RTX 4090 produced the Lantern Cove video through eight successive extensions. The 30.208-second assembly preserved earlier clips after regeneration and passed cancellation and Stop/Start. The local narrated, captioned export was decoded and measured. [Demonstration](evidence/phase22/lantern-cove/flight-captioned.mp4) · [Physical run](evidence/phase22/lantern-cove/gpu.json)
 - One RTX 5080 validated an original text dataset and ran Qwen3 0.6B LoRA. The job checkpointed, stopped, resumed, exported a safetensors adapter and compared base and adapter outputs. A separate process loaded the saved CLI adapter.
@@ -43,7 +46,7 @@ A separate read-only verification received all five signed quotes at the rates a
 
 ## Regression evidence
 
-The full backend suite passed 589 tests with isolated PostgreSQL and the pinned PyAV version, including scheduler, billing, storage, media and workspace authentication. The signed creative image separately passed 25 workflow and media tests, including the exact 121-frame MP4 duration regression. The frontend type check and production build passed. Documentation validation covered 41 articles, 312 headed sections, 83 sitemap URLs and 58 code examples.
+The full backend suite passed 591 tests with isolated PostgreSQL and the pinned PyAV version, including scheduler, billing, storage, media and workspace authentication. The signed creative image separately passed 25 workflow and media tests, including the exact 121-frame MP4 duration regression. The frontend type check and production build passed. Documentation validation covered 41 articles, 313 headed sections, 85 sitemap URLs and 59 code examples.
 
 Creator Studio browser checks covered Chromium and WebKit. Both Studios passed Chromium layout and Axe checks at 1440, 1140, 820 and 390 pixels in each of light and dark themes. The guided training checks caught a light-theme contrast issue in artifact links, which was corrected and retested. [Creator Studio browser record](evidence/phase22/creator-browser.json) · [Training Studio browser record](evidence/phase23/training-browser.json)
 

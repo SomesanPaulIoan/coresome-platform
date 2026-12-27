@@ -1,0 +1,245 @@
+{
+  "suite": "wan-t2v-layer-split",
+  "rig": "rig3",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 6,
+  "requested_resources": {
+    "vcpus": 42,
+    "memory_mb": 98304,
+    "storage_gb": 1080
+  },
+  "model_id": null,
+  "model_cache_ids": [
+    "wan2.2-t2v-a14b-fp8",
+    "wan2.2-i2v-a14b-fp8"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+  "provisioning_seconds": 108.669,
+  "unrelated_miners_verified": 0,
+  "power_limits_unchanged": true,
+  "workload": {
+    "elapsed_seconds": 282.757,
+    "timings_from_start": {
+      "loaded": 11.125,
+      "text_encoded": 12.01,
+      "high_denoised": 144.182,
+      "low_denoised": 277.039,
+      "decoded": 280.471
+    },
+    "parameter_bytes_by_stage_and_gpu": {
+      "loaded": {
+        "high_noise": {
+          "cuda:0": 14521876608,
+          "cuda:1": 14055772160
+        },
+        "low_noise": {
+          "cuda:2": 14521876608,
+          "cuda:3": 14055772160
+        },
+        "text_encoder": {
+          "cuda:4": 11361820676
+        },
+        "vae": {
+          "cuda:5": 253785062
+        }
+      },
+      "text_encoded": {
+        "high_noise": {
+          "cuda:0": 14521876608,
+          "cuda:1": 14055772160
+        },
+        "low_noise": {
+          "cuda:2": 14521876608,
+          "cuda:3": 14055772160
+        },
+        "text_encoder": {
+          "cuda:4": 11361820676
+        },
+        "vae": {
+          "cuda:5": 253785062
+        }
+      },
+      "high_denoised": {
+        "high_noise": {
+          "cuda:0": 14521876608,
+          "cuda:1": 14055772160
+        },
+        "low_noise": {
+          "cuda:2": 14521876608,
+          "cuda:3": 14055772160
+        },
+        "text_encoder": {
+          "cuda:4": 11361820676
+        },
+        "vae": {
+          "cuda:5": 253785062
+        }
+      },
+      "low_denoised": {
+        "high_noise": {
+          "cuda:0": 14521876608,
+          "cuda:1": 14055772160
+        },
+        "low_noise": {
+          "cuda:2": 14521876608,
+          "cuda:3": 14055772160
+        },
+        "text_encoder": {
+          "cuda:4": 11361820676
+        },
+        "vae": {
+          "cuda:5": 253785062
+        }
+      },
+      "decoded": {
+        "high_noise": {
+          "cuda:0": 14521876608,
+          "cuda:1": 14055772160
+        },
+        "low_noise": {
+          "cuda:2": 14521876608,
+          "cuda:3": 14055772160
+        },
+        "text_encoder": {
+          "cuda:4": 11361820676
+        },
+        "vae": {
+          "cuda:5": 253785062
+        }
+      }
+    },
+    "width": 832,
+    "height": 480,
+    "frames": 49,
+    "fps": 16,
+    "steps": 20,
+    "seed": 27101,
+    "output": {
+      "width": 832,
+      "height": 468,
+      "frames": 49,
+      "fps": 16,
+      "duration_seconds": 3.0625,
+      "bytes": 1186683,
+      "encode_seconds": 1.496,
+      "codec": "h264"
+    },
+    "peer_access": [
+      [
+        null,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        null,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        null,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        null,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        null,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        null
+      ]
+    ],
+    "gpu_peak_reserved_bytes": [
+      11532238848,
+      11039408128,
+      11553210368,
+      11039408128,
+      7451181056,
+      4706009088
+    ],
+    "post_render_pcie_transfer_probe": [
+      {
+        "source": "cuda:0",
+        "destination": "cuda:1",
+        "bytes_per_copy": 33554432,
+        "synchronous_copy_mib_per_second": 11834.3
+      },
+      {
+        "source": "cuda:2",
+        "destination": "cuda:3",
+        "bytes_per_copy": 33554432,
+        "synchronous_copy_mib_per_second": 6299.5
+      }
+    ],
+    "container_peak_bytes": 5941063680,
+    "gpu_peak_mib_and_celsius": [
+      [
+        11599,
+        66
+      ],
+      [
+        11119,
+        70
+      ],
+      [
+        11619,
+        65
+      ],
+      [
+        11119,
+        66
+      ],
+      [
+        7697,
+        56
+      ],
+      [
+        5081,
+        63
+      ]
+    ],
+    "sha256": "b9c8e1d5d5197d1aafced0fb22e1687de0b2004a6b87618d01c233e1e528fc76"
+  },
+  "terminated": true,
+  "preflight_target_claims": 0,
+  "cache_revisions": {
+    "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+  },
+  "worker_sha256": "1910fa84ce383db919671327c83f26a85d6a3dbac56f2b07ba89836ca968b2cd",
+  "benchmark_protocol": "wan-a14b-lighthouse-832x480-49f-20steps",
+  "hourly_gpu_offer_usd": 1.62,
+  "estimated_processing_charge_usd": 0.1272
+}

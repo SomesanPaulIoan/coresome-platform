@@ -1,0 +1,9 @@
+{
+  "verified_utc": "2026-12-27T11:57:23.332769+00:00",
+  "routes": [
+    "configuration",
+    "pricing/quote"
+  ],
+  "device_identifiers_omitted": true,
+  "exact_4080_signed_quote_verified": true
+}

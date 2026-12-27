@@ -21,6 +21,7 @@ The live catalog lists signed-quote configurations for exact model revisions, ru
 | Wan T2V-A14B FP8, 384 × 672, 161 frames, 20 steps | 4 × RTX 4090 | 630.65 s | 22,803 MiB | $1.40/h, compact vertical with exact 9:16 export. |
 | Wan T2V-A14B FP8, 1280 × 720, 49 frames, 20 steps | 4 × RTX 4090 | 769.54 s | 23,843 MiB | $1.40/h, native 720p. |
 | Wan T2V-A14B FP8, 832 × 480, 49 frames, 20 steps | 5 × RTX 5080 | 285.70 s | 11,671 MiB | Qualification candidate. Both denoisers were layer-sharded and the GPU-resident run decoded every frame. |
+| Wan T2V-A14B FP8, same canvas, prompt, seed and steps | 6 × RTX 5080 | 282.76 s | 11,619 MiB | Qualification candidate. The sixth device held the VAE. The exported MP4 matched the five-GPU file byte for byte. |
 | Wan I2V-A14B FP8, 480 × 832, 49 frames, 20 steps | 5 × RTX 5080 | 267.06 s denoising | 11,639 MiB | $1.35/h on the qualified placement. Text and VAE share the fifth GPU. |
 | Wan I2V-A14B FP8, 480 × 832, 33 frames, 20 steps | 6 × RTX 5080 | 157.60 s denoising | 13,101 MiB | Qualification candidate. A dedicated sixth GPU held the VAE. Model placement stayed GPU-resident after load. The frame counts differ from the five-GPU benchmark. |
 
@@ -28,7 +29,7 @@ The measured Ada FLUX fast preset used 7 vCPU and 16 GiB RAM. It took 5.52 s col
 
 The six-GPU Wan output assembled two 33-frame vertical clips into a 4.125-second H.264 sequence. It reused the previous clip's final frame and also produced a standalone 832 × 480 clip. The physical probe used CUDA layer transfers and verified denoiser blocks, text and VAE stayed on their assigned GPUs after staging. [Physical benchmark and samples](evidence/phase22/cross-architecture/wan-i2v-6x5080/) · [Five-GPU physical baseline](evidence/phase21-2/wan2.2-i2v-a14b-fp8.json)
 
-The five-GPU T2V benchmark used 35 vCPU and 80 GiB RAM. GPU peer access was unavailable for every pair. The runtime moved activations via CUDA device transfers and kept model parameters on the assigned GPUs after loading. The measured workload corresponds to about $0.1071 at the reference GPU rate of $1.35/h. [Native T2V benchmark and sample](evidence/phase22/cross-architecture/wan-t2v-5x5080/)
+The five-GPU T2V benchmark used 35 vCPU and 80 GiB RAM. The six-GPU run used 42 vCPU and 96 GiB RAM. GPU peer access was unavailable for every pair. The runtime moved activations via CUDA device transfers and kept model parameters on the assigned GPUs after loading. The measured processing time corresponds to about $0.1071 on five GPUs and $0.1272 on six at the reference rates of $1.35/h and $1.62/h. In this workload, five GPUs provide the lower measured cost and six finish about three seconds sooner. The six-GPU run measured 11,834 and 6,300 MiB/s on two isolated 32 MiB device copy paths after rendering. These figures describe the copy probe. [Five-GPU benchmark and sample](evidence/phase22/cross-architecture/wan-t2v-5x5080/) · [Six-GPU benchmark and sample](evidence/phase22/cross-architecture/wan-t2v-6x5080/)
 
 ## Exact inference and training measurements
 
@@ -49,7 +50,7 @@ The Qwen3 14B TP2 server rejected unauthenticated API access, then streamed unde
 
 | Candidate | Configuration under review | Qualification dependency |
 | --- | --- | --- |
-| Wan T2V-A14B FP8 | 5 and 6 × RTX 5080, denoiser layer placement and shared or dedicated VAE | The five-GPU render passed. Six-GPU matching and acceptance through the managed workspace remain release gates. |
+| Wan T2V-A14B FP8 | 5 and 6 × RTX 5080, denoiser layer placement and shared or dedicated VAE | Both matched physical renders passed. Acceptance through the managed workspace remains a release gate. |
 | Wan I2V-A14B FP8 | 4 × RTX 4090, component placement; 6 × RTX 5080, split denoisers | The I2V artifact needs 35.58 GB. The RTX 4090 host had 19.27 GB of uncommitted cache budget during the snapshot. Six-GPU managed workflow and 49-frame comparison remain release gates. |
 | Qwen-Image-2512 FP8 | 4 × RTX 4090 as an alternative to the existing 4 × RTX 5080 layer split | The 30.07 GB cache exceeds the observed uncommitted budget of 19.27 GB on the RTX 4090 host. |
 | Qwen-Image-Edit-2511 | Exact FP8 artifact and supported reference path on both architectures | Upstream declares Apache-2.0. The dependency pins, editing workflow and memory footprint require physical validation. [Upstream model card](https://huggingface.co/Qwen/Qwen-Image-Edit-2511) |

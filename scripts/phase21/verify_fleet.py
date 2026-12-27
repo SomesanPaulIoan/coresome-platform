@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tools.live_qualification import HOSTS, ControlBridge, request_ok, run, ssh_base, wait_for
+from tools.live_qualification import HOSTS, ControlBridge, miner_name, request_ok, run, ssh_base, wait_for
 
 HOST_PROBE = r"""
 import json
@@ -29,10 +29,13 @@ observed = json.loads(Path("/run/coresome/gpu-status.json").read_text())
 monitor = {row["container"]: row for row in observed.get("gpus", [])}
 snapshot_age = datetime.now().astimezone() - datetime.fromisoformat(observed["captured_at"])
 accepted = 0
+miner_names = []
 for miner in miners:
     inspected = json.loads(output(["docker", "inspect", miner]))[0]
     state = inspected["State"]
-    probe = monitor.get(inspected["Name"].lstrip("/"), {})
+    name = inspected["Name"].lstrip("/")
+    miner_names.append(name)
+    probe = monitor.get(name, {})
     timestamp = probe.get("last_accepted_at")
     if (state["Running"] and probe.get("service_active") == "active" and timestamp
             and 0 <= snapshot_age.total_seconds() < 90
@@ -44,6 +47,7 @@ power, temperatures = zip(*([float(value.strip()) for value in row.split(",")] f
 kernel = output(["journalctl", "-k", "--since", f"@{epoch}", "--no-pager", "-o", "cat"])
 print(json.dumps({
     "mining_cards": len(miners), "cards_with_accepted_share_in_current_miner": accepted,
+    "miner_names": miner_names,
     "power_limits_watts_sorted": sorted(power), "peak_current_temperature_c": max(temperatures),
     "minimum_mining_hashrate_hs": min((row.get("hashrate_hs") or 0 for row in monitor.values()
                                        if row.get("service_active") == "active"), default=None),
@@ -59,6 +63,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--qualification-prefix", action="append", default=None)
     parser.add_argument("--allow-customer-claims", action="store_true")
+    parser.add_argument("--baseline", type=Path, help="Compare power limits against a recorded sanitized fleet baseline.")
     args = parser.parse_args()
     key = Path.home() / ".ssh/pcg-rig-audit-ed25519"
     bridge = ControlBridge(Path.home() / ".ssh/pcg-hostinger-edge-ed25519", "100.119.169.43")
@@ -98,6 +103,12 @@ def main():
             (row["instance_id"], row["started_at"]) for row in test_intervals
         }),
     }
+    expected_power = {}
+    if args.baseline:
+        expected_power = {f"rig{host['rig']}": sorted(gpu["power_limit_w"] for gpu in host["gpus"])
+                          for host in json.loads(args.baseline.read_text())["hosts"]}
+        if expected_power.keys() != HOSTS.keys():
+            parser.error("The baseline must contain power limits for every managed rig.")
 
     def inspect(rig):
         args_to_run = ["sudo", "-n", "python3", "-", str(args.since)]
@@ -108,11 +119,34 @@ def main():
     def miners_ready():
         with ThreadPoolExecutor(max_workers=4) as pool:
             measurements = dict(zip(HOSTS, pool.map(inspect, HOSTS)))
+        check_bridge = ControlBridge(Path.home() / ".ssh/pcg-hostinger-edge-ed25519", "100.119.169.43")
+        try:
+            live = request_ok(check_bridge, "GET", "/api/v1/overview")[1]
+        finally:
+            check_bridge.close()
+        for rig, report in measurements.items():
+            cards = [gpu for gpu in live["gpus"] if gpu["host_id"] == rig]
+            expected = {miner_name(gpu["uuid"]) for gpu in cards if gpu["state"] == "MINING" and not gpu.get("instance_id")}
+            report["live_miner_placement_matches_scheduler"] = set(report.pop("miner_names")) == expected
+            report["gpu_states"] = {state: sum(gpu["state"] == state for gpu in cards) for state in sorted({gpu["state"] for gpu in cards})}
+            host = next(item for item in live["hosts"] if item["host_id"] == rig)
+            storage = host.get("storage") or {}
+            report["storage_above_mandatory_reserve"] = (
+                storage.get("mandatory_reserve_bytes", 0) > 0
+                and storage.get("physical_available_bytes", 0) >= storage["mandatory_reserve_bytes"]
+            )
+            if rig in expected_power:
+                report["power_limits_match_baseline"] = report["power_limits_watts_sorted"] == expected_power[rig]
+        result["gpu_claims"] = sum(bool(gpu.get("instance_id")) for gpu in live["gpus"])
+        result["mining_gpus"] = sum(gpu["state"] == "MINING" for gpu in live["gpus"])
         result["rigs"] = measurements
         if any(report["new_xid_errors"] for report in measurements.values()):
             raise RuntimeError("The kernel reported a new NVIDIA Xid in the qualification window.")
-        return measurements if all(report["mining_cards"] == report["cards_with_accepted_share_in_current_miner"]
-                                   for report in measurements.values()) else None
+        return measurements if all(
+            report["mining_cards"] == report["cards_with_accepted_share_in_current_miner"]
+            and report["live_miner_placement_matches_scheduler"] and report["storage_above_mandatory_reserve"]
+            and report.get("power_limits_match_baseline", True) for report in measurements.values()
+        ) else None
 
     wait_for(miners_ready, timeout=300, interval=10, label="an accepted share from every restored miner")
     args.output.write_text(json.dumps(result, indent=2) + "\n")

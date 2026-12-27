@@ -1,0 +1,37 @@
+{
+  "revision": "cf910fb59f1d79ab3b625a63993a108751c6c25d",
+  "cpu_affinity_count": 2,
+  "piper_version": "1.7.0",
+  "onnxruntime_version": "1.32.0",
+  "engine_license": "GPL-3.0-or-later",
+  "voices": [
+    {
+      "voice": "en_US-joe-medium",
+      "text": "The morning opens over the island.",
+      "dataset_license": "CC0",
+      "model_sha256": "abf4b998e34045cbd00eaf050de2de620f81ded6eb8b85a24b022a1c2b3f08d2",
+      "config_sha256": "7b5f0293c0bf5bda8e377be1696da84af798befeef31038e43beefc01fe858da",
+      "model_card_sha256": "4b319248135916e8f5433ce7a9fe5271026b05cb598bab05807b22cb17fd129b",
+      "sample_rate_hz": 22050,
+      "model_bytes": 63221984,
+      "load_ms": 388,
+      "synthesis_ms": 170,
+      "audio_seconds": 2.183,
+      "commercial_activation": false
+    },
+    {
+      "voice": "ro_RO-mihai-medium",
+      "text": "Dimineața se deschide deasupra insulei.",
+      "dataset_license": "CC0",
+      "model_sha256": "ac9e1be65c059279c53500f11e8c276657c7e48a2d33b733add35dbe75748e29",
+      "config_sha256": "9fbd3514535fa11fe01c41f0b7277ac6a32e08b2580c799c4f1fc86bb9c30841",
+      "model_card_sha256": "40fc63296c26be3d826390102a39e6e90b299b6431210c33a368338a3f9f2a8b",
+      "sample_rate_hz": 22050,
+      "model_bytes": 63221984,
+      "load_ms": 341,
+      "synthesis_ms": 210,
+      "audio_seconds": 3.077,
+      "commercial_activation": false
+    }
+  ]
+}

@@ -82,8 +82,10 @@ def main():
             config_hash = load_asset(config_path, f"{path}/{name}.onnx.json", 65536, local=args.local)
             card = root / f"{name}-MODEL_CARD"
             card_hash = load_asset(card, f"{path}/MODEL_CARD", 65536, local=args.local)
-            if license_name not in card.read_text():
-                raise ValueError(f"The pinned model card does not include {license_name}.")
+            recorded_licenses = [line.removeprefix("* License: ").strip().replace("-", " ")
+                                 for line in card.read_text().splitlines() if line.startswith("* License: ")]
+            if recorded_licenses != [license_name]:
+                raise ValueError(f"The pinned model card does not declare the expected dataset license {license_name}.")
             started = time.monotonic()
             voice = PiperVoice.load(model_path, config_path=config_path, use_cuda=False)
             load_ms = round((time.monotonic() - started) * 1000)

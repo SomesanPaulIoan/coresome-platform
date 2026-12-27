@@ -28,19 +28,36 @@ def committed_file(revision, name):
     return subprocess.check_output(["git", "show", f"{revision}:{name}"], cwd=ROOT, timeout=15)
 
 
-def qualify_workflow(record, revision):
-    result = json.loads(record.read_text())
-    report = result["workload"]
-    if not (result["rig"] == wan.HOST and result["gpu_count"] == 1 and result["gpu_models"] == [wan.GPU]
+def owned_device(result):
+    return (result["rig"] == wan.HOST and result["gpu_count"] == 1 and result["gpu_models"] == [wan.GPU]
             and result["registry_digest"] == result["image_id"] == caps.WAN_IMAGE
             and result["model_id"] == caps.WAN_SCOPE and result["terminated"]
-            and result["power_limits_unchanged"] and result["unrelated_miners_verified"] == 4
-            and report["export"]["duration_seconds"] >= 30 and report["exact_native_frame_handoffs"] >= 8
+            and result["power_limits_unchanged"] and result["unrelated_miners_verified"] == 4)
+
+
+def verify_demonstration(record, result):
+    report = result["workload"]
+    if not (owned_device(result) and report["export"]["duration_seconds"] >= 30 and report["exact_native_frame_handoffs"] >= 8
             and report["earlier_sequence_and_clip_preserved"] and report["confirmed_gpu_job_cancellation"]
             and report["stop_start"]["workspace_storage_retained"]):
         raise RuntimeError("The exact physical Creator Studio test is incomplete.")
-    if hashlib.sha256((record.parent / "flight-captioned.mp4").read_bytes()).hexdigest() != result["artifacts"]["flight-captioned.mp4"]:
+    if wan.digest(record.parent / "flight-captioned.mp4") != result["artifacts"]["flight-captioned.mp4"]:
         raise RuntimeError("The measured demonstration export failed its content check.")
+
+
+def qualify_workflow(record, revision, demonstration=None):
+    result = json.loads(record.read_text())
+    if demonstration is None:
+        verify_demonstration(record, result)
+    else:
+        verify_demonstration(demonstration, json.loads(demonstration.read_text()))
+        report = result["workload"]
+        if not (owned_device(result) and report["candidate_creator_routes"] and report["confirmed_gpu_job_cancellation"]
+                and report["extension_frames"] >= 90 and report["ambient_frames"] == 3 * report["extension_frames"]
+                and report["stop_start"]["workspace_storage_retained"] and report["stop_start"]["outputs_verified"] >= 4):
+            raise RuntimeError("The pinned candidate did not pass the physical release check.")
+    if not result["source_commit"].startswith(revision):
+        raise RuntimeError("The physical record identifies a different source commit.")
     helpers = {name: committed_file(revision, "coresome/" + name) for name in (*HELPERS, QUEUE_DEPENDENCY)}
     for name, code in helpers.items():
         if hashlib.sha256(code).hexdigest() != result["source_sha256"][name]:
@@ -139,6 +156,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-commit", required=True)
     parser.add_argument("--physical-evidence", type=Path, required=True)
+    parser.add_argument("--demonstration", type=Path, help="Use the full physical demonstration alongside a pinned release smoke record.")
     parser.add_argument("--gateway-evidence", type=Path)
     parser.add_argument("--native-extension-release", type=Path)
     parser.add_argument("--output", type=Path, required=True)
@@ -148,7 +166,7 @@ def main():
         parser.error("Provide a managed source revision and a new evidence path.")
     if args.activate and args.gateway_evidence is None:
         parser.error("Supply matching released gateway evidence for activation.")
-    helpers = qualify_workflow(args.physical_evidence, args.source_commit)
+    helpers = qualify_workflow(args.physical_evidence, args.source_commit, args.demonstration)
     additional = ()
     baseline = wan.LANDSCAPE_RELEASE
     if args.native_extension_release:
