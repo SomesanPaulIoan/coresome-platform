@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the local CPU planner on a disposable, exact Blackwell Creator Studio allocation."""
+"""Check the local CPU planner on disposable, exact Creator Studio allocations."""
 
 import argparse
 import base64
@@ -54,8 +54,10 @@ def wait_job(job_id, deadline):
 PREFIX = "api/creator/"
 meta = request("api/meta")
 profile = meta["creator_studio"]
-assert profile["local_storyboard"] is True and profile["image_conditioning"] is False
-assert profile["fps"] == 16 and profile["native_sizes"] == [{"size": [832, 480], "frames": [49]}]
+assert profile["local_storyboard"] is True and profile["image_conditioning"] is IMAGE_CONDITIONING
+assert profile["fps"] == 16 and any(
+    entry["size"] == [832, 480] and 49 in entry["frames"] for entry in profile["native_sizes"]
+)
 prompt = (
     "A Morning in Paradise. Plan a cinematic drone journey over an original tropical island at sunrise. "
     "Low forward flight over turquoise water with natural gentle ripples toward a crescent white-sand beach, "
@@ -103,32 +105,41 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps(result))
 """
 
 
-def run_qualification(count, opening):
-    pins = {
-        caps.A14B_CACHE: caps.WAN_REVISION, creator_wan_i2v.CACHE: creator_wan_i2v.REVISION,
-        "qwen3-0.6b": creator_storyboard_cpu.REVISION,
-    }
+def run_qualification(count, opening, i2v):
+    ada = count == 4
+    rig = "rig2" if ada else "rig3"
+    gpu = "NVIDIA GeForce RTX 4090" if ada else "NVIDIA GeForce RTX 5080"
+    model = creator_wan_i2v.SCOPE if i2v else caps.A14B_SCOPE
+    image = caps.WAN_IMAGE if ada else caps.CLASSIC_CREATIVE_IMAGE
+    pins = {"qwen3-0.6b": creator_storyboard_cpu.REVISION}
+    if not i2v:
+        pins[caps.A14B_CACHE] = caps.WAN_REVISION
+    if ada:
+        pins["wan2.2-ti2v-5b"] = caps.WAN_REVISION
+    else:
+        pins[creator_wan_i2v.CACHE] = creator_wan_i2v.REVISION
+    script = f"OPENING = {opening!r}\nIMAGE_CONDITIONING = {i2v!r}\n" + PROBE
     bridge = ControlBridge(Path.home() / ".ssh/pcg-hostinger-edge-ed25519", "100.119.169.43")
     try:
         snapshot = request_ok(bridge, "GET", "/api/v1/overview")[1]
-        host = next(item for item in snapshot["hosts"] if item["host_id"] == "rig3")
-        cards = [item for item in snapshot["gpus"] if item["host_id"] == "rig3"]
+        host = next(item for item in snapshot["hosts"] if item["host_id"] == rig)
+        cards = [item for item in snapshot["gpus"] if item["host_id"] == rig]
         ready_pins = {item["cache_id"]: item["revision"] for item in host["model_cache"]["entries"] if item["state"] == "ready"}
         if (host["status"] != "ONLINE" or not host["scheduling_enabled"]
                 or any(card.get("instance_id") or card.get("orphaned_local_claim") for card in cards)
                 or any(ready_pins.get(model) != revision for model, revision in pins.items())):
-            raise RuntimeError("The exact Blackwell profile is busy or its model cache is unavailable.")
+            raise RuntimeError("The qualified Creator Studio host is busy or the exact model cache is unavailable.")
         with tempfile.TemporaryDirectory(prefix="coresome-storyboard-qualification-") as directory:
             key = Path(directory) / "key"
             subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
             result = qualify_case(
                 bridge, Path.home() / ".ssh/pcg-rig-audit-ed25519", key, key.with_suffix(".pub").read_text().strip(),
                 image_ref="100.106.202.56:9500/phase20/comfyui-remediated@" + caps.WAN_IMAGE,
-                image_id=caps.CLASSIC_CREATIVE_IMAGE, registry_digest=caps.WAN_IMAGE, template_id="comfyui-video",
+                image_id=image, registry_digest=caps.WAN_IMAGE, template_id="comfyui-video",
                 template_version="phase5s", cuda_version="12.8", suite="phase22-2-storyboard",
-                rig="rig3", gpu_models=["NVIDIA GeForce RTX 5080"], gpu_count=count, model_id=caps.A14B_SCOPE,
+                rig=rig, gpu_models=[gpu], gpu_count=count, model_id=model,
                 model_cache_ids=list(pins), model_cache_revisions=pins,
-                custom_script=f"OPENING = {opening!r}\n" + PROBE, workload_timeout_s=710 if opening else 250,
+                custom_script=script, workload_timeout_s=710 if opening else 250,
             )
         intervals = request_ok(bridge, "GET", "/api/v1/usage")[1]["intervals"]
         own = [row for row in intervals if row["instance_id"] == result["deployment_id"]]
@@ -147,13 +158,18 @@ def run_qualification(count, opening):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--gpu-count", type=int, choices=(5, 6), required=True)
+    parser.add_argument("--gpu-count", type=int, choices=(4, 5, 6), required=True)
+    parser.add_argument("--image-to-video", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--opening-output", type=Path)
     args = parser.parse_args()
     if args.output.exists() or (args.opening_output and args.opening_output.exists()):
         parser.error("Choose new evidence paths.")
-    result = run_qualification(args.gpu_count, bool(args.opening_output))
+    if args.image_to_video and args.gpu_count != 5:
+        parser.error("The image-to-video profile requires five RTX 5080s.")
+    if args.opening_output and (args.image_to_video or args.gpu_count != 5):
+        parser.error("The demonstration opening uses the five-RTX 5080 text-to-video profile.")
+    result = run_qualification(args.gpu_count, bool(args.opening_output), args.image_to_video)
     if args.opening_output:
         args.opening_output.mkdir()
         for name, payload in result["workload"].pop("artifacts").items():

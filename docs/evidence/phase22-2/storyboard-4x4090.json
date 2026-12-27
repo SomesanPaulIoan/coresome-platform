@@ -1,0 +1,44 @@
+{
+  "suite": "phase22-2-storyboard",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_count": 4,
+  "requested_resources": {
+    "vcpus": 32,
+    "memory_mb": 81920,
+    "storage_gb": 528
+  },
+  "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+  "model_cache_ids": [
+    "qwen3-0.6b",
+    "wan2.2-t2v-a14b-fp8",
+    "wan2.2-ti2v-5b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "provisioning_seconds": 85.179,
+  "unrelated_miners_verified": 1,
+  "power_limits_unchanged": true,
+  "workload": {
+    "local_cpu_storyboard": true,
+    "scene_count": 3,
+    "elapsed_s": 46.25,
+    "source": "qwen3-0.6b",
+    "project_edit_persisted": true,
+    "idempotent_result": true,
+    "secondary_instance_required": false
+  },
+  "terminated": true,
+  "internal_qualification_compute_seconds": 68.33428192138672,
+  "internal_qualification_intervals_closed": true,
+  "cache_revisions": {
+    "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+  }
+}
