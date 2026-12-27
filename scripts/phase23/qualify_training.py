@@ -29,9 +29,14 @@ def main():
     parser.add_argument("--scope", choices=SCOPES, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--guided", action="store_true", help="Exercise the candidate Training Studio API.")
+    parser.add_argument("--deployed-guided", action="store_true",
+                        help="Exercise the Training Studio process installed by the production agent.")
     parser.add_argument("--ddp", action="store_true", help="Exercise two same-NUMA RTX 5080s with the signed candidate and DDP LoRA.")
     parser.add_argument("--publication", type=Path, help="Verify the signed replacement recorded by the private publisher.")
     args = parser.parse_args()
+    if args.deployed_guided and not args.publication:
+        parser.error("The deployed guided canary requires the signed replacement.")
+    args.guided = args.guided or args.deployed_guided
     if args.output.exists():
         parser.error("Choose a new evidence path.")
     rig, gpu, mode, local_id = SCOPES[args.scope]
@@ -60,7 +65,8 @@ def main():
                    "creator_queue", "creator_qwen_image", "creator_wan_i2v", "creator_storyboard", "creator_storyboard_cpu")
         parts.update({name + ".py": (ROOT / "coresome" / (name + ".py")).read_text() for name in modules})
         probe_name = "probe_training_studio.py"
-    probe = f"SOURCES = {parts!r}\nMODE = {mode!r}\n" + Path(__file__).with_name(probe_name).read_text()
+    probe = (f"SOURCES = {parts!r}\nMODE = {mode!r}\nDEPLOYED = {args.deployed_guided!r}\n"
+             + Path(__file__).with_name(probe_name).read_text())
     bridge = ControlBridge(Path.home() / ".ssh/pcg-hostinger-edge-ed25519", "100.119.169.43")
     try:
         overview = request_ok(bridge, "GET", "/api/v1/overview")[1]

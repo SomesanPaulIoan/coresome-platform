@@ -21,9 +21,9 @@ For CSV, include a header row and quote text that contains commas or line breaks
 
 ## Validate and split
 
-If your deployment includes Training Studio, select your local JSONL, JSON or CSV file and choose **Validate dataset**. Review the preview and correct invalid records before starting. The validator deduplicates normalized records before applying the seeded split. A holdout split helps reveal whether the model learned the task or memorized examples.
+In [AI Fine-Tuning](/apps/training), choose **Qwen3 0.6B Fine-Tuning** and review the qualified GPU options. Where the configuration includes Training Studio, use **Open Training Studio** when the instance is ready. Select your local JSONL, JSON or CSV file, choose **Validate dataset**, then review the preview and correct invalid records. The validator deduplicates normalized records before applying the seeded split. A holdout split helps reveal whether the model learned the task or memorized examples.
 
-For the guided Qwen3 0.6B LoRA scope, start with short sequences and a small adapter. Use a modest first run and choose a checkpoint interval you can afford to repeat. The instance’s normal GPU-hour rate applies.
+The guided profile supplies the adapter method for its GPU. The RTX 4080 SUPER profile uses QLoRA with 4-bit NF4 weights. The RTX 5080 profile uses LoRA. Start with short sequences and a small adapter, and choose a checkpoint interval you can afford to repeat. The instance’s normal GPU-hour rate applies.
 
 ## Review and reuse outputs
 

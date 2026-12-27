@@ -114,7 +114,7 @@ def main():
     agent = json.loads(args.agent_release.read_bytes())
     if not (agent["activated"] and agent["release"] == release.VERSION and agent["uninterrupted_miners"] == 6):
         raise RuntimeError("The managed agent release must pass before publishing either offer.")
-    release.verify_evidence(agent["source_commit"])
+    release.verify_evidence()
     ada = json.loads((ROOT / EVIDENCE / "native-4090/832x480-49/benchmark.json").read_bytes())
     if not (ada["terminated"] and ada["gpu_count"] == 4 and ada["registry_digest"] == caps.WAN_IMAGE
             and ada["workload"]["seed"] == 27101 and ada["workload"]["full_decode_frames"] == 49):

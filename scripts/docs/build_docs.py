@@ -49,6 +49,7 @@ PUBLIC_PAGES = (
     ("/apps/image/comfyui-image-flux2-klein-4b", "0.7"),
     ("/apps/video", "0.7"),
     ("/apps/llm", "0.7"),
+    ("/apps/training", "0.7"),
     ("/gpus", "0.9"),
     ("/pricing", "0.9"),
     ("/docs", "0.9"),

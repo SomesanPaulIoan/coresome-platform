@@ -20,8 +20,9 @@ BACKUP_STATUS = Path("/var/lib/coresome/backup-status.json")
 REQUIRED_ROUTES = ("/docs/creator-studio-projects", "/docs/training-datasets")
 
 
-def verify_backup():
-    backup = json.loads(BACKUP_STATUS.read_text())
+def verify_backup(backup=None):
+    if backup is None:
+        backup = json.loads(BACKUP_STATUS.read_text())
     age = datetime.now(timezone.utc) - datetime.fromisoformat(backup["completed_at"])
     if not (timedelta(0) <= age < timedelta(minutes=45)
             and backup["integrity"] == backup["restore_drill"] == "ok"

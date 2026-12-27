@@ -13,8 +13,9 @@ from pathlib import Path
 
 
 def request(path, data=None, timeout=15):
+    port = 8899 if DEPLOYED else 8902
     with urllib.request.urlopen(urllib.request.Request(
-        "http://127.0.0.1:8902" + path, data=json.dumps(data).encode() if data is not None else None,
+        f"http://127.0.0.1:{port}" + path, data=json.dumps(data).encode() if data is not None else None,
         headers={"Content-Type": "application/json"},
     ), timeout=timeout) as response:
         return json.load(response) if response.headers.get_content_type() == "application/json" else response.read()
@@ -39,8 +40,10 @@ def main():
             (root / name).write_text(source)
         application = ("import application_server as app; app.APP_PORT=8902; "
                        f"app._application_config=lambda: {{'training_method': {MODE!r}}}; app.main()")
-        process = subprocess.Popen([sys.executable, "-B", "-c", application],
-                                   cwd=root, env={**os.environ, "CORESOME_APPLICATION_KIND": "training"})
+        process = None
+        if not DEPLOYED:
+            process = subprocess.Popen([sys.executable, "-B", "-c", application],
+                                       cwd=root, env={**os.environ, "CORESOME_APPLICATION_KIND": "training"})
         try:
             for attempt in range(20):
                 try:
@@ -76,7 +79,8 @@ def main():
             assert metrics["global_step"] == 20 and metrics["resumed_from"] and len(adapter) == metrics["adapter_bytes"]
             validation.pop("preview", None)
             print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
-                "guided_routes": True, "dataset": validation, "mode": MODE, "precision": "FP16",
+                "guided_routes": True, "deployed_application": DEPLOYED,
+                "dataset": validation, "mode": MODE, "precision": "FP16",
                 "max_length": 128, "batch_size": 1, "gradient_accumulation": 2,
                 "interrupted_at_step": interrupted["result"]["global_step"],
                 "resumed_from": Path(metrics["resumed_from"]).name, "final_step": metrics["global_step"],
@@ -86,8 +90,9 @@ def main():
                                                           "adapter_bytes", "base_output", "inference_text")},
             }))
         finally:
-            process.terminate()
-            process.wait(timeout=10)
+            if process is not None:
+                process.terminate()
+                process.wait(timeout=10)
 
 
 main()

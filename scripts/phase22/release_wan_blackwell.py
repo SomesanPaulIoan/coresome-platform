@@ -4,7 +4,6 @@
 import argparse
 import hashlib
 import json
-import os
 import re
 import shlex
 import subprocess
@@ -16,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from coresome import creator_capabilities as caps
 from scripts.phase22 import release_wan_native as wan
-from scripts.phase22.deploy_docs import verify_backup
+from scripts.phase22.deploy_docs import BACKUP_STATUS, verify_backup
 from tools.live_qualification import ControlBridge, HOSTS, host_snapshot, request_ok, ssh_base, wait_for
 
 
@@ -35,8 +34,11 @@ def git_file(revision, path):
     return subprocess.check_output(["git", "show", f"{revision}:{path}"], cwd=ROOT, timeout=20)
 
 
-def verify_evidence(revision):
-    candidate = {name: git_file(revision, f"coresome/{name}.py") for name in HELPERS}
+def verify_evidence(revision=None):
+    candidate = {}
+    for name in HELPERS:
+        path = f"coresome/{name}.py"
+        candidate[name] = git_file(revision, path) if revision else (ROOT / path).read_bytes()
     fingerprints = {name: hashlib.sha256(source).hexdigest() for name, source in candidate.items()}
     for count in (5, 6):
         root = EVIDENCE / f"wan-managed-{count}x5080"
@@ -57,33 +59,50 @@ def verify_evidence(revision):
     return candidate
 
 
-def make_archive(root, revision, helpers):
+def make_archive(root, revision, helpers, *, baseline=BASE, baseline_version=BASE_VERSION, version=VERSION,
+                 extra_helpers=()):
     source = root / "source"
     source.mkdir()
     files = ("coresome", "packaging", "examples", "models/cache", "containers/jupyter/examples", "scripts/phase2b2")
-    archive = subprocess.check_output(["git", "archive", BASE, *files], cwd=ROOT, timeout=20)
+    archive = subprocess.check_output(["git", "archive", baseline, *files], cwd=ROOT, timeout=20)
     subprocess.run(["tar", "-xf", "-", "-C", str(source)], input=archive, check=True, timeout=15)
     paths = {f"coresome/{name}.py": data for name, data in helpers.items()}
     paths["coresome/workloads.py"] = git_file(revision, "coresome/workloads.py")
     paths["coresome/training_studio.py"] = git_file(revision, "coresome/training_studio.py")
-    paths["coresome/__init__.py"] = git_file(BASE, "coresome/__init__.py").replace(
-        BASE_VERSION.encode(), VERSION.encode(),
+    paths.update({f"coresome/{name}.py": git_file(revision, f"coresome/{name}.py") for name in extra_helpers})
+    paths["coresome/__init__.py"] = git_file(baseline, "coresome/__init__.py").replace(
+        baseline_version.encode(), version.encode(),
     )
     before = {name: wan.digest(source / name) for name in paths if (source / name).is_file()}
     for name, data in paths.items():
         (source / name).write_bytes(data)
+    if "runtime_supervisor" in extra_helpers:
+        training = source / "coresome/training_helpers"
+        training.mkdir(exist_ok=True)
+        for name in ("finetune_lora.py", "training_dataset.py"):
+            (training / name).write_bytes(git_file(revision, f"examples/{name}"))
     subprocess.run(["bash", str(source / "scripts/phase2b2/build-agent-release.sh"), str(source), str(root)],
                    cwd=source, check=True, timeout=30, stdout=subprocess.DEVNULL)
-    return root / f"coresome-agent-{VERSION}.tar.gz", before, {name: wan.digest(source / name) for name in paths}
+    package = root / f"coresome-agent-{version}.tar.gz"
+    installed = {name: wan.digest(source / name) for name in paths}
+    if "runtime_supervisor" in extra_helpers:
+        for name in ("finetune_lora.py", "training_dataset.py"):
+            packed = f"coresome/training_helpers/{name}"
+            expected = wan.digest(source / packed)
+            bundled = subprocess.check_output(["tar", "-xzOf", str(package), "./" + packed], timeout=10)
+            if hashlib.sha256(bundled).hexdigest() != expected:
+                raise RuntimeError(f"The packaged training helper does not match the candidate: {name}")
+            installed[packed] = expected
+    return package, before, installed
 
 
-def status(bridge):
+def status(bridge, rig):
     overview = request_ok(bridge, "GET", "/api/v1/overview")[1]
-    host = next(item for item in overview["hosts"] if item["host_id"] == HOST)
-    active = any(item["host_id"] == HOST and item["status"] in {
+    host = next(item for item in overview["hosts"] if item["host_id"] == rig)
+    active = any(item["host_id"] == rig and item["status"] in {
         "RESERVED", "PROVISIONING", "READY", "STOPPING", "STARTING", "TERMINATING", "INTERRUPTED",
     } for item in overview["instances"])
-    claims = any(item["host_id"] == HOST and
+    claims = any(item["host_id"] == rig and
                  (item.get("instance_id") or item.get("orphaned_local_claim")) for item in overview["gpus"])
     return host, active or claims
 
@@ -97,59 +116,70 @@ root = Path('/opt/coresome/current').resolve(strict=True)
 assert root == Path('/opt/coresome/releases') / sys.argv[1]
 assert all(hashlib.sha256((root / path).read_bytes()).hexdigest() == digest for path, digest in expected.items())
 """
-    subprocess.run(remote + [shlex.join(["sudo", "-n", "python3", "-c", script, version, json.dumps(files)])],
-                   check=True, timeout=20)
+    sudo_run(remote, ["python3", "-c", script, version, json.dumps(files)], timeout=20)
 
 
-def activate(bridge, remote, controller, audit, archive, before, after):
-    host, busy = status(bridge)
-    if busy or host["operator_state"] != "NORMAL" or host["agent_version"] != BASE_VERSION:
+def sudo_run(remote, command, *, timeout):
+    command = ["sudo", "-n", *command]
+    subprocess.run(remote + [shlex.join(command)] if remote else command, check=True, timeout=timeout)
+
+
+def verify_agent_backup(controller):
+    status_bytes = subprocess.check_output(controller + [shlex.join(["cat", str(BACKUP_STATUS)])], timeout=20)
+    return verify_backup(json.loads(status_bytes))
+
+
+def activate(bridge, remote, controller, audit, archive, before, after, *, rig=HOST, baseline=BASE_VERSION,
+             version=VERSION, miner_count=6, feature="Wan Blackwell"):
+    host, busy = status(bridge, rig)
+    if busy or host["operator_state"] != "NORMAL" or host["agent_version"] != baseline:
         raise RuntimeError("The target host is in use or the baseline changed.")
-    verify_remote(remote, BASE_VERSION, before)
-    wan.stage(archive, controller, VERSION)
-    endpoint = f"/api/v1/hosts/{HOST}/operator-state"
-    request_ok(bridge, "POST", endpoint, body={"state": "MAINTENANCE", "reason": "Install measured Wan Blackwell profile"})
+    verify_remote(remote, baseline, before)
+    wan.stage(archive, controller, version)
+    endpoint = f"/api/v1/hosts/{rig}/operator-state"
+    request_ok(bridge, "POST", endpoint, body={"state": "MAINTENANCE", "reason": f"Install measured {feature} profile"})
     restore_scheduling = True
     changing = False
     try:
-        if status(bridge)[1]:
+        if status(bridge, rig)[1]:
             raise RuntimeError("An allocation arrived before the update fence.")
-        initial = host_snapshot(HOST, audit)
-        if len(initial["miners"]) != 6:
+        initial = host_snapshot(rig, audit)
+        if len(initial["miners"]) != miner_count:
             raise RuntimeError("The target host is not fully restored from its qualification.")
         changing = True
-        request_ok(bridge, "POST", f"/api/v1/hosts/{HOST}/update",
-                   body={"version": VERSION, "sha256": wan.digest(archive)})
-        wait_for(lambda: status(bridge)[0]["agent_version"] == VERSION, timeout=120, interval=3,
-                 label="the managed Wan Blackwell agent heartbeat")
-        verify_remote(remote, VERSION, after)
-        if host_snapshot(HOST, audit) != initial:
+        request_ok(bridge, "POST", f"/api/v1/hosts/{rig}/update",
+                   body={"version": version, "sha256": wan.digest(archive)})
+        wait_for(lambda: status(bridge, rig)[0]["agent_version"] == version, timeout=120, interval=3,
+                 label="the updated agent heartbeat")
+        verify_remote(remote, version, after)
+        if host_snapshot(rig, audit) != initial:
             raise RuntimeError("Miner or power state changed during the fenced rollout.")
-        return {"release": VERSION, "baseline": BASE_VERSION, "agent_online": True,
-                "archive_sha256": wan.digest(archive), "uninterrupted_miners": 6, "power_limits_unchanged": True}
+        return {"release": version, "baseline": baseline, "agent_online": True, "rig": rig,
+                "archive_sha256": wan.digest(archive), "uninterrupted_miners": miner_count, "power_limits_unchanged": True}
     except BaseException:
         if changing:
             restore_scheduling = False
             rollback = """
 import os
+import sys
 from pathlib import Path
 root = Path('/opt/coresome')
-target = root / 'releases' / '0.4.23'
+target = root / 'releases' / sys.argv[1]
 assert target.is_dir() and not target.is_symlink()
 link = root / ('.wan-rollback-' + str(os.getpid()))
 link.symlink_to(target)
 os.replace(link, root / 'current')
 """
-            subprocess.run(remote + [shlex.join(["sudo", "-n", "python3", "-c", rollback])], check=True, timeout=20)
-            subprocess.run(remote + ["sudo -n systemctl restart coresome-agent.service"], check=True, timeout=30)
-            wait_for(lambda: status(bridge)[0]["agent_version"] == BASE_VERSION, timeout=120, interval=3,
+            sudo_run(remote, ["python3", "-c", rollback, baseline], timeout=20)
+            sudo_run(remote, ["systemctl", "restart", "coresome-agent.service"], timeout=30)
+            wait_for(lambda: status(bridge, rig)[0]["agent_version"] == baseline, timeout=120, interval=3,
                      label="the restored agent heartbeat")
-            verify_remote(remote, BASE_VERSION, before)
+            verify_remote(remote, baseline, before)
             restore_scheduling = True
         raise
     finally:
         if restore_scheduling:
-            request_ok(bridge, "POST", endpoint, body={"state": "NORMAL", "reason": "Wan Blackwell maintenance complete"})
+            request_ok(bridge, "POST", endpoint, body={"state": "NORMAL", "reason": f"{feature} maintenance complete"})
 
 
 def main():
@@ -166,13 +196,13 @@ def main():
         record = {"release": VERSION, "source_commit": args.source_commit, "activated": False,
                   "archive_sha256": wan.digest(archive)}
         if args.activate:
-            backup = verify_backup()
             key = Path.home() / ".ssh/pcg-hostinger-edge-ed25519"
             audit = Path.home() / ".ssh/pcg-rig-audit-ed25519"
+            controller = ssh_base(key, "root", wan.CONTROLLER)
+            backup = verify_agent_backup(controller)
             bridge = ControlBridge(key, wan.CONTROLLER)
             try:
-                record.update(activate(bridge, ssh_base(audit, *HOSTS[HOST]),
-                                       ssh_base(key, "root", wan.CONTROLLER), audit, archive, before, after),
+                record.update(activate(bridge, ssh_base(audit, *HOSTS[HOST]), controller, audit, archive, before, after),
                               activated=True, backup=backup)
             finally:
                 bridge.close()

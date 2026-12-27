@@ -225,6 +225,7 @@ function HardwareDetails({ configuration, quote, showLocation = true }: {
       <div><dt>VRAM per GPU</dt><dd>{hardware.vram_per_gpu_gb} GiB</dd></div>
       {stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
     </dl>
+    {model?.limits?.guided_training === true && <p className="apps-measured">Includes Training Studio and Web Terminal.</p>}
     {measured(configuration) && <p className="apps-measured">{measured(configuration)} <Link to="/docs/compute-benchmarks">Benchmark details</Link></p>}
     <details className="deployment-details">
       <summary>Hardware details</summary>
