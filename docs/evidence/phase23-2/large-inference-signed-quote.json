@@ -1,0 +1,10 @@
+{
+  "model": "vllm-qwen2.5-72b-instruct-awq",
+  "signed_quote_verified": true,
+  "exact_configuration": true,
+  "gpu_count": 4,
+  "hourly_usd": 1.4,
+  "included_ram_gib": 80,
+  "included_vcpus": 32,
+  "included_ssd_gib": 528
+}

@@ -1,0 +1,10 @@
+{
+  "model": "vllm-deepseek-r1-distill-qwen-7b",
+  "signed_quote_verified": true,
+  "exact_configuration": true,
+  "gpu_count": 1,
+  "hourly_usd": 0.35,
+  "included_ram_gib": 20,
+  "included_vcpus": 8,
+  "included_ssd_gib": 132
+}

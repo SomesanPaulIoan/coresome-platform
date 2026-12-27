@@ -158,8 +158,23 @@ successful catalog scopes.
 
 ## Production interpretation
 
-Only exact rows in migration `019` are offered. A row is never inferred from a
-GPU-model match, aggregate VRAM, a successful generic CUDA test or a
-single-GPU run. Cross-host sharding and cross-host KV cache are not supported.
-Independent DP replicas are explicitly labelled and do not bypass the
-same-NUMA rule for tensor/pipeline vLLM, PyTorch or Jupyter on Rigs 3–4.
+The catalog offers exact qualified configurations, including those added after
+migration `019`. GPU model, aggregate VRAM or generic CUDA results alone
+cannot establish eligibility. The catalog displays independent DP replicas
+explicitly. The same-NUMA rule still applies to tensor/pipeline vLLM, PyTorch
+and Jupyter on Rigs 3–4. Cross-host sharding and cross-host KV cache remain
+outside the qualified scopes.
+
+## Phase 22.2 and 23.2 measurements
+
+The Phase 22.2 production demonstration used one five-RTX 5080 allocation to
+render a native T2V reference and a subsequent five-RTX 5080 allocation for
+nine I2V clips. Each I2V clip used 49 native frames at 832 × 480 and 16 fps.
+The delivered 27.5625-second MP4 used CPU export to 1920 × 1080 at 16 fps.
+The exact generation and READY intervals are recorded separately. [Demo measurements](evidence/phase22-2/coresome-paradise-demo.json)
+
+The Phase 23.2 managed bridge records streaming first-content timing,
+qualified prompt and output limits, and decode throughput at the signed
+engine. Customer network latency and commercial API availability are outside
+that measurement. The production catalog shows exact quote eligibility and
+capacity. [Physical inference measurements](PHASE_23_2_FINAL_INFERENCE_AND_TRAINING_CLOSURE.md#physical-managed-runtime-acceptance)

@@ -4,7 +4,7 @@ This guide describes the checked-in managed API candidate. Customer activation r
 
 ## Start with an Apps configuration
 
-Choose the exact Qwen3 14B AWQ two-RTX 5080 or Qwen3 32B AWQ two-RTX 4080 SUPER TP2 offer. The candidate binds the managed engine to loopback inside the deployment. It uses the two assigned GPUs, the pinned cache and signed vLLM image from the accepted offer. The instance pays its accepted GPU-hour rate. API usage is informational.
+After customer activation, open Apps and choose an eligible signed configuration. The candidate uses the exact assigned GPUs, pinned model cache and signed vLLM image from the accepted offer. The managed engine listens on loopback inside the deployment. Your instance pays the accepted GPU-hour rate and API usage is informational. [Eligible profiles and release status](PHASE_23_2_FINAL_INFERENCE_AND_TRAINING_CLOSURE.md#physical-managed-runtime-acceptance)
 
 Once a managed deployment is READY, open **API Access**, enable the endpoint, then create a named key. Choose an expiration when possible. Copy the full key at creation and store it in your server’s secret store. The panel retains the identifying prefix, timestamps and expiration. It also shows the instance’s versioned base URL and exact model identifier. One credential works with one deployment. To rotate it, create a replacement, update your application and revoke the old key.
 
@@ -17,7 +17,7 @@ The base URL is `https://<gateway-origin>/inference/<deployment-id>/v1`. Send `A
 | `GET /models` | Returns the single served model after upstream model discovery succeeds |
 | `POST /chat/completions` | Text messages with `role` and `content`, exact `model`, optional `stream`, `stream_options.include_usage`, `max_tokens` or `max_completion_tokens`, `temperature`, `top_p`, and integer `seed` |
 
-The accepted roles are `system`, `user` and `assistant`. End the conversation with a user message. The history limit is 64 messages. The qualified engine enforces the full prompt plus output context, 2,048 tokens on 14B and 4,096 on 32B. The output cap is 1,024 tokens and the default is 128. Temperature ranges from zero to two. Use `top_p` greater than zero and at most one. Seeds range from zero to 2³¹ − 1. The endpoint rejects files, images, tools, structured outputs, completions, embeddings and Responses API requests. Use the Chat Completions client method.
+The accepted roles are `system`, `user` and `assistant`. End the conversation with a user message. The history limit is 64 messages. The qualified engine enforces the full prompt plus output context shown in **API Access** for the selected instance. The output cap is 1,024 tokens and the default is 128. Temperature ranges from zero to two. Use `top_p` greater than zero and at most one. Seeds range from zero to 2³¹ − 1. The endpoint rejects files, images, tools, structured outputs, completions, embeddings and Responses API requests. Use the Chat Completions client method.
 
 ### curl
 

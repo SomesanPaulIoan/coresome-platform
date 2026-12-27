@@ -1,0 +1,22 @@
+{
+  "npm_runtime_vulnerabilities": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "repository_offline_scanned_targets": 5,
+  "repository_high_critical_findings": 0,
+  "repository_detected_secrets": 0,
+  "npm_full_vulnerabilities": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "repository_raw_report_sha256": "040d5b5b90dd86626bc40a40b802fe0edd9d26c018a59677d105b808fca42baa"
+}

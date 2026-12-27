@@ -1,0 +1,17 @@
+{
+  "source_commit": "426c868",
+  "release": "0.4.36-inference-ada",
+  "archive_sha256": "435e5508048f29ec1a786e614defeb579daea7913e84721bbeb452e9f7d09b2c",
+  "activated": true,
+  "baseline": "0.4.35-inference-ada",
+  "agent_online": true,
+  "rig": "rig1",
+  "uninterrupted_miners": 4,
+  "power_limits_unchanged": true,
+  "backup": {
+    "verified_at": "2026-12-27T17:56:53Z",
+    "backup_sha256": "5edd050b576a050056db053ab19e5b377cd1a0d05e1ab0c9a631e08bbabdb7ab",
+    "restore_verified": true,
+    "replica_verified": true
+  }
+}

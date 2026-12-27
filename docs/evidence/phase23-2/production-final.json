@@ -1,0 +1,37 @@
+{
+  "https_status": {
+    "apps": 200,
+    "model_catalog": 200,
+    "compute_benchmarks": 200,
+    "creator_guide": 200,
+    "training_guide": 200,
+    "sitemap": 200,
+    "zecelaexamene.ro": 200,
+    "zecelainfo.ro": 200,
+    "inference_gate": 404,
+    "ollama_guide": 200
+  },
+  "public_catalog": {
+    "published_models": 31,
+    "qualified_models": 25,
+    "qualified_configurations": 75
+  },
+  "services": {
+    "coresome-commercial.service": "active",
+    "coresome-gateway.service": "active",
+    "coresome-control-plane.service": "active"
+  },
+  "active_release_pointers": {
+    "commercial_static": "creator-training-docs-723e14f",
+    "workspace_gateway": "inference-candidate-7d29351",
+    "commercial_backend": "inference-candidate-7d29351",
+    "scheduler": "numa-restart-b5ccf1d"
+  },
+  "backup": {
+    "completed_at": "2026-12-27T19:10:13Z",
+    "integrity_ok": true,
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "deployed_playground_history_copy_verified": true
+}

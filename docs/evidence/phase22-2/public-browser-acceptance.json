@@ -1,0 +1,30 @@
+{
+  "authenticated_customer_session": false,
+  "production": true,
+  "browser": "140.0.7339.186",
+  "physical_phone": false,
+  "checks": [
+    {
+      "width": 1440,
+      "three_wan_configurations_visible": true,
+      "accessibility_violations": []
+    },
+    {
+      "width": 1140,
+      "three_wan_configurations_visible": true,
+      "accessibility_violations": []
+    },
+    {
+      "width": 820,
+      "three_wan_configurations_visible": true,
+      "accessibility_violations": []
+    },
+    {
+      "width": 390,
+      "three_wan_configurations_visible": true,
+      "accessibility_violations": []
+    }
+  ],
+  "training_quote_signed": true,
+  "planner_guide_live": true
+}

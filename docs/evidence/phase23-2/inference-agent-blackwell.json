@@ -1,0 +1,17 @@
+{
+  "source_commit": "3a66ffe",
+  "release": "0.4.35-inference-blackwell",
+  "archive_sha256": "02bc163e8b62c6402b96b4d101a68733acb939fae8a813624775a326a9b84468",
+  "activated": true,
+  "baseline": "0.4.32-training-blackwell",
+  "agent_online": true,
+  "rig": "rig4",
+  "uninterrupted_miners": 5,
+  "power_limits_unchanged": true,
+  "backup": {
+    "verified_at": "2026-12-27T17:56:53Z",
+    "backup_sha256": "5edd050b576a050056db053ab19e5b377cd1a0d05e1ab0c9a631e08bbabdb7ab",
+    "restore_verified": true,
+    "replica_verified": true
+  }
+}

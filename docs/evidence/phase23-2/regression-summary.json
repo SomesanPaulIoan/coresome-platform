@@ -1,0 +1,22 @@
+{
+  "backend_tests": 600,
+  "passed": 600,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "postgresql_tests": 16,
+  "postgresql_environment": "Disposable PostgreSQL 17 on loopback with isolated databases",
+  "media_dependencies_enabled": true,
+  "typescript": "passed",
+  "commercial_and_workspace_builds": "passed",
+  "documentation": {
+    "articles": 41,
+    "headed_sections": 317,
+    "sitemap_urls": 86,
+    "code_examples": 59
+  },
+  "webkit": "Creator Studio browser fixture passed in iPhone 13 emulation with the pinned Playwright browser image.",
+  "physical_phone_tested": false,
+  "authenticated_production_customer_acceptance": false,
+  "current_deploy_browser_fixture": "Verified Apps-first model selection, availability explanations, exact signed quote submission and SSE-to-polling fallback."
+}

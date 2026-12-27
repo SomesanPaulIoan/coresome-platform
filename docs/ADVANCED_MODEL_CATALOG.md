@@ -159,3 +159,10 @@ The following candidates still need qualification or licensing work:
 
 Exact evidence files are under `docs/evidence/phase3d-*.json`; the measured
 performance table is in [`MULTI_GPU_BENCHMARKS.md`](MULTI_GPU_BENCHMARKS.md).
+
+
+## Published models and qualified configurations
+
+The Phase 23.2 baseline returned 31 model entries. Twenty-five had a total of 75 commercially qualified configurations. Twenty-one of those models had deployable capacity at the sampled moment. The live catalogue and Apps use the same authoritative qualification and capacity fields. [Measured snapshot](evidence/phase23-2/catalog-baseline.json) · [Count reconciliation](PHASE_23_2_FINAL_INFERENCE_AND_TRAINING_CLOSURE.md#catalog-reconciliation)
+
+The five qualified Creator Studio video configurations include the read-only Qwen3 0.6B CPU planner in new deployment contracts. Use the model’s own native dimensions and workflow. The T2V-A14B five- and six-RTX 5080 alternatives start text-to-video Creator Studio, and the five-RTX 5080 I2V offer has the separately qualified image-conditioned continuation route. [Planner catalog release](evidence/phase22-2/storyboard-catalog-release.json)

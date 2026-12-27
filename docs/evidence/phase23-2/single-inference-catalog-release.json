@@ -1,0 +1,20 @@
+{
+    "activated": true,
+    "offers": [
+        {
+            "model": "vllm-deepseek-r1-distill-qwen-7b",
+            "gpu_count": 1,
+            "hourly_usd": 0.35,
+            "signed_quote": null
+        }
+    ],
+    "registry_digest": "sha256:6d878308d7c1b72c59c5be6119d12f2ea4cbb8a5b2aac74d9adf5aebaa24fbfd",
+    "backup": {
+        "verified_at": "2026-12-27T18:34:09Z",
+        "backup_sha256": "5b9ff23c9c7cbbea50fd117b8abfa41d017645477e1354a1bf943ab179cc1067",
+        "restore_verified": true,
+        "replica_verified": true
+    },
+    "service_restarts": [],
+    "protected_state_preserved": true
+}

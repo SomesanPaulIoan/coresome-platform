@@ -146,6 +146,14 @@ Rules for historical material:
 
 Evidence may include aggregate counts, public identifiers and test outcomes. It must not include credentials, session values, private keys, customer files or unredacted personal data.
 
+## Phases 22 and 23 completion
+
+- [Phase 22.2 creative closure](PHASE_22_2_FINAL_CREATIVE_CLOSURE.md)
+- [Phase 23.2 inference and training closure](PHASE_23_2_FINAL_INFERENCE_AND_TRAINING_CLOSURE.md)
+- [Complete requirements matrix](PHASE_22_23_COMPLETE_REQUIREMENTS_MATRIX.md)
+- [Managed inference API release candidate guide](INSTANCE_INFERENCE_API.md)
+- [Phase 24 engineering handoff](PHASE_24_HANDOFF.md)
+
 ## Documentation maintenance
 
 - [Documentation contribution guide](DOCUMENTATION_CONTRIBUTING.md)
