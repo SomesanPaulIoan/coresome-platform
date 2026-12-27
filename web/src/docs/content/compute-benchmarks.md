@@ -19,6 +19,8 @@ At the measured rate of **$0.35 per GPU-hour**, the single-request rate correspo
 
 On 26 December, a separate internal run used four RTX 4090s and a 16,384-token configured context with the same model revision, AWQ weights and pipeline layout. The authenticated request reached **16,153 prompt tokens** and took **6.83 seconds to first token**. The highest device sample was **18,994 MiB**. This measures a long-context request. Check the live catalog for the context available on a customer deployment.
 
+On 27 December, the separate **four-RTX 4090 tensor-parallel offer** qualified the signed vLLM 0.36.0 image at **$1.40/hour**. The managed workload bridge observed first streamed content at **157.478 ms** and **10.328 decoded tokens/s** for its 64-token response. A separate probe accepted a **3,545-token prompt** with a 4,096-token context cap. These statistics use a different run and request shape from the pipeline table. The live offer uses GPU-hour pricing.
+
 ### Qwen3 14B AWQ independent replicas
 
 Qwen revision `31c69efc29464b6bb0aee1398b5a7b50a99340c3`. vLLM 0.33.0 with AWQ 4-bit weights, FP16 execution and a 4,096-token configured context. Each replica loaded its own complete copy of the model. The six-GPU RTX 5080 run generated **185.14 output tokens/s** across eight concurrent requests, measured **143 ms** to first token on the streaming probe, reached a 3,834-token prompt in the long-context probe and peaked at **13,762 MiB** on one device.
@@ -83,6 +85,8 @@ A commercial-resource retest used the signed ComfyUI runtime and verified files 
 | Wan 2.2 TI2V 5B, 1 × RTX 4090, 832 × 480, 49 frames, 20 steps | 31.06 s | 29.06 s | 23,164 MiB | 2.54 GiB |
 
 ComfyUI configured CPU as the offload destination for the text encoder and VAE. The run did not quantify transferred weights or activations. See the [FLUX.2 image guide](/docs/comfyui) and [Wan video guide](/docs/video-generation) for the corresponding presets.
+
+The five-RTX 5080 Creator Studio demonstration produced nine sequential I2V clips with verified final-frame handoffs. Each clip used 49 native frames at 832 × 480 and 16 fps. Creator Studio exported a **27.5625-second 1080p** MP4 at 16 fps and verified both the video and original surf audio tracks. At **$1.35/hour**, the generation jobs across the T2V reference and I2V project corresponded to **$1.0957**. The equivalent for both full READY intervals was **$1.1525**. The demonstration used internal qualification with no customer charge.
 
 ## Multi-GPU communication
 
