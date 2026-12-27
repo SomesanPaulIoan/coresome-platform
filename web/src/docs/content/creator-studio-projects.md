@@ -6,7 +6,7 @@ Open [Video Generation](/apps/video), select a model, and review its available G
 
 1. Open **Studio** and enter a project name. Pick an aspect ratio for your destination.
 2. Describe a subject, setting and action in **Story idea**. Add recurring clothing, palette and lighting in **Visual direction**.
-3. Generate an editable storyboard, then read the individual prompts. Long project targets use multiple native clips.
+3. Select **Generate storyboard** with **This instance · included CPU** on a new qualified deployment, then review the editable prompts. This includes the five- and six-RTX 5080 T2V-A14B offers. Long project targets use multiple native clips.
 4. Arrange the clips on the timeline and generate a sample scene first. Review its framing and movement before spending instance time on the rest of the sequence.
 
 Choose **Vertical** for TikTok, Reels and Shorts. Keep key subjects near the center so the 9:16 crop retains them. The clip settings show the model canvas and native frame rate. A social export can crop or resize the output after generation.

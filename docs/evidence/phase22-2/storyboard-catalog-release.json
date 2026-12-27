@@ -1,0 +1,55 @@
+{
+    "catalog_update": true,
+    "changed_scopes": 2,
+    "offers": [
+        {
+            "gpu_model": "NVIDIA GeForce RTX 4090",
+            "gpu_count": 1,
+            "hourly_usd": 0.35,
+            "capacity": "available",
+            "local_storyboard_cache": true,
+            "signed_quote": true
+        },
+        {
+            "gpu_model": "NVIDIA GeForce RTX 4090",
+            "gpu_count": 4,
+            "hourly_usd": 1.4,
+            "capacity": "available",
+            "local_storyboard_cache": true,
+            "signed_quote": true
+        },
+        {
+            "gpu_model": "NVIDIA GeForce RTX 5080",
+            "gpu_count": 5,
+            "hourly_usd": 1.35,
+            "capacity": "available",
+            "local_storyboard_cache": true,
+            "signed_quote": true
+        },
+        {
+            "gpu_model": "NVIDIA GeForce RTX 5080",
+            "gpu_count": 6,
+            "hourly_usd": 1.62,
+            "capacity": "available",
+            "local_storyboard_cache": true,
+            "signed_quote": true
+        },
+        {
+            "gpu_model": "NVIDIA GeForce RTX 5080",
+            "gpu_count": 5,
+            "hourly_usd": 1.35,
+            "capacity": "available",
+            "local_storyboard_cache": true,
+            "signed_quote": true
+        }
+    ],
+    "cache_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "backup": {
+        "verified_at": "2026-12-27T17:56:53Z",
+        "backup_sha256": "5edd050b576a050056db053ab19e5b377cd1a0d05e1ab0c9a631e08bbabdb7ab",
+        "restore_verified": true,
+        "replica_verified": true
+    },
+    "service_restarts": [],
+    "workloads_finance_and_protected_services_preserved": true
+}

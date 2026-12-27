@@ -102,7 +102,13 @@ def change_cache(before, *, enable):
 
 def verify_public():
     models = public_json("models")["models"]
-    choices = {item["configuration_id"]: item for model in models for item in model["configurations"]}
+    choices = {
+        item["configuration_id"]: item
+        for model in models for item in model["configurations"]
+        if item.get("configuration_id") in SCOPES
+    }
+    if choices.keys() != set(SCOPES):
+        raise RuntimeError("The live catalog did not return all five exact Creator Studio offers.")
     checks = []
     for scope in SCOPES:
         item = choices[scope]

@@ -1,10 +1,10 @@
 # Video generation with Wan
 
-Open [Apps](/apps) and choose a video model to see available configurations. **Wan 2.2 TI2V 5B** on one RTX 4090 is the fast Creator Studio option for text and reference images. **Wan 2.2 T2V-A14B FP8** uses four RTX 4090s to generate landscape clips from text. The model page shows current availability and the live hourly quote. The separate Wan 2.1 guided workflow produces short WebM clips.
+Open [Apps](/apps) and choose a video model to see available configurations. **Wan 2.2 TI2V 5B** on one RTX 4090 is the fast Creator Studio option for text and reference images. **Wan 2.2 T2V-A14B FP8** has qualified text-to-video setups on four RTX 4090s, five RTX 5080s and six RTX 5080s. The model page shows current availability and the live hourly quote. The separate Wan 2.1 guided workflow produces short WebM clips.
 
 ## Generate a premium landscape clip
 
-Select **Wan 2.2 T2V-A14B FP8** in Video Generation. Review the four-GPU quote and deploy. Open **Creator Studio**, describe the shot and select **Generate clip**. The measured preset uses 20 sampling steps and produces 49 frames at 16 fps, for about 3.06 seconds per clip. Choose the 832 × 480 native canvas with **Custom** or use the centered 832 × 468 landscape export.
+Select **Wan 2.2 T2V-A14B FP8** in Video Generation. Compare the available four-, five- and six-GPU offers, then review the signed quote for your chosen configuration. Open **Creator Studio**, describe the shot and select **Generate clip**. The measured preset uses 20 sampling steps and produces 49 frames at 16 fps, for about 3.06 seconds per clip. Choose the 832 × 480 native canvas with **Custom** or use the centered 832 × 468 landscape export.
 
 Choose **Vertical** for the measured 81-frame preset. It generates natively at 480 × 832 and exports at 468 × 832 for exact 9:16. At 16 fps it plays for about 5.06 seconds. One measured four-RTX 4090 render took 446 seconds including model load and output verification. The 121-frame **Landscape** preset, where offered, plays for about 7.56 seconds. It uses 832 × 480 native frames and an exact 832 × 468 export. The measured 121-frame job took 823 seconds.
 
@@ -69,7 +69,7 @@ For a continuous shot, describe the camera movement in both prompts. For example
 
 1. In **Studio**, add a project title and choose one canvas. Enter scene prompts with the action, subject, lighting and camera direction you want for each shot.
 2. Enter a story idea. Choose a story template, aspect ratio and target playback duration. The editor shows how many native clips it will assemble and the resulting duration.
-3. Select **Generate storyboard**. New Wan Creator Studio deployments include the local Qwen3 0.6B planner. It runs on your current instance’s included CPU while video generation is idle. Add optional **Visual direction** to share a character, setting or style across every shot. For existing instances or an alternate model, expand **Storyboard provider** and choose a ready Ollama workspace in your account with Qwen 2.5 Coder 7B installed. The Ollama workspace uses its usual rental rate.
+3. Select **Generate storyboard**. New qualified Wan Creator Studio deployments include the local Qwen3 0.6B planner, including the five- and six-RTX 5080 T2V-A14B offers. Select **This instance · included CPU** to plan while video generation is idle. The planner uses the same rental. Add optional **Visual direction** to share a character, setting or style across every shot. Older deployments can have been created without the planner cache. Use **Import or export storyboard JSON** or edit scenes manually to keep working in that workspace. A separately rented Ollama workspace is an optional alternate provider.
 4. Review the scenes in the timeline before sending them for video generation. You can edit prompts, duplicate or move scenes, change clip duration and choose the reference source. Open **Import or export storyboard JSON** if you want to copy a structured scene list between projects.
 5. Give the first scene an original prompt or image. Select **Review & generate** to see estimated runtime, storage and cost before queueing.
 6. If you regenerate a scene, later scenes that used its previous frame are marked outdated. Regenerate those scenes to restore the current sequence. Successful older clips remain in Outputs.
