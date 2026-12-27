@@ -74,4 +74,8 @@ The first Ada rollout exposed a missing helper in the read-only workspace runtim
 
 The production catalog published the shared capability flags and measured native profiles on the exact accepted offers. The five live signed quotes matched their previous tariffs and resource entitlements. [Catalog publication and signed quotes](evidence/phase22-3/catalog-release.json)
 
+The public documentation release preserved the prior rollback target and required no service restart. Production reconciliation found zero open test usage intervals, zero test or orphan GPU claims and zero unreleased test workspaces. All 20 GPUs were mining with accepted shares, their previous power limits and no new NVIDIA Xid errors. Each rig remained above the mandatory SSD reserve. The seven qualification records generated no customer deployments or charges. [Documentation release](evidence/phase22-3/documentation-release.json) · [Fleet recovery](evidence/phase22-3/fleet-final.json) · [Billing isolation](evidence/phase22-3/billing-isolation.json)
+
+The public browser opened all three managed video model entries and the published five-offer guide. The guide passed desktop and mobile emulation in both themes. TLS checks passed on Coresome and both protected sites. The live catalog retains 25 qualified models and 75 qualified configurations. [Public production smoke check](evidence/phase22-3/public-production.json)
+
 [Phase 24 engineering handoff](PHASE_24_HANDOFF.md)
