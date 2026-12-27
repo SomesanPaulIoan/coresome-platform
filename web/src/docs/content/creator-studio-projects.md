@@ -29,6 +29,6 @@ Workspaces with advanced export options can upscale vertical and landscape proje
 
 ## Create a long-form loop
 
-Where **Create long-form loop** is offered, select a completed MP4 and enter the repeat count. Preview the cut first. A sequence with a similar opening and closing composition is more suitable for repetition. A source with a well-timed audio mix keeps that mix in each repeat. Playback time and estimated size appear before you submit.
+Where **Create long-form loop** is offered, select a completed MP4 and choose a target of roughly 5, 10 or 30 minutes or 1, 2 or 3 hours. You can also enter a custom repeat count. The available targets depend on the source length and size. Preview the cut first. A sequence with a similar opening and closing composition is more suitable for repetition. A source with a well-timed audio mix keeps that mix in each repeat. Playback time and estimated size appear before you submit.
 
 The long-form export limit is three hours and 4 GiB, subject to your workspace quota. In a one-hour test, looping a 30-second source with its existing audio mix 120 times produced an MP4 with synchronized audio and video. Downloads use the authenticated workspace. See [video generation](/docs/video-generation) for model-specific lengths and [hourly pricing](/docs/credits-and-pricing) for instance time and included resources.

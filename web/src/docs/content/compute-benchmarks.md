@@ -25,6 +25,12 @@ Qwen revision `31c69efc29464b6bb0aee1398b5a7b50a99340c3`. vLLM 0.33.0 with AWQ 4
 
 For a matching setup, follow the [vLLM guide](/docs/vllm). Choose an available configuration from the [model catalog](/docs/model-catalog) before entering parallelism flags.
 
+### Qwen3 32B AWQ tensor parallelism
+
+The approved vLLM 0.36.0 runtime served Qwen3 32B AWQ on **two same-NUMA RTX 4080 SUPER GPUs** at **$0.40/hour**. One request generated **15.647 output tokens/s** and received its first token at **81.921 ms**. Eight concurrent requests reached **116.921 output tokens/s**. The FP16 runtime used a 4,096-token context, accepted a 3,524-token prompt, and reached **13,560 MiB** on each GPU. The terminal environment uses an authenticated loopback API.
+
+The same runtime served Qwen3 14B AWQ across **two same-NUMA RTX 5080 GPUs** at **$0.54/hour**. One request reached **25.285 output tokens/s** with its first token at **53.079 ms**. Eight requests reached **190.06 output tokens/s**. The FP16 runtime used a 2,048-token context, accepted a 1,778-token prompt and peaked at **13,620 MiB** on each GPU.
+
 ## Guided image generation
 
 Black Forest Labs FLUX.2 Klein 4B FP8 distribution revision `5b4408e59397a4a37ccb46afe426d8ed86379441` with Comfy encoder and VAE artifacts at `5b3abca5c0dc1ecd4eaf3340868d09063fc1c965`. The signed ComfyUI runtime used PyTorch 2.10.0 with CUDA 12.8. The 1024 × 1024 text-to-image run used four steps on an RTX 5080. It took **6.03 seconds** and the probe peaked at **14,868 MiB** of device memory. The image decoded successfully. Component residency and offload timing are outside this measurement.

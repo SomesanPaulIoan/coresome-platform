@@ -34,6 +34,10 @@ Both configurations include 16 GiB system RAM. The short qualification runs resu
 
 Select **Qwen3 4B Instruct 2507 Fine-Tuning** in Apps for the RTX 5080 terminal profile at $0.27/hour. The short FP16 qualification used 24 original instruction records and a 128-token maximum sequence length, batch size one and two-step gradient accumulation. Training resumed from checkpoint 3 and averaged **36.05 tokens/s** in the resumed segment. Peak GPU use was **8,840.3 MiB** and the **66,126,768-byte** adapter reloaded in a fresh process. To adapt the command below, select `--mode lora` and use the read-only base at `/opt/coresome/models/qwen3-4b-instruct-2507`. Keep your outputs under `/workspace`.
 
+## Qwen2.5 7B Instruct terminal QLoRA
+
+Select **Qwen2.5 7B Instruct Fine-Tuning** for the RTX 4080 SUPER terminal profile at $0.20/hour. The NF4 and FP16 qualification used the same 24-record dataset, 128-token limit, batch size one and two-step accumulation. The resumed segment reached **68.11 tokens/s**, peaked at **8,914.1 MiB** and produced an **80,792,096-byte** adapter that reloaded. Use `--mode qlora` and the read-only base at `/opt/coresome/models/qwen2.5-7b-instruct`. These measurements describe the short qualification job.
+
 ## Supported GPU requirements
 
 Only use the GPU combinations listed in the live [model catalog](/docs/model-catalog). The qualification evidence includes LoRA and QLoRA execution on marketed RTX families and a Jupyter notebook workflow. Same-NUMA constraints remain in force for any multi-GPU PyTorch configuration.

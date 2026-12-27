@@ -68,7 +68,7 @@ Coresome is built to remove avoidable layers between a customer workload and the
 
 The guided FLUX.2 Klein 4B FP8 and Wan 2.2 TI2V 5B profiles use verified weights already on the host. Choose the exact single-GPU profile in the [live model catalog](https://coresome.eu/docs/model-catalog). The [Compute Benchmarks](https://coresome.eu/docs/compute-benchmarks) page records the tested image and video settings, execution times and memory use.
 
-Wan T2V-A14B and Qwen3 adapter training have architecture-specific benchmark and lifecycle records. Creator Studio displays the native clip combinations measured on the selected instance. The [commercial readiness checklist](docs/PHASE_22_23_FINAL_COMMERCIAL_READINESS.md) links the exact physical runs, deployment records and available workflows.
+Wan T2V-A14B offers four RTX 4090, five RTX 5080 or six RTX 5080 GPUs in the qualified layouts. Creator Studio displays the native combinations for the selected instance, including up to 321 frames at 16 fps on the four-RTX 4090 vertical profile. Wan TI2V Creator Studio Pro supports project timelines, video extensions and advanced MP4 export. Qwen3 0.6B offers guided LoRA and QLoRA. The terminal catalog adds Qwen3 4B LoRA and Qwen2.5 7B QLoRA. The [commercial readiness checklist](docs/PHASE_22_23_FINAL_COMMERCIAL_READINESS.md) links the exact physical runs and deployed releases.
 
 Approved shared weights are prepared by the platform and mounted read-only. Browsing the catalog or downloading shared weights does not start a billable deployment. Model loading is measured separately from downloads. [Model cache operations](docs/MODEL_CACHE_OPERATIONS.md)
 

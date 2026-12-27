@@ -17,7 +17,7 @@ Start a qualified Qwen model on loopback, wait for vLLM health, send an OpenAI-c
 
 Choose your model in [LLM Inference](/apps/llm) and compare the qualified locations and GPU packages. Expand **Hardware details** for the measured placement and context limit. **Review deployment** quotes the package you selected.
 
-Examples of qualified patterns in the current catalog include Qwen3 14B AWQ on one GPU or measured multi-GPU placements, Qwen3 32B AWQ with tensor parallelism on two RTX 4090 GPUs, and Qwen 2.5 72B AWQ with tensor or pipeline parallelism on four RTX 4090 GPUs. The live [model catalog](/docs/model-catalog) is the source for the exact current list.
+Examples of qualified patterns include Qwen3 14B AWQ on one GPU or with tensor parallelism on two same-NUMA RTX 5080s, Qwen3 32B AWQ with tensor parallelism on two RTX 4090 or two same-NUMA RTX 4080 SUPER GPUs, and Qwen 2.5 72B AWQ with tensor or pipeline parallelism on four RTX 4090 GPUs. The live [model catalog](/docs/model-catalog) shows the exact runtime and current capacity for each setup.
 
 ## Supported GPU requirements
 
@@ -46,7 +46,7 @@ umask 077
 python3 -c 'import secrets; print(secrets.token_urlsafe(32))' > /workspace/.vllm-api-key
 ~~~
 
-Never place this key in a URL, notebook cell, log or shared prompt. If a remote client needs access, you must provide the authenticated service yourself inside the instance; Coresome does not publish vLLM on the public Internet.
+Keep this key in the local workspace file. Run the example client in Web Terminal or through your authorized SSH session. The OpenAI-compatible endpoints use the instance's loopback interface.
 
 ### 3. Start vLLM on loopback
 
