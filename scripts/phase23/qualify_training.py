@@ -17,6 +17,7 @@ from tools.live_qualification import ControlBridge, qualify_case, request_ok
 
 MODEL = "qwen3-0.6b"
 LARGER_MODEL = "qwen3-4b-instruct-2507"
+QLORA_MODEL = "qwen2.5-7b-instruct"
 DIGEST = "sha256:a355091411dacb45f1ada84689be0fdd9efb97f852199c1e194d5b696ac70040"
 SCOPES = {
     "blackwell-lora": ("rig4", "NVIDIA GeForce RTX 5080", "lora",
@@ -28,7 +29,7 @@ SCOPES = {
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scope", choices=SCOPES, required=True)
-    parser.add_argument("--base", choices=(MODEL, LARGER_MODEL), default=MODEL)
+    parser.add_argument("--base", choices=(MODEL, LARGER_MODEL, QLORA_MODEL), default=MODEL)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--guided", action="store_true", help="Exercise the candidate Training Studio API.")
     parser.add_argument("--deployed-guided", action="store_true",
@@ -57,9 +58,11 @@ def main():
         parser.error("Guided QLoRA qualification requires the signed Ada replacement image.")
     if args.ddp and (args.guided or args.scope != "blackwell-lora" or args.publication is None):
         parser.error("DDP qualification requires the signed Blackwell LoRA image.")
-    if args.base != MODEL and (args.guided or args.ddp or not args.publication or args.scope != "blackwell-lora"):
-        parser.error("The larger model has an isolated single-GPU Blackwell LoRA candidate scope.")
-    collection = "cache" if args.base == MODEL else "candidates"
+    larger_scopes = {LARGER_MODEL: "blackwell-lora", QLORA_MODEL: "ada-qlora"}
+    if args.base in larger_scopes and (args.guided or args.ddp or not args.publication
+                                       or args.scope != larger_scopes[args.base]):
+        parser.error("Use the exact isolated single-GPU scope and signed image for this model.")
+    collection = "candidates" if args.base == LARGER_MODEL else "cache"
     revision = json.loads((ROOT / "models" / collection / f"{args.base}.json").read_text())["revision"]
     parts = {name: (ROOT / "examples" / name).read_text() for name in ("training_dataset.py", "finetune_lora.py")}
     probe_name = "probe_training.py"

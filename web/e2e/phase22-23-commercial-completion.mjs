@@ -64,10 +64,40 @@ try {
     await quote(offer, rate, 1);
   }
 
+  await page.goto(origin + "/apps/training/finetune-qwen3-4b-instruct-2507-pytorch");
+  const fourB = headings.filter({ has: page.getByRole("heading", { name: "1 × RTX 5080", exact: true }) });
+  await expect(fourB.getByText(/36.05 training tokens\/s/)).toBeVisible();
+  await page.screenshot({ path: resolve(output, "terminal-training-4b.jpg"), type: "jpeg" });
+  const fourBAvailable = await fourB.getByRole("link", { name: /Review deployment/ }).count() > 0;
+  if (fourBAvailable) await quote(fourB, 0.27, 1);
+
+  await page.goto(origin + "/apps/training/finetune-qwen2.5-7b-instruct-pytorch");
+  const sevenB = headings.filter({ has: page.getByRole("heading", { name: "1 × RTX 4080 SUPER", exact: true }) });
+  await expect(sevenB.getByText(/68.11 training tokens\/s/)).toBeVisible();
+  await page.screenshot({ path: resolve(output, "terminal-training-7b.jpg"), type: "jpeg" });
+  await quote(sevenB, 0.20, 1);
+
+  await page.goto(origin + "/apps/llm/vllm-qwen3-32b-awq");
+  const vllmAda = headings.filter({ has: page.getByRole("heading", { name: "2 × RTX 4080 SUPER", exact: true }) });
+  await expect(vllmAda.getByText(/15.647 tokens\/s/)).toBeVisible();
+  await page.screenshot({ path: resolve(output, "inference-32b-ada.jpg"), type: "jpeg" });
+  await quote(vllmAda, 0.40, 2);
+
+  const blackwellTp2 = process.env.CORESOME_BLACKWELL_TP2 === "1";
+  if (blackwellTp2) {
+    await page.goto(origin + "/apps/llm/vllm-qwen3-14b-awq");
+    const option = headings.filter({ has: page.getByRole("heading", { name: "2 × RTX 5080", exact: true }) })
+      .filter({ hasText: /Tensor parallel|Tensor Parallel/i });
+    await expect(option).toHaveCount(1);
+    await page.screenshot({ path: resolve(output, "inference-14b-blackwell.jpg"), type: "jpeg" });
+    await quote(option, 0.54, 2);
+  }
+
   writeFileSync(resolve(output, "browser.json"), JSON.stringify({
     production: true, physicalPhoneTested: false, browser: browser.version(),
     wanSignedQuotes: [5, 6], guidedTrainingSignedQuotes: ["RTX 4080 SUPER", "RTX 5080"],
-    videoAccessibility, trainingAccessibility,
+    fourBVisible: true, fourBSignedQuote: fourBAvailable, sevenBSignedQuote: true,
+    adaTp2SignedQuote: true, blackwellTp2SignedQuote: blackwellTp2, videoAccessibility, trainingAccessibility,
   }, null, 2) + "\n");
 } finally {
   await browser.close();

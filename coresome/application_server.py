@@ -359,6 +359,8 @@ STORYBOARD_LOCK = threading.Lock()
 CHAT_LOCK = threading.Lock()
 ACTIVE_CHAT: dict[str, Any] = {}
 CHAT_DEADLINE = 180
+CHAT_HISTORY_FILE = ".coresome-playground.json"
+CHAT_HISTORY_LIMIT = 256 * 1024
 TRAINING = None
 
 
@@ -421,6 +423,46 @@ def _playground_payload(body, available):
             raise ValueError("Seed must be an integer between 0 and 2147483647.")
         payload["options"]["seed"] = seed
     return payload
+
+
+def _playground_history():
+    try:
+        with creator_media.open_owned(WORKSPACE, CHAT_HISTORY_FILE) as source:
+            data = source.read(CHAT_HISTORY_LIMIT + 1)
+        if len(data) > CHAT_HISTORY_LIMIT:
+            return {}
+        decoded = json.loads(data)
+        return decoded if isinstance(decoded, dict) else {}
+    except (OSError, ValueError, RecursionError):
+        return {}
+
+
+def _save_playground_history(records):
+    data = json.dumps(records, ensure_ascii=False, allow_nan=False).encode()
+    storage = shutil.disk_usage(WORKSPACE)
+    if len(data) > CHAT_HISTORY_LIMIT or storage.free - len(data) < storage.total // 5:
+        raise ValueError("There is insufficient workspace storage for the conversation history.")
+    with tempfile.NamedTemporaryFile(dir=WORKSPACE, prefix=".playground-", delete=False) as source:
+        temporary = Path(source.name)
+        try:
+            source.write(data)
+            source.flush()
+            os.fsync(source.fileno())
+            os.replace(temporary, WORKSPACE / CHAT_HISTORY_FILE)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def _remember_playground(payload, answer):
+    model = payload["model"]
+    messages = [*payload["messages"], {"role": "assistant", "content": answer[:12000]}]
+    with CHAT_LOCK:
+        histories = _playground_history()
+        histories.pop(model, None)
+        histories[model] = messages
+        while len(histories) > 4:
+            histories.pop(next(iter(histories)))
+        _save_playground_history(histories)
 
 
 def _playground_events(payload, upstream, started):
@@ -492,7 +534,15 @@ def _run_playground(payload, port, session):
             with connection.getresponse() as upstream:
                 if upstream.status != 200:
                     raise ValueError
+                answer = ""
                 for event in _playground_events(payload, upstream, started):
+                    if event["type"] == "delta" and len(answer) < 12000:
+                        answer += event["text"][:12000 - len(answer)]
+                    if event["type"] == "done" and answer.strip() and not stopped.is_set():
+                        try:
+                            _remember_playground(payload, answer)
+                        except (OSError, ValueError, RecursionError):
+                            event["history_saved"] = False
                     send(event)
                     if stopped.is_set():
                         break
@@ -1717,6 +1767,7 @@ def _meta() -> dict[str, Any]:
         "kind": "ollama",
         "name": "Ollama",
         "streaming_chat": True,
+        "chat_history": True,
         "upstream_healthy": _healthy(),
         "models": _ollama_models(),
         "storyboard_models": sorted(STORYBOARD_MODELS),
@@ -1824,6 +1875,16 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/meta":
                 self._json(200, _meta())
                 return
+            if parsed.path == "/api/chat/history" and _kind() == "ollama":
+                model = urllib.parse.parse_qs(parsed.query).get("model", [""])[0]
+                if model not in {record["id"] for record in _ollama_models()}:
+                    raise ValueError("Choose an installed model.")
+                with CHAT_LOCK:
+                    saved = _playground_history().get(model, [])
+                if not isinstance(saved, list) or len(saved) > 26:
+                    saved = []
+                self._json(200, {"messages": saved})
+                return
             if parsed.path.startswith("/api/jobs/"):
                 job_id = parsed.path.rsplit("/", 1)[-1]
                 with STATE_LOCK:
@@ -1877,6 +1938,20 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if parsed.path == "/api/chat/stream" and _kind() == "ollama":
                 self._stream_playground(self._json_body())
+                return
+            if parsed.path == "/api/chat/history/clear" and _kind() == "ollama":
+                body = self._json_body()
+                model = body.get("model")
+                if not isinstance(model, str) or model not in {record["id"] for record in _ollama_models()}:
+                    raise ValueError("Choose an installed model.")
+                with CHAT_LOCK:
+                    if ACTIVE_CHAT:
+                        raise CreatorConflict("Stop the active response before clearing its history.")
+                    saved = _playground_history()
+                    if model in saved:
+                        saved.pop(model)
+                        _save_playground_history(saved)
+                self._json(200, {"cleared": True})
                 return
             if parsed.path == "/api/models/download":
                 if _qwen_image_selected():

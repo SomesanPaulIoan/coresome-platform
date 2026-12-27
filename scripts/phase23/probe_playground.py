@@ -9,6 +9,7 @@ import tempfile
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -97,6 +98,17 @@ def measure():
                 diagnostic.join()
             measured.update(managed_elapsed_seconds=round(time.monotonic() - started, 3), delta_events=packets,
                             managed_passed=bool(packets and text.strip() and measured.get("terminal_event", {}).get("type") == "done"))
+            if measured["managed_passed"] and meta.get("chat_history"):
+                history = "/api/chat/history?model=" + urllib.parse.quote(MODEL)
+                with request(8901, history) as response:
+                    saved = json.load(response)["messages"]
+                if saved != [*messages, {"role": "assistant", "content": text}]:
+                    raise RuntimeError("The completed streamed conversation was not restored.")
+                with request(8901, "/api/chat/history/clear", {"model": MODEL}) as response:
+                    assert json.load(response)["cleared"]
+                with request(8901, history) as response:
+                    assert not json.load(response)["messages"]
+                measured["durable_history_roundtrip_and_clear"] = True
             diagnostics = []
             if not measured["managed_passed"]:
                 for trace in (root / "threads.txt").read_text().split("\n\n"):

@@ -2337,7 +2337,9 @@ class Handler(BaseHTTPRequestHandler):
                 raise ServiceClientError(403, str(error)) from error
         elif self.command in {"POST", "PUT", "DELETE", "PATCH"}:
             route = parsed.path.removeprefix(prefix)
-            if route.startswith(("api/creator/", "api/training/")) or route in {"api/storyboard", "api/chat/stream"}:
+            if route.startswith(("api/creator/", "api/training/")) or route in {
+                "api/storyboard", "api/chat/stream", "api/chat/history/clear",
+            }:
                 self._require_csrf(session)
             else:
                 self._check_origin(required=True)
@@ -2355,7 +2357,7 @@ class Handler(BaseHTTPRequestHandler):
                     body = self._read_body(min(maximum, 16 * 1024 * 1024))
                 finally:
                     self.runtime.release_upload()
-            elif parsed.path == prefix + "api/chat/stream":
+            elif parsed.path in {prefix + "api/chat/stream", prefix + "api/chat/history/clear"}:
                 if session.get("application_kind") != "ollama":
                     raise ServiceClientError(404, "Chat is unavailable in this workspace")
                 body = self._read_body(min(maximum, 128 * 1024))

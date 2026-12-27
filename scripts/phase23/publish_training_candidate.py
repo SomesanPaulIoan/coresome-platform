@@ -23,7 +23,7 @@ REGISTRY = "100.106.202.56:9500"
 REASON = "Publish assessed training runtime candidate"
 
 
-def publish(bridge, audit_key, log):
+def publish(bridge, audit_key, log, *, tag=TAG, source_id=SOURCE_ID, repository=REPOSITORY, reason=REASON):
     until = time.monotonic() + 180
     while True:
         host, busy = rig.host_status(bridge)
@@ -32,34 +32,34 @@ def publish(bridge, audit_key, log):
         if time.monotonic() >= until:
             raise RuntimeError("The registry host has production work or is unavailable for the publication window.")
         time.sleep(5)
-    if subprocess.check_output(["docker", "image", "inspect", "--format", "{{.Id}}", TAG],
-                               text=True, timeout=15).strip() != SOURCE_ID:
+    if subprocess.check_output(["docker", "image", "inspect", "--format", "{{.Id}}", tag],
+                               text=True, timeout=15).strip() != source_id:
         raise RuntimeError("The assessed training image changed.")
-    size = int(subprocess.check_output(["docker", "image", "inspect", "--format", "{{.Size}}", SOURCE_ID],
+    size = int(subprocess.check_output(["docker", "image", "inspect", "--format", "{{.Size}}", source_id],
                                        text=True, timeout=15))
     storage = host["storage"]
     if min(storage["physical_available_bytes"] - storage["mandatory_reserve_bytes"],
            storage["remaining_uncommitted_bytes"]) < 2 * size:
         raise RuntimeError("Publishing this image would exceed the available storage headroom.")
     endpoint = "/api/v1/hosts/rig2/operator-state"
-    request_ok(bridge, "POST", endpoint, body={"state": "MAINTENANCE", "reason": REASON})
+    request_ok(bridge, "POST", endpoint, body={"state": "MAINTENANCE", "reason": reason})
     try:
         _, busy = rig.host_status(bridge)
         if busy:
             raise RuntimeError("An allocation reached Rig 2 before the maintenance fence. Leave it undisturbed.")
         before = host_snapshot(rig.HOST, audit_key)
         command = ["sudo", "-n", "timeout", "--signal=TERM", "--kill-after=20s", "1800", "bash",
-                   str(ROOT / "scripts/phase2a2/publish-signed-image.sh"), TAG, REPOSITORY]
+                   str(ROOT / "scripts/phase2a2/publish-signed-image.sh"), tag, repository]
         with log.open("x") as output:
             result = subprocess.run(command, cwd=ROOT, stdout=output, stderr=subprocess.STDOUT, timeout=1850)
         if result.returncode:
             raise RuntimeError(f"The existing private publisher exited with status {result.returncode}.")
-        prefix = f"SIGNED_IMAGE_PUBLISHED reference={REGISTRY}/{REPOSITORY}@"
+        prefix = f"SIGNED_IMAGE_PUBLISHED reference={REGISTRY}/{repository}@"
         line = next((line for line in log.read_text().splitlines() if line.startswith(prefix)), "")
         digest, _, result_fields = line.removeprefix(prefix).partition(" ")
         if not re.fullmatch(r"sha256:[a-f0-9]{64}", digest) or result_fields != "signature=verified sbom=signed scan=passed":
             raise RuntimeError("The publisher did not confirm the digest, signature and SPDX scan.")
-        ref = f"{REGISTRY}/{REPOSITORY}@{digest}"
+        ref = f"{REGISTRY}/{repository}@{digest}"
         manifest = json.loads(subprocess.check_output(
             ["sudo", "-n", "env", "DOCKER_CONFIG=/etc/coresome-registry/docker-client",
              "SSL_CERT_FILE=/etc/coresome-registry/tls/ca.crt", "docker", "manifest", "inspect", ref],
@@ -71,14 +71,14 @@ def publish(bridge, audit_key, log):
         after = host_snapshot(rig.HOST, audit_key)
         if after["miners"] != before["miners"] or after["power_limits"] != before["power_limits"]:
             raise RuntimeError("Miner or power state changed during the training-image publication.")
-        return {"source_image_id": SOURCE_ID, "registry_digest": digest, "size_bytes": size,
+        return {"source_image_id": source_id, "registry_digest": digest, "size_bytes": size,
                 "signature_verified": True, "spdx_attestation_verified": True, "image_publication_blockers": 0,
                 "host_image_ids": {"rig1": digest, "rig4": config_id},
                 "unchanged_miner_count": len(after["miners"]), "catalog_activated": False}
     finally:
         current, _ = rig.host_status(bridge)
-        if current["operator_state"] == "MAINTENANCE" and current["operator_state_reason"] == REASON:
-            request_ok(bridge, "POST", endpoint, body={"state": "NORMAL", "reason": "Training candidate publication finished"})
+        if current["operator_state"] == "MAINTENANCE" and current["operator_state_reason"] == reason:
+            request_ok(bridge, "POST", endpoint, body={"state": "NORMAL", "reason": "Assessed image publication finished"})
 
 
 def main():

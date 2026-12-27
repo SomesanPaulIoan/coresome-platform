@@ -17,6 +17,7 @@
   let conversation = [];
   let chatRequest;
   let chatInput;
+  let historyModel = "";
   const uploadTasks = new Map();
   const COMFY_FILE_ROOTS = { input: "/ComfyUI/input", output: "/ComfyUI/output" };
   const AUDIO_FILE_ROOTS = { input: "/audio/input", output: "/audio/output" };
@@ -63,7 +64,8 @@
 
   async function request(path, options) {
     const headers = new Headers(options?.headers || {});
-    if (options?.method === "POST" && (path.startsWith("/api/creator/") || path.startsWith("/api/training/") || path === "/api/storyboard")) {
+    if (options?.method === "POST" && (path.startsWith("/api/creator/") || path.startsWith("/api/training/") ||
+        path === "/api/storyboard" || path === "/api/chat/history/clear")) {
       headers.set("X-Coresome-CSRF", csrfToken());
     }
     const response = await fetch(base + "/proxy" + path, { credentials: "same-origin", ...options, headers });
@@ -537,6 +539,7 @@
       }
       renderModels();
       renderControls();
+      if (meta.chat_history) void restoreChat();
       $("files-view").classList.toggle("hidden", ["ollama", "training"].includes(meta.kind) ||
         Boolean(meta.creator_studio && $("creator-files-toggle").getAttribute("aria-expanded") !== "true"));
       if (meta.kind !== "ollama" && !fileEntries.length && fileView !== "output") {
@@ -1143,7 +1146,10 @@
     void loadFiles();
   }
   $("comfy-workflow").addEventListener("change", () => syncComfyFields(true));
-  $("ollama-model").addEventListener("change", syncOllamaTokenLimit);
+  $("ollama-model").addEventListener("change", () => {
+    syncOllamaTokenLimit();
+    if (meta?.chat_history) void restoreChat();
+  });
   $("comfy-model").addEventListener("change", () => {
     const model = modelById($("comfy-model").value);
     const workflow = $("comfy-workflow").value;
@@ -1468,6 +1474,40 @@
     return { article, output };
   }
 
+  async function restoreChat() {
+    const model = $("ollama-model").value;
+    if (!model || model === historyModel || chatRequest) return;
+    historyModel = model;
+    conversation = [];
+    chatInput = null;
+    chatControls();
+    try {
+      const saved = await request("/api/chat/history?" + new URLSearchParams({ model }));
+      if (historyModel !== model || chatRequest) return;
+      const items = Array.isArray(saved.messages) ? saved.messages : [];
+      conversation = items.filter(item => ["user", "assistant"].includes(item?.role) && typeof item.content === "string");
+      const system = items.find(item => item?.role === "system" && typeof item.content === "string");
+      $("ollama-system").value = system?.content || "";
+      const panel = $("result-panel");
+      if (conversation.at(-2)?.role === "user" && conversation.at(-1)?.role === "assistant") {
+        chatInput = { prompt: conversation.at(-2).content, history: conversation.slice(0, -2) };
+      }
+      if (conversation.length) {
+        panel.className = "panel results has-output chat-results";
+        panel.replaceChildren(...conversation.map(item => chatTurn(item.role === "user" ? "You" : "Assistant", item.content).article));
+      } else {
+        panel.className = "panel results";
+        panel.replaceChildren(el("p", "Start a new conversation."));
+      }
+      chatControls();
+    } catch (error) {
+      if (historyModel === model) {
+        historyModel = "";
+        message(error.message, true);
+      }
+    }
+  }
+
   function finishChatTurn(turn, content, metrics, model, firstText) {
     // Create markup from a fixed set of elements. Customer/model text never becomes HTML.
     const blocks = content.split(/^\x60\x60\x60[^\S\r\n]*[\w+-]*\r?$/m);
@@ -1571,7 +1611,7 @@
       if (!metrics || !content.trim()) throw new Error("The model returned no complete text. Try a higher output token limit.");
       conversation = [...history, user, { role: "assistant", content }];
       if (!regenerate && $("ollama-prompt").value.trim() === prompt) $("ollama-prompt").value = "";
-      message("Response complete.");
+      message(metrics.history_saved === false ? "Response complete. Workspace history could not be saved." : "Response complete.");
     } catch (error) {
       if (controller.signal.aborted) message("Response stopped.");
       else message(error.message, true);
@@ -1585,7 +1625,17 @@
 
   $("ollama-stop").addEventListener("click", () => { chatRequest?.abort(); chatControls(); });
   $("ollama-regenerate").addEventListener("click", () => void streamChat(true));
-  $("ollama-clear").addEventListener("click", () => {
+  $("ollama-clear").addEventListener("click", async () => {
+    if (chatRequest) return;
+    if (meta?.chat_history) {
+      try {
+        await request("/api/chat/history/clear", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ model: $("ollama-model").value }) });
+      } catch (error) {
+        message(error.message, true);
+        return;
+      }
+    }
     conversation = [];
     chatInput = null;
     const panel = $("result-panel");

@@ -1,0 +1,34 @@
+FROM vllm/vllm-openai@sha256:c2e25b009b8319d13555ef770547208444d6d5d8ab6eed6ef407871863a32ec1
+
+USER root
+ENV USE_HUB_KERNELS=NO
+
+RUN apt-get update \
+ && apt-get upgrade -y \
+ && apt-get install -y --no-install-recommends ca-certificates openssh-server \
+ && apt-get purge -y software-properties-common python3-software-properties \
+      python3-launchpadlib python3-lazr.restfulclient python3-cryptography \
+      python3-httplib2 python3-oauthlib python3-jwt \
+ && rm -f /etc/ssh/ssh_host_* \
+ && rm -rf /var/lib/apt/lists/* \
+ && mkdir -p /run/sshd /workspace \
+ && chmod 0755 /run/sshd
+
+# The same-host serving profile uses GPU-resident KV cache. Remove optional
+# remote/disaggregated cache integrations and align NCCL with the torch pin.
+# Check the finished environment and reject a transitive orjson installation.
+RUN python3 -m pip uninstall -y --break-system-packages lmcache nixl nixl-cu13 mooncake-transfer-engine-cuda13 \
+ && python3 -m pip install --break-system-packages --no-cache-dir --no-deps \
+      transformers==5.27.1 nvidia-nccl-cu13==2.30.7 dnspython==2.9.2 \
+      fsspec==2026.6.0 pyasn1==0.6.5 \
+ && python3 -m pip install --break-system-packages --no-cache-dir --no-deps pip==25.1.1 \
+ && python3 -m pip check \
+ && python3 -c 'from importlib.metadata import distributions, version; import meteorjson, transformers, vllm; assert vllm.__version__.startswith("0.36.0"); assert transformers.__version__ == "5.27.1"; assert version("meteorjson") == "3.13.0"; assert all(d.metadata.get("Name", "").lower() != "orjson" for d in distributions()); assert meteorjson.loads(meteorjson.dumps({"model": "Qwen", "stream": True})) == {"model": "Qwen", "stream": True}'
+
+LABEL org.opencontainers.image.title="Coresome vLLM Inference" \
+      org.opencontainers.image.version="phase23-1-candidate" \
+      org.coresome.template="vllm-cuda" \
+      org.coresome.template.version="phase23-1-candidate" \
+      org.coresome.vllm.version="0.36.0"
+
+WORKDIR /workspace

@@ -115,8 +115,11 @@ def main():
     }
     expected_power = {}
     if args.baseline:
-        expected_power = {f"rig{host['rig']}": sorted(gpu["power_limit_w"] for gpu in host["gpus"])
-                          for host in json.loads(args.baseline.read_text())["hosts"]}
+        for host in json.loads(args.baseline.read_text())["hosts"]:
+            rig = str(host["rig"])
+            if not rig.startswith("rig"):
+                rig = f"rig{rig}"
+            expected_power[rig] = sorted(gpu["power_limit_w"] for gpu in host["gpus"])
         if expected_power.keys() != HOSTS.keys():
             parser.error("The baseline must contain power limits for every managed rig.")
 
