@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.request
 import uuid
 import wave
@@ -183,7 +184,87 @@ def smoke_workflow():
     }))
 
 
+def advanced_smoke_workflow():
+    options = request("/api/meta", timeout=5)["creator_studio"]
+    if not (options.get("advanced_exports") and options.get("project_deletion")):
+        raise RuntimeError("The exact deployed profile did not advertise advanced exports and project deletion.")
+    project_route = "/api/creator/projects/"
+    title = "Tidal marsh at sunrise"
+    audio = Path("/workspace/ComfyUI/input/tidal-marsh-field-audio.wav")
+    write_surf_ambience(audio, 49 / 24)
+    project = request(project_route + "save", {
+        "title": title, "canvas": {"aspect": "9:16", "length": 49},
+        "scenes": [{
+            "id": str(uuid.uuid4()), "title": title, "length": 49, "seed": 18021,
+            "visual_prompt": "Camera tilts gently over dunes and a luminous tidal marsh at dawn.",
+            "caption": "Sunrise over the tidal marsh.", "caption_start_ms": 150, "caption_end_ms": 1750,
+        }],
+    })
+    project_path = project_route + project["id"]
+    generated = request(project_route + "generate", {"id": project["id"], "version": project["version"]})
+    clip = wait(generated["jobs"][0])
+    results = []
+    for resolution, fps, width, height in ((2160, 24, 2160, 3840), (720, 60, 720, 1280)):
+        project = request(project_path)
+        project["export_options"] = {
+            "resolution": resolution, "fps": fps, "burn": True, "audio": [
+                {"file": audio.name, "kind": "background", "length_ms": round(49 * 1000 / 24)},
+            ],
+        }
+        project = request(project_route + "save", project)
+        submitted = request(project_route + "assemble", {"id": project["id"], "version": project["version"]})
+        record = wait(submitted["id"])["output"]
+        if not (record["scaled"] and record["interpolated"] == (fps == 60)
+                and record["burned_captions"] and record["exported_audio"] and record["vtt_url"] and record["srt_url"]):
+            raise RuntimeError("The deployed export did not preserve its media contract.")
+        with tempfile.TemporaryFile(dir="/workspace") as media:
+            with urllib.request.urlopen("http://127.0.0.1:8899/" + record["url"], timeout=15) as response:
+                body = response.read(12 * 1024**2 + 1)
+            if len(body) != record["bytes"] or len(body) > 12 * 1024**2:
+                raise RuntimeError("The export download did not match its stored size.")
+            media.write(body)
+            media.seek(0)
+            with av.open(media) as mp4:
+                video, sound = mp4.streams.video[0], mp4.streams.audio[0]
+                video_end = float(video.duration * video.time_base)
+                audio_end = float(sound.duration * sound.time_base)
+                decoded = sum(1 for _ in mp4.decode(video=0))
+                if (video.width, video.height, video.average_rate, decoded) != (width, height, fps, record["frames"]):
+                    raise RuntimeError("The downloaded MP4 did not decode at its requested profile.")
+            if abs(video_end - audio_end) > 0.05:
+                raise RuntimeError("The deployed export audio and video clocks drifted.")
+            results.append({
+                "width": width, "height": height, "fps": fps, "decoded_frames": decoded, "bytes": len(body),
+                "scaled": record["scaled"], "interpolated": record["interpolated"], "audio_end_seconds": audio_end,
+                "video_end_seconds": video_end, "burned_captions": True, "subtitle_sidecars": True,
+            })
+    project = request(project_path)
+    archived = request(project_route + "manage", {"id": project["id"], "version": project["version"], "action": "archive"})
+    deletion = {"id": project["id"], "version": archived["version"], "action": "delete", "confirm": True,
+                "request_id": str(uuid.uuid4())}
+    for _ in range(2):
+        if request(project_route + "manage", deletion) != {"id": project["id"], "deleted": True}:
+            raise RuntimeError("The confirmed archived project deletion failed.")
+    try:
+        request(project_path)
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            raise
+    else:
+        raise RuntimeError("The deleted project remained available.")
+    retained = request("/api/creator/jobs/" + clip["id"])["output"] == clip["output"]
+    if not retained:
+        raise RuntimeError("Post-processing changed the original native clip.")
+    print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
+        "deployed_creator_routes": True, "confirmed_archived_project_deletion": True,
+        "native_clip_retained": True, "exports": results, "artifacts": {},
+    }))
+
+
 def main():
+    if ADVANCED_SMOKE:
+        advanced_smoke_workflow()
+        return
     if DEPLOYED_SMOKE:
         smoke_workflow()
         return

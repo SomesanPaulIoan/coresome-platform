@@ -1,0 +1,21 @@
+{
+  "release": "0.4.34-wan-long-native",
+  "baseline": "0.4.33-wan-193",
+  "archive_sha256": "a9a064eef87b014777275e84dec3d7949af8bfb9753084d06ae072a44fa8a1de",
+  "native_frames": [
+    241,
+    321
+  ],
+  "advanced_exports": true,
+  "activated": true,
+  "agent_online": true,
+  "rig": "rig2",
+  "uninterrupted_miners": 5,
+  "power_limits_unchanged": true,
+  "backup": {
+    "verified_at": "2026-12-27T16:58:14Z",
+    "backup_sha256": "74497dddc1676e3d07f5552fa33a6b6bfcce8c0996727e74dd12194dae494eaf",
+    "restore_verified": true,
+    "replica_verified": true
+  }
+}

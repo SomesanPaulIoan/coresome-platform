@@ -106,7 +106,7 @@ WAN_NATIVE = {
 # records a fully decoded physical run of the exact native canvas.
 A14B_NATIVE = {
     (832, 480): (49, 121), (480, 832): (81,), (384, 672): (161, 193),
-    (288, 512): (241,), (1280, 720): (49,),
+    (288, 512): (241, 321), (1280, 720): (49,),
 }
 WAN_ASPECTS = (
     ("16:9", "Landscape", (832, 480), (832, 468)),

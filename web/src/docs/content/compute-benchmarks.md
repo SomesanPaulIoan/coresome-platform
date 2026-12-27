@@ -1,6 +1,6 @@
 # Coresome Compute Benchmarks
 
-These measurements come from physical Coresome hosts on 25–26 December 2026. Compare rows within the same workload before choosing a GPU count. Availability and your signed quote are shown in the live model catalog.
+These measurements come from physical Coresome hosts on 25–27 December 2026. Compare rows within the same workload before choosing a GPU count. Availability and your signed quote are shown in the live model catalog.
 
 ## Large language model inference
 
@@ -56,6 +56,8 @@ The matched December 27 run used that same revision, FP8 weights, prompt, seed, 
 Both RTX 5080 runs use two GPUs per denoiser and produced the same MP4. Five cards used less instance time cost than six for this workload. The four-RTX 4090 run measured the fastest finish and the lowest estimated processing cost. Actual charges reflect all elapsed READY time.
 
 The **193-frame compact vertical** RTX 4090 run took **839.51 seconds** at 384 × 672 native. Its 378 × 672 MP4 decoded 193 frames at 16 fps for exactly **12.0625 seconds**. The highest device peak was **23,041 MiB**. This shorter canvas allows more native frames and differs from the native 720p landscape preset.
+
+The **288 × 512 long vertical** canvas generated **241 and 321 native frames** at 16 fps. The 15.0625-second clip took **490.86 seconds** with a maximum GPU sample of **21,603 MiB**. The 20.0625-second clip took **766.26 seconds** with a maximum GPU sample of **23,815 MiB**. These runs used the same RTX 4090 configuration and fully decoded both MP4s.
 
 Peak reserved CUDA memory was **17.46, 17.48, 6.94 and 4.38 GiB**. Registered parameters remained on their assigned GPUs at five measured checkpoints through decode. The run copied decoded frames to CPU for encoding. Temporary loading and the transfer path between GPUs were outside the residency measurement. The 5B example used a different checkpoint, precision, frame rate and export format. Each timing describes its own workload.
 

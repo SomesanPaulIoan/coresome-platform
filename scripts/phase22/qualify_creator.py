@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from coresome import creator_capabilities as caps
-from tools.live_qualification import ControlBridge, qualify_case, request_ok
+from tools.live_qualification import ControlBridge, qualify_case, request_ok, wait_for
 from tools.phase3d_creative_qualification import CREATIVE_PERSISTENCE_PROBE
 
 
@@ -38,12 +38,17 @@ def main():
     parser.add_argument("--stop-start", action="store_true")
     parser.add_argument("--first-person", action="store_true", help="Request a first-person aerial view with no aircraft in frame.")
     parser.add_argument("--deployed-smoke", action="store_true", help="Check the real deployed Creator Studio through its local routes.")
+    parser.add_argument("--deployed-advanced-smoke", action="store_true",
+                        help="Generate one clip and verify real 4K and 60 FPS exports through the deployed routes.")
     parser.add_argument("--candidate-smoke", action="store_true", help="Recheck pinned helpers with a short physical workflow.")
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Choose a new evidence directory.")
-    if args.deployed_smoke and (args.first_person or args.narration or args.stop_start or args.candidate_smoke):
-        parser.error("The deployed smoke test uses a short extension and loop.")
+    if (args.deployed_smoke or args.deployed_advanced_smoke) and (
+        args.first_person or args.narration or args.stop_start or args.candidate_smoke
+        or (args.deployed_smoke and args.deployed_advanced_smoke)
+    ):
+        parser.error("Select one deployed smoke scenario without candidate or narration options.")
     names = ("application_server", "creator_a14b", "creator_capabilities", "creator_media", "creator_narration",
              "creator_queue", "creator_qwen_image", "creator_wan_i2v", "creator_storyboard", "creator_storyboard_cpu")
     modules = {name + ".py": (ROOT / "coresome" / (name + ".py")).read_text() for name in names}
@@ -55,7 +60,8 @@ def main():
         narration[f"narration-{index}.wav"] = base64.b64encode(file.read_bytes()).decode("ascii")
     probe = (
         f"MODULES = {modules!r}\nNARRATION = {narration!r}\nFIRST_PERSON = {args.first_person!r}\n"
-        f"DEPLOYED_SMOKE = {args.deployed_smoke!r}\nCANDIDATE_SMOKE = {args.candidate_smoke!r}\n"
+        f"DEPLOYED_SMOKE = {bool(args.deployed_smoke or args.deployed_advanced_smoke)!r}\n"
+        f"ADVANCED_SMOKE = {args.deployed_advanced_smoke!r}\nCANDIDATE_SMOKE = {args.candidate_smoke!r}\n"
         + Path(__file__).with_name("probe_creator.py").read_text()
     )
 
@@ -63,7 +69,15 @@ def main():
              "qwen3-0.6b": json.loads((ROOT / "models/cache/qwen3-0.6b.json").read_text())["revision"]}
     bridge = ControlBridge(Path.home() / ".ssh/pcg-hostinger-edge-ed25519", "100.119.169.43")
     try:
-        before = request_ok(bridge, "GET", "/api/v1/overview")[1]
+        def healthy_offer():
+            overview = request_ok(bridge, "GET", "/api/v1/overview")[1]
+            host = next(item for item in overview["hosts"] if item["host_id"] == "rig2")
+            storage = host["storage"]
+            return overview if (host["status"] == "ONLINE" and host["scheduling_enabled"]
+                                and int(storage.get("included_vcpus_per_gpu") or 0) > 0
+                                and int(storage.get("included_workspace_gib_per_gpu") or 0) > 0) else None
+
+        before = wait_for(healthy_offer, timeout=120, interval=5, label="the creator instance resource offer")
         rig = next(host for host in before["hosts"] if host["host_id"] == "rig2")
         ready = {item["cache_id"]: item["revision"] for item in rig["model_cache"]["entries"] if item["state"] == "ready"}
         if any(ready.get(name) != revision for name, revision in cache.items()):
