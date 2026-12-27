@@ -18,6 +18,7 @@ const clipVideo = readFileSync(resolve(evidence, "vertical.mp4"));
 const fixtureImage = readFileSync(resolve(evidence, "continuity.jpg"));
 const caps = JSON.parse(execFileSync("python3", ["-c", "import json;from coresome.creator_capabilities import WAN,capability;print(json.dumps(capability(WAN,studio=True)))"], { cwd: repo }));
 const localStoryboard = process.env.CORESOME_CREATOR_LOCAL_STORYBOARD === "1";
+const chromiumOnly = process.env.CORESOME_CREATOR_CHROMIUM_ONLY === "1";
 caps.local_storyboard = localStoryboard;
 const premiumCaps = JSON.parse(execFileSync("python3", ["-c", "import json;from coresome.creator_capabilities import A14B,capability;print(json.dumps(capability(A14B,studio=True)))"], { cwd: repo }));
 const premiumVideo = readFileSync(resolve(repo, "docs/evidence/phase21-2/wan-a14b-managed.mp4"));
@@ -356,8 +357,8 @@ try {
   assert(await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   await phone.getByRole("button", { name: "Switch to light mode" }).click();
   await phone.screenshot({ path: resolve(output, "studio-mobile-light.jpg"), type: "jpeg", quality: 87, fullPage: true });
-  const safari = await webkit.launch();
-  try {
+  const safari = chromiumOnly ? null : await webkit.launch();
+  if (safari) try {
     const ios = await safari.newContext(devices["iPhone 13"]);
     const tablet = await ios.newPage();
     await tablet.goto(origin + scope + "/");
@@ -394,6 +395,9 @@ try {
   await page.getByRole("button", { name: "9:16 Compact Vertical" }).click();
   await expect(page.getByText("378 × 672 output · center crop from 384 × 672 native")).toBeVisible();
   await expect(page.getByText(/161 frames/).first()).toBeAttached();
+  await page.getByRole("button", { name: "9:16 Long Vertical long" }).click();
+  await expect(page.getByText("288 × 512 output · native")).toBeVisible();
+  await expect(page.getByText(/241 frames/).first()).toBeAttached();
   await page.getByRole("button", { name: "16:9 HD 720p landscape" }).click();
   await expect(page.getByText("1280 × 720 output · native")).toBeVisible();
   await page.getByRole("button", { name: "16:9 Landscape" }).click();
@@ -429,7 +433,7 @@ try {
     proMode = true;
     jobs.clear();
     complete(videoJob({ title: "Amber river preview", output_width: 468, output_height: 832 }));
-    Object.assign(caps, { project_management: true, edited_exports: true, video_extension: true, ambient_loop: true });
+    Object.assign(caps, { project_management: true, edited_exports: true, advanced_exports: true, video_extension: true, ambient_loop: true });
     await page.reload();
     await expect(page.getByRole("button", { name: "Extend video", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Extend video", exact: true }).click();
@@ -454,14 +458,21 @@ try {
     await page.getByLabel("Destination").selectOption("reels");
     await page.getByLabel("Recurring characters").fill("A keeper in a blue coat.");
     await expect(page.locator("#creator-save-state")).toHaveText("Saved");
-    await page.getByLabel("Scene caption").fill("This scene opens over the river.");
+    await page.getByLabel("Scene caption", { exact: true }).fill("This scene opens over the river.");
     await page.getByText("Audio and export settings").click();
+    const resolution = page.locator("#creator-export-resolution");
+    const frameRate = page.locator("#creator-export-fps");
+    await resolution.selectOption("2160");
+    await expect(frameRate.locator('option[value="60"]')).toHaveJSProperty("disabled", true);
     await page.getByLabel("Resolution").selectOption("720");
+    await frameRate.selectOption("60");
+    await expect(resolution.locator('option[value="2160"]')).toHaveJSProperty("disabled", true);
+    await frameRate.selectOption("24");
     await expect(page.locator("#creator-save-state")).toHaveText("Saved");
     await page.reload();
     await page.getByRole("button", { name: "Studio", exact: true }).click();
     await expect(page.getByLabel("Project title")).toHaveValue("Saved automatically");
-    await expect(page.getByLabel("Scene caption").filter({ visible: true })).toBeVisible();
+    await expect(page.getByLabel("Scene caption", { exact: true })).toBeVisible();
     await page.getByText("Audio and export settings").click();
     await expect(page.getByLabel("Resolution")).toHaveValue("720");
     if (process.env.CORESOME_AXE_PATH) await page.addScriptTag({ path: process.env.CORESOME_AXE_PATH });
@@ -489,11 +500,13 @@ try {
     await recording.delete();
   }
   writeFileSync(resolve(output, "creator-browser.json"), JSON.stringify({
-    browser: browser.version(), desktop: "1440 × 1100", mobile: ["Pixel 7 Chromium emulation", "iPhone 13 WebKit emulation"],
+    browser: browser.version(), desktop: "1440 × 1100",
+    mobile: chromiumOnly ? ["Pixel 7 Chromium emulation"] : ["Pixel 7 Chromium emulation", "iPhone 13 WebKit emulation"],
     settings: ["qualified manual portrait", "invalid custom width or height", "exact vertical crop", "reference preview, replacement and removal"],
     queue: ["keyboard submission", "cancellation", "retry", "MP4 playback", "MP4 download"],
     studio: ["direct storyboard and template", "target duration", "scene duplication and editing", "invalid storyboard feedback", "JSON import and export", "keyboard controls", "ordering", "cost review", "assembly", "reconnect"],
-    screenshots: ["studio-simple-dark.jpg", "studio-project-light.jpg", "studio-mobile-light.jpg", "studio-storyboard.jpg", "studio-ios-webkit.jpg"],
+    screenshots: ["studio-simple-dark.jpg", "studio-project-light.jpg", "studio-mobile-light.jpg", "studio-storyboard.jpg",
+      ...(chromiumOnly ? [] : ["studio-ios-webkit.jpg"])],
     physical_devices: false, uses_browser_fixture: true, video_source: "Physical RTX 4090 canary H.264 export",
     storyboard_provider: localStoryboard ? "Local CPU route with browser fixture" : "Customer Ollama route with browser fixture",
     premium_playback: "Physical four-GPU MP4 with model-specific controls",

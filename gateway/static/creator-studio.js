@@ -96,7 +96,7 @@
       for (const [id, value] of [["creator-export-resolution", "2160"], ["creator-export-fps", "60"]]) {
         $(id).querySelector('option[value="' + value + '"]').hidden = false;
       }
-      $("creator-export-processing").textContent = "4K upscales the source pixels. 60 FPS interpolates motion between existing frames.";
+      $("creator-export-processing").textContent = "For vertical or landscape projects up to 30 seconds, choose 4K upscaling up to 30 FPS or 60 FPS motion interpolation up to 720p.";
     }
     $("creator-planner-settings").open = !localStoryboard;
     show($("creator-local-planner"), localStoryboard);
@@ -965,7 +965,17 @@
         $(id).value = String(project.export_options?.[key] ?? fallback);
         $(id).disabled = Boolean(project.archived_at);
       }
+      updateExportChoices();
       renderAudioTracks();
+    }
+
+    function updateExportChoices() {
+      if (!caps.advanced_exports) return;
+      const { resolution = 0, fps = 0 } = project.export_options || {};
+      $("creator-export-fps").querySelector('option[value="60"]').disabled = resolution > 720;
+      for (const value of ["1080", "2160"]) {
+        $("creator-export-resolution").querySelector('option[value="' + value + '"]').disabled = fps === 60;
+      }
     }
 
     function renderAudioTracks() {
@@ -1025,6 +1035,7 @@
     for (const [id, [key, , convert]] of Object.entries(exportFields)) {
       $(id).addEventListener("change", (event) => {
         exportOptions()[key] = convert(event.target.value);
+        updateExportChoices();
         changed();
       });
     }

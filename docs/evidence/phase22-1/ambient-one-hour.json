@@ -1,0 +1,23 @@
+{
+  "width": 360,
+  "height": 640,
+  "fps": 24,
+  "frames": 86400,
+  "duration_seconds": 3600.0,
+  "codec": "h264",
+  "bytes": 837192104,
+  "repeats": 120,
+  "exported_audio": true,
+  "encode_seconds": 4.54,
+  "original_generated_seconds_used": 30,
+  "decoded_video_frames": 86400,
+  "decoded_video_end_seconds": 3600.0,
+  "decoded_audio_end_seconds": 3600.0,
+  "estimated_disk_bytes": 878808872,
+  "processing_and_decode_seconds": 89.591,
+  "image_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "cpu_limit": 2,
+  "ram_limit_mib": 1024,
+  "network": false,
+  "source": "Lantern Cove narrated and captioned demonstration"
+}

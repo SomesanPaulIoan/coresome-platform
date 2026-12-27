@@ -1,0 +1,104 @@
+{
+  "image_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "media_sha256": "9147e1020afcf54f0acf9e226334b33939de4f3525a78c8f33c92d06f97b9813",
+  "cpu_limit": 2,
+  "ram_limit_mib": 2048,
+  "cases": [
+    {
+      "width": 3840,
+      "height": 2160,
+      "frames": 74,
+      "fps": 24,
+      "duration_seconds": 3.0833333333333335,
+      "bytes": 3857682,
+      "encode_seconds": 18.625,
+      "codec": "h264",
+      "case": "landscape-4k",
+      "native_size": [
+        832,
+        468
+      ],
+      "native_fps": 16,
+      "native_frames": 49,
+      "upscaled": true,
+      "motion_interpolated": false,
+      "captions_burned": true,
+      "audio_end_seconds": 3.0625,
+      "video_end_seconds": 3.0833333333333335,
+      "sha256": "16c544ed89170ad5f6e93f75e9e41f4f4f095f274c698ac91a747f0980630cf1",
+      "processing_and_validation_seconds": 18.699
+    },
+    {
+      "width": 2160,
+      "height": 3840,
+      "frames": 122,
+      "fps": 24,
+      "duration_seconds": 5.083333333333333,
+      "bytes": 5885132,
+      "encode_seconds": 30.247,
+      "codec": "h264",
+      "case": "vertical-4k",
+      "native_size": [
+        468,
+        832
+      ],
+      "native_fps": 16,
+      "native_frames": 81,
+      "upscaled": true,
+      "motion_interpolated": false,
+      "captions_burned": true,
+      "audio_end_seconds": 5.0625,
+      "video_end_seconds": 5.083333333333333,
+      "sha256": "0809951a845bc14285c346e9d639c1cc342df12a5bc5673830fec1eda5fcb56a",
+      "processing_and_validation_seconds": 30.325
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "frames": 184,
+      "fps": 60,
+      "duration_seconds": 3.066666666666667,
+      "bytes": 1508971,
+      "encode_seconds": 36.379,
+      "codec": "h264",
+      "case": "landscape-720p60",
+      "native_size": [
+        832,
+        468
+      ],
+      "native_fps": 16,
+      "native_frames": 49,
+      "upscaled": true,
+      "motion_interpolated": true,
+      "captions_burned": true,
+      "audio_end_seconds": 3.0625,
+      "video_end_seconds": 3.066666666666667,
+      "sha256": "3e6f4875b7dcdee98b760e4bdfac3580f7913d80f8b68e583ac051502302ad3b",
+      "processing_and_validation_seconds": 36.389
+    },
+    {
+      "width": 720,
+      "height": 1280,
+      "frames": 304,
+      "fps": 60,
+      "duration_seconds": 5.066666666666666,
+      "bytes": 1488451,
+      "encode_seconds": 58.41,
+      "codec": "h264",
+      "case": "vertical-720p60",
+      "native_size": [
+        468,
+        832
+      ],
+      "native_fps": 16,
+      "native_frames": 81,
+      "upscaled": true,
+      "motion_interpolated": true,
+      "captions_burned": true,
+      "audio_end_seconds": 5.0625,
+      "video_end_seconds": 5.066666666666666,
+      "sha256": "312c8e86e2f46bf104f2afbc3c7e8f30cbe4a27365432a765f9667fc10c60118",
+      "processing_and_validation_seconds": 58.418
+    }
+  ]
+}
