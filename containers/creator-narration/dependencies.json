@@ -1,0 +1,32 @@
+{
+  "flatbuffers": {
+    "filename": "flatbuffers-26.12.11-py3-none-any.whl",
+    "sha256": "d66fbef33012bcb895eed8254f91ced8c3d5ef4ed6019ae3fe96195edd53e6b3",
+    "source": "https://pypi.org/pypi/flatbuffers/26.12.11/json",
+    "version": "26.12.11"
+  },
+  "onnxruntime": {
+    "filename": "onnxruntime-1.32.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+    "sha256": "99e1074c4b2197accd5073052a465361be17b89c093b8ffb6e6bd8f986c52df8",
+    "source": "https://pypi.org/pypi/onnxruntime/1.32.0/json",
+    "version": "1.32.0"
+  },
+  "packaging": {
+    "filename": "packaging-26.4-py3-none-any.whl",
+    "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+    "source": "https://pypi.org/pypi/packaging/26.4/json",
+    "version": "26.4"
+  },
+  "piper-tts": {
+    "filename": "piper_tts-1.7.0-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux_2_28_x86_64.whl",
+    "sha256": "72adc623b977bdbbdf3d6f6bf88d66eda7cfe2ee8e7919a74a5952acb77a339e",
+    "source": "https://pypi.org/pypi/piper-tts/1.7.0/json",
+    "version": "1.7.0"
+  },
+  "protobuf": {
+    "filename": "protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl",
+    "sha256": "bd78ca54d30a0569dafd4230d20891906145c06a98343e83bf71b186fca81417",
+    "source": "https://pypi.org/pypi/protobuf/7.37.1/json",
+    "version": "7.37.1"
+  }
+}

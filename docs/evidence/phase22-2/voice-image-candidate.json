@@ -1,0 +1,26 @@
+{
+  "image_id": "sha256:359294dc55c414e93eea539de732ee5ea8081d3d1764ebddace2f8b338239d9f",
+  "artifact_status": "local candidate",
+  "staged_voices": 5,
+  "pinned_dependencies": 5,
+  "manifest_sha256": "4c5c58f9b11f3f9735ee7569736df74b42c78622691df12200d8fbd0d8546ab3",
+  "customer_activated": false,
+  "scan": {
+    "policy_version": 2,
+    "disposition": "assessed-not-affected",
+    "raw_high_critical_count": 369,
+    "waived_count": 369,
+    "blocked_count": 0,
+    "scan_sha256": "4c346444db5cb67f9f916fc677162b88d6e19cf3e688ec507a84efa5f1801350"
+  },
+  "assessment_sha256": "1fe59d6aeaf7196da48276cd8fa0c38cf9235726d679a0139216f6ae10b545b8",
+  "affected_package": "linux-libc-dev 6.8.0-163.163",
+  "package_inspection": "Header and documentation files only, with no executable, ELF, symlink or kernel artifacts.",
+  "sbom": {
+    "format": "SPDX-2.3",
+    "packages": 619,
+    "sha256": "db5995e56890a8238c411e0b6dc3a3530aff10ac9cc20d5f97bd5d33fd2c87f3"
+  },
+  "registry_signed": false,
+  "hosted_service_acceptance": false
+}

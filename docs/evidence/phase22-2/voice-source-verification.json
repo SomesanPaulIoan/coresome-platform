@@ -1,0 +1,42 @@
+{
+  "revision": "cf910fb59f1d79ab3b625a63993a108751c6c25d",
+  "artifact_repository_license": "mit",
+  "upstream_ohf_dataset_repository": {
+    "status": "available",
+    "default_branch": "master",
+    "license": null
+  },
+  "cards": {
+    "en_US-joe-medium": {
+      "source": "https://huggingface.co/rhasspy/piper-voices/raw/cf910fb59f1d79ab3b625a63993a108751c6c25d/en/en_US/joe/medium/MODEL_CARD",
+      "sha256": "4b319248135916e8f5433ce7a9fe5271026b05cb598bab05807b22cb17fd129b",
+      "dataset_license": "CC0",
+      "matches_qualified_model_card": true
+    },
+    "ro_RO-mihai-medium": {
+      "source": "https://huggingface.co/rhasspy/piper-voices/raw/cf910fb59f1d79ab3b625a63993a108751c6c25d/ro/ro_RO/mihai/medium/MODEL_CARD",
+      "sha256": "40fc63296c26be3d826390102a39e6e90b299b6431210c33a368338a3f9f2a8b",
+      "dataset_license": "CC0",
+      "matches_qualified_model_card": true
+    },
+    "de_DE-thorsten-medium": {
+      "source": "https://huggingface.co/rhasspy/piper-voices/raw/cf910fb59f1d79ab3b625a63993a108751c6c25d/de/de_DE/thorsten/medium/MODEL_CARD",
+      "sha256": "c638118fb06eb07d59e60270097c250cf2de81a037320a8a6306fec652ad13b0",
+      "dataset_license": "CC0",
+      "matches_qualified_model_card": true
+    },
+    "es_ES-davefx-medium": {
+      "source": "https://huggingface.co/rhasspy/piper-voices/raw/cf910fb59f1d79ab3b625a63993a108751c6c25d/es/es_ES/davefx/medium/MODEL_CARD",
+      "sha256": "2d55d0d84100cde9d9ed88866c2625c89d333a45507d88aa8bae40f6de94c134",
+      "dataset_license": "CC0",
+      "matches_qualified_model_card": true
+    },
+    "fr_FR-mls-medium": {
+      "source": "https://huggingface.co/rhasspy/piper-voices/raw/cf910fb59f1d79ab3b625a63993a108751c6c25d/fr/fr_FR/mls/medium/MODEL_CARD",
+      "sha256": "443ca90f1ed8e57d9fb802da6dc19c302d5d9b51ddbfbf27a17f3fb5c37ad154",
+      "dataset_license": "CC-BY 4.0",
+      "matches_qualified_model_card": true
+    }
+  },
+  "commercial_preset_activation": false
+}

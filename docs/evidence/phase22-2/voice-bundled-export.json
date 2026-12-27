@@ -1,0 +1,61 @@
+{
+  "voices": [
+    {
+      "voice": "en_US-joe-medium",
+      "synthesis_s": 8.143,
+      "subtitle_start_ms": 400,
+      "subtitle_end_ms": 2641,
+      "video_seconds": 9.1875,
+      "audio_seconds": 9.1875,
+      "decoded_video_frames": 147,
+      "decoded_audio_samples": 441000
+    },
+    {
+      "voice": "ro_RO-mihai-medium",
+      "synthesis_s": 10.057,
+      "subtitle_start_ms": 400,
+      "subtitle_end_ms": 3477,
+      "video_seconds": 9.1875,
+      "audio_seconds": 9.1875,
+      "decoded_video_frames": 147,
+      "decoded_audio_samples": 441000
+    },
+    {
+      "voice": "de_DE-thorsten-medium",
+      "synthesis_s": 7.782,
+      "subtitle_start_ms": 400,
+      "subtitle_end_ms": 2269,
+      "video_seconds": 9.1875,
+      "audio_seconds": 9.1875,
+      "decoded_video_frames": 147,
+      "decoded_audio_samples": 441000
+    },
+    {
+      "voice": "es_ES-davefx-medium",
+      "synthesis_s": 7.452,
+      "subtitle_start_ms": 400,
+      "subtitle_end_ms": 2652,
+      "video_seconds": 9.1875,
+      "audio_seconds": 9.1875,
+      "decoded_video_frames": 147,
+      "decoded_audio_samples": 441000
+    },
+    {
+      "voice": "fr_FR-mls-medium",
+      "synthesis_s": 12.339,
+      "subtitle_start_ms": 400,
+      "subtitle_end_ms": 4812,
+      "video_seconds": 9.1875,
+      "audio_seconds": 9.1875,
+      "decoded_video_frames": 147,
+      "decoded_audio_samples": 441000
+    }
+  ],
+  "peak_process_rss_kib": 278700,
+  "cpu_limit": 2,
+  "memory_limit_bytes": 3221225472,
+  "customer_activated": false,
+  "image_id": "sha256:359294dc55c414e93eea539de732ee5ea8081d3d1764ebddace2f8b338239d9f",
+  "base_image_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "fixture": "Inactive bundled voices and pinned dependencies on the read-only candidate image"
+}

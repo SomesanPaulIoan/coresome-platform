@@ -15,6 +15,7 @@ from pathlib import Path
 
 
 VOICE_ROOT = Path("/opt/coresome/voices")
+VOICE_DEPENDENCIES = Path("/opt/coresome/voice-python")
 REVISION = "cf910fb59f1d79ab3b625a63993a108751c6c25d"
 VOICE_PRESETS = {
     "en_US-joe-medium": ("English", "Joe", "The morning opens over the island."),
@@ -30,6 +31,9 @@ MAX_DURATION_MS = 120000
 def voice_manifest(root=VOICE_ROOT):
     try:
         manifest_path = root / "manifest.json"
+        if (VOICE_DEPENDENCIES.is_dir() and os.statvfs(VOICE_DEPENDENCIES).f_flag & os.ST_RDONLY
+                and str(VOICE_DEPENDENCIES) not in sys.path):
+            sys.path.append(str(VOICE_DEPENDENCIES))
         if not (os.statvfs(root).f_flag & os.ST_RDONLY and manifest_path.stat().st_size <= 16384
                 and version("piper-tts") == "1.7.0" and version("onnxruntime") == "1.32.0"):
             return {}
