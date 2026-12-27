@@ -29,6 +29,7 @@ from .network_policy import (
     ensure_instance_rate_limit,
     remove_instance_rate_limit,
 )
+from .inference_profiles import PROFILES, matched_profile
 from .creator_capabilities import runtime_config as creator_runtime_config
 from .state import AgentState
 from .storage import LocalEncryptedStorage, StorageError
@@ -1208,6 +1209,13 @@ class InstancesManager:
     def _application_kind(spec: dict[str, Any]) -> str:
         contract = spec.get("template_qualification") or {}
         template_id = str(contract.get("template_id") or "")
+        if contract.get("managed_inference") is True:
+            profile = matched_profile(spec.get("model_id"), contract, len(spec.get("gpu_uuids") or ()))
+            if (not profile or spec.get("image_id") != profile.image
+                    or {m["cache_id"]: m["revision"] for m in spec.get("model_cache_mounts", ())}
+                    != {profile.model: profile.revision}):
+                raise WorkloadError("managed inference profile differs from its qualified image or model cache")
+            return "inference"
         if template_id == "pytorch-finetune" and InstancesManager._training_method(spec):
             return "training"
         return APPLICATION_TEMPLATE_KINDS.get(template_id, "")
@@ -1247,9 +1255,21 @@ class InstancesManager:
     def _application_profile(spec: dict[str, Any]) -> str:
         contract = spec.get("template_qualification") or {}
         template_id = str(contract.get("template_id") or "")
+        if contract.get("managed_inference") is True:
+            return str(spec["model_id"])
         if template_id == "pytorch-finetune":
             return InstancesManager._training_method(spec)
         return APPLICATION_TEMPLATE_PROFILES.get(template_id, "")
+
+    @staticmethod
+    def _application_runtime_config(kind: str, profile: str, creator_config: dict[str, Any] | None) -> dict[str, Any]:
+        configured = {"kind": kind, **(creator_config or {})}
+        if kind == "inference":
+            inference = PROFILES[profile]
+            configured.update(model=inference.model, context=inference.context)
+        if kind == "training" and profile == "qlora":
+            configured["training_method"] = "qlora"
+        return configured
 
     @staticmethod
     def _valid_access_path_id(value: object) -> str:
@@ -1459,9 +1479,7 @@ class InstancesManager:
             (runtime / "jupyter_server_config.py").unlink(missing_ok=True)
         application_config = runtime / "application.json"
         if application_kind:
-            configured = {"kind": application_kind, **(creator_config or {})}
-            if application_kind == "training" and application_profile == "qlora":
-                configured["training_method"] = "qlora"
+            configured = self._application_runtime_config(application_kind, application_profile, creator_config)
             self._atomic_runtime_write(
                 application_config,
                 (json.dumps(configured, sort_keys=True) + "\n").encode("utf-8"),
@@ -1469,6 +1487,11 @@ class InstancesManager:
             )
         else:
             application_config.unlink(missing_ok=True)
+        inference_token = runtime / "inference-token"
+        if application_kind == "inference":
+            self._atomic_runtime_write(inference_token, secrets.token_urlsafe(32).encode("ascii"), 0o400)
+        else:
+            inference_token.unlink(missing_ok=True)
         if application_kind == "ollama":
             self._prepare_ollama_model_store(
                 runtime, model_cache_mounts or []
@@ -2051,11 +2074,15 @@ class InstancesManager:
                 configured = json.loads(
                     application_config.read_text(encoding="utf-8")
                 )
-                expected_config = {
-                    "kind": application_kind, **creator_runtime_config(self.config.get("host_id"), spec),
-                }
-                if application_kind == "training" and self._application_profile(spec) == "qlora":
-                    expected_config["training_method"] = "qlora"
+                expected_config = self._application_runtime_config(
+                    application_kind, self._application_profile(spec), creator_runtime_config(self.config.get("host_id"), spec),
+                )
+                if application_kind == "inference":
+                    key = runtime / "inference-token"
+                    if key.is_symlink() or key.stat().st_mode & 0o777 != 0o400 or not re.fullmatch(
+                        rb"[A-Za-z0-9_-]{43}", key.read_bytes(),
+                    ):
+                        raise WorkloadError("managed inference runtime token has invalid permissions or format")
                 if configured != expected_config:
                     raise WorkloadError(
                         "application runtime configuration diverges from template"

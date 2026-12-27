@@ -1,4 +1,8 @@
 {
+  "inference_api": {
+    "origin": "",
+    "managed_profiles": []
+  },
   "bind": "127.0.0.3",
   "port": 29480,
   "public_origin": "http://100.119.169.43:8443",

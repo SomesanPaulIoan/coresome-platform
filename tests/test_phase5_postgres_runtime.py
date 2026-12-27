@@ -270,6 +270,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 expected.append("postgres:028_invitation_reissue")
                 expected.append("postgres:028_phase15_deployment_experience")
                 expected.append("postgres:029_model_runtime_qualification")
+                expected.append("postgres:030_inference_access")
             self.assertEqual(applied, expected)
             self.assertEqual(database.migrate(), [])
 

@@ -1,0 +1,64 @@
+"""Exact signed inference profiles eligible for managed transport."""
+
+import re
+from dataclasses import dataclass
+from urllib.parse import urlsplit
+
+RESOURCE_PATH = re.compile(r"/inference/(dep-[0-9a-f-]{36})/v1(/.*)?", re.ASCII)
+API_KEY = re.compile(r"cs_inf_[A-Za-z0-9_-]{43}", re.ASCII)
+REGISTRY_DIGEST = "sha256:6d878308d7c1b72c59c5be6119d12f2ea4cbb8a5b2aac74d9adf5aebaa24fbfd"
+
+
+@dataclass(frozen=True)
+class InferenceProfile:
+    model: str
+    revision: str
+    image: str
+    gpu: str
+    context: int
+
+    @property
+    def output_limit(self) -> int:
+        return min(1024, self.context // 2)
+
+
+PROFILES = {
+    "vllm-qwen3-14b-awq": InferenceProfile(
+        "qwen3-14b-awq", "31c69efc29464b6bb0aee1398b5a7b50a99340c3",
+        "sha256:7c03a7f899b1c13d23e60fcd0d3a9631156c9c969da661b96f83e61292632a56",
+        "NVIDIA GeForce RTX 5080", 2048,
+    ),
+    "vllm-qwen3-32b-awq": InferenceProfile(
+        "qwen3-32b-awq", "0499c3ac83fdef8810b907a23894ba91e95eddd8",
+        REGISTRY_DIGEST, "NVIDIA GeForce RTX 4080 SUPER", 4096,
+    ),
+}
+
+
+def matched_profile(model_id, contract, gpu_count):
+    profile = PROFILES.get(model_id)
+    if (
+        profile is not None
+        and gpu_count == 2
+        and contract.get("template_id") == "vllm-cuda"
+        and contract.get("template_version") == "phase23-1-candidate"
+        and contract.get("signature_required") is True
+        and contract.get("sbom_required") is True
+        and contract.get("require_same_numa") is True
+        and contract.get("registry_digest") == REGISTRY_DIGEST
+        and contract.get("image_digest") == profile.image
+        and contract.get("gpu_model") == profile.gpu
+        and contract.get("cache_revisions") == {profile.model: profile.revision}
+    ):
+        return profile
+    return None
+
+
+def inference_origin(config):
+    value = config.get("inference_api", {}).get("origin", "")
+    parsed = urlsplit(value)
+    if (parsed.scheme == "https" and parsed.hostname and not parsed.username
+            and not parsed.password and parsed.path in {"", "/"}
+            and not parsed.query and not parsed.fragment):
+        return f"https://{parsed.netloc}"
+    return ""

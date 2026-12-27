@@ -99,6 +99,21 @@ class CommercialClient:
             )
         return value
 
+    def inference_authorize(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return self._inference_request("authorize", payload)
+
+    def inference_usage(self, payload: dict[str, Any]) -> None:
+        self._inference_request("usage", payload)
+
+    def _inference_request(self, action: str, payload: dict[str, Any]) -> dict[str, Any]:
+        value = _request_json(
+            f"{self.base_url}/internal/v1/inference/{action}", method="POST",
+            token=self.token, payload=payload, timeout=min(2.0, self.timeout),
+        )
+        if not isinstance(value, dict):
+            raise ServiceClientError(502, "commercial inference response is invalid")
+        return value
+
     def authorize_public_ssh(
         self, payload: dict[str, Any]
     ) -> dict[str, Any]:

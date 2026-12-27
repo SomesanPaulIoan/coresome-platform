@@ -1,0 +1,198 @@
+import http.client
+import json
+import sys
+import threading
+import unittest
+import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from commercial.inference import InferenceAccess
+from commercial.security import token_hash
+from commercial.service import ServiceError
+from coresome.inference_profiles import PROFILES, REGISTRY_DIGEST
+from gateway.inference import InferenceError, InferenceGateway, chat_payload
+from tests.test_commercial_platform import CommercialFixture, SSH_KEY
+
+PROFILE_ID = "vllm-qwen3-14b-awq"
+PROFILE = PROFILES[PROFILE_ID]
+
+
+class KeyManagementTests(unittest.TestCase):
+    def setUp(self):
+        fixture = CommercialFixture()
+        self.addCleanup(fixture.close)
+        self.service = fixture.service
+        fixture.config["inference_api"] = {"origin": "https://api.example.test"}
+        self.keys = InferenceAccess(self.service)
+        self.customer = fixture.customer_auth
+        self.other = fixture.other_auth
+        offer = fixture.service.public_offers()["offers"][0]["id"]
+        key = self.service.add_ssh_key(self.customer, {"name": "test", "public_key": SSH_KEY})
+        quote = self.service.pricing_quote(offer, "pytorch-cuda", gpu_count=1, storage_gb=20)
+        deployment = self.service.deploy_instance(self.customer, {
+            "name": "api-fixture", "offer_id": offer, "template_id": "pytorch-cuda",
+            "gpu_count": 1, "storage_gb": 20, "ssh_key_id": key["id"],
+            "expected_pricing_version": quote["pricing_version"],
+            "expected_policy_version": quote["policy_version"],
+            "expected_hourly_usd": quote["totals"]["per_hour_usd"],
+        }, idempotency_key=str(uuid.uuid4()))
+        self.deployment = deployment["id"]
+        self.update("""UPDATE deployments SET status='READY', model_id=?, gpu_count=2, qualification_json=?
+                        WHERE id=?""", (PROFILE_ID, json.dumps({
+            "managed_inference": True, "template_id": "vllm-cuda",
+            "template_version": "phase23-1-candidate", "gpu_model": PROFILE.gpu,
+            "signature_required": True, "sbom_required": True, "require_same_numa": True,
+            "image_digest": PROFILE.image, "registry_digest": REGISTRY_DIGEST,
+            "cache_revisions": {PROFILE.model: PROFILE.revision},
+        }), self.deployment))
+        self.live = patch.object(self.service, "_live_instance_ready", return_value=True).start()
+        self.addCleanup(patch.stopall)
+
+    def update(self, sql, args):
+        connection = self.service._connection()
+        try:
+            with self.service.database.transaction(connection):
+                connection.execute(sql, args)
+        finally:
+            connection.close()
+
+    def create(self):
+        self.keys.customer(self.customer, self.deployment, "settings", {"enabled": True})
+        return self.keys.customer(self.customer, self.deployment, "create", {"name": "Integration", "expires_in_days": 7})
+
+    def test_scoped_hash_only_lifecycle_and_revocation(self):
+        key = self.create()
+        scope = {"deployment_id": self.deployment, "key_hash": token_hash(key["secret"])}
+        with self.assertRaises(ServiceError) as error:
+            self.keys.customer(self.other, self.deployment, "view", {})
+        self.assertEqual(error.exception.status, 404)
+        view = self.keys.customer(self.customer, self.deployment, "view", {})
+        serialized = json.dumps(view)
+        self.assertNotIn(key["secret"], serialized)
+        self.assertNotIn(scope["key_hash"], serialized)
+        self.assertEqual(self.keys.authorize(scope)["status"], 200)
+        self.assertEqual(self.keys.authorize({**scope, "deployment_id": f"dep-{uuid.uuid4()}"})["status"], 401)
+        self.update("UPDATE deployments SET status = 'STOPPED' WHERE id = ?", (self.deployment,))
+        self.assertEqual(self.keys.authorize(scope)["status"], 409)
+        self.update("UPDATE deployments SET status = 'READY' WHERE id = ?", (self.deployment,))
+        self.assertEqual(self.keys.authorize(scope)["status"], 200)
+        self.keys.customer(self.customer, self.deployment, "settings", {"enabled": False})
+        self.assertEqual(self.keys.authorize(scope)["status"], 403)
+        self.keys.customer(self.customer, self.deployment, "settings", {"enabled": True})
+        self.keys.customer(self.customer, self.deployment, "revoke", {"key_id": key["id"]})
+        self.assertEqual(self.keys.authorize(scope)["status"], 401)
+
+    def test_expiry_health_funding_and_usage(self):
+        key = self.create()
+        scope = {"deployment_id": self.deployment, "key_hash": token_hash(key["secret"])}
+        self.live.return_value = False
+        self.assertEqual(self.keys.authorize(scope)["status"], 409)
+        self.live.return_value = True
+        with patch.object(self.service, "_available_funding_balance", return_value=0):
+            self.assertEqual(self.keys.authorize(scope)["status"], 402)
+        self.keys.record({"deployment_id": self.deployment, "key_id": key["id"], "outcome": "success",
+                          "latency_ms": 105, "ttft_ms": 24, "input_tokens": 10, "output_tokens": 5})
+        view = self.keys.customer(self.customer, self.deployment, "view", {})
+        self.assertEqual((view["requests"], view["successful"], view["input_tokens"], view["output_tokens"]), (1, 1, 10, 5))
+        self.assertIsNotNone(view["keys"][0]["last_used_at"])
+        self.update("UPDATE inference_keys SET expires_at = 0 WHERE id = ?", (key["id"],))
+        self.assertEqual(self.keys.authorize(scope)["status"], 401)
+        replacement = self.create()
+        self.update("UPDATE deployments SET status = 'TERMINATED' WHERE id = ?", (self.deployment,))
+        self.assertEqual(self.keys.authorize({**scope, "key_hash": token_hash(replacement["secret"])})["status"], 401)
+
+
+class GatewayTransportTests(unittest.TestCase):
+    def test_payload_validates_model_roles_and_limits(self):
+        base = {"model": PROFILE.model, "messages": [{"role": "user", "content": "Hello"}]}
+        result, stream, include = chat_payload(json.dumps({**base, "stream": True}).encode(), PROFILE)
+        self.assertTrue(stream)
+        self.assertFalse(include)
+        self.assertEqual(json.loads(result)["stream_options"], {"include_usage": True})
+        for overrides in ({"model": "another"}, {"max_tokens": 2048}, {"temperature": 300},
+                          {"messages": [{"role": "user", "content": [{"type": "text"}]}]}, {"tools": []}):
+            with self.subTest(overrides=overrides), self.assertRaises(InferenceError):
+                chat_payload(json.dumps({**base, **overrides}).encode(), PROFILE)
+
+    def test_openai_models_and_real_http_stream_through_gateway(self):
+        # The subprocess is a deterministic engine transport fixture. This test
+        # exercises real HTTP framing and pipes without allocating a GPU.
+        deployment = f"dep-{uuid.uuid4()}"
+        auth = {"status": 200, "account_id": "account", "infra_id": "infra",
+                "key_id": str(uuid.uuid4()), "profile_id": PROFILE_ID}
+        stats = []
+        program = r"""import json, sys
+line = sys.stdin.buffer.readline()
+headers = {}
+while (header := sys.stdin.buffer.readline()) != b"\r\n":
+    name, value = header.decode().strip().split(":", 1)
+    headers[name] = value.strip()
+body = sys.stdin.buffer.read(int(headers["Content-Length"]))
+assert "Authorization" not in headers
+if b"/v1/models" in line:
+    output = json.dumps({"data": [{"id": %r, "root": "/engine-internal-path"}]}).encode()
+    kind = b"application/json"
+else:
+    assert json.loads(body)["stream_options"]["include_usage"]
+    output = (b'data: {"choices":[{"delta":{"content":"hi"}}]}\n\n'
+              b'data: {"choices":[],"usage":{"prompt_tokens":4,"completion_tokens":2}}\n\n'
+              b'data: [DONE]\n\n')
+    kind = b"text/event-stream"
+sys.stdout.buffer.write(b"HTTP/1.1 200 OK\r\nContent-Type: " + kind + b"\r\nContent-Length: " +
+                        str(len(output)).encode() + b"\r\n\r\n" + output)
+""" % PROFILE.model
+        commercial = SimpleNamespace(
+            inference_authorize=lambda scope: auth if scope["deployment_id"] == deployment else {"status": 401},
+            inference_usage=lambda record: stats.append(dict(record)),
+        )
+        lease = SimpleNamespace(command_argv=lambda: [sys.executable, "-c", program])
+        gateway = InferenceGateway({"inference_api": {"enabled": True}}, commercial,
+                                   SimpleNamespace(acquire=lambda *_, **_options: lease))
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *_):
+                pass
+
+            def send_json(self, status, value):
+                data = json.dumps(value).encode()
+                self.send_response(status)
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def do_GET(self):
+                gateway.serve(self)
+
+            def do_POST(self):
+                gateway.serve(self)
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+            self.addCleanup(server.server_close)
+            serving = threading.Thread(target=server.serve_forever)
+            serving.start()
+            try:
+                url = f"/inference/{deployment}/v1"
+                headers = {"Authorization": "Bearer cs_inf_" + "a" * 43, "Content-Type": "application/json"}
+                with_http = http.client.HTTPConnection(*server.server_address, timeout=5)
+                try:
+                    with_http.request("GET", url + "/models", headers=headers)
+                    models = with_http.getresponse()
+                    self.assertEqual(models.status, 200)
+                    self.assertNotIn(b"/engine-internal-path", models.read())
+                    with_http.request("POST", url + "/chat/completions",
+                                      json.dumps({"model": PROFILE.model, "stream": True,
+                                                  "messages": [{"role": "user", "content": "Hello"}]}), headers)
+                    response = with_http.getresponse()
+                    self.assertEqual(response.status, 200)
+                    stream = response.read()
+                    self.assertIn(b"data: [DONE]", stream)
+                    self.assertNotIn(b"prompt_tokens", stream)
+                finally:
+                    with_http.close()
+            finally:
+                server.shutdown()
+                serving.join()
+        self.assertEqual(stats[-1]["outcome"], "success")
+        self.assertEqual((stats[-1]["input_tokens"], stats[-1]["output_tokens"]), (4, 2))
+        self.assertIsNotNone(stats[-1]["ttft_ms"])

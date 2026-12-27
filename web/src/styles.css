@@ -2047,6 +2047,20 @@ input[type="range"] {
   padding: 22px;
 }
 
+.inference-access-panel pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.inference-access-panel .activity-row {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.inference-access-panel .notice > div {
+  min-width: 0;
+}
+
 .progress-list {
   display: grid;
   gap: 0;

@@ -23,6 +23,7 @@ from typing import Any
 from .config import load_config
 from .security import privacy_hash, token_hash
 from .service import CommercialService, ServiceError
+from .inference import InferenceAccess
 from coresome.http_server import BoundedThreadingHTTPServer
 
 
@@ -732,6 +733,12 @@ class Handler(BaseHTTPRequestHandler):
                     self.service.list_instances(self._auth(True)),
                 )
                 return
+            inference = re.fullmatch(r"/api/v1/instances/([^/]+)/inference", path)
+            if inference:
+                self.send_json(HTTPStatus.OK, InferenceAccess(self.service).customer(
+                    self._auth(True), inference[1], "view", {},
+                ))
+                return
             if path.startswith("/api/v1/instances/"):
                 parts = path.split("/")
                 deployment_id = parts[4]
@@ -1109,6 +1116,13 @@ class Handler(BaseHTTPRequestHandler):
                     raise ServiceError(405, "METHOD_NOT_ALLOWED", "Method not allowed")
                 self._handle_auth_post(path, body)
                 return
+            if path in {"/internal/v1/inference/authorize", "/internal/v1/inference/usage"} and method == "POST":
+                if not self._gateway_service_authorized():
+                    raise ServiceError(403, "SERVICE_AUTH_REQUIRED", "Gateway service authentication is required")
+                inference = InferenceAccess(self.service)
+                result = inference.authorize(body) if path.endswith("/authorize") else inference.record(body)
+                self.send_json(HTTPStatus.OK, result)
+                return
             if path == "/internal/v1/workspace/authorize" and method == "POST":
                 if not self._gateway_service_authorized():
                     raise ServiceError(
@@ -1317,6 +1331,20 @@ class Handler(BaseHTTPRequestHandler):
                     HTTPStatus.CREATED,
                     self.service.allocate_instance_name(auth, body),
                 )
+                return
+            inference = re.fullmatch(r"/api/v1/instances/([^/]+)/inference(?:/keys(?:/([a-f0-9-]{36}))?)?", path)
+            if inference:
+                keys_route = "/keys" in path
+                action = {("PUT", False): "settings", ("POST", True): "create",
+                          ("DELETE", True): "revoke"}.get((method, keys_route))
+                if not action or bool(inference[2]) != (action == "revoke"):
+                    raise ServiceError(405, "METHOD_NOT_ALLOWED", "Method not allowed")
+                result = InferenceAccess(self.service).customer(
+                    self._auth(True), inference[1], action,
+                    {"key_id": inference[2]} if action == "revoke" else body,
+                    ip_hash=self._client_ip_hash(), user_agent=self._user_agent(),
+                )
+                self.send_json(HTTPStatus.CREATED if action == "create" else HTTPStatus.OK, result)
                 return
             if path.startswith("/api/v1/instances/"):
                 parts = path.split("/")

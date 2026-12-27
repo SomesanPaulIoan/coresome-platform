@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Stage or install the managed inference agent on one idle qualified host."""
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from scripts.phase22 import release_wan_blackwell as agent
+from scripts.phase22 import release_wan_native as wan
+from scripts.phase23.release_guided_training import PROFILES
+from tools.live_qualification import ControlBridge, HOSTS, ssh_base
+
+OVERLAY = ("workloads", "runtime_supervisor", "application_bridge", "inference_profiles", "creator_narration")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source-commit", required=True)
+    parser.add_argument("--host", choices=PROFILES, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--activate", action="store_true")
+    args = parser.parse_args()
+    if args.output.exists() or not re.fullmatch(r"[a-f0-9]{7,40}", args.source_commit):
+        parser.error("Provide a committed source revision and a new evidence path.")
+    base, baseline_version, previous_version, label, _method, miners, _gpu = PROFILES[args.host]
+    version = "0.4.35-inference-" + label.split("-", 1)[0]
+    previous_commit = "cdd1bd7"
+    helper_sources = {name: agent.git_file(previous_commit, f"coresome/{name}.py") for name in agent.HELPERS}
+    with tempfile.TemporaryDirectory(prefix="coresome-inference-agent-") as directory:
+        root = Path(directory)
+        old_package, _, baseline = agent.make_archive(
+            root, previous_commit, helper_sources, baseline=base, baseline_version=baseline_version,
+            version=previous_version, extra_helpers=("runtime_supervisor",),
+        )
+        expected_previous = json.loads(
+            (ROOT / f"docs/evidence/phase23-1/guided-training-agent-fixed-{label.split('-', 1)[0]}.json").read_text()
+        )
+        if wan.digest(old_package) != expected_previous["archive_sha256"]:
+            raise RuntimeError("The reconstructed agent release differs from the verified production baseline.")
+        source = root / "source"
+        for name in OVERLAY:
+            path = f"coresome/{name}.py"
+            data = agent.git_file(args.source_commit, path)
+            compile(data, path, "exec")
+            (source / path).write_bytes(data)
+        version_path = source / "coresome/__init__.py"
+        version_path.write_bytes(version_path.read_bytes().replace(previous_version.encode(), version.encode()))
+        subprocess.run(["bash", str(source / "scripts/phase2b2/build-agent-release.sh"), str(source), str(root)],
+                       cwd=source, check=True, timeout=30, stdout=subprocess.DEVNULL)
+        package = root / f"coresome-agent-{version}.tar.gz"
+        changes = {f"coresome/{name}.py" for name in OVERLAY}
+        changes.add("coresome/__init__.py")
+        installed = {path: hashlib.sha256((source / path).read_bytes()).hexdigest() for path in changes}
+        evidence = {"source_commit": args.source_commit, "release": version,
+                    "archive_sha256": wan.digest(package), "activated": False}
+        if args.activate:
+            operator_key = Path.home() / ".ssh/pcg-hostinger-edge-ed25519"
+            audit_key = Path.home() / ".ssh/pcg-rig-audit-ed25519"
+            controller = ssh_base(operator_key, "root", wan.CONTROLLER)
+            backup = agent.verify_agent_backup(controller)
+            bridge = ControlBridge(operator_key, wan.CONTROLLER)
+            try:
+                evidence.update(agent.activate(
+                    bridge, ssh_base(audit_key, *HOSTS[args.host]), controller, audit_key, package, baseline,
+                    {**baseline, **installed}, rig=args.host, baseline=previous_version, version=version,
+                    miner_count=miners, feature="managed inference candidate",
+                ))
+                evidence.update({"activated": True, "backup": backup})
+            finally:
+                bridge.close()
+    with args.output.open("x") as destination:
+        json.dump(evidence, destination, indent=2)
+        destination.write("\n")
+
+
+if __name__ == "__main__":
+    main()

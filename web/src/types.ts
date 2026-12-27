@@ -622,6 +622,7 @@ export type WorkspaceAccess = {
 };
 
 export type Deployment = {
+  inference_api_supported?: boolean;
   id: string;
   name: string;
   status: string;

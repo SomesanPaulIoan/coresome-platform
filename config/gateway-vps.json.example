@@ -1,4 +1,13 @@
 {
+  "inference_api": {
+    "enabled": false,
+    "global_concurrency": 4,
+    "instance_concurrency": 2,
+    "instance_streams": 2,
+    "instance_rpm": 30,
+    "request_seconds": 120,
+    "idle_seconds": 45
+  },
   "database": "/var/lib/coresome-gateway/gateway.db",
   "migrations_dir": "/opt/coresome-gateway/current/gateway/migrations",
   "static_dir": "/opt/coresome-gateway/current/web/workspace-dist",

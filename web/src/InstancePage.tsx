@@ -52,6 +52,7 @@ import {
   Tabs
 } from "./components";
 import { formatGpuModels, gpuModelName } from "./gpu";
+import { InferenceAccessPanel } from "./InferenceAccessPanel";
 import { useApi, useInstanceEvents } from "./hooks";
 import { Link, useRouter } from "./router";
 import type { Deployment, MetricsResponse } from "./types";
@@ -74,7 +75,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
     detail.data ? `/api/v1/instances/${encodeURIComponent(deploymentId)}/metrics` : null
   );
   const [tab, setTab] = useState(() =>
-    query.get("view") === "monitoring" ? "monitoring" : "overview"
+    ["monitoring", "api"].includes(query.get("view") ?? "") ? query.get("view")! : "overview"
   );
   const [busyAction, setBusyAction] = useState("");
   const [actionError, setActionError] = useState("");
@@ -769,6 +770,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
           tabs={[
             { id: "overview", label: "Overview" },
             { id: "monitoring", label: "Monitoring" },
+            ...(instance.inference_api_supported ? [{ id: "api", label: "API Access" }] : []),
             { id: "events", label: "Events", count: instance.events.length },
             { id: "logs", label: "Logs" }
           ]}
@@ -776,7 +778,11 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
           onChange={setTab}
         />
 
-        {tab === "overview" && (
+        {tab === "api" && instance.inference_api_supported && (
+          <InferenceAccessPanel key={deploymentId} deploymentId={deploymentId} status={instance.status} />
+        )}
+
+        {(tab === "overview" || (tab === "api" && !instance.inference_api_supported)) && (
           <div className="instance-grid">
             <div className="instance-column">
               <Card>

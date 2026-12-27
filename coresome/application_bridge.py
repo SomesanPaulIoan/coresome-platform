@@ -11,6 +11,7 @@ import os
 import socket
 import sys
 import threading
+from pathlib import Path
 
 
 MAX_HEADER_BYTES = 65_536
@@ -101,6 +102,15 @@ def _prepare_headers(raw: bytes) -> bytes:
                 output.append(f"{name}: {value}".encode("latin-1"))
             continue
         output.append(f"{name}: {value}".encode("latin-1"))
+    token_path = Path("/run/coresome/inference-token")
+    if token_path.is_file():
+        route = (request_parts[0], request_parts[1])
+        if route not in {(b"GET", b"/v1/models"), (b"POST", b"/v1/chat/completions")} or upgrade:
+            raise BridgeError("unsupported inference route")
+        token = token_path.read_bytes()
+        if len(token) != 43 or not all(char in b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_" for char in token):
+            raise BridgeError("invalid inference authentication material")
+        output.append(b"Authorization: Bearer " + token)
     output.append(b"Connection: Upgrade" if upgrade else b"Connection: close")
     return b"\r\n".join(output) + b"\r\n\r\n"
 
@@ -112,7 +122,7 @@ def _write_all(fd: int, data: bytes) -> None:
         view = view[written:]
 
 
-def _proxy(sock: socket.socket) -> None:
+def _proxy(sock: socket.socket, *, close_on_eof: bool = False) -> None:
     def upstream_to_gateway() -> None:
         try:
             while True:
@@ -121,7 +131,10 @@ def _proxy(sock: socket.socket) -> None:
                     break
                 _write_all(1, chunk)
         except OSError:
-            pass
+            try:
+                sock.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
 
     reader = threading.Thread(target=upstream_to_gateway, daemon=True)
     reader.start()
@@ -133,6 +146,11 @@ def _proxy(sock: socket.socket) -> None:
             sock.sendall(chunk)
     except OSError:
         pass
+    if close_on_eof and reader.is_alive():
+        try:
+            sock.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
     reader.join()
 
 
@@ -143,7 +161,7 @@ def main() -> int:
         sock = socket.create_connection((UPSTREAM_HOST, UPSTREAM_PORT), timeout=10)
         sock.settimeout(None)
         sock.sendall(headers + leftover)
-        _proxy(sock)
+        _proxy(sock, close_on_eof=Path("/run/coresome/inference-token").is_file())
         sock.close()
         return 0
     except Exception:

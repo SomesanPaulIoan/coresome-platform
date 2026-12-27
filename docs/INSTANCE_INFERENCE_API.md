@@ -1,0 +1,96 @@
+# Instance inference API release candidate
+
+This guide describes the checked-in managed API candidate. Customer activation requires the production gateway, the matching host agent, authorized Founding Beta acceptance, and the published runtime qualification for the deployment. The existing terminal vLLM guide covers live manual serving.
+
+## Start with an Apps configuration
+
+Choose the exact Qwen3 14B AWQ two-RTX 5080 or Qwen3 32B AWQ two-RTX 4080 SUPER TP2 offer. The candidate binds the managed engine to loopback inside the deployment. It uses the two assigned GPUs, the pinned cache and signed vLLM image from the accepted offer. The instance pays its accepted GPU-hour rate. API usage is informational.
+
+Once a managed deployment is READY, open **API Access**, enable the endpoint, then create a named key. Choose an expiration when possible. Copy the full key at creation and store it in your server’s secret store. The panel retains the identifying prefix, timestamps and expiration. It also shows the instance’s versioned base URL and exact model identifier. One credential works with one deployment. To rotate it, create a replacement, update your application and revoke the old key.
+
+## HTTP contract
+
+The base URL is `https://<gateway-origin>/inference/<deployment-id>/v1`. Send `Authorization: Bearer <key>` on every request. Use ordinary TLS verification. The API accepts fixed-length JSON requests up to 64 KiB.
+
+| Method and suffix | Supported request |
+| --- | --- |
+| `GET /models` | Returns the single served model after upstream model discovery succeeds |
+| `POST /chat/completions` | Text messages with `role` and `content`, exact `model`, optional `stream`, `stream_options.include_usage`, `max_tokens` or `max_completion_tokens`, `temperature`, `top_p`, and integer `seed` |
+
+The accepted roles are `system`, `user` and `assistant`. End the conversation with a user message. The history limit is 64 messages. The qualified engine enforces the full prompt plus output context, 2,048 tokens on 14B and 4,096 on 32B. The output cap is 1,024 tokens and the default is 128. Temperature ranges from zero to two. Use `top_p` greater than zero and at most one. Seeds range from zero to 2³¹ − 1. The endpoint rejects files, images, tools, structured outputs, completions, embeddings and Responses API requests. Use the Chat Completions client method.
+
+### curl
+
+~~~bash
+curl --fail-with-body --no-buffer "$CORESOME_BASE_URL/chat/completions" \
+  -H "Authorization: Bearer $CORESOME_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"qwen3-14b-awq","messages":[{"role":"user","content":"Explain tensor parallelism."}],"stream":true,"max_tokens":128}'
+~~~
+
+### Python
+
+~~~python
+import os
+
+from openai import OpenAI
+
+client = OpenAI(
+    base_url=os.environ["CORESOME_BASE_URL"],
+    api_key=os.environ["CORESOME_API_KEY"],
+    max_retries=0,
+)
+with client.chat.completions.create(
+    model="qwen3-14b-awq",
+    messages=[{"role": "user", "content": "Explain tensor parallelism."}],
+    stream=True,
+    stream_options={"include_usage": True},
+    max_tokens=128,
+) as stream:
+    for event in stream:
+        if event.choices:
+            print(event.choices[0].delta.content or "", end="", flush=True)
+~~~
+
+### JavaScript on your server
+
+~~~javascript
+import OpenAI from "openai";
+
+const client = new OpenAI({
+  baseURL: process.env.CORESOME_BASE_URL,
+  apiKey: process.env.CORESOME_API_KEY,
+  maxRetries: 0,
+});
+const result = await client.chat.completions.create({
+  model: "qwen3-14b-awq",
+  messages: [{ role: "user", content: "Explain tensor parallelism." }],
+  max_tokens: 128,
+});
+console.log(result.choices[0].message.content);
+~~~
+
+## Limits, lifecycle and errors
+
+The candidate uses two concurrent requests and two concurrent streams per instance and 30 requests per minute per instance. The shared gateway adds an account concurrency cap and a global resource cap. Operators can tune limits within implementation ceilings. Streams have a 45-second default idle limit and requests have a 120-second default inference deadline. Cancel a stream by closing the response or aborting the client. A stream ends successfully on `[DONE]`. Treat an error event or a connection that ends before `[DONE]` as incomplete.
+
+Provisioning, starting, stopping, stopped and failed instances deny new work. A ready instance can still be loading the model. Stop and Start keep workspace data and unrevoked, unexpired credentials for the same deployment. Termination permanently invalidates access. A request never starts or deploys a rental. Disable access to suspend all keys for an instance. Revocation applies to new requests immediately. Active connections recheck authorization periodically and close on denial or authorization-service failure.
+
+| HTTP status | Customer action |
+| --- | --- |
+| 400 | Check model, message format, accepted parameters and the context limit |
+| 401 | Check the deployment URL and create a replacement for an expired or revoked key |
+| 402 | Check available rental credit |
+| 403 | Check the instance’s API access setting and account approval |
+| 404 | Check the versioned URL and supported methods |
+| 409 | Wait for the instance to reach READY |
+| 413 | Reduce the JSON request size |
+| 429 | Reduce request rate and parallel requests |
+| 502, 503 | Check the instance and runtime readiness before sending another request |
+| 504 | Reduce context or output length and review model readiness |
+
+The dashboard reports admitted requests and recent latency. It shows input and output totals only for requests where the runtime returned usage. Time to first token is measured at the gateway’s first generated content event. Counts can have gaps when the information service is unavailable. The platform excludes prompts, outputs and raw keys from inference metrics. Send bearer keys from your backend, protect them with your regular secret rotation policy, and keep streaming clients configured for deliberate retries.
+
+## Release gate
+
+Confirm the private agent route, scoped SSH host-key verification, signed digest and SBOM, and the existing GPU and billing fences. Run the authenticated production acceptance cases in the Phase 23.2 report. Publish this guide to the customer documentation site after the corresponding endpoint passes that gate.

@@ -248,7 +248,7 @@ class LeaseManager:
         lease.control_socket.unlink(missing_ok=True)
 
     def acquire(
-        self, browser_session_id: str, instance_id: str, tool: str
+        self, browser_session_id: str, instance_id: str, tool: str, *, ttl_s: int | None = None
     ) -> SshLease:
         with self._lock:
             existing = self._leases.get(browser_session_id)
@@ -256,7 +256,10 @@ class LeaseManager:
                 return existing
             if existing:
                 self._drop_locked(browser_session_id)
-        endpoint = self.access_client.prepare(instance_id, tool)
+        endpoint = (
+            self.access_client.prepare(instance_id, tool, ttl_s=ttl_s)
+            if ttl_s is not None else self.access_client.prepare(instance_id, tool)
+        )
         directory = Path(
             tempfile.mkdtemp(
                 prefix="lease-", dir=self.runtime_dir
@@ -301,9 +304,11 @@ class LeaseManager:
             self.access_client.revoke(lease.endpoint.access_id)
 
     def release(
-        self, browser_session_id: str, *, revoke: bool = True
+        self, browser_session_id: str, *, revoke: bool = True, expected: SshLease | None = None
     ) -> None:
         with self._lock:
+            if expected is not None and self._leases.get(browser_session_id) is not expected:
+                return
             self._drop_locked(
                 browser_session_id, revoke=revoke
             )
@@ -321,6 +326,15 @@ class LeaseManager:
             ]
             for session_id in matching:
                 self._drop_locked(session_id, revoke=revoke)
+
+    def prune_expired(self, prefix: str) -> None:
+        with self._lock:
+            expired = [
+                key for key, lease in self._leases.items()
+                if key.startswith(prefix) and lease.endpoint.expires_at <= time.time()
+            ]
+            for key in expired:
+                self._drop_locked(key, revoke=False)
 
     def close_all(self) -> None:
         with self._lock:

@@ -7,7 +7,9 @@ configuration out of customer-controlled paths and never logs secrets.
 
 from __future__ import annotations
 
+import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -80,7 +82,7 @@ def _terminate(process: subprocess.Popen[bytes] | None) -> None:
 
 def _application_kind() -> str:
     value = os.environ.get("CORESOME_APPLICATION_KIND", "")
-    return value if value in {"comfyui", "ollama", "audio", "training"} else ""
+    return value if value in {"comfyui", "ollama", "audio", "training", "inference"} else ""
 
 
 def _application_command(kind: str) -> list[str] | None:
@@ -103,6 +105,20 @@ def _application_command(kind: str) -> list[str] | None:
             "--disable-partner-nodes",
             "--disable-api-nodes",
         ]
+    if kind == "inference":
+        config = json.loads((RUNTIME / "application.json").read_text())
+        model = config["model"]
+        executable = shutil.which("vllm", path="/usr/local/bin:/usr/bin")
+        if not executable:
+            _log("The qualified vLLM executable is unavailable")
+            return None
+        return [
+            executable, "serve", f"/opt/coresome/models/{model}", "--served-model-name", model,
+            "--host", "127.0.0.1", "--port", "8899", "--tensor-parallel-size", "2",
+            "--dtype", "float16", "--max-model-len", str(config["context"]),
+            "--max-num-seqs", "8", "--gpu-memory-utilization", "0.87", "--cpu-offload-gb", "0",
+            "--enforce-eager", "--disable-uvicorn-access-log",
+        ]
     if kind == "ollama":
         executable = Path("/usr/bin/ollama")
         if not executable.is_file():
@@ -119,7 +135,7 @@ def _application_server_command(kind: str) -> list[str] | None:
     # Launch that exact verified copy so image releases cannot drift from the
     # application bridge or leave generic images without the helper.
     script = Path("/run/coresome/application_server.py")
-    if not kind or not script.is_file():
+    if not kind or kind == "inference" or not script.is_file():
         return None
     return ["/usr/bin/python3", "-I", str(script)]
 
@@ -216,10 +232,30 @@ def main() -> int:
                 and application_command is not None
                 and now >= application_retry_at
             ):
+                application_env = None
+                if application_kind == "inference":
+                    application_env = {
+                        **{key: value for key, value in os.environ.items()
+                           if key in {"PATH", "LD_LIBRARY_PATH", "LANG", "CUDA_HOME", "HOME",
+                                      "HF_HOME", "VLLM_CACHE_ROOT", "CUDA_CACHE_PATH", "TRITON_CACHE_DIR",
+                                      "NCCL_DEBUG", "PYTORCH_CUDA_ALLOC_CONF", "CUDA_VISIBLE_DEVICES",
+                                      "NVIDIA_VISIBLE_DEVICES", "NVIDIA_DRIVER_CAPABILITIES"}},
+                        "PATH": "/usr/local/cuda/bin:/usr/local/nvidia/bin:/usr/local/bin:/usr/bin:/bin",
+                        "HOME": "/root",
+                        "VLLM_API_KEY": (RUNTIME / "inference-token").read_text().strip(),
+                        "HF_HUB_OFFLINE": "1",
+                        "TRANSFORMERS_OFFLINE": "1",
+                        "VLLM_NO_USAGE_STATS": "1",
+                        "USE_HUB_KERNELS": "NO",
+                    }
                 application = subprocess.Popen(
                     application_command,
                     cwd="/workspace",
+                    env=application_env,
                     stdin=subprocess.DEVNULL,
+                    # Avoid engine error paths recording inference content in customer-visible logs.
+                    stdout=subprocess.DEVNULL if application_env else None,
+                    stderr=subprocess.DEVNULL if application_env else None,
                 )
                 application_backoff = 1.0
             if application is not None and application.poll() is not None:

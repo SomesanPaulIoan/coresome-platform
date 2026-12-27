@@ -25,6 +25,7 @@ from coresome.alerting import (
     validate_settings,
 )
 from coresome.common import utc_iso
+from coresome.inference_profiles import inference_origin, matched_profile
 from coresome.database import Database
 from coresome.included_resources import (
     GIB,
@@ -10727,6 +10728,11 @@ class CommercialService:
             "qualification_id": json.loads(
                 row["qualification_json"] or "{}"
             ).get("qualification_id"),
+            "inference_api_supported": bool(
+                inference_origin(self.config)
+                and json.loads(row["qualification_json"] or "{}").get("managed_inference") is True
+                and matched_profile(row["model_id"], json.loads(row["qualification_json"]), row["gpu_count"])
+            ),
             "location_id": deployment_location["location_id"],
             "location": deployment_location["location"],
             "created_at": self._iso(row["created_at"]),
@@ -12219,6 +12225,17 @@ class CommercialService:
                     capabilities = json.loads(capabilities_json or "[]")
                     if "application-proxy" not in capabilities:
                         capabilities_json = json.dumps([*capabilities, "application-proxy"])
+                if (
+                    inference_origin(self.config)
+                    and model_id in self.config["inference_api"].get("managed_profiles", ())
+                    and matched_profile(model_id, current_contract, gpu_count)
+                ):
+                    if env:
+                        raise ServiceError(
+                            400, "MANAGED_RUNTIME_ENV_UNSUPPORTED",
+                            "Managed inference uses the qualified runtime environment. Remove custom deployment variables.",
+                        )
+                    qualification_contract = {**qualification_contract, "managed_inference": True}
                 connection.execute(
                     """
                     INSERT INTO deployments(
@@ -12255,7 +12272,7 @@ class CommercialService:
                         current_template["template_version"],
                         accepted_image_digest,
                         json.dumps(
-                            current_decision.contract(dict(current_template)),
+                            qualification_contract,
                             sort_keys=True,
                         ),
                         workspace_path_id,

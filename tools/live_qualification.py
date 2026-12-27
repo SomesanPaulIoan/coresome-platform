@@ -1852,6 +1852,8 @@ def qualify_case(
     workload_diagnostics: Callable[[str, Path, str], dict[str, Any]] | None = None,
     persistent_output_probe: str | None = None,
     retain_unverified_measurement: Callable[[dict[str, Any]], None] | None = None,
+    managed_inference: bool = False,
+    persistence_timeout_s: float = 30,
 ) -> dict:
     overview = request_ok(bridge, "GET", "/api/v1/overview")[1]
     host = next(item for item in overview["hosts"] if item["host_id"] == rig)
@@ -1985,6 +1987,12 @@ def qualify_case(
     }
     if model_cache_revisions:
         contract["cache_revisions"] = model_cache_revisions
+    if managed_inference:
+        from coresome.inference_profiles import matched_profile
+
+        if matched_profile(model_id, contract, gpu_count) is None:
+            raise RuntimeError("The requested canary lacks an exact managed inference profile.")
+        contract["managed_inference"] = True
     name = f"qual-{suite}-{rig}-{gpu_count}g-{int(time.time())}"
     started = time.monotonic()
     _, created = request_ok(
@@ -2086,7 +2094,7 @@ def qualify_case(
             workload["runtime_diagnostics"] = workload_diagnostics(rig, audit_key, deployment_id)
         if persistent_output_probe is not None:
             output_before = remote_script(
-                private_key, deployment, persistent_output_probe, known_hosts, timeout=30,
+                private_key, deployment, persistent_output_probe, known_hosts, timeout=persistence_timeout_s,
             )
             path = f"/api/v1/instances/{deployment_id}"
             request_ok(bridge, "POST", path + "/stop")
@@ -2107,7 +2115,7 @@ def qualify_case(
             deployment = wait_for(ready_instance, timeout=300, label=f"{name} READY after Start")
             restart_fingerprint = verify_instance_host_key(private_key, deployment, known_hosts)
             output_after = remote_script(
-                private_key, deployment, persistent_output_probe, known_hosts, timeout=30,
+                private_key, deployment, persistent_output_probe, known_hosts, timeout=persistence_timeout_s,
             )
             if restart_fingerprint != fingerprint or output_before != output_after:
                 raise RuntimeError("instance connection identity or generated outputs changed across Stop/Start")

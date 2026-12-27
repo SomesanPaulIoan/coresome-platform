@@ -34,6 +34,7 @@ from .clients import (
     ServiceClientError,
 )
 from .config import load_config
+from .inference import InferenceGateway
 from .public_ssh import PublicSshBroker
 from .ssh import (
     LeaseManager,
@@ -189,6 +190,7 @@ class GatewayRuntime:
         self.store = store
         self.commercial = commercial
         self.leases = leases
+        self.inference = InferenceGateway(config, commercial, leases)
         self._lock = threading.RLock()
         self._authorization_cache: dict[
             str, tuple[float, dict[str, Any]]
@@ -220,6 +222,8 @@ class GatewayRuntime:
             try:
                 self.store.cleanup_expired()
                 self._prune_rate_limits()
+                if self.inference.enabled:
+                    self.leases.prune_expired("inference:")
                 now = time.time()
                 with self._lock:
                     self._application_archives = {
@@ -816,12 +820,22 @@ class Handler(BaseHTTPRequestHandler):
             frame=frame,
         )
 
+    def handle_expect_100(self) -> bool:
+        if self.role == "jupyter" and self.path.startswith("/inference/"):
+            self.close_connection = True
+            self.send_error_json(400, "INVALID_REQUEST", "Use a fixed-length JSON request.")
+            return False
+        return super().handle_expect_100()
+
     def do_HEAD(self) -> None:
         self.do_GET()
 
     def do_GET(self) -> None:
         parsed = urllib.parse.urlsplit(self.path)
         path = parsed.path
+        if self.role == "jupyter" and path.startswith("/inference/"):
+            self.runtime.inference.serve(self)
+            return
         try:
             if path == "/healthz":
                 self.send_json(
@@ -894,6 +908,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def _handle_write(self, method: str) -> None:
         path = urllib.parse.urlsplit(self.path).path
+        if self.role == "jupyter" and path.startswith("/inference/"):
+            self.runtime.inference.serve(self)
+            return
         try:
             if path.startswith("/internal/"):
                 self._handle_internal(method, path)
