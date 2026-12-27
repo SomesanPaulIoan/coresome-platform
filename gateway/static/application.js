@@ -522,7 +522,7 @@
           ? (meta.profile === "video"
             ? "Use the approved Wan text-to-video workflow on your allocated GPU."
             : "Use the approved image generation and editing workflows on your allocated GPU.")
-          : meta.kind === "training" ? "Prepare a dataset, train a LoRA adapter and keep checkpoints in your encrypted workspace."
+          : meta.kind === "training" ? "Prepare a dataset, train an adapter and keep checkpoints in your encrypted workspace."
           : "Download a supported model, chat in your browser, or use the loopback API in Web Terminal.";
       const status = $("status");
       status.textContent = meta.upstream_healthy ? "Application ready" : "Starting application";
@@ -531,6 +531,8 @@
         : meta.kind === "training" ? "Configure training" : "Chat with Ollama";
       if (meta.kind === "training") {
         $("setup-description").textContent = "Validate your data before starting a run.";
+        const method = meta.workflows?.includes("qlora") ? "QLoRA" : "LoRA";
+        $("training-start").textContent = `Start ${method} training`;
         if (!trainingLoaded) $("result-panel").replaceChildren(el("p", "Dataset preview and training progress appear here."));
       }
       renderModels();

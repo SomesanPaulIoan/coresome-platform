@@ -1178,7 +1178,7 @@ class CreatorQueue:
     def _generate(self, job, stage):
         job_id, settings = job["id"], job["settings"]
         self._wait_until_idle(job_id)
-        if self.model == caps.A14B:
+        if self.model in (caps.A14B, *caps.A14B_BLACKWELL.values()):
             return self._generate_managed(job_id, settings, stage, "creator_a14b.py")
         input_name = "creator-" + job_id + ".png"
         prepared = self.base / "input" / input_name
@@ -1234,8 +1234,11 @@ class CreatorQueue:
         self._check(job_id, space=True)
         worker = Path(__file__).with_name(filename)
         deadline = time.monotonic() + 1800
+        command = [sys.executable, "-I", "-B", str(worker), str(stage)]
+        if filename == "creator_a14b.py":
+            command.append(self.model)
         with subprocess.Popen(
-            [sys.executable, "-I", "-B", str(worker), str(stage)], stdin=subprocess.PIPE,
+            command, stdin=subprocess.PIPE,
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         ) as process:
             try:

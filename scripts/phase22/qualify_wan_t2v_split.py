@@ -22,10 +22,31 @@ PROMPT = ("An original miniature amber-glass lighthouse on a teal basalt island,
           "at dusk. Gentle swells move through pale silver mist as the camera glides slowly toward the island. "
           "Leave space above and below the lighthouse. Warm light reflects in the nearby water.")
 
+PERSISTENCE_PROBE = """
+import hashlib
+import json
+import sqlite3
+from pathlib import Path
+
+root = Path("/workspace")
+project_db = root / ".coresome-creator/studio.sqlite3"
+outputs = {}
+for file in (root / "ComfyUI/output/creator-studio").glob("*.mp4"):
+    with file.open("rb") as source:
+        outputs[file.name] = hashlib.file_digest(source, "sha256").hexdigest()
+with sqlite3.connect(project_db.as_uri() + "?mode=ro", uri=True) as db:
+    projects = db.execute("SELECT id, version, data FROM projects").fetchall()
+if len(outputs) != 1 or len(projects) != 1:
+    raise RuntimeError("The exact generated output and its project must persist.")
+outputs["creator-project-state"] = hashlib.sha256(json.dumps(projects).encode()).hexdigest()
+print("CORESOME_QUALIFICATION_JSON=" + json.dumps({"outputs": outputs}))
+"""
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--gpu-count", type=int, choices=(5, 6), required=True)
+    parser.add_argument("--managed", action="store_true", help="Exercise the Creator Studio candidate routes.")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--wait", type=int, default=120, help="Wait for post-cleanup capacity reports, up to 300 seconds.")
     args = parser.parse_args()
@@ -33,10 +54,14 @@ def main():
         parser.error("The capacity wait must be between 1 and 300 seconds.")
     if args.output.exists():
         parser.error("Choose an empty evidence path.")
-    modules = {name: (ROOT / "coresome" / f"{name}.py").read_text()
-               for name in ("creator_capabilities", "creator_wan_i2v", "creator_media")}
-    worker = Path(__file__).with_name("probe_wan_t2v_split.py").read_text()
-    probe = (f"EXPECTED_DEVICES={args.gpu_count}\nMODULES={modules!r}\nPROMPT={PROMPT!r}\n"
+    names = ("creator_capabilities", "creator_wan_i2v", "creator_media")
+    if args.managed:
+        names += ("application_server", "creator_a14b", "creator_queue", "creator_qwen_image",
+                  "creator_storyboard", "creator_storyboard_cpu")
+    modules = {name: (ROOT / "coresome" / f"{name}.py").read_text() for name in names}
+    worker = Path(__file__).with_name("probe_wan_t2v_managed.py" if args.managed
+                                      else "probe_wan_t2v_split.py").read_text()
+    probe = (f"EXPECTED_DEVICES={args.gpu_count}\nGPU_COUNT={args.gpu_count}\nMODULES={modules!r}\nPROMPT={PROMPT!r}\n"
              f"NEGATIVE={'text, watermark, abrupt cuts, visual distortion'!r}\nSEED=27101\n" + worker)
     compile(probe, "wan-t2v-split", "exec")
     pins = {item: json.loads((ROOT / "models/candidates" / (item + ".json")).read_bytes())["revision"]
@@ -69,7 +94,9 @@ def main():
                 template_version="phase5s", cuda_version="12.8", suite="wan-t2v-layer-split",
                 rig="rig3", gpu_models=["NVIDIA GeForce RTX 5080"], gpu_count=args.gpu_count,
                 model_cache_ids=list(CACHE_IDS), model_cache_revisions=pins, custom_script=probe,
-                workload_timeout_s=900,
+                workload_timeout_s=1050 if args.managed else 900,
+                model_id="comfyui-video-wan22-t2v-a14b-fp8" if args.managed else None,
+                persistent_output_probe=PERSISTENCE_PROBE if args.managed else None,
             )
     finally:
         bridge.close()
@@ -85,6 +112,8 @@ def main():
     result["preflight_target_claims"] = 0
     result["cache_revisions"] = pins
     result["worker_sha256"] = hashlib.sha256(worker.encode()).hexdigest()
+    result["source_sha256"] = {name: hashlib.sha256(source.encode()).hexdigest() for name, source in modules.items()}
+    result["managed_candidate_routes"] = args.managed
     result["benchmark_protocol"] = "wan-a14b-lighthouse-832x480-49f-20steps"
     result["hourly_gpu_offer_usd"] = round(args.gpu_count * 0.27, 2)
     result["estimated_processing_charge_usd"] = round(result["hourly_gpu_offer_usd"] * workload["elapsed_seconds"] / 3600, 4)

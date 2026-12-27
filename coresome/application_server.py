@@ -372,8 +372,9 @@ def _training_studio():
                     import training_studio
                 finally:
                     sys.path.pop(0)
-            TRAINING = training_studio.TrainingStudio(WORKSPACE / "Training",
-                                                      Path(__file__).with_name("finetune_lora.py"))
+            TRAINING = training_studio.TrainingStudio(
+                WORKSPACE / "Training", Path(__file__).with_name("finetune_lora.py"), method=_training_method(),
+            )
         return TRAINING
 
 
@@ -521,16 +522,29 @@ def _creator_selected() -> bool:
     return _studio_enabled()
 
 
-def _studio_enabled() -> bool:
+def _application_config() -> dict:
     try:
         config = json.loads(Path("/run/coresome/application.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return False
-    return config.get("creator_studio") is True
+        return {}
+    return config if isinstance(config, dict) else {}
+
+
+def _studio_enabled() -> bool:
+    return _application_config().get("creator_studio") is True
+
+
+def _training_method() -> str:
+    return _application_config().get("training_method", "lora")
 
 
 def _creator_model() -> str:
-    return creator_capabilities.STUDIO_MODELS[os.environ["CORESOME_SELECTED_MODEL_ID"]]
+    model = creator_capabilities.STUDIO_MODELS[os.environ["CORESOME_SELECTED_MODEL_ID"]]
+    if model == creator_capabilities.A14B:
+        configured = _application_config().get("creator_model")
+        if configured in creator_capabilities.A14B_BLACKWELL.values():
+            return configured
+    return model
 
 
 def _qwen_image_selected() -> bool:
@@ -1614,7 +1628,7 @@ def _meta() -> dict[str, Any]:
     usage = shutil.disk_usage(WORKSPACE)
     if _kind() == "training":
         return {
-            "kind": "training", "name": "Training Studio", "models": [], "workflows": ["lora"],
+            "kind": "training", "name": "Training Studio", "models": [], "workflows": [_training_method()],
             "upstream_healthy": _healthy(),
             "storage": {"total_bytes": usage.total, "used_bytes": usage.used, "free_bytes": usage.free},
         }
@@ -1654,7 +1668,7 @@ def _meta() -> dict[str, Any]:
             model = _creator_model()
             capability = _creator_controls(model)
             image_only = model == creator_wan_i2v.MODEL
-            ready = creator_wan_i2v.cache_ready() if image_only else creator_a14b.cache_ready()
+            ready = creator_wan_i2v.cache_ready() if image_only else creator_a14b.cache_ready(model)
             workflows = ["image_to_video"] if image_only else ["text_to_video"]
             return {
                 "kind": "comfyui", "name": "Creator Studio", "creator_studio": capability,

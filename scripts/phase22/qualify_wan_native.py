@@ -57,7 +57,12 @@ def preflight(bridge, caches, wait_seconds):
         if any(cache.get(name, {}).get("state") != "ready" or cache[name]["revision"] != revision
                for name, revision in caches.items()):
             raise RuntimeError("The exact existing Wan cache revisions are unavailable.")
-        if host["status"] == "ONLINE" and host["scheduling_enabled"] and len(free) >= 4 and not claims:
+        storage = host["storage"]
+        eligible = set(storage.get("included_eligible_gpu_uuids") or ())
+        if (host["status"] == "ONLINE" and host["scheduling_enabled"] and not claims
+                and len([gpu for gpu in free if gpu["uuid"] in eligible]) >= 4
+                and int(storage.get("included_vcpus_per_gpu") or 0) > 0
+                and int(storage.get("included_workspace_gib_per_gpu") or 0) > 0):
             return {"active_instances": overview["summary"]["instances_active"], "rig2_claims": len(claims),
                     "rig2_available_rtx4090": len(free)}
         if time.monotonic() >= deadline:
@@ -133,6 +138,7 @@ def main():
             "gpu temperature reached": "GPU temperature safety limit reached",
             "native worker elapsed-time limit": "Native worker elapsed-time limit reached",
             "included ssd capacity changed": "Included SSD changed before reservation",
+            "complete included-resource offer": "The scheduler had not refreshed the included-resource offer",
             "mining restoration": "Test workload cleanup did not pass the miner reconciliation check",
             "timeout": "Qualification timeout",
             "timed out": "Qualification timeout",

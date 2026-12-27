@@ -29,7 +29,7 @@ from .network_policy import (
     ensure_instance_rate_limit,
     remove_instance_rate_limit,
 )
-from .creator_capabilities import qualified_scope as creator_qualified_scope
+from .creator_capabilities import runtime_config as creator_runtime_config
 from .state import AgentState
 from .storage import LocalEncryptedStorage, StorageError
 from .template_qualification import (
@@ -1208,16 +1208,35 @@ class InstancesManager:
     def _application_kind(spec: dict[str, Any]) -> str:
         contract = spec.get("template_qualification") or {}
         template_id = str(contract.get("template_id") or "")
-        if (template_id == "pytorch-finetune" and contract.get("registry_digest") ==
-                "sha256:a355091411dacb45f1ada84689be0fdd9efb97f852199c1e194d5b696ac70040"
-                and contract.get("gpu_model") == "NVIDIA GeForce RTX 5080"
-                and spec.get("image_id") == "sha256:0c81c93f654fab9d4928edc9879624d3b5be7efa6173095ad3a76e41a70fe776"
-                and len(set(spec.get("gpu_uuids") or ())) == 1
-                and contract.get("signature_required") is True and contract.get("sbom_required") is True
-                and any(item.get("cache_id") == "qwen3-0.6b" and item.get("revision") ==
-                        "c1899de289a04d12100db370d81485cdf75e47ca" for item in spec.get("model_cache_mounts") or ())):
+        if template_id == "pytorch-finetune" and InstancesManager._training_method(spec):
             return "training"
         return APPLICATION_TEMPLATE_KINDS.get(template_id, "")
+
+    @staticmethod
+    def _training_method(spec: dict[str, Any]) -> str:
+        contract = spec.get("template_qualification") or {}
+        if (contract.get("template_id") != "pytorch-finetune"
+                or len(set(spec.get("gpu_uuids") or ())) != 1
+                or contract.get("signature_required") is not True or contract.get("sbom_required") is not True
+                or not any(item.get("cache_id") == "qwen3-0.6b" and item.get("revision") ==
+                           "c1899de289a04d12100db370d81485cdf75e47ca" for item in spec.get("model_cache_mounts") or ())):
+            return ""
+        image = spec.get("image_id")
+        manifest = contract.get("registry_digest")
+        gpu = contract.get("gpu_model")
+        replacement = "sha256:adfcc1b95474ccd0e593174ba508fc86a051dca196fbbfb2ec521fe20d10b174"
+        if (manifest == replacement and int(spec.get("memory_mb") or 0) >= 16384
+                and contract.get("template_version") == "phase5s" and contract.get("cuda_version") == "12.8"):
+            if gpu == "NVIDIA GeForce RTX 4080 SUPER" and image == replacement and int(spec.get("vcpus") or 0) >= 7:
+                return "qlora"
+            if (gpu == "NVIDIA GeForce RTX 5080" and int(spec.get("vcpus") or 0) >= 8
+                    and image == "sha256:d6fdc54f77dadf7907304289f84a437b215b028636490370183553d5e9c1fc39"):
+                return "lora"
+        if (manifest == "sha256:a355091411dacb45f1ada84689be0fdd9efb97f852199c1e194d5b696ac70040"
+                and gpu == "NVIDIA GeForce RTX 5080"
+                and image == "sha256:0c81c93f654fab9d4928edc9879624d3b5be7efa6173095ad3a76e41a70fe776"):
+            return "lora"
+        return ""
 
     @staticmethod
     def _training_helper_source(name: str) -> Path:
@@ -1228,6 +1247,8 @@ class InstancesManager:
     def _application_profile(spec: dict[str, Any]) -> str:
         contract = spec.get("template_qualification") or {}
         template_id = str(contract.get("template_id") or "")
+        if template_id == "pytorch-finetune":
+            return InstancesManager._training_method(spec)
         return APPLICATION_TEMPLATE_PROFILES.get(template_id, "")
 
     @staticmethod
@@ -1326,7 +1347,7 @@ class InstancesManager:
         application_kind: str = "",
         application_profile: str = "",
         model_cache_mounts: list[dict[str, Any]] | None = None,
-        creator_enabled: bool = False,
+        creator_config: dict[str, Any] | None = None,
     ) -> str:
         runtime = Path(paths["runtime_dir"])
         runtime.mkdir(mode=0o700, exist_ok=True, parents=False)
@@ -1437,9 +1458,9 @@ class InstancesManager:
             (runtime / "jupyter_server_config.py").unlink(missing_ok=True)
         application_config = runtime / "application.json"
         if application_kind:
-            configured = {"kind": application_kind}
-            if creator_enabled:
-                configured["creator_studio"] = True
+            configured = {"kind": application_kind, **(creator_config or {})}
+            if application_kind == "training" and application_profile == "qlora":
+                configured["training_method"] = "qlora"
             self._atomic_runtime_write(
                 application_config,
                 (json.dumps(configured, sort_keys=True) + "\n").encode("utf-8"),
@@ -2028,9 +2049,11 @@ class InstancesManager:
                 configured = json.loads(
                     application_config.read_text(encoding="utf-8")
                 )
-                expected_config = {"kind": application_kind}
-                if creator_qualified_scope(self.config.get("host_id"), spec):
-                    expected_config["creator_studio"] = True
+                expected_config = {
+                    "kind": application_kind, **creator_runtime_config(self.config.get("host_id"), spec),
+                }
+                if application_kind == "training" and self._application_profile(spec) == "qlora":
+                    expected_config["training_method"] = "qlora"
                 if configured != expected_config:
                     raise WorkloadError(
                         "application runtime configuration diverges from template"
@@ -2939,7 +2962,7 @@ class InstancesManager:
             jupyter_enabled=self._jupyter_enabled(spec),
             application_kind=self._application_kind(spec),
             application_profile=self._application_profile(spec),
-            creator_enabled=creator_qualified_scope(self.config.get("host_id"), spec),
+            creator_config=creator_runtime_config(self.config.get("host_id"), spec),
             model_cache_mounts=spec.get("model_cache_mounts") or [],
         )
         if self._jupyter_enabled(spec):
@@ -3164,7 +3187,7 @@ class InstancesManager:
             jupyter_enabled=self._jupyter_enabled(provision_spec),
             application_kind=self._application_kind(provision_spec),
             application_profile=self._application_profile(provision_spec),
-            creator_enabled=creator_qualified_scope(self.config.get("host_id"), provision_spec),
+            creator_config=creator_runtime_config(self.config.get("host_id"), provision_spec),
             model_cache_mounts=provision_spec.get("model_cache_mounts") or [],
         )
         provision_spec["runtime_ssh_profile_version"] = (
@@ -3611,7 +3634,7 @@ class InstancesManager:
                             jupyter_enabled=self._jupyter_enabled(spec),
                             application_kind=self._application_kind(spec),
                             application_profile=self._application_profile(spec),
-                            creator_enabled=creator_qualified_scope(self.config.get("host_id"), spec),
+                            creator_config=creator_runtime_config(self.config.get("host_id"), spec),
                             model_cache_mounts=spec.get("model_cache_mounts") or [],
                         )
                         spec["runtime_ssh_profile_version"] = (
@@ -3653,7 +3676,7 @@ class InstancesManager:
                         jupyter_enabled=self._jupyter_enabled(spec),
                         application_kind=self._application_kind(spec),
                         application_profile=self._application_profile(spec),
-                        creator_enabled=creator_qualified_scope(self.config.get("host_id"), spec),
+                        creator_config=creator_runtime_config(self.config.get("host_id"), spec),
                         model_cache_mounts=spec.get("model_cache_mounts") or [],
                     )
                     spec["runtime_ssh_profile_version"] = (
@@ -3746,7 +3769,7 @@ class InstancesManager:
                         jupyter_enabled=self._jupyter_enabled(spec),
                         application_kind=self._application_kind(spec),
                         application_profile=self._application_profile(spec),
-                        creator_enabled=creator_qualified_scope(self.config.get("host_id"), spec),
+                        creator_config=creator_runtime_config(self.config.get("host_id"), spec),
                         model_cache_mounts=spec.get("model_cache_mounts") or [],
                     )
                     args = self._container_run_args(

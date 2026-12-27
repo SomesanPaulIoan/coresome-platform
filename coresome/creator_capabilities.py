@@ -11,6 +11,7 @@ WAN_SCOPE = "comfyui-video-wan22-ti2v-5b"
 A14B = "wan22-t2v-a14b-fp8"
 A14B_SCOPE = "comfyui-video-wan22-t2v-a14b-fp8"
 A14B_CACHE = "wan2.2-t2v-a14b-fp8"
+A14B_BLACKWELL = {5: "wan22-t2v-a14b-fp8-5gpu", 6: "wan22-t2v-a14b-fp8-6gpu"}
 STUDIO_MODELS = {WAN_SCOPE: WAN, A14B_SCOPE: A14B, creator_wan_i2v.SCOPE: creator_wan_i2v.MODEL}
 
 WAN_IMAGE = "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488"
@@ -48,6 +49,20 @@ def qualified_scope(host, spec):
     model = STUDIO_MODELS.get(spec.get("model_id"))
     if model is None:
         return False
+    gpu_count = len(set(spec.get("gpu_uuids") or ()))
+    if model == A14B and host == "rig3":
+        return (
+            gpu_count in A14B_BLACKWELL
+            and spec.get("image_id") == CLASSIC_CREATIVE_IMAGE
+            and contract.get("registry_digest") == WAN_IMAGE
+            and contract.get("template_id") == "comfyui-video"
+            and contract.get("gpu_model") == "NVIDIA GeForce RTX 5080"
+            and _signed_creative_runtime(contract)
+            and int(spec.get("memory_mb") or 0) >= 16384 * gpu_count
+            and int(spec.get("vcpus") or 0) >= 7 * gpu_count
+            and revisions.get(A14B_CACHE) == WAN_REVISION
+            and revisions.get(creator_wan_i2v.CACHE) == creator_wan_i2v.REVISION
+        )
     gpu_count, min_cpu, min_memory = (4, 32, 81920) if model == A14B else (1, 8, 20480)
     needed_caches = {"wan2.2-ti2v-5b": WAN_REVISION}
     if model == A14B:
@@ -71,6 +86,15 @@ def _signed_creative_runtime(contract):
         contract.get("driver_min") == "580.178.04" and contract.get("driver_max_exclusive") == "581.0.0"
         and contract.get("signature_required") is True and contract.get("sbom_required") is True
     )
+
+
+def runtime_config(host, spec):
+    if not qualified_scope(host, spec):
+        return {}
+    config = {"creator_studio": True}
+    if host == "rig3" and spec.get("model_id") == A14B_SCOPE:
+        config["creator_model"] = A14B_BLACKWELL[len(set(spec["gpu_uuids"]))]
+    return config
 
 
 # Native inference and encoded output are independent. Post-processing never
@@ -119,13 +143,17 @@ def capability(model, *, studio=False):
         return {"alignment": 64, "minimum": size, "maximum": size, "default": size, "fps": None,
                 "presets": [_preset("1:1", "Square", size, size)], "fixed_steps": creator_qwen_image.STEPS,
                 "image_conditioning": False}
-    if model == A14B:
+    if model == A14B or model in A14B_BLACKWELL.values():
+        native = A14B_NATIVE if model == A14B else {(832, 480): (49,)}
+        presets = [_preset(*preset) for preset in WAN_ASPECTS
+                   if preset[0] in ("16:9", "9:16") and preset[2] in native]
+        if model == A14B:
+            presets.extend((_preset("9:16 Compact", "Vertical", (384, 672), (378, 672)),
+                            _preset("16:9 HD", "720p landscape", (1280, 720), (1280, 720))))
         return {
             "alignment": 32, "default": (832, 480), "fps": 16, "default_frames": 49,
-            "native_sizes": [{"size": size, "frames": frames} for size, frames in A14B_NATIVE.items()],
-            "presets": [*(_preset(*preset) for preset in WAN_ASPECTS if preset[0] in ("16:9", "9:16")),
-                        _preset("9:16 Compact", "Vertical", (384, 672), (378, 672)),
-                        _preset("16:9 HD", "720p landscape", (1280, 720), (1280, 720))],
+            "native_sizes": [{"size": size, "frames": frames} for size, frames in native.items()],
+            "presets": presets,
             "name": "Wan 2.2 T2V-A14B FP8", "image_conditioning": False, "fixed_steps": 20,
         }
     if model == WAN and studio:
@@ -166,7 +194,7 @@ def dimensions(model, body, *, studio=False):
     caps = capability(model, studio=studio)
     width = integer(body.get("width", caps["default"][0]), "Width")
     height = integer(body.get("height", caps["default"][1]), "Height")
-    if studio or model in (A14B, creator_wan_i2v.MODEL):
+    if studio or model in (A14B, creator_wan_i2v.MODEL, *A14B_BLACKWELL.values()):
         native = {tuple(entry["size"]): entry["frames"] for entry in caps["native_sizes"]}
         allowed = native.get((width, height))
         if not allowed:

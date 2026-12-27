@@ -85,6 +85,30 @@ class CreatorCapabilitiesTests(unittest.TestCase):
             self.assertFalse(caps.qualified_scope("rig2", {**spec, **change}))
         self.assertFalse(caps.qualified_scope("rig3", spec))
 
+    def test_blackwell_t2v_scope_exposes_only_its_measured_native_preset(self):
+        mounts = [{"cache_id": name, "revision": revision} for name, revision in
+                  ((caps.A14B_CACHE, caps.WAN_REVISION), (creator_wan_i2v.CACHE, creator_wan_i2v.REVISION))]
+        for count, model in caps.A14B_BLACKWELL.items():
+            spec = {
+                "model_id": caps.A14B_SCOPE, "gpu_uuids": list(map(str, range(count))),
+                "image_id": caps.CLASSIC_CREATIVE_IMAGE, "model_cache_mounts": mounts,
+                "vcpus": 7 * count, "memory_mb": 16384 * count,
+                "template_qualification": {
+                    "template_id": "comfyui-video", "registry_digest": caps.WAN_IMAGE,
+                    "driver_min": "580.178.04", "driver_max_exclusive": "581.0.0",
+                    "gpu_model": "NVIDIA GeForce RTX 5080", "signature_required": True, "sbom_required": True,
+                },
+            }
+            self.assertEqual(caps.runtime_config("rig3", spec), {"creator_studio": True, "creator_model": model})
+            self.assertEqual(caps.runtime_config("rig4", spec), {})
+            self.assertEqual(caps.runtime_config("rig3", {**spec, "model_cache_mounts": mounts[:1]}), {})
+            self.assertEqual(caps.runtime_config("rig3", {**spec, "gpu_uuids": ["one"] * count}), {})
+            self.assertEqual(caps.capability(model)["native_sizes"], [{"size": (832, 480), "frames": (49,)}])
+            with self.assertRaises(ValueError):
+                caps.studio_resolution({"aspect": "9:16", "length": 81}, model)
+            with self.assertRaises(ValueError):
+                caps.studio_resolution({"aspect": "16:9", "length": 121}, model)
+
 
 class CreatorQueueTests(unittest.TestCase):
     def setUp(self):

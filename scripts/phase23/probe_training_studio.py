@@ -37,13 +37,15 @@ def main():
         root = Path(temporary)
         for name, source in SOURCES.items():
             (root / name).write_text(source)
-        process = subprocess.Popen([sys.executable, "-B", "-c",
-                                    "import application_server as app; app.APP_PORT=8902; app.main()"],
+        application = ("import application_server as app; app.APP_PORT=8902; "
+                       f"app._application_config=lambda: {{'training_method': {MODE!r}}}; app.main()")
+        process = subprocess.Popen([sys.executable, "-B", "-c", application],
                                    cwd=root, env={**os.environ, "CORESOME_APPLICATION_KIND": "training"})
         try:
             for attempt in range(20):
                 try:
-                    if request("/api/meta")["upstream_healthy"]:
+                    meta = request("/api/meta")
+                    if meta["upstream_healthy"] and meta["workflows"] == [MODE]:
                         break
                 except OSError:
                     pass
@@ -60,7 +62,7 @@ def main():
             validation = request("/api/training/dataset", run)
             assert validation["training_rows"] == 26 and validation["validation_rows"] == 6 and validation["invalid"] == 0
             response = request("/api/training/runs", run)
-            assert response["state"] == "running"
+            assert response["state"] == "running" and response["method"].lower() == MODE
             assert request("/api/training/runs", run)["id"] == response["id"]
             route = "/api/training/runs/" + response["id"]
             wait(route, lambda record: record.get("progress", {}).get("step", 0) >= 2, 120)
@@ -74,7 +76,7 @@ def main():
             assert metrics["global_step"] == 20 and metrics["resumed_from"] and len(adapter) == metrics["adapter_bytes"]
             validation.pop("preview", None)
             print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
-                "guided_routes": True, "dataset": validation, "mode": "lora", "precision": "FP16",
+                "guided_routes": True, "dataset": validation, "mode": MODE, "precision": "FP16",
                 "max_length": 128, "batch_size": 1, "gradient_accumulation": 2,
                 "interrupted_at_step": interrupted["result"]["global_step"],
                 "resumed_from": Path(metrics["resumed_from"]).name, "final_step": metrics["global_step"],

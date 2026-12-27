@@ -46,8 +46,8 @@ def main():
                 or published["image_publication_blockers"] != 0):
             raise RuntimeError("The replacement image must have a verified immutable signature and SPDX attestation.")
         repository = "phase23/pytorch-cuda-finetune-remediated"
-    if args.guided and mode != "lora":
-        parser.error("The guided candidate targets the Blackwell LoRA scope.")
+    if args.guided and mode == "qlora" and args.publication is None:
+        parser.error("Guided QLoRA qualification requires the signed Ada replacement image.")
     if args.ddp and (args.guided or args.scope != "blackwell-lora" or args.publication is None):
         parser.error("DDP qualification requires the signed Blackwell LoRA image.")
     revision = json.loads((ROOT / "models/cache/qwen3-0.6b.json").read_text())["revision"]

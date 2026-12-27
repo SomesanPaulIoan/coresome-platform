@@ -10597,7 +10597,7 @@ class CommercialService:
             application_kind
             and "application-proxy" in capabilities
             and template_metadata
-            and template_metadata["application_browser_mode"] == "guided"
+            and (template_metadata["application_browser_mode"] == "guided" or application_kind == "training")
         )
         workspace = {
             "available": workspace_ready or files_available,
@@ -10636,7 +10636,9 @@ class CommercialService:
                     "name": template_metadata["name"],
                     "summary": template_metadata["application_summary"],
                     "action_label": (
-                        "Open Creator Studio"
+                        "Open Training Studio"
+                        if application_kind == "training"
+                        else "Open Creator Studio"
                         if (selected_model or {}).get("id") in {
                             "comfyui-video-wan22-ti2v-5b", "comfyui-video-wan22-t2v-a14b-fp8",
                             "comfyui-image-qwen-image-2512-fp8",
@@ -12211,6 +12213,12 @@ class CommercialService:
                             base_name=self._instance_name_base(template["id"]),
                             now=now,
                         )
+                capabilities_json = current_template["capabilities_json"]
+                selected_limits = (model_snapshot.get("configuration") or {}).get("limits", {})
+                if template_id == "pytorch-finetune" and selected_limits.get("guided_training") is True:
+                    capabilities = json.loads(capabilities_json or "[]")
+                    if "application-proxy" not in capabilities:
+                        capabilities_json = json.dumps([*capabilities, "application-proxy"])
                 connection.execute(
                     """
                     INSERT INTO deployments(
@@ -12251,7 +12259,7 @@ class CommercialService:
                             sort_keys=True,
                         ),
                         workspace_path_id,
-                        current_template["capabilities_json"],
+                        capabilities_json,
                         model_id or None,
                         json.dumps(model_snapshot, sort_keys=True),
                         str(model_snapshot.get("cache_id") or "") or None,

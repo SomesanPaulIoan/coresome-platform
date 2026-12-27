@@ -90,9 +90,12 @@ def _options(body):
 
 
 class TrainingStudio:
-    def __init__(self, base, trainer):
+    def __init__(self, base, trainer, *, method="lora"):
+        if method not in ("lora", "qlora"):
+            raise ValueError("The training method is unavailable for this instance.")
         self.base = Path(base)
         self.trainer = Path(trainer)
+        self.method = method
         self.lock = threading.RLock()
         self.process = None
         self.active_id = None
@@ -197,7 +200,8 @@ class TrainingStudio:
             dataset = "dataset" + suffix
             (root / dataset).write_bytes(data)
             run = {"id": run_id, "options": options, "dataset": dataset, "dataset_sha256": fingerprint,
-                   "model": "Qwen3 0.6B", "base_revision": MODEL_REVISION, "method": "LoRA",
+                   "model": "Qwen3 0.6B", "base_revision": MODEL_REVISION,
+                   "method": "QLoRA" if self.method == "qlora" else "LoRA",
                    "created_at": time.time(), "state": "starting"}
             self._launch(root, run, resume=False)
             return run
@@ -237,9 +241,11 @@ class TrainingStudio:
 
     def _launch(self, root, run, *, resume):
         options = run["options"]
+        if run["method"].lower() != self.method:
+            raise ValueError("The checkpoint needs an instance with its original training method.")
         command = [
             sys.executable, "-B", "-c", CHILD, str(os.getpid()), str(self.trainer),
-            "--dataset", str(root / run["dataset"]), "--mode", "lora", "--model-path", str(MODEL),
+            "--dataset", str(root / run["dataset"]), "--mode", self.method, "--model-path", str(MODEL),
             "--output-dir", str(root / "output"), "--max-steps", str(options["steps"]),
             "--save-steps", str(options["checkpoint_steps"]), "--max-length", str(options["sequence_length"]),
             "--rank", str(options["rank"]), "--learning-rate", str(options["learning_rate"]),
