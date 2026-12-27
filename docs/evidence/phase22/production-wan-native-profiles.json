@@ -1,0 +1,125 @@
+{
+  "suite": "wan-a14b-native-profile",
+  "rig": "rig2",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_count": 4,
+  "requested_resources": {
+    "vcpus": 32,
+    "memory_mb": 81920,
+    "storage_gb": 452
+  },
+  "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+  "model_cache_ids": [
+    "wan2.2-ti2v-5b",
+    "wan2.2-t2v-a14b-fp8"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "provisioning_seconds": 92.056,
+  "unrelated_miners_verified": 1,
+  "power_limits_unchanged": true,
+  "workload": {
+    "native_sizes": [
+      {
+        "frames": [
+          49,
+          121
+        ],
+        "size": [
+          832,
+          480
+        ]
+      },
+      {
+        "frames": [
+          81
+        ],
+        "size": [
+          480,
+          832
+        ]
+      },
+      {
+        "frames": [
+          161
+        ],
+        "size": [
+          384,
+          672
+        ]
+      },
+      {
+        "frames": [
+          49
+        ],
+        "size": [
+          1280,
+          720
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "16:9",
+        "label": "Landscape",
+        "native": [
+          832,
+          480
+        ],
+        "output": [
+          832,
+          468
+        ],
+        "processing": "center_crop"
+      },
+      {
+        "id": "9:16",
+        "label": "Vertical",
+        "native": [
+          480,
+          832
+        ],
+        "output": [
+          468,
+          832
+        ],
+        "processing": "center_crop"
+      },
+      {
+        "id": "9:16 Compact",
+        "label": "Vertical",
+        "native": [
+          384,
+          672
+        ],
+        "output": [
+          378,
+          672
+        ],
+        "processing": "center_crop"
+      },
+      {
+        "id": "16:9 HD",
+        "label": "720p landscape",
+        "native": [
+          1280,
+          720
+        ],
+        "output": [
+          1280,
+          720
+        ],
+        "processing": "native"
+      }
+    ],
+    "native_fps": 16,
+    "matches_qualified_matrix": true
+  },
+  "terminated": true
+}

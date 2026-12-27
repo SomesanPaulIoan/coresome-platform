@@ -1,0 +1,57 @@
+{
+  "suite": "creator-video-extension",
+  "rig": "rig2",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 8,
+    "memory_mb": 20480,
+    "storage_gb": 143
+  },
+  "model_id": "comfyui-video-wan22-ti2v-5b",
+  "model_cache_ids": [
+    "wan2.2-ti2v-5b",
+    "qwen3-0.6b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "provisioning_seconds": 82.852,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "workload": {
+    "deployed_creator_routes": false,
+    "candidate_creator_routes": true,
+    "confirmed_gpu_job_cancellation": true,
+    "extension_frames": 98,
+    "ambient_frames": 294,
+    "ambient_seconds": 12.25,
+    "stop_start": {
+      "workspace_storage_retained": true,
+      "ssh_identity_preserved": true,
+      "outputs_verified": 5,
+      "application_ready": true
+    }
+  },
+  "terminated": true,
+  "previous_host_claims": 0,
+  "previous_claim_identity_preserved": true,
+  "source_commit": "41d856227fe2f75c1050bbfbd884e3909578c8ba",
+  "source_sha256": {
+    "application_server.py": "102eb033a1b89bf3681a069a8340b89356b75de5f3f030350382a322d9af1066",
+    "creator_a14b.py": "6559723fd08ee33e9756cd25f84c5a48af12d2cfe39c9ba70508c395f9657d72",
+    "creator_capabilities.py": "5cff17414428547daab3caa0f5fc6127c7cf8b7aa01f119e7edec706e5aa2247",
+    "creator_media.py": "3e597aa07596f33e65bfe6589ef1c9578e71a9158d1efaa7fc07b4b5237ce99e",
+    "creator_queue.py": "db664ee1723aca2c84cad4932aca93f41da561a357099da043d92426b8c8f417",
+    "creator_qwen_image.py": "897ee22934a79593711bb7be7c50f0c02fefbe4aea594d6e8320cf581235462f",
+    "creator_wan_i2v.py": "8143e8483ff4c22dd114b8cff2efee1df2eb1074543493f23a9ef7f87cb364bc",
+    "creator_storyboard.py": "1078609425226e552c5dd67f70b1decbe2cb9c3a9938464ad98b50ea548c042c",
+    "creator_storyboard_cpu.py": "83be3b3bb742ec10e2976388594c3c7b6f138f06c6dbb1d1f4970bb59ae45d5d"
+  },
+  "artifacts": {}
+}

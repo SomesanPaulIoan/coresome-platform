@@ -1,0 +1,21 @@
+{
+  "release": "0.4.29-creator-studio",
+  "source_commit": "41d856227fe2f75c1050bbfbd884e3909578c8ba",
+  "archive_sha256": "d47882e4c8b62f439a3a421529066b785d2f5c9a95bc6400c81377cbd338f8e5",
+  "activated": true,
+  "source_base_commit": "1bab4f7",
+  "rollback_release": "0.4.26-wan-native",
+  "installed_helper_sha256": {
+    "coresome/creator_capabilities.py": "27db0a8a89930b85b7a81941661dcfa395edd335ae6f52dc80cb66344ef50a8d",
+    "coresome/creator_a14b.py": "6559723fd08ee33e9756cd25f84c5a48af12d2cfe39c9ba70508c395f9657d72",
+    "coresome/workloads.py": "6a5892da1767fab7aa890ce1ed971293c41896b560ec5e6d8ed1aa344afc496f",
+    "coresome/application_server.py": "2730d6bf094e13908498162418a3121bb0fe9ff1f33cbe2aa9aab40dfda20c81",
+    "coresome/creator_media.py": "3e597aa07596f33e65bfe6589ef1c9578e71a9158d1efaa7fc07b4b5237ce99e",
+    "coresome/creator_queue.py": "37159e1edcdb2a42e5f0a5a5c35069d3b87b8fadc993de8ef554181668b6bab9",
+    "coresome/creator_storyboard.py": "1078609425226e552c5dd67f70b1decbe2cb9c3a9938464ad98b50ea548c042c",
+    "coresome/creator_wan_i2v.py": "8143e8483ff4c22dd114b8cff2efee1df2eb1074543493f23a9ef7f87cb364bc"
+  },
+  "uninterrupted_miners": 5,
+  "power_limits_unchanged": true,
+  "agent_online": true
+}

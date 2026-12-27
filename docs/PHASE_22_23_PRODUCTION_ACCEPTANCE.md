@@ -6,7 +6,7 @@ Phase 21.2 was the production baseline at source commit `cb16909`. The commercia
 
 The sprint used disposable scheduler-owned canaries. It preserved existing compute and workspace ownership and did not add real funding, invoice or promotional-credit operations. Admission for a new customer profile still requires an exact signed image, approved model revisions, host/GPU/topology checks and live capacity. Founding Beta remains invitation-only.
 
-Agent `0.4.26-wan-native` is active on Rig 2 with the qualified 81-frame vertical, 121-frame landscape, 161-frame compact vertical and 49-frame native 720p T2V-A14B presets. The original 49-frame landscape preset remains available. The release records unchanged miner identities and power limits for all five GPUs during activation. The guided training, new Creator Studio workflow and managed streaming work are tracked separately for release. [Agent deployment evidence](evidence/phase22/wan-native/production-agent-extended.json)
+Agent `0.4.29-creator-studio` carries forward the 81-frame vertical, 121-frame landscape, 161-frame compact vertical and 49-frame native 720p T2V-A14B presets from `0.4.26-wan-native`. The original 49-frame landscape preset remains available. A fresh four-RTX 4090 allocation returned the exact qualified duration matrix after the agent update and kept the fifth miner running. [Native preset activation](evidence/phase22/wan-native/production-agent-extended.json) · [Live duration matrix verification](evidence/phase22/production-wan-native-profiles.json)
 
 The public documentation frontend first published as `creator-training-docs-433727d`, then `creator-training-docs-5edf0db`. The deployment verified a fresh encrypted backup and its restore drill and offsite replica. It preserved workload state, financial records and both protected sites. Both guides and their sitemap entries were verified. [Documentation release evidence](evidence/phase22/production-documentation-720.json)
 
@@ -14,7 +14,9 @@ Commercial release `apps-compatibility-2fcc391` adds the full model setup select
 
 Release `apps-compatibility-41d8562` published the updated benchmark and inference guides and removed concrete GPU identifiers from public pricing and configuration responses. Exact internal qualification and signed-quote checks were preserved. The live browser walked the real Apps catalog and received a signed $0.18/h RTX 4080 quote on desktop, laptop, tablet and mobile emulation. [Production release](evidence/phase22/apps-compatibility/production-private-quotes.json) · [Public response verification](evidence/phase22/apps-compatibility/public-device-privacy.json) · [Live browser evidence](evidence/phase22/apps-compatibility/live-browser.json)
 
-Gateway release `creator-studio-pro-99a1607` installed the new workspace browser assets after its existing workspace connections drained. Workload controls still depend on the exact capabilities advertised by the running instance. [Gateway release evidence](evidence/phase22/production-creator-gateway.json)
+Gateway release `creator-studio-pro-99a1607` installed the new workspace browser assets after its existing workspace connections drained. Agent `0.4.29-creator-studio` activated the measured Creator Studio Pro workflow for the Wan TI2V 5B single RTX 4090 profile. All five miner identities and power limits stayed unchanged during activation. A subsequent scheduler allocation exercised the service on its actual deployed route and verified a generated clip, a 98-frame extension assembly, and a 294-frame ambient loop. [Gateway](evidence/phase22/production-creator-gateway.json) · [Agent release](evidence/phase22/production-creator-pro-agent.json) · [Deployed GPU smoke](evidence/phase22/deployed-creator-pro-smoke/gpu.json)
+
+The signed remediated PyTorch image now backs two new terminal fine-tuning configurations. Apps returned signed quotes for Qwen3 0.6B QLoRA on one RTX 4080 SUPER at $0.20/hour and LoRA on one RTX 5080 at $0.27/hour. The catalog change required no service restart. [Fine-tuning production evidence](evidence/phase23/cross-architecture/training-profiles-production.json)
 
 ## Baseline catalog
 
@@ -46,13 +48,17 @@ A separate read-only verification received all five signed quotes at the rates a
 
 ## Regression evidence
 
-The full backend suite passed 591 tests with isolated PostgreSQL and the pinned PyAV version, including scheduler, billing, storage, media and workspace authentication. The signed creative image separately passed 25 workflow and media tests, including the exact 121-frame MP4 duration regression. The frontend type check and production build passed. Documentation validation covered 41 articles, 313 headed sections, 85 sitemap URLs and 59 code examples.
+The full backend suite passed 591 tests with isolated PostgreSQL and the pinned PyAV version, including scheduler, billing, storage, media and workspace authentication. The signed creative image separately passed 25 workflow and media tests, including the exact 121-frame MP4 duration regression. The frontend type check and production build passed. Documentation validation covered 41 articles, 314 headed sections, 85 sitemap URLs and 59 code examples.
 
 Creator Studio browser checks covered Chromium and WebKit. Both Studios passed Chromium layout and Axe checks at 1440, 1140, 820 and 390 pixels in each of light and dark themes. The guided training checks caught a light-theme contrast issue in artifact links, which was corrected and retested. [Creator Studio browser record](evidence/phase22/creator-browser.json) · [Training Studio browser record](evidence/phase23/training-browser.json)
 
 Production dependency audits reported zero vulnerabilities in the npm runtime dependencies and the three pinned Python dependency packages. The separate training image and SPDX inventory scans are recorded in the training report.
 
 The public video guide and training dataset guide were also opened and captured from the live deployment. The small-screen viewport is browser emulation. [Live video guide](evidence/phase22/public-video-guide.jpg) · [Live training guide](evidence/phase23/public-datasets-guide.jpg)
+
+## Fleet and billing reconciliation
+
+The final fleet check found four online hosts, 20 healthy mining GPUs, zero GPU claims, zero orphan claims and zero remaining test storage allocations. The audited scopes covered 48 test instances, including 47 terminated instances and one failed instance with released storage. There were 52 closed test usage intervals with zero open, overlapping or duplicate intervals. Each running miner matched the authoritative scheduler placement and had an accepted share. Power limits matched the physical baseline, all hosts preserved the mandatory storage reserve, and the kernels reported zero new NVIDIA Xid errors in the audit window. [Final fleet record](evidence/phase22/fleet-final.json)
 
 ## Remaining release gates
 

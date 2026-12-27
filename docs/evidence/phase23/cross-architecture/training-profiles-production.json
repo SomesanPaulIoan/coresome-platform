@@ -1,0 +1,31 @@
+{
+  "registry_digest": "sha256:adfcc1b95474ccd0e593174ba508fc86a051dca196fbbfb2ec521fe20d10b174",
+  "model": "finetune-qwen3-0.6b-pytorch",
+  "interface": "terminal",
+  "scopes": [
+    {
+      "mode": "qlora",
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "gpu_count": 1,
+      "included_vcpus": 7,
+      "hourly_usd": 0.2,
+      "signed_quote": true
+    },
+    {
+      "mode": "lora",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "gpu_count": 1,
+      "included_vcpus": 8,
+      "hourly_usd": 0.27,
+      "signed_quote": true
+    }
+  ],
+  "backup": {
+    "verified_at": "2026-12-27T11:42:51Z",
+    "backup_sha256": "65894f4ebac2d74187fd3cb806560809ad048f9e3b7cd8ec3d48e558682acb61",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "financial_records_and_protected_services_preserved": true,
+  "service_restarts": []
+}

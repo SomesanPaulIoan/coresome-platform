@@ -1,0 +1,45 @@
+{
+  "captured_utc": "2026-12-27T12:14:38.127402+00:00",
+  "scanner": "Trivy 0.77.0",
+  "db_updated": "2026-12-26T13:10:01.425429755Z",
+  "image_id": "sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929",
+  "severities": [
+    "HIGH",
+    "CRITICAL"
+  ],
+  "raw_count": 686,
+  "kernel_header_package_findings": 682,
+  "kernel_header_findings_with_fix_version": 313,
+  "application_findings": [
+    {
+      "PkgName": "orjson",
+      "InstalledVersion": "3.13.0",
+      "FixedVersion": null,
+      "Severity": "CRITICAL",
+      "VulnerabilityID": "CVE-2026-120506"
+    },
+    {
+      "PkgName": "orjson",
+      "InstalledVersion": "3.13.0",
+      "FixedVersion": null,
+      "Severity": "HIGH",
+      "VulnerabilityID": "CVE-2026-111182"
+    },
+    {
+      "PkgName": "orjson",
+      "InstalledVersion": "3.13.0",
+      "FixedVersion": null,
+      "Severity": "HIGH",
+      "VulnerabilityID": "CVE-2026-111186"
+    },
+    {
+      "PkgName": "transformers",
+      "InstalledVersion": "5.20.2",
+      "FixedVersion": "5.25.0",
+      "Severity": "HIGH",
+      "VulnerabilityID": "CVE-2026-145808"
+    }
+  ],
+  "commercial_expansion_blocked": true,
+  "existing_runtime_replaced": false
+}

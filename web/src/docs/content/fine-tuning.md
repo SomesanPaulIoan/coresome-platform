@@ -21,6 +21,15 @@ The live model catalog identifies qualified training profiles. The bundled Qwen3
 
 Choose the exact template, GPU model and precision shown in the catalog. A multi-GPU training plan must have its own qualified configuration; two allocated GPUs do not automatically make every peft/TRL launch parallel.
 
+## Measured Qwen3 0.6B terminal profiles
+
+| Profile | GPU | Included vCPU | Measured training throughput | Peak GPU memory | Hourly price |
+| --- | --- | ---: | ---: | ---: | ---: |
+| QLoRA with NF4 weights and FP16 computation | 1 × RTX 4080 SUPER | 7 | 46.48 tokens/s | 1,797.6 MiB | $0.20 |
+| LoRA with FP16 computation | 1 × RTX 5080 | 8 | 62.50 tokens/s | 2,337.3 MiB | $0.27 |
+
+Both configurations include 16 GiB system RAM. The short qualification runs resumed from checkpoint 3 and produced safetensors adapters. Training throughput depends on the dataset, sequence length, adapter settings and checkpoint interval. The results describe their respective LoRA and QLoRA runs. Select the corresponding terminal profile and confirm your workspace and hourly rate in its signed quote. [Qualified model catalog](/docs/model-catalog)
+
 ## Supported GPU requirements
 
 Only use the GPU combinations listed in the live [model catalog](/docs/model-catalog). The qualification evidence includes LoRA and QLoRA execution on marketed RTX families and a Jupyter notebook workflow. Same-NUMA constraints remain in force for any multi-GPU PyTorch configuration.

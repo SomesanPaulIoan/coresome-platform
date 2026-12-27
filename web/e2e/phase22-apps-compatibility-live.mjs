@@ -59,6 +59,21 @@ for (const [label, engine, viewport, theme] of [
       assert.ok(data.quote_signature);
       adaSignedQuote = true;
     }
+    if (label === "desktop") {
+      await page.goto(origin + "/apps/training/finetune-qwen3-0.6b-pytorch");
+      const ada = hardware.filter({ hasText: /46\.48 training tokens\/s measured/ });
+      const blackwell = hardware.filter({ hasText: /62\.5 training tokens\/s measured/ });
+      await expect(ada).toBeVisible({ timeout: 20000 });
+      await expect(blackwell).toBeVisible();
+      await expect(ada.getByRole("heading")).toHaveText("1 × RTX 4080 SUPER");
+      await expect(blackwell.getByRole("heading")).toHaveText("1 × RTX 5080");
+      await page.screenshot({ path: resolve(evidence, "live-terminal-training.jpg"), type: "jpeg" });
+      const quote = page.waitForResponse((response) => response.url().includes("/public/pricing/quote?"));
+      await ada.getByRole("link", { name: /Review deployment/ }).first().click();
+      const offer = await (await quote).json();
+      assert.equal(offer.totals.per_hour_usd, 0.20);
+      assert.ok(offer.quote_signature);
+    }
     assert.deepEqual(errors, []);
     runs.push({ label, theme, browser: browser.version(), displayedGroups,
                 verifiedAccessibility: accessibility?.length === 0, adaSignedQuote });
