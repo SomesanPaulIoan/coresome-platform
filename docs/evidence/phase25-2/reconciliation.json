@@ -1,0 +1,20 @@
+[
+  {
+    "qa": "a",
+    "available": 8.10959418,
+    "trials": 4,
+    "internal_credit_used_usd": 0.12873771,
+    "remaining_usd": 7.98085647,
+    "open_usage_usd": 0,
+    "billable_reservations": 0
+  },
+  {
+    "qa": "b",
+    "available": 9.03680116,
+    "trials": 2,
+    "internal_credit_used_usd": 0.78273567,
+    "remaining_usd": 8.25406549,
+    "open_usage_usd": 0,
+    "billable_reservations": 0
+  }
+]

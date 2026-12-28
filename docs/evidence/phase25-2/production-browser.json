@@ -1,0 +1,1986 @@
+[
+  {
+    "gpu": "RTX 4090",
+    "archive": {
+      "bytes": 35497928,
+      "sha256": "61fed9697bd0d622d82348ef91562ee02b9170d3c7c3a502d39a03ca9fa09561",
+      "files": 49,
+      "items": 22
+    },
+    "transfer": null,
+    "additional_transfer": null,
+    "foreign_receipt_mismatch": null,
+    "foreign_denied": null,
+    "storage_and_compute": [
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798486942.4966407,
+        "stop": 1798488097.8586462,
+        "seconds": 1155.3620054721832,
+        "cost_usd": 0.44930745,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798486942.4966407,
+        "stop": 1798488097.8586462,
+        "seconds": 1155.3620054721832,
+        "cost_usd": 0.0,
+        "billed": 1
+      },
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798488186.4775298,
+        "stop": 1798488225.6999779,
+        "seconds": 39.222448110580444,
+        "cost_usd": 0.01525317,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798488186.4775298,
+        "stop": 1798488225.6999779,
+        "seconds": 39.222448110580444,
+        "cost_usd": 0.0,
+        "billed": 1
+      }
+    ],
+    "trial": 1,
+    "mode": "summit",
+    "count": 4,
+    "rate": 1.4,
+    "editor": "studio-25.1",
+    "signed": true,
+    "launches": 1,
+    "final_state": "TERMINATED",
+    "open_usage_usd": 0,
+    "ready_seconds": 1194.5844535827605,
+    "ready_intervals": 2,
+    "internal_credit_usd": 0.46456062,
+    "models": [
+      "wan22-t2v-a14b-fp8",
+      "wan22-i2v-a14b-fp8",
+      "wan22-ti2v-5b"
+    ],
+    "validated_library": true,
+    "cancellation": null,
+    "voices": [
+      "en_US-joe-medium",
+      "ro_RO-mihai-medium",
+      "de_DE-thorsten-medium",
+      "es_ES-davefx-medium",
+      "fr_FR-gilles-medium"
+    ],
+    "narration_with_captions": true,
+    "media_drop_and_clip_edits": false,
+    "mixer_controls": false,
+    "verified_1080p": true,
+    "duration": 32.333333333333336,
+    "decoded": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 24.0,
+      "frames": 776,
+      "seconds": 32.333333333333336,
+      "mean_luma_change": 2.1957032258064517,
+      "identical_pairs": 0,
+      "trailing_black_frames": 0,
+      "audio_seconds": 32.34133333333333,
+      "decoded_end_delta_ms": 7.999999999995566,
+      "peak": 0.7094546556472778,
+      "rms": 0.06167008355259895,
+      "stereo": true,
+      "score.wav_correlation": 0.9302997488444069,
+      "surf.wav_correlation": 0.3691514668004073
+    },
+    "recovered_identical": true,
+    "dashboard_retries": 0,
+    "failed_stage": null,
+    "browser_retries": [],
+    "jobs": [
+      {
+        "file": "scene-01.mp4",
+        "renderer": "wan22-t2v-a14b-fp8",
+        "conditioned": false,
+        "elapsed_seconds": 226.2958948612213,
+        "output_fps": 16,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "Preparing model",
+            "observed_s": 0.683
+          },
+          {
+            "name": "Loading weights",
+            "observed_s": 6.615
+          },
+          {
+            "name": "Initializing distributed execution",
+            "observed_s": 9.554
+          },
+          {
+            "name": "Encoding prompt and references",
+            "observed_s": 15.466
+          },
+          {
+            "name": "Generating motion",
+            "observed_s": 18.424
+          },
+          {
+            "name": "Refining detail",
+            "observed_s": 119.457
+          },
+          {
+            "name": "Decoding frames",
+            "observed_s": 220.933
+          },
+          {
+            "name": "completed",
+            "observed_s": 226.857
+          }
+        ],
+        "sha256": "42b58f3056e4cf4c983234f3e29b521352e556c48463a67b0e2f045ac2b33c67"
+      },
+      {
+        "file": "scene-02.mp4",
+        "renderer": "wan22-i2v-a14b-fp8",
+        "conditioned": true,
+        "elapsed_seconds": 230.35816407203674,
+        "output_fps": 16,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "Preparing model",
+            "observed_s": 0.602
+          },
+          {
+            "name": "Loading weights",
+            "observed_s": 6.513
+          },
+          {
+            "name": "Initializing distributed execution",
+            "observed_s": 9.499
+          },
+          {
+            "name": "Encoding prompt and references",
+            "observed_s": 18.408
+          },
+          {
+            "name": "Generating motion",
+            "observed_s": 21.365
+          },
+          {
+            "name": "Refining detail",
+            "observed_s": 125.32
+          },
+          {
+            "name": "Decoding frames",
+            "observed_s": 223.573
+          },
+          {
+            "name": "encoding",
+            "observed_s": 229.541
+          },
+          {
+            "name": "completed",
+            "observed_s": 232.572
+          }
+        ],
+        "sha256": "1b29ecb4c29b8ee7f39d4447a4e2052f3f7f2f7fcad98de34144837b635a237d"
+      },
+      {
+        "file": "scene-03.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": true,
+        "elapsed_seconds": 27.152427434921265,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.626
+          },
+          {
+            "name": "completed",
+            "observed_s": 27.244
+          }
+        ],
+        "sha256": "f38bce79bb286b5119995d44ba7292103ef464adcce6486c50c4747a031e0f25"
+      },
+      {
+        "file": "scene-04.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": false,
+        "elapsed_seconds": 28.139166355133057,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.587
+          },
+          {
+            "name": "encoding",
+            "observed_s": 27.54
+          },
+          {
+            "name": "completed",
+            "observed_s": 30.514
+          }
+        ],
+        "sha256": "ca45d0d36f646d07266b5eba3bd03f0d2b9e9ed9e02fdbae088fd7663f10d8cc"
+      },
+      {
+        "file": "scene-05.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": true,
+        "elapsed_seconds": 25.394537925720215,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.595
+          },
+          {
+            "name": "encoding",
+            "observed_s": 24.284
+          },
+          {
+            "name": "completed",
+            "observed_s": 27.229
+          }
+        ],
+        "sha256": "86dedeb566e36316d3665b4372cb26083cc2af8c1861c9a9a95ff5fc28d4df05"
+      },
+      {
+        "file": "scene-06.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": false,
+        "elapsed_seconds": 30.14359974861145,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.589
+          },
+          {
+            "name": "completed",
+            "observed_s": 31.174
+          }
+        ],
+        "sha256": "416efe0bb14fcbb47eb72fb733223a4c3d1e3a190975a528f6cc95dad6a79022"
+      },
+      {
+        "file": "scene-07.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": true,
+        "elapsed_seconds": 30.860717296600342,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.642
+          },
+          {
+            "name": "encoding",
+            "observed_s": 30.194
+          },
+          {
+            "name": "completed",
+            "observed_s": 33.193
+          }
+        ],
+        "sha256": "e3059dd7ffabf70013e403a683be6ab783f010bfe5057ab70982d3924ae91d3e"
+      },
+      {
+        "file": "scene-08.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": false,
+        "elapsed_seconds": 28.8994619846344,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.584
+          },
+          {
+            "name": "completed",
+            "observed_s": 30.179
+          }
+        ],
+        "sha256": "2bcae6e8104aa97d25bbe2519815c4a6cd10c83e471a63f7b3a892cb48c915a5"
+      },
+      {
+        "file": "scene-09.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": true,
+        "elapsed_seconds": 23.85173225402832,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.621
+          },
+          {
+            "name": "completed",
+            "observed_s": 24.305
+          }
+        ],
+        "sha256": "a6a183a81ea6be3bf3638c808af152f943c854f1a856e503f581a68d2d4ba097"
+      },
+      {
+        "file": "scene-10.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": false,
+        "elapsed_seconds": 31.472262144088745,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.609
+          },
+          {
+            "name": "encoding",
+            "observed_s": 30.325
+          },
+          {
+            "name": "completed",
+            "observed_s": 33.317
+          }
+        ],
+        "sha256": "7ad74557426c4094ecfd0f391f39ba2ec0558dfb343ad566073738c06b45de1a"
+      },
+      {
+        "file": "scene-11.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": true,
+        "elapsed_seconds": 26.528701782226562,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.622
+          },
+          {
+            "name": "completed",
+            "observed_s": 27.58
+          }
+        ],
+        "sha256": "3a48b76cb690bf83fe9726ec1321d1600e78341601d83fae288e9148fee3fcbd"
+      },
+      {
+        "file": "scene-12.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": false,
+        "elapsed_seconds": 31.13114333152771,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.618
+          },
+          {
+            "name": "encoding",
+            "observed_s": 30.269
+          },
+          {
+            "name": "completed",
+            "observed_s": 33.238
+          }
+        ],
+        "sha256": "18a95b263dfc2bfe49c11c63646f8bd0ca4f2abd5d95aa26428bf45ee9f5b963"
+      },
+      {
+        "file": "scene-13.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": true,
+        "elapsed_seconds": 29.46651864051819,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.598
+          },
+          {
+            "name": "completed",
+            "observed_s": 30.527
+          }
+        ],
+        "sha256": "d340ccf08c508060e9a32962c9f9275589b8589f76dd91ac3ee4ed8498bf0c5c"
+      },
+      {
+        "file": "scene-14.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": false,
+        "elapsed_seconds": 25.605643033981323,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.559
+          },
+          {
+            "name": "completed",
+            "observed_s": 27.212
+          }
+        ],
+        "sha256": "ba5152c02d49df26877916be5969968ce247b61ba43f5c53eecde30e97d30c84"
+      },
+      {
+        "file": "scene-15.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": true,
+        "elapsed_seconds": 22.128873825073242,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.585
+          },
+          {
+            "name": "encoding",
+            "observed_s": 21.413
+          },
+          {
+            "name": "completed",
+            "observed_s": 24.357
+          }
+        ],
+        "sha256": "e75cecbb40d436afe7e7b3a9fe77b0d1eb7ddee46323c3e434f6c0379477ef8b"
+      },
+      {
+        "file": "score.wav",
+        "renderer": "ace-step-1.5-turbo",
+        "conditioned": false,
+        "elapsed_seconds": 32.6548330783844,
+        "phases": [
+          {
+            "name": "Releasing resources",
+            "observed_s": 0.586
+          },
+          {
+            "name": "Verifying weights",
+            "observed_s": 3.557
+          },
+          {
+            "name": "Loading weights",
+            "observed_s": 15.61
+          },
+          {
+            "name": "Encoding prompt and references",
+            "observed_s": 18.568
+          },
+          {
+            "name": "Generating music",
+            "observed_s": 30.436
+          },
+          {
+            "name": "completed",
+            "observed_s": 33.413
+          }
+        ],
+        "sha256": "bd7934760214fbe224979bdec11d2aa5e23056ca2b79ea943c4778a5a3d77180"
+      },
+      {
+        "file": "surf.wav",
+        "renderer": "coresome-foley-qwen3-v1",
+        "conditioned": false,
+        "elapsed_seconds": 9.022832870483398,
+        "phases": [
+          {
+            "name": "Preparing model",
+            "observed_s": 0.584
+          },
+          {
+            "name": "Loading weights",
+            "observed_s": 3.565
+          },
+          {
+            "name": "completed",
+            "observed_s": 9.508
+          }
+        ],
+        "sha256": "03fad232eea530f55d24eb737719bf6e0ab4377a4a7cfe4cc03ead6cd5f918a5"
+      },
+      {
+        "file": "Film.mp4",
+        "conditioned": false,
+        "elapsed_seconds": 83.33363103866577,
+        "output_fps": 24,
+        "output_frames": 776,
+        "phases": [
+          {
+            "name": "Rendering video and transitions",
+            "observed_s": 0.59
+          },
+          {
+            "name": "Finalizing MP4",
+            "observed_s": 82.507
+          },
+          {
+            "name": "completed",
+            "observed_s": 85.57
+          }
+        ],
+        "sha256": "b88d95dd55f7366a7d013416ad71e306fd228ff082530df308218ce624314cf5"
+      }
+    ]
+  },
+  {
+    "gpu": "RTX 4080 SUPER",
+    "archive": {
+      "bytes": 24452349,
+      "sha256": "e395d32b266110c806b7327a97b839fd503bb3d34638a82434aa510312b83e25",
+      "files": 39,
+      "items": 17
+    },
+    "transfer": null,
+    "additional_transfer": null,
+    "foreign_receipt_mismatch": null,
+    "foreign_denied": null,
+    "storage_and_compute": [
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798488518.3997295,
+        "stop": 1798489300.4297657,
+        "seconds": 782.0300362110138,
+        "cost_usd": 0.04344611,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798488518.3997295,
+        "stop": 1798489300.4297657,
+        "seconds": 782.0300362110138,
+        "cost_usd": 0.0,
+        "billed": 1
+      },
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798489374.7844305,
+        "stop": 1798489413.1212878,
+        "seconds": 38.336857318878174,
+        "cost_usd": 0.00212983,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798489374.7844305,
+        "stop": 1798489413.1212878,
+        "seconds": 38.336857318878174,
+        "cost_usd": 0.0,
+        "billed": 1
+      }
+    ],
+    "trial": 2,
+    "mode": "tide",
+    "count": 1,
+    "rate": 0.2,
+    "editor": "studio-25.1",
+    "signed": true,
+    "launches": 1,
+    "final_state": "TERMINATED",
+    "open_usage_usd": 0,
+    "ready_seconds": 820.3668935298922,
+    "ready_intervals": 2,
+    "internal_credit_usd": 0.04557594,
+    "models": [
+      "wan22-ti2v-5b"
+    ],
+    "validated_library": true,
+    "cancellation": null,
+    "voices": [
+      "en_US-joe-medium",
+      "ro_RO-mihai-medium",
+      "de_DE-thorsten-medium",
+      "es_ES-davefx-medium",
+      "fr_FR-gilles-medium"
+    ],
+    "narration_with_captions": false,
+    "media_drop_and_clip_edits": false,
+    "mixer_controls": false,
+    "verified_1080p": true,
+    "duration": 24.083333333333332,
+    "decoded": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 24.0,
+      "frames": 578,
+      "seconds": 24.083333333333332,
+      "mean_luma_change": 3.8318239697669942,
+      "identical_pairs": 0,
+      "trailing_black_frames": 0,
+      "audio_seconds": 24.085333333333335,
+      "decoded_end_delta_ms": 2.0000000000024443,
+      "peak": 0.6383336782455444,
+      "rms": 0.10622408241033554,
+      "stereo": true,
+      "score.wav_correlation": 0.9855470444918268,
+      "surf.wav_correlation": 0.1596027747053907
+    },
+    "recovered_identical": true,
+    "dashboard_retries": 0,
+    "failed_stage": null,
+    "browser_retries": [
+      {
+        "stage": "compose scene-09.mp4",
+        "line": "60:43)",
+        "kind": "TimeoutError"
+      }
+    ],
+    "jobs": [
+      {
+        "file": "scene-01.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": false,
+        "elapsed_seconds": 38.50399851799011,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.62
+          },
+          {
+            "name": "completed",
+            "observed_s": 38.887
+          }
+        ],
+        "sha256": "3b5c93cfb8902274d50df4fc94a84304ecb6c6c60ec198ec76f3a61b78cb22ad"
+      },
+      {
+        "file": "scene-02.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": true,
+        "elapsed_seconds": 38.48023009300232,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.517
+          },
+          {
+            "name": "encoding",
+            "observed_s": 38.243
+          },
+          {
+            "name": "completed",
+            "observed_s": 41.071
+          }
+        ],
+        "sha256": "bb65328e608801bcd693506760057d777df254ceea113aa482a412f48f7a1939"
+      },
+      {
+        "file": "scene-03.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": false,
+        "elapsed_seconds": 35.14091777801514,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.488
+          },
+          {
+            "name": "encoding",
+            "observed_s": 34.902
+          },
+          {
+            "name": "completed",
+            "observed_s": 37.741
+          }
+        ],
+        "sha256": "225d78bf051dd1285533dd73f0d755a28586740a7e398c71c3ecff4f082652d7"
+      },
+      {
+        "file": "scene-04.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": true,
+        "elapsed_seconds": 36.484606981277466,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.521
+          },
+          {
+            "name": "completed",
+            "observed_s": 37.821
+          }
+        ],
+        "sha256": "eec42a0a7e1944941745008295c0391f0e2b2a51f882c21dad4361744596c3ef"
+      },
+      {
+        "file": "scene-05.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": false,
+        "elapsed_seconds": 37.83271050453186,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.539
+          },
+          {
+            "name": "encoding",
+            "observed_s": 37.568
+          },
+          {
+            "name": "completed",
+            "observed_s": 40.398
+          }
+        ],
+        "sha256": "b4dacf4ccf069f34c81dc4c8867da35b4910cedfcb06357c54535880dbb268bd"
+      },
+      {
+        "file": "scene-06.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": true,
+        "elapsed_seconds": 42.080549478530884,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.473
+          },
+          {
+            "name": "completed",
+            "observed_s": 43.379
+          }
+        ],
+        "sha256": "c0ec052b7f7891f483f2a9e3adcba6276b10e46822f4f02d961ebd159b672463"
+      },
+      {
+        "file": "scene-07.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": false,
+        "elapsed_seconds": 37.361127853393555,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.456
+          },
+          {
+            "name": "completed",
+            "observed_s": 37.405
+          }
+        ],
+        "sha256": "9934a601cad77ec5e286caab7fe0beaa58a4a48abaadc15912c7f03495737408"
+      },
+      {
+        "file": "scene-08.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": true,
+        "elapsed_seconds": 36.73004174232483,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.496
+          },
+          {
+            "name": "completed",
+            "observed_s": 37.814
+          }
+        ],
+        "sha256": "87ea3fd14c3bc04d40e203fd8a9996c25daa3a4f70bba01a6d6cbd991db3bcd6"
+      },
+      {
+        "file": "scene-09.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": false,
+        "elapsed_seconds": 40.49243474006653,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "completed",
+            "observed_s": 57.692328369140625
+          }
+        ],
+        "sha256": "7747c0654e2369b98a210ade05a94d1746cb2a216fbf4f43674e1f6ddfa4c40c"
+      },
+      {
+        "file": "scene-10.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": true,
+        "elapsed_seconds": 42.06424617767334,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.517
+          },
+          {
+            "name": "encoding",
+            "observed_s": 40.854
+          },
+          {
+            "name": "completed",
+            "observed_s": 43.735
+          }
+        ],
+        "sha256": "10fc32075ff269954b36339c49e9d2ee9877340098ba91c50294da530d3fed49"
+      },
+      {
+        "file": "scene-11.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": false,
+        "elapsed_seconds": 36.428093910217285,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.495
+          },
+          {
+            "name": "completed",
+            "observed_s": 37.588
+          }
+        ],
+        "sha256": "96646af016e874b1f57e526b1998a46ff7cab11b3b86fa824739cf4efb0c6714"
+      },
+      {
+        "file": "scene-12.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": true,
+        "elapsed_seconds": 38.62705039978027,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.487
+          },
+          {
+            "name": "encoding",
+            "observed_s": 38.052
+          },
+          {
+            "name": "completed",
+            "observed_s": 40.885
+          }
+        ],
+        "sha256": "7a6fb1d2478a095dc78e52a36f222ed92b0ca6b0729f0205d1e4ec935050da58"
+      },
+      {
+        "file": "score.wav",
+        "renderer": "ace-step-1.5-turbo",
+        "conditioned": false,
+        "elapsed_seconds": 43.59237456321716,
+        "phases": [
+          {
+            "name": "Releasing resources",
+            "observed_s": 0.489
+          },
+          {
+            "name": "Verifying weights",
+            "observed_s": 3.329
+          },
+          {
+            "name": "Loading weights",
+            "observed_s": 32.176
+          },
+          {
+            "name": "Encoding prompt and references",
+            "observed_s": 37.828
+          },
+          {
+            "name": "Generating music",
+            "observed_s": 40.717
+          },
+          {
+            "name": "completed",
+            "observed_s": 43.632
+          }
+        ],
+        "sha256": "5fcff5b0624cb4025bfca4af0397a180d2bf370dbfc250a0110ac650d19c4d69"
+      },
+      {
+        "file": "surf.wav",
+        "renderer": "coresome-foley-qwen3-v1",
+        "conditioned": false,
+        "elapsed_seconds": 7.025760650634766,
+        "phases": [
+          {
+            "name": "Preparing model",
+            "observed_s": 0.565
+          },
+          {
+            "name": "Loading weights",
+            "observed_s": 3.391
+          },
+          {
+            "name": "Synthesizing sound",
+            "observed_s": 6.251
+          },
+          {
+            "name": "completed",
+            "observed_s": 9.083
+          }
+        ],
+        "sha256": "d64d43b70d38d7dcedf51074330cf698293ad540babdc2407ec2579b752f12a4"
+      },
+      {
+        "file": "Film.mp4",
+        "conditioned": false,
+        "elapsed_seconds": 73.66261339187622,
+        "output_fps": 24,
+        "output_frames": 578,
+        "phases": [
+          {
+            "name": "Rendering video and transitions",
+            "observed_s": 0.472
+          },
+          {
+            "name": "Finalizing MP4",
+            "observed_s": 72.713
+          },
+          {
+            "name": "completed",
+            "observed_s": 75.57
+          }
+        ],
+        "sha256": "76e6f890d70c129f0bcaa4c899f8e61f21b2882faa17c33dc805350e0283fd81"
+      }
+    ]
+  },
+  {
+    "gpu": "RTX 5080",
+    "archive": {
+      "bytes": 6595242,
+      "sha256": "a5c492701a89dc465080d50252b2965c26ad02ddd40f9bcc51ecd90e00149e2f",
+      "files": 12,
+      "items": 7
+    },
+    "transfer": {
+      "source": "61fed9697bd0d622d82348ef91562ee02b9170d3c7c3a502d39a03ca9fa09561",
+      "from": "RTX 4090",
+      "to": "RTX 5080",
+      "files": 49,
+      "items": 22,
+      "identical_media": true,
+      "identical_edit": true,
+      "editable": true
+    },
+    "additional_transfer": null,
+    "foreign_receipt_mismatch": null,
+    "foreign_denied": null,
+    "storage_and_compute": [
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798488617.2675169,
+        "stop": 1798489409.625046,
+        "seconds": 792.3575291633606,
+        "cost_usd": 0.29713407,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798488617.2675169,
+        "stop": 1798489409.625046,
+        "seconds": 792.3575291633606,
+        "cost_usd": 0.0,
+        "billed": 1
+      },
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798489514.8463218,
+        "stop": 1798489570.955605,
+        "seconds": 56.109283208847046,
+        "cost_usd": 0.02104098,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798489514.8463218,
+        "stop": 1798489570.955605,
+        "seconds": 56.109283208847046,
+        "cost_usd": 0.0,
+        "billed": 1
+      }
+    ],
+    "trial": 3,
+    "mode": "arc",
+    "count": 5,
+    "rate": 1.35,
+    "editor": "studio-25.1",
+    "signed": true,
+    "launches": 1,
+    "final_state": "TERMINATED",
+    "open_usage_usd": 0,
+    "ready_seconds": 848.466812372208,
+    "ready_intervals": 2,
+    "internal_credit_usd": 0.31817505,
+    "models": [
+      "wan22-t2v-a14b-fp8-5gpu",
+      "wan22-i2v-a14b-fp8",
+      "wan22-ti2v-5b"
+    ],
+    "validated_library": true,
+    "cancellation": null,
+    "voices": [
+      "en_US-joe-medium",
+      "ro_RO-mihai-medium",
+      "de_DE-thorsten-medium",
+      "es_ES-davefx-medium",
+      "fr_FR-gilles-medium"
+    ],
+    "narration_with_captions": true,
+    "media_drop_and_clip_edits": false,
+    "mixer_controls": false,
+    "verified_1080p": true,
+    "duration": 7.875,
+    "decoded": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 24.0,
+      "frames": 189,
+      "seconds": 7.875,
+      "mean_luma_change": 0.8054558215130023,
+      "identical_pairs": 0,
+      "trailing_black_frames": 0,
+      "audio_seconds": 7.8933333333333335,
+      "decoded_end_delta_ms": 18.333333333333535,
+      "peak": 0.7159711122512817,
+      "rms": 0.04303887486457825,
+      "stereo": true
+    },
+    "recovered_identical": true,
+    "dashboard_retries": 0,
+    "failed_stage": null,
+    "browser_retries": [],
+    "jobs": [
+      {
+        "file": "scene-01.mp4",
+        "renderer": "wan22-t2v-a14b-fp8-5gpu",
+        "conditioned": false,
+        "elapsed_seconds": 293.23251390457153,
+        "output_fps": 16,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "Preparing model",
+            "observed_s": 0.712
+          },
+          {
+            "name": "Loading weights",
+            "observed_s": 6.624
+          },
+          {
+            "name": "Generating motion",
+            "observed_s": 21.419
+          },
+          {
+            "name": "Refining detail",
+            "observed_s": 152.235
+          },
+          {
+            "name": "Decoding frames",
+            "observed_s": 286.996
+          },
+          {
+            "name": "encoding",
+            "observed_s": 293.013
+          },
+          {
+            "name": "completed",
+            "observed_s": 295.96
+          }
+        ],
+        "sha256": "893281d169e526d382620414b518e4ff5c8e5e812ca5e46effdc3835134433a6"
+      },
+      {
+        "file": "scene-02.mp4",
+        "renderer": "wan22-i2v-a14b-fp8",
+        "conditioned": true,
+        "elapsed_seconds": 292.11631417274475,
+        "output_fps": 16,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "Preparing model",
+            "observed_s": 0.661
+          },
+          {
+            "name": "Loading weights",
+            "observed_s": 6.531
+          },
+          {
+            "name": "Encoding prompt and references",
+            "observed_s": 18.362
+          },
+          {
+            "name": "Generating motion",
+            "observed_s": 21.295
+          },
+          {
+            "name": "Refining detail",
+            "observed_s": 152.211
+          },
+          {
+            "name": "Decoding frames",
+            "observed_s": 283.683
+          },
+          {
+            "name": "completed",
+            "observed_s": 292.561
+          }
+        ],
+        "sha256": "4ca1ad61ac5b026c8e1cc7f0c625d36a86398d695058c37db2a17c22b56e71d9"
+      },
+      {
+        "file": "scene-03.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": true,
+        "elapsed_seconds": 35.647942304611206,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.611
+          },
+          {
+            "name": "completed",
+            "observed_s": 36.679
+          }
+        ],
+        "sha256": "fadca8437b67bcfe8f4fe3be7d34e09d6fedf7033992bfd3b570235c45724f42"
+      },
+      {
+        "file": "score.wav",
+        "renderer": "ace-step-1.5-turbo",
+        "conditioned": false,
+        "elapsed_seconds": 25.429548501968384,
+        "phases": [
+          {
+            "name": "Preparing model",
+            "observed_s": 0.635
+          },
+          {
+            "name": "Verifying weights",
+            "observed_s": 3.598
+          },
+          {
+            "name": "Loading weights",
+            "observed_s": 15.423
+          },
+          {
+            "name": "Encoding prompt and references",
+            "observed_s": 18.361
+          },
+          {
+            "name": "Generating music",
+            "observed_s": 21.319
+          },
+          {
+            "name": "Decoding stereo audio",
+            "observed_s": 24.291
+          },
+          {
+            "name": "completed",
+            "observed_s": 27.245
+          }
+        ],
+        "sha256": "b955028e558b36080652ed88789672e5aafd7668343daf13359d824418a5d29c"
+      },
+      {
+        "file": "surf.wav",
+        "renderer": "coresome-foley-qwen3-v1",
+        "conditioned": false,
+        "elapsed_seconds": 8.112066268920898,
+        "phases": [
+          {
+            "name": "Preparing model",
+            "observed_s": 0.58
+          },
+          {
+            "name": "Loading weights",
+            "observed_s": 3.542
+          },
+          {
+            "name": "completed",
+            "observed_s": 9.495
+          }
+        ],
+        "sha256": "81f299fa4c4180b145afa6d03f79d3c6d58b799a4f25b590fbbcd3b53cc21cb4"
+      },
+      {
+        "file": "Film.mp4",
+        "conditioned": false,
+        "elapsed_seconds": 19.181113719940186,
+        "output_fps": 24,
+        "output_frames": 189,
+        "phases": [
+          {
+            "name": "Rendering video and transitions",
+            "observed_s": 0.603
+          },
+          {
+            "name": "Finalizing MP4",
+            "observed_s": 18.25
+          },
+          {
+            "name": "completed",
+            "observed_s": 21.223
+          }
+        ],
+        "sha256": "5c4f39399f290ada791cf578f9c04fd7f21074c973b6d8956022cb9cd48026fa"
+      }
+    ]
+  },
+  {
+    "gpu": "RTX 4090",
+    "archive": {
+      "bytes": 7579389,
+      "sha256": "310dcaae85fadc4e3a66ac6bde984afaabe414f353044a33e52d63ce127eed55",
+      "files": 12,
+      "audio_recipes": 2,
+      "delivery": "ad70f524daf909c36277e88f43061fcd708366663d5a41c209f4fec86551709c",
+      "items": 6
+    },
+    "transfer": null,
+    "additional_transfer": null,
+    "foreign_receipt_mismatch": null,
+    "foreign_denied": null,
+    "storage_and_compute": [
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798489857.2949336,
+        "stop": 1798490105.3874557,
+        "seconds": 248.09252214431763,
+        "cost_usd": 0.02412011,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798489857.2949336,
+        "stop": 1798490105.3874557,
+        "seconds": 248.09252214431763,
+        "cost_usd": 0.0,
+        "billed": 1
+      },
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798490186.043894,
+        "stop": 1798490233.8972616,
+        "seconds": 47.85336756706238,
+        "cost_usd": 0.00465241,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798490186.043894,
+        "stop": 1798490233.8972616,
+        "seconds": 47.85336756706238,
+        "cost_usd": 0.0,
+        "billed": 1
+      }
+    ],
+    "trial": 4,
+    "mode": "ember",
+    "count": 1,
+    "rate": 0.35,
+    "editor": "studio-25.1",
+    "signed": true,
+    "launches": 1,
+    "final_state": "TERMINATED",
+    "open_usage_usd": 0,
+    "ready_seconds": 295.9458897113804,
+    "ready_intervals": 2,
+    "internal_credit_usd": 0.02877252,
+    "models": [
+      "wan22-ti2v-5b"
+    ],
+    "validated_library": true,
+    "cancellation": null,
+    "voices": [
+      "en_US-joe-medium",
+      "ro_RO-mihai-medium",
+      "de_DE-thorsten-medium",
+      "es_ES-davefx-medium",
+      "fr_FR-gilles-medium"
+    ],
+    "narration_with_captions": true,
+    "media_drop_and_clip_edits": false,
+    "mixer_controls": false,
+    "verified_1080p": true,
+    "duration": 3.875,
+    "decoded": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 24.0,
+      "frames": 93,
+      "seconds": 3.875,
+      "mean_luma_change": 0.9759692028985508,
+      "identical_pairs": 0,
+      "trailing_black_frames": 0,
+      "audio_seconds": 3.8826666666666667,
+      "decoded_end_delta_ms": 7.6666666666667105,
+      "peak": 0.7079675793647766,
+      "rms": 0.074516661465168,
+      "stereo": true
+    },
+    "recovered_identical": true,
+    "dashboard_retries": 0,
+    "failed_stage": "import full project",
+    "browser_retries": [
+      {
+        "stage": "score.wav \u00b7 completed",
+        "line": "94:26)",
+        "kind": "Error"
+      }
+    ],
+    "jobs": [
+      {
+        "file": "scene-01.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": false,
+        "elapsed_seconds": 33.67380404472351,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.686
+          },
+          {
+            "name": "encoding",
+            "observed_s": 33.374
+          },
+          {
+            "name": "completed",
+            "observed_s": 36.338
+          }
+        ],
+        "sha256": "89a41908b6a890cfec46d2e8d4c421b60dbb6569cee0377e7ebf4767116f0c60"
+      },
+      {
+        "file": "scene-02.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": true,
+        "elapsed_seconds": 25.39005947113037,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.612
+          },
+          {
+            "name": "encoding",
+            "observed_s": 24.474
+          },
+          {
+            "name": "completed",
+            "observed_s": 27.425
+          }
+        ],
+        "sha256": "3fe344aca47623f9949840df5ef2239263c80dc5dd49f680ce727c429840b3bf"
+      },
+      {
+        "file": "score.wav",
+        "renderer": "ace-step-1.5-turbo",
+        "conditioned": false,
+        "elapsed_seconds": 25.161605834960938,
+        "phases": [
+          {
+            "name": "Releasing resources",
+            "observed_s": 0.599
+          },
+          {
+            "name": "Verifying weights",
+            "observed_s": 3.554
+          },
+          {
+            "name": "Loading weights",
+            "observed_s": 15.375
+          },
+          {
+            "name": "Encoding prompt and references",
+            "observed_s": 21.282
+          },
+          {
+            "name": "Decoding stereo audio",
+            "observed_s": 24.246
+          },
+          {
+            "name": "completed",
+            "observed_s": 27.196
+          }
+        ],
+        "sha256": "c2e5c4990b28cf1960fb852c47edb9f4411f603691082118a3560ae7620c5ba7"
+      },
+      {
+        "file": "surf.wav",
+        "renderer": "coresome-foley-qwen3-v1",
+        "conditioned": false,
+        "elapsed_seconds": 9.024832248687744,
+        "phases": [
+          {
+            "name": "Preparing model",
+            "observed_s": 0.618
+          },
+          {
+            "name": "Loading weights",
+            "observed_s": 3.56
+          },
+          {
+            "name": "completed",
+            "observed_s": 9.461
+          }
+        ],
+        "sha256": "26cdec185c616a49b36fe1eb2164b2f056baf908026cfe2b477717acd9de0311"
+      },
+      {
+        "file": "Film.mp4",
+        "conditioned": false,
+        "elapsed_seconds": 10.113814115524292,
+        "output_fps": 24,
+        "output_frames": 93,
+        "phases": [
+          {
+            "name": "Rendering video and transitions",
+            "observed_s": 0.572
+          },
+          {
+            "name": "Finalizing MP4",
+            "observed_s": 9.504
+          },
+          {
+            "name": "completed",
+            "observed_s": 12.508
+          }
+        ],
+        "sha256": "ad70f524daf909c36277e88f43061fcd708366663d5a41c209f4fec86551709c"
+      }
+    ]
+  },
+  {
+    "gpu": "RTX 4090",
+    "archive": {
+      "bytes": 7578919,
+      "sha256": "b7efc5300653e96c3e9beebf2faa5d8a9312ee345771f645ce719acfa4fd0791",
+      "files": 12,
+      "audio_recipes": 2,
+      "delivery": "8e74b18598f746fa4b2aeaf52d504a13bbbe60278084a800c32fa28e15475392",
+      "items": 6
+    },
+    "transfer": {
+      "source": "e395d32b266110c806b7327a97b839fd503bb3d34638a82434aa510312b83e25",
+      "from": "RTX 4080 SUPER",
+      "to": "RTX 4090",
+      "files": 39,
+      "items": 17,
+      "identical_media": true,
+      "identical_edit": true,
+      "editable": true,
+      "audio_recipes": 0,
+      "delivery": null
+    },
+    "additional_transfer": null,
+    "foreign_receipt_mismatch": null,
+    "foreign_denied": null,
+    "storage_and_compute": [
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798490355.969735,
+        "stop": 1798490570.1588957,
+        "seconds": 214.18916082382202,
+        "cost_usd": 0.02082395,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798490355.969735,
+        "stop": 1798490570.1588957,
+        "seconds": 214.18916082382202,
+        "cost_usd": 0.0,
+        "billed": 1
+      },
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798490647.8653338,
+        "stop": 1798490698.2360134,
+        "seconds": 50.3706796169281,
+        "cost_usd": 0.00489715,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798490647.8653338,
+        "stop": 1798490698.2360134,
+        "seconds": 50.3706796169281,
+        "cost_usd": 0.0,
+        "billed": 1
+      }
+    ],
+    "trial": 5,
+    "mode": "ember",
+    "count": 1,
+    "rate": 0.35,
+    "editor": "studio-25.1",
+    "signed": true,
+    "launches": 1,
+    "final_state": "TERMINATED",
+    "open_usage_usd": 0,
+    "ready_seconds": 264.5598404407501,
+    "ready_intervals": 2,
+    "internal_credit_usd": 0.0257211,
+    "models": [
+      "wan22-ti2v-5b"
+    ],
+    "validated_library": true,
+    "cancellation": null,
+    "voices": [
+      "en_US-joe-medium",
+      "ro_RO-mihai-medium",
+      "de_DE-thorsten-medium",
+      "es_ES-davefx-medium",
+      "fr_FR-gilles-medium"
+    ],
+    "narration_with_captions": true,
+    "media_drop_and_clip_edits": false,
+    "mixer_controls": false,
+    "verified_1080p": true,
+    "duration": 3.875,
+    "decoded": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 24.0,
+      "frames": 93,
+      "seconds": 3.875,
+      "mean_luma_change": 0.9759692028985508,
+      "identical_pairs": 0,
+      "trailing_black_frames": 0,
+      "audio_seconds": 3.8826666666666667,
+      "decoded_end_delta_ms": 7.6666666666667105,
+      "peak": 0.7299935817718506,
+      "rms": 0.07420558482408524,
+      "stereo": true
+    },
+    "recovered_identical": true,
+    "dashboard_retries": 0,
+    "failed_stage": null,
+    "browser_retries": [],
+    "jobs": [
+      {
+        "file": "scene-01.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": false,
+        "elapsed_seconds": 30.997872829437256,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.674
+          },
+          {
+            "name": "encoding",
+            "observed_s": 30.587
+          },
+          {
+            "name": "completed",
+            "observed_s": 34.431
+          }
+        ],
+        "sha256": "89a41908b6a890cfec46d2e8d4c421b60dbb6569cee0377e7ebf4767116f0c60"
+      },
+      {
+        "file": "scene-02.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": true,
+        "elapsed_seconds": 24.762344121932983,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.605
+          },
+          {
+            "name": "completed",
+            "observed_s": 25.023
+          }
+        ],
+        "sha256": "3fe344aca47623f9949840df5ef2239263c80dc5dd49f680ce727c429840b3bf"
+      },
+      {
+        "file": "score.wav",
+        "renderer": "ace-step-1.5-turbo",
+        "conditioned": false,
+        "elapsed_seconds": 23.611100673675537,
+        "phases": [
+          {
+            "name": "Preparing model",
+            "observed_s": 0.596
+          },
+          {
+            "name": "Verifying weights",
+            "observed_s": 3.549
+          },
+          {
+            "name": "Loading weights",
+            "observed_s": 15.387
+          },
+          {
+            "name": "Encoding prompt and references",
+            "observed_s": 21.282
+          },
+          {
+            "name": "completed",
+            "observed_s": 24.398
+          }
+        ],
+        "sha256": "c2e5c4990b28cf1960fb852c47edb9f4411f603691082118a3560ae7620c5ba7"
+      },
+      {
+        "file": "surf.wav",
+        "renderer": "coresome-foley-qwen3-v1",
+        "conditioned": false,
+        "elapsed_seconds": 8.023874521255493,
+        "phases": [
+          {
+            "name": "Preparing model",
+            "observed_s": 0.593
+          },
+          {
+            "name": "Loading weights",
+            "observed_s": 3.545
+          },
+          {
+            "name": "completed",
+            "observed_s": 9.452
+          }
+        ],
+        "sha256": "26cdec185c616a49b36fe1eb2164b2f056baf908026cfe2b477717acd9de0311"
+      },
+      {
+        "file": "Film.mp4",
+        "conditioned": false,
+        "elapsed_seconds": 10.249202728271484,
+        "output_fps": 24,
+        "output_frames": 93,
+        "phases": [
+          {
+            "name": "Rendering video and transitions",
+            "observed_s": 0.626
+          },
+          {
+            "name": "completed",
+            "observed_s": 12.46
+          }
+        ],
+        "sha256": "8e74b18598f746fa4b2aeaf52d504a13bbbe60278084a800c32fa28e15475392"
+      }
+    ]
+  },
+  {
+    "gpu": "RTX 5080",
+    "archive": {
+      "bytes": 12785552,
+      "sha256": "88ff77b6c128841c6c749e80c721264abef479d0b5acaf0842607330fda28fcb",
+      "files": 12,
+      "audio_recipes": 2,
+      "delivery": "2dd657fdb698e264b06b73357cec6dfb53aaa54a190400b2371d2644eb30e79c",
+      "items": 6
+    },
+    "transfer": {
+      "source": "e395d32b266110c806b7327a97b839fd503bb3d34638a82434aa510312b83e25",
+      "from": "RTX 4080 SUPER",
+      "to": "RTX 5080",
+      "files": 39,
+      "items": 17,
+      "identical_media": true,
+      "identical_edit": true,
+      "editable": true,
+      "audio_recipes": 0,
+      "delivery": null
+    },
+    "additional_transfer": {
+      "source": "b7efc5300653e96c3e9beebf2faa5d8a9312ee345771f645ce719acfa4fd0791",
+      "from": "RTX 4090",
+      "to": "RTX 5080",
+      "files": 12,
+      "items": 6,
+      "identical_media": true,
+      "identical_edit": true,
+      "editable": true,
+      "audio_recipes": 2,
+      "delivery": "8e74b18598f746fa4b2aeaf52d504a13bbbe60278084a800c32fa28e15475392"
+    },
+    "foreign_receipt_mismatch": true,
+    "foreign_denied": 400,
+    "storage_and_compute": [
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798490809.7330236,
+        "stop": 1798491099.8789742,
+        "seconds": 290.1459505558014,
+        "cost_usd": 0.02176095,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798490809.7330236,
+        "stop": 1798491099.8789742,
+        "seconds": 290.1459505558014,
+        "cost_usd": 0.0,
+        "billed": 1
+      },
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798491181.195152,
+        "stop": 1798491273.2911053,
+        "seconds": 92.09595322608948,
+        "cost_usd": 0.0069072,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798491181.195152,
+        "stop": 1798491273.2911053,
+        "seconds": 92.09595322608948,
+        "cost_usd": 0.0,
+        "billed": 1
+      }
+    ],
+    "trial": 6,
+    "mode": "glass",
+    "count": 1,
+    "rate": 0.27,
+    "editor": "studio-25.1",
+    "signed": true,
+    "launches": 1,
+    "final_state": "TERMINATED",
+    "open_usage_usd": 0,
+    "ready_seconds": 382.2419037818905,
+    "ready_intervals": 2,
+    "internal_credit_usd": 0.02866815,
+    "models": [
+      "wan22-ti2v-5b"
+    ],
+    "validated_library": true,
+    "cancellation": null,
+    "voices": [
+      "en_US-joe-medium",
+      "ro_RO-mihai-medium",
+      "de_DE-thorsten-medium",
+      "es_ES-davefx-medium",
+      "fr_FR-gilles-medium"
+    ],
+    "narration_with_captions": true,
+    "media_drop_and_clip_edits": false,
+    "mixer_controls": false,
+    "verified_1080p": true,
+    "duration": 3.875,
+    "decoded": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 24.0,
+      "frames": 93,
+      "seconds": 3.875,
+      "mean_luma_change": 2.987498490338164,
+      "identical_pairs": 0,
+      "trailing_black_frames": 0,
+      "audio_seconds": 3.8826666666666667,
+      "decoded_end_delta_ms": 7.6666666666667105,
+      "peak": 0.7126785516738892,
+      "rms": 0.08763699233531952,
+      "stereo": true
+    },
+    "recovered_identical": true,
+    "dashboard_retries": 0,
+    "failed_stage": null,
+    "browser_retries": [],
+    "jobs": [
+      {
+        "file": "scene-01.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": false,
+        "elapsed_seconds": 47.343827962875366,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.753
+          },
+          {
+            "name": "encoding",
+            "observed_s": 46.116
+          },
+          {
+            "name": "completed",
+            "observed_s": 49.041
+          }
+        ],
+        "sha256": "4399c11647306d6c6c8badf0e4302915e8b9ead0da7f634bd1a2f0a6e4015f3f"
+      },
+      {
+        "file": "scene-02.mp4",
+        "renderer": "wan22-ti2v-5b",
+        "conditioned": true,
+        "elapsed_seconds": 38.06568384170532,
+        "output_fps": 24,
+        "output_frames": 49,
+        "phases": [
+          {
+            "name": "generating",
+            "observed_s": 0.891
+          },
+          {
+            "name": "completed",
+            "observed_s": 34.009
+          }
+        ],
+        "sha256": "e4835e4bdd13ad0bad80efd95a86b44219db32a06bb73fc95c3a71fa08944079"
+      },
+      {
+        "file": "score.wav",
+        "renderer": "ace-step-1.5-turbo",
+        "conditioned": false,
+        "elapsed_seconds": 23.92296528816223,
+        "phases": [
+          {
+            "name": "Preparing model",
+            "observed_s": 0.61
+          },
+          {
+            "name": "Verifying weights",
+            "observed_s": 3.602
+          },
+          {
+            "name": "Loading weights",
+            "observed_s": 15.463
+          },
+          {
+            "name": "Encoding prompt and references",
+            "observed_s": 21.71
+          },
+          {
+            "name": "completed",
+            "observed_s": 24.695
+          }
+        ],
+        "sha256": "6f15e5004ce6cc60ef85871742817207920e0719b1880d5c52401e487c0d76d4"
+      },
+      {
+        "file": "surf.wav",
+        "renderer": "coresome-foley-qwen3-v1",
+        "conditioned": false,
+        "elapsed_seconds": 9.064226865768433,
+        "phases": [
+          {
+            "name": "Preparing model",
+            "observed_s": 0.655
+          },
+          {
+            "name": "Loading weights",
+            "observed_s": 3.613
+          },
+          {
+            "name": "completed",
+            "observed_s": 9.535
+          }
+        ],
+        "sha256": "0f72e37403bcdcf746015200fd702276c15660d01aa00139b969c3fb601249ee"
+      },
+      {
+        "file": "alternate-score.wav",
+        "renderer": "ace-step-1.5-turbo",
+        "conditioned": false,
+        "elapsed_seconds": 23.08960795402527,
+        "phases": [
+          {
+            "name": "Preparing model",
+            "observed_s": 0.576
+          },
+          {
+            "name": "Verifying weights",
+            "observed_s": 3.5
+          },
+          {
+            "name": "Loading weights",
+            "observed_s": 15.294
+          },
+          {
+            "name": "Encoding prompt and references",
+            "observed_s": 18.237
+          },
+          {
+            "name": "Decoding stereo audio",
+            "observed_s": 21.166
+          },
+          {
+            "name": "completed",
+            "observed_s": 24.108
+          }
+        ],
+        "sha256": "2b180c3ad91d0a4b8bc5ec53e2a0f0e3cc97d52a0a04053ba0d3af17ce5230a8"
+      },
+      {
+        "file": "alternate-surf.wav",
+        "renderer": "coresome-foley-qwen3-v1",
+        "conditioned": false,
+        "elapsed_seconds": 8.053856611251831,
+        "phases": [
+          {
+            "name": "Preparing model",
+            "observed_s": 0.581
+          },
+          {
+            "name": "Loading weights",
+            "observed_s": 3.78
+          },
+          {
+            "name": "completed",
+            "observed_s": 9.942
+          }
+        ],
+        "sha256": "ec83031db5b6a6234249a352b91fe2f14c1573e911fe80ebd17e854f7b0e03ad"
+      },
+      {
+        "file": "Film.mp4",
+        "conditioned": false,
+        "elapsed_seconds": 11.772014856338501,
+        "output_fps": 24,
+        "output_frames": 93,
+        "phases": [
+          {
+            "name": "Rendering video and transitions",
+            "observed_s": 0.573
+          },
+          {
+            "name": "completed",
+            "observed_s": 12.617
+          }
+        ],
+        "sha256": "2dd657fdb698e264b06b73357cec6dfb53aaa54a190400b2371d2644eb30e79c"
+      }
+    ]
+  }
+]

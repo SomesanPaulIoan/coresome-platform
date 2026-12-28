@@ -1,0 +1,38 @@
+[
+  {
+    "host": "rig2",
+    "trial": 1,
+    "reserved": 4,
+    "start": 1798486942.4966407,
+    "end": 1798488097.8586462,
+    "boards": 5,
+    "continuous": [
+      {
+        "board": "eb204fe27ab5",
+        "first_progress": 1798486646.513894,
+        "last_progress": 1798488181.454845,
+        "in_interval_readings": 130,
+        "in_interval_accepted": 11,
+        "maximum_gap_seconds": 11.220257997512817
+      }
+    ]
+  },
+  {
+    "host": "rig3",
+    "trial": 3,
+    "reserved": 5,
+    "start": 1798488617.2675169,
+    "end": 1798489409.625046,
+    "boards": 6,
+    "continuous": [
+      {
+        "board": "d6ade9ff3bed",
+        "first_progress": 1798488317.609131,
+        "last_progress": 1798489448.225323,
+        "in_interval_readings": 88,
+        "in_interval_accepted": 11,
+        "maximum_gap_seconds": 11.198652982711792
+      }
+    ]
+  }
+]

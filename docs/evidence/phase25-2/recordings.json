@@ -1,0 +1,50 @@
+{
+  "Above-the-Clouds/03-Stop-Start.mp4": {
+    "seconds": 126.6,
+    "video": "h264",
+    "audio_streams": 0,
+    "size": 2243006
+  },
+  "Above-the-Clouds/02-Editor.webm": {
+    "seconds": 1268.36,
+    "video": "vp8",
+    "audio_streams": 0,
+    "size": 106910279
+  },
+  "Above-the-Clouds/04-Recovered.webm": {
+    "seconds": 11.28,
+    "video": "vp8",
+    "audio_streams": 0,
+    "size": 979537
+  },
+  "Above-the-Clouds/01-Deployment.mp4": {
+    "seconds": 115.4,
+    "video": "h264",
+    "audio_streams": 0,
+    "size": 2129691
+  },
+  "Salt-and-Sun/03-Stop-Start.mp4": {
+    "seconds": 113.84,
+    "video": "h264",
+    "audio_streams": 0,
+    "size": 2384519
+  },
+  "Salt-and-Sun/02-Editor.webm": {
+    "seconds": 841.68,
+    "video": "vp8",
+    "audio_streams": 0,
+    "size": 72587868
+  },
+  "Salt-and-Sun/04-Recovered.webm": {
+    "seconds": 10.6,
+    "video": "vp8",
+    "audio_streams": 0,
+    "size": 1002820
+  },
+  "Salt-and-Sun/01-Deployment.mp4": {
+    "seconds": 97.16,
+    "video": "h264",
+    "audio_streams": 0,
+    "size": 1855663
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "filter": "ebur128=peak=true",
+  "libavfilter": [
+    11,
+    14,
+    101
+  ],
+  "measurements": {
+    "Salt-and-Sun.mp4": {
+      "sha256": "76e6f890d70c129f0bcaa4c899f8e61f21b2882faa17c33dc805350e0283fd81",
+      "integrated_lufs": -18.2,
+      "loudness_range_lu": 3.1,
+      "true_peak_dbtp": -3.9
+    },
+    "Above-the-Clouds.mp4": {
+      "sha256": "b88d95dd55f7366a7d013416ad71e306fd228ff082530df308218ce624314cf5",
+      "integrated_lufs": -22.0,
+      "loudness_range_lu": 14.6,
+      "true_peak_dbtp": -3.0
+    },
+    "01-Cinematic instrumental - music.wav": {
+      "sha256": "a6e950303739bd9fe6828dc2eaead01298df220a4bb4e094e0ef8973f1aed22d",
+      "integrated_lufs": -16.3,
+      "loudness_range_lu": 13.9,
+      "true_peak_dbtp": -0.4
+    },
+    "01-Cinematic instrumental - synthesized effect.wav": {
+      "sha256": "47cc52548e21e8ab6a294fd6a49a8ce987604560a1953b37a63a9aebd6b046b9",
+      "integrated_lufs": -21.7,
+      "loudness_range_lu": 9.2,
+      "true_peak_dbtp": -5.8
+    },
+    "02-Corporate - music.wav": {
+      "sha256": "c2e5c4990b28cf1960fb852c47edb9f4411f603691082118a3560ae7620c5ba7",
+      "integrated_lufs": -14.4,
+      "loudness_range_lu": 10.6,
+      "true_peak_dbtp": -0.1
+    },
+    "02-Corporate - synthesized effect.wav": {
+      "sha256": "26cdec185c616a49b36fe1eb2164b2f056baf908026cfe2b477717acd9de0311",
+      "integrated_lufs": -21.2,
+      "loudness_range_lu": 6.0,
+      "true_peak_dbtp": -5.9
+    },
+    "03-Atmospheric - music.wav": {
+      "sha256": "6f15e5004ce6cc60ef85871742817207920e0719b1880d5c52401e487c0d76d4",
+      "integrated_lufs": -14.6,
+      "loudness_range_lu": 9.7,
+      "true_peak_dbtp": -0.6
+    },
+    "03-Atmospheric - synthesized effect.wav": {
+      "sha256": "0f72e37403bcdcf746015200fd702276c15660d01aa00139b969c3fb601249ee",
+      "integrated_lufs": -20.1,
+      "loudness_range_lu": 9.4,
+      "true_peak_dbtp": -5.7
+    },
+    "03-Atmospheric - alternate music.wav": {
+      "sha256": "2b180c3ad91d0a4b8bc5ec53e2a0f0e3cc97d52a0a04053ba0d3af17ce5230a8",
+      "integrated_lufs": -12.0,
+      "loudness_range_lu": 21.0,
+      "true_peak_dbtp": -0.6
+    },
+    "03-Atmospheric - alternate synthesized effect.wav": {
+      "sha256": "ec83031db5b6a6234249a352b91fe2f14c1573e911fe80ebd17e854f7b0e03ad",
+      "integrated_lufs": -19.5,
+      "loudness_range_lu": 8.9,
+      "true_peak_dbtp": -5.7
+    },
+    "04-Electronic - music.wav": {
+      "sha256": "b955028e558b36080652ed88789672e5aafd7668343daf13359d824418a5d29c",
+      "integrated_lufs": -16.1,
+      "loudness_range_lu": 9.9,
+      "true_peak_dbtp": -0.5
+    },
+    "04-Electronic - synthesized effect.wav": {
+      "sha256": "81f299fa4c4180b145afa6d03f79d3c6d58b799a4f25b590fbbcd3b53cc21cb4",
+      "integrated_lufs": -19.6,
+      "loudness_range_lu": 16.8,
+      "true_peak_dbtp": -5.8
+    },
+    "05-Luxury travel - music.wav": {
+      "sha256": "5fcff5b0624cb4025bfca4af0397a180d2bf370dbfc250a0110ac650d19c4d69",
+      "integrated_lufs": -14.4,
+      "loudness_range_lu": 6.0,
+      "true_peak_dbtp": -0.6
+    },
+    "05-Luxury travel - synthesized effect.wav": {
+      "sha256": "d64d43b70d38d7dcedf51074330cf698293ad540babdc2407ec2579b752f12a4",
+      "integrated_lufs": -21.6,
+      "loudness_range_lu": 9.4,
+      "true_peak_dbtp": -5.8
+    },
+    "06-Orchestral - music.wav": {
+      "sha256": "bd7934760214fbe224979bdec11d2aa5e23056ca2b79ea943c4778a5a3d77180",
+      "integrated_lufs": -13.4,
+      "loudness_range_lu": 21.9,
+      "true_peak_dbtp": -0.6
+    },
+    "06-Orchestral - synthesized effect.wav": {
+      "sha256": "03fad232eea530f55d24eb737719bf6e0ab4377a4a7cfe4cc03ead6cd5f918a5",
+      "integrated_lufs": -20.3,
+      "loudness_range_lu": 7.3,
+      "true_peak_dbtp": -5.8
+    }
+  }
+}

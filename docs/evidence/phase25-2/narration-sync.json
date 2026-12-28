@@ -1,0 +1,52 @@
+[
+  {
+    "trial": "summit",
+    "caption_starts_frame": 0,
+    "narration_starts_frame": 0,
+    "caption_and_voice_frames": 24,
+    "project_fps": 16,
+    "source_seconds": 1.4860833333333334,
+    "measured_lag_ms": 0.0,
+    "normalized_correlation": 0.9919426369133206
+  },
+  {
+    "trial": "arc",
+    "caption_starts_frame": 0,
+    "narration_starts_frame": 0,
+    "caption_and_voice_frames": 17,
+    "project_fps": 16,
+    "source_seconds": 1.0332916666666667,
+    "measured_lag_ms": 0.0,
+    "normalized_correlation": 0.9730684722950425
+  },
+  {
+    "trial": "ember",
+    "caption_starts_frame": 0,
+    "narration_starts_frame": 0,
+    "caption_and_voice_frames": 24,
+    "project_fps": 24,
+    "source_seconds": 0.9984583333333333,
+    "measured_lag_ms": 0.0,
+    "normalized_correlation": 0.9825070578940229
+  },
+  {
+    "trial": "ember2",
+    "caption_starts_frame": 0,
+    "narration_starts_frame": 0,
+    "caption_and_voice_frames": 24,
+    "project_fps": 24,
+    "source_seconds": 0.9868541666666667,
+    "measured_lag_ms": 0.0,
+    "normalized_correlation": 0.9824684513811113
+  },
+  {
+    "trial": "glass",
+    "caption_starts_frame": 0,
+    "narration_starts_frame": 0,
+    "caption_and_voice_frames": 25,
+    "project_fps": 24,
+    "source_seconds": 1.0332916666666667,
+    "measured_lag_ms": 0.0,
+    "normalized_correlation": 0.9183466949211146
+  }
+]
