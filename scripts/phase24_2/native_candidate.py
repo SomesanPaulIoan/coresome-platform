@@ -81,8 +81,10 @@ def candidate(scope, case="standard81"):
     manifest = modules["creator_capabilities.py"]
     if case == "standard81":
         aspect, frames, native, output = "16:9", 81, (832,480), (832,468)
-        old, new = ("(832, 480): (49, 81, 121)", "(832, 480): (49, 81, 121)") if scope.count == 4 else (
-            "else {(832, 480): (49,)}", "else {(832, 480): (49, 81)}")
+        if scope.count not in (4, 5):
+            raise ValueError("This host has no reviewed 81-frame canary.")
+        # Replay the exact scoped manifest. Never extend the six-card row.
+        old = new = "(832, 480): (49, 81, 121)" if scope.count == 4 else "(832, 480): (49, 81) if model == A14B_BLACKWELL[5]"
     elif case in ("hd-horizontal", "hd-vertical") and scope.count in (4, 6):
         # The private worker receives full native dimensions. The normal Studio
         # encoder trims four pixels at each opposing edge without resampling.

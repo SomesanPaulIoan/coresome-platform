@@ -4,13 +4,20 @@
 import {chromium,expect} from "@playwright/test";
 import {setTimeout as wait} from "node:timers/promises";
 import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
 
 if (!process.argv.includes("--operator")) throw Error("Run with --operator in an attended graphical session.");
+const expected=JSON.parse(execFileSync("python3",["-c",`
+from coresome.creator_capabilities import VIDEO_SCOPES, capability
+import json
+print(json.dumps({s.renderer:capability(s.renderer,studio=True) for s in VIDEO_SCOPES}))
+`],{cwd:fileURLToPath(new URL("../../",import.meta.url))}));
 const browser=await chromium.launch({channel:"chrome",headless:false});
 try {
   const session=await browser.newContext({acceptDownloads:false});
   const dashboard=await session.newPage();
-  console.error("Sign in normally with the dedicated test account. Open its four-4090 Studio workspace within ten minutes.");
+  console.error("Sign in normally with the dedicated test account. Open its new video Studio workspace within ten minutes.");
   await dashboard.goto("https://coresome.eu/login");
   const until=Date.now()+600000;
   let page;
@@ -27,25 +34,28 @@ try {
     const result=await fetch(location.pathname.replace(/\/$/,"")+"/api/meta",{credentials:"same-origin",cache:"no-store"});
     if(!result.ok) throw Error("Access denied");
     const {selected_model_id, creator_studio}=await result.json();
-    return {renderer:selected_model_id,sizes:creator_studio.native_sizes,fps:creator_studio.fps};
+    return {renderer:selected_model_id,sizes:creator_studio.native_sizes,presets:creator_studio.presets,fps:creator_studio.fps};
   });
-  assert.equal(caps.renderer,"wan22-t2v-a14b-fp8");
-  assert.equal(caps.fps,16);
+  assert(Object.hasOwn(expected,caps.renderer));
+  const profile=expected[caps.renderer];
+  assert.equal(caps.fps,profile.fps);
+  assert.deepEqual(caps.sizes,profile.native_sizes);
+  assert.deepEqual(caps.presets,profile.presets);
   await page.locator("#creator-shot-mode").click();
   const canvas=page.locator("#creator-simple-canvas");
   const observed=[];
-  for(const [name,size,expected] of [[/16:9 Landscape/i,[832,480],[49,81,121]],[/16:9 HD/i,[1280,720],[49]]]){
-    await canvas.getByRole("button",{name}).click();
-    const available=caps.sizes.find(s=>s.size.join()===size.join()).frames;
-    assert.deepEqual(available,expected);
+  for(const {id,native:size} of profile.presets){
+    const tile=canvas.locator("fieldset.creator-aspects button").filter({has:page.getByText(id,{exact:true})});
+    await tile.click();
+    const available=profile.native_sizes.find(s=>s.size.join()===size.join()).frames;
     const choices=canvas.getByRole("radio");
-    assert.deepEqual(await choices.evaluateAll(nodes=>nodes.map(el=>Number(el.value))),expected);
-    for(const [i,count] of expected.entries()){
+    assert.deepEqual(await choices.evaluateAll(nodes=>nodes.map(el=>Number(el.value))),available);
+    for(const [i,count] of available.entries()){
       await choices.nth(i).check();
-      await expect(page.locator("#creator-shot-limit")).toContainText((count/16).toFixed(2)+" s selected");
+      await expect(page.locator("#creator-shot-limit")).toContainText((count/caps.fps).toFixed(2)+" s selected");
       await expect(canvas.locator("select")).toHaveValue(String(count));
     }
-    observed.push({size,frames:expected});
+    observed.push({size,frames:available});
   }
   console.log(JSON.stringify({signed_in_https:true,renderer:caps.renderer,observed,jobs_submitted:0}));
 } catch {

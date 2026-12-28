@@ -171,7 +171,9 @@ def capability(model, *, studio=False):
                 "presets": [_preset("1:1", "Square", size, size)], "fixed_steps": creator_qwen_image.STEPS,
                 "image_conditioning": False}
     if model == A14B or model in A14B_BLACKWELL.values():
-        native = A14B_NATIVE if model == A14B else {(832, 480): (49,)}
+        native = A14B_NATIVE if model == A14B else {
+            (832, 480): (49, 81) if model == A14B_BLACKWELL[5] else (49,)
+        }
         presets = [_preset(*preset) for preset in WAN_ASPECTS
                    if preset[0] in ("16:9", "9:16") and preset[2] in native]
         if model == A14B:

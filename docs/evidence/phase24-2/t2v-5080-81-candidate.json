@@ -1,0 +1,197 @@
+{
+  "suite": "phase242-native81",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 5,
+  "requested_resources": {
+    "vcpus": 35,
+    "memory_mb": 81920,
+    "storage_gb": 900
+  },
+  "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+  "model_cache_ids": [
+    "wan2.2-t2v-a14b-fp8",
+    "wan2.2-i2v-a14b-fp8",
+    "qwen3-0.6b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+  "provisioning_seconds": 106.502,
+  "unrelated_miners_verified": 1,
+  "power_limits_unchanged": true,
+  "workload": {
+    "private_candidate": true,
+    "live_manifest": [
+      {
+        "frames": [
+          49
+        ],
+        "size": [
+          832,
+          480
+        ]
+      }
+    ],
+    "module_sha256": {
+      "creator_a14b.py": "5a8048d98c52962e7f72e4aab42c14bb7b2be71fd24dd0160f0a948a44012401",
+      "creator_capabilities.py": "eddc4600c88e60f6727566481eacb544f09199c1a7f39e5e0204ef0002b01c70",
+      "creator_queue.py": "c995c6e7b1d9ba0357414f16cff33e638668171b7fffa89294c4d969b1fc2be1",
+      "creator_wan_i2v.py": "8143e8483ff4c22dd114b8cff2efee1df2eb1074543493f23a9ef7f87cb364bc",
+      "creator_media.py": "9147e1020afcf54f0acf9e226334b33939de4f3525a78c8f33c92d06f97b9813",
+      "creator_qwen_image.py": "897ee22934a79593711bb7be7c50f0c02fefbe4aea594d6e8320cf581235462f",
+      "creator_storyboard.py": "1078609425226e552c5dd67f70b1decbe2cb9c3a9938464ad98b50ea548c042c",
+      "creator_storyboard_cpu.py": "83be3b3bb742ec10e2976388594c3c7b6f138f06c6dbb1d1f4970bb59ae45d5d"
+    },
+    "driver_peak_mib_c_w": [
+      [
+        13991.0,
+        71.0,
+        293.11
+      ],
+      [
+        13323.0,
+        71.0,
+        276.2
+      ],
+      [
+        13991.0,
+        63.0,
+        285.03
+      ],
+      [
+        13323.0,
+        67.0,
+        263.89
+      ],
+      [
+        11627.0,
+        73.0,
+        318.85
+      ]
+    ],
+    "runtime": {
+      "model_load_seconds": 9.159,
+      "text_encode_seconds": 0.889,
+      "denoising_seconds": 552.985,
+      "vae_decode_seconds": 5.352,
+      "native_encode_seconds": 0.985,
+      "peak_allocated_bytes_by_device": [
+        11743858176,
+        11444982272,
+        11752244736,
+        11444982272,
+        10384199168
+      ],
+      "peak_reserved_bytes_by_device": [
+        14040432640,
+        13350469632,
+        14040432640,
+        13350469632,
+        11561598976
+      ],
+      "parameter_placement": {
+        "loaded": {
+          "high_noise": [
+            "cuda:0",
+            "cuda:1"
+          ],
+          "low_noise": [
+            "cuda:2",
+            "cuda:3"
+          ],
+          "text_encoder": "cuda:4",
+          "vae": "cuda:4"
+        },
+        "text_encoded": {
+          "high_noise": [
+            "cuda:0",
+            "cuda:1"
+          ],
+          "low_noise": [
+            "cuda:2",
+            "cuda:3"
+          ],
+          "text_encoder": "cuda:4",
+          "vae": "cuda:4"
+        },
+        "high_noise_sampled": {
+          "high_noise": [
+            "cuda:0",
+            "cuda:1"
+          ],
+          "low_noise": [
+            "cuda:2",
+            "cuda:3"
+          ],
+          "text_encoder": "cuda:4",
+          "vae": "cuda:4"
+        },
+        "low_noise_sampled": {
+          "high_noise": [
+            "cuda:0",
+            "cuda:1"
+          ],
+          "low_noise": [
+            "cuda:2",
+            "cuda:3"
+          ],
+          "text_encoder": "cuda:4",
+          "vae": "cuda:4"
+        },
+        "decoded": {
+          "high_noise": [
+            "cuda:0",
+            "cuda:1"
+          ],
+          "low_noise": [
+            "cuda:2",
+            "cuda:3"
+          ],
+          "text_encoder": "cuda:4",
+          "vae": "cuda:4"
+        }
+      }
+    },
+    "container_peak_bytes": 3234291712,
+    "frames": 81,
+    "fps": 16,
+    "native": [
+      832,
+      480
+    ],
+    "encoded": [
+      832,
+      468
+    ],
+    "steps": 20,
+    "seed": 614275,
+    "prompt": "Photorealistic aerial travel cinematography. One smooth unbroken forward glide above a crystal clear turquoise lagoon toward the tip of a lush tropical island at sunrise. On the right, a crescent of pristine white sand curves into the distance below dense green coconut palms. On the left, tiny ripples in the transparent water catch warm gold reflections. Fine white surf washes gently ashore. Low peach sunlight from the right grazes the palm canopy. Stable level horizon in the upper third, constant speed, natural parallax, fine realistic ocean textures, subtle film color.",
+    "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+    "stages": [
+      "generating",
+      "encoding",
+      "completed"
+    ],
+    "job_seconds": 580.781,
+    "sha256": {
+      "sample.mp4": "35e67f9bd602a46e1b1958f1107cc2a2560b10f019f556f49b4220dded2f01b9"
+    }
+  },
+  "terminated": true,
+  "cache_revisions": {
+    "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca"
+  },
+  "ready_seconds": 596.8005902767181,
+  "rate_usd": 1.35,
+  "equivalent_usd": 0.2238,
+  "customer_charge_usd": 0,
+  "closed_intervals": 1,
+  "exact_gpu_scope": true
+}

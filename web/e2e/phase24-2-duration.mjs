@@ -68,13 +68,36 @@ try {
         }
         observed.push([preset.id,...preset.native,frames]);
       }
+      // Delivery sizes are not native canvases. Changing dimensions must clear
+      // stale selections, even between two canvases with different alignment.
+      await canvas.getByRole("button",{name:/Custom/}).click();
+      const inputs=canvas.getByRole("spinbutton");
+      await inputs.nth(0).fill("832");
+      await inputs.nth(1).fill("468");
+      await expect(shots).toHaveCount(0);
+      await expect(canvas.locator("select option")).toHaveCount(0);
+      await expect(page.locator("#creator-shot-limit")).toContainText("Choose a tested canvas");
+      const count=sent.length;
+      await page.locator("#creator-generate").click();
+      assert.equal(sent.length,count);
+      const custom=[];
+      for (const {size,frames} of caps.native_sizes) {
+        await inputs.nth(0).fill(String(size[0]));
+        await inputs.nth(1).fill(String(size[1]));
+        assert(await inputs.evaluateAll(nodes=>nodes.every(el=>el.checkValidity())));
+        await expect(shots).toHaveCount(frames.length);
+        assert.deepEqual(await shots.evaluateAll(radios=>radios.map(r=>Number(r.value))),frames);
+        await shots.last().check();
+        await expect(canvas.locator("select")).toHaveValue(String(frames.at(-1)));
+        custom.push([size,frames]);
+      }
       await page.locator("#creator-simple-mode").click();
       await expect(shots).toHaveCount(0);
       await expect(canvas.locator("select")).toBeVisible();
       await page.locator("#creator-shot-mode").click();
       await expect(shots.filter({visible:true}).first()).toBeVisible();
       assert.deepEqual(errors,[]);
-      results.push({renderer,width,observed,submitted_to_interceptor:sent.length});
+      results.push({renderer,width,observed,custom,cropped_size_rejected:true,submitted_to_interceptor:sent.length});
       await page.close();
     }
   }
