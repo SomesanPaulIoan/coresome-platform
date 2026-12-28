@@ -982,7 +982,7 @@ class CreatorQueue:
         if body.get("replace_last") is True:
             if not original.get("extension_sequence") or len(clips) < 2:
                 raise ValueError("Only a completed extension can be regenerated.")
-            clips.pop()
+            del clips[-original.get("extension_count", 1):]
         if len(clips) >= MAX_SCENES:
             raise Conflict("This sequence already contains the maximum of 30 clips.")
         tail = self._get(clips[-1])
@@ -1007,18 +1007,38 @@ class CreatorQueue:
         assembly = {key: original[key] for key in ("aspect", "width", "height", "output_width", "output_height", "fps", "title")}
         if original.get("edit"):
             assembly["edit"] = original["edit"]
-        assembly.update(extension_sequence=True, clips=clips, extend_source=source["id"])
+        target = body.get("target_seconds")
+        if "target_seconds" in body and (type(target) is not int or target not in (5, 10, 15)):
+            raise ValueError("Choose 5, 10 or 15 additional seconds.")
+        count = self._extension_count(settings, target) if target else 1
+        if len(clips) + count > MAX_SCENES:
+            raise Conflict("Choose a shorter extension to stay within the 30-clip timeline.")
+        if count > 1 and original.get("edit"):
+            raise ValueError("Extend a source clip before final editing to create a sequence.")
+        assembly.update(extension_sequence=True, extension_count=count, clips=clips, extend_source=source["id"])
         return clips, settings, assembly
+
+    @staticmethod
+    def _extension_count(settings, target):
+        # The encoder may remove one nearly identical boundary frame per join.
+        # Choose the closest whole number of qualified runs. Never stretch time.
+        return max(1, round(target * settings["fps"] / settings["length"]))
 
     def estimate_extension(self, body):
         with self.lock:
-            clips, settings, _ = self._extension_plan(body)
+            clips, settings, assembly = self._extension_plan(body)
             samples = self._samples().get(self._sample_key(settings), [])
             benchmark = self.benchmarks.get(self._sample_key(settings))
             lengths = next(item["frames"] for item in self.capabilities["native_sizes"]
                            if tuple(item["size"]) == (settings["width"], settings["height"]))
-            return {"generation_seconds": round(statistics.median(samples) if samples else benchmark)
-                    if samples or benchmark else None, "clips": len(clips), "frames": settings["length"],
+            options = []
+            for target in (5, 10, 15):
+                count = self._extension_count(settings, target)
+                if count > 1 and not assembly.get("edit") and len(clips) + count <= MAX_SCENES:
+                    options.append({"target_seconds": target, "count": count})
+            estimate = statistics.median(samples) if samples else benchmark
+            return {"generation_seconds": round(estimate * assembly["extension_count"]) if estimate else None,
+                    "sequence_options": options, "clips": len(clips), "frames": settings["length"],
                     "fps": settings["fps"], "qualified_lengths": lengths}
 
     def extend(self, body):
@@ -1027,10 +1047,14 @@ class CreatorQueue:
             if saved:
                 return saved
             clips, settings, assembly = self._extension_plan(body)
-            self._outstanding(2)
-            clip = self._enqueue("video", settings)
-            final = self._enqueue("assembly", {**assembly, "clips": [*clips, clip["id"]]})
-            result = {"clip_id": clip["id"], "assembly_id": final["id"]}
+            self._outstanding(assembly["extension_count"] + 1)
+            appended = []
+            for _ in range(assembly["extension_count"]):
+                clip = self._enqueue("video", settings)
+                appended.append(clip["id"])
+                settings = {**settings, "continue_from": clip["id"], "seed": None}
+            final = self._enqueue("assembly", {**assembly, "clips": [*clips, *appended]})
+            result = {"clip_id": appended[0], "clip_ids": appended, "assembly_id": final["id"]}
             self._remember(key, digest, result)
         self.wake.set()
         return result

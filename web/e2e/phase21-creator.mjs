@@ -200,9 +200,11 @@ const server = createServer(async (request, response) => {
   if (action === "storyboard/validate") return body.plan?.scenes?.length
     ? json(response, body.plan) : json(response, { error: "An AI storyboard needs one to eight scenes." }, 400);
   if (action === "extensions/estimate") return json(response, {
+    sequence_options: [{target_seconds:10,count:3},{target_seconds:15,count:4}],
     generation_seconds: 40, frames: body.length || 81, fps: 24, qualified_lengths: [49, 81],
   });
   if (action === "extensions") {
+    assert.equal(body.target_seconds, 10);
     assert.equal(body.length, 81);
     assert.match(body.prompt, /Glide forward at the same speed/);
     assert.match(body.prompt, /constant|steady forward glide/);
@@ -479,6 +481,8 @@ try {
     await expect(page.getByRole("button", { name: "Extend video", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Extend video", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "Extend video" })).toBeVisible();
+    await page.getByLabel("Additional duration").selectOption("10");
+    await expect(page.locator("#creator-sequence-info")).toContainText("3 separate generations");
     await page.getByRole("combobox", {name:"Camera movement",exact:true}).selectOption({label:"Forward glide"});
     await page.getByLabel("Continuation prompt").fill("Glide forward at the same speed.");
     await expect(page.getByText(/0[.]009 of instance time/)).toBeVisible();

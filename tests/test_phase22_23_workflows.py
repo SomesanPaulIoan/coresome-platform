@@ -141,6 +141,46 @@ class StudioProjects(unittest.TestCase):
         self.assertEqual(self.queue.get_job(result["assembly_id"])["state"], "failed")
         self.assertEqual(self.queue.get_job(source["id"])["state"], "completed")
 
+    def test_targeted_extension_uses_only_native_lengths_and_replaces_the_whole_tail(self):
+        source = self.queue.submit({"request_id": uid(), "prompt": "Glide.", "aspect": "9:16", "length": 49})
+        source = self.queue._take()
+        with self.queue.transaction():
+            source["output"] = {"last_frame_url": "last-frame", "duration_seconds": 49 / 24}
+            self.queue._finish(source, "completed")
+        query = {"source_id": source["id"], "length": 49}
+        options = self.queue.estimate_extension(query)["sequence_options"]
+        self.assertEqual([(o["target_seconds"], o["count"]) for o in options], [(5, 2), (10, 5), (15, 7)])
+        for invalid in (True, 16, 0, "5", None):
+            with self.assertRaises(ValueError):
+                self.queue.extend({**query, "request_id": uid(), "target_seconds": invalid})
+        request = {**query, "request_id": uid(), "target_seconds": 10}
+        result = self.queue.extend(request)
+        self.assertEqual(self.queue.extend(request), result)
+        self.assertEqual(len(result["clip_ids"]), 5)
+        previous = source["id"]
+        for clip in result["clip_ids"]:
+            take = self.queue._take()
+            self.assertEqual(take["id"], clip)
+            self.assertEqual(take["settings"]["continue_from"], previous)
+            self.assertEqual(take["settings"]["length"], 49)
+            with self.queue.transaction():
+                take["output"] = source["output"]
+                self.queue._finish(take, "completed")
+            previous = clip
+        export = self.queue._take()
+        self.assertEqual(export["settings"]["clips"], [source["id"], *result["clip_ids"]])
+        with self.queue.transaction():
+            export["output"] = {"duration_seconds": 12}
+            self.queue._finish(export, "completed")
+        retry = self.queue.extend({"source_id": export["id"], "request_id": uid(), "replace_last": True,
+                                   "length": 49, "target_seconds": 5})
+        self.assertEqual(self.queue.get_job(retry["assembly_id"])["settings"]["clips"],
+                         [source["id"], *retry["clip_ids"]])
+        self.queue.cancel(retry["clip_id"])
+        self.assertIsNone(self.queue._take())
+        self.assertEqual(self.queue.get_job(export["id"])["state"], "completed")
+        self.assertEqual(self.queue.get_job(retry["assembly_id"])["state"], "failed")
+
     def test_mp4_preserves_exact_duration_for_121_native_frames(self):
         try:
             import av

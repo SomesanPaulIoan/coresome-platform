@@ -1611,19 +1611,41 @@
       $("creator-extension-length").replaceChildren(...estimate.qualified_lengths.map((frames) =>
         option(frames, `${clipSeconds(frames, estimate.fps)} · ${frames} native frames`)));
       $("creator-extension-length").value = String(estimate.frames);
+      $("creator-sequence").replaceChildren(option("", "One clip"));
+      $("creator-sequence-field").hidden = true;
+      $("creator-sequence-info").hidden = true;
       $("creator-extension").showModal();
       await updateExtensionEstimate(estimate);
+    }
+
+    function sequenceTarget() {
+      const seconds = Number($("creator-sequence").value);
+      return seconds ? {target_seconds:seconds} : {};
     }
 
     async function updateExtensionEstimate(previous) {
       const current = extension;
       const status = $("creator-extension-estimate");
+      const sequence = $("creator-sequence");
+      const target = sequence.value;
+      const serial = current.serial = (current.serial || 0) + 1;
+      const stale = () => extension !== current || current.serial !== serial;
+      const info = $("creator-sequence-info");
+      status.textContent = "Checking generation time…";
       const frames = Number($("creator-extension-length").value);
       try {
         const estimate = previous || await post("extensions/estimate", {
-          source_id: current.id, replace_last: current.replaceLast, length: frames,
+          source_id: current.id, replace_last: current.replaceLast, length: frames, ...sequenceTarget(),
         });
-        if (extension !== current || Number($("creator-extension-length").value) !== frames) return;
+        if (stale()) return;
+        const plans = estimate.sequence_options || [];
+        $("creator-sequence-field").hidden = !plans.length;
+        sequence.replaceChildren(option("", "One clip"), ...plans.map(({target_seconds, count}) =>
+          option(target_seconds, `About ${target_seconds} s · ${count} clips · ${clipSeconds(count * frames, estimate.fps)} before joins`)));
+        sequence.value = target;
+        const plan = plans.find(p => p.target_seconds === Number(target));
+        info.hidden = !plan;
+        if (plan) info.textContent = `${plan.count} separate generations on this instance. Each starts from the previous final frame. Matching joins may lose a frame. The instance rate applies throughout.`;
         if (!estimate.generation_seconds) {
           status.textContent = "Generation time has not been measured at these settings.";
           return;
@@ -1631,12 +1653,12 @@
         const response = await fetch(base + "/creator-budget?" + new URLSearchParams({ seconds: estimate.generation_seconds }),
           { credentials: "same-origin" });
         const budget = response.ok ? await response.json() : {};
-        if (extension !== current || Number($("creator-extension-length").value) !== frames) return;
+        if (stale()) return;
         status.textContent = `Measured generation estimate · about ${estimate.generation_seconds} seconds`
           + (Number.isFinite(budget.estimated_cost_usd) ? ` · ${dollars(budget.estimated_cost_usd, 4)} of instance time` : "")
           + ". Queue wait and assembly are additional instance time.";
       } catch {
-        status.textContent = "Estimate unavailable. The current instance rate still applies.";
+        if (!stale()) status.textContent = "Estimate unavailable. The current instance rate still applies.";
       }
     }
 
@@ -1682,7 +1704,13 @@
       estimate.textContent = `${hours}h ${minutes}m ${remainder}s · approximately ${bytes(ambient.output.bytes * repeats)}`;
     }
 
-    $("creator-extension-length").addEventListener("change", () => void updateExtensionEstimate());
+    $("creator-extension-length").addEventListener("change", () => {
+      $("creator-sequence").replaceChildren(option("", "One clip"));
+      $("creator-sequence-field").hidden = true;
+      $("creator-sequence-info").hidden = true;
+      void updateExtensionEstimate();
+    });
+    $("creator-sequence").addEventListener("change", () => void updateExtensionEstimate());
     $("creator-extension-close").addEventListener("click", () => $("creator-extension").close());
     $("creator-extension-run").addEventListener("click", (event) => void action(event.currentTarget, async () => {
       const preserve = $("creator-extension-preserve").checked;
@@ -1701,7 +1729,7 @@
         return;
       }
       const result = await post("extensions", { source_id: extension.id, replace_last: extension.replaceLast,
-        length: Number($("creator-extension-length").value), prompt });
+        length: Number($("creator-extension-length").value), ...sequenceTarget(), prompt });
       followLatest = false;
       followExport = result.assembly_id;
       $("creator-extension").close();
