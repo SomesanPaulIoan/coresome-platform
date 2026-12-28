@@ -24,6 +24,11 @@ MEDIA_BASES = {
 }
 
 
+IMPORT_BASES = {
+    "rig3": ("phase24-3/paid/roll-rig3", "0.4.51-source-canvas-blackwell", 6),
+}
+
+
 def update_media(source, commit):
     # The two releases have different, physically qualified extension functions.
     # Patch only the shared project code and require an exact old implementation.
@@ -40,8 +45,8 @@ def update_media(source, commit):
     (source / path).write_bytes(rollout.git_file(commit, path))
 
 
-def prepare(directory, rig, remote, commit, *, media=False):
-    record, version, _ = (MEDIA_BASES if media else BASES)[rig]
+def prepare(directory, rig, remote, commit, *, media=False, source_canvas=False):
+    record, version, _ = (IMPORT_BASES if source_canvas else MEDIA_BASES if media else BASES)[rig]
     proof = json.loads((ROOT / "docs/evidence" / (record + ".json")).read_bytes())
     base = proof["release"]
     rollout.verify_remote(remote, base, {})
@@ -59,7 +64,14 @@ def prepare(directory, rig, remote, commit, *, media=False):
         "__init__", "application_server", "creator_capabilities", "creator_queue", "workloads", "creator_portability")]
     before = {name: wan.digest(source / name) for name in files[:-1]}
     exact_replace(source / files[0], base, version)
-    if media:
+    if source_canvas:
+        before[files[-1]] = wan.digest(source / files[-1])
+        # Only the foreign Ada renderer's saved defaults differ. A Blackwell
+        # rendering scope must retain exactly its previous native frame counts.
+        exact_replace(source / files[2], "(832, 480): (49, 121),", "(832, 480): (49, 81, 121),")
+        if (source / files[2]).read_bytes() != rollout.git_file(commit, files[2]):
+            raise RuntimeError("The source canvas contract differs from the verified Studio manifest.")
+    elif media:
         before[files[-1]] = wan.digest(source / files[-1])
         update_media(source, commit)
     else:
@@ -127,15 +139,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rig", choices=BASES)
     parser.add_argument("--activate-reviewed-sha256")
-    parser.add_argument("--media-guard", action="store_true", help="Update the verified transfer releases in place as new immutable packages.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--source-canvas", action="store_true", help="Synchronize the Ada import metadata on Rig 3.")
+    mode.add_argument("--media-guard", action="store_true", help="Update the verified transfer releases in place as new immutable packages.")
     args = parser.parse_args()
     rig = args.rig
-    _, version, miners = (MEDIA_BASES if args.media_guard else BASES)[rig]
+    if args.source_canvas and rig not in IMPORT_BASES:
+        parser.error("The import metadata repair applies only to Rig 3.")
+    _, version, miners = (IMPORT_BASES if args.source_canvas else MEDIA_BASES if args.media_guard else BASES)[rig]
     audit = Path.home() / ".ssh/pcg-rig-audit-ed25519"
     remote = [] if rig == "rig2" else ssh_base(audit, *HOSTS[rig])
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     with tempfile.TemporaryDirectory(prefix="coresome-transfer-") as directory:
-        archive, previous, before, after = prepare(Path(directory), rig, remote, commit, media=args.media_guard)
+        archive, previous, before, after = prepare(Path(directory), rig, remote, commit,
+                                                    media=args.media_guard, source_canvas=args.source_canvas)
         evidence = dict(source_commit=commit, baseline=previous, release=version, activated=False,
                         archive_sha256=wan.digest(archive), changed_sha256=after, customer_access=False)
         if args.activate_reviewed_sha256:
