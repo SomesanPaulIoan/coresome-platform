@@ -242,3 +242,59 @@ class Workspace(unittest.TestCase):
         self.assertNotEqual(clips[4]["file"],"voice.wav")
         self.assertTrue(transfer.restore(destination,request)["existing"])
         self.assertEqual(len(destination.snapshot()["jobs"]),1)
+
+    def test_signed_edit_includes_latest_timeline_and_generated_audio_provenance(self):
+        from gateway.server import project_receipt
+        from coresome import creator_effects
+        from hashlib import sha256
+        original=Path("docs/evidence/phase21-2/wan-a14b-managed.mp4")
+        shutil.copyfile(original,self.root/"input"/"coast.mp4")
+        video=self.q.import_video(dict(**self.version,request_id=uid(),file="coast.mp4"))
+        self.q._execute(self.q._take())
+        self.assertEqual(self.q.get_job(video["id"])["state"],"completed")
+        audio=[]
+        with self.q.transaction():
+            for kind,engine in (("music",creator_music),("effect",creator_effects)):
+                settings=engine.settings(dict(prompt="Breeze",seconds=10,seed=481))
+                job=self.q._enqueue(kind,dict(settings,project_id=self.p["id"]))
+                filename=kind+".wav"
+                with wave.open(str(self.root/"input"/filename),"wb") as target:
+                    target.setparams((2,2,48000,0,"NONE","NONE"))
+                    target.writeframes(b"\0"*1920000)
+                job["output"]=dict(file=filename)
+                self.q._finish(job,"completed")
+                audio.append(clip("music" if kind=="music" else "ambience",file=filename))
+        doc=document(clip("video",asset=video["id"]),*audio)
+        p=self.q.save_project(dict(**self.p,request_id=uid(),timeline=doc))
+        body=dict(id=p["id"],version=p["version"])
+        job=self.q.export_timeline(dict(**body,request_id=uid()))
+        self.q._execute(self.q._take())
+        exported=self.q.get_job(job["id"])
+        self.assertEqual(exported["state"],"completed",exported.get("error"))
+        digest=transfer.export(self.q,body,prepare=True)["digest"]
+        args=dict(digest=digest,seal=project_receipt(b"A"*32,"one",digest))
+        name=transfer.export(self.q,{**body,**args})["filename"]
+        (self.root.parent/"other").mkdir()
+        destination=CreatorQueue(self.root.parent/"other"/"ComfyUI",None,None,start=False)
+        self.addCleanup(destination.close)
+        shutil.copyfile(self.root/"output"/name,destination.base/"input"/name)
+        request=dict(**args,file=name,confirm=True)
+        for change in (dict(seconds=2),dict(renderer="unsupported"),dict(seed=None),dict(file="../untrusted")):
+            with (self.root/"output"/name).open("rb") as stream:
+                manifest,total=transfer._read(stream,request)
+                manifest["project"]["export_options"]["generated_audio"][0]["settings"].update(change)
+                with self.assertRaises(ValueError):
+                    transfer._restore(destination,stream,request,manifest,total,True)
+        self.assertEqual(destination.snapshot()["jobs"],[])
+        project=destination.project(transfer.restore(destination,request)["id"])
+        self.assertIsNone(destination._take())
+        self.assertFalse(destination.music_enabled)
+        for kind in ("music","effect"):
+            record,=[r for r in project["assets"] if r["kind"]==kind]
+            self.assertEqual(record["settings"]["seed"],481)
+            self.assertEqual(record["settings"]["prompt"],"Breeze")
+            self.assertIn(record["output"]["file"],[c.get("file") for c in project["timeline"]["clips"]])
+        actual=destination.outputs/project["assembly"]["output"]["filename"]
+        self.assertEqual(sha256(actual.read_bytes()).digest(),
+                         sha256((self.q.outputs/exported["output"]["filename"]).read_bytes()).digest())
+        self.assertTrue(project["assembly_stale"])

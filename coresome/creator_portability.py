@@ -17,11 +17,14 @@ import uuid
 
 if __package__:
     from . import creator_capabilities as caps, creator_media as media, creator_timeline as timeline
+    from . import creator_music, creator_effects
     from .creator_queue import MAX_HISTORY, identifier, json_value, safe_name
 else:
     import creator_capabilities as caps
     import creator_media as media
     import creator_timeline as timeline
+    import creator_music
+    import creator_effects
     from creator_queue import MAX_HISTORY, identifier, json_value, safe_name
 
 MAGIC = b"CORESP01"
@@ -133,7 +136,27 @@ def _records(q, body):
                                      **({} if graphic else {"extension":Path(name).suffix.lower()}))
                 clip["input_index"] = bank[name]
         project["composition"] = dict(edit=edit, videos=list(videos.values()))
-    if source.get("assembly_id"):
+    # Keep optional audio provenance with the project settings. Older readers
+    # already normalize this object and can still play every referenced file.
+    history = q._project_outputs(source["id"])
+    origins = []
+    for job in history:
+        if job["kind"] not in ("music", "effect"):
+            continue
+        name = job["output"]["file"]
+        if name in audio:
+            engine = creator_effects if job["kind"] == "effect" else creator_music
+            settings = job["settings"]
+            values = engine.settings(settings)
+            if any(settings.get(k) != v for k, v in values.items()):
+                raise ValueError("Check the original audio model revision.")
+            origins.append(dict(asset=audio[name], kind=job["kind"], settings=values))
+    if origins:
+        project.setdefault("export_options", {})["generated_audio"] = sorted(origins, key=lambda x:x["asset"])
+    latest = next((job for job in history if job["kind"] in ("assembly", "timeline")), None)
+    if latest and "composition" in project:
+        project["delivery"] = job_files(latest, "export")
+    elif source.get("assembly_id"):
         assembly = q._get(source["assembly_id"])
         if assembly["state"] == "completed":
             project["delivery"] = job_files(assembly, "export")
@@ -285,6 +308,7 @@ def _check_audio(fd, name):
                     raise ValueError("Choose a portable audio track up to 10 minutes long.")
             if not samples:
                 raise ValueError("Empty audio track.")
+            return samples, track.codec_context.rate, track.codec_context.channels
 
 
 def _check_video(fd, name, settings, *, delivery=False):
@@ -389,7 +413,7 @@ def _restore(q, source, body, manifest, total, inspect):
         if (not isinstance(spec, dict) or set(spec) != {"width","height","frames","fps"}
                 or not all(type(n) is int and n > 0 for n in spec.values())
                 or max(spec["width"],spec["height"]) > 3840 or spec["width"]*spec["height"] > 3840*2160
-                or spec["fps"] > 60 or spec["frames"] > spec["fps"] * 180):
+                or spec["fps"] > 60 or spec["frames"] > spec["fps"] * (timeline.LIMIT if "composition" in project else 180)):
             raise ValueError("Invalid export dimensions or playback duration.")
     options = project.get("export_options")
     if options is None:
@@ -451,6 +475,23 @@ def _restore(q, source, body, manifest, total, inspect):
         if referenced_videos != set(mapped):
             raise ValueError("Unused timeline video.")
         edit = timeline.validate(edit, sources.__getitem__)
+    generated = {}
+    origins = options.pop("generated_audio", [])
+    if not isinstance(origins, list) or len(origins) > len(files):
+        raise ValueError("Invalid generated audio list.")
+    for entry in origins:
+        if (not isinstance(entry, dict) or set(entry) != {"asset", "kind", "settings"}
+                or type(entry["asset"]) is not int or entry["asset"] not in used
+                or entry["asset"] in generated or entry["kind"] not in ("music", "effect")
+                or not isinstance(entry["settings"], dict) or type(entry["settings"].get("seed")) is not int):
+            raise ValueError("Invalid generated audio record.")
+        engine = creator_effects if entry["kind"] == "effect" else creator_music
+        values = engine.settings(entry["settings"])
+        info = asset(entry["asset"], "audio")
+        if (entry["settings"] != values or info["extension"] != ".wav"
+                or info["size"] != values["seconds"] * 48000 * 4 + 44):
+            raise ValueError("Generated audio metadata does not match the recorded take.")
+        generated[entry["asset"]] = (entry["kind"], values)
     if len(used) != len(files):
         raise ValueError("Unreferenced project files.")
     if manifest["model"] != q.model:
@@ -470,7 +511,8 @@ def _restore(q, source, body, manifest, total, inspect):
     if existing:
         return {"id": saved[0], "existing": True}
     q._workspace_space(total, include_queue=True)
-    if q.db.execute("SELECT count(*) FROM jobs").fetchone()[0] + sum("media" in s for s in scenes) + int("delivery" in project) + len(mapped) > MAX_HISTORY:
+    additions = sum("media" in s for s in scenes) + int("delivery" in project) + len(mapped) + len(generated)
+    if q.db.execute("SELECT count(*) FROM jobs").fetchone()[0] + additions > MAX_HISTORY:
         raise ValueError("Generation history is full.")
     with contextlib.ExitStack() as directories, contextlib.ExitStack() as rollback:
         inputs, outputs, references, staging = [directories.enter_context(_directory(q.workspace, *path)) for path in
@@ -494,8 +536,11 @@ def _restore(q, source, body, manifest, total, inspect):
         with q.transaction():
             for i, entry in enumerate(files):
                 if entry["kind"] == "audio":
-                    put(i, inputs, "audio-" + str(uuid.uuid4()) + entry["extension"])
-                    _check_audio(inputs, copied[i])
+                    prefix = ("Soundtrack" if generated[i][0] == "music" else "Effect") if i in generated else "audio"
+                    put(i, inputs, prefix + "-" + str(uuid.uuid4()) + entry["extension"])
+                    decoded = _check_audio(inputs, copied[i])
+                    if i in generated and decoded != (generated[i][1]["seconds"] * 48000, 48000, 2):
+                        raise ValueError("Unexpected generated audio format.")
                 if entry["kind"] == "graphic":
                     put(i, inputs, "overlay-" + str(uuid.uuid4()) + ".png")
                     verify_image(inputs, copied[i])
@@ -516,6 +561,15 @@ def _restore(q, source, body, manifest, total, inspect):
                 if "reference_file" in scene:
                     scene["reference"] = copied[scene.pop("reference_file")][:-4]
             restored = q.save_project({**project, "request_id":str(uuid.uuid4())}, _in_transaction=True)
+            # Completed history only. An import never queues inference or grants
+            # access to a model on the receiving workspace.
+            for index, (kind, values) in generated.items():
+                job_id = str(uuid.uuid4())
+                title = ("Soundtrack" if kind == "music" else "Effect") + " · " + values["prompt"][:58]
+                job = dict(id=job_id, kind=kind, state="completed", imported=True, created_at=time.time(),
+                           finished_at=None, settings=dict(values, title=title, project_id=restored["id"]),
+                           output=dict(file=copied[index], duration_seconds=values["seconds"], sample_rate=48000, channels=2))
+                q.db.execute("INSERT INTO jobs(id,state,data) VALUES (?,?,?)", (job_id,"completed",json_value(job)))
             prior = None
             for shot, record in zip(restored["scenes"], records):
                 if not record:

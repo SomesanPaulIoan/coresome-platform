@@ -1,0 +1,25 @@
+{
+  "rig": "rig3",
+  "source": "c28ce0d3985fc575396dfeef0c1ef15c6b30ca8a",
+  "release": "0.4.55-studio-rig3",
+  "baseline": "0.4.54-studio-rig3",
+  "archive_sha256": "5ea327192459224ae1b8a6f8ce3495687df083ff5831ed7361ccec65f41eaa36",
+  "changed_sha256": {
+    "coresome/__init__.py": "19bbc94942956e4428b315d1bab8f6d4ce0eb37b0c10ec80985e8ad395faec91",
+    "coresome/application_server.py": "e803af2ecc8c198abe33b694a9fb14a0fb6b3af880ccebbebb81eb9763bf6a3d",
+    "coresome/creator_capabilities.py": "cab068ef675a35ec100b7aef62007135d85918246ec0703cde43cc907241c170",
+    "coresome/creator_portability.py": "72df049a31248a650bd76b553725d09daa07f53d0cfe504b30553dc55bfbaaa0",
+    "coresome/creator_queue.py": "fa077ec0bc057dad2f076155c0212d7e556493bcab0ca449751f13741b35507c",
+    "coresome/workloads.py": "97c01ad35d65c78a469f6a18295d9e256d4b54f35b1ad68771d5ccf73278adb4"
+  },
+  "activated": true,
+  "backup": {
+    "verified_at": "2026-12-28T19:40:02Z",
+    "backup_sha256": "566c8e30cbc432328fa4270ea9af4f698db773c01c6795584d8f13b6028f8d57",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "agent_online": true,
+  "uninterrupted_miners": 6,
+  "power_limits_unchanged": true
+}

@@ -1,0 +1,34 @@
+{
+  "rig": "rig1",
+  "source": "c28ce0d3985fc575396dfeef0c1ef15c6b30ca8a",
+  "release": "0.4.55-studio-rig1",
+  "baseline": "0.4.53-power-rig1",
+  "archive_sha256": "b68b22f33e77a65124a50bae136e5db3faaa54ebc7701bf9da4ba95927867e3e",
+  "changed_sha256": {
+    "coresome/__init__.py": "bdb105d3d1a4c29b7f6ed2f5038be885cb62c1675b34010463a80792c38549ef",
+    "coresome/application_server.py": "ca98e1bedd38cee9c9c1f6b481bb1f91d703bd90d5a036f03a0a245ea9ecb857",
+    "coresome/creator_a14b.py": "ab091963199e6de2814843ad0a5f039a7babee98877b4e61e67f8ae18260199c",
+    "coresome/creator_capabilities.py": "cab068ef675a35ec100b7aef62007135d85918246ec0703cde43cc907241c170",
+    "coresome/creator_effects.py": "375643fc92b376d139408c975853c2b66d2a71ba4bef1153b4fce54f81db6f9e",
+    "coresome/creator_media.py": "26d28881d8880ce54f400f48fc609e7298a09dbd6e53cfea26cbe9cd50b541ee",
+    "coresome/creator_music.py": "4bd7a38534c1fad1a219f86bc9a6fb0101ea5a6e56c754114c68a1ffa5641b5b",
+    "coresome/creator_narration.py": "0f12def56d802473f88fb413dc518a0325dfce739642e0dc87afbaad18747213",
+    "coresome/creator_portability.py": "72df049a31248a650bd76b553725d09daa07f53d0cfe504b30553dc55bfbaaa0",
+    "coresome/creator_queue.py": "fa077ec0bc057dad2f076155c0212d7e556493bcab0ca449751f13741b35507c",
+    "coresome/creator_storyboard.py": "1078609425226e552c5dd67f70b1decbe2cb9c3a9938464ad98b50ea548c042c",
+    "coresome/creator_storyboard_cpu.py": "83be3b3bb742ec10e2976388594c3c7b6f138f06c6dbb1d1f4970bb59ae45d5d",
+    "coresome/creator_timeline.py": "975f8530efd287baf81dc89f682f3048ede30d8d8d07e83a70b8aa648ec637b7",
+    "coresome/creator_wan_i2v.py": "c72b577dcf357ffac96319a522f03c03739d82462d408d64bc694663da808eb6",
+    "coresome/workloads.py": "80513ef1cbc422fe000766af96a0e1473b4d8208a5ada7873f69ac94bdbf4485"
+  },
+  "activated": true,
+  "backup": {
+    "verified_at": "2026-12-28T19:40:02Z",
+    "backup_sha256": "566c8e30cbc432328fa4270ea9af4f698db773c01c6795584d8f13b6028f8d57",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "agent_online": true,
+  "uninterrupted_miners": 4,
+  "power_limits_unchanged": true
+}
