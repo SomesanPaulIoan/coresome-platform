@@ -575,6 +575,7 @@ class Scheduler:
                     "env": json.loads(instance["env_json"] or "{}"),
                     "preferred_host": str(instance["host_id"]),
                     "same_model_only": len(previous_models) <= 1,
+                    "retained_models": previous_models,
                     "storage_already_reserved": True,
                     "template_qualification": json.loads(
                         allocation["template_qualification_json"] or "{}"
@@ -1168,6 +1169,12 @@ class Scheduler:
                 mixed_models=len(models) > 1,
             )
 
+        # Automatic restarts must rank only candidates from the original
+        # rental. Best fit alone can prefer an idle but incompatible family.
+        # Explicit UUIDs still go through the independent contract checks.
+        retained = request.get("retained_models")
+        if retained:
+            available = [row for row in available if row["model"] in retained]
         same_numa = bool((request.get("template_qualification") or {}).get("require_same_numa"))
         by_host_model: dict[tuple[str, str, int | None], list[sqlite3.Row]] = {}
         by_host: dict[tuple[str, int | None], list[sqlite3.Row]] = {}

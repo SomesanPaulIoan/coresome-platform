@@ -191,6 +191,27 @@ class StorageOnlyLifecycleTests(unittest.TestCase):
         )
         self.assertEqual(command["kind"], "stop_instance")
 
+    def test_automatic_restart_skips_a_more_attractive_unqualified_family(self):
+        instance = self.create_ready()
+        original = instance["gpus"][0]["model"]
+        self.stop(instance["id"])
+        connection = self.fixture.database.connect()
+        try:
+            # One available 4080 ranks before the original, alphabetically
+            # later GPU on a mixed host. It cannot satisfy this rental.
+            connection.execute(
+                "UPDATE gpus SET model=? WHERE gpu_uuid NOT IN "
+                "(SELECT gpu_uuid FROM instance_gpus WHERE instance_id=?)",
+                ("NVIDIA GeForce RTX 4080", instance["id"]),
+            )
+            connection.commit()
+        finally:
+            connection.close()
+        self.assertGreater(original, "NVIDIA GeForce RTX 4080")
+        resumed = self.fixture.core.scheduler.reserve_restart(instance["id"])
+        self.assertEqual(resumed["status"], "STARTING")
+        self.assertEqual([gpu["model"] for gpu in resumed["gpus"]], [original])
+
     def test_stop_releases_only_compute_and_files_remain_available(self) -> None:
         instance = self.create_ready()
         initial_gpu = next(
