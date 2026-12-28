@@ -1,0 +1,477 @@
+[
+  {
+    "time": "2026-12-28T15:06:41.235Z",
+    "event": "chat_ready",
+    "k": "oll",
+    "mode": "full",
+    "history": false,
+    "streaming": true,
+    "overflow": false,
+    "run": false,
+    "width": 1440
+  },
+  {
+    "time": "2026-12-28T15:06:42.719Z",
+    "event": "chat_stream",
+    "k": "oll",
+    "status": 200
+  },
+  {
+    "time": "2026-12-28T15:08:41.194Z",
+    "event": "chat_ready",
+    "k": "oll",
+    "mode": "gen",
+    "history": false,
+    "streaming": true,
+    "overflow": false,
+    "run": true,
+    "width": 1440
+  },
+  {
+    "time": "2026-12-28T15:08:42.821Z",
+    "event": "chat_stream",
+    "k": "oll",
+    "status": 200
+  },
+  {
+    "time": "2026-12-28T15:08:50.732Z",
+    "event": "chat_result",
+    "k": "oll",
+    "size": 19,
+    "complete": true,
+    "code": 1,
+    "copy": 1,
+    "overflow": false
+  },
+  {
+    "time": "2026-12-28T15:08:50.991Z",
+    "event": "chat_reload",
+    "k": "oll",
+    "restored": false
+  },
+  {
+    "time": "2026-12-28T15:09:30.966Z",
+    "event": "chat_settled",
+    "k": "oll",
+    "turns": 0,
+    "matches": false,
+    "history": false,
+    "message": "",
+    "copy": 0
+  },
+  {
+    "time": "2026-12-28T15:09:31.587Z",
+    "event": "chat_ready",
+    "k": "oll",
+    "mode": "cancel",
+    "history": false,
+    "streaming": true,
+    "overflow": false,
+    "run": true,
+    "width": 1440
+  },
+  {
+    "time": "2026-12-28T15:09:31.713Z",
+    "event": "chat_cancel",
+    "k": "oll",
+    "stopped": true
+  },
+  {
+    "time": "2026-12-28T15:13:44.852Z",
+    "event": "chat_ready",
+    "k": "mistral",
+    "mode": "full",
+    "history": true,
+    "streaming": true,
+    "overflow": false,
+    "run": true,
+    "width": 390
+  },
+  {
+    "time": "2026-12-28T15:13:45.416Z",
+    "event": "chat_stream",
+    "k": "mistral",
+    "status": 200
+  },
+  {
+    "time": "2026-12-28T15:14:26.984Z",
+    "event": "chat_settled",
+    "k": "mistral",
+    "turns": 2,
+    "matches": false,
+    "history": true,
+    "message": "Loading mistral:7b…",
+    "copy": 0
+  },
+  {
+    "time": "2026-12-28T15:14:58.171Z",
+    "event": "chat_settled",
+    "k": "mistral",
+    "turns": 2,
+    "matches": false,
+    "history": true,
+    "message": "Loading mistral:7b…",
+    "copy": 0
+  },
+  {
+    "time": "2026-12-28T15:15:13.548Z",
+    "event": "chat_result",
+    "k": "mistral",
+    "size": 23,
+    "complete": true,
+    "code": 1,
+    "copy": 1,
+    "overflow": false
+  },
+  {
+    "time": "2026-12-28T15:15:13.666Z",
+    "event": "chat_cancel",
+    "k": "mistral",
+    "stopped": true
+  },
+  {
+    "time": "2026-12-28T15:15:22.971Z",
+    "event": "chat_settled",
+    "k": "mistral",
+    "turns": 4,
+    "matches": false,
+    "history": true,
+    "message": "Stop the active response before changing conversations.",
+    "copy": 1
+  },
+  {
+    "time": "2026-12-28T15:15:37.084Z",
+    "event": "chat_ready",
+    "k": "mistral",
+    "mode": "history",
+    "history": true,
+    "streaming": true,
+    "overflow": false,
+    "run": true,
+    "width": 390
+  },
+  {
+    "time": "2026-12-28T15:15:41.954Z",
+    "event": "chat_history",
+    "k": "mistral",
+    "create_rename_reload_delete_restore": true
+  },
+  {
+    "time": "2026-12-28T15:15:43.573Z",
+    "event": "chat_ready",
+    "k": "named",
+    "mode": "full",
+    "history": true,
+    "streaming": true,
+    "overflow": false,
+    "run": true,
+    "width": 1440
+  },
+  {
+    "time": "2026-12-28T15:15:44.202Z",
+    "event": "chat_stream",
+    "k": "named",
+    "status": 200
+  },
+  {
+    "time": "2026-12-28T15:15:52.571Z",
+    "event": "chat_settled",
+    "k": "named",
+    "turns": 2,
+    "matches": false,
+    "history": true,
+    "message": "Loading qwen2.5:0.5b…",
+    "copy": 0
+  },
+  {
+    "time": "2026-12-28T15:17:40.449Z",
+    "event": "chat_result",
+    "k": "named",
+    "size": 19,
+    "complete": true,
+    "code": 1,
+    "copy": 1,
+    "overflow": false
+  },
+  {
+    "time": "2026-12-28T15:17:40.563Z",
+    "event": "chat_cancel",
+    "k": "named",
+    "stopped": true
+  },
+  {
+    "time": "2026-12-28T15:17:50.911Z",
+    "event": "chat_restored",
+    "k": "mistral",
+    "match": true
+  },
+  {
+    "time": "2026-12-28T15:18:27.629Z",
+    "event": "chat_settled",
+    "k": "named",
+    "turns": 4,
+    "matches": false,
+    "history": true,
+    "message": "Stop the active response before changing conversations.",
+    "copy": 1
+  },
+  {
+    "time": "2026-12-28T15:18:27.662Z",
+    "event": "chat_settled",
+    "k": "mistral",
+    "turns": 2,
+    "matches": true,
+    "history": true,
+    "message": "",
+    "copy": 1
+  },
+  {
+    "time": "2026-12-28T15:18:34.548Z",
+    "event": "chat_ready",
+    "k": "named",
+    "mode": "history",
+    "history": true,
+    "streaming": true,
+    "overflow": false,
+    "run": true,
+    "width": 1440
+  },
+  {
+    "time": "2026-12-28T15:18:39.451Z",
+    "event": "chat_history",
+    "k": "named",
+    "create_rename_reload_delete_restore": true
+  },
+  {
+    "time": "2026-12-28T15:21:05.759Z",
+    "event": "chat_restored",
+    "k": "named",
+    "match": true
+  },
+  {
+    "time": "2026-12-28T15:21:15.883Z",
+    "event": "chat_copy",
+    "k": "named",
+    "response": true,
+    "code_buttons": 1
+  },
+  {
+    "time": "2026-12-28T15:21:31.238Z",
+    "event": "chat_regenerated",
+    "k": "named",
+    "status": 200,
+    "turns": 2
+  },
+  {
+    "time": "2026-12-28T15:23:09.002Z",
+    "event": "chat_ready",
+    "k": "deep",
+    "mode": "full",
+    "history": true,
+    "streaming": true,
+    "overflow": false,
+    "run": false,
+    "width": 390
+  },
+  {
+    "time": "2026-12-28T15:23:11.304Z",
+    "event": "chat_stream",
+    "k": "deep",
+    "status": 200
+  },
+  {
+    "time": "2026-12-28T15:23:35.255Z",
+    "event": "chat_result",
+    "k": "deep",
+    "size": 0,
+    "complete": false,
+    "code": 0,
+    "copy": 0,
+    "overflow": false
+  },
+  {
+    "time": "2026-12-28T15:23:53.319Z",
+    "event": "chat_settled",
+    "k": "deep",
+    "turns": 2,
+    "matches": false,
+    "history": true,
+    "message": "network error",
+    "copy": 0
+  },
+  {
+    "time": "2026-12-28T15:24:01.790Z",
+    "event": "chat_ready",
+    "k": "deep",
+    "mode": "gen",
+    "history": true,
+    "streaming": true,
+    "overflow": false,
+    "run": true,
+    "width": 390
+  },
+  {
+    "time": "2026-12-28T15:24:02.574Z",
+    "event": "chat_stream",
+    "k": "deep",
+    "status": 200
+  },
+  {
+    "time": "2026-12-28T15:24:21.509Z",
+    "event": "chat_result",
+    "k": "deep",
+    "size": 0,
+    "complete": false,
+    "code": 0,
+    "copy": 0,
+    "overflow": false
+  },
+  {
+    "time": "2026-12-28T15:24:27.352Z",
+    "event": "chat_settled",
+    "k": "deep",
+    "turns": 2,
+    "matches": false,
+    "history": true,
+    "message": "network error",
+    "copy": 0
+  },
+  {
+    "time": "2026-12-28T15:25:15.294Z",
+    "event": "chat_ready",
+    "k": "deep",
+    "mode": "gen",
+    "history": true,
+    "streaming": true,
+    "overflow": false,
+    "run": true,
+    "width": 390
+  },
+  {
+    "time": "2026-12-28T15:25:15.956Z",
+    "event": "chat_stream",
+    "k": "deep",
+    "status": 200
+  },
+  {
+    "time": "2026-12-28T15:25:23.913Z",
+    "event": "chat_transport",
+    "k": "deep",
+    "reason": "net::ERR_NETWORK_CHANGED"
+  },
+  {
+    "time": "2026-12-28T15:25:24.872Z",
+    "event": "chat_result",
+    "k": "deep",
+    "size": 0,
+    "complete": false,
+    "code": 0,
+    "copy": 0,
+    "overflow": false
+  },
+  {
+    "time": "2026-12-28T15:25:32.458Z",
+    "event": "chat_settled",
+    "k": "deep",
+    "turns": 2,
+    "matches": false,
+    "history": true,
+    "message": "network error",
+    "copy": 0
+  },
+  {
+    "time": "2026-12-28T15:25:45.708Z",
+    "event": "chat_ready",
+    "k": "deep",
+    "mode": "gen",
+    "history": true,
+    "streaming": true,
+    "overflow": false,
+    "run": true,
+    "width": 390
+  },
+  {
+    "time": "2026-12-28T15:25:47.360Z",
+    "event": "chat_stream",
+    "k": "deep",
+    "status": 200
+  },
+  {
+    "time": "2026-12-28T15:25:50.263Z",
+    "event": "chat_transport",
+    "k": "deep",
+    "reason": "net::ERR_ABORTED"
+  },
+  {
+    "time": "2026-12-28T15:25:51.254Z",
+    "event": "chat_result",
+    "k": "deep",
+    "size": 19,
+    "complete": true,
+    "code": 1,
+    "copy": 1,
+    "overflow": false
+  },
+  {
+    "time": "2026-12-28T15:25:51.366Z",
+    "event": "chat_transport",
+    "k": "deep",
+    "reason": "net::ERR_ABORTED"
+  },
+  {
+    "time": "2026-12-28T15:25:51.371Z",
+    "event": "chat_cancel",
+    "k": "deep",
+    "stopped": true
+  },
+  {
+    "time": "2026-12-28T15:26:02.077Z",
+    "event": "chat_settled",
+    "k": "deep",
+    "turns": 4,
+    "matches": false,
+    "history": true,
+    "message": "Stop the active response before changing conversations.",
+    "copy": 1
+  },
+  {
+    "time": "2026-12-28T15:26:11.325Z",
+    "event": "chat_ready",
+    "k": "deep",
+    "mode": "history",
+    "history": true,
+    "streaming": true,
+    "overflow": false,
+    "run": true,
+    "width": 390
+  },
+  {
+    "time": "2026-12-28T15:26:16.117Z",
+    "event": "chat_history",
+    "k": "deep",
+    "create_rename_reload_delete_restore": true
+  },
+  {
+    "time": "2026-12-28T15:26:20.353Z",
+    "event": "chat_copy",
+    "k": "deep",
+    "response": true,
+    "code_buttons": 1
+  },
+  {
+    "time": "2026-12-28T15:28:16.869Z",
+    "event": "chat_restored",
+    "k": "deep",
+    "match": true
+  },
+  {
+    "time": "2026-12-28T15:28:20.616Z",
+    "event": "chat_settled",
+    "k": "deep",
+    "turns": 2,
+    "matches": true,
+    "history": true,
+    "message": "Failed to fetch",
+    "copy": 1
+  }
+]

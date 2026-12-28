@@ -1,0 +1,131 @@
+[
+  {
+    "time": "2026-12-28T14:59:14.897Z",
+    "event": "cloud_quote",
+    "l": "b",
+    "name": "RTX 4080 Series",
+    "price": 0.18
+  },
+  {
+    "time": "2026-12-28T14:59:17.361Z",
+    "event": "cloud_submit",
+    "status": 202,
+    "signed": true,
+    "ssh": true
+  },
+  {
+    "time": "2026-12-28T15:01:00.571Z",
+    "event": "cloud_ready",
+    "k": "cloud",
+    "op": "first",
+    "files": true,
+    "terminal": true,
+    "ingress": true,
+    "external": true,
+    "host_verified": true,
+    "workload_verified": true
+  },
+  {
+    "time": "2026-12-28T15:01:45.261Z",
+    "event": "cloud_ssh",
+    "k": "cloud",
+    "op": "first",
+    "public_fingerprint_matches": true,
+    "workload_fingerprint_present": true,
+    "exit": 0,
+    "match": true,
+    "kind": "ok"
+  },
+  {
+    "time": "2026-12-28T15:01:46.104Z",
+    "event": "cloud_state",
+    "k": "cloud",
+    "available": true,
+    "external": true,
+    "public": true,
+    "port": true,
+    "host_fp": true,
+    "workload_fp": true,
+    "standard_user": true,
+    "files": 1,
+    "terminal": 0,
+    "inputs": 1,
+    "saved": 3
+  },
+  {
+    "time": "2026-12-28T15:01:48.409Z",
+    "event": "cloud_state",
+    "k": "cloud",
+    "available": true,
+    "external": true,
+    "public": true,
+    "port": true,
+    "host_fp": true,
+    "workload_fp": true,
+    "standard_user": true,
+    "files": 1,
+    "terminal": 0,
+    "inputs": 1,
+    "saved": 3
+  },
+  {
+    "time": "2026-12-28T15:02:09.187Z",
+    "event": "cloud_transfer_status",
+    "k": "cloud",
+    "sameOrigin": false,
+    "picker": true,
+    "status": [
+      "Upload complete",
+      "Download cancelled"
+    ]
+  },
+  {
+    "time": "2026-12-28T15:02:47.561Z",
+    "event": "cloud_file",
+    "k": "cloud",
+    "op": "first",
+    "zip_download": true,
+    "match": false
+  },
+  {
+    "time": "2026-12-28T15:02:49.903Z",
+    "event": "cloud_state",
+    "k": "cloud",
+    "available": true,
+    "external": true,
+    "public": true,
+    "port": true,
+    "host_fp": true,
+    "workload_fp": true,
+    "standard_user": true,
+    "files": 1,
+    "terminal": 0,
+    "inputs": 1,
+    "saved": 1
+  },
+  {
+    "time": "2026-12-28T15:02:55.886Z",
+    "event": "cloud_terminal",
+    "k": "cloud",
+    "connected": true
+  },
+  {
+    "time": "2026-12-28T15:04:42.134Z",
+    "event": "cloud_ssh",
+    "k": "cloud",
+    "op": "restart",
+    "public_fingerprint_matches": true,
+    "workload_fingerprint_present": true,
+    "exit": 0,
+    "match": true,
+    "kind": "ok"
+  },
+  {
+    "time": "2026-12-28T15:04:52.318Z",
+    "event": "cloud_file",
+    "k": "cloud",
+    "op": "restart",
+    "zip_download": true,
+    "match": true
+  }
+]

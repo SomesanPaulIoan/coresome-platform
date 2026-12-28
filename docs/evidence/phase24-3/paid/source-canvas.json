@@ -1,0 +1,26 @@
+{
+  "source_commit": "7e161d789d4f5278bdab98394f27004e19b90497",
+  "baseline": "0.4.50-media-blackwell",
+  "release": "0.4.51-source-canvas-blackwell",
+  "activated": true,
+  "archive_sha256": "0a92475086ad93aa11e04fcda5a097281bfcb235d1e64213cedfa5af981ed985",
+  "changed_sha256": {
+    "coresome/__init__.py": "021836e77ffdf505d3bc29f221e9c09821305b0f8cf518b6c3110151cde50572",
+    "coresome/application_server.py": "df1a44bd7a68005b4cbf813eb5367b6e428138d3b87abe34706f9559e924945c",
+    "coresome/creator_capabilities.py": "95374244d22e28d29d6d8ec742b35b013d20f0d1a1be1f7a6b55e8f6004367ee",
+    "coresome/creator_queue.py": "4d28eb38dde84a8c37ddcf997f14960b449048440af2cad71921177653fcd478",
+    "coresome/workloads.py": "e58d26e09598477760c1b13124dcf241cd51de848dcde53630d97b54d4687389",
+    "coresome/creator_portability.py": "e8665788acda6270da89ecad0e3039a35c9f185a9ab58b8bd4980f84d44182cc"
+  },
+  "customer_access": false,
+  "backup": {
+    "verified_at": "2026-12-28T14:51:53Z",
+    "backup_sha256": "4f41bafbcb6a168d8c4536c955b9af347d798f2606c6753fd36a2a31aadb7228",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "agent_online": true,
+  "rig": "rig3",
+  "uninterrupted_miners": 6,
+  "power_limits_unchanged": true
+}

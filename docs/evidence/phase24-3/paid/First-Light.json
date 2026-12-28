@@ -1,0 +1,150 @@
+{
+  "title": "First Light — Created with Coresome",
+  "path": "Production HTTPS Creator Studio. T2V source, signed same-account transfer, four successive final-frame I2V extensions, Studio sequence download. Separate local Studio encoder pass for delivery size and audio.",
+  "native_resolution": [
+    832,
+    480
+  ],
+  "center_crop": [
+    832,
+    468
+  ],
+  "native_frames": 245,
+  "original_take_seconds": 3.0625,
+  "generated_seconds": 15.3125,
+  "conditioning": "Four joins. The preceding final frame guides each extension. This is not a single 245-frame native generation.",
+  "takes": [
+    {
+      "take": 1,
+      "conditioned_on": null,
+      "seed": 3720180456,
+      "steps": 20,
+      "native_width": 832,
+      "native_height": 480,
+      "frames": 49,
+      "fps": 16,
+      "elapsed_seconds": 232.47955656051636,
+      "model": "comfyui-video-wan22-t2v-a14b-fp8",
+      "hardware": "4 × RTX 4090",
+      "hourly_usd": 1.4,
+      "generation_usd": 0.0904087164402008
+    },
+    {
+      "take": 2,
+      "conditioned_on": 1,
+      "seed": 317071265,
+      "steps": 20,
+      "native_width": 832,
+      "native_height": 480,
+      "frames": 49,
+      "fps": 16,
+      "elapsed_seconds": 292.8066759109497,
+      "model": "comfyui-video-wan22-i2v-a14b-fp8",
+      "hardware": "5 × RTX 5080",
+      "hourly_usd": 1.35,
+      "generation_usd": 0.10980250346660614
+    },
+    {
+      "take": 3,
+      "conditioned_on": 2,
+      "seed": 2909305861,
+      "steps": 20,
+      "native_width": 832,
+      "native_height": 480,
+      "frames": 49,
+      "fps": 16,
+      "elapsed_seconds": 291.44319772720337,
+      "model": "comfyui-video-wan22-i2v-a14b-fp8",
+      "hardware": "5 × RTX 5080",
+      "hourly_usd": 1.35,
+      "generation_usd": 0.10929119914770126
+    },
+    {
+      "take": 4,
+      "conditioned_on": 3,
+      "seed": 3004728790,
+      "steps": 20,
+      "native_width": 832,
+      "native_height": 480,
+      "frames": 49,
+      "fps": 16,
+      "elapsed_seconds": 291.0060615539551,
+      "model": "comfyui-video-wan22-i2v-a14b-fp8",
+      "hardware": "5 × RTX 5080",
+      "hourly_usd": 1.35,
+      "generation_usd": 0.10912727308273316
+    },
+    {
+      "take": 5,
+      "conditioned_on": 4,
+      "seed": 1171374739,
+      "steps": 20,
+      "native_width": 832,
+      "native_height": 480,
+      "frames": 49,
+      "fps": 16,
+      "elapsed_seconds": 291.3327784538269,
+      "model": "comfyui-video-wan22-i2v-a14b-fp8",
+      "hardware": "5 × RTX 5080",
+      "hourly_usd": 1.35,
+      "generation_usd": 0.1092497919201851
+    }
+  ],
+  "delivery": {
+    "sha256": "3ca46bb106db0a6b0c850dc5018d3768dbd0d79c54faa54d3079cf93f170d233",
+    "source_sha256": "72c256ff792097a03fbc9f09b313a7f3b394f9ca0766944759481e78d1d7e348",
+    "source_audio_sha256": "9b221d1956f6fd6622a7e5cf16c6728a15c1139f9bca42ce4f918d26a871d64e",
+    "resolution": [
+      1920,
+      1080
+    ],
+    "delivery": "Studio CPU encoder on the qualification workstation, upscaled from 832x468. No loop, crossfade or interpolation.",
+    "frames": 245,
+    "native_fps": 16,
+    "fps": 16,
+    "seconds": 15.3125,
+    "video_pts_verified": true,
+    "audio": "Original procedural ocean sound, stereo AAC",
+    "decoded_audio_seconds": 15.3125,
+    "audio_peak": 0.10617230832576752,
+    "review_frames": [
+      0,
+      24,
+      48,
+      49,
+      74,
+      97,
+      98,
+      122,
+      146,
+      147,
+      172,
+      195,
+      196,
+      220,
+      244
+    ]
+  },
+  "generation_seconds": 1399.0682702064514,
+  "generation_equivalent_usd": 0.52787948,
+  "rental_scope": "Entire two generating rentals, including setup after READY, review, archive tests and editing. Other qualification rentals are separate.",
+  "rentals": [
+    {
+      "model": "comfyui-video-wan22-t2v-a14b-fp8",
+      "hardware": "4 × RTX 4090",
+      "hourly_usd": 1.4,
+      "compute_seconds": 762.025714,
+      "metered_usd": "0.29634333"
+    },
+    {
+      "model": "comfyui-video-wan22-i2v-a14b-fp8",
+      "hardware": "5 × RTX 5080",
+      "hourly_usd": 1.35,
+      "compute_seconds": 1649.007949,
+      "metered_usd": "0.61837798"
+    }
+  ],
+  "total_ready_seconds": 2411.033663,
+  "rental_equivalent_usd": "0.91472131",
+  "charge_status": "Internal test credit debits only. No external payment or customer charge."
+}

@@ -1,0 +1,1023 @@
+[
+  {
+    "time": "2026-12-28T14:04:35.480Z",
+    "event": "issued",
+    "k": "7",
+    "n": "first",
+    "model": "deepseek-r1-distill-qwen-7b",
+    "expiry": true,
+    "one_time_reveal": true,
+    "storage_clear": true,
+    "overflow": false,
+    "width": 390
+  },
+  {
+    "time": "2026-12-28T14:04:51.015Z",
+    "event": "models",
+    "k": "7",
+    "n": "first",
+    "status": 409,
+    "code": "instance_unavailable"
+  },
+  {
+    "time": "2026-12-28T14:06:05.454Z",
+    "event": "issued",
+    "k": "32",
+    "n": "first",
+    "model": "qwen3-32b-awq",
+    "expiry": true,
+    "one_time_reveal": true,
+    "storage_clear": true,
+    "overflow": false,
+    "width": 1440
+  },
+  {
+    "time": "2026-12-28T14:06:05.628Z",
+    "event": "cross_account_models",
+    "k": "32",
+    "n": "7",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:06:05.759Z",
+    "event": "cross_account_chat",
+    "k": "32",
+    "n": "7",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:06:05.898Z",
+    "event": "cross_account_models",
+    "k": "7",
+    "n": "32",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:06:06.026Z",
+    "event": "cross_account_chat",
+    "k": "7",
+    "n": "32",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:06:24.727Z",
+    "event": "models",
+    "k": "32",
+    "n": "first",
+    "status": 200,
+    "exact_model": true
+  },
+  {
+    "time": "2026-12-28T14:06:24.829Z",
+    "event": "models",
+    "k": "7",
+    "n": "first",
+    "status": 409,
+    "code": "instance_unavailable"
+  },
+  {
+    "time": "2026-12-28T14:06:33.521Z",
+    "event": "chat",
+    "k": "32",
+    "n": "first",
+    "status": 200,
+    "usage": 25,
+    "prompt": 19,
+    "content": true
+  },
+  {
+    "time": "2026-12-28T14:06:34.621Z",
+    "event": "stream",
+    "k": "32",
+    "n": "first",
+    "status": 200,
+    "events": 8,
+    "usage": 25,
+    "content": true,
+    "complete": true
+  },
+  {
+    "time": "2026-12-28T14:06:34.721Z",
+    "event": "missing",
+    "k": "32",
+    "n": "first",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:06:34.841Z",
+    "event": "invalid",
+    "k": "32",
+    "n": "first",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:06:34.981Z",
+    "event": "unsupported",
+    "k": "32",
+    "n": "first",
+    "status": 404,
+    "code": "unsupported_endpoint"
+  },
+  {
+    "time": "2026-12-28T14:06:35.183Z",
+    "event": "wrong_model",
+    "k": "32",
+    "n": "first",
+    "status": 400,
+    "code": "invalid_request_error"
+  },
+  {
+    "time": "2026-12-28T14:06:35.385Z",
+    "event": "payload_limit",
+    "k": "32",
+    "n": "first",
+    "status": 413,
+    "code": "request_too_large"
+  },
+  {
+    "time": "2026-12-28T14:06:35.496Z",
+    "event": "output_limit",
+    "k": "32",
+    "n": "first",
+    "status": 400,
+    "code": "invalid_request_error"
+  },
+  {
+    "time": "2026-12-28T14:06:37.934Z",
+    "event": "long_context",
+    "k": "32",
+    "n": "first",
+    "status": 200,
+    "usage": 1629,
+    "prompt": 1616,
+    "content": true
+  },
+  {
+    "time": "2026-12-28T14:06:38.810Z",
+    "event": "context_limit",
+    "k": "32",
+    "n": "first",
+    "status": 400,
+    "code": "invalid_request_error"
+  },
+  {
+    "time": "2026-12-28T14:06:39.001Z",
+    "event": "parallel",
+    "k": "32",
+    "n": "first",
+    "status": 429,
+    "code": "rate_limit_exceeded"
+  },
+  {
+    "time": "2026-12-28T14:06:55.556Z",
+    "event": "parallel",
+    "k": "32",
+    "n": "first",
+    "status": 200,
+    "events": 242,
+    "usage": 265,
+    "content": true,
+    "complete": true
+  },
+  {
+    "time": "2026-12-28T14:06:55.691Z",
+    "event": "parallel",
+    "k": "32",
+    "n": "first",
+    "status": 200,
+    "events": 242,
+    "usage": 265,
+    "content": true,
+    "complete": true
+  },
+  {
+    "time": "2026-12-28T14:06:56.262Z",
+    "event": "cancel",
+    "k": "32",
+    "n": "first",
+    "status": 200,
+    "cancelled": true
+  },
+  {
+    "time": "2026-12-28T14:06:57.615Z",
+    "event": "models",
+    "k": "7",
+    "n": "first",
+    "status": 200,
+    "exact_model": true
+  },
+  {
+    "time": "2026-12-28T14:07:01.476Z",
+    "event": "chat",
+    "k": "7",
+    "n": "first",
+    "status": 200,
+    "usage": 112,
+    "prompt": 16,
+    "content": true
+  },
+  {
+    "time": "2026-12-28T14:07:04.677Z",
+    "event": "stream",
+    "k": "7",
+    "n": "first",
+    "status": 200,
+    "events": 98,
+    "usage": 112,
+    "content": true,
+    "complete": true
+  },
+  {
+    "time": "2026-12-28T14:07:04.807Z",
+    "event": "cross_account_models",
+    "k": "32",
+    "n": "7",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:07:04.933Z",
+    "event": "cross_account_chat",
+    "k": "32",
+    "n": "7",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:07:05.044Z",
+    "event": "cross_account_models",
+    "k": "7",
+    "n": "32",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:07:05.181Z",
+    "event": "cross_account_chat",
+    "k": "7",
+    "n": "32",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:07:06.436Z",
+    "event": "usage",
+    "k": "32",
+    "enabled": true,
+    "requests": 8,
+    "success": 6,
+    "input": 1704,
+    "output": 505,
+    "outcomes": [
+      "canceled",
+      "success",
+      "success",
+      "rejected",
+      "success",
+      "success",
+      "success",
+      "success"
+    ],
+    "unrevoked": 1
+  },
+  {
+    "time": "2026-12-28T14:07:13.468Z",
+    "event": "issued",
+    "k": "32",
+    "n": "rotate",
+    "model": "qwen3-32b-awq",
+    "expiry": true,
+    "one_time_reveal": true,
+    "storage_clear": true,
+    "overflow": false,
+    "width": 1440
+  },
+  {
+    "time": "2026-12-28T14:07:14.188Z",
+    "event": "models",
+    "k": "32",
+    "n": "rotate",
+    "status": 200,
+    "exact_model": true
+  },
+  {
+    "time": "2026-12-28T14:07:16.739Z",
+    "event": "revoked",
+    "k": "32",
+    "n": "first"
+  },
+  {
+    "time": "2026-12-28T14:07:16.907Z",
+    "event": "models",
+    "k": "32",
+    "n": "first",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:07:46.042Z",
+    "event": "models",
+    "k": "7",
+    "n": "first",
+    "status": 200,
+    "exact_model": true
+  },
+  {
+    "time": "2026-12-28T14:08:34.868Z",
+    "event": "bounded_model_discovery",
+    "k": "32",
+    "count": 31,
+    "final_status": 200
+  },
+  {
+    "time": "2026-12-28T14:08:35.777Z",
+    "event": "models",
+    "k": "7",
+    "n": "first",
+    "status": 409,
+    "code": "instance_unavailable"
+  },
+  {
+    "time": "2026-12-28T14:08:38.915Z",
+    "event": "models",
+    "k": "7",
+    "n": "first",
+    "status": 409,
+    "code": "instance_unavailable"
+  },
+  {
+    "time": "2026-12-28T14:08:41.021Z",
+    "event": "models",
+    "k": "7",
+    "n": "first",
+    "status": 409,
+    "code": "instance_unavailable"
+  },
+  {
+    "time": "2026-12-28T14:09:09.958Z",
+    "event": "models",
+    "k": "32",
+    "n": "rotate",
+    "status": 409,
+    "code": "instance_unavailable"
+  },
+  {
+    "time": "2026-12-28T14:09:28.922Z",
+    "event": "disable",
+    "k": "7"
+  },
+  {
+    "time": "2026-12-28T14:09:29.047Z",
+    "event": "models",
+    "k": "7",
+    "n": "first",
+    "status": 403,
+    "code": "api_disabled"
+  },
+  {
+    "time": "2026-12-28T14:09:30.865Z",
+    "event": "enable",
+    "k": "7"
+  },
+  {
+    "time": "2026-12-28T14:09:33.399Z",
+    "event": "models",
+    "k": "32",
+    "n": "rotate",
+    "status": 409,
+    "code": "instance_unavailable"
+  },
+  {
+    "time": "2026-12-28T14:09:55.047Z",
+    "event": "models",
+    "k": "7",
+    "n": "first",
+    "status": 409,
+    "code": "instance_unavailable"
+  },
+  {
+    "time": "2026-12-28T14:09:55.178Z",
+    "event": "models",
+    "k": "32",
+    "n": "rotate",
+    "status": 409,
+    "code": "instance_unavailable"
+  },
+  {
+    "time": "2026-12-28T14:10:52.502Z",
+    "event": "models",
+    "k": "7",
+    "n": "first",
+    "status": 409,
+    "code": "instance_unavailable"
+  },
+  {
+    "time": "2026-12-28T14:10:52.799Z",
+    "event": "models",
+    "k": "32",
+    "n": "rotate",
+    "status": 409,
+    "code": "instance_unavailable"
+  },
+  {
+    "time": "2026-12-28T14:11:18.665Z",
+    "event": "models",
+    "k": "7",
+    "n": "first",
+    "status": 200,
+    "exact_model": true
+  },
+  {
+    "time": "2026-12-28T14:11:18.851Z",
+    "event": "models",
+    "k": "32",
+    "n": "rotate",
+    "status": 409,
+    "code": "instance_unavailable"
+  },
+  {
+    "time": "2026-12-28T14:11:46.935Z",
+    "event": "bounded_model_discovery",
+    "k": "7",
+    "count": 30,
+    "final_status": 429
+  },
+  {
+    "time": "2026-12-28T14:11:50.264Z",
+    "event": "usage",
+    "k": "7",
+    "enabled": true,
+    "requests": 35,
+    "success": 35,
+    "input": 32,
+    "output": 192,
+    "outcomes": [
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success"
+    ],
+    "unrevoked": 1
+  },
+  {
+    "time": "2026-12-28T14:11:54.523Z",
+    "event": "models",
+    "k": "32",
+    "n": "rotate",
+    "status": 409,
+    "code": "instance_unavailable"
+  },
+  {
+    "time": "2026-12-28T14:11:54.738Z",
+    "event": "client",
+    "k": "32",
+    "name": "curl",
+    "ok": false,
+    "exit": 22
+  },
+  {
+    "time": "2026-12-28T14:12:10.399Z",
+    "event": "models",
+    "k": "7",
+    "n": "first",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:12:11.676Z",
+    "event": "models",
+    "k": "32",
+    "n": "rotate",
+    "status": 200,
+    "exact_model": true
+  },
+  {
+    "time": "2026-12-28T14:12:16.830Z",
+    "event": "models",
+    "k": "7",
+    "n": "first",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:12:25.843Z",
+    "event": "client",
+    "k": "32",
+    "name": "curl",
+    "ok": true,
+    "exit": 0
+  },
+  {
+    "time": "2026-12-28T14:12:35.399Z",
+    "event": "client",
+    "k": "32",
+    "name": "python_openai",
+    "ok": true,
+    "exit": 0
+  },
+  {
+    "time": "2026-12-28T14:12:44.816Z",
+    "event": "client",
+    "k": "32",
+    "name": "javascript_openai",
+    "ok": true,
+    "exit": 0
+  },
+  {
+    "time": "2026-12-28T14:12:49.957Z",
+    "event": "usage",
+    "k": "32",
+    "enabled": true,
+    "requests": 44,
+    "success": 42,
+    "input": 1746,
+    "output": 889,
+    "outcomes": [
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success"
+    ],
+    "unrevoked": 1
+  },
+  {
+    "time": "2026-12-28T14:12:52.595Z",
+    "event": "revoke_stream",
+    "k": "32",
+    "events": 26,
+    "ended_before_done": true,
+    "ms_from_click": 1939
+  },
+  {
+    "time": "2026-12-28T14:12:52.818Z",
+    "event": "models",
+    "k": "32",
+    "n": "rotate",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:13:12.246Z",
+    "event": "revoked",
+    "k": "7",
+    "n": "first"
+  },
+  {
+    "time": "2026-12-28T14:15:22.589Z",
+    "event": "temporary_expiry",
+    "k": "14",
+    "expires": "2026-12-28T14:20:22.400Z"
+  },
+  {
+    "time": "2026-12-28T14:15:25.745Z",
+    "event": "issued",
+    "k": "14",
+    "n": "brief",
+    "model": "qwen3-14b-awq",
+    "expiry": true,
+    "one_time_reveal": true,
+    "storage_clear": true,
+    "overflow": false,
+    "width": 390
+  },
+  {
+    "time": "2026-12-28T14:15:32.924Z",
+    "event": "issued",
+    "k": "14",
+    "n": "first",
+    "model": "qwen3-14b-awq",
+    "expiry": true,
+    "one_time_reveal": true,
+    "storage_clear": true,
+    "overflow": false,
+    "width": 390
+  },
+  {
+    "time": "2026-12-28T14:17:46.664Z",
+    "event": "models",
+    "k": "14",
+    "n": "brief",
+    "status": 409,
+    "code": "instance_unavailable"
+  },
+  {
+    "time": "2026-12-28T14:18:25.155Z",
+    "event": "models",
+    "k": "14",
+    "n": "brief",
+    "status": 200,
+    "exact_model": true
+  },
+  {
+    "time": "2026-12-28T14:18:25.999Z",
+    "event": "chat",
+    "k": "14",
+    "n": "first",
+    "status": 200,
+    "usage": 25,
+    "prompt": 19,
+    "content": true
+  },
+  {
+    "time": "2026-12-28T14:18:26.805Z",
+    "event": "stream",
+    "k": "14",
+    "n": "first",
+    "status": 200,
+    "events": 8,
+    "usage": 25,
+    "content": true,
+    "complete": true
+  },
+  {
+    "time": "2026-12-28T14:19:00.055Z",
+    "event": "client",
+    "k": "14",
+    "name": "curl",
+    "ok": true,
+    "exit": 0
+  },
+  {
+    "time": "2026-12-28T14:19:06.915Z",
+    "event": "client",
+    "k": "14",
+    "name": "python_openai",
+    "ok": true,
+    "exit": 0
+  },
+  {
+    "time": "2026-12-28T14:19:12.953Z",
+    "event": "client",
+    "k": "14",
+    "name": "javascript_openai",
+    "ok": true,
+    "exit": 0
+  },
+  {
+    "time": "2026-12-28T14:20:20.892Z",
+    "event": "models",
+    "k": "14",
+    "n": "brief",
+    "status": 200,
+    "exact_model": true
+  },
+  {
+    "time": "2026-12-28T14:20:22.973Z",
+    "event": "dashboard_session_ended",
+    "k": "14",
+    "dashboard_http": 401,
+    "independent_key_http": 200,
+    "login_verified": true
+  },
+  {
+    "time": "2026-12-28T14:20:40.551Z",
+    "event": "issued",
+    "k": "72",
+    "n": "first",
+    "model": "qwen2.5-72b-instruct-awq",
+    "expiry": true,
+    "one_time_reveal": true,
+    "storage_clear": true,
+    "overflow": false,
+    "width": 390
+  },
+  {
+    "time": "2026-12-28T14:20:40.673Z",
+    "event": "models",
+    "k": "14",
+    "n": "brief",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:20:41.368Z",
+    "event": "models",
+    "k": "14",
+    "n": "first",
+    "status": 200,
+    "exact_model": true
+  },
+  {
+    "time": "2026-12-28T14:20:46.016Z",
+    "event": "usage",
+    "k": "14",
+    "enabled": true,
+    "requests": 9,
+    "success": 9,
+    "input": 80,
+    "output": 396,
+    "outcomes": [
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success"
+    ],
+    "unrevoked": 2
+  },
+  {
+    "time": "2026-12-28T14:21:35.865Z",
+    "event": "cross_account_models",
+    "k": "14",
+    "n": "72",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:21:36.000Z",
+    "event": "cross_account_chat",
+    "k": "14",
+    "n": "72",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:21:36.092Z",
+    "event": "cross_account_models",
+    "k": "72",
+    "n": "14",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:21:36.210Z",
+    "event": "cross_account_chat",
+    "k": "72",
+    "n": "14",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:21:38.717Z",
+    "event": "revoked",
+    "k": "14",
+    "n": "brief"
+  },
+  {
+    "time": "2026-12-28T14:21:39.966Z",
+    "event": "revoked",
+    "k": "14",
+    "n": "first"
+  },
+  {
+    "time": "2026-12-28T14:24:30.020Z",
+    "event": "models",
+    "k": "72",
+    "n": "first",
+    "status": 200,
+    "exact_model": true
+  },
+  {
+    "time": "2026-12-28T14:24:31.625Z",
+    "event": "chat",
+    "k": "72",
+    "n": "first",
+    "status": 200,
+    "usage": 42,
+    "prompt": 40,
+    "content": true
+  },
+  {
+    "time": "2026-12-28T14:24:32.639Z",
+    "event": "stream",
+    "k": "72",
+    "n": "first",
+    "status": 200,
+    "events": 4,
+    "usage": 42,
+    "content": true,
+    "complete": true
+  },
+  {
+    "time": "2026-12-28T14:24:32.735Z",
+    "event": "missing",
+    "k": "72",
+    "n": "first",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:24:32.831Z",
+    "event": "invalid",
+    "k": "72",
+    "n": "first",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:24:32.918Z",
+    "event": "unsupported",
+    "k": "72",
+    "n": "first",
+    "status": 404,
+    "code": "unsupported_endpoint"
+  },
+  {
+    "time": "2026-12-28T14:24:33.107Z",
+    "event": "wrong_model",
+    "k": "72",
+    "n": "first",
+    "status": 400,
+    "code": "invalid_request_error"
+  },
+  {
+    "time": "2026-12-28T14:24:33.342Z",
+    "event": "payload_limit",
+    "k": "72",
+    "n": "first",
+    "status": 413,
+    "code": "request_too_large"
+  },
+  {
+    "time": "2026-12-28T14:24:33.568Z",
+    "event": "output_limit",
+    "k": "72",
+    "n": "first",
+    "status": 400,
+    "code": "invalid_request_error"
+  },
+  {
+    "time": "2026-12-28T14:24:43.943Z",
+    "event": "long_context",
+    "k": "72",
+    "n": "first",
+    "status": 200,
+    "usage": 1711,
+    "prompt": 1637,
+    "content": true
+  },
+  {
+    "time": "2026-12-28T14:24:44.668Z",
+    "event": "context_limit",
+    "k": "72",
+    "n": "first",
+    "status": 400,
+    "code": "invalid_request_error"
+  },
+  {
+    "time": "2026-12-28T14:24:49.330Z",
+    "event": "usage",
+    "k": "72",
+    "enabled": true,
+    "requests": 5,
+    "success": 4,
+    "input": 1717,
+    "output": 78,
+    "outcomes": [
+      "rejected",
+      "success",
+      "success",
+      "success",
+      "success"
+    ],
+    "unrevoked": 1
+  },
+  {
+    "time": "2026-12-28T14:25:06.026Z",
+    "event": "models",
+    "k": "72",
+    "n": "first",
+    "status": 200,
+    "exact_model": true
+  },
+  {
+    "time": "2026-12-28T14:25:12.951Z",
+    "event": "parallel",
+    "k": "72",
+    "n": "first",
+    "status": 429,
+    "code": "rate_limit_exceeded"
+  },
+  {
+    "time": "2026-12-28T14:25:36.890Z",
+    "event": "parallel",
+    "k": "72",
+    "n": "first",
+    "status": 200,
+    "events": 242,
+    "usage": 286,
+    "content": true,
+    "complete": true
+  },
+  {
+    "time": "2026-12-28T14:25:37.089Z",
+    "event": "parallel",
+    "k": "72",
+    "n": "first",
+    "status": 200,
+    "events": 242,
+    "usage": 286,
+    "content": true,
+    "complete": true
+  },
+  {
+    "time": "2026-12-28T14:25:37.925Z",
+    "event": "cancel",
+    "k": "72",
+    "n": "first",
+    "status": 200,
+    "cancelled": true
+  },
+  {
+    "time": "2026-12-28T14:27:23.934Z",
+    "event": "models",
+    "k": "72",
+    "n": "first",
+    "status": 200,
+    "exact_model": true
+  },
+  {
+    "time": "2026-12-28T14:27:24.865Z",
+    "event": "chat",
+    "k": "72",
+    "n": "first",
+    "status": 200,
+    "usage": 42,
+    "prompt": 40,
+    "content": true
+  },
+  {
+    "time": "2026-12-28T14:27:25.900Z",
+    "event": "stream",
+    "k": "72",
+    "n": "first",
+    "status": 200,
+    "events": 4,
+    "usage": 42,
+    "content": true,
+    "complete": true
+  },
+  {
+    "time": "2026-12-28T14:27:27.470Z",
+    "event": "usage",
+    "k": "72",
+    "enabled": true,
+    "requests": 12,
+    "success": 10,
+    "input": 1889,
+    "output": 562,
+    "outcomes": [
+      "success",
+      "success",
+      "success",
+      "canceled",
+      "success",
+      "success",
+      "success",
+      "rejected",
+      "success",
+      "success",
+      "success",
+      "success"
+    ],
+    "unrevoked": 1
+  },
+  {
+    "time": "2026-12-28T14:27:45.120Z",
+    "event": "models",
+    "k": "72",
+    "n": "first",
+    "status": 401,
+    "code": "invalid_api_key"
+  },
+  {
+    "time": "2026-12-28T14:27:48.309Z",
+    "event": "revoked",
+    "k": "72",
+    "n": "first"
+  }
+]

@@ -1,0 +1,35 @@
+{
+  "sha256": "3ca46bb106db0a6b0c850dc5018d3768dbd0d79c54faa54d3079cf93f170d233",
+  "source_sha256": "72c256ff792097a03fbc9f09b313a7f3b394f9ca0766944759481e78d1d7e348",
+  "source_audio_sha256": "9b221d1956f6fd6622a7e5cf16c6728a15c1139f9bca42ce4f918d26a871d64e",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "delivery": "Studio CPU encoder on the qualification workstation, upscaled from 832x468. No loop, crossfade or interpolation.",
+  "frames": 245,
+  "native_fps": 16,
+  "fps": 16,
+  "seconds": 15.3125,
+  "video_pts_verified": true,
+  "audio": "Original procedural ocean sound, stereo AAC",
+  "decoded_audio_seconds": 15.3125,
+  "audio_peak": 0.10617230832576752,
+  "review_frames": [
+    0,
+    24,
+    48,
+    49,
+    74,
+    97,
+    98,
+    122,
+    146,
+    147,
+    172,
+    195,
+    196,
+    220,
+    244
+  ]
+}

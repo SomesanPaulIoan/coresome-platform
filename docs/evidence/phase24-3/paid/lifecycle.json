@@ -1,0 +1,3413 @@
+[
+  {
+    "time": "2026-12-28T14:03:39.231Z",
+    "event": "launch",
+    "l": "a",
+    "k": "32",
+    "model": "vllm-qwen3-32b-awq",
+    "hardware": "2 × RTX 4080 SUPER",
+    "price": 0.4,
+    "http": 202,
+    "signature_verified": true,
+    "ssh_selected": false,
+    "storage_gib": 504
+  },
+  {
+    "time": "2026-12-28T14:04:04.176Z",
+    "event": "launch",
+    "l": "b",
+    "k": "7",
+    "model": "vllm-deepseek-r1-distill-qwen-7b",
+    "hardware": "1 × RTX 4090",
+    "price": 0.35,
+    "http": 202,
+    "signature_verified": true,
+    "ssh_selected": false,
+    "storage_gib": 129
+  },
+  {
+    "time": "2026-12-28T14:04:09.059Z",
+    "event": "instance",
+    "k": "32",
+    "status": "PROVISIONING",
+    "api": true,
+    "gpus": 2,
+    "hourly": 0.4,
+    "resources": {
+      "memory_mb": 32768,
+      "storage_gb": 504,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 14
+    },
+    "ready": null,
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:04:11.695Z",
+    "event": "instance",
+    "k": "7",
+    "status": "PROVISIONING",
+    "api": true,
+    "gpus": 1,
+    "hourly": 0.35,
+    "resources": {
+      "memory_mb": 20480,
+      "storage_gb": 129,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": null,
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:04:15.397Z",
+    "event": "instance",
+    "k": "32",
+    "status": "PROVISIONING",
+    "api": true,
+    "gpus": 2,
+    "hourly": 0.4,
+    "resources": {
+      "memory_mb": 32768,
+      "storage_gb": 504,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 14
+    },
+    "ready": null,
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:04:37.626Z",
+    "event": "instance",
+    "k": "32",
+    "status": "PROVISIONING",
+    "api": true,
+    "gpus": 2,
+    "hourly": 0.4,
+    "resources": {
+      "memory_mb": 32768,
+      "storage_gb": 504,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 14
+    },
+    "ready": null,
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:04:39.611Z",
+    "event": "instance",
+    "k": "7",
+    "status": "PROVISIONING",
+    "api": true,
+    "gpus": 1,
+    "hourly": 0.35,
+    "resources": {
+      "memory_mb": 20480,
+      "storage_gb": 129,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": null,
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:04:55.135Z",
+    "event": "instance",
+    "k": "32",
+    "status": "PROVISIONING",
+    "api": true,
+    "gpus": 2,
+    "hourly": 0.4,
+    "resources": {
+      "memory_mb": 32768,
+      "storage_gb": 504,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 14
+    },
+    "ready": null,
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:05:01.511Z",
+    "event": "instance",
+    "k": "7",
+    "status": "PROVISIONING",
+    "api": true,
+    "gpus": 1,
+    "hourly": 0.35,
+    "resources": {
+      "memory_mb": 20480,
+      "storage_gb": 129,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": null,
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:05:42.684Z",
+    "event": "instance",
+    "k": "32",
+    "status": "PROVISIONING",
+    "api": true,
+    "gpus": 2,
+    "hourly": 0.4,
+    "resources": {
+      "memory_mb": 32768,
+      "storage_gb": 504,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 14
+    },
+    "ready": null,
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:05:45.433Z",
+    "event": "instance",
+    "k": "7",
+    "status": "PROVISIONING",
+    "api": true,
+    "gpus": 1,
+    "hourly": 0.35,
+    "resources": {
+      "memory_mb": 20480,
+      "storage_gb": 129,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": null,
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:05:57.949Z",
+    "event": "retry_visible",
+    "k": "32"
+  },
+  {
+    "time": "2026-12-28T14:06:26.280Z",
+    "event": "instance",
+    "k": "32",
+    "status": "READY",
+    "api": true,
+    "gpus": 2,
+    "hourly": 0.4,
+    "resources": {
+      "memory_mb": 32768,
+      "storage_gb": 504,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 14
+    },
+    "ready": "2026-12-28T14:06:16Z",
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:06:28.841Z",
+    "event": "instance",
+    "k": "7",
+    "status": "PROVISIONING",
+    "api": true,
+    "gpus": 1,
+    "hourly": 0.35,
+    "resources": {
+      "memory_mb": 20480,
+      "storage_gb": 129,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": null,
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:06:58.392Z",
+    "event": "instance",
+    "k": "7",
+    "status": "READY",
+    "api": true,
+    "gpus": 1,
+    "hourly": 0.35,
+    "resources": {
+      "memory_mb": 20480,
+      "storage_gb": 129,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T14:06:41Z",
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:07:18.241Z",
+    "event": "cross_account_dashboard",
+    "k": "7",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T14:07:19.271Z",
+    "event": "cross_account_dashboard",
+    "k": "32",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T14:08:15.323Z",
+    "event": "lifecycle",
+    "k": "7",
+    "name": "stop",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T14:08:35.674Z",
+    "event": "instance",
+    "k": "7",
+    "status": "STOPPED",
+    "api": true,
+    "gpus": 1,
+    "hourly": 0.35,
+    "resources": {
+      "memory_mb": 20480,
+      "storage_gb": 129,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T14:06:41Z",
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:08:40.894Z",
+    "event": "instance",
+    "k": "7",
+    "status": "STOPPED",
+    "api": true,
+    "gpus": 1,
+    "hourly": 0.35,
+    "resources": {
+      "memory_mb": 20480,
+      "storage_gb": 129,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T14:06:41Z",
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:08:47.703Z",
+    "event": "lifecycle",
+    "k": "7",
+    "name": "start",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T14:08:54.558Z",
+    "event": "lifecycle",
+    "k": "32",
+    "name": "stop",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T14:09:00.321Z",
+    "event": "instance",
+    "k": "7",
+    "status": "STARTING",
+    "api": true,
+    "gpus": 1,
+    "hourly": 0.35,
+    "resources": {
+      "memory_mb": 20480,
+      "storage_gb": 129,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T14:06:41Z",
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:09:04.241Z",
+    "event": "instance",
+    "k": "32",
+    "status": "STOPPING",
+    "api": true,
+    "gpus": 2,
+    "hourly": 0.4,
+    "resources": {
+      "memory_mb": 32768,
+      "storage_gb": 504,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 14
+    },
+    "ready": "2026-12-28T14:06:16Z",
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:09:09.857Z",
+    "event": "instance",
+    "k": "32",
+    "status": "STOPPING",
+    "api": true,
+    "gpus": 2,
+    "hourly": 0.4,
+    "resources": {
+      "memory_mb": 32768,
+      "storage_gb": 504,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 14
+    },
+    "ready": "2026-12-28T14:06:16Z",
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:09:25.180Z",
+    "event": "lifecycle",
+    "k": "32",
+    "name": "start",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T14:09:31.679Z",
+    "event": "instance",
+    "k": "7",
+    "status": "STARTING",
+    "api": true,
+    "gpus": 1,
+    "hourly": 0.35,
+    "resources": {
+      "memory_mb": 20480,
+      "storage_gb": 129,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T14:06:41Z",
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:09:33.295Z",
+    "event": "instance",
+    "k": "32",
+    "status": "STARTING",
+    "api": true,
+    "gpus": 2,
+    "hourly": 0.4,
+    "resources": {
+      "memory_mb": 32768,
+      "storage_gb": 504,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 14
+    },
+    "ready": "2026-12-28T14:06:16Z",
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:09:52.673Z",
+    "event": "instance",
+    "k": "7",
+    "status": "STARTING",
+    "api": true,
+    "gpus": 1,
+    "hourly": 0.35,
+    "resources": {
+      "memory_mb": 20480,
+      "storage_gb": 129,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T14:06:41Z",
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:09:54.898Z",
+    "event": "instance",
+    "k": "32",
+    "status": "STARTING",
+    "api": true,
+    "gpus": 2,
+    "hourly": 0.4,
+    "resources": {
+      "memory_mb": 32768,
+      "storage_gb": 504,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 14
+    },
+    "ready": "2026-12-28T14:06:16Z",
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:10:46.510Z",
+    "event": "instance",
+    "k": "7",
+    "status": "STARTING",
+    "api": true,
+    "gpus": 1,
+    "hourly": 0.35,
+    "resources": {
+      "memory_mb": 20480,
+      "storage_gb": 129,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T14:06:41Z",
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:10:52.212Z",
+    "event": "instance",
+    "k": "32",
+    "status": "STARTING",
+    "api": true,
+    "gpus": 2,
+    "hourly": 0.4,
+    "resources": {
+      "memory_mb": 32768,
+      "storage_gb": 504,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 14
+    },
+    "ready": "2026-12-28T14:06:16Z",
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:11:21.339Z",
+    "event": "instance",
+    "k": "7",
+    "status": "READY",
+    "api": true,
+    "gpus": 1,
+    "hourly": 0.35,
+    "resources": {
+      "memory_mb": 20480,
+      "storage_gb": 129,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T14:11:04Z",
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:11:22.036Z",
+    "event": "instance",
+    "k": "32",
+    "status": "STARTING",
+    "api": true,
+    "gpus": 2,
+    "hourly": 0.4,
+    "resources": {
+      "memory_mb": 32768,
+      "storage_gb": 504,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 14
+    },
+    "ready": "2026-12-28T14:06:16Z",
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:11:54.424Z",
+    "event": "lifecycle",
+    "k": "7",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T14:12:07.805Z",
+    "event": "instance",
+    "k": "7",
+    "status": "TERMINATING",
+    "api": true,
+    "gpus": 1,
+    "hourly": 0.35,
+    "resources": {
+      "memory_mb": 20480,
+      "storage_gb": 129,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T14:11:04Z",
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:12:10.252Z",
+    "event": "instance",
+    "k": "32",
+    "status": "READY",
+    "api": true,
+    "gpus": 2,
+    "hourly": 0.4,
+    "resources": {
+      "memory_mb": 32768,
+      "storage_gb": 504,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 14
+    },
+    "ready": "2026-12-28T14:11:53Z",
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:12:45.716Z",
+    "event": "retry_visible",
+    "k": "32"
+  },
+  {
+    "time": "2026-12-28T14:13:02.748Z",
+    "event": "lifecycle",
+    "k": "32",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T14:14:40.445Z",
+    "event": "launch",
+    "l": "b",
+    "k": "14",
+    "model": "vllm-qwen3-14b-awq",
+    "hardware": "2 × RTX 5080",
+    "price": 0.54,
+    "http": 202,
+    "signature_verified": true,
+    "ssh_selected": false,
+    "storage_gib": 442
+  },
+  {
+    "time": "2026-12-28T14:14:59.186Z",
+    "event": "launch",
+    "l": "a",
+    "k": "train",
+    "model": "finetune-qwen3-0.6b-pytorch",
+    "hardware": "1 × RTX 4080 SUPER",
+    "price": 0.2,
+    "http": 202,
+    "signature_verified": true,
+    "ssh_selected": false,
+    "storage_gib": 252
+  },
+  {
+    "time": "2026-12-28T14:15:06.962Z",
+    "event": "instance",
+    "k": "14",
+    "status": "PROVISIONING",
+    "api": true,
+    "gpus": 2,
+    "hourly": 0.54,
+    "resources": {
+      "memory_mb": 32768,
+      "storage_gb": 442,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 16
+    },
+    "ready": null,
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:15:11.798Z",
+    "event": "instance",
+    "k": "train",
+    "status": "PROVISIONING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.2,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 252,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 7
+    },
+    "ready": null,
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:15:36.748Z",
+    "event": "cross_account_dashboard",
+    "k": "train",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T14:15:38.255Z",
+    "event": "cross_account_dashboard",
+    "k": "14",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T14:15:54.707Z",
+    "event": "observed",
+    "k": "train",
+    "status": "PROVISIONING",
+    "ready": null
+  },
+  {
+    "time": "2026-12-28T14:16:25.762Z",
+    "event": "observed",
+    "k": "train",
+    "status": "READY",
+    "ready": "2026-12-28T14:16:19Z"
+  },
+  {
+    "time": "2026-12-28T14:16:28.082Z",
+    "event": "workspace",
+    "k": "train",
+    "name": "Open Training Studio",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T14:17:46.514Z",
+    "event": "instance",
+    "k": "14",
+    "status": "PROVISIONING",
+    "api": true,
+    "gpus": 2,
+    "hourly": 0.54,
+    "resources": {
+      "memory_mb": 32768,
+      "storage_gb": 442,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 16
+    },
+    "ready": null,
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:17:50.925Z",
+    "event": "observed",
+    "k": "14",
+    "status": "PROVISIONING",
+    "ready": null
+  },
+  {
+    "time": "2026-12-28T14:18:24.023Z",
+    "event": "observed",
+    "k": "14",
+    "status": "READY",
+    "ready": "2026-12-28T14:18:14Z"
+  },
+  {
+    "time": "2026-12-28T14:20:12.289Z",
+    "event": "launch",
+    "l": "b",
+    "k": "72",
+    "model": "vllm-qwen2.5-72b-instruct-awq",
+    "hardware": "4 × RTX 4090",
+    "price": 1.4,
+    "http": 202,
+    "signature_verified": true,
+    "ssh_selected": false,
+    "storage_gib": 516
+  },
+  {
+    "time": "2026-12-28T14:20:16.234Z",
+    "event": "instance",
+    "k": "14",
+    "status": "READY",
+    "api": true,
+    "gpus": 2,
+    "hourly": 0.54,
+    "resources": {
+      "memory_mb": 32768,
+      "storage_gb": 442,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 16
+    },
+    "ready": "2026-12-28T14:18:14Z",
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:20:20.154Z",
+    "event": "instance",
+    "k": "train",
+    "status": "READY",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.2,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 252,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 7
+    },
+    "ready": "2026-12-28T14:16:19Z",
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:20:27.867Z",
+    "event": "instance",
+    "k": "72",
+    "status": "PROVISIONING",
+    "api": true,
+    "gpus": 4,
+    "hourly": 1.4,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 516,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 32
+    },
+    "ready": null,
+    "template": "vllm-multigpu-cuda"
+  },
+  {
+    "time": "2026-12-28T14:21:34.170Z",
+    "event": "instance",
+    "k": "14",
+    "status": "READY",
+    "api": true,
+    "gpus": 2,
+    "hourly": 0.54,
+    "resources": {
+      "memory_mb": 32768,
+      "storage_gb": 442,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 16
+    },
+    "ready": "2026-12-28T14:18:14Z",
+    "template": "vllm-cuda"
+  },
+  {
+    "time": "2026-12-28T14:21:35.682Z",
+    "event": "instance",
+    "k": "72",
+    "status": "PROVISIONING",
+    "api": true,
+    "gpus": 4,
+    "hourly": 1.4,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 516,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 32
+    },
+    "ready": null,
+    "template": "vllm-multigpu-cuda"
+  },
+  {
+    "time": "2026-12-28T14:21:42.548Z",
+    "event": "lifecycle",
+    "k": "14",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T14:24:27.713Z",
+    "event": "lifecycle",
+    "k": "train",
+    "name": "stop",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T14:24:45.730Z",
+    "event": "cross_account_dashboard",
+    "k": "72",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T14:24:52.473Z",
+    "event": "observed",
+    "k": "train",
+    "status": "STOPPED",
+    "ready": "2026-12-28T14:16:19Z"
+  },
+  {
+    "time": "2026-12-28T14:24:59.043Z",
+    "event": "lifecycle",
+    "k": "train",
+    "name": "start",
+    "http": 409,
+    "code": "TRANSITION_REJECTED"
+  },
+  {
+    "time": "2026-12-28T14:25:02.106Z",
+    "event": "instance",
+    "k": "72",
+    "status": "READY",
+    "api": true,
+    "gpus": 4,
+    "hourly": 1.4,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 516,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 32
+    },
+    "ready": "2026-12-28T14:23:16Z",
+    "template": "vllm-multigpu-cuda"
+  },
+  {
+    "time": "2026-12-28T14:25:05.200Z",
+    "event": "instance",
+    "k": "train",
+    "status": "STOPPED",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.2,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 252,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 7
+    },
+    "ready": "2026-12-28T14:16:19Z",
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:25:08.188Z",
+    "event": "instance",
+    "k": "72",
+    "status": "READY",
+    "api": true,
+    "gpus": 4,
+    "hourly": 1.4,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 516,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 32
+    },
+    "ready": "2026-12-28T14:23:16Z",
+    "template": "vllm-multigpu-cuda"
+  },
+  {
+    "time": "2026-12-28T14:25:09.908Z",
+    "event": "instance",
+    "k": "72",
+    "status": "READY",
+    "api": true,
+    "gpus": 4,
+    "hourly": 1.4,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 516,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 32
+    },
+    "ready": "2026-12-28T14:23:16Z",
+    "template": "vllm-multigpu-cuda"
+  },
+  {
+    "time": "2026-12-28T14:25:10.657Z",
+    "event": "instance",
+    "k": "train",
+    "status": "STOPPED",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.2,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 252,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 7
+    },
+    "ready": "2026-12-28T14:16:19Z",
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:25:43.628Z",
+    "event": "lifecycle",
+    "k": "train",
+    "name": "start",
+    "http": 409,
+    "code": "TRANSITION_REJECTED"
+  },
+  {
+    "time": "2026-12-28T14:25:44.447Z",
+    "event": "instance",
+    "k": "train",
+    "status": "STOPPED",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.2,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 252,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 7
+    },
+    "ready": "2026-12-28T14:16:19Z",
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:25:45.690Z",
+    "event": "instance",
+    "k": "train",
+    "status": "STOPPED",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.2,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 252,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 7
+    },
+    "ready": "2026-12-28T14:16:19Z",
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:27:29.239Z",
+    "event": "lifecycle",
+    "k": "72",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T14:27:35.163Z",
+    "event": "observed",
+    "k": "72",
+    "status": "TERMINATING",
+    "ready": "2026-12-28T14:23:16Z"
+  },
+  {
+    "time": "2026-12-28T14:27:44.995Z",
+    "event": "observed",
+    "k": "72",
+    "status": "TERMINATED",
+    "ready": "2026-12-28T14:23:16Z"
+  },
+  {
+    "time": "2026-12-28T14:28:03.308Z",
+    "event": "instance",
+    "k": "72",
+    "status": "TERMINATED",
+    "api": true,
+    "gpus": 4,
+    "hourly": 1.4,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 516,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 32
+    },
+    "ready": "2026-12-28T14:23:16Z",
+    "template": "vllm-multigpu-cuda"
+  },
+  {
+    "time": "2026-12-28T14:28:05.215Z",
+    "event": "instance",
+    "k": "train",
+    "status": "STOPPED",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.2,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 252,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 7
+    },
+    "ready": "2026-12-28T14:16:19Z",
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:28:12.543Z",
+    "event": "lifecycle",
+    "k": "train",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T14:28:19.969Z",
+    "event": "instance",
+    "k": "train",
+    "status": "TERMINATED",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.2,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 252,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 7
+    },
+    "ready": "2026-12-28T14:16:19Z",
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:34:55.945Z",
+    "event": "launch",
+    "l": "a",
+    "k": "ada",
+    "model": "finetune-qwen3-0.6b-pytorch",
+    "hardware": "1 × RTX 4080 SUPER",
+    "price": 0.2,
+    "http": 202,
+    "signature_verified": true,
+    "ssh_selected": false,
+    "storage_gib": 252
+  },
+  {
+    "time": "2026-12-28T14:35:27.674Z",
+    "event": "launch",
+    "l": "b",
+    "k": "bw",
+    "model": "finetune-qwen3-0.6b-pytorch",
+    "hardware": "1 × RTX 5080",
+    "price": 0.27,
+    "http": 202,
+    "signature_verified": true,
+    "ssh_selected": false,
+    "storage_gib": 221
+  },
+  {
+    "time": "2026-12-28T14:35:32.568Z",
+    "event": "instance",
+    "k": "ada",
+    "status": "PROVISIONING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.2,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 252,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 7
+    },
+    "ready": null,
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:35:35.935Z",
+    "event": "instance",
+    "k": "bw",
+    "status": "PROVISIONING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 221,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": null,
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:35:38.291Z",
+    "event": "instance",
+    "k": "ada",
+    "status": "PROVISIONING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.2,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 252,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 7
+    },
+    "ready": null,
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:35:39.981Z",
+    "event": "instance",
+    "k": "bw",
+    "status": "PROVISIONING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 221,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": null,
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:35:44.906Z",
+    "event": "instance",
+    "k": "ada",
+    "status": "PROVISIONING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.2,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 252,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 7
+    },
+    "ready": null,
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:35:45.770Z",
+    "event": "instance",
+    "k": "bw",
+    "status": "PROVISIONING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 221,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": null,
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:35:48.993Z",
+    "event": "observed",
+    "k": "ada",
+    "status": "PROVISIONING",
+    "ready": null
+  },
+  {
+    "time": "2026-12-28T14:35:49.367Z",
+    "event": "observed",
+    "k": "bw",
+    "status": "PROVISIONING",
+    "ready": null
+  },
+  {
+    "time": "2026-12-28T14:36:16.332Z",
+    "event": "instance",
+    "k": "ada",
+    "status": "READY",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.2,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 252,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 7
+    },
+    "ready": "2026-12-28T14:36:11Z",
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:36:18.261Z",
+    "event": "instance",
+    "k": "bw",
+    "status": "PROVISIONING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 221,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": null,
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:36:23.452Z",
+    "event": "observed",
+    "k": "ada",
+    "status": "READY",
+    "ready": "2026-12-28T14:36:11Z"
+  },
+  {
+    "time": "2026-12-28T14:36:25.524Z",
+    "event": "cross_account_dashboard",
+    "k": "ada",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T14:36:32.161Z",
+    "event": "workspace",
+    "k": "ada",
+    "name": "Open Training Studio",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T14:36:52.422Z",
+    "event": "observed",
+    "k": "bw",
+    "status": "READY",
+    "ready": "2026-12-28T14:36:46Z"
+  },
+  {
+    "time": "2026-12-28T14:36:57.407Z",
+    "event": "cross_account_dashboard",
+    "k": "bw",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T14:37:01.551Z",
+    "event": "workspace",
+    "k": "bw",
+    "name": "Open Training Studio",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T14:37:08.222Z",
+    "event": "launch",
+    "l": "a",
+    "k": "src",
+    "model": "comfyui-video-wan22-t2v-a14b-fp8",
+    "hardware": "4 × RTX 4090",
+    "price": 1.4,
+    "http": 202,
+    "signature_verified": true,
+    "ssh_selected": false,
+    "storage_gib": 516
+  },
+  {
+    "time": "2026-12-28T14:37:11.713Z",
+    "event": "instance",
+    "k": "bw",
+    "status": "READY",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 221,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T14:36:46Z",
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:37:15.322Z",
+    "event": "instance",
+    "k": "src",
+    "status": "PROVISIONING",
+    "api": false,
+    "gpus": 4,
+    "hourly": 1.4,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 516,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 32
+    },
+    "ready": null,
+    "template": "comfyui-video"
+  },
+  {
+    "time": "2026-12-28T14:37:41.780Z",
+    "event": "observed",
+    "k": "src",
+    "status": "PROVISIONING",
+    "ready": null
+  },
+  {
+    "time": "2026-12-28T14:38:21.592Z",
+    "event": "screen",
+    "k": "ada",
+    "name": "training",
+    "width": 1440,
+    "height": 912,
+    "horizontal_overflow": false
+  },
+  {
+    "time": "2026-12-28T14:38:21.667Z",
+    "event": "screen",
+    "k": "bw",
+    "name": "training",
+    "width": 390,
+    "height": 912,
+    "horizontal_overflow": false
+  },
+  {
+    "time": "2026-12-28T14:38:47.165Z",
+    "event": "observed",
+    "k": "src",
+    "status": "READY",
+    "ready": "2026-12-28T14:38:36Z"
+  },
+  {
+    "time": "2026-12-28T14:38:49.623Z",
+    "event": "cross_account_dashboard",
+    "k": "src",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T14:38:53.412Z",
+    "event": "workspace",
+    "k": "src",
+    "name": "Open Creator Studio",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T14:38:56.588Z",
+    "event": "screen",
+    "k": "src",
+    "name": "continuous",
+    "width": 1440,
+    "height": 912,
+    "horizontal_overflow": false
+  },
+  {
+    "time": "2026-12-28T14:39:21.908Z",
+    "event": "screen",
+    "k": "src",
+    "name": "planning",
+    "width": 1440,
+    "height": 912,
+    "horizontal_overflow": false
+  },
+  {
+    "time": "2026-12-28T14:39:22.554Z",
+    "event": "lifecycle",
+    "k": "ada",
+    "name": "stop",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T14:39:27.314Z",
+    "event": "observed",
+    "k": "ada",
+    "status": "STOPPING",
+    "ready": "2026-12-28T14:36:11Z"
+  },
+  {
+    "time": "2026-12-28T14:39:30.547Z",
+    "event": "lifecycle",
+    "k": "bw",
+    "name": "stop",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T14:39:35.311Z",
+    "event": "observed",
+    "k": "bw",
+    "status": "STOPPING",
+    "ready": "2026-12-28T14:36:46Z"
+  },
+  {
+    "time": "2026-12-28T14:39:39.035Z",
+    "event": "observed",
+    "k": "ada",
+    "status": "STOPPED",
+    "ready": "2026-12-28T14:36:11Z"
+  },
+  {
+    "time": "2026-12-28T14:39:45.343Z",
+    "event": "lifecycle",
+    "k": "ada",
+    "name": "start",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T14:39:50.922Z",
+    "event": "observed",
+    "k": "ada",
+    "status": "STARTING",
+    "ready": "2026-12-28T14:36:11Z"
+  },
+  {
+    "time": "2026-12-28T14:39:57.075Z",
+    "event": "screen",
+    "k": "src",
+    "name": "generating",
+    "width": 1440,
+    "height": 912,
+    "horizontal_overflow": false
+  },
+  {
+    "time": "2026-12-28T14:39:59.253Z",
+    "event": "observed",
+    "k": "bw",
+    "status": "STOPPED",
+    "ready": "2026-12-28T14:36:46Z"
+  },
+  {
+    "time": "2026-12-28T14:40:11.924Z",
+    "event": "lifecycle",
+    "k": "bw",
+    "name": "start",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T14:40:15.739Z",
+    "event": "screen",
+    "k": "src",
+    "name": "audio",
+    "width": 1440,
+    "height": 912,
+    "horizontal_overflow": false
+  },
+  {
+    "time": "2026-12-28T14:40:18.782Z",
+    "event": "observed",
+    "k": "bw",
+    "status": "STARTING",
+    "ready": "2026-12-28T14:36:46Z"
+  },
+  {
+    "time": "2026-12-28T14:40:35.130Z",
+    "event": "instance",
+    "k": "ada",
+    "status": "STARTING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.2,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 252,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 7
+    },
+    "ready": "2026-12-28T14:36:11Z",
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:40:37.278Z",
+    "event": "instance",
+    "k": "bw",
+    "status": "STARTING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 221,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T14:36:46Z",
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:40:40.643Z",
+    "event": "screen",
+    "k": "src",
+    "name": "sound",
+    "width": 1440,
+    "height": 912,
+    "horizontal_overflow": false
+  },
+  {
+    "time": "2026-12-28T14:41:07.185Z",
+    "event": "instance",
+    "k": "ada",
+    "status": "READY",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.2,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 252,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 7
+    },
+    "ready": "2026-12-28T14:40:59Z",
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:41:10.796Z",
+    "event": "observed",
+    "k": "ada",
+    "status": "READY",
+    "ready": "2026-12-28T14:40:59Z"
+  },
+  {
+    "time": "2026-12-28T14:41:11.483Z",
+    "event": "instance",
+    "k": "bw",
+    "status": "STARTING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 221,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T14:36:46Z",
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:41:15.911Z",
+    "event": "workspace",
+    "k": "ada",
+    "name": "Open Training Studio",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T14:41:25.454Z",
+    "event": "screen",
+    "k": "ada",
+    "name": "recovered",
+    "width": 1440,
+    "height": 912,
+    "horizontal_overflow": false
+  },
+  {
+    "time": "2026-12-28T14:41:41.432Z",
+    "event": "observed",
+    "k": "bw",
+    "status": "READY",
+    "ready": "2026-12-28T14:41:27Z"
+  },
+  {
+    "time": "2026-12-28T14:41:46.654Z",
+    "event": "workspace",
+    "k": "bw",
+    "name": "Open Training Studio",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T14:41:51.749Z",
+    "event": "lifecycle",
+    "k": "ada",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T14:41:55.809Z",
+    "event": "instance",
+    "k": "bw",
+    "status": "READY",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 221,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T14:41:27Z",
+    "template": "pytorch-finetune"
+  },
+  {
+    "time": "2026-12-28T14:41:59.994Z",
+    "event": "screen",
+    "k": "bw",
+    "name": "recovered",
+    "width": 390,
+    "height": 912,
+    "horizontal_overflow": false
+  },
+  {
+    "time": "2026-12-28T14:42:11.782Z",
+    "event": "lifecycle",
+    "k": "bw",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T14:42:31.920Z",
+    "event": "launch",
+    "l": "a",
+    "k": "dst",
+    "model": "comfyui-video-wan22-i2v-a14b-fp8",
+    "hardware": "5 × RTX 5080",
+    "price": 1.35,
+    "http": 202,
+    "signature_verified": true,
+    "ssh_selected": false,
+    "storage_gib": 900
+  },
+  {
+    "time": "2026-12-28T14:42:35.108Z",
+    "event": "instance",
+    "k": "src",
+    "status": "READY",
+    "api": false,
+    "gpus": 4,
+    "hourly": 1.4,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 516,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 32
+    },
+    "ready": "2026-12-28T14:38:36Z",
+    "template": "comfyui-video"
+  },
+  {
+    "time": "2026-12-28T14:42:38.450Z",
+    "event": "instance",
+    "k": "dst",
+    "status": "PROVISIONING",
+    "api": false,
+    "gpus": 5,
+    "hourly": 1.35,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 900,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 35
+    },
+    "ready": null,
+    "template": "comfyui-video"
+  },
+  {
+    "time": "2026-12-28T14:42:43.270Z",
+    "event": "observed",
+    "k": "dst",
+    "status": "PROVISIONING",
+    "ready": null
+  },
+  {
+    "time": "2026-12-28T14:42:46.472Z",
+    "event": "screen",
+    "k": "src",
+    "name": "elapsed",
+    "width": 1440,
+    "height": 912,
+    "horizontal_overflow": false
+  },
+  {
+    "time": "2026-12-28T14:43:53.724Z",
+    "event": "screen",
+    "k": "src",
+    "name": "scene",
+    "width": 1440,
+    "height": 912,
+    "horizontal_overflow": false
+  },
+  {
+    "time": "2026-12-28T14:44:20.765Z",
+    "event": "instance",
+    "k": "dst",
+    "status": "READY",
+    "api": false,
+    "gpus": 5,
+    "hourly": 1.35,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 900,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 35
+    },
+    "ready": "2026-12-28T14:44:14Z",
+    "template": "comfyui-video"
+  },
+  {
+    "time": "2026-12-28T14:44:21.360Z",
+    "event": "observed",
+    "k": "dst",
+    "status": "READY",
+    "ready": "2026-12-28T14:44:14Z"
+  },
+  {
+    "time": "2026-12-28T14:44:32.815Z",
+    "event": "cross_account_dashboard",
+    "k": "dst",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T14:44:37.297Z",
+    "event": "workspace",
+    "k": "dst",
+    "name": "Open Creator Studio",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T14:44:42.191Z",
+    "event": "screen",
+    "k": "dst",
+    "name": "continuous",
+    "width": 1440,
+    "height": 912,
+    "horizontal_overflow": false
+  },
+  {
+    "time": "2026-12-28T14:49:27.014Z",
+    "event": "instance",
+    "k": "src",
+    "status": "READY",
+    "api": false,
+    "gpus": 4,
+    "hourly": 1.4,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 516,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 32
+    },
+    "ready": "2026-12-28T14:38:36Z",
+    "template": "comfyui-video"
+  },
+  {
+    "time": "2026-12-28T14:49:28.158Z",
+    "event": "instance",
+    "k": "dst",
+    "status": "READY",
+    "api": false,
+    "gpus": 5,
+    "hourly": 1.35,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 900,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 35
+    },
+    "ready": "2026-12-28T14:44:14Z",
+    "template": "comfyui-video"
+  },
+  {
+    "time": "2026-12-28T14:50:16.796Z",
+    "event": "lifecycle",
+    "k": "dst",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T14:50:55.484Z",
+    "event": "lifecycle",
+    "k": "src",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T14:51:02.457Z",
+    "event": "observed",
+    "k": "src",
+    "status": "TERMINATING",
+    "ready": "2026-12-28T14:38:36Z"
+  },
+  {
+    "time": "2026-12-28T14:51:26.012Z",
+    "event": "observed",
+    "k": "src",
+    "status": "TERMINATED",
+    "ready": "2026-12-28T14:38:36Z"
+  },
+  {
+    "time": "2026-12-28T14:51:29.119Z",
+    "event": "observed",
+    "k": "dst",
+    "status": "TERMINATED",
+    "ready": "2026-12-28T14:44:14Z"
+  },
+  {
+    "time": "2026-12-28T14:51:33.330Z",
+    "event": "instance",
+    "k": "src",
+    "status": "TERMINATED",
+    "api": false,
+    "gpus": 4,
+    "hourly": 1.4,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 516,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 32
+    },
+    "ready": "2026-12-28T14:38:36Z",
+    "template": "comfyui-video"
+  },
+  {
+    "time": "2026-12-28T14:51:36.223Z",
+    "event": "instance",
+    "k": "dst",
+    "status": "TERMINATED",
+    "api": false,
+    "gpus": 5,
+    "hourly": 1.35,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 900,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 35
+    },
+    "ready": "2026-12-28T14:44:14Z",
+    "template": "comfyui-video"
+  },
+  {
+    "time": "2026-12-28T14:54:03.931Z",
+    "event": "launch",
+    "l": "a",
+    "k": "target",
+    "model": "comfyui-video-wan22-i2v-a14b-fp8",
+    "hardware": "5 × RTX 5080",
+    "price": 1.35,
+    "http": 202,
+    "signature_verified": true,
+    "ssh_selected": false,
+    "storage_gib": 900
+  },
+  {
+    "time": "2026-12-28T14:54:23.124Z",
+    "event": "launch",
+    "l": "b",
+    "k": "foreign",
+    "model": "comfyui-video-wan22-t2v-a14b-fp8",
+    "hardware": "4 × RTX 4090",
+    "price": 1.4,
+    "http": 202,
+    "signature_verified": true,
+    "ssh_selected": false,
+    "storage_gib": 516
+  },
+  {
+    "time": "2026-12-28T14:54:26.437Z",
+    "event": "observed",
+    "k": "target",
+    "status": "PROVISIONING",
+    "ready": null
+  },
+  {
+    "time": "2026-12-28T14:56:11.905Z",
+    "event": "observed",
+    "k": "target",
+    "status": "READY",
+    "ready": "2026-12-28T14:55:58Z"
+  },
+  {
+    "time": "2026-12-28T14:56:17.060Z",
+    "event": "cross_account_dashboard",
+    "k": "target",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T14:56:22.582Z",
+    "event": "workspace",
+    "k": "target",
+    "name": "Open Creator Studio",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T14:56:26.530Z",
+    "event": "screen",
+    "k": "target",
+    "name": "continuous",
+    "width": 1440,
+    "height": 912,
+    "horizontal_overflow": false
+  },
+  {
+    "time": "2026-12-28T14:56:35.431Z",
+    "event": "observed",
+    "k": "foreign",
+    "status": "READY",
+    "ready": "2026-12-28T14:56:01Z"
+  },
+  {
+    "time": "2026-12-28T14:56:36.591Z",
+    "event": "cross_account_dashboard",
+    "k": "foreign",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T14:56:43.478Z",
+    "event": "workspace",
+    "k": "foreign",
+    "name": "Open Creator Studio",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T14:56:46.675Z",
+    "event": "screen",
+    "k": "foreign",
+    "name": "continuous",
+    "width": 390,
+    "height": 912,
+    "horizontal_overflow": false
+  },
+  {
+    "time": "2026-12-28T14:56:55.757Z",
+    "event": "instance",
+    "k": "target",
+    "status": "READY",
+    "api": false,
+    "gpus": 5,
+    "hourly": 1.35,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 900,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 35
+    },
+    "ready": "2026-12-28T14:55:58Z",
+    "template": "comfyui-video"
+  },
+  {
+    "time": "2026-12-28T14:56:56.590Z",
+    "event": "instance",
+    "k": "foreign",
+    "status": "READY",
+    "api": false,
+    "gpus": 4,
+    "hourly": 1.4,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 516,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 32
+    },
+    "ready": "2026-12-28T14:56:01Z",
+    "template": "comfyui-video"
+  },
+  {
+    "time": "2026-12-28T14:57:22.322Z",
+    "event": "screen",
+    "k": "foreign",
+    "name": "standard",
+    "width": 390,
+    "height": 912,
+    "horizontal_overflow": false
+  },
+  {
+    "time": "2026-12-28T14:57:31.621Z",
+    "event": "lifecycle",
+    "k": "target",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T14:57:42.271Z",
+    "event": "lifecycle",
+    "k": "foreign",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T14:57:49.268Z",
+    "event": "observed",
+    "k": "target",
+    "status": "TERMINATED",
+    "ready": "2026-12-28T14:55:58Z"
+  },
+  {
+    "time": "2026-12-28T14:57:57.110Z",
+    "event": "observed",
+    "k": "foreign",
+    "status": "TERMINATING",
+    "ready": "2026-12-28T14:56:01Z"
+  },
+  {
+    "time": "2026-12-28T14:58:07.729Z",
+    "event": "observed",
+    "k": "foreign",
+    "status": "TERMINATED",
+    "ready": "2026-12-28T14:56:01Z"
+  },
+  {
+    "time": "2026-12-28T14:58:52.460Z",
+    "event": "launch",
+    "l": "a",
+    "k": "bridge",
+    "model": "comfyui-video-wan22-i2v-a14b-fp8",
+    "hardware": "5 × RTX 5080",
+    "price": 1.35,
+    "http": 202,
+    "signature_verified": true,
+    "ssh_selected": false,
+    "storage_gib": 900
+  },
+  {
+    "time": "2026-12-28T14:59:21.315Z",
+    "event": "observed",
+    "k": "bridge",
+    "status": "PROVISIONING",
+    "ready": null
+  },
+  {
+    "time": "2026-12-28T14:59:21.503Z",
+    "event": "observed",
+    "k": "cloud",
+    "status": "PROVISIONING",
+    "ready": null
+  },
+  {
+    "time": "2026-12-28T15:00:47.431Z",
+    "event": "observed",
+    "k": "cloud",
+    "status": "READY",
+    "ready": "2026-12-28T15:00:38Z"
+  },
+  {
+    "time": "2026-12-28T15:00:49.228Z",
+    "event": "cross_account_dashboard",
+    "k": "cloud",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T15:01:01.014Z",
+    "event": "observed",
+    "k": "bridge",
+    "status": "READY",
+    "ready": "2026-12-28T15:00:47Z"
+  },
+  {
+    "time": "2026-12-28T15:01:06.736Z",
+    "event": "cross_account_dashboard",
+    "k": "bridge",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T15:01:10.919Z",
+    "event": "workspace",
+    "k": "bridge",
+    "name": "Open Creator Studio",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T15:01:15.738Z",
+    "event": "screen",
+    "k": "bridge",
+    "name": "continuous",
+    "width": 1440,
+    "height": 912,
+    "horizontal_overflow": false
+  },
+  {
+    "time": "2026-12-28T15:01:46.773Z",
+    "event": "instance",
+    "k": "bridge",
+    "status": "READY",
+    "api": false,
+    "gpus": 5,
+    "hourly": 1.35,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 900,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 35
+    },
+    "ready": "2026-12-28T15:00:47Z",
+    "template": "comfyui-video"
+  },
+  {
+    "time": "2026-12-28T15:01:47.490Z",
+    "event": "instance",
+    "k": "cloud",
+    "status": "READY",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.18,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 252,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 7
+    },
+    "ready": "2026-12-28T15:00:38Z",
+    "template": "ubuntu-cuda"
+  },
+  {
+    "time": "2026-12-28T15:03:12.248Z",
+    "event": "lifecycle",
+    "k": "cloud",
+    "name": "stop",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T15:03:16.126Z",
+    "event": "observed",
+    "k": "cloud",
+    "status": "STOPPING",
+    "ready": "2026-12-28T15:00:38Z"
+  },
+  {
+    "time": "2026-12-28T15:03:25.920Z",
+    "event": "observed",
+    "k": "cloud",
+    "status": "STOPPED",
+    "ready": "2026-12-28T15:00:38Z"
+  },
+  {
+    "time": "2026-12-28T15:03:30.651Z",
+    "event": "lifecycle",
+    "k": "cloud",
+    "name": "start",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T15:03:34.026Z",
+    "event": "observed",
+    "k": "cloud",
+    "status": "STARTING",
+    "ready": "2026-12-28T15:00:38Z"
+  },
+  {
+    "time": "2026-12-28T15:04:39.155Z",
+    "event": "observed",
+    "k": "cloud",
+    "status": "READY",
+    "ready": "2026-12-28T15:04:33Z"
+  },
+  {
+    "time": "2026-12-28T15:05:15.227Z",
+    "event": "launch",
+    "l": "a",
+    "k": "oll",
+    "model": "ollama-qwen2.5-0.5b",
+    "hardware": "1 × RTX 5080",
+    "price": 0.27,
+    "http": 202,
+    "signature_verified": true,
+    "ssh_selected": false,
+    "storage_gib": 221
+  },
+  {
+    "time": "2026-12-28T15:05:19.203Z",
+    "event": "observed",
+    "k": "oll",
+    "status": "PROVISIONING",
+    "ready": null
+  },
+  {
+    "time": "2026-12-28T15:05:23.672Z",
+    "event": "observed",
+    "k": "cloud",
+    "status": "READY",
+    "ready": "2026-12-28T15:04:33Z"
+  },
+  {
+    "time": "2026-12-28T15:05:53.353Z",
+    "event": "lifecycle",
+    "k": "cloud",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T15:06:01.747Z",
+    "event": "observed",
+    "k": "cloud",
+    "status": "TERMINATING",
+    "ready": "2026-12-28T15:04:33Z"
+  },
+  {
+    "time": "2026-12-28T15:06:13.349Z",
+    "event": "observed",
+    "k": "cloud",
+    "status": "TERMINATED",
+    "ready": "2026-12-28T15:04:33Z"
+  },
+  {
+    "time": "2026-12-28T15:06:16.215Z",
+    "event": "instance",
+    "k": "cloud",
+    "status": "TERMINATED",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.18,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 252,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 7
+    },
+    "ready": "2026-12-28T15:04:33Z",
+    "template": "ubuntu-cuda"
+  },
+  {
+    "time": "2026-12-28T15:06:33.423Z",
+    "event": "observed",
+    "k": "oll",
+    "status": "READY",
+    "ready": "2026-12-28T15:06:27Z"
+  },
+  {
+    "time": "2026-12-28T15:06:35.139Z",
+    "event": "cross_account_dashboard",
+    "k": "oll",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T15:06:37.901Z",
+    "event": "workspace",
+    "k": "oll",
+    "name": "Open Ollama",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T15:08:30.345Z",
+    "event": "workspace",
+    "k": "bridge",
+    "name": "Open Creator Studio",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T15:08:38.828Z",
+    "event": "workspace",
+    "k": "oll",
+    "name": "Open Ollama",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T15:10:18.981Z",
+    "event": "lifecycle",
+    "k": "oll",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T15:12:15.947Z",
+    "event": "launch",
+    "l": "b",
+    "k": "mistral",
+    "model": "ollama-mistral-7b",
+    "hardware": "1 × RTX 5080",
+    "price": 0.27,
+    "http": 202,
+    "signature_verified": true,
+    "ssh_selected": false,
+    "storage_gib": 221
+  },
+  {
+    "time": "2026-12-28T15:12:21.817Z",
+    "event": "observed",
+    "k": "mistral",
+    "status": "PROVISIONING",
+    "ready": null
+  },
+  {
+    "time": "2026-12-28T15:13:39.098Z",
+    "event": "observed",
+    "k": "mistral",
+    "status": "READY",
+    "ready": "2026-12-28T15:13:29Z"
+  },
+  {
+    "time": "2026-12-28T15:13:40.845Z",
+    "event": "cross_account_dashboard",
+    "k": "mistral",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T15:13:42.626Z",
+    "event": "workspace",
+    "k": "mistral",
+    "name": "Open Ollama",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T15:14:06.931Z",
+    "event": "launch",
+    "l": "a",
+    "k": "named",
+    "model": "ollama-qwen2.5-0.5b",
+    "hardware": "1 × RTX 5080",
+    "price": 0.27,
+    "http": 202,
+    "signature_verified": true,
+    "ssh_selected": false,
+    "storage_gib": 222
+  },
+  {
+    "time": "2026-12-28T15:14:11.320Z",
+    "event": "observed",
+    "k": "named",
+    "status": "PROVISIONING",
+    "ready": null
+  },
+  {
+    "time": "2026-12-28T15:15:37.279Z",
+    "event": "observed",
+    "k": "named",
+    "status": "READY",
+    "ready": "2026-12-28T15:15:26Z"
+  },
+  {
+    "time": "2026-12-28T15:15:38.324Z",
+    "event": "cross_account_dashboard",
+    "k": "named",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T15:15:41.450Z",
+    "event": "workspace",
+    "k": "named",
+    "name": "Open Ollama",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T15:15:59.142Z",
+    "event": "lifecycle",
+    "k": "mistral",
+    "name": "stop",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T15:16:02.960Z",
+    "event": "observed",
+    "k": "mistral",
+    "status": "STOPPING",
+    "ready": "2026-12-28T15:13:29Z"
+  },
+  {
+    "time": "2026-12-28T15:16:23.123Z",
+    "event": "observed",
+    "k": "mistral",
+    "status": "STOPPED",
+    "ready": "2026-12-28T15:13:29Z"
+  },
+  {
+    "time": "2026-12-28T15:16:30.658Z",
+    "event": "lifecycle",
+    "k": "mistral",
+    "name": "start",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T15:16:33.684Z",
+    "event": "observed",
+    "k": "mistral",
+    "status": "STARTING",
+    "ready": "2026-12-28T15:13:29Z"
+  },
+  {
+    "time": "2026-12-28T15:17:45.098Z",
+    "event": "observed",
+    "k": "mistral",
+    "status": "READY",
+    "ready": "2026-12-28T15:17:34Z"
+  },
+  {
+    "time": "2026-12-28T15:17:48.982Z",
+    "event": "workspace",
+    "k": "mistral",
+    "name": "Open Ollama",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T15:18:42.047Z",
+    "event": "lifecycle",
+    "k": "mistral",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T15:18:48.292Z",
+    "event": "observed",
+    "k": "mistral",
+    "status": "TERMINATING",
+    "ready": "2026-12-28T15:17:34Z"
+  },
+  {
+    "time": "2026-12-28T15:18:48.416Z",
+    "event": "instance",
+    "k": "named",
+    "status": "READY",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 222,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T15:15:26Z",
+    "template": "ollama"
+  },
+  {
+    "time": "2026-12-28T15:18:50.613Z",
+    "event": "instance",
+    "k": "mistral",
+    "status": "TERMINATING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 221,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T15:17:34Z",
+    "template": "ollama"
+  },
+  {
+    "time": "2026-12-28T15:18:55.387Z",
+    "event": "instance",
+    "k": "mistral",
+    "status": "TERMINATING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 221,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T15:17:34Z",
+    "template": "ollama"
+  },
+  {
+    "time": "2026-12-28T15:19:02.606Z",
+    "event": "instance",
+    "k": "mistral",
+    "status": "TERMINATED",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 221,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T15:17:34Z",
+    "template": "ollama"
+  },
+  {
+    "time": "2026-12-28T15:19:03.336Z",
+    "event": "lifecycle",
+    "k": "named",
+    "name": "stop",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T15:19:06.131Z",
+    "event": "observed",
+    "k": "mistral",
+    "status": "TERMINATED",
+    "ready": "2026-12-28T15:17:34Z"
+  },
+  {
+    "time": "2026-12-28T15:19:10.538Z",
+    "event": "observed",
+    "k": "named",
+    "status": "STOPPING",
+    "ready": "2026-12-28T15:15:26Z"
+  },
+  {
+    "time": "2026-12-28T15:19:11.434Z",
+    "event": "instance",
+    "k": "named",
+    "status": "STOPPING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 222,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T15:15:26Z",
+    "template": "ollama"
+  },
+  {
+    "time": "2026-12-28T15:19:13.668Z",
+    "event": "instance",
+    "k": "mistral",
+    "status": "TERMINATED",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 221,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T15:17:34Z",
+    "template": "ollama"
+  },
+  {
+    "time": "2026-12-28T15:19:22.832Z",
+    "event": "observed",
+    "k": "named",
+    "status": "STOPPED",
+    "ready": "2026-12-28T15:15:26Z"
+  },
+  {
+    "time": "2026-12-28T15:19:37.100Z",
+    "event": "instance",
+    "k": "bridge",
+    "status": "READY",
+    "api": false,
+    "gpus": 5,
+    "hourly": 1.35,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 900,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 35
+    },
+    "ready": "2026-12-28T15:00:47Z",
+    "template": "comfyui-video"
+  },
+  {
+    "time": "2026-12-28T15:19:38.513Z",
+    "event": "instance",
+    "k": "named",
+    "status": "STARTING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 222,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T15:15:26Z",
+    "template": "ollama"
+  },
+  {
+    "time": "2026-12-28T15:20:05.157Z",
+    "event": "instance",
+    "k": "named",
+    "status": "STARTING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 222,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T15:15:26Z",
+    "template": "ollama"
+  },
+  {
+    "time": "2026-12-28T15:20:34.303Z",
+    "event": "instance",
+    "k": "named",
+    "status": "STARTING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 222,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T15:15:26Z",
+    "template": "ollama"
+  },
+  {
+    "time": "2026-12-28T15:20:49.325Z",
+    "event": "observed",
+    "k": "named",
+    "status": "READY",
+    "ready": "2026-12-28T15:20:42Z"
+  },
+  {
+    "time": "2026-12-28T15:21:02.837Z",
+    "event": "workspace",
+    "k": "named",
+    "name": "Open Ollama",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T15:21:29.831Z",
+    "event": "launch",
+    "l": "b",
+    "k": "deep",
+    "model": "ollama-deepseek-r1-7b",
+    "hardware": "1 × RTX 5080",
+    "price": 0.27,
+    "http": 202,
+    "signature_verified": true,
+    "ssh_selected": false,
+    "storage_gib": 221
+  },
+  {
+    "time": "2026-12-28T15:21:32.823Z",
+    "event": "observed",
+    "k": "deep",
+    "status": "PROVISIONING",
+    "ready": null
+  },
+  {
+    "time": "2026-12-28T15:21:48.466Z",
+    "event": "lifecycle",
+    "k": "named",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T15:21:54.363Z",
+    "event": "observed",
+    "k": "named",
+    "status": "TERMINATING",
+    "ready": "2026-12-28T15:20:42Z"
+  },
+  {
+    "time": "2026-12-28T15:21:57.742Z",
+    "event": "instance",
+    "k": "named",
+    "status": "TERMINATING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 222,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T15:20:42Z",
+    "template": "ollama"
+  },
+  {
+    "time": "2026-12-28T15:22:01.742Z",
+    "event": "instance",
+    "k": "deep",
+    "status": "PROVISIONING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 221,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": null,
+    "template": "ollama"
+  },
+  {
+    "time": "2026-12-28T15:22:51.818Z",
+    "event": "instance",
+    "k": "named",
+    "status": "TERMINATING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 222,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T15:20:42Z",
+    "template": "ollama"
+  },
+  {
+    "time": "2026-12-28T15:22:54.661Z",
+    "event": "instance",
+    "k": "deep",
+    "status": "READY",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 221,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T15:22:41Z",
+    "template": "ollama"
+  },
+  {
+    "time": "2026-12-28T15:22:56.053Z",
+    "event": "observed",
+    "k": "deep",
+    "status": "READY",
+    "ready": "2026-12-28T15:22:41Z"
+  },
+  {
+    "time": "2026-12-28T15:22:58.797Z",
+    "event": "cross_account_dashboard",
+    "k": "deep",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T15:23:07.544Z",
+    "event": "workspace",
+    "k": "deep",
+    "name": "Open Ollama",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T15:23:14.985Z",
+    "event": "observed",
+    "k": "named",
+    "status": "TERMINATED",
+    "ready": "2026-12-28T15:20:42Z"
+  },
+  {
+    "time": "2026-12-28T15:23:16.012Z",
+    "event": "instance",
+    "k": "named",
+    "status": "TERMINATED",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 222,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T15:20:42Z",
+    "template": "ollama"
+  },
+  {
+    "time": "2026-12-28T15:24:04.351Z",
+    "event": "launch",
+    "l": "a",
+    "k": "ti",
+    "model": "comfyui-video-wan22-ti2v-5b",
+    "hardware": "1 × RTX 4090",
+    "price": 0.35,
+    "http": 202,
+    "signature_verified": true,
+    "ssh_selected": false,
+    "storage_gib": 129
+  },
+  {
+    "time": "2026-12-28T15:24:07.888Z",
+    "event": "observed",
+    "k": "ti",
+    "status": "PROVISIONING",
+    "ready": null
+  },
+  {
+    "time": "2026-12-28T15:24:55.137Z",
+    "event": "instance",
+    "k": "deep",
+    "status": "READY",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 221,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T15:22:41Z",
+    "template": "ollama"
+  },
+  {
+    "time": "2026-12-28T15:24:57.010Z",
+    "event": "instance",
+    "k": "ti",
+    "status": "PROVISIONING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.35,
+    "resources": {
+      "memory_mb": 20480,
+      "storage_gb": 129,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": null,
+    "template": "comfyui-video"
+  },
+  {
+    "time": "2026-12-28T15:25:13.205Z",
+    "event": "workspace",
+    "k": "deep",
+    "name": "Open Ollama",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T15:25:39.592Z",
+    "event": "instance",
+    "k": "ti",
+    "status": "READY",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.35,
+    "resources": {
+      "memory_mb": 20480,
+      "storage_gb": 129,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T15:25:30Z",
+    "template": "comfyui-video"
+  },
+  {
+    "time": "2026-12-28T15:25:45.402Z",
+    "event": "observed",
+    "k": "ti",
+    "status": "READY",
+    "ready": "2026-12-28T15:25:30Z"
+  },
+  {
+    "time": "2026-12-28T15:25:46.450Z",
+    "event": "cross_account_dashboard",
+    "k": "ti",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T15:25:49.399Z",
+    "event": "workspace",
+    "k": "ti",
+    "name": "Open Creator Studio",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T15:26:27.401Z",
+    "event": "lifecycle",
+    "k": "deep",
+    "name": "stop",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T15:26:32.947Z",
+    "event": "observed",
+    "k": "deep",
+    "status": "STOPPING",
+    "ready": "2026-12-28T15:22:41Z"
+  },
+  {
+    "time": "2026-12-28T15:26:42.852Z",
+    "event": "observed",
+    "k": "deep",
+    "status": "STOPPED",
+    "ready": "2026-12-28T15:22:41Z"
+  },
+  {
+    "time": "2026-12-28T15:26:47.633Z",
+    "event": "lifecycle",
+    "k": "deep",
+    "name": "start",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T15:26:50.907Z",
+    "event": "observed",
+    "k": "deep",
+    "status": "STARTING",
+    "ready": "2026-12-28T15:22:41Z"
+  },
+  {
+    "time": "2026-12-28T15:27:15.734Z",
+    "event": "lifecycle",
+    "k": "bridge",
+    "name": "stop",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T15:27:19.375Z",
+    "event": "observed",
+    "k": "bridge",
+    "status": "STOPPING",
+    "ready": "2026-12-28T15:00:47Z"
+  },
+  {
+    "time": "2026-12-28T15:27:29.719Z",
+    "event": "observed",
+    "k": "bridge",
+    "status": "STOPPED",
+    "ready": "2026-12-28T15:00:47Z"
+  },
+  {
+    "time": "2026-12-28T15:27:34.011Z",
+    "event": "lifecycle",
+    "k": "bridge",
+    "name": "start",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T15:27:37.031Z",
+    "event": "observed",
+    "k": "bridge",
+    "status": "STARTING",
+    "ready": "2026-12-28T15:00:47Z"
+  },
+  {
+    "time": "2026-12-28T15:27:54.602Z",
+    "event": "instance",
+    "k": "deep",
+    "status": "READY",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 221,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": "2026-12-28T15:27:49Z",
+    "template": "ollama"
+  },
+  {
+    "time": "2026-12-28T15:28:03.724Z",
+    "event": "observed",
+    "k": "deep",
+    "status": "READY",
+    "ready": "2026-12-28T15:27:49Z"
+  },
+  {
+    "time": "2026-12-28T15:28:06.906Z",
+    "event": "lifecycle",
+    "k": "ti",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T15:28:09.945Z",
+    "event": "workspace",
+    "k": "deep",
+    "name": "Open Ollama",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T15:28:13.194Z",
+    "event": "observed",
+    "k": "ti",
+    "status": "TERMINATING",
+    "ready": "2026-12-28T15:25:30Z"
+  },
+  {
+    "time": "2026-12-28T15:28:30.387Z",
+    "event": "instance",
+    "k": "bridge",
+    "status": "STARTING",
+    "api": false,
+    "gpus": 5,
+    "hourly": 1.35,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 900,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 35
+    },
+    "ready": "2026-12-28T15:00:47Z",
+    "template": "comfyui-video"
+  },
+  {
+    "time": "2026-12-28T15:28:37.913Z",
+    "event": "observed",
+    "k": "ti",
+    "status": "TERMINATED",
+    "ready": "2026-12-28T15:25:30Z"
+  },
+  {
+    "time": "2026-12-28T15:28:40.966Z",
+    "event": "lifecycle",
+    "k": "deep",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T15:28:42.842Z",
+    "event": "observed",
+    "k": "deep",
+    "status": "TERMINATING",
+    "ready": "2026-12-28T15:27:49Z"
+  },
+  {
+    "time": "2026-12-28T15:28:54.122Z",
+    "event": "observed",
+    "k": "deep",
+    "status": "TERMINATED",
+    "ready": "2026-12-28T15:27:49Z"
+  },
+  {
+    "time": "2026-12-28T15:29:09.036Z",
+    "event": "instance",
+    "k": "bridge",
+    "status": "STARTING",
+    "api": false,
+    "gpus": 5,
+    "hourly": 1.35,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 900,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 35
+    },
+    "ready": "2026-12-28T15:00:47Z",
+    "template": "comfyui-video"
+  },
+  {
+    "time": "2026-12-28T15:29:14.163Z",
+    "event": "observed",
+    "k": "bridge",
+    "status": "READY",
+    "ready": "2026-12-28T15:29:10Z"
+  },
+  {
+    "time": "2026-12-28T15:29:20.404Z",
+    "event": "workspace",
+    "k": "bridge",
+    "name": "Open Creator Studio",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T15:29:49.729Z",
+    "event": "lifecycle",
+    "k": "bridge",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T15:29:54.533Z",
+    "event": "observed",
+    "k": "bridge",
+    "status": "TERMINATING",
+    "ready": "2026-12-28T15:29:10Z"
+  },
+  {
+    "time": "2026-12-28T15:30:18.124Z",
+    "event": "observed",
+    "k": "bridge",
+    "status": "TERMINATED",
+    "ready": "2026-12-28T15:29:10Z"
+  },
+  {
+    "time": "2026-12-28T15:30:54.857Z",
+    "event": "launch",
+    "l": "b",
+    "k": "vid5",
+    "model": "comfyui-video-wan22-t2v-a14b-fp8",
+    "hardware": "5 × RTX 5080",
+    "price": 1.35,
+    "http": 202,
+    "signature_verified": true,
+    "ssh_selected": false,
+    "storage_gib": 900
+  },
+  {
+    "time": "2026-12-28T15:30:59.181Z",
+    "event": "observed",
+    "k": "vid5",
+    "status": "PROVISIONING",
+    "ready": null
+  },
+  {
+    "time": "2026-12-28T15:32:33.503Z",
+    "event": "instance",
+    "k": "vid5",
+    "status": "PROVISIONING",
+    "api": false,
+    "gpus": 5,
+    "hourly": 1.35,
+    "resources": {
+      "memory_mb": 81920,
+      "storage_gb": 900,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 35
+    },
+    "ready": null,
+    "template": "comfyui-video"
+  },
+  {
+    "time": "2026-12-28T15:32:46.285Z",
+    "event": "observed",
+    "k": "vid5",
+    "status": "READY",
+    "ready": "2026-12-28T15:32:41Z"
+  },
+  {
+    "time": "2026-12-28T15:32:50.213Z",
+    "event": "cross_account_dashboard",
+    "k": "vid5",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T15:32:55.265Z",
+    "event": "workspace",
+    "k": "vid5",
+    "name": "Open Creator Studio",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T15:33:54.560Z",
+    "event": "screen",
+    "k": "vid5",
+    "name": "board",
+    "width": 390,
+    "height": 912,
+    "horizontal_overflow": false
+  },
+  {
+    "time": "2026-12-28T15:34:02.832Z",
+    "event": "lifecycle",
+    "k": "vid5",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T15:34:07.516Z",
+    "event": "observed",
+    "k": "vid5",
+    "status": "TERMINATING",
+    "ready": "2026-12-28T15:32:41Z"
+  },
+  {
+    "time": "2026-12-28T15:34:19.715Z",
+    "event": "observed",
+    "k": "vid5",
+    "status": "TERMINATED",
+    "ready": "2026-12-28T15:32:41Z"
+  },
+  {
+    "time": "2026-12-28T15:35:17.167Z",
+    "event": "launch",
+    "l": "a",
+    "k": "vid6",
+    "model": "comfyui-video-wan22-t2v-a14b-fp8",
+    "hardware": "6 × RTX 5080",
+    "price": 1.62,
+    "http": 202,
+    "signature_verified": true,
+    "ssh_selected": false,
+    "storage_gib": 1080
+  },
+  {
+    "time": "2026-12-28T15:35:20.017Z",
+    "event": "observed",
+    "k": "vid6",
+    "status": "PROVISIONING",
+    "ready": null
+  },
+  {
+    "time": "2026-12-28T15:37:16.214Z",
+    "event": "observed",
+    "k": "vid6",
+    "status": "READY",
+    "ready": "2026-12-28T15:37:03Z"
+  },
+  {
+    "time": "2026-12-28T15:37:17.473Z",
+    "event": "cross_account_dashboard",
+    "k": "vid6",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T15:37:21.686Z",
+    "event": "workspace",
+    "k": "vid6",
+    "name": "Open Creator Studio",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T15:38:20.159Z",
+    "event": "screen",
+    "k": "vid6",
+    "name": "board",
+    "width": 1440,
+    "height": 912,
+    "horizontal_overflow": false
+  },
+  {
+    "time": "2026-12-28T15:38:28.981Z",
+    "event": "lifecycle",
+    "k": "vid6",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T15:38:33.329Z",
+    "event": "observed",
+    "k": "vid6",
+    "status": "TERMINATING",
+    "ready": "2026-12-28T15:37:03Z"
+  },
+  {
+    "time": "2026-12-28T15:38:52.784Z",
+    "event": "observed",
+    "k": "vid6",
+    "status": "TERMINATED",
+    "ready": "2026-12-28T15:37:03Z"
+  }
+]

@@ -1,0 +1,52 @@
+{
+  "source": "5cf59cb",
+  "postgresql": "17.12 · isolated throwaway database without container networking",
+  "least_privilege_role_preflight": "pass",
+  "tests": 643,
+  "seconds": 285.605,
+  "skips": 0,
+  "passed": true,
+  "backend_log_sha256": "469ba47d773e5c4016e484054c020b72a5e003be16854dca8fe020f9c856134c",
+  "typecheck": "pass",
+  "production_builds": [
+    "web",
+    "workspace"
+  ],
+  "articles": 41,
+  "sample_blocks": 62,
+  "dependency_audit": "zero findings",
+  "studio_fixture": [
+    "390 px, eight storyboard shots and explicit import confirmation passed",
+    "1440 px, eight storyboard shots and explicit import confirmation passed"
+  ],
+  "director_cycles": [
+    {
+      "theme": "light",
+      "cycles": 15,
+      "before": {
+        "documents": 8,
+        "nodes": 4976,
+        "jsEventListeners": 283
+      },
+      "after": {
+        "documents": 8,
+        "nodes": 4976,
+        "jsEventListeners": 283
+      }
+    },
+    {
+      "theme": "dark",
+      "cycles": 15,
+      "before": {
+        "documents": 8,
+        "nodes": 4973,
+        "jsEventListeners": 283
+      },
+      "after": {
+        "documents": 8,
+        "nodes": 4973,
+        "jsEventListeners": 283
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "width": 832,
+  "height": 468,
+  "fps": 16,
+  "frames": 98,
+  "seconds": 6.125,
+  "continuous_pts": true,
+  "sample_frames": [
+    0,
+    24,
+    44,
+    48,
+    49,
+    50,
+    59,
+    78,
+    97
+  ],
+  "mean_abs_change_320px_frames_48_49": 4.2359,
+  "median_adjacent_change": 2.3783,
+  "exact_repeats": 0,
+  "sha256": "4e8419297982544ba052f17b0b9c2d46b1b9b0c7d5c6747f62df8b7cd373f229"
+}

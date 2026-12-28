@@ -1,0 +1,695 @@
+{
+  "scope": "Consecutive snapshots. Changes between samples can include completed rentals. No raw UUIDs or container IDs.",
+  "samples": [
+    {
+      "start": 1798466544.691352,
+      "end": 1798466653.015893,
+      "rigs": {
+        "rig1": {
+          "before": 4,
+          "after": 2,
+          "same_miner_id": 2,
+          "both_snapshots": 2
+        },
+        "rig2": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        },
+        "rig3": {
+          "before": 6,
+          "after": 6,
+          "same_miner_id": 6,
+          "both_snapshots": 6
+        },
+        "rig4": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        }
+      }
+    },
+    {
+      "start": 1798466653.015893,
+      "end": 1798466699.148869,
+      "rigs": {
+        "rig1": {
+          "before": 2,
+          "after": 2,
+          "same_miner_id": 2,
+          "both_snapshots": 2
+        },
+        "rig2": {
+          "before": 5,
+          "after": 4,
+          "same_miner_id": 4,
+          "both_snapshots": 4
+        },
+        "rig3": {
+          "before": 6,
+          "after": 6,
+          "same_miner_id": 6,
+          "both_snapshots": 6
+        },
+        "rig4": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        }
+      }
+    },
+    {
+      "start": 1798466699.148869,
+      "end": 1798467201.6606429,
+      "rigs": {
+        "rig1": {
+          "before": 2,
+          "after": 4,
+          "same_miner_id": 2,
+          "both_snapshots": 2
+        },
+        "rig2": {
+          "before": 4,
+          "after": 5,
+          "same_miner_id": 3,
+          "both_snapshots": 4
+        },
+        "rig3": {
+          "before": 6,
+          "after": 6,
+          "same_miner_id": 6,
+          "both_snapshots": 6
+        },
+        "rig4": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        }
+      }
+    },
+    {
+      "start": 1798467201.6606429,
+      "end": 1798467498.7873232,
+      "rigs": {
+        "rig1": {
+          "before": 4,
+          "after": 3,
+          "same_miner_id": 3,
+          "both_snapshots": 3
+        },
+        "rig2": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        },
+        "rig3": {
+          "before": 6,
+          "after": 6,
+          "same_miner_id": 6,
+          "both_snapshots": 6
+        },
+        "rig4": {
+          "before": 5,
+          "after": 3,
+          "same_miner_id": 3,
+          "both_snapshots": 3
+        }
+      }
+    },
+    {
+      "start": 1798467498.7873232,
+      "end": 1798467647.8397415,
+      "rigs": {
+        "rig1": {
+          "before": 3,
+          "after": 3,
+          "same_miner_id": 3,
+          "both_snapshots": 3
+        },
+        "rig2": {
+          "before": 5,
+          "after": 1,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig3": {
+          "before": 6,
+          "after": 6,
+          "same_miner_id": 6,
+          "both_snapshots": 6
+        },
+        "rig4": {
+          "before": 3,
+          "after": 3,
+          "same_miner_id": 3,
+          "both_snapshots": 3
+        }
+      }
+    },
+    {
+      "start": 1798467647.8397415,
+      "end": 1798467835.5632737,
+      "rigs": {
+        "rig1": {
+          "before": 3,
+          "after": 3,
+          "same_miner_id": 3,
+          "both_snapshots": 3
+        },
+        "rig2": {
+          "before": 1,
+          "after": 1,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig3": {
+          "before": 6,
+          "after": 6,
+          "same_miner_id": 6,
+          "both_snapshots": 6
+        },
+        "rig4": {
+          "before": 3,
+          "after": 5,
+          "same_miner_id": 3,
+          "both_snapshots": 3
+        }
+      }
+    },
+    {
+      "start": 1798467835.5632737,
+      "end": 1798467920.357698,
+      "rigs": {
+        "rig1": {
+          "before": 3,
+          "after": 4,
+          "same_miner_id": 3,
+          "both_snapshots": 3
+        },
+        "rig2": {
+          "before": 1,
+          "after": 1,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig3": {
+          "before": 6,
+          "after": 6,
+          "same_miner_id": 6,
+          "both_snapshots": 6
+        },
+        "rig4": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        }
+      }
+    },
+    {
+      "start": 1798467920.357698,
+      "end": 1798468082.7615645,
+      "rigs": {
+        "rig1": {
+          "before": 4,
+          "after": 4,
+          "same_miner_id": 4,
+          "both_snapshots": 4
+        },
+        "rig2": {
+          "before": 1,
+          "after": 5,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig3": {
+          "before": 6,
+          "after": 6,
+          "same_miner_id": 6,
+          "both_snapshots": 6
+        },
+        "rig4": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        }
+      }
+    },
+    {
+      "start": 1798468082.7615645,
+      "end": 1798468570.3155372,
+      "rigs": {
+        "rig1": {
+          "before": 4,
+          "after": 3,
+          "same_miner_id": 3,
+          "both_snapshots": 3
+        },
+        "rig2": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        },
+        "rig3": {
+          "before": 6,
+          "after": 6,
+          "same_miner_id": 6,
+          "both_snapshots": 6
+        },
+        "rig4": {
+          "before": 5,
+          "after": 4,
+          "same_miner_id": 4,
+          "both_snapshots": 4
+        }
+      }
+    },
+    {
+      "start": 1798468570.3155372,
+      "end": 1798468655.0530517,
+      "rigs": {
+        "rig1": {
+          "before": 3,
+          "after": 3,
+          "same_miner_id": 3,
+          "both_snapshots": 3
+        },
+        "rig2": {
+          "before": 5,
+          "after": 1,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig3": {
+          "before": 6,
+          "after": 6,
+          "same_miner_id": 6,
+          "both_snapshots": 6
+        },
+        "rig4": {
+          "before": 4,
+          "after": 4,
+          "same_miner_id": 4,
+          "both_snapshots": 4
+        }
+      }
+    },
+    {
+      "start": 1798468655.0530517,
+      "end": 1798469022.7986767,
+      "rigs": {
+        "rig1": {
+          "before": 3,
+          "after": 4,
+          "same_miner_id": 2,
+          "both_snapshots": 3
+        },
+        "rig2": {
+          "before": 1,
+          "after": 1,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig3": {
+          "before": 6,
+          "after": 1,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig4": {
+          "before": 4,
+          "after": 5,
+          "same_miner_id": 3,
+          "both_snapshots": 4
+        }
+      }
+    },
+    {
+      "start": 1798469022.7986767,
+      "end": 1798469468.8647692,
+      "rigs": {
+        "rig1": {
+          "before": 4,
+          "after": 4,
+          "same_miner_id": 4,
+          "both_snapshots": 4
+        },
+        "rig2": {
+          "before": 1,
+          "after": 5,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig3": {
+          "before": 1,
+          "after": 6,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig4": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        }
+      }
+    },
+    {
+      "start": 1798469468.8647692,
+      "end": 1798469731.019332,
+      "rigs": {
+        "rig1": {
+          "before": 4,
+          "after": 4,
+          "same_miner_id": 4,
+          "both_snapshots": 4
+        },
+        "rig2": {
+          "before": 5,
+          "after": 1,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig3": {
+          "before": 6,
+          "after": 1,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig4": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        }
+      }
+    },
+    {
+      "start": 1798469731.019332,
+      "end": 1798469885.2200139,
+      "rigs": {
+        "rig1": {
+          "before": 4,
+          "after": 4,
+          "same_miner_id": 4,
+          "both_snapshots": 4
+        },
+        "rig2": {
+          "before": 1,
+          "after": 5,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig3": {
+          "before": 1,
+          "after": 6,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig4": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        }
+      }
+    },
+    {
+      "start": 1798469885.2200139,
+      "end": 1798470035.891001,
+      "rigs": {
+        "rig1": {
+          "before": 4,
+          "after": 3,
+          "same_miner_id": 3,
+          "both_snapshots": 3
+        },
+        "rig2": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        },
+        "rig3": {
+          "before": 6,
+          "after": 1,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig4": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        }
+      }
+    },
+    {
+      "start": 1798470035.891001,
+      "end": 1798470670.9611647,
+      "rigs": {
+        "rig1": {
+          "before": 3,
+          "after": 4,
+          "same_miner_id": 3,
+          "both_snapshots": 3
+        },
+        "rig2": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        },
+        "rig3": {
+          "before": 1,
+          "after": 1,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig4": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 4,
+          "both_snapshots": 5
+        }
+      }
+    },
+    {
+      "start": 1798470670.9611647,
+      "end": 1798471341.0311193,
+      "rigs": {
+        "rig1": {
+          "before": 4,
+          "after": 4,
+          "same_miner_id": 4,
+          "both_snapshots": 4
+        },
+        "rig2": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        },
+        "rig3": {
+          "before": 1,
+          "after": 1,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig4": {
+          "before": 5,
+          "after": 3,
+          "same_miner_id": 2,
+          "both_snapshots": 3
+        }
+      }
+    },
+    {
+      "start": 1798471341.0311193,
+      "end": 1798471822.435002,
+      "rigs": {
+        "rig1": {
+          "before": 4,
+          "after": 4,
+          "same_miner_id": 4,
+          "both_snapshots": 4
+        },
+        "rig2": {
+          "before": 5,
+          "after": 1,
+          "same_miner_id": 0,
+          "both_snapshots": 1
+        },
+        "rig3": {
+          "before": 1,
+          "after": 6,
+          "same_miner_id": 0,
+          "both_snapshots": 1
+        },
+        "rig4": {
+          "before": 3,
+          "after": 5,
+          "same_miner_id": 3,
+          "both_snapshots": 3
+        }
+      }
+    },
+    {
+      "start": 1798471822.435002,
+      "end": 1798471835.4034605,
+      "rigs": {
+        "rig1": {
+          "before": 4,
+          "after": 4,
+          "same_miner_id": 4,
+          "both_snapshots": 4
+        },
+        "rig2": {
+          "before": 1,
+          "after": 1,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig3": {
+          "before": 6,
+          "after": 6,
+          "same_miner_id": 6,
+          "both_snapshots": 6
+        },
+        "rig4": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        }
+      }
+    },
+    {
+      "start": 1798471835.4034605,
+      "end": 1798471901.3730097,
+      "rigs": {
+        "rig1": {
+          "before": 4,
+          "after": 4,
+          "same_miner_id": 4,
+          "both_snapshots": 4
+        },
+        "rig2": {
+          "before": 1,
+          "after": 1,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig3": {
+          "before": 6,
+          "after": 1,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig4": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        }
+      }
+    },
+    {
+      "start": 1798471901.3730097,
+      "end": 1798472065.5538547,
+      "rigs": {
+        "rig1": {
+          "before": 4,
+          "after": 4,
+          "same_miner_id": 4,
+          "both_snapshots": 4
+        },
+        "rig2": {
+          "before": 1,
+          "after": 1,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig3": {
+          "before": 1,
+          "after": 6,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig4": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        }
+      }
+    },
+    {
+      "start": 1798472065.5538547,
+      "end": 1798472195.5632164,
+      "rigs": {
+        "rig1": {
+          "before": 4,
+          "after": 4,
+          "same_miner_id": 4,
+          "both_snapshots": 4
+        },
+        "rig2": {
+          "before": 1,
+          "after": 1,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig3": {
+          "before": 6,
+          "after": 0,
+          "same_miner_id": 0,
+          "both_snapshots": 0
+        },
+        "rig4": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        }
+      }
+    },
+    {
+      "start": 1798472195.5632164,
+      "end": 1798472506.2825797,
+      "rigs": {
+        "rig1": {
+          "before": 4,
+          "after": 4,
+          "same_miner_id": 4,
+          "both_snapshots": 4
+        },
+        "rig2": {
+          "before": 1,
+          "after": 1,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig3": {
+          "before": 0,
+          "after": 6,
+          "same_miner_id": 0,
+          "both_snapshots": 0
+        },
+        "rig4": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        }
+      }
+    }
+  ]
+}

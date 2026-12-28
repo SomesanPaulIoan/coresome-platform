@@ -1,0 +1,73 @@
+{
+  "published_models": 31,
+  "signed_quotes": {
+    "vllm-qwen3-14b-awq": {
+      "signed": true,
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "gpu_count": 2,
+      "qualified_configurations": 14,
+      "available_configurations": 9
+    },
+    "comfyui-image-sd15": {
+      "signed": true,
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "gpu_count": 1,
+      "qualified_configurations": 5,
+      "available_configurations": 1
+    },
+    "finetune-qwen3-0.6b-pytorch": {
+      "signed": true,
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "gpu_count": 1,
+      "qualified_configurations": 4,
+      "available_configurations": 3
+    }
+  },
+  "inference_compatibility_combinations": 20,
+  "media_matched": [
+    "first-light.jpg",
+    "first-light.mp4"
+  ],
+  "model_table_matches": true,
+  "studio": [
+    {
+      "model": "Wan 2.2 TI2V 5B",
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "count": 1,
+      "hourly_usd": 0.35,
+      "available": true,
+      "signed_quote_matched": true
+    },
+    {
+      "model": "Wan 2.2 T2V-A14B FP8",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "count": 5,
+      "hourly_usd": 1.35,
+      "available": true,
+      "signed_quote_matched": true
+    },
+    {
+      "model": "Wan 2.2 T2V-A14B FP8",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "count": 6,
+      "hourly_usd": 1.62,
+      "available": true,
+      "signed_quote_matched": true
+    },
+    {
+      "model": "Wan 2.2 T2V-A14B FP8",
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "count": 4,
+      "hourly_usd": 1.4,
+      "available": false
+    },
+    {
+      "model": "Wan 2.2 I2V-A14B FP8",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "count": 5,
+      "hourly_usd": 1.35,
+      "available": true,
+      "signed_quote_matched": true
+    }
+  ]
+}

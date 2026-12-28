@@ -1,0 +1,89 @@
+[
+  {
+    "k": "7",
+    "status": "TERMINATED",
+    "infra_set": true,
+    "ready": 1798467064.0,
+    "managed": true,
+    "portable": null,
+    "keys": 1,
+    "matching_sha256": 1,
+    "revoked": 1,
+    "used": 1,
+    "events": [
+      "inference.revoke",
+      "inference.settings",
+      "inference.settings",
+      "inference.create",
+      "inference.settings"
+    ]
+  },
+  {
+    "k": "14",
+    "status": "TERMINATED",
+    "infra_set": true,
+    "ready": 1798467494.0,
+    "managed": true,
+    "portable": null,
+    "keys": 2,
+    "matching_sha256": 2,
+    "revoked": 2,
+    "used": 2,
+    "events": [
+      "inference.revoke",
+      "inference.revoke",
+      "inference.create",
+      "inference.create",
+      "inference.settings"
+    ]
+  },
+  {
+    "k": "32",
+    "status": "TERMINATED",
+    "infra_set": true,
+    "ready": 1798467113.0,
+    "managed": true,
+    "portable": null,
+    "keys": 2,
+    "matching_sha256": 2,
+    "revoked": 2,
+    "used": 2,
+    "events": [
+      "inference.revoke",
+      "inference.revoke",
+      "inference.create",
+      "inference.create",
+      "inference.settings"
+    ]
+  },
+  {
+    "k": "72",
+    "status": "TERMINATED",
+    "infra_set": true,
+    "ready": 1798467796.0,
+    "managed": true,
+    "portable": null,
+    "keys": 1,
+    "matching_sha256": 1,
+    "revoked": 1,
+    "used": 1,
+    "events": [
+      "inference.revoke",
+      "inference.create",
+      "inference.settings"
+    ]
+  },
+  {
+    "k": "train",
+    "status": "TERMINATED",
+    "infra_set": true,
+    "ready": 1798467379.0,
+    "managed": null,
+    "portable": null,
+    "keys": 0,
+    "matching_sha256": 0,
+    "revoked": 0,
+    "used": 0,
+    "events": []
+  }
+]

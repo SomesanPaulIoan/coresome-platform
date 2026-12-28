@@ -1,0 +1,305 @@
+[
+  {
+    "time": "2026-12-28T14:16:43.429Z",
+    "event": "data_validated",
+    "k": "train",
+    "method": "QLoRA",
+    "rows": 32,
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "time": "2026-12-28T14:16:45.344Z",
+    "event": "running",
+    "k": "train",
+    "method": "QLoRA"
+  },
+  {
+    "time": "2026-12-28T14:17:45.333Z",
+    "event": "resumed",
+    "k": "train",
+    "method": "QLoRA"
+  },
+  {
+    "time": "2026-12-28T14:19:13.069Z",
+    "event": "evaluation",
+    "k": "train",
+    "op": "finish",
+    "comparison": true,
+    "method": "QLoRA",
+    "loss_curve": 1
+  },
+  {
+    "time": "2026-12-28T14:19:13.730Z",
+    "event": "artifact",
+    "k": "train",
+    "name": "adapter_config.json",
+    "bytes": 1210,
+    "sha256": "245e94fa1bad9f15ab99a5f9ad2529f400d9f37e3651b43f5a7ba8e5d40709e6",
+    "other_http": 401
+  },
+  {
+    "time": "2026-12-28T14:19:15.253Z",
+    "event": "artifact",
+    "k": "train",
+    "name": "adapter_model.safetensors",
+    "bytes": 20236472,
+    "sha256": "a304eef7b4bad2adc32437af1fefc46be75ed849e61d0ddb97ccb3d20b895a82",
+    "other_http": 401
+  },
+  {
+    "time": "2026-12-28T14:19:16.209Z",
+    "event": "resumed",
+    "k": "train",
+    "method": "QLoRA",
+    "budget": 100
+  },
+  {
+    "time": "2026-12-28T14:19:54.357Z",
+    "event": "checkpoint",
+    "k": "train",
+    "observed_step": 57,
+    "loss_displayed": true,
+    "method": "QLoRA"
+  },
+  {
+    "time": "2026-12-28T14:20:24.930Z",
+    "event": "resumed",
+    "k": "train",
+    "method": "QLoRA",
+    "budget": 100
+  },
+  {
+    "time": "2026-12-28T14:21:31.360Z",
+    "event": "evaluation",
+    "k": "train",
+    "op": "finish",
+    "comparison": true,
+    "method": "QLoRA",
+    "loss_curve": 1
+  },
+  {
+    "time": "2026-12-28T14:21:31.993Z",
+    "event": "artifact",
+    "k": "train",
+    "name": "adapter_config.json",
+    "bytes": 1210,
+    "sha256": "f4acc8e0062a6473a92970c08141c325c940dbcb7f3d48326a802bf24e5f3473",
+    "other_http": 401
+  },
+  {
+    "time": "2026-12-28T14:21:33.369Z",
+    "event": "artifact",
+    "k": "train",
+    "name": "adapter_model.safetensors",
+    "bytes": 20236472,
+    "sha256": "89565f1a0002661da6158ca987f1f3aae58595ab07d749494f9ed6163cbb412f",
+    "other_http": 401
+  },
+  {
+    "time": "2026-12-28T14:36:36.079Z",
+    "event": "data_validated",
+    "k": "ada",
+    "method": "QLoRA",
+    "rows": 32,
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "time": "2026-12-28T14:36:38.004Z",
+    "event": "running",
+    "k": "ada",
+    "method": "QLoRA"
+  },
+  {
+    "time": "2026-12-28T14:36:59.056Z",
+    "event": "checkpoint",
+    "k": "ada",
+    "observed_step": 2,
+    "loss_displayed": true,
+    "method": "QLoRA"
+  },
+  {
+    "time": "2026-12-28T14:37:01.005Z",
+    "event": "resumed",
+    "k": "ada",
+    "method": "QLoRA",
+    "budget": 100
+  },
+  {
+    "time": "2026-12-28T14:37:09.545Z",
+    "event": "data_validated",
+    "k": "bw",
+    "method": "LoRA",
+    "rows": 32,
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "time": "2026-12-28T14:37:11.464Z",
+    "event": "running",
+    "k": "bw",
+    "method": "LoRA"
+  },
+  {
+    "time": "2026-12-28T14:37:33.490Z",
+    "event": "checkpoint",
+    "k": "bw",
+    "observed_step": 2,
+    "loss_displayed": true,
+    "method": "LoRA"
+  },
+  {
+    "time": "2026-12-28T14:37:35.437Z",
+    "event": "resumed",
+    "k": "bw",
+    "method": "LoRA",
+    "budget": 100
+  },
+  {
+    "time": "2026-12-28T14:39:10.623Z",
+    "event": "evaluation",
+    "k": "ada",
+    "op": "finish",
+    "comparison": true,
+    "method": "QLoRA",
+    "loss_curve": 1
+  },
+  {
+    "time": "2026-12-28T14:39:13.075Z",
+    "event": "artifact",
+    "k": "ada",
+    "name": "adapter_config.json",
+    "bytes": 1210,
+    "sha256": "55cce3296824481d75c224fabcac392d83565177d43c47816ef149f71b528b55",
+    "other_http": 401
+  },
+  {
+    "time": "2026-12-28T14:39:15.433Z",
+    "event": "artifact",
+    "k": "ada",
+    "name": "adapter_model.safetensors",
+    "bytes": 20236472,
+    "sha256": "fc6671baa23d4af767bf4b3d50018f754288fd19bb01a11be4c04c3218730e27",
+    "other_http": 401
+  },
+  {
+    "time": "2026-12-28T14:39:16.733Z",
+    "event": "resume_guard",
+    "k": "ada",
+    "completed": 100,
+    "prevented_replay": true,
+    "post_count": 0
+  },
+  {
+    "time": "2026-12-28T14:39:19.200Z",
+    "event": "evaluation",
+    "k": "bw",
+    "op": "finish",
+    "comparison": true,
+    "method": "LoRA",
+    "loss_curve": 1
+  },
+  {
+    "time": "2026-12-28T14:39:19.792Z",
+    "event": "artifact",
+    "k": "bw",
+    "name": "adapter_config.json",
+    "bytes": 1210,
+    "sha256": "7b192c28af033fef67f6308b535fd134f3e9110b11daf60a6d97c7187c56bf6b",
+    "other_http": 401
+  },
+  {
+    "time": "2026-12-28T14:39:21.326Z",
+    "event": "artifact",
+    "k": "bw",
+    "name": "adapter_model.safetensors",
+    "bytes": 20236472,
+    "sha256": "77953e3beb70e43a1a8658a569f9639548deb77bfc4513b40ae7d9bb6f98144c",
+    "other_http": 401
+  },
+  {
+    "time": "2026-12-28T14:39:21.433Z",
+    "event": "resume_guard",
+    "k": "bw",
+    "completed": 100,
+    "prevented_replay": true,
+    "post_count": 0
+  },
+  {
+    "time": "2026-12-28T14:41:18.021Z",
+    "event": "training_incomplete",
+    "k": "ada",
+    "phase": "reopen",
+    "name": "Error",
+    "lines": [
+      "ng.mjs:44:45)",
+      "8545771:19:50"
+    ]
+  },
+  {
+    "time": "2026-12-28T14:41:31.435Z",
+    "event": "evaluation",
+    "k": "ada",
+    "op": "reopen",
+    "comparison": true,
+    "method": "QLoRA",
+    "loss_curve": 1
+  },
+  {
+    "time": "2026-12-28T14:41:32.006Z",
+    "event": "artifact",
+    "k": "ada",
+    "name": "adapter_config.json",
+    "bytes": 1210,
+    "sha256": "55cce3296824481d75c224fabcac392d83565177d43c47816ef149f71b528b55",
+    "other_http": 401
+  },
+  {
+    "time": "2026-12-28T14:41:34.033Z",
+    "event": "artifact",
+    "k": "ada",
+    "name": "adapter_model.safetensors",
+    "bytes": 20236472,
+    "sha256": "fc6671baa23d4af767bf4b3d50018f754288fd19bb01a11be4c04c3218730e27",
+    "other_http": 401
+  },
+  {
+    "time": "2026-12-28T14:41:49.526Z",
+    "event": "training_incomplete",
+    "k": "bw",
+    "phase": "reopen",
+    "name": "Error",
+    "lines": [
+      "ng.mjs:44:45)",
+      "8545775:19:50"
+    ]
+  },
+  {
+    "time": "2026-12-28T14:41:55.909Z",
+    "event": "evaluation",
+    "k": "bw",
+    "op": "reopen",
+    "comparison": true,
+    "method": "LoRA",
+    "loss_curve": 1
+  },
+  {
+    "time": "2026-12-28T14:41:56.531Z",
+    "event": "artifact",
+    "k": "bw",
+    "name": "adapter_config.json",
+    "bytes": 1210,
+    "sha256": "7b192c28af033fef67f6308b535fd134f3e9110b11daf60a6d97c7187c56bf6b",
+    "other_http": 401
+  },
+  {
+    "time": "2026-12-28T14:41:58.018Z",
+    "event": "artifact",
+    "k": "bw",
+    "name": "adapter_model.safetensors",
+    "bytes": 20236472,
+    "sha256": "77953e3beb70e43a1a8658a569f9639548deb77bfc4513b40ae7d9bb6f98144c",
+    "other_http": 401
+  }
+]

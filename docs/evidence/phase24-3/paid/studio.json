@@ -1,0 +1,3173 @@
+[
+  {
+    "time": "2026-12-28T14:38:56.453Z",
+    "event": "canvas",
+    "k": "src",
+    "observed": [
+      {
+        "size": [
+          832,
+          480
+        ],
+        "frames": [
+          49,
+          81,
+          121
+        ]
+      },
+      {
+        "size": [
+          480,
+          832
+        ],
+        "frames": [
+          81
+        ]
+      },
+      {
+        "size": [
+          384,
+          672
+        ],
+        "frames": [
+          161,
+          193
+        ]
+      },
+      {
+        "size": [
+          288,
+          512
+        ],
+        "frames": [
+          241,
+          321
+        ]
+      },
+      {
+        "size": [
+          1280,
+          720
+        ],
+        "frames": [
+          49
+        ]
+      }
+    ],
+    "fps": 16,
+    "pixel_width": 1440,
+    "overflow": false,
+    "transfer": true
+  },
+  {
+    "time": "2026-12-28T14:39:22.127Z",
+    "event": "project",
+    "k": "src",
+    "native": [
+      832,
+      480
+    ],
+    "frames": 49,
+    "shots": 1
+  },
+  {
+    "time": "2026-12-28T14:39:48.071Z",
+    "event": "generation_review",
+    "k": "src",
+    "details": "New scenes\n1\nAssembled playback\n3.06 s\nStorage planning allowance\n198.1 MB\nInstance hourly price\n$1.40\nEstimated production time\nAbout 3 min 46 s\nEstimated compute cost\n$0.0879\nAvailable service credit\n$9.88\nEstimated account runtime\nAbout 423 min"
+  },
+  {
+    "time": "2026-12-28T14:39:56.916Z",
+    "event": "generation_submitted",
+    "k": "src"
+  },
+  {
+    "time": "2026-12-28T14:43:50.720Z",
+    "event": "scene_complete",
+    "k": "src"
+  },
+  {
+    "time": "2026-12-28T14:44:12.841Z",
+    "event": "voice_previews",
+    "k": "src",
+    "voices": [
+      [
+        "English · Joe",
+        2194
+      ],
+      [
+        "Romanian · Mihai",
+        3007
+      ],
+      [
+        "German · Thorsten",
+        1881
+      ],
+      [
+        "Spanish · Davefx",
+        2194
+      ],
+      [
+        "French · Gilles",
+        2229
+      ]
+    ]
+  },
+  {
+    "time": "2026-12-28T14:44:15.043Z",
+    "event": "voice_track",
+    "k": "src",
+    "op": "narrate",
+    "voice": "English · Joe",
+    "caption": true,
+    "tracks": 1
+  },
+  {
+    "time": "2026-12-28T14:44:18.008Z",
+    "event": "voice_track",
+    "k": "src",
+    "op": "regenerate",
+    "voice": "English · Joe",
+    "caption": true,
+    "tracks": 1
+  },
+  {
+    "time": "2026-12-28T14:44:21.632Z",
+    "event": "audio_mix",
+    "k": "src",
+    "tracks": 2,
+    "volume": 26,
+    "fade_in": 0.2,
+    "fade_out": 0.4,
+    "delivery": "1080"
+  },
+  {
+    "time": "2026-12-28T14:44:42.062Z",
+    "event": "canvas",
+    "k": "dst",
+    "observed": [
+      {
+        "size": [
+          832,
+          480
+        ],
+        "frames": [
+          49
+        ]
+      },
+      {
+        "size": [
+          480,
+          832
+        ],
+        "frames": [
+          49
+        ]
+      }
+    ],
+    "fps": 16,
+    "pixel_width": 1440,
+    "overflow": false,
+    "transfer": true
+  },
+  {
+    "time": "2026-12-28T14:45:06.099Z",
+    "event": "remove_narration_script_only",
+    "k": "src",
+    "tracks": 2,
+    "video_ready": true
+  },
+  {
+    "time": "2026-12-28T14:45:08.130Z",
+    "event": "assemble",
+    "k": "src",
+    "dialog": false
+  },
+  {
+    "time": "2026-12-28T14:45:53.707Z",
+    "event": "project_download",
+    "k": "src",
+    "denied": 401,
+    "scenes": 1,
+    "media": [
+      [
+        "clip",
+        917451
+      ],
+      [
+        "first",
+        443610
+      ],
+      [
+        "last",
+        451088
+      ],
+      [
+        "audio",
+        77356
+      ],
+      [
+        "audio",
+        2557844
+      ],
+      [
+        "export",
+        2425259
+      ],
+      [
+        "srt",
+        57
+      ],
+      [
+        "vtt",
+        63
+      ]
+    ],
+    "bytes": 6877412,
+    "checksum": true,
+    "model": "wan22-t2v-a14b-fp8",
+    "title": true
+  },
+  {
+    "time": "2026-12-28T14:45:53.734Z",
+    "event": "archive_state",
+    "k": "src",
+    "review": false,
+    "status": "Project saved in Outputs\nDownload project · 6.6 MB"
+  },
+  {
+    "time": "2026-12-28T14:46:09.029Z",
+    "event": "voice_previews",
+    "k": "dst",
+    "voices": [
+      [
+        "English · Joe",
+        2171
+      ],
+      [
+        "Romanian · Mihai",
+        2984
+      ],
+      [
+        "German · Thorsten",
+        1846
+      ],
+      [
+        "Spanish · Davefx",
+        2287
+      ],
+      [
+        "French · Gilles",
+        2287
+      ]
+    ]
+  },
+  {
+    "time": "2026-12-28T14:46:15.503Z",
+    "event": "interrupted_upload",
+    "k": "dst",
+    "interrupted": true,
+    "confirm": false,
+    "status": "Failed to fetch"
+  },
+  {
+    "time": "2026-12-28T14:46:33.871Z",
+    "event": "archive_review",
+    "k": "dst",
+    "mode": "damaged",
+    "status": 400,
+    "review": false,
+    "notice": "Media checksum failed. No media was imported."
+  },
+  {
+    "time": "2026-12-28T14:46:39.886Z",
+    "event": "archive_review",
+    "k": "dst",
+    "mode": "import",
+    "status": 400,
+    "review": false,
+    "notice": "Choose a supported frame count for these dimensions: 49."
+  },
+  {
+    "time": "2026-12-28T14:46:39.911Z",
+    "event": "archive_state",
+    "k": "dst",
+    "review": false,
+    "status": "Choose a supported frame count for these dimensions: 49."
+  },
+  {
+    "time": "2026-12-28T14:49:53.444Z",
+    "event": "download",
+    "k": "src",
+    "kind": "MP4",
+    "match": true
+  },
+  {
+    "time": "2026-12-28T14:49:55.937Z",
+    "event": "download",
+    "k": "src",
+    "kind": "SRT",
+    "match": true
+  },
+  {
+    "time": "2026-12-28T14:49:58.023Z",
+    "event": "download",
+    "k": "src",
+    "kind": "VTT",
+    "match": true
+  },
+  {
+    "time": "2026-12-28T14:56:26.400Z",
+    "event": "canvas",
+    "k": "target",
+    "observed": [
+      {
+        "size": [
+          832,
+          480
+        ],
+        "frames": [
+          49
+        ]
+      },
+      {
+        "size": [
+          480,
+          832
+        ],
+        "frames": [
+          49
+        ]
+      }
+    ],
+    "fps": 16,
+    "pixel_width": 1440,
+    "overflow": false,
+    "transfer": true
+  },
+  {
+    "time": "2026-12-28T14:56:34.262Z",
+    "event": "archive_review",
+    "k": "target",
+    "mode": "import",
+    "status": 400,
+    "review": false,
+    "notice": "Choose a supported frame count for these dimensions: 49, 121."
+  },
+  {
+    "time": "2026-12-28T14:56:46.599Z",
+    "event": "canvas",
+    "k": "foreign",
+    "observed": [
+      {
+        "size": [
+          832,
+          480
+        ],
+        "frames": [
+          49,
+          81,
+          121
+        ]
+      },
+      {
+        "size": [
+          480,
+          832
+        ],
+        "frames": [
+          81
+        ]
+      },
+      {
+        "size": [
+          384,
+          672
+        ],
+        "frames": [
+          161,
+          193
+        ]
+      },
+      {
+        "size": [
+          288,
+          512
+        ],
+        "frames": [
+          241,
+          321
+        ]
+      },
+      {
+        "size": [
+          1280,
+          720
+        ],
+        "frames": [
+          49
+        ]
+      }
+    ],
+    "fps": 16,
+    "pixel_width": 390,
+    "overflow": false,
+    "transfer": true
+  },
+  {
+    "time": "2026-12-28T14:56:51.907Z",
+    "event": "archive_review",
+    "k": "foreign",
+    "mode": "foreign",
+    "status": 400,
+    "review": false,
+    "notice": "Project header does not match the reviewed manifest."
+  },
+  {
+    "time": "2026-12-28T14:57:00.609Z",
+    "event": "archive_review",
+    "k": "target",
+    "mode": "duplicate",
+    "status": 400,
+    "review": false,
+    "notice": "Choose a supported frame count for these dimensions: 49, 121."
+  },
+  {
+    "time": "2026-12-28T14:57:07.053Z",
+    "event": "project_download",
+    "k": "target",
+    "denied": 401,
+    "scenes": 1,
+    "media": [],
+    "bytes": 776,
+    "checksum": true,
+    "model": "wan22-i2v-a14b-fp8",
+    "title": false
+  },
+  {
+    "time": "2026-12-28T15:01:15.605Z",
+    "event": "canvas",
+    "k": "bridge",
+    "observed": [
+      {
+        "size": [
+          832,
+          480
+        ],
+        "frames": [
+          49
+        ]
+      },
+      {
+        "size": [
+          480,
+          832
+        ],
+        "frames": [
+          49
+        ]
+      }
+    ],
+    "fps": 16,
+    "pixel_width": 1440,
+    "overflow": false,
+    "transfer": true
+  },
+  {
+    "time": "2026-12-28T15:01:17.750Z",
+    "event": "interrupted_upload",
+    "k": "bridge",
+    "interrupted": true,
+    "confirm": false,
+    "status": "Failed to fetch"
+  },
+  {
+    "time": "2026-12-28T15:01:21.447Z",
+    "event": "archive_review",
+    "k": "bridge",
+    "mode": "damaged",
+    "status": 400,
+    "review": false,
+    "notice": "Media checksum failed. No media was imported."
+  },
+  {
+    "time": "2026-12-28T15:01:25.336Z",
+    "event": "archive_review",
+    "k": "bridge",
+    "mode": "import",
+    "status": 200,
+    "review": true,
+    "notice": "First Light QA · 1 scenes · 6.6 MB\n\nDifferent renderer. New clips use this instance's qualified settings.\n\nNew scenes default to 49 frames here instead of 81. Saved scene lengths and media stay unchanged.\n\nScene 1 needs an image f"
+  },
+  {
+    "time": "2026-12-28T15:01:29.634Z",
+    "event": "archive_import",
+    "k": "bridge",
+    "http": 200,
+    "existing": false,
+    "status": "Project imported."
+  },
+  {
+    "time": "2026-12-28T15:01:33.768Z",
+    "event": "archive_review",
+    "k": "bridge",
+    "mode": "duplicate",
+    "status": 200,
+    "review": true,
+    "notice": "First Light QA · 1 scenes · 6.6 MB\n\nAlready imported. Open the existing project without copying any files.\n\nDifferent renderer. New clips use this instance's qualified settings.\n\nNew scenes default to 49 frames here instead of 81."
+  },
+  {
+    "time": "2026-12-28T15:01:36.252Z",
+    "event": "archive_import",
+    "k": "bridge",
+    "http": 200,
+    "existing": true,
+    "status": "This archive was already imported."
+  },
+  {
+    "time": "2026-12-28T15:01:40.625Z",
+    "event": "project_download",
+    "k": "bridge",
+    "denied": 401,
+    "scenes": 1,
+    "media": [
+      [
+        "clip",
+        917451
+      ],
+      [
+        "first",
+        443610
+      ],
+      [
+        "last",
+        451088
+      ],
+      [
+        "audio",
+        77356
+      ],
+      [
+        "audio",
+        2557844
+      ],
+      [
+        "export",
+        2425259
+      ],
+      [
+        "srt",
+        57
+      ],
+      [
+        "vtt",
+        63
+      ]
+    ],
+    "bytes": 6877354,
+    "checksum": true,
+    "model": "wan22-i2v-a14b-fp8",
+    "title": true
+  },
+  {
+    "time": "2026-12-28T15:01:41.578Z",
+    "event": "conditioned_extension",
+    "k": "bridge",
+    "frames": [
+      49
+    ],
+    "targets": [
+      ""
+    ],
+    "existing_clip": true
+  },
+  {
+    "time": "2026-12-28T15:01:42.373Z",
+    "event": "extension_submission",
+    "k": "bridge",
+    "status": 202,
+    "length": 49
+  },
+  {
+    "time": "2026-12-28T15:03:00.996Z",
+    "event": "queue",
+    "k": "bridge",
+    "data": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "imported": false,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "imported": false,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": null,
+        "frames": 49,
+        "fps": 16,
+        "w": 1920,
+        "h": 1080,
+        "imported": true,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": null,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "imported": true,
+        "steps": 20,
+        "ref": false
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:04:52.898Z",
+    "event": "queue",
+    "k": "bridge",
+    "data": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "imported": false,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "imported": false,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": null,
+        "frames": 49,
+        "fps": 16,
+        "w": 1920,
+        "h": 1080,
+        "imported": true,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": null,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "imported": true,
+        "steps": 20,
+        "ref": false
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:04:56.727Z",
+    "event": "queue",
+    "k": "bridge",
+    "data": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "imported": false,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "imported": false,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": null,
+        "frames": 49,
+        "fps": 16,
+        "w": 1920,
+        "h": 1080,
+        "imported": true,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": null,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "imported": true,
+        "steps": 20,
+        "ref": false
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:06:13.945Z",
+    "event": "queue",
+    "k": "bridge",
+    "data": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "imported": false,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "imported": false,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": null,
+        "frames": 49,
+        "fps": 16,
+        "w": 1920,
+        "h": 1080,
+        "imported": true,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": null,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "imported": true,
+        "steps": 20,
+        "ref": false
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:06:16.819Z",
+    "event": "queue",
+    "k": "bridge",
+    "data": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "imported": false,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "imported": false,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": null,
+        "frames": 49,
+        "fps": 16,
+        "w": 1920,
+        "h": 1080,
+        "imported": true,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": null,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "imported": true,
+        "steps": 20,
+        "ref": false
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:06:17.951Z",
+    "event": "queue",
+    "k": "bridge",
+    "data": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "imported": false,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "imported": false,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": null,
+        "frames": 49,
+        "fps": 16,
+        "w": 1920,
+        "h": 1080,
+        "imported": true,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": null,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "imported": true,
+        "steps": 20,
+        "ref": false
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:06:34.652Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "The sheltered bay · extension · Continuing scene · Encoding\n4:52\nTaking longer than the estimate\nCancel job",
+      "2 in progress or waiting · one job at a time"
+    ],
+    "created": [
+      {
+        "kind": "video",
+        "state": "encoding",
+        "seconds": null,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "ref": false
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:06:40.992Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "",
+      "No jobs are waiting."
+    ],
+    "created": [
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:06:49.955Z",
+    "event": "extension_download",
+    "k": "bridge"
+  },
+  {
+    "time": "2026-12-28T15:07:09.941Z",
+    "event": "voice_previews",
+    "k": "bridge",
+    "voices": [
+      [
+        "English · Joe",
+        2125
+      ],
+      [
+        "Romanian · Mihai",
+        3042
+      ],
+      [
+        "German · Thorsten",
+        1834
+      ],
+      [
+        "Spanish · Davefx",
+        2241
+      ],
+      [
+        "French · Gilles",
+        2322
+      ]
+    ]
+  },
+  {
+    "time": "2026-12-28T15:07:41.484Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "",
+      "No jobs are waiting."
+    ],
+    "created": [
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:08:20.426Z",
+    "event": "recovery",
+    "l": "a",
+    "live": [
+      [
+        "READY",
+        "oll"
+      ],
+      [
+        "READY",
+        "bridge"
+      ]
+    ]
+  },
+  {
+    "time": "2026-12-28T15:08:25.940Z",
+    "event": "recovery",
+    "l": "b",
+    "live": []
+  },
+  {
+    "time": "2026-12-28T15:08:39.416Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "",
+      "No jobs are waiting."
+    ],
+    "created": [
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:08:56.793Z",
+    "event": "narration_state",
+    "k": "bridge",
+    "action": "inspect",
+    "tracks": 0,
+    "caption": "",
+    "text": "",
+    "status": "Add up to four narration or background tracks you have rights to use. Background audio lowers during narration.",
+    "saved": "",
+    "ready": false,
+    "control": true
+  },
+  {
+    "time": "2026-12-28T15:09:27.155Z",
+    "event": "sequence_submit",
+    "k": "bridge",
+    "existing_clips": 2,
+    "status": 202,
+    "reference": true,
+    "additional_frames": 49
+  },
+  {
+    "time": "2026-12-28T15:09:35.726Z",
+    "event": "project_reopened",
+    "k": "bridge",
+    "media_ready": true,
+    "sound_tracks": 2,
+    "delivery": "1080",
+    "caption_present": true
+  },
+  {
+    "time": "2026-12-28T15:09:35.749Z",
+    "event": "narration_state",
+    "k": "bridge",
+    "action": "inspect",
+    "tracks": 2,
+    "caption": "Morning over the lagoon.",
+    "text": "First light on the shore.",
+    "status": "Add up to four narration or background tracks you have rights to use. Background audio lowers during narration.",
+    "saved": "",
+    "ready": true,
+    "control": false
+  },
+  {
+    "time": "2026-12-28T15:09:36.418Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "The sheltered bay · extension · Continuing scene · Generating\n0:08\nAbout 4m 50s left · similar jobs\nCancel job",
+      "2 in progress or waiting · one job at a time"
+    ],
+    "created": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:09:40.932Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "The sheltered bay · extension · Continuing scene · Generating\n0:13\nAbout 4m 50s left · similar jobs\nCancel job",
+      "2 in progress or waiting · one job at a time"
+    ],
+    "created": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:10:10.690Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "The sheltered bay · extension · Continuing scene · Generating\n0:42\nAbout 4m 20s left · similar jobs\nCancel job",
+      "2 in progress or waiting · one job at a time"
+    ],
+    "created": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:11:31.137Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "The sheltered bay · extension · Continuing scene · Generating\n2:03\nAbout 3m 0s left · similar jobs\nCancel job",
+      "2 in progress or waiting · one job at a time"
+    ],
+    "created": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:11:54.808Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "The sheltered bay · extension · Continuing scene · Generating\n2:27\nAbout 2m 30s left · similar jobs\nCancel job",
+      "2 in progress or waiting · one job at a time"
+    ],
+    "created": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:12:16.831Z",
+    "event": "launch refused",
+    "k": "named",
+    "status": 409,
+    "code": "OFFER_CHANGED"
+  },
+  {
+    "time": "2026-12-28T15:12:36.824Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "The sheltered bay · extension · Continuing scene · Generating\n3:09\nAbout 1m 50s left · similar jobs\nCancel job",
+      "2 in progress or waiting · one job at a time"
+    ],
+    "created": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:12:51.262Z",
+    "event": "recovery",
+    "l": "a",
+    "live": [
+      [
+        "READY",
+        "bridge"
+      ]
+    ]
+  },
+  {
+    "time": "2026-12-28T15:12:52.006Z",
+    "event": "recovery",
+    "l": "b",
+    "live": [
+      [
+        "PROVISIONING",
+        "mistral"
+      ]
+    ]
+  },
+  {
+    "time": "2026-12-28T15:13:13.225Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "The sheltered bay · extension · Continuing scene · Generating\n3:45\nAbout 1m 20s left · similar jobs\nCancel job",
+      "2 in progress or waiting · one job at a time"
+    ],
+    "created": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:13:23.235Z",
+    "event": "quote_conflict",
+    "status": "FAILED",
+    "ready": false,
+    "model": "ollama-qwen2.5-0.5b"
+  },
+  {
+    "time": "2026-12-28T15:14:11.159Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "The sheltered bay · extension · Continuing scene · Generating\n4:43\nAbout 0m 20s left · similar jobs\nCancel job",
+      "2 in progress or waiting · one job at a time"
+    ],
+    "created": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:14:26.948Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "",
+      "No jobs are waiting."
+    ],
+    "created": [
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 3,
+        "frames": 147,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 291,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:14:35.073Z",
+    "event": "sequence_download",
+    "k": "bridge",
+    "count": "3",
+    "frames": 147
+  },
+  {
+    "time": "2026-12-28T15:14:35.073Z",
+    "event": "sequence_result",
+    "k": "bridge",
+    "n": "3",
+    "frames": 147,
+    "fps": 16,
+    "elapsed": 291.44319772720337,
+    "seed": 2909305861,
+    "steps": 20,
+    "conditioned": true,
+    "assembly_seconds": 3.150627374649048
+  },
+  {
+    "time": "2026-12-28T15:14:38.164Z",
+    "event": "synthesis",
+    "k": "bridge",
+    "status": 201,
+    "cues": [
+      "First light on the shore."
+    ],
+    "file": true
+  },
+  {
+    "time": "2026-12-28T15:14:41.067Z",
+    "event": "narration_state",
+    "k": "bridge",
+    "action": "synth",
+    "tracks": 2,
+    "caption": "First light on the shore.",
+    "text": "First light on the shore.",
+    "status": "Narration added.",
+    "saved": "Saved",
+    "ready": true,
+    "control": true
+  },
+  {
+    "time": "2026-12-28T15:14:56.309Z",
+    "event": "sequence_submit",
+    "k": "bridge",
+    "existing_clips": 3,
+    "status": 202,
+    "reference": true,
+    "additional_frames": 49
+  },
+  {
+    "time": "2026-12-28T15:14:58.144Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "The sheltered bay · extension · Continuing scene · Generating\n0:01\nAbout 5m 0s left · similar jobs\nCancel job",
+      "2 in progress or waiting · one job at a time"
+    ],
+    "created": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 3,
+        "frames": 147,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 291,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:15:22.943Z",
+    "event": "confirmed_chain",
+    "k": "bridge",
+    "takes": 3,
+    "output_frames": 147,
+    "links": [
+      {
+        "take": 2,
+        "conditioned_on": 1,
+        "seed": 317071265,
+        "steps": 20,
+        "native_width": 832,
+        "native_height": 480,
+        "frames": 49,
+        "fps": 16,
+        "elapsed_seconds": 292.8066759109497
+      },
+      {
+        "take": 3,
+        "conditioned_on": 2,
+        "seed": 2909305861,
+        "steps": 20,
+        "native_width": 832,
+        "native_height": 480,
+        "frames": 49,
+        "fps": 16,
+        "elapsed_seconds": 291.44319772720337
+      }
+    ],
+    "assembly_seconds": 3.150627374649048
+  },
+  {
+    "time": "2026-12-28T15:15:37.397Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "The sheltered bay · extension · Continuing scene · Generating\n0:40\nAbout 4m 20s left · similar jobs\nCancel job",
+      "2 in progress or waiting · one job at a time"
+    ],
+    "created": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 3,
+        "frames": 147,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 291,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:18:27.599Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "The sheltered bay · extension · Continuing scene · Generating\n3:30\nAbout 1m 30s left · similar jobs\nCancel job",
+      "2 in progress or waiting · one job at a time"
+    ],
+    "created": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 3,
+        "frames": 147,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 291,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:18:51.812Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "The sheltered bay · extension · Continuing scene · Generating\n3:55\nAbout 1m 0s left · similar jobs\nCancel job",
+      "2 in progress or waiting · one job at a time"
+    ],
+    "created": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 3,
+        "frames": 147,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 291,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:19:03.474Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "The sheltered bay · extension · Continuing scene · Generating\n4:06\nAbout 0m 50s left · similar jobs\nCancel job",
+      "2 in progress or waiting · one job at a time"
+    ],
+    "created": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 3,
+        "frames": 147,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 291,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:19:35.868Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "The sheltered bay · extension · Continuing scene · Generating\n4:39\nAbout 0m 20s left · similar jobs\nCancel job",
+      "2 in progress or waiting · one job at a time"
+    ],
+    "created": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 3,
+        "frames": 147,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 291,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:20:03.469Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "",
+      "No jobs are waiting."
+    ],
+    "created": [
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 4,
+        "frames": 196,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 291,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 3,
+        "frames": 147,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 291,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:20:06.227Z",
+    "event": "sequence_download",
+    "k": "bridge",
+    "count": "4",
+    "frames": 196
+  },
+  {
+    "time": "2026-12-28T15:20:06.227Z",
+    "event": "sequence_result",
+    "k": "bridge",
+    "n": "4",
+    "frames": 196,
+    "fps": 16,
+    "elapsed": 291.0060615539551,
+    "seed": 3004728790,
+    "steps": 20,
+    "conditioned": true,
+    "assembly_seconds": 4.168987274169922
+  },
+  {
+    "time": "2026-12-28T15:20:27.555Z",
+    "event": "sequence_submit",
+    "k": "bridge",
+    "existing_clips": 4,
+    "status": 202,
+    "reference": true,
+    "additional_frames": 49
+  },
+  {
+    "time": "2026-12-28T15:21:28.687Z",
+    "event": "review_quote",
+    "k": "deep",
+    "valid": true,
+    "expires": true
+  },
+  {
+    "time": "2026-12-28T15:22:07.481Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "The sheltered bay · extension · Continuing scene · Generating\n1:39\nAbout 3m 20s left · similar jobs\nCancel job",
+      "2 in progress or waiting · one job at a time"
+    ],
+    "created": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 4,
+        "frames": 196,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 291,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 3,
+        "frames": 147,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 291,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:23:53.949Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "The sheltered bay · extension · Continuing scene · Generating\n3:26\nAbout 1m 30s left · similar jobs\nCancel job",
+      "2 in progress or waiting · one job at a time"
+    ],
+    "created": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 4,
+        "frames": 196,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 291,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 3,
+        "frames": 147,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 291,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:24:02.045Z",
+    "event": "review_quote",
+    "k": "ti",
+    "valid": true,
+    "expires": true
+  },
+  {
+    "time": "2026-12-28T15:24:27.954Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "The sheltered bay · extension · Continuing scene · Generating\n4:00\nAbout 1m 0s left · similar jobs\nCancel job",
+      "2 in progress or waiting · one job at a time"
+    ],
+    "created": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 4,
+        "frames": 196,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 291,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 3,
+        "frames": 147,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 291,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:25:04.797Z",
+    "event": "live_progress",
+    "k": "bridge",
+    "messages": [
+      "The sheltered bay · extension · Continuing scene · Generating\n4:37\nAbout 0m 20s left · similar jobs\nCancel job",
+      "2 in progress or waiting · one job at a time"
+    ],
+    "created": [
+      {
+        "kind": "video",
+        "state": "generating",
+        "seconds": null,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "queued",
+        "seconds": null,
+        "ref": false
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 4,
+        "frames": 196,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 291,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 3,
+        "frames": 147,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 291,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      },
+      {
+        "kind": "assembly",
+        "state": "completed",
+        "seconds": 2,
+        "frames": 98,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "ref": false
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "seconds": 293,
+        "frames": 49,
+        "fps": 16,
+        "w": 832,
+        "h": 468,
+        "steps": 20,
+        "ref": true
+      }
+    ]
+  },
+  {
+    "time": "2026-12-28T15:25:27.324Z",
+    "event": "sequence_download",
+    "k": "bridge",
+    "count": "5",
+    "frames": 245
+  },
+  {
+    "time": "2026-12-28T15:25:27.325Z",
+    "event": "sequence_result",
+    "k": "bridge",
+    "n": "5",
+    "frames": 245,
+    "fps": 16,
+    "elapsed": 291.3327784538269,
+    "seed": 1171374739,
+    "steps": 20,
+    "conditioned": true,
+    "assembly_seconds": 5.161932468414307
+  },
+  {
+    "time": "2026-12-28T15:25:32.430Z",
+    "event": "confirmed_chain",
+    "k": "bridge",
+    "takes": 5,
+    "output_frames": 245,
+    "links": [
+      {
+        "take": 2,
+        "conditioned_on": 1,
+        "seed": 317071265,
+        "steps": 20,
+        "native_width": 832,
+        "native_height": 480,
+        "frames": 49,
+        "fps": 16,
+        "elapsed_seconds": 292.8066759109497
+      },
+      {
+        "take": 3,
+        "conditioned_on": 2,
+        "seed": 2909305861,
+        "steps": 20,
+        "native_width": 832,
+        "native_height": 480,
+        "frames": 49,
+        "fps": 16,
+        "elapsed_seconds": 291.44319772720337
+      },
+      {
+        "take": 4,
+        "conditioned_on": 3,
+        "seed": 3004728790,
+        "steps": 20,
+        "native_width": 832,
+        "native_height": 480,
+        "frames": 49,
+        "fps": 16,
+        "elapsed_seconds": 291.0060615539551
+      },
+      {
+        "take": 5,
+        "conditioned_on": 4,
+        "seed": 1171374739,
+        "steps": 20,
+        "native_width": 832,
+        "native_height": 480,
+        "frames": 49,
+        "fps": 16,
+        "elapsed_seconds": 291.3327784538269
+      }
+    ],
+    "assembly_seconds": 5.161932468414307
+  },
+  {
+    "time": "2026-12-28T15:25:52.606Z",
+    "event": "canvas",
+    "k": "ti",
+    "observed": [
+      {
+        "size": [
+          832,
+          480
+        ],
+        "frames": [
+          49
+        ]
+      },
+      {
+        "size": [
+          480,
+          832
+        ],
+        "frames": [
+          49,
+          81
+        ]
+      },
+      {
+        "size": [
+          672,
+          896
+        ],
+        "frames": [
+          49
+        ]
+      },
+      {
+        "size": [
+          832,
+          480
+        ],
+        "frames": [
+          49
+        ]
+      },
+      {
+        "size": [
+          480,
+          832
+        ],
+        "frames": [
+          49,
+          81
+        ]
+      },
+      {
+        "size": [
+          832,
+          480
+        ],
+        "frames": [
+          49
+        ]
+      },
+      {
+        "size": [
+          832,
+          480
+        ],
+        "frames": [
+          49
+        ]
+      }
+    ],
+    "fps": 24,
+    "pixel_width": 1440,
+    "overflow": false,
+    "transfer": false
+  },
+  {
+    "time": "2026-12-28T15:26:02.036Z",
+    "event": "storyboard_check",
+    "k": "bridge",
+    "title": "QA Sunrise plan",
+    "provider": "local",
+    "notice": "Planning scenes 1–3 of 5 · 0 validated",
+    "activity": "Planning scenes 1–3 of 5\n0:16\nCancel planning",
+    "saved": "Saved",
+    "scenes": 1,
+    "available": false,
+    "mode": "tracking"
+  },
+  {
+    "time": "2026-12-28T15:26:02.058Z",
+    "event": "storyboard_check",
+    "k": "ti",
+    "title": "Untitled project",
+    "provider": "local",
+    "notice": "",
+    "activity": "",
+    "saved": "",
+    "scenes": 1,
+    "available": true,
+    "mode": ""
+  },
+  {
+    "time": "2026-12-28T15:26:10.703Z",
+    "event": "storyboard_check",
+    "k": "bridge",
+    "title": "QA Sunrise plan",
+    "provider": "local",
+    "notice": "Planning scenes 1–3 of 5 · 0 validated",
+    "activity": "Planning scenes 1–3 of 5\n0:24\nCancel planning",
+    "saved": "Saved",
+    "scenes": 1,
+    "available": false,
+    "mode": "tracking"
+  },
+  {
+    "time": "2026-12-28T15:26:11.459Z",
+    "event": "voice_previews",
+    "k": "ti",
+    "voices": [
+      [
+        "English · Joe",
+        2206
+      ],
+      [
+        "Romanian · Mihai",
+        3077
+      ],
+      [
+        "German · Thorsten",
+        1846
+      ],
+      [
+        "Spanish · Davefx",
+        2194
+      ],
+      [
+        "French · Gilles",
+        2299
+      ]
+    ]
+  },
+  {
+    "time": "2026-12-28T15:26:20.364Z",
+    "event": "storyboard_check",
+    "k": "bridge",
+    "title": "QA Sunrise plan",
+    "provider": "local",
+    "notice": "Planning scenes 1–3 of 5 · 0 validated",
+    "activity": "Planning scenes 1–3 of 5\n0:34\nCancel planning",
+    "saved": "Saved",
+    "scenes": 1,
+    "available": false,
+    "mode": "tracking"
+  },
+  {
+    "time": "2026-12-28T15:26:20.367Z",
+    "event": "storyboard_check",
+    "k": "ti",
+    "title": "QA Sunrise plan",
+    "provider": "local",
+    "notice": "Planning scenes 1–3 of 6 · 0 validated",
+    "activity": "Planning scenes 1–3 of 6\n0:07\nCancel planning",
+    "saved": "Saved",
+    "scenes": 1,
+    "available": false,
+    "mode": "tracking"
+  },
+  {
+    "time": "2026-12-28T15:26:28.712Z",
+    "event": "storyboard_response",
+    "k": "bridge",
+    "status": 200,
+    "time_ms": 43472,
+    "included_cpu": true
+  },
+  {
+    "time": "2026-12-28T15:26:43.796Z",
+    "event": "storyboard_check",
+    "k": "bridge",
+    "title": "QA Sunrise plan",
+    "provider": "local",
+    "notice": "Planning scenes 4–5 of 5 · 3 validated",
+    "activity": "Planning scenes 4–5 of 5\n0:58\nCancel planning",
+    "saved": "Saved",
+    "scenes": 1,
+    "available": false,
+    "mode": "tracking"
+  },
+  {
+    "time": "2026-12-28T15:26:43.799Z",
+    "event": "storyboard_check",
+    "k": "ti",
+    "title": "QA Sunrise plan",
+    "provider": "local",
+    "notice": "Planning scenes 1–3 of 6 · 0 validated",
+    "activity": "Planning scenes 1–3 of 6\n0:31\nCancel planning",
+    "saved": "Saved",
+    "scenes": 1,
+    "available": false,
+    "mode": "tracking"
+  },
+  {
+    "time": "2026-12-28T15:26:44.403Z",
+    "event": "confirmed_chain",
+    "k": "bridge",
+    "takes": 5,
+    "output_frames": 245,
+    "links": [
+      {
+        "take": 2,
+        "conditioned_on": 1,
+        "seed": 317071265,
+        "steps": 20,
+        "native_width": 832,
+        "native_height": 480,
+        "frames": 49,
+        "fps": 16,
+        "elapsed_seconds": 292.8066759109497
+      },
+      {
+        "take": 3,
+        "conditioned_on": 2,
+        "seed": 2909305861,
+        "steps": 20,
+        "native_width": 832,
+        "native_height": 480,
+        "frames": 49,
+        "fps": 16,
+        "elapsed_seconds": 291.44319772720337
+      },
+      {
+        "take": 4,
+        "conditioned_on": 3,
+        "seed": 3004728790,
+        "steps": 20,
+        "native_width": 832,
+        "native_height": 480,
+        "frames": 49,
+        "fps": 16,
+        "elapsed_seconds": 291.0060615539551
+      },
+      {
+        "take": 5,
+        "conditioned_on": 4,
+        "seed": 1171374739,
+        "steps": 20,
+        "native_width": 832,
+        "native_height": 480,
+        "frames": 49,
+        "fps": 16,
+        "elapsed_seconds": 291.3327784538269
+      }
+    ],
+    "assembly_seconds": 5.161932468414307
+  },
+  {
+    "time": "2026-12-28T15:26:54.234Z",
+    "event": "storyboard_response",
+    "k": "ti",
+    "status": 200,
+    "time_ms": 42565,
+    "included_cpu": true
+  },
+  {
+    "time": "2026-12-28T15:27:09.716Z",
+    "event": "storyboard_result",
+    "k": "bridge",
+    "n": 5,
+    "fallback": false,
+    "overflow": false
+  },
+  {
+    "time": "2026-12-28T15:27:10.406Z",
+    "event": "storyboard_check",
+    "k": "bridge",
+    "title": "QA Sunrise plan",
+    "provider": "local",
+    "notice": "5 scenes are ready to edit. Each following clip uses the previous final frame. Motion may vary.",
+    "activity": "",
+    "saved": "Saved",
+    "scenes": 5,
+    "available": true,
+    "mode": "tracking"
+  },
+  {
+    "time": "2026-12-28T15:27:10.409Z",
+    "event": "storyboard_check",
+    "k": "ti",
+    "title": "QA Sunrise plan",
+    "provider": "local",
+    "notice": "Planning scenes 4–6 of 6 · 3 validated",
+    "activity": "Planning scenes 4–6 of 6\n0:57\nCancel planning",
+    "saved": "Saved",
+    "scenes": 1,
+    "available": false,
+    "mode": "tracking"
+  },
+  {
+    "time": "2026-12-28T15:27:36.240Z",
+    "event": "storyboard_result",
+    "k": "ti",
+    "n": 6,
+    "fallback": false,
+    "overflow": false
+  },
+  {
+    "time": "2026-12-28T15:29:25.060Z",
+    "event": "storyboard_check",
+    "k": "bridge",
+    "title": "Untitled project",
+    "provider": "local",
+    "notice": "",
+    "activity": "",
+    "saved": "",
+    "scenes": 1,
+    "available": true,
+    "mode": ""
+  },
+  {
+    "time": "2026-12-28T15:29:27.961Z",
+    "event": "project_reopened",
+    "k": "bridge",
+    "media_ready": true,
+    "sound_tracks": 2,
+    "delivery": "1080",
+    "caption_present": true
+  },
+  {
+    "time": "2026-12-28T15:29:29.003Z",
+    "event": "confirmed_chain",
+    "k": "bridge",
+    "takes": 5,
+    "output_frames": 245,
+    "links": [
+      {
+        "take": 2,
+        "conditioned_on": 1,
+        "seed": 317071265,
+        "steps": 20,
+        "native_width": 832,
+        "native_height": 480,
+        "frames": 49,
+        "fps": 16,
+        "elapsed_seconds": 292.8066759109497
+      },
+      {
+        "take": 3,
+        "conditioned_on": 2,
+        "seed": 2909305861,
+        "steps": 20,
+        "native_width": 832,
+        "native_height": 480,
+        "frames": 49,
+        "fps": 16,
+        "elapsed_seconds": 291.44319772720337
+      },
+      {
+        "take": 4,
+        "conditioned_on": 3,
+        "seed": 3004728790,
+        "steps": 20,
+        "native_width": 832,
+        "native_height": 480,
+        "frames": 49,
+        "fps": 16,
+        "elapsed_seconds": 291.0060615539551
+      },
+      {
+        "take": 5,
+        "conditioned_on": 4,
+        "seed": 1171374739,
+        "steps": 20,
+        "native_width": 832,
+        "native_height": 480,
+        "frames": 49,
+        "fps": 16,
+        "elapsed_seconds": 291.3327784538269
+      }
+    ],
+    "assembly_seconds": 5.161932468414307
+  },
+  {
+    "time": "2026-12-28T15:29:29.003Z",
+    "event": "verified_studio_restart",
+    "k": "bridge",
+    "imported_project": true,
+    "tracks": 2,
+    "conditioned_sequence": true
+  },
+  {
+    "time": "2026-12-28T15:29:31.859Z",
+    "event": "project_index",
+    "k": "bridge",
+    "title": "First Light QA",
+    "notice": "1 of 1 scenes ready",
+    "choices": [
+      "Choose a saved project",
+      "QA Sunrise plan",
+      "First Light QA",
+      "Untitled project"
+    ],
+    "working": false,
+    "visible": false
+  },
+  {
+    "time": "2026-12-28T15:29:32.460Z",
+    "event": "confirmed_chain",
+    "k": "bridge",
+    "takes": 5,
+    "output_frames": 245,
+    "links": [
+      {
+        "take": 2,
+        "conditioned_on": 1,
+        "seed": 317071265,
+        "steps": 20,
+        "native_width": 832,
+        "native_height": 480,
+        "frames": 49,
+        "fps": 16,
+        "elapsed_seconds": 292.8066759109497
+      },
+      {
+        "take": 3,
+        "conditioned_on": 2,
+        "seed": 2909305861,
+        "steps": 20,
+        "native_width": 832,
+        "native_height": 480,
+        "frames": 49,
+        "fps": 16,
+        "elapsed_seconds": 291.44319772720337
+      },
+      {
+        "take": 4,
+        "conditioned_on": 3,
+        "seed": 3004728790,
+        "steps": 20,
+        "native_width": 832,
+        "native_height": 480,
+        "frames": 49,
+        "fps": 16,
+        "elapsed_seconds": 291.0060615539551
+      },
+      {
+        "take": 5,
+        "conditioned_on": 4,
+        "seed": 1171374739,
+        "steps": 20,
+        "native_width": 832,
+        "native_height": 480,
+        "frames": 49,
+        "fps": 16,
+        "elapsed_seconds": 291.3327784538269
+      }
+    ],
+    "assembly_seconds": 5.161932468414307
+  },
+  {
+    "time": "2026-12-28T15:30:53.083Z",
+    "event": "review_quote",
+    "k": "vid5",
+    "valid": true,
+    "expires": true
+  },
+  {
+    "time": "2026-12-28T15:32:57.899Z",
+    "event": "canvas",
+    "k": "vid5",
+    "observed": [
+      {
+        "size": [
+          832,
+          480
+        ],
+        "frames": [
+          49,
+          81
+        ]
+      }
+    ],
+    "fps": 16,
+    "pixel_width": 390,
+    "overflow": false,
+    "transfer": false
+  },
+  {
+    "time": "2026-12-28T15:33:09.184Z",
+    "event": "voice_previews",
+    "k": "vid5",
+    "voices": [
+      [
+        "English · Joe",
+        2159
+      ],
+      [
+        "Romanian · Mihai",
+        3065
+      ],
+      [
+        "German · Thorsten",
+        1846
+      ],
+      [
+        "Spanish · Davefx",
+        2183
+      ],
+      [
+        "French · Gilles",
+        2264
+      ]
+    ]
+  },
+  {
+    "time": "2026-12-28T15:33:34.120Z",
+    "event": "storyboard_check",
+    "k": "vid5",
+    "title": "QA Sunrise plan",
+    "provider": "local",
+    "notice": "Planning scenes 1–3 of 3 · 0 validated",
+    "activity": "Planning scenes 1–3 of 3\n0:23\nCancel planning",
+    "saved": "Saved",
+    "scenes": 1,
+    "available": false,
+    "mode": "tracking"
+  },
+  {
+    "time": "2026-12-28T15:33:51.575Z",
+    "event": "storyboard_response",
+    "k": "vid5",
+    "status": 200,
+    "time_ms": 41322,
+    "included_cpu": true
+  },
+  {
+    "time": "2026-12-28T15:33:54.463Z",
+    "event": "storyboard_result",
+    "k": "vid5",
+    "n": 3,
+    "fallback": false,
+    "overflow": false
+  },
+  {
+    "time": "2026-12-28T15:35:16.075Z",
+    "event": "review_quote",
+    "k": "vid6",
+    "valid": true,
+    "expires": true
+  },
+  {
+    "time": "2026-12-28T15:37:24.584Z",
+    "event": "canvas",
+    "k": "vid6",
+    "observed": [
+      {
+        "size": [
+          832,
+          480
+        ],
+        "frames": [
+          49,
+          81
+        ]
+      }
+    ],
+    "fps": 16,
+    "pixel_width": 1440,
+    "overflow": false,
+    "transfer": false
+  },
+  {
+    "time": "2026-12-28T15:37:37.021Z",
+    "event": "voice_previews",
+    "k": "vid6",
+    "voices": [
+      [
+        "English · Joe",
+        2241
+      ],
+      [
+        "Romanian · Mihai",
+        3007
+      ],
+      [
+        "German · Thorsten",
+        1881
+      ],
+      [
+        "Spanish · Davefx",
+        2218
+      ],
+      [
+        "French · Gilles",
+        2264
+      ]
+    ]
+  },
+  {
+    "time": "2026-12-28T15:38:18.134Z",
+    "event": "storyboard_response",
+    "k": "vid6",
+    "status": 200,
+    "time_ms": 40918,
+    "included_cpu": true
+  },
+  {
+    "time": "2026-12-28T15:38:20.014Z",
+    "event": "storyboard_result",
+    "k": "vid6",
+    "n": 3,
+    "fallback": false,
+    "overflow": false
+  },
+  {
+    "time": "2026-12-28T15:38:21.307Z",
+    "event": "storyboard_check",
+    "k": "vid6",
+    "title": "QA Sunrise plan",
+    "provider": "local",
+    "notice": "3 scenes are ready to edit. These clips render independently. Use Continuous shot for one native take.",
+    "activity": "",
+    "saved": "Saved",
+    "scenes": 3,
+    "available": true,
+    "mode": "tracking"
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "release": "phase243-workspace-942e36e62e5f",
+  "rollback_release": "phase243-workspace-b70805b5699e",
+  "gateway_role_health": true,
+  "protected_sites_and_financial_state_preserved": true,
+  "backup": {
+    "verified_at": "2026-12-28T14:26:00Z",
+    "backup_sha256": "4f435e64ac6d014a16713dc4833908683c870a24ce71a12f00936820d5de60ce",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "asset_sha256": {
+    "gateway/static/application.js": "e24812a46e9a7764e5467dcd77ce2d99164317e3fa56003dc5a7df55aebc9169"
+  }
+}

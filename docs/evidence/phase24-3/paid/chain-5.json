@@ -1,0 +1,46 @@
+[
+  {
+    "take": 2,
+    "conditioned_on": 1,
+    "seed": 317071265,
+    "steps": 20,
+    "native_width": 832,
+    "native_height": 480,
+    "frames": 49,
+    "fps": 16,
+    "elapsed_seconds": 292.8066759109497
+  },
+  {
+    "take": 3,
+    "conditioned_on": 2,
+    "seed": 2909305861,
+    "steps": 20,
+    "native_width": 832,
+    "native_height": 480,
+    "frames": 49,
+    "fps": 16,
+    "elapsed_seconds": 291.44319772720337
+  },
+  {
+    "take": 4,
+    "conditioned_on": 3,
+    "seed": 3004728790,
+    "steps": 20,
+    "native_width": 832,
+    "native_height": 480,
+    "frames": 49,
+    "fps": 16,
+    "elapsed_seconds": 291.0060615539551
+  },
+  {
+    "take": 5,
+    "conditioned_on": 4,
+    "seed": 1171374739,
+    "steps": 20,
+    "native_width": 832,
+    "native_height": 480,
+    "frames": 49,
+    "fps": 16,
+    "elapsed_seconds": 291.3327784538269
+  }
+]

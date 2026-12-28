@@ -1,0 +1,31 @@
+{
+  "checked": "2026-12-28T13:59:51.757Z",
+  "production_https": true,
+  "distinct_customers": true,
+  "compared_to_audit": "2026-12-28T13:59:28.099548+00:00",
+  "logout_confirmed": true,
+  "customers": [
+    {
+      "account": "A",
+      "width": 1440,
+      "spendable_usd": 10,
+      "available_usd": 10,
+      "usage_usd": 0,
+      "entries": 1,
+      "verified_receipts": 1,
+      "payment_orders": 0,
+      "invoices": 0
+    },
+    {
+      "account": "B",
+      "width": 390,
+      "spendable_usd": 10,
+      "available_usd": 10,
+      "usage_usd": 0,
+      "entries": 1,
+      "verified_receipts": 1,
+      "payment_orders": 0,
+      "invoices": 0
+    }
+  ]
+}

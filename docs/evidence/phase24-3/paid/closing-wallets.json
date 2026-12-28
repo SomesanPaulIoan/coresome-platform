@@ -1,0 +1,22 @@
+[
+  {
+    "time": "2026-12-28T15:39:14.737Z",
+    "event": "wallet",
+    "l": "a",
+    "available": 8.73024626,
+    "balance": 8.73024626,
+    "open": 0,
+    "reservations": 0,
+    "orders": 0
+  },
+  {
+    "time": "2026-12-28T15:39:16.553Z",
+    "event": "wallet",
+    "l": "b",
+    "available": 9.69760322,
+    "balance": 9.69760322,
+    "open": 0,
+    "reservations": 0,
+    "orders": 0
+  }
+]

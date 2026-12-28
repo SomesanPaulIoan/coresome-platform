@@ -1,0 +1,43 @@
+[
+  {
+    "mode": "normal",
+    "origin": "https://coresome.eu",
+    "width": 1440,
+    "review": {
+      "available": false
+    },
+    "clips": [
+      "/docs/benchmarks/first-light.mp4",
+      "/docs/benchmarks/wan-ti2v-vertical.mp4"
+    ]
+  },
+  {
+    "mode": "reduced",
+    "origin": "https://coresome.eu",
+    "width": 1440,
+    "clips": [
+      "/docs/benchmarks/first-light.mp4",
+      "/docs/benchmarks/wan-ti2v-vertical.mp4"
+    ]
+  },
+  {
+    "mode": "saveData",
+    "origin": "https://coresome.eu",
+    "width": 390,
+    "review": {
+      "available": false
+    },
+    "clips": [
+      "/docs/benchmarks/first-light.mp4",
+      "/docs/benchmarks/wan-ti2v-vertical.mp4"
+    ]
+  },
+  {
+    "mode": "failed",
+    "origin": "https://coresome.eu",
+    "width": 1440,
+    "clips": [
+      "/docs/benchmarks/first-light.mp4"
+    ]
+  }
+]

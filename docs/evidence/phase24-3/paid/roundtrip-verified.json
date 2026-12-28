@@ -1,0 +1,77 @@
+{
+  "record": "roundtrip",
+  "source": "wan22-i2v-a14b-fp8",
+  "total_bytes": 6877354,
+  "integrity": true,
+  "media": [
+    {
+      "kind": "clip",
+      "size": 917451,
+      "sha256": "d2f454520998258f5b90b43d9452c3e197842099c32819dfa0b8fa4380737d72",
+      "codec": "h264",
+      "width": 832,
+      "height": 468,
+      "frames": 49,
+      "fps": "16/1",
+      "seconds": 3.0625
+    },
+    {
+      "kind": "first",
+      "size": 443610,
+      "sha256": "0ef9370e5a64e79aec9359ba6925c1bbd4695d7b9249c63822d9d8289b883601"
+    },
+    {
+      "kind": "last",
+      "size": 451088,
+      "sha256": "dea30e6d6751ee02e42ed2b5e2b4ba03a16d841503e82deaf432d5d98e55717e"
+    },
+    {
+      "kind": "audio",
+      "size": 77356,
+      "sha256": "d76e063943e97c756c6ecaaacdae613a38068163cca76b8c677a4731b6879dc5"
+    },
+    {
+      "kind": "audio",
+      "size": 2557844,
+      "sha256": "9b221d1956f6fd6622a7e5cf16c6728a15c1139f9bca42ce4f918d26a871d64e"
+    },
+    {
+      "kind": "export",
+      "size": 2425259,
+      "sha256": "a5777d0fc6c94f89229f80fce4838829550601b539d5059735667eb6ce646b19",
+      "codec": "h264",
+      "width": 1920,
+      "height": 1080,
+      "frames": 49,
+      "fps": "16/1",
+      "seconds": 3.0625,
+      "audio": "aac",
+      "audio_seconds": 3.0625,
+      "audible": true
+    },
+    {
+      "kind": "srt",
+      "size": 57,
+      "sha256": "51864c262146b8930ebab9d74b705f0f2b1ccfa693499282a2b5a1d8bdb2d2ae"
+    },
+    {
+      "kind": "vtt",
+      "size": 63,
+      "sha256": "92bd727ed997103f79e8b037e26fc02688f16b9e6b38db93336a2d24da8525d0"
+    }
+  ],
+  "tracks": [
+    {
+      "kind": "narration",
+      "fade_in_ms": 0,
+      "fade_out_ms": 0,
+      "volume": 1
+    },
+    {
+      "kind": "background",
+      "fade_in_ms": 200,
+      "fade_out_ms": 400,
+      "volume": 0.26
+    }
+  ]
+}

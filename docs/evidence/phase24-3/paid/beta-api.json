@@ -1,0 +1,32 @@
+{
+  "mode": "inference_api",
+  "verified_approved_campaign_accounts": 2,
+  "qa_removed_from_this_gate": true,
+  "services": {
+    "coresome-control-plane": "active",
+    "coresome-commercial": "active",
+    "coresome-gateway": "active",
+    "coresome-public-ssh": "active",
+    "coresome-public-proxyd@commercial": "active",
+    "coresome-public-proxyd@jupyter": "active",
+    "coresome-public-proxyd@public-edge-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v6": "active"
+  },
+  "backup": {
+    "verified_at": "2026-12-28T14:29:13Z",
+    "backup_sha256": "b31e11af39aca0e03bd1d31232b7478c4e4713700391a199d02bf2863486026d",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "authorized_inference_profiles": [
+    "vllm-deepseek-r1-distill-qwen-7b",
+    "vllm-qwen2.5-72b-instruct-awq",
+    "vllm-qwen3-14b-awq",
+    "vllm-qwen3-32b-awq"
+  ],
+  "protected_state_preserved": true,
+  "unauthenticated_tls_status": 401,
+  "commercial_release": "phase243-web-54c9452389ca",
+  "gateway_release": "phase243-workspace-942e36e62e5f"
+}

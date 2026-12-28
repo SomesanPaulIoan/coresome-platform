@@ -1,0 +1,29 @@
+{
+  "checked": "2026-12-28T13:59:28.099548+00:00",
+  "customers": [
+    {
+      "account": "A",
+      "verified_approved_unique": true,
+      "balance_units": 1000000000,
+      "ledger_entries": 1,
+      "promotional_entries": 0,
+      "adjustment_events": 1,
+      "exact_authorized_receipts": 1,
+      "audit_matches": true,
+      "receipt_at": "2026-12-28T13:59:10.524729+00:00",
+      "receipt_sha256": "3717bc165745fe16833336a5065576d34de06bbbafd7b62bbaa2fda9cdfdfea0"
+    },
+    {
+      "account": "B",
+      "verified_approved_unique": true,
+      "balance_units": 1000000000,
+      "ledger_entries": 1,
+      "promotional_entries": 0,
+      "adjustment_events": 1,
+      "exact_authorized_receipts": 1,
+      "audit_matches": true,
+      "receipt_at": "2026-12-28T13:59:16.153573+00:00",
+      "receipt_sha256": "6bb7593aefad8704ab7f19fd00b1e3205d320d87f9565a801978a68554217c5e"
+    }
+  ]
+}

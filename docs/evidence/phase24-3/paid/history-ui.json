@@ -1,0 +1,21 @@
+{
+  "fixture": "local history with fixed text generation",
+  "result": [
+    {
+      "width": 390,
+      "theme": "light",
+      "create_rename_reload_delete_restore": true,
+      "lock_retry": true,
+      "stale_rejected": true,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "create_rename_reload_delete_restore": true,
+      "lock_retry": true,
+      "stale_rejected": true,
+      "overflow": false
+    }
+  ]
+}

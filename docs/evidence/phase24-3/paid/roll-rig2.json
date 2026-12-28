@@ -1,0 +1,26 @@
+{
+  "source_commit": "8fca0279e349e89acfdee1cc29ec4e0810d33ce4",
+  "baseline": "0.4.48-transfer-ada",
+  "release": "0.4.50-media-ada",
+  "activated": true,
+  "archive_sha256": "9fddc83f90964c9eb9f0cb3494d8456dd47075ba2f318122140f1e6e783ba74a",
+  "changed_sha256": {
+    "coresome/__init__.py": "68f9f16c1a81518eef40af9f2fdf84c312114d9a625c1329a20a26dcd5c18786",
+    "coresome/application_server.py": "3b913e187bac6a88674131c785a59c2ebe2d172989a6eedbb5e66a54660051c6",
+    "coresome/creator_capabilities.py": "cff9cfbfa3b0c4202a1027bae314b9eabfdce1174146e92f7ee8c4565c718ceb",
+    "coresome/creator_queue.py": "6d8330d2ad15f134e34065f10ec7ce3016a1b690096f85fe1eaa03d3eda99f66",
+    "coresome/workloads.py": "be3fc2a71d2e879eef589ebf4b407f950df41c6dab46382e246cb9cc3e7b7801",
+    "coresome/creator_portability.py": "e8665788acda6270da89ecad0e3039a35c9f185a9ab58b8bd4980f84d44182cc"
+  },
+  "customer_access": false,
+  "backup": {
+    "verified_at": "2026-12-28T14:51:53Z",
+    "backup_sha256": "4f41bafbcb6a168d8c4536c955b9af347d798f2606c6753fd36a2a31aadb7228",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "agent_online": true,
+  "rig": "rig2",
+  "uninterrupted_miners": 5,
+  "power_limits_unchanged": true
+}

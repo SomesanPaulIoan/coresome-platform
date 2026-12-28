@@ -1,0 +1,34 @@
+{
+  "asset_digests_match": 8,
+  "source": "wan22-t2v-a14b-fp8",
+  "destination": "wan22-i2v-a14b-fp8",
+  "scene_length": 49,
+  "editor_default": [
+    81,
+    49
+  ],
+  "checked_project_fields": [
+    "title",
+    "instruction",
+    "characters",
+    "visual_guide",
+    "language",
+    "platform",
+    "export_options"
+  ],
+  "checked_scene_fields": [
+    "visual_prompt",
+    "negative_prompt",
+    "length",
+    "caption",
+    "caption_start_ms",
+    "caption_end_ms",
+    "subject",
+    "environment",
+    "lighting",
+    "camera",
+    "continuity",
+    "fit"
+  ],
+  "original_settings_and_origin_preserved": true
+}

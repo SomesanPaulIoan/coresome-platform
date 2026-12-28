@@ -1,0 +1,15 @@
+{
+  "started_at": "2026-12-28T15:04:19.987Z",
+  "checks": {
+    "instance_detail_recovered_dropped_get": true,
+    "short_expiry_mobile": true,
+    "inference_access_mobile_axe": true,
+    "inference_access_create_revoke_and_no_secret_on_reload": true,
+    "no_page_errors": true
+  },
+  "failures": [],
+  "propagation_ms": null,
+  "fallback_ms": null,
+  "completed_at": "2026-12-28T15:04:24.195Z",
+  "passed": true
+}
