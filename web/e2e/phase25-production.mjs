@@ -57,15 +57,15 @@ try{
   await page.goto(origin+"/apps/video");
   const card=page.locator(".creator-tiers article").filter({hasText:"Creator Studio Essential"});
   await expect(card).toHaveCount(1);
-  await expect(card.locator("select option:checked")).toContainText("1 × RTX 4090");
+  await card.getByRole("radio",{name:/1 × RTX 4090/}).check();
   const signed=page.waitForResponse(r=>r.url().includes("/api/v1/public/pricing/quote?")&&r.request().method()==="GET");
-  await card.getByRole("link",{name:/Review signed quote/}).click();
+  await card.getByRole("link",{name:/Launch Creator Studio/}).click();
   const q=await (await signed).json();
   assert(q.quote_signature&&q.signature_expires_at>Date.now()/1000+10&&q.gpu_model.endsWith("RTX 4090"));
   assert.equal(q.totals.per_hour_usd,.35);assert.equal(q.configuration.gpu_count,1);
   assert.equal(q.template_id,"comfyui-video");
   await expect(page.locator(".review-summary h2")).toContainText("TI2V 5B");
-  const start=page.getByRole("button",{name:/Launch workspace/});
+  const start=page.getByRole("button",{name:/Confirm and launch/});
   await expect(start).toBeEnabled();
   await page.getByLabel("Instance name").fill(name);
   stage="launch";

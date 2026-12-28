@@ -1,8 +1,8 @@
 # Creator Studio projects and exports
 
-Open [Video Generation](/apps/video). Choose **Creator Studio Essential** for short clips, image animation and connected scenes with TI2V. Choose **Creator Studio Pro** for larger A14B models. Both tiers include the editor. Check the model in the hardware selector before you rent. T2V starts with text. I2V needs an image for its first shot.
+Open [Video Generation](/apps/video). Choose **Creator Studio Essential** for short clips, image animation and connected scenes with TI2V. Choose **Creator Studio Pro** for larger A14B models. Both tiers include the editor. Select hardware first. Choose a generation model after opening the project.
 
-Select a configuration, review its signed quote, then launch the workspace. An occupied setup stays visible until capacity returns. **Recommended** compares measured value for the same workload. **Fastest measured** compares speed. **Lowest hourly price** compares the available rates for that model. When measurements cannot be compared, speed and value labels are omitted.
+Choose **Launch Creator Studio** to review the signed quote. Confirm the price and hardware before deployment. An occupied setup stays visible until capacity returns. **Best value** compares measured work per dollar. **Fastest** compares speed on the same workload. When measurements cannot be compared, speed and value labels are omitted.
 
 The signed quote fixes the selected hardware and hourly rate. The meter runs for all READY time, including editing and idle time. Check the stop and storage terms before confirming. The available models and native durations depend on the exact workspace. Existing single-model rentals retain that model. Opening the editor or another project does not start a rental.
 
@@ -12,7 +12,7 @@ Sign in before choosing hardware. Look for **Multitrack editor** on the configur
 
 1. Choose **Projects**, start or open a project, and give it a name. Wait for **Saved**. In **Generate**, choose a model, enter your prompt, and check the native size and duration. Choose whether to insert the result or keep an alternative in **Media**. Use **Storyboard** to plan a sequence before approving generation.
 2. Select a clip in the monitor, timeline or **Media** and choose **Generate next scene**. Check the first or last reference frame, describe what changes and choose a duration. The handoff uses the source take. Check the thumbnail after a trim. For an independent shot, choose a text model. For an image animation, select **Use as reference** on an image.
-3. If the Pro offer lists all three Wan models, start with T2V-A14B, continue with I2V-A14B and choose TI2V 5B for a later take. These models load one at a time in the same rental. **Queue** shows the current operation and lets you cancel. The 49-frame landscape continuation takes about 3.06 seconds to play with I2V and 2.04 seconds with TI2V. Generation takes longer. An unavailable model cannot be added by changing a prompt.
+3. On either Pro configuration, start with T2V-A14B, continue with I2V-A14B and choose TI2V 5B for a later take. These models load one at a time in the same rental. **Queue** shows the current operation and lets you cancel. The 49-frame landscape continuation takes about 3.06 seconds to play with I2V and 2.04 seconds with TI2V. Generation takes longer. An unavailable model cannot be added by changing a prompt.
 4. Drag media to the timeline. Drag the middle of a clip to move it or the edges to trim. Use the ruler to seek, the arrows to step one frame and **S** to split. Choose **Undo** to reverse an edit. On an incoming clip, set **Cross dissolve** in frames. Leave it at zero for a cut. Source media stay in the library.
 5. On **Audio**, select an available voice, preview it and generate narration with captions. For music, describe an original instrumental and choose **Generate soundtrack**. Available lengths are 10, 30 and 60 seconds. Matching a shorter project or clip trims the take. For **Generate sound effect**, describe a supported sound such as surf, wind, rain, birds or footsteps. Choose a length from 1 to 60 seconds and an intensity. The local language model directs a synthesizer.
 6. Listen in **Media**. Use **Regenerate** for another take. **Add audio** places a clip on the music or effects track. Use **Add as ambience** for a background effect. Set gain and fades in the inspector. Overlap the end of one sound and the start of the next with opposite fades to crossfade. Use mute and solo to check the mix.
@@ -24,17 +24,17 @@ Return to **Projects** after a refresh or Stop/Start. A stopped workspace may st
 
 ## Compare qualified Creator Studio video configurations
 
-The table lists the starting video model on each configuration. Signed-in offers list any additional models and audio tools. For same-rental switching on four 4090s or five 5080s, look for the Pro choice listing T2V, I2V and TI2V together. An individual model listing offers only that model.
+Choose one hardware package. Both Pro options include Wan 2.2 T2V-A14B FP8, I2V-A14B FP8 and TI2V 5B. Choose the model for each shot inside the editor. Switching loads the next model on the same GPUs and keeps the project and rate unchanged.
 
-| Model | GPU configuration | Native generation | Final-frame continuation | Hourly rate |
+| Tier | Hardware | Native generation | Final-frame continuation | Hourly rate |
 | --- | --- | --- | --- | ---: |
-| Wan 2.2 TI2V 5B | 1 × RTX 4080 SUPER | 49 frames at 24 fps, landscape or vertical | Available | $0.20 |
-| Wan 2.2 TI2V 5B | 1 × RTX 5080 | 49 or 81 frames at 24 fps, landscape or vertical | Available | $0.27 |
-| Wan 2.2 TI2V 5B | 1 × RTX 4090 | 24 fps and 49–81 frames on qualified canvases | Available | $0.35 |
-| Wan 2.2 T2V-A14B FP8 | 4 × RTX 4090 | 16 fps and 49–321 frames on qualified canvases | Text prompts | $1.40 |
-| Wan 2.2 T2V-A14B FP8 | 5 × RTX 5080 | 832 × 480, 49 or 81 frames at 16 fps | Text prompts | $1.35 |
-| Wan 2.2 T2V-A14B FP8 | 6 × RTX 5080 | 832 × 480, 49 or 81 frames at 16 fps | Text prompts | $1.62 |
-| Wan 2.2 I2V-A14B FP8 | 5 × RTX 5080 | 832 × 480 or 480 × 832, 49 frames at 16 fps | Available, first clip needs an image | $1.35 |
+| Essential | 1 × RTX 4080 SUPER | TI2V, 49 frames at 24 fps | TI2V | $0.20 |
+| Essential | 1 × RTX 5080 | TI2V, 49 or 81 frames at 24 fps | TI2V | $0.27 |
+| Essential | 1 × RTX 4090 | TI2V, 49–81 frames on qualified canvases at 24 fps | TI2V | $0.35 |
+| Pro | 5 × RTX 5080 | T2V, 49 or 81 frames at 16 fps | I2V or TI2V | $1.35 |
+| Pro | 4 × RTX 4090 | T2V, 49–321 frames on qualified canvases at 16 fps | I2V or TI2V | $1.40 |
+
+On Pro, the additional I2V and TI2V models support 49-frame shots at 832 × 480. I2V runs at 16 fps and TI2V at 24 fps. Existing standalone rentals retain their original profiles.
 
 The signed quote confirms the current rate and included resources. Storyboard and voice-over use the existing rental. No additional Ollama workspace or GPU rental is needed.
 

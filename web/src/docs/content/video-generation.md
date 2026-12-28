@@ -1,31 +1,31 @@
 # Video generation with Wan
 
-Open [Video Generation](/apps/video) and choose Creator Studio Essential or Creator Studio Pro. Choose hardware by hourly price. Check the models listed below the price before launching. Eligible accounts can use **Wan 2.2 TI2V 5B** on a single RTX 4080 SUPER, RTX 5080 or RTX 4090 for text and reference images. **Wan 2.2 T2V-A14B FP8** has qualified text-to-video setups on four RTX 4090s, five RTX 5080s and six RTX 5080s. Review the signed quote to confirm pricing and capacity. All qualified Creator Studio video profiles share [projects, storyboard, voices and export controls](/docs/creator-studio-projects). The separate Wan 2.1 guided workflow produces short WebM clips.
+Open [Video Generation](/apps/video). Choose **Creator Studio Essential** for Wan 2.2 TI2V 5B on a single RTX 4080 SUPER, RTX 5080 or RTX 4090. Choose **Creator Studio Pro** on five RTX 5080s or four RTX 4090s to also use Wan 2.2 T2V-A14B FP8 and I2V-A14B FP8. Both tiers include the [multitrack editor](/docs/creator-studio-projects), ACE-Step instrumental music, environmental sound synthesis and narration in five languages. Select hardware, choose **Launch Creator Studio**, then review the signed rate and confirm. Only approved accounts can launch.
 
 ## Generate a premium landscape clip
 
-In Creator Studio Pro, choose a **Wan 2.2 T2V-A14B FP8** configuration. Compare the available four-, five- and six-GPU offers, then review the signed quote for your chosen configuration. Open **Creator Studio**, describe the shot and select **Generate clip**. The measured preset uses 20 sampling steps and produces 49 frames at 16 fps, for about 3.06 seconds per clip. Choose the 832 × 480 native canvas with **Custom** or use the centered 832 × 468 landscape export.
+In either Pro workspace, open **Generate** and choose **Wan 2.2 T2V-A14B FP8**. Describe the shot and select **Generate clip**. The measured preset uses 20 sampling steps and produces 49 frames at 16 fps, for about 3.06 seconds per clip. Choose the 832 × 480 native canvas with **Custom** or use the centered 832 × 468 landscape export.
 
 On the four-RTX 4090 profile, choose **Vertical** for the measured 81-frame preset. It generates natively at 480 × 832 and exports at 468 × 832 for exact 9:16. At 16 fps it plays for about 5.06 seconds. One measured render took 446 seconds including model load and output verification. The same profile offers **Landscape** choices of 49, 81 or 121 frames. These play for 3.06, 5.06 and 7.56 seconds. All three use 832 × 480 native frames and an exact 832 × 468 export. The measured 121-frame job took 823 seconds.
 
-For one long take, open **Continuous shot** and choose the canvas first. The selected duration appears above the native choices. On four RTX 4090s, choose **16:9 Landscape** for 7.56 seconds or **16:9 HD** for 3.06 seconds at native 720p. Look for the frame count before you start. With five or six RTX 5080s, the text model offers 49 or 81 landscape frames. The I2V model on five RTX 5080s remains at 49 frames per take.
+For one long take, open **Continuous shot** and choose the canvas first. The selected duration appears above the native choices. On four RTX 4090s, choose **16:9 Landscape** for 7.56 seconds or **16:9 HD** for 3.06 seconds at native 720p. Look for the frame count before you start. With five RTX 5080s, the text model offers 49 or 81 landscape frames. The I2V model on five RTX 5080s remains at 49 frames per take.
 
 The **9:16 Compact** preset, where offered, fits a longer native clip by using a smaller canvas. It produces 161 native frames at 384 × 672 and exports at 378 × 672. At 16 fps the clip plays for about 10.06 seconds. The measured render and verification took 631 seconds.
 
 The **16:9 HD** preset uses a native 1280 × 720 canvas. Its measured 49-frame render and verification took 770 seconds and produced about 3.06 seconds at 16 fps. Resizing a lower-resolution export is a separate processing option.
 
-Studio can assemble separately prompted T2V-A14B scenes into an MP4. Choose an image-to-video profile to start from a reference or continue from the last frame. When the signed-in offer lists multiple models, change **Generation model** inside the same project. Choose **Generate next scene** on a selected clip to use a supported reference frame. Only models listed for your rental can run there. Before running a long project, use the hourly rate in your quote and allow time for loading, sampling and encoding. The [measured T2V-A14B render](/docs/compute-benchmarks#guided-video-generation) took roughly four minutes including application processing.
+Select the clip in the timeline and choose **Generate next scene**. Use the ending frame to continue the shot. On Pro, switch to I2V-A14B inside the same project. On Essential, TI2V handles both text and image references. Allow time for loading, sampling and encoding. The [measured T2V-A14B render](/docs/compute-benchmarks#guided-video-generation) took roughly four minutes including application processing.
 
 ## Animate a reference with Wan 2.2 I2V-A14B
 
-Choose **Wan 2.2 I2V-A14B FP8** in [Video Generation](/apps/video) to check availability for the five-RTX 5080 setup. In Creator Studio, upload an image and describe how the subject or camera should move. The model generates 49 frames at 16 fps with 20 sampling steps. Native sizes are 832 × 480 and 480 × 832. The vertical preset exports 468 × 832 at 9:16.
+In **Generate** inside either Pro workspace, choose **Wan 2.2 I2V-A14B FP8**. Select a reference image or a frame from another clip. Describe how the subject or camera should move. The model generates 49 landscape frames at 16 fps with 20 sampling steps. Its native canvas is 832 × 480. Older standalone image deployments may also offer a vertical preset.
 
 In Studio, select an image for the first scene and choose **Continue from previous scene** for later scenes. Review the timeline before sending it to the queue. A two-scene sequence produces about 6.13 seconds at the model's native frame rate. For faster iterations and the validated 15–60 second workflows, choose Wan 2.2 TI2V 5B.
 
 ## Generate your first MP4
 
-1. Set up Wan 2.2 TI2V 5B from [Video Generation](/apps). Review the GPU and included resources, then deploy. Select **Open Creator Studio** when the instance is ready.
-2. In **Generate** or the earlier **Simple** view, describe the subject, environment and motion. For example, “A slow glide over a teal river toward layered alpine mountains at amber sunrise.”
+1. Select **Creator Studio Essential** or **Pro** in [Video Generation](/apps/video). Review the GPU and included resources, then confirm deployment. Open Studio and choose TI2V 5B.
+2. In **Generate**, describe the subject, environment and motion. For example, “A slow glide over a teal river toward layered alpine mountains at amber sunrise.”
 3. Choose an aspect ratio and a duration. Select **Generate clip**. You can add another request while the first one runs.
 4. In the queue, select **Preview** or download the MP4. The preview shows the clip’s dimensions, frame count, frame rate, duration, size, date and settings. The MP4 uses silent H.264 at 24 fps.
 

@@ -533,10 +533,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(HTTPStatus.OK, self.service.public_apps())
                 return
             if path == "/api/v1/workspace/models":
-                self.send_json(HTTPStatus.OK, self.service.workspace_models(self._auth(True)))
+                self.send_json(HTTPStatus.OK, self.service.workspace_models(self._auth(True), studio_only=query.get("view") == "studio"))
                 return
             if path == "/api/v1/public/models":
-                self.send_json(HTTPStatus.OK, self.service.public_models())
+                self.send_json(HTTPStatus.OK, self.service.public_models(studio_only=query.get("view") == "studio"))
                 return
             if path.startswith("/api/v1/public/models/"):
                 parts = path.split("/")

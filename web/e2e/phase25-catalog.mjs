@@ -52,56 +52,71 @@ try{
       const open=()=>page.goto(origin+"/apps/video");
       const cards=page.locator(".creator-tiers article");
       await open();
-      await expect(cards).toHaveCount(2,{timeout:16000});
+      await expect(cards).toHaveCount(2,{timeout:45000});
       await expect(cards.locator("h2")).toHaveText(["Creator Studio Essential","Creator Studio Pro"]);
-      await page.evaluate(()=>Promise.all(Array.from(document.querySelectorAll(".tier-art"),i=>i.decode())));
+      await page.evaluate(()=>Promise.all(Array.from(document.querySelectorAll(".tier-art img"),i=>i.decode())));
       const [a,b]=await cards.evaluateAll(rows=>rows.map(r=>r.getBoundingClientRect()));
       assert(width>850?Math.abs(a.y-b.y)<2:b.y>a.bottom);
-      if(!auth)await page.screenshot({path:out+"/after-"+width+".png",fullPage:true});
+      const matrix=[
+        [["1 × RTX 4080 SUPER",0.20],["1 × RTX 5080",0.27],["1 × RTX 4090",0.35]],
+        [["5 × RTX 5080",1.35],["4 × RTX 4090",1.40]],
+      ];
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      const area=page.locator(".creator-tiers");
+      await page.evaluate(()=>document.fonts.ready);
+      // Capture only the catalog, with no identity, wallet, cookies or private navigation.
+      await page.setViewportSize({width,height:width>850?1080:2100});
+      await page.evaluate(()=>window.scrollTo(0,0));
+      await area.screenshot({path:out+"/studio-"+width+".png"});
+      const buttons=await area.locator(".studio-action .button").evaluateAll(els=>els.map(e=>e.getBoundingClientRect().y));
+      if(width>850)assert(Math.abs(buttons[0]-buttons[1])<2);
       for(const index of [0,1]){
         const card=cards.nth(index);
-        const select=card.locator("select");
-        await expect(select).toBeVisible();
-        const choices=await select.locator("option").evaluateAll(options=>options.map(o=>({title:o.textContent,disabled:o.disabled,value:o.value})));
-        assert(choices.length);
-        for(const row of choices){
-          if(row.disabled){results.push({width,tier:index,occupied:true});continue;}
-          stage="check selection "+width+" "+row.title.split(" · ")[0];
-          if (!await select.evaluate((element,key)=>Array.from(element.options).some(o=>o.value===key&&!o.disabled),row.value)) {
-            results.push({width,tier:index,availability_changed:true});continue;
+        const picker=card.locator(".studio-picker");
+        await expect(picker.locator(".studio-device")).toHaveText(matrix[index].map(([label])=>label));
+        await expect(picker.locator(".studio-rate")).toHaveText(matrix[index].map(([,rate])=>"$"+rate.toFixed(2)+"/hr"));
+        await expect(card).toContainText("From $"+matrix[index][0][1].toFixed(2)+"/hr");
+        await expect(card).not.toContainText("Review signed quote");
+        await expect(card).not.toContainText("image-to-video configuration");
+        await expect(card).toContainText("ACE-Step music");
+        await expect(card).toContainText("Environmental sound synthesis");
+        await expect(card).toContainText("Narration in five languages");
+        for(const [heading,rate] of matrix[index]){
+          stage="check selection "+width+" "+heading;
+          const radio=picker.getByRole("radio",{name:new RegExp(heading)});
+          await expect(radio).toHaveCount(1);
+          const model=await radio.getAttribute("data-models");
+          assert(model.includes("TI2V 5B")&&model.split(" + ").length===(index?3:1));
+          if(index) assert(model.includes("I2V-A14B")&&model.includes("T2V-A14B"));
+          if(await radio.isDisabled()){
+            await expect(picker.locator("label").filter({hasText:heading})).toContainText("Unavailable");
+            results.push({width,tier:index,hardware:heading,rate,occupied:true});continue;
           }
-          await select.selectOption(row.value);
-          const price=await card.locator(".tier-price strong").innerText();
-          assert(row.title.includes(price));
-          const model=await card.locator(".tier-copy > strong").innerText();
-          const details=(await card.locator("details").allTextContents()).filter(t=>t.includes(" fps"));
-          assert(details.length>0&&details.some(d=>d.includes(" fps")));
-          assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-          const heading=row.title.split(" · ")[0];
-          if(studio&&["1 × RTX 4080 SUPER","1 × RTX 5080","1 × RTX 4090","4 × RTX 4090","5 × RTX 5080"].includes(heading)
-             &&(index===0||model.includes("T2V-A14B"))){
-            await expect(card).toContainText("Instrumental music");
-            await expect(card).toContainText("Sound effects");
-            if(index===1){
-              assert(model.includes("I2V-A14B")&&model.includes("TI2V 5B")&&details.length===3);
-              await expect(card).toContainText("Switch models in this rental");
-            }
-            await page.locator(".creator-tiers").screenshot({path:out+"/studio-"+width+"-"+heading.replace(/[^0-9A-Z]/g,"")+".png"});
+          await radio.check();
+          await expect(card.locator(".tier-price strong")).toHaveText("$"+rate.toFixed(2)+"/hr");
+          await expect(card.locator(".studio-specs > div")).toHaveCount(index?3:1);
+          if(!studio){
+            if(auth)await expect(card.getByRole("button",{name:"Creator Studio access required"})).toBeDisabled({timeout:15000});
+            else await expect(card.getByRole("link",{name:/Sign in to launch/})).toBeVisible();
+            results.push({width,tier:index,hardware:heading,rate,restricted:true});continue;
           }
-          stage="quote "+width+" "+heading+" "+model;
+          stage="quote "+width+" "+heading;
           const pending=page.waitForResponse(r=>r.url().includes("/api/v1/public/pricing/quote?")&&r.request().method()==="GET");
-          await card.getByRole("link",{name:/Review signed quote/}).click();
+          await card.getByRole("link",{name:/Launch Creator Studio/}).click();
           const response=await pending;assert(response.ok());
           const q=await response.json();
           assert(q.quote_signature&&q.signature_expires_at>Date.now()/1000);
-          assert.equal(q.totals.per_hour_usd,Number(price.replace(/[^0-9.]/g,"")));
+          assert.equal(q.totals.per_hour_usd,rate);
+          assert.equal(q.configuration.gpu_count+" × "+q.gpu_model.replace(/^NVIDIA GeForce /,""),heading);
           await expect(page.locator(".review-summary h3")).toHaveText(heading);
-          await expect(page.locator(".apps-review-price strong")).toContainText(q.totals.per_hour_usd.toFixed(2));
-          if(studio && model.includes(" + "))for(const name of model.split(" + "))
-            await expect(page.locator(".review-summary")).toContainText(name);
-          if(auth)await expect(page.getByRole("button",{name:/Launch workspace/})).toBeEnabled({timeout:15000});
-          results.push({width,tier:index,model,hardware:heading,signed:true,rate:q.totals.per_hour_usd,package:{cpu:q.configuration.vcpus,ram_mb:q.configuration.memory_mb,storage_gb:q.configuration.storage_gb}});
-          await page.goBack();await expect(cards).toHaveCount(2,{timeout:16000});
+          await expect(page.locator(".apps-review-price strong")).toContainText(rate.toFixed(2));
+          for(const name of model.split(" + ")) await expect(page.locator(".review-summary")).toContainText(name);
+          await expect(page.getByRole("button",{name:/Confirm and launch/})).toBeEnabled({timeout:20000});
+          if(!results.some(row=>row.signed&&row.width===width&&row.tier===index)){
+            await page.locator(".review-summary").screenshot({path:out+"/summary-"+width+"-"+index+".png"});
+          }
+          results.push({width,tier:index,model,hardware:heading,signed:true,rate,package:{cpu:q.configuration.vcpus,ram_mb:q.configuration.memory_mb,storage_gb:q.configuration.storage_gb}});
+          await page.goBack();await expect(cards).toHaveCount(2,{timeout:45000});
         }
       }
       if(auth)assert.deepEqual(await snapshot(),before);

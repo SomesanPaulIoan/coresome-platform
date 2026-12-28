@@ -100,31 +100,24 @@ try{
   const cards=page.locator(".creator-tiers article");
   await expect(cards).toHaveCount(2);
   const card=cards.filter({hasText:"Creator Studio "+tier});
-  const select=card.locator("select");
-  const matcher=essential?"TI2V":"T2V-A14B";
-  const choices=select.locator("option").filter({hasText:count+" × "+gpu});
-  await expect(choices.first()).toBeAttached();
-  const choice=(await choices.first().getAttribute("data-models"))
-    ? choices.and(select.locator('option[data-models*="'+matcher+'"]')).first()
-    : choices.filter({hasText:matcher}).first();
-  await expect(choice).toBeAttached();
-  assert(!await choice.isDisabled());
-  if(!essential) {
-    const models=await choice.getAttribute("data-models")||await choice.textContent();
-    assert(models.includes("I2V-A14B")&&models.includes("TI2V"));
-  }
-  await select.selectOption(await choice.getAttribute("value"));
-  await expect(card).toContainText("Instrumental music");
-  await expect(card).toContainText("Sound effects");
+  const choice=card.locator(".studio-picker label").filter({hasText:count+" × "+gpu});
+  await expect(choice).toHaveCount(1);
+  const input=choice.getByRole("radio");
+  const models=await input.getAttribute("data-models");
+  assert(models.includes("TI2V"));
+  if(!essential)assert(models.includes("I2V-A14B")&&models.includes("T2V-A14B"));
+  await input.check();
+  await expect(card).toContainText("ACE-Step music");
+  await expect(card).toContainText("Environmental sound synthesis");
   await page.waitForTimeout(1200);
   const signed=page.waitForResponse(r=>r.url().includes("/api/v1/public/pricing/quote?")&&r.request().method()==="GET");
-  await card.getByRole("link",{name:/Review signed quote/}).click();
+  await card.getByRole("link",{name:/Launch Creator Studio/}).click();
   const q=await (await signed).json();
   assert(q.quote_signature&&q.signature_expires_at>Date.now()/1000+10&&q.gpu_model.endsWith(gpu));
   assert.equal(q.totals.per_hour_usd,film?.rate??(essential?.35:mode==="blackwell"?1.35:1.40));assert.equal(q.configuration.gpu_count,count);
   assert.equal(q.template_id,"comfyui-video");
   await expect(page.locator(".review-summary h2")).toContainText(essential?"TI2V":"T2V-A14B");
-  const start=page.getByRole("button",{name:/Launch workspace/});
+  const start=page.getByRole("button",{name:/Confirm and launch/});
   await expect(start).toBeEnabled();
   await page.getByLabel("Instance name").fill(name);
   record("launch");

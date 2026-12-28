@@ -279,6 +279,8 @@ export type ApplicationCatalogResponse = {
 
 export type ModelConfiguration = {
   creative_workspace?: {
+    studio_package?: boolean;
+    hardware_available?: boolean;
     editor?: string;
     music?: boolean;
     effects?: boolean;

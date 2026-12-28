@@ -25,7 +25,10 @@ from coresome.alerting import (
     validate_settings,
 )
 from coresome.common import utc_iso
-from coresome.creator_capabilities import catalog_workspace, compact_workspace, editor_contract, profile_enabled
+from coresome.creator_capabilities import (
+    catalog_workspace, compact_workspace, complete_studio_package, editor_contract,
+    profile_enabled, studio_comparison, studio_package,
+)
 from coresome.inference_profiles import inference_enabled_for, matched_profile
 from coresome.database import Database
 from coresome.included_resources import (
@@ -4412,7 +4415,7 @@ class CommercialService:
         policy_row: sqlite3.Row,
         capacity_index: dict[str, Any],
         pricing_rows: dict[str, sqlite3.Row],
-        studio_user: str | None = None,
+        studio_user: str | None = None, studio_only: bool = False,
     ) -> tuple[list[dict[str, Any]], list[str]]:
         candidates: list[dict[str, Any]] = []
         unavailable: list[str] = []
@@ -4442,10 +4445,17 @@ class CommercialService:
             if not offer:
                 continue
             count = config["gpu_count"]
+            # Admission may temporarily exclude the entire host. Count only real
+            # inventory for display, never pass this count into live qualification.
+            visible_count = sum(
+                1 for gpu in overview.get("gpus", [])
+                if gpu.get("host_id") == config["host_id"] and gpu.get("model") == config["gpu_model"]
+                and self._studio_display_gpu(gpu)
+            ) if studio_only else 0
             if count > min(
                 max(
                     int(offer.get("max_gpu_count") or 0),
-                    int(offer.get("hardware_qualified_count") or 0),
+                    int(offer.get("hardware_qualified_count") or 0), visible_count,
                 ),
                 self._template_max_gpu_count(template),
             ):
@@ -4515,7 +4525,7 @@ class CommercialService:
                 policy_row=policy_row,
                 capacity_index=capacity_index,
                 required_gpu_model=str(config["gpu_model"]),
-                check_availability=False,
+                check_availability=False, studio_display=studio_only,
             )
             if not structural_decision.qualified:
                 unavailable.append(structural_decision.reason)
@@ -4530,7 +4540,16 @@ class CommercialService:
                         self._model_cache_entry_ready(host_cache.get(key), revision)
                         for key, revision in cache_revisions.items()
                     )
-            if compact_workspace(config["host_id"], model["id"], count) and not (grant or {}).get("creator_editor"):
+            if studio_only:
+                package = studio_package(self.config, config["host_id"], model["id"], count,
+                                         structural_decision.contract(dict(template)))
+                if not package:
+                    continue
+                cache_ready = cache_ready and all(
+                    self._model_cache_entry_ready(host_cache.get(key), revision)
+                    for key, revision in package[1].items()
+                )
+            elif compact_workspace(config["host_id"], model["id"], count) and not (grant or {}).get("creator_editor"):
                 continue
             live_decision = self._evaluate_template_decision(
                 connection=None,
@@ -4571,10 +4590,13 @@ class CommercialService:
                 availability_reason = ""
             studio = catalog_workspace(config["host_id"], config["gpu_model"], count, model["id"],
                                        cache_revisions, cache_ready, grant=grant) if config["template_id"] == "comfyui-video" else None
+            if studio_only:
+                studio = studio_comparison(package, cache_ready, complete_studio_package(package, grant))
+                studio["hardware_available"] = available_now
             # Compare only the identical cold, seeded production workload. The
             # legacy row and all outstanding quote snapshots remain untouched.
             if (config["id"] == "mc-phase3d-comfyui-video-wan22-ti2v-5b-rig2-4090-single"
-                    and (grant or {}).get("creator_editor")):
+                    and (studio_only or (grant or {}).get("creator_editor"))):
                 config = {**config, "benchmarks": {
                     "width": 832, "height": 480, "frames": 49, "steps": 20, "fps": 24,
                     "benchmark_protocol": "wan22-5b-614275-832x480-49f-20steps-cold",
@@ -4639,21 +4661,21 @@ class CommercialService:
             )
         return candidates, unavailable
 
-    def public_models(self) -> dict[str, Any]:
+    def public_models(self, *, studio_only=False) -> dict[str, Any]:
         """Return model-first recommendations backed by live exact qualification."""
         overview = self._catalog_overview()
         offers = self._build_offers(overview)
-        return self._public_models(overview, offers)
+        return self._public_models(overview, offers, studio_only=studio_only)
 
-    def workspace_models(self, auth):
+    def workspace_models(self, auth, *, studio_only=False):
         """Personalized catalog without changing the public cache, quote or scheduler."""
         user = self._require_user(auth, deploy=True)
         overview = self._catalog_overview()
-        return self._public_models(overview, self._build_offers(overview), studio_user=user["id"])
+        return self._public_models(overview, self._build_offers(overview), studio_user=user["id"], studio_only=studio_only)
 
     def _public_models(
         self, overview: dict[str, Any], offers: list[dict[str, Any]], *, model_id: str | None = None,
-        studio_user: str | None = None,
+        studio_user: str | None = None, studio_only: bool = False,
     ) -> dict[str, Any]:
         offer_by_id = {offer["id"]: offer for offer in offers}
         connection = self._connection()
@@ -4725,6 +4747,8 @@ class CommercialService:
         models: list[dict[str, Any]] = []
         for row in model_rows:
             model = self._model_catalog_public(row)
+            if studio_only and model["template_id"] != "comfyui-video":
+                continue
             template = templates.get(model["template_id"])
             candidates: list[dict[str, Any]] = []
             unavailable_reasons: list[str] = []
@@ -4742,8 +4766,16 @@ class CommercialService:
                     policy_row=policy_row,
                     capacity_index=capacity_index,
                     pricing_rows=pricing_rows,
-                    studio_user=studio_user,
+                    studio_user=studio_user, studio_only=studio_only,
                 )
+            if studio_only:
+                if not candidates:
+                    continue
+                # One physical choice per tier. An occupied row stays in the catalog.
+                groups = {}
+                for item in sorted(candidates, key=lambda c: (not c["available"], c["hourly_usd"], c["id"])):
+                    groups.setdefault((item["gpu_model"], item["gpu_count"]), item)
+                candidates = list(groups.values())
             supported_models = set(model["supported_gpu_models"])
             for offer in (
                 offers
@@ -4974,6 +5006,12 @@ class CommercialService:
                 and candidates
             )
             rank_configurations(candidates)
+            if studio_only:
+                for item in candidates:
+                    if not item["creative_workspace"].get("editor"):
+                        item.update(available=False, availability_status="temporarily_unavailable",
+                                    availability_reason="Creator Studio access required." if studio_user
+                                    else "Sign in to check access.")
             disabled_reason = ""
             available_candidates = [
                 item for item in candidates if item.get("available") is True
@@ -5713,6 +5751,13 @@ class CommercialService:
         snapshot["mixed_rate_total_gpu_hour_usd"] = round(total_rate, 8)
         return snapshot, selected_uuids, components
 
+    @staticmethod
+    def _studio_display_gpu(gpu):
+        # A thermal hold affects scheduling, not the published hardware profile.
+        return bool(gpu.get("commercial_qualified") or (
+            not gpu.get("operator_quarantine") and (gpu.get("thermal") or {}).get("blocked") is True
+        ))
+
     def _evaluate_template_decision(
         self,
         *,
@@ -5730,6 +5775,7 @@ class CommercialService:
         preferred_gpu_uuids: list[str] | None = None,
         required_gpu_model: str | None = None,
         check_availability: bool = True,
+        studio_display: bool = False,
     ) -> TemplateQualificationDecision:
         host_id = str(offer["host_id"])
         mixed_offer = self._is_mixed_offer(offer)
@@ -5762,6 +5808,7 @@ class CommercialService:
             and (
                 str(gpu.get("uuid")) in available_rentable
                 if check_availability
+                else self._studio_display_gpu(gpu) if studio_display
                 else bool(gpu.get("commercial_qualified"))
             )
         ]
@@ -11472,6 +11519,10 @@ class CommercialService:
             model_configuration_id = str(
                 payload.get("model_configuration_id") or ""
             ).strip()
+            require_studio = payload.get("require_creator_studio", False)
+            if not isinstance(require_studio, bool) or (require_studio and (
+                    template_id != "comfyui-video" or not model_id or not model_configuration_id)):
+                raise ValidationError("Select an exact Creator Studio workspace.")
             ssh_key_id = str(payload.get("ssh_key_id") or "")
             gpu_count = int(payload.get("gpu_count"))
             storage_gb = int(payload.get("storage_gb") or 0)
@@ -12334,6 +12385,12 @@ class CommercialService:
                     qualification_contract = editor_contract(
                         self.config, user["id"], offer["host_id"], model_id, gpu_count, qualification_contract,
                     )
+                    if require_studio and not complete_studio_package(
+                        studio_package(self.config, offer["host_id"], model_id, gpu_count, qualification_contract),
+                        qualification_contract,
+                    ):
+                        raise ServiceError(409, "MODEL_CONFIGURATION_UNAVAILABLE",
+                                           "This Creator Studio package changed. Review hardware and access again.")
                     if (compact_workspace(offer["host_id"], model_id, gpu_count)
                             and not qualification_contract.get("creator_editor")):
                         raise ServiceError(409, "MODEL_CONFIGURATION_UNAVAILABLE",

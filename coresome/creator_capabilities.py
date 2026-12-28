@@ -450,3 +450,52 @@ def catalog_workspace(host, gpu_model, count, model_id, revisions, cache_ready, 
                         result[key] = True
         return result
     return None
+
+
+def studio_package(config, host, model_id, count, contract):
+    """Describe a released hardware package. This never issues an editor grant."""
+    policy = config.get("creator_editor")
+    profile = {"host": host, "model": model_id, "gpu_count": count}
+    if (not isinstance(policy, dict) or policy.get("release") != EDITOR_RELEASE
+            or policy.get("bundle") != EDITOR_RELEASE or not isinstance(policy.get("profiles"), list)
+            or profile not in policy["profiles"] or contract.get("template_id") != "comfyui-video"
+            or contract.get("gpu_count") != count or not _signed_creative_runtime(contract)):
+        return None
+    scope = next((s for s in AUDIO_IMAGES if (s.host, s.model_id, s.count) == (host, model_id, count)
+                  and contract.get("gpu_model") == "NVIDIA GeForce " + s.gpu
+                  and (contract.get("image_digest"), contract.get("registry_digest")) in s.runtime_images
+                  and contract.get("registry_digest") == AUDIO_IMAGES[s]), None)
+    pins = contract.get("cache_revisions")
+    if not scope or not isinstance(pins, dict) or not all(pins.get(k) == v for k, v in scope.caches):
+        return None
+    required = dict(scope.caches)
+    if scope in PRO_WORKSPACES:
+        required.update((I2V_WEIGHTS, WAN_CACHE))
+    for release in (MUSIC_RELEASES, EFFECT_RELEASES):
+        key, revision, digest = release[scope]
+        if digest != contract["registry_digest"]:
+            return None
+        required[key] = revision
+    if any(key in pins and pins[key] != revision for key, revision in required.items()):
+        return None
+    return scope, required
+
+
+def complete_studio_package(package, grant):
+    if not package or not grant or grant.get("creator_editor") != EDITOR_RELEASE:
+        return False
+    scope, required = package
+    return ((scope not in PRO_WORKSPACES or SWITCHING_RELEASES.get(scope) == (creator_wan_i2v.MODEL, WAN))
+            and all(grant["cache_revisions"].get(k) == v for k, v in required.items()))
+
+
+def studio_comparison(package, ready, granted):
+    """Return display capabilities only, separate from the deployment authority."""
+    scope, _ = package
+    rows = model_registry(scope.renderer, (scope.renderer, *SWITCHING_RELEASES.get(scope, ())),
+                          lambda _: ready, device=scope.gpu)
+    fields = ("id", "name", "fps", "text_to_video", "image_conditioning", "native_sizes")
+    return {"tier": "Pro" if scope in PRO_WORKSPACES else "Essential",
+            "models": [{key: row[key] for key in fields} for row in rows],
+            "music": True, "effects": True, "studio_package": True,
+            **({"editor": EDITOR_RELEASE} if granted else {})}
