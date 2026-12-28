@@ -18,6 +18,8 @@ Sign in before choosing hardware. Look for **Multitrack editor** on the configur
 6. Listen in **Media**. Use **Regenerate** for another take. **Add audio** places a clip on the music or effects track. Use **Add as ambience** for a background effect. Set gain and fades in the inspector. Overlap the end of one sound and the start of the next with opposite fades to crossfade. Use mute and solo to check the mix.
 7. Add a title or a caption and set its position, size, timing and opacity. Import an authorized transparent PNG and use **Add logo**. Preview the full sequence with **Space**. Choose **Export MP4**, set the output name, aspect, resolution, frame rate and captions, then **Queue MP4**. Exporting a smaller source at 1080p enlarges it. Download the finished video from **Queue**.
 
+On larger screens, drag a divider to give the preview, inspector or timeline more space. Focus a divider and press an arrow key for a smaller adjustment. On narrow screens, open **Inspector** to edit the selected clip.
+
 Return to **Projects** after a refresh or Stop/Start. A stopped workspace may still incur storage charges. Permanent termination deletes workspace files. Download the finished video and any sources you want to keep. Use the account-bound transfer option where offered.
 
 ## Compare qualified Creator Studio video configurations
@@ -26,6 +28,8 @@ The table lists the starting video model on each configuration. Signed-in offers
 
 | Model | GPU configuration | Native generation | Final-frame continuation | Hourly rate |
 | --- | --- | --- | --- | ---: |
+| Wan 2.2 TI2V 5B | 1 × RTX 4080 SUPER | 49 frames at 24 fps, landscape or vertical | Available | $0.20 |
+| Wan 2.2 TI2V 5B | 1 × RTX 5080 | 49 or 81 frames at 24 fps, landscape or vertical | Available | $0.27 |
 | Wan 2.2 TI2V 5B | 1 × RTX 4090 | 24 fps and 49–81 frames on qualified canvases | Available | $0.35 |
 | Wan 2.2 T2V-A14B FP8 | 4 × RTX 4090 | 16 fps and 49–321 frames on qualified canvases | Text prompts | $1.40 |
 | Wan 2.2 T2V-A14B FP8 | 5 × RTX 5080 | 832 × 480, 49 or 81 frames at 16 fps | Text prompts | $1.35 |
@@ -99,12 +103,12 @@ The long-form export limit is three hours and 4 GiB, subject to your workspace q
 
 ## Keep your work when changing instances
 
-When **Transfer project** appears in Studio, you can move a saved project between eligible workspaces on your own account. The Founding Beta route uses Wan 2.2 T2V-A14B FP8 on four RTX 4090s and Wan 2.2 I2V-A14B FP8 on five RTX 5080s. Check both workspaces before relying on this route. An older instance may lack the transfer controls.
+When **Transfer project** appears in Studio, you can move a saved project between eligible workspaces on your own account. In the unified editor, open **Storyboard** to find this control. Choose a destination with a compatible native canvas, frame rate and scene lengths. The 24 fps TI2V projects and the 16 fps A14B projects have different canvas requirements. Check both workspaces before relying on this route. An older instance may lack the transfer controls.
 
 1. Save your project. Under **Transfer project**, choose **Prepare project download** and download the `.csproject` file. Keep this private file safe. It contains prompts, settings and media.
 2. Open the destination workspace yourself. The transfer never rents hardware. Both running workspaces accrue their own READY time. Stopped storage can still incur charges.
 3. Choose **Import from this account**, select the file and review the notices. Choose **Import reviewed project**. A repeat import opens the existing copy. After an interrupted upload, retry with the intact original.
-4. Check your timeline, references, narration, captions and the latest saved MP4 in export history. Only the current timeline and latest delivery travel with the project. Save other variants separately. Keep the original until you verify the copy.
+4. Check your timeline, reference frames, narration, captions and transitions. The archive carries timeline sources and edits. Current workspaces also include the latest completed render and available generation settings for linked music and effects. Earlier archives can lack those details. Save a separate copy of the final MP4 and any unused alternatives. Keep the original until you verify the copy.
 
 A 49-frame 832 × 480 landscape scene fits both profiles. The new-scene default can change during import. Existing clips keep their lengths. If a canvas or scene length is incompatible, use a matching workspace. For another take on I2V, supply a reference or use **Extend video** on the imported clip. The model uses the final frame as an image condition. Motion continuity can vary.
 

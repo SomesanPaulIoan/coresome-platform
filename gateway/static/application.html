@@ -525,6 +525,16 @@
     .cut-head:before {content:"";position:absolute;top:0;left:-6px;border:5px solid transparent;border-top:9px solid #ff8569}
     .cut-detail {grid-row:6;padding:3px 12px;border-top:1px solid var(--border);font-size:11px}
     .cut-notices {grid-row:3;max-height:105px;overflow:auto}
+    .cut #creator-activity:not(:empty) {display:flex;align-items:center;padding:6px 12px;border:0;border-bottom:1px solid var(--border);border-radius:0}
+    .cut #creator-activity .work-progress {flex:1;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center}
+    .cut #creator-activity .work-progress strong {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .cut #creator-activity progress {grid-column:1/-1;grid-row:2;height:4px}
+    .cut #creator-activity button {flex:none}
+    @media(max-width:860px) {
+      .cut #creator-activity .work-progress {grid-template-columns:minmax(0,1fr);gap:3px}
+      .cut #creator-activity [data-eta] {display:none}
+      .cut #creator-activity button {min-height:42px}
+    }
     .cut-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px}
     .cut-grid.list {grid-template-columns:1fr}
     .cut-asset {display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px;border:1px solid var(--border);border-radius:9px;overflow-wrap:anywhere}
@@ -534,9 +544,6 @@
     .cut-room .cut .cut-transport select {padding:2px 6px;max-width:72px}
     .cut-inspect-toggle {display:none}
     .cut .cut-monitor {position:relative}
-    .cut-room .cut .cut-work {position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:2;display:flex;gap:8px;align-items:center;max-width:90%;background:#101827ee;border:1px solid #536985;color:#fff;box-shadow:0 2px 6px #0003}
-    .cut-work span {overflow:hidden;text-overflow:ellipsis}
-    .cut-work progress {width:64px;height:7px;accent-color:#59a4fd}
     .cut-grip {position:absolute;z-index:3;touch-action:none;cursor:col-resize;top:0;bottom:0;width:8px}
     .cut-grip:after {content:"";position:absolute;background:var(--muted);opacity:.48;inset:calc(50% - 16px) 3px;border-radius:4px}
     .cut-grip:is(:focus-visible,:hover,:active):after {background:var(--blue);opacity:1;inset:0 2px}
@@ -549,8 +556,6 @@
     .cut-room .cut-left details[open].cut-fields>label {margin-block:8px}
     .cut-room .cut-left textarea {font-weight:400;line-height:1.45;min-height:84px}
     @media(max-width:1020px) {.cut-grip {display:none}}
-    @media(max-width:700px) {.cut-room .cut .cut-work {top:11px}}
-    @media(prefers-reduced-motion:reduce) {.cut-work progress:indeterminate {display:none}}
     .cut-left,.cut-inspector {scrollbar-gutter:stable}
     .cut-room .cut .cut-nav button:focus-visible {outline-offset:-2px}
     @media(max-width:1020px) {

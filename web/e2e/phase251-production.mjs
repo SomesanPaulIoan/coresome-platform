@@ -4,7 +4,7 @@ import {join,resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {chromium,expect} from "@playwright/test";
 import {customer,logout,get} from "./phase24-3-customer.mjs";
-import {campaigns,pack} from "./phase252-films.mjs";
+import {campaigns,pack,transfer} from "./phase252-films.mjs";
 import {randomUUID} from "node:crypto";
 import assert from "node:assert/strict";
 import {setTimeout as wait} from "node:timers/promises";
@@ -101,13 +101,17 @@ try{
   await expect(cards).toHaveCount(2);
   const card=cards.filter({hasText:"Creator Studio "+tier});
   const select=card.locator("select");
-  const choice=select.locator("option").filter({hasText:count+" × "+gpu})
-    .filter({hasText:essential?"TI2V":"T2V-A14B"}).first();
+  const matcher=essential?"TI2V":"T2V-A14B";
+  const choices=select.locator("option").filter({hasText:count+" × "+gpu});
+  await expect(choices.first()).toBeAttached();
+  const choice=(await choices.first().getAttribute("data-models"))
+    ? choices.and(select.locator('option[data-models*="'+matcher+'"]')).first()
+    : choices.filter({hasText:matcher}).first();
   await expect(choice).toBeAttached();
   assert(!await choice.isDisabled());
   if(!essential) {
-    await expect(choice).toContainText("I2V-A14B");
-    await expect(choice).toContainText("TI2V");
+    const models=await choice.getAttribute("data-models")||await choice.textContent();
+    assert(models.includes("I2V-A14B")&&models.includes("TI2V"));
   }
   await select.selectOption(await choice.getAttribute("value"));
   await expect(card).toContainText("Instrumental music");
@@ -192,6 +196,16 @@ try{
   assert(retained.ok() && (await retained.body()).equals(readFileSync(join(out,film?"Film.mp4":"First-Light.mp4"))));
   report.project_and_media_restored=true;
   await studio.screenshot({path:join(out,"reopened.png")});
+  if(film&&process.env.CORESOME_QA_FOREIGN)
+    await transfer(studio,out,report,record,process.env.CORESOME_QA_FOREIGN,true);
+  if(film&&process.env.CORESOME_QA_TRANSFER)
+    await transfer(studio,out,report,record,process.env.CORESOME_QA_TRANSFER);
+  if(film&&process.env.CORESOME_QA_ADDITIONAL){
+    const extra={}, folder=join(out,"additional");
+    mkdirSync(folder,{recursive:true});
+    await transfer(studio,folder,extra,record,process.env.CORESOME_QA_ADDITIONAL);
+    report.additional_transfer=extra.transfer;
+  }
   await studio.close();
   await studio.video().saveAs(join(out,"recovery.webm"));
   record("customer acceptance passed");

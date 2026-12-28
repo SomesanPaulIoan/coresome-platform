@@ -89,7 +89,64 @@ export async function pack(studio,out,report,record) {
   assert(m.project.composition.videos.length>=report.jobs.filter(j=>j.file.startsWith("scene")).length);
   assert(report.jobs.filter(j=>j.file.startsWith("scene")||["score.wav","surf.wav"].includes(j.file))
     .every(j=>m.files.some(x=>x.sha256===j.sha256)));
-  report.archive={bytes:raw.length,sha256:hash(raw),files:m.files.length,items:m.project.composition.edit.clips.length};
+  report.archive={bytes:raw.length,sha256:hash(raw),files:m.files.length,
+    audio_recipes:m.project.export_options.generated_audio?.length??0,
+    delivery:m.project.delivery?m.files[m.project.delivery.file].sha256:null,items:m.project.composition.edit.clips.length};
   await studio.screenshot({path:join(out,"portable.png")});
   record("verified project hashes");
+}
+
+// Upload through the same file picker as a customer. A valid signature from
+// another QA account must fail before the import confirmation can be used.
+export async function transfer(studio,out,report,record,source,foreign=false) {
+  const raw=readFileSync(source), expected=inspectArchive(raw);
+  const control=id=>studio.locator("#creator-transfer"+id);
+  await studio.locator(".cut-nav").getByRole("button",{name:"Storyboard",exact:true}).click();
+  await expect(control("")).toBeVisible({timeout:15000});
+  if(!await control("-file").isVisible())await control("").locator("summary").click();
+  const post=action=>studio.waitForResponse(r=>r.request().method()==="POST"&&
+      new URL(r.url()).pathname.endsWith("/portable/"+action),{timeout:140000});
+  record(foreign?"check foreign archive denial":"inspect same-owner archive");
+  const [check]=await Promise.all([post("inspect"),control("-file").setInputFiles({
+    name:"project-"+hash(raw).slice(0,12)+".csproject",mimeType:"application/octet-stream",buffer:raw})]);
+  await expect(control("-file")).toBeEnabled({timeout:30000});
+  if(foreign){
+    assert([400,403,404,409,422].includes(check.status()));
+    await expect(control("-confirm")).not.toBeVisible();
+    report.rejected_foreign=check.status();
+    record("foreign archive rejected");
+    return;
+  }
+  report.inspect_status=check.status();
+  assert(check.ok());
+  await expect(control("-confirm")).toBeVisible();
+  await studio.screenshot({path:join(out,"import-review.png")});
+  record("import full project");
+  const [result]=await Promise.all([post("import"),control("-confirm").click()]);
+  report.import_status=result.status();
+  assert(result.ok()&&!(await result.json()).existing);
+  const name=studio.getByLabel("Project name",{exact:true});
+  await expect(name).toHaveValue(expected.project.title,{timeout:35000});
+  await expect(control("-file")).toBeEnabled({timeout:30000});
+  await expect(studio.locator('[data-track="video"] [data-clip]').first()).toBeVisible();
+  await studio.screenshot({path:join(out,"imported.png")});
+  await control("-export").click();
+  const link=control("-status").locator("a");
+  await expect(link).toBeVisible({timeout:80000});
+  const [file]=await Promise.all([studio.waitForEvent("download",{timeout:90000}),link.click()]);
+  const path=join(out,"Restored.csproject");
+  await file.saveAs(path);
+  const after=inspectArchive(readFileSync(path));
+  assert.deepEqual(after.files,expected.files);
+  assert.deepEqual(after.project.composition,expected.project.composition);
+  assert.deepEqual(after.project.delivery,expected.project.delivery);
+  assert.deepEqual(after.project.export_options.generated_audio,expected.project.export_options.generated_audio);
+  await name.fill(expected.project.title+" · Reopened");await name.blur();
+  await expect(studio.locator("#creator-save-state")).toHaveText("Saved",{timeout:20000});
+  report.transfer={source:hash(raw),from:expected.profile.gpu,to:after.profile.gpu,
+    files:after.files.length,items:after.project.composition.edit.clips.length,
+    identical_media:true,identical_edit:true,editable:true,
+    audio_recipes:after.project.export_options.generated_audio?.length??0,
+    delivery:after.project.delivery?after.files[after.project.delivery.file].sha256:null};
+  record("verified restored media and edit decisions");
 }

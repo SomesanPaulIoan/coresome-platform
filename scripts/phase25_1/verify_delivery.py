@@ -81,7 +81,7 @@ def verify(folder):
             tracks[name] = score(path)
             results[name] = dict(seconds=len(tracks[name])/48000)
             continue
-        final = name == "First-Light.mp4"
+        final = name in ("First-Light.mp4", "Film.mp4")
         item, first, end = decode(path, final)
         assert job["output_frames"] == item["frames"]
         if job["conditioned"]:
@@ -103,11 +103,13 @@ def verify(folder):
                 item["audio_only_tail_verified"] = True
             else:
                 assert item["identical_pairs"] == item["trailing_black_frames"] == 0
-            if receipt.get("mode","founder") == "founder":
-                assert 30 <= item["seconds"] <= 60 and len(names) >= 6
+            if receipt.get("mode","founder") in ("founder", "summit", "tide"):
+                tide = receipt.get("mode") == "tide"
+                low, high = (20, 30) if tide else (30, 60)
+                assert low <= item["seconds"] <= high and len(names) >= 6
                 # Check that each independently generated signal is in the delivered mix
                 # at its edited source offset. Skip fade boundaries and AAC padding.
-                for source, trim in (("score.wav", 3), ("surf.wav", 0)):
+                for source, trim in (("score.wav", 1 if tide else 3), ("surf.wav", 0)):
                     reference = tracks[source][trim*48000:][:len(data)]
                     audio = data[:len(reference)]
                     r = float(np.corrcoef(reference[96000:-144000].ravel(), audio[96000:-144000].ravel())[0,1])
@@ -115,7 +117,7 @@ def verify(folder):
                     assert r > .025, "Verify timeline placement of "+source
         previous = end
         results[name] = item
-    assert receipt["final_export"] and {"score.wav", "surf.wav", "First-Light.mp4"} <= names
+    assert receipt["final_export"] and {"score.wav", "surf.wav"} <= names and len(names & {"Film.mp4", "First-Light.mp4"}) == 1
     return results
 
 

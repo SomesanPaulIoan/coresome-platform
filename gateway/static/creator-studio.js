@@ -697,7 +697,8 @@
             settings.edit.interpolate && "frame interpolation",
             settings.edit.audio?.length && "audio mix",
           ].filter(Boolean).join(", ") : "";
-          const title = [settings.title, job.kind === "timeline" ? "Timeline export" : name, job.operation || queueStatus(job), effects].filter(Boolean).join(" · ");
+          const operation = job.cancel_requested ? "Cancelling" : job.operation || queueStatus(job);
+          const title = [job.kind === "timeline" ? "Timeline export" : name, operation, effects, settings.title].filter(Boolean).join(" · ");
           const activeWork = activity(title, {started:job.started_at || job.created_at, done:steps?.step, total:steps?.steps, unit:steps?.unit || "denoising steps"});
           if (job.started_at && job.estimated_seconds > 0 && !job.cancel_requested && job.state !== "queued") {
             const remaining = node("small");

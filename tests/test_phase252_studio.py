@@ -106,3 +106,27 @@ class EssentialQualification(unittest.TestCase):
             self.assertEqual(proof["frames"], 49)
             self.assertGreater(proof["generation_seconds"], 0)
         self.assertEqual(caps.capability(caps.WAN, studio=True, device="RTX 4080 SUPER")["fixed_steps"], 20)
+
+    def test_promotion_preserves_scope_and_existing_transfers(self):
+        from scripts.phase25_2.promote import promoted, trials
+        from scripts.phase25_2.release import profiles
+        current = dict(allow_account_ids=["beta1","beta2"], enabled=True,
+                       profiles=profiles([caps.ESSENTIAL_4090]))
+        before = {"commercial":json.dumps(dict(creator_editor=current, creator_portability=current,
+                                                other_feature=current)).encode(),
+                  "gateway":json.dumps(dict(creator_portability=current)).encode()}
+        after = promoted(before)
+        self.assertEqual(promoted(after),after)
+        for role, raw in after.items():
+            settings=json.loads(raw)
+            self.assertEqual(settings["creator_portability"]["allow_account_ids"],current["allow_account_ids"])
+            self.assertEqual(len(settings["creator_portability"]["profiles"]),5)
+            if role=="gateway":
+                self.assertNotIn("creator_editor",settings)
+            else:
+                self.assertEqual(settings["other_feature"],current)
+                self.assertEqual(settings["creator_editor"]["allow_account_ids"],current["allow_account_ids"])
+                self.assertEqual(settings["creator_editor"]["profiles"],current["profiles"]+profiles(caps.ESSENTIAL_16))
+        for bad in [[],[dict(open_usage_usd=.01)],[dict(open_usage_usd=0,final_state="READY")]]:
+            with self.assertRaises(RuntimeError):
+                trials(bad)

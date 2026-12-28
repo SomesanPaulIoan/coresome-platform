@@ -225,7 +225,14 @@
 .tier-copy select, .tier-picks button { background:var(--surface); color:inherit; border:1px solid var(--border); border-radius:9px; padding:10px; min-width:0; max-width:100%; cursor:pointer }
 .tier-picks { display:flex; gap:6px; flex-wrap:wrap }
 .tier-picks button { font-size:.8rem; padding:8px }
-.tier-picks button:is(:hover,[aria-pressed=true]) { border-color:var(--blue); background:color-mix(in srgb,var(--blue) 8%,transparent) }
+.tier-picks button:hover { border-color:var(--blue) }
+.tier-picks button[aria-pressed=true] { border-color:var(--blue); background:color-mix(in srgb,var(--blue) 20%,var(--surface)); font-weight:650 }
+.tier-copy :is(button,select,summary):focus-visible { outline:2px solid var(--blue); outline-offset:3px }
+@media(max-width:480px) {
+  .tier-copy { padding:16px }
+  .tier-picks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px }
+  .tier-picks button { padding:6px 2px; min-height:44px; font-size:.75rem; overflow-wrap:anywhere }
+}
 .creator-tiers .tier-only { font-size:.84rem; line-height:34px; color:var(--muted); margin:0 }
 .tier-price span { font-size:.86rem }
 .creator-tiers .tier-price { justify-content:space-between }

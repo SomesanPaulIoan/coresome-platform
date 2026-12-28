@@ -1,6 +1,6 @@
 # Video generation with Wan
 
-Open [Video Generation](/apps/video) and choose Creator Studio Essential or Creator Studio Pro. The configuration selector lists each supported model and its current hourly price. **Wan 2.2 TI2V 5B** on one RTX 4090 is the fast Creator Studio option for text and reference images. **Wan 2.2 T2V-A14B FP8** has qualified text-to-video setups on four RTX 4090s, five RTX 5080s and six RTX 5080s. Review the signed quote to confirm pricing and capacity. All qualified Creator Studio video profiles share [projects, storyboard, voices and export controls](/docs/creator-studio-projects). The separate Wan 2.1 guided workflow produces short WebM clips.
+Open [Video Generation](/apps/video) and choose Creator Studio Essential or Creator Studio Pro. Choose hardware by hourly price. Check the models listed below the price before launching. Eligible accounts can use **Wan 2.2 TI2V 5B** on a single RTX 4080 SUPER, RTX 5080 or RTX 4090 for text and reference images. **Wan 2.2 T2V-A14B FP8** has qualified text-to-video setups on four RTX 4090s, five RTX 5080s and six RTX 5080s. Review the signed quote to confirm pricing and capacity. All qualified Creator Studio video profiles share [projects, storyboard, voices and export controls](/docs/creator-studio-projects). The separate Wan 2.1 guided workflow produces short WebM clips.
 
 ## Generate a premium landscape clip
 
@@ -41,9 +41,9 @@ In Studio, select an image for the first scene and choose **Continue from previo
 | Portrait 3:4 | 672 × 896 | 672 × 896 | Native |
 | Cinema ≈2.39:1 | 832 × 480 | 832 × 348 | Center crop |
 
-Choose **Vertical** for YouTube Shorts, Instagram Reels or TikTok. Leave space around the edge of the subject for the export crop. **Custom** accepts the three measured native canvases in the table. Manual 672 × 896 uses the same native canvas as Portrait 3:4.
+Choose **Vertical** for YouTube Shorts, Instagram Reels or TikTok. Leave space around the edge of the subject for the export crop. Check the native size list for the selected GPU. **Custom** accepts only the listed canvases. The 672 × 896 profile requires the 4090. Manual 672 × 896 uses the same native canvas as Portrait 3:4.
 
-A 49-frame clip plays for about **2.04 seconds**. The 480 × 832 native canvas also offers 81 frames, or **3.38 seconds**. Both use the native 24 fps rate. Create longer videos by adding scenes. Studio supports up to 30 scenes per project, subject to your storage and available runtime. Advanced MP4 export can interpolate eligible short clips to 60 fps after generation.
+A 49-frame clip plays for about **2.04 seconds**. On the 5080, landscape and vertical both offer 81 frames or **3.38 seconds**. The 4090 offers 81 frames on its vertical canvas. The 4080 SUPER uses 49 frames in either orientation. Both use the native 24 fps rate. Create longer videos by adding scenes. Studio supports up to 30 scenes per project, subject to your storage and available runtime. Advanced MP4 export can interpolate eligible short clips to 60 fps after generation.
 
 Each model has its own native clip lengths. At 16 fps, a 49-frame A14B clip runs for 3.06 seconds. A sequence of clips can play for much longer than a single generation. Check the timeline for assembled playback duration and the clip settings for native frames and resolution.
 

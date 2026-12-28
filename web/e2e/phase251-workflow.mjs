@@ -143,6 +143,26 @@ export async function create({studio:s,out,report,title,record,wait,pending,film
     const file="scene-"+String(n+1).padStart(2,"0")+".mp4";
     if(report.jobs.some(x=>x.file===file))continue;
     const [model,follow,prompt]=shots[n];
+    // On ambiguous POST delivery, reconcile the visible queue before touching
+    // Generate again. Only one matching take on this exact test project can resume.
+    if(film&&report.errors.some(e=>e.stage==="compose "+file||e.stage.startsWith(file+" · "))){
+      const queue=await read("queue");
+      const project=queue.projects.find(p=>p.title===title);
+      assert(project);
+      const found=queue.jobs.filter(j=>j.settings.project_id===project.id&&j.settings.seed===film.seed+n
+        &&j.settings.renderer===model&&j.kind==="video");
+      if(found.length){
+        assert.equal(found.length,1);
+        const j=found[0];
+        if(!pending.id)Object.assign(pending,{id:j.id,file,start:j.created_at*1000,phases:[]});
+        assert.equal(pending.id,j.id);
+        record("resume existing take "+file);
+        await submit("jobs",()=>{throw Error("Never replay an accepted take");},file);
+        await expect(room.locator(".cut-detail")).toContainText("/ "+(n+1)+" clips",{timeout:30000});
+        await clips.nth(n).click();
+        continue;
+      }
+    }
     record("compose "+file);
     await click("Generate",nav);
     if(follow)await click("Generate next scene",room.locator(".cut-monitor"));
@@ -244,7 +264,7 @@ export async function create({studio:s,out,report,title,record,wait,pending,film
     await set("Start frame",0);await set("Clip gain",.3);await set("Length (frames)",quick?(film?.count===1?90:76):report.mode==="tide"?570:510);
     await set("Fade in",22);await set("Fade out",44);report.ambience=true;
   }
-  if(report.mode==="essential"){
+  if(["essential","glass"].includes(report.mode)){
     for(const [kind,route,source] of [["Soundtrack","soundtrack","score.wav"],["Effect","effect","surf.wav"]]){
       const file="alternate-"+source;
       if(report.jobs.some(job=>job.file===file))continue;
@@ -258,7 +278,7 @@ export async function create({studio:s,out,report,title,record,wait,pending,film
       await expect(room.locator(".cut-asset").filter({hasText:kind+"-"})).toHaveCount(2,{timeout:25000});
     }
   }
-  if((report.mode==="essential"||film?.voice||film&&quick)&&!report.voice) {
+  if((report.mode==="essential"||film)&&!report.voice&&!report.previewed_languages) {
     await click("Audio",nav);
     const voices=s.locator("#creator-narration-voice");
     const available=await voices.locator("option").evaluateAll(options=>options.map(o=>o.value));
@@ -279,14 +299,18 @@ export async function create({studio:s,out,report,title,record,wait,pending,film
       report.voices.push(voice);
       await wait(3400);
     }
-    await voices.selectOption(available.find(v=>v.startsWith("en_")));
-    await s.locator("#creator-narration-text").fill(film?.voice??"First light.");
-    await s.locator("#creator-narration-captions").check();
-    await click("Generate scene narration");
-    await expect(room.locator('[data-track="voice"] [data-clip]').first()).toBeVisible({timeout:30000});
-    await expect(room.locator('[data-track="caption"] [data-clip]').first()).toBeVisible();
-    report.voice=true;
-    await s.screenshot({path:join(out,"voice.png")});
+    if(report.mode==="tide"){
+      report.previewed_languages=true;
+    }else{
+      await voices.selectOption(available.find(v=>v.startsWith("en_")));
+      await s.locator("#creator-narration-text").fill(film?.voice??"First light.");
+      await s.locator("#creator-narration-captions").check();
+      await click("Generate scene narration");
+      await expect(room.locator('[data-track="voice"] [data-clip]').first()).toBeVisible({timeout:30000});
+      await expect(room.locator('[data-track="caption"] [data-clip]').first()).toBeVisible();
+      report.voice=true;
+      await s.screenshot({path:join(out,"voice.png")});
+    }
   }
   if(report.mode==="recovery"&&!report.mixer) {
     record("verify mixer controls");

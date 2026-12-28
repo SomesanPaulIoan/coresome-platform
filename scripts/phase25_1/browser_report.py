@@ -15,13 +15,15 @@ def load(path):
     return json.loads(path.read_bytes())
 
 
-def report(directory, ledger):
+def report(directory, ledger, *, films=False):
     # Two accounts may reach READY in the opposite order to browser startup.
     # Require the correct hardware, ledger debit and actual generation window.
     summaries = []
     remaining = list(ledger)
-    for folder in sorted(directory.glob("demo[0-9]*")):
-        if not folder.is_dir() or not folder.name.removeprefix("demo").isdigit():
+    for folder in sorted(directory.iterdir() if films else directory.glob("demo[0-9]*")):
+        if films and not (folder/"receipt.json").is_file():
+            continue
+        if not folder.is_dir() or not films and not folder.name.removeprefix("demo").isdigit():
             continue
         data = load(folder/"receipt.json")
         if data.get("launches") != 1:
@@ -42,7 +44,7 @@ def report(directory, ledger):
                 or any(not i["billed"] for i in row["intervals"])):
             raise ValueError("Verify the final usage snapshots.")
         decoded = verify(folder) if data.get("final_export") else {}
-        output = decoded.get("First-Light.mp4", {})
+        output = decoded.get("Film.mp4" if films else "First-Light.mp4", {})
         recovered = data.get("project_and_media_restored", False)
         restoration = folder/"restored-timeline.json"
         if restoration.exists():
@@ -56,6 +58,8 @@ def report(directory, ledger):
                      and {"ace-step-1.5-turbo", "coresome-foley-qwen3-v1"}.issubset(engines)
                      and any(j["conditioned"] for j in jobs) and data.get("edited") and data.get("previewed"))
         summaries.append(dict(
+            **(dict(gpu=data["gpu"], archive=data.get("archive"), transfer=data.get("transfer"),
+                    additional_transfer=data.get("additional_transfer"), foreign_denied=data.get("rejected_foreign"), storage_and_compute=row["intervals"]) if films else {}),
             trial=row["trial"], mode=data.get("mode", "founder"), count=count, rate=data["rate"], editor=row["editor"],
             signed=data["signed"], launches=data["launches"], final_state=data["final_state"], open_usage_usd=0,
             ready_seconds=row["ready_seconds"], ready_intervals=row["ready_intervals"],
@@ -76,5 +80,6 @@ def report(directory, ledger):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--films",action="store_true")
     args = parser.parse_args()
-    print(json.dumps(report(args.directory, load(args.directory/"meter.json")), indent=2))
+    print(json.dumps(report(args.directory, load(args.directory/"meter.json"),films=args.films), indent=2))

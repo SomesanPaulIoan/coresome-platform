@@ -547,8 +547,12 @@ function WorkspaceCard({ tier, rows }: { tier: "Essential" | "Pro"; rows: Worksp
             {!current && <option value="" disabled>Offer changed · select again</option>}
             {rows.map(row => {
               const hardware = row.configuration.hardware;
-              return <option key={row.key} value={row.key} disabled={!hardware.available}>
-                {hardwareName(row.configuration)} · {description(row)} · {hardware.location} · {formatUsd(hardware.hourly_usd,2)}/hr
+              const models = row.configuration.model?.creative_workspace?.models;
+              const variant = tier === "Essential" ? "" : models && models.length > 1
+                ? ` · ${models.length} models` : row.option.id.includes("i2v") ? " · Image" : " · Text";
+              return <option key={row.key} value={row.key} disabled={!hardware.available}
+                data-models={description(row)} title={description(row) + " · " + hardware.location}>
+                {hardwareName(row.configuration)} · {formatUsd(hardware.hourly_usd,2)}/hr{variant}
                 {!hardware.available && " · " + (hardware.availability_reason || "Occupied")}
               </option>;
             })}
@@ -578,7 +582,10 @@ function WorkspaceCard({ tier, rows }: { tier: "Essential" | "Pro"; rows: Worksp
           </details>)}
           {!(h.creative_workspace?.models ?? fallbackProfiles).some(m => m.image_conditioning) &&
             <small>For an image reference or connected shots, choose an image-to-video configuration.</small>}
-          {current === best && <small>Best measured value for {optionName(current.option)} · {measured(current.configuration)}</small>}
+          {current === best && <details>
+            <summary>Best measured value for {optionName(current.option)}</summary>
+            <p>{measured(current.configuration)}</p>
+          </details>}
           <small>{h.gpu_count > 1 ? h.vram_per_gpu_gb+" GiB per GPU · "+h.aggregate_vram_gb+" GiB distributed" : h.vram_per_gpu_gb+" GiB GPU memory"} · {h.location}</small>
           <small>{h.included_vcpus} vCPU · {h.included_memory_gib} GiB RAM · {h.included_storage_gib} GiB SSD</small>
         </> : <p role="alert">Your selection changed. Choose a configuration again.</p>}

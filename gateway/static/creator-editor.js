@@ -161,15 +161,9 @@
     divider(left,"Creation panel width","--cut-left","left");
     divider(right,"Inspector width","--cut-right","right");
     divider(rail,"Timeline height","--cut-height","bottom",true);
-    const work=command(monitor,"",()=>pane("Queue"),"cut-work");
-    work.hidden=true;
-    const meter=make("progress",work,"");
-    meter.setAttribute("aria-label","Current job");
-    const workText=make("span",work,"");
     function progress(snapshot) {
       const jobs=snapshot.jobs.filter(j=>["generating","preparing","encoding","queued"].includes(j.state));
       const current=jobs.find(j=>j.state!=="queued")||jobs[0];
-      work.hidden=!current;
       const emptyTitle=empty.querySelector("strong"),emptyHint=empty.querySelector("span");
       if(!current) {
         emptyTitle.textContent="Start with a shot";
@@ -177,15 +171,6 @@
         return;
       }
       const task=current.cancel_requested?"Cancelling":current.operation||current.state;
-      const stats=current.cancel_requested?null:current.progress;
-      const measured=stats&&stats.steps>0&&stats.step>=0&&stats.step<=stats.steps;
-      if(measured) {meter.max=stats.steps;meter.value=stats.step;}
-      else meter.removeAttribute("value");
-      const seconds=Math.max(0,Math.floor(Date.now()/1000-(current.started_at||current.created_at)));
-      const phase=measured?" · "+stats.step+"/"+stats.steps+(stats.unit==="frames"?" frames":" steps"):"";
-      workText.textContent=task+phase+(Number.isFinite(seconds)?" · "+clock(seconds).split(".")[0]:"")+
-        (jobs.length>1?" · "+(jobs.length-1)+" waiting":"");
-      work.title=workText.textContent+" · Open queue";
       emptyTitle.textContent=task;
       emptyHint.textContent=current.settings?.title||models.find(m=>m.id===current.settings?.renderer)?.name||"Open Queue for details";
     }

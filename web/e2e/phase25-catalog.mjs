@@ -32,7 +32,7 @@ try{
       } else if(!live) {
         await page.goto(origin+"/apps/video");
         await expect(page.locator("main h1")).toBeVisible();
-        await page.waitForSelector('a[href*="/apps/video/comfyui-video-"]');
+        await expect(page.locator('.creator-tiers article')).toHaveCount(2,{timeout:35000});
         await page.screenshot({path:out+"/before-"+width+".png",fullPage:true});
       }
       stage="load candidate";
@@ -74,11 +74,11 @@ try{
           const price=await card.locator(".tier-price strong").innerText();
           assert(row.title.includes(price));
           const model=await card.locator(".tier-copy > strong").innerText();
-          const details=await card.locator("details").allTextContents();
+          const details=(await card.locator("details").allTextContents()).filter(t=>t.includes(" fps"));
           assert(details.length>0&&details.some(d=>d.includes(" fps")));
           assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
           const heading=row.title.split(" · ")[0];
-          if(studio&&["1 × RTX 4090","4 × RTX 4090","5 × RTX 5080"].includes(heading)
+          if(studio&&["1 × RTX 4080 SUPER","1 × RTX 5080","1 × RTX 4090","4 × RTX 4090","5 × RTX 5080"].includes(heading)
              &&(index===0||model.includes("T2V-A14B"))){
             await expect(card).toContainText("Instrumental music");
             await expect(card).toContainText("Sound effects");
@@ -86,7 +86,7 @@ try{
               assert(model.includes("I2V-A14B")&&model.includes("TI2V 5B")&&details.length===3);
               await expect(card).toContainText("Switch models in this rental");
             }
-            await page.locator(".creator-tiers").screenshot({path:out+"/studio-"+width+"-"+heading[0]+".png"});
+            await page.locator(".creator-tiers").screenshot({path:out+"/studio-"+width+"-"+heading.replace(/[^0-9A-Z]/g,"")+".png"});
           }
           stage="quote "+width+" "+heading+" "+model;
           const pending=page.waitForResponse(r=>r.url().includes("/api/v1/public/pricing/quote?")&&r.request().method()==="GET");
@@ -100,7 +100,7 @@ try{
           if(studio && model.includes(" + "))for(const name of model.split(" + "))
             await expect(page.locator(".review-summary")).toContainText(name);
           if(auth)await expect(page.getByRole("button",{name:/Launch workspace/})).toBeEnabled({timeout:15000});
-          results.push({width,tier:index,model,hardware:heading,signed:true,rate:q.totals.per_hour_usd});
+          results.push({width,tier:index,model,hardware:heading,signed:true,rate:q.totals.per_hour_usd,package:{cpu:q.configuration.vcpus,ram_mb:q.configuration.memory_mb,storage_gb:q.configuration.storage_gb}});
           await page.goBack();await expect(cards).toHaveCount(2,{timeout:16000});
         }
       }
