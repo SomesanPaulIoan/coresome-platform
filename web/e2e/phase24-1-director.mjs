@@ -80,7 +80,7 @@ validate(p,len(p["scenes"]),[3.0625])`],{input:JSON.stringify(plan)});
  const $=id=>page.locator("#creator-"+id);
  if(!baseline){
    await $("shot-mode").click();
-   await $("prompt").fill("Follow the tropical shoreline at sunrise, looking down past a clear lagoon.");
+   await $("prompt").fill("A drone shot following the tropical shoreline at sunrise, looking down past a clear lagoon.");
    const duration=$("simple-canvas").locator("select");
    await $("simple-canvas").getByRole("radio",{name:/121 frames/}).check();
    await expect(duration).toHaveValue("121");
@@ -92,6 +92,9 @@ validate(p,len(p["scenes"]),[3.0625])`],{input:JSON.stringify(plan)});
    assert.deepEqual([take.width,take.height,take.length],[832,480,121]);
    assert.match(take.prompt,/continuous unbroken take/i);
    assert.match(take.negative_prompt,/cuts/);
+   assert.match(take.negative_prompt,/aircraft shadows/);
+   assert.match(take.prompt,/aerial shot/);
+   assert.doesNotMatch(take.prompt,/drone/);
    assert.equal(prompts.length,0);
    await $("simple-canvas").getByRole("button",{name:"16:9 HD 720p landscape"}).click();
    await expect(duration.locator("option")).toHaveCount(1);
@@ -228,15 +231,30 @@ validate(p,len(p["scenes"]),[3.0625])`],{input:JSON.stringify(plan)});
    fail=false;
    await page.locator('[data-tool="creator-story-idea"]').click();
    await $("story-idea").fill("A forward drone shot of a tropical lagoon at sunrise. No aircraft.");
+   await $("story-template").selectOption("tracking");
    await $("story-duration").selectOption("120");
    await $("generate-story").click();
    await expect(cards).toHaveCount(30,{timeout:20000});
    await expect($("story-status")).toContainText("ready to edit");
+   await expect($("story-status")).toContainText("render independently");
    assert.equal(new Set(project.scenes.map(s=>s.visual_prompt)).size,30);
+   assert(project.scenes.every(s=>s.visual_prompt.includes("same speed and height")));
+   assert(prompts.at(-1).includes("Keep the same horizon"));
    for(const s of project.scenes){
      assert.match(s.camera,/forward/);
      assert.doesNotMatch([s.visual_prompt,s.camera,s.subject,s.environment,s.lighting].join(" "),/drone|aircraft|underwater|sunset|orbit/i);
      assert.match(s.negative_prompt,/aircraft/);
+   }
+   for (const [template, label] of [["ambient","Settle into a still vista"],["social","Immediate visual hook"],
+       ["story","Introduce the main character"],["product","Hero silhouette"],["education","Name the object visually"]]) {
+     await $("story-template").selectOption(template);
+     await $("story-duration").selectOption("6");
+     const previous=prompts.length;
+     await $("generate-story").click();
+     await expect.poll(()=>prompts.length).toBe(previous+1);
+     await expect($("story-status")).toContainText("ready to edit");
+     assert(prompts.at(-1).includes(label));
+     assert(project.scenes[0].visual_prompt.includes(label));
    }
  }
  assert.deepEqual(errors,[]);

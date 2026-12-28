@@ -50,6 +50,7 @@
   const storyTemplates = {
     ambient: "Establish a single quiet landscape. Isolate small movements in foliage, water or clouds. Finish with a wide, restful composition.",
     product: "Show the product in context, highlight a feature through visible motion, then end with a clean hero shot.",
+    tracking: "Move forward along one route at a constant height and speed. Keep the same horizon, location, subjects, weather and light. Describe the next visible movement without changing viewpoint.",
     cinematic: "Establish the setting, develop visual tension and resolve it with a strong final composition.",
     social: "Lead with a clear visual hook, keep the subject easy to read on a phone and close with a memorable beat.",
     story: "Give one subject a visual goal, a small obstacle and a clear outcome. Keep their appearance consistent.",
@@ -1846,7 +1847,11 @@
           negative_prompt: $("creator-negative").value, fit: simpleReference.fit() };
         if (continuous) {
           const motion = $("creator-path").value;
-          settings.prompt = ["One continuous unbroken take.", motion, settings.prompt.trim(),
+          const view = settings.prompt.trim().replace(/\bdrone(?:'s)? (view|shot|footage|flight|perspective)\b/gi, "aerial $1");
+          if (/\b(?:aerial|flyover)\b/i.test(view) && !/\b(?:drone|aircraft|helicopter|plane)s?\b/i.test(view)) {
+            settings.negative_prompt = [settings.negative_prompt, "drone, propellers, aircraft, camera equipment, aircraft shadows"].filter(Boolean).join(", ");
+          }
+          settings.prompt = ["One continuous unbroken take.", motion, view,
             "Maintain screen direction, spatial geometry, subject identity, lighting and color throughout."].filter(Boolean).join(" ");
           settings.negative_prompt = [settings.negative_prompt, "cuts, montage, abrupt transitions, sudden changes of speed, flicker"].filter(Boolean).join(", ");
           if (settings.prompt.length > 2000 || settings.negative_prompt.length > 2000)
@@ -2085,12 +2090,14 @@
       const morning = ["sunrise", "dawn"].includes(time);
       const evening = ["sunset", "dusk"].includes(time);
       const templateId = $("creator-story-template").value;
-      const coast = !["product","education","story"].includes(templateId) && /\b(coast(line)?|tropical (island|beach)|seashore|lagoon)\b/i.test(positive);
+      const tracking = templateId === "tracking";
+      const coast = !["product","education","story","social","ambient"].includes(templateId) && /\b(coast(line)?|tropical (island|beach)|seashore|lagoon)\b/i.test(positive);
       const aerial = /\b(?:drone(?:'s)? (?:view|shot|footage|flight|perspective)|aerial|flyover)\b/i.test(positive);
       const excludeAircraft = /\b(?:drone|drones|aircraft|propellers?)\b/i.test([...avoid].join(" ")) ||
         (aerial && !/\b(?:visible|show|following|film|a) (?:a )?drone\b(?! (?:view|shot|footage|flight|perspective))/i.test(positive));
       if (excludeAircraft) avoid.add("drone, propellers, aircraft, camera equipment");
-      const noDive = /(?:remove|fewer|reduce|avoid|no|without)[^.]{0,40}underwater|above (the )?(surface|water)/i.test(constraints);
+      const noDive = (tracking && aerial && !/\b(?:dive|underwater|submerge\w*)\b/i.test(positive)) ||
+        /(?:remove|fewer|reduce|avoid|no|without)[^.]{0,40}underwater|above (the )?(surface|water)/i.test(constraints);
       if (noDive) avoid.add("underwater shots");
       if (morning) avoid.add("sunset, dusk, night");
       if (evening) avoid.add("sunrise, dawn");
@@ -2109,7 +2116,7 @@
         ["Distance", "Let the subject recede against the setting."],
       ];
       // Follow a single route. Keep the camera vector independent of the subject's motion.
-      const forward = /\b(?:forward|onward|straight ahead|approach(?:ing)? the beach)\b/i.test(positive);
+      const forward = tracking || /\b(?:forward|onward|straight ahead|approach(?:ing)? the beach)\b/i.test(positive);
       const coastline = [
         ["Lagoon", "The pale sandbar forms a slender arc under transparent water."],
         ["Channel", "A darker blue channel winds past a shallow shelf."],
@@ -2155,11 +2162,21 @@
         ["Horizon", "Hold on the island silhouette as a long swell reaches the shoreline."],
       ];
       const roles = Array.from({length:count}, (_, index) => {
+        if (tracking) {
+          // A route advances by parallax within the given scene. Avoid inventing new places.
+          const landmarks = ["nearest edge", "foreground detail", "nearby texture", "middle distance", "distant outline"];
+          const changes = ["enters at the edge of the frame", "grows clearer ahead",
+            "moves against the distant background", "fills more of the view", "passes alongside", "slips out of view"];
+          const stage = Math.floor(index * changes.length / count);
+          const landmark = landmarks[index % landmarks.length];
+          return ["Tracking " + (index + 1), "The " + landmark + " " + changes[stage] + " as the view glides forward."];
+        }
         if (coast && (forward || count > shore.length))
           return coastline[Math.round(index * (coastline.length - 1) / Math.max(1, count - 1))];
         if (index === count - 1 && count > 1) return coast ? shore.at(-1) : ["Resolution", "Hold a clear final view of the changed subject in its setting."];
         if (coast && index < shore.length - 1) return shore[index];
         const purpose = {
+          story:["Introduce the main character","Show their goal","Reveal a small obstacle","Show their choice","Show the outcome"],
           product:["Hero silhouette","Material detail","Reveal the working feature","Show the result","Clean product view"],
           education:["Name the object visually","Isolate its parts","Demonstrate the first step","Show the change","Check the result"],
           social:["Immediate visual hook","Close moving detail","Surprise reveal","Payoff","Closing gesture"],
@@ -2183,6 +2200,13 @@
         : evening ? /\b(?:sunrise|dawn|morning)\b/gi : /$^/, time || "");
       const direction = brief.replace(/\bdrone(?:'s)? (view|shot|footage|flight|perspective)\b/gi, "aerial $1");
       const context = clean(direction.replace(/\b(?:no|avoid|exclude|without|do not show|never show)\s+[^.;!\n]+/gi, "").replace(/\b(?:remove|fewer|reduce)\b[^.!?;]*underwater(?: shots)?/gi, "").replace(/(?:\s*\.){2,}/g,".").trim());
+      // Compare whole words so excluding "text" does not reject a camera note about texture.
+      const phrase = value => " " + value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim() + " ";
+      const banned = negative.split(/[,;]|\b(?:and|or)\b/i).map(phrase).filter(item => item.length > 4);
+      const violates = value => {
+        const words = phrase(value);
+        return banned.some(term => words.includes(term));
+      };
       function expand(shot, index, fallback) {
         const [role, beat] = roles[index];
         const original = clean(shot.visual_prompt);
@@ -2192,13 +2216,15 @@
         const fields = [original, shot.camera, shot.environment, shot.subject, shot.lighting].map(clean).join(". ");
         const submerged = /underwater|below the surface|submerged/i.test(fields);
         const impossible = submerged && (noDive || /palm|sky|beach|sunrise|birds|clouds/i.test(fields));
-        const conflicts = negative.toLowerCase().split(/[,;]|\band\b/).some(x => x.trim().length > 2 && fields.toLowerCase().includes(x.trim()));
+        const conflicts = violates(fields);
         const multi = /\b(?:cut to|montage|then|switch(?:es)? to|followed by|finally)\b/i.test(fields);
         const reverse = forward && /\b(?:backwards?|revers\w*|orbit\w*|pull\w* (?:out|back)|lateral|sideways|pan\w* (?:left|right))\b/i.test(fields);
-        const repair = fallback || reverse || repeated || impossible || multi || conflicts;
-        const excludedBeat = negative.split(/[,;]|\band\b/i).some(x => x.trim().length > 2 && beat.toLowerCase().includes(x.trim().toLowerCase()));
+        const reset = tracking && /\b(?:a new (?:location|setting)|different (?:place|scene)|zoom\w*|tilt\w*|cutaway|timelapse|time[- ]lapse|suddenly|ascend\w*|descend\w*)\b/i.test(fields);
+        const repair = reset || fallback || reverse || repeated || impossible || multi || conflicts;
+        const excludedBeat = violates(beat);
         const shotAction = repair ? (excludedBeat ? beats[index % beats.length][1] : beat) : original;
-        const shared = time ? "Light stays at " + time + "." : "";
+        const shared = [time && "Light stays at " + time + ".", tracking &&
+          "Keep moving forward at the same speed and height along the same route, with a level horizon."].filter(Boolean).join(" ");
         // Keep the user's brief in the actual model input, not just planner instructions.
         const prompt = [shotAction, repair ? "" : "Shot purpose — " + role + ".", context, shared].filter(Boolean).join(" ");
         const neg = [...new Set([negative, shot.negative_prompt].filter(Boolean))].join(", ");
@@ -2213,7 +2239,7 @@
           environment: repair ? "" : clean(shot.environment), subject:repair ? "" : clean(shot.subject),
           continuity: ref === "previous_frame" ? "Match the supplied frame and movement." : "Consistent palette and screen direction." };
       }
-      return {outline, expand, negative};
+      return {outline, expand, negative, tracking};
     }
 
     let planning = false;
@@ -2312,7 +2338,10 @@
             throw error;
           }
         }
-        status.textContent = scenes.length + " scenes are ready to edit." + (usedFallback ? " Includes built-in outline shots." : "");
+        status.textContent = scenes.length + " scenes are ready to edit." + (usedFallback ? " Includes built-in outline shots." : "") +
+          (plan.tracking && scenes.length > 1 ? (scenes.slice(1).every(s => s.reference_strategy === "previous_frame")
+            ? " Each following clip uses the previous final frame. Motion may vary."
+            : " These clips render independently. Use Continuous shot for one native take.") : "");
         host.replaceChildren();
       } catch (error) {
         status.textContent = error.message;

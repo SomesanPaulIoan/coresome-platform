@@ -1,0 +1,67 @@
+{
+  "environment": "Local Chromium with a deliberately conflicting planner fixture and real Studio schema",
+  "pages": 64,
+  "captures": [
+    "continuous",
+    "export",
+    "insights",
+    "library",
+    "planning",
+    "queue",
+    "scene",
+    "voices"
+  ],
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "widths": [
+    390,
+    768,
+    1280,
+    1440
+  ],
+  "axe_widths": [
+    390,
+    1440
+  ],
+  "issues": 0,
+  "evidence": [
+    "native 121 submitted at 832x480 and 49 only at HD",
+    "aerial positive and aircraft negative",
+    "10 scenes, recover incomplete plan, cancel without replacement",
+    "30 unique forward prompts with text exclusion",
+    "ambient, social, story, product and education retain the intended first beat",
+    "independent rendering disclosure"
+  ],
+  "dialog_cycles": [
+    {
+      "theme": "light",
+      "cycles": 15,
+      "before": {
+        "documents": 8,
+        "nodes": 4970,
+        "jsEventListeners": 283
+      },
+      "after": {
+        "documents": 8,
+        "nodes": 4970,
+        "jsEventListeners": 283
+      }
+    },
+    {
+      "theme": "dark",
+      "cycles": 15,
+      "before": {
+        "documents": 8,
+        "nodes": 4967,
+        "jsEventListeners": 283
+      },
+      "after": {
+        "documents": 8,
+        "nodes": 4967,
+        "jsEventListeners": 283
+      }
+    }
+  ]
+}
