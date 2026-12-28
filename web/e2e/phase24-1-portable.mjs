@@ -43,7 +43,7 @@ validate(json.load(sys.stdin),8,[3.0625])`],{input:JSON.stringify(data)});
    if(operation==="prepare")return send({digest,files:1,bytes:1024});
    assert.equal(data.digest,digest);
    if(operation==="export")return send({filename:"project-"+digest+".csproject",bytes:1024});
-   if(operation==="inspect")return send({title:"First light",scenes:8,bytes:1024,notices:["Check source references."]});
+   if(operation==="inspect")return send({title:"First light",scenes:width===390?1:8,bytes:1024,notices:["Check source references."]});
    assert.equal(data.confirm,true);return send({id:"copy",existing:false});
   }
   if(!p||/^[a-z-]+\.js$|^brand\/[a-z.-]+\.svg$/.test(p))return route.fulfill({path:"gateway/static/"+(p||"application.html")});
@@ -70,6 +70,7 @@ validate(json.load(sys.stdin),8,[3.0625])`],{input:JSON.stringify(data)});
  await expect($("transfer-status")).toContainText("Choose a supported");
  await upload(Buffer.from("CORESP01"+digest));
  await expect($("transfer-status")).toContainText("Check source references.");
+ await expect($("transfer-status")).toContainText(width===390?"1 scene ·":"8 scenes ·");
  assert.deepEqual(calls,["prepare","export","inspect"]);
  await $("transfer-confirm").click();
  await expect.poll(()=>calls.join("/")).toBe("prepare/export/inspect/import");

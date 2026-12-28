@@ -1425,7 +1425,8 @@
           const source = {file:uploaded.entry.name, digest:header.slice(8)};
           const details = await post("portable/inspect",source);
           pending = source;
-          status.finish("complete", details.title + " · " + details.scenes + " scenes · " + bytes(details.bytes));
+          status.finish("complete", details.title + " · " + details.scenes +
+            (details.scenes === 1 ? " scene · " : " scenes · ") + bytes(details.bytes));
           for (const note of details.notices) transfer.append(node("p",note,"note"));
           show(confirm,true);
         });
