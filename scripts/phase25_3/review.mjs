@@ -66,7 +66,10 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       await page.waitForSelector(".thermal-list tbody tr", { timeout: 5000 });
       assert.equal(await page.locator("tbody tr").count(), data.boards.length);
       await page.getByLabel("Filter by rig").selectOption("rig2");
-      assert.equal(await page.locator("tbody tr").count(), 5);
+      assert.equal(
+        await page.locator("tbody tr").count(),
+        data.boards.filter((b) => b.host_id === "rig2").length,
+      );
       await page.getByRole("button", { name: /ec074a8c/ }).click();
       assert.match(await page.locator(".thermal-heading code").textContent(), /ec074a8c/);
       await page.locator(".thermal-events summary").click();

@@ -5,6 +5,7 @@ import sqlite3
 import tempfile
 import time
 import unittest
+from unittest import mock
 from collections import defaultdict
 from pathlib import Path
 
@@ -1035,8 +1036,18 @@ class ConcurrencyAndRecoveryTests(
         manager._cmd = fake_cmd  # type: ignore[method-assign]
         manager._inspect_container = fake_inspect  # type: ignore[method-assign]
         manager._wait_ssh = lambda port, timeout=None: 0.01  # type: ignore[method-assign]
-        report = manager.reconcile_local()
-        self.assertEqual(report["running"], ["alloc-restart"])
+        # No test may consult the controller on the physical test runner.
+        with mock.patch("coresome.thermal_host.ENABLED", root / "thermal-enabled") as marker:
+            report = manager.reconcile_local()
+            self.assertEqual(report["running"], ["alloc-restart"])
+            marker.touch()
+            with mock.patch("coresome.thermal_host.snapshot", return_value={}):
+                self.assertEqual(manager.reconcile_local()["running"], [])
+            managed = {"GPU-restart": {"status": "protecting", "isolate": False, "blocked": True}}
+            with mock.patch("coresome.thermal_host.snapshot", return_value=managed):
+                self.assertEqual(manager.reconcile_local()["running"], ["alloc-restart"])
+                managed["GPU-restart"]["isolate"] = True
+                self.assertEqual(manager.reconcile_local()["running"], [])
         self.assertTrue(
             any(
                 call[:2] == [manager.miner_cli, "stop"]

@@ -1855,6 +1855,7 @@ def qualify_case(
     retain_unverified_measurement: Callable[[dict[str, Any]], None] | None = None,
     managed_inference: bool = False,
     creator_portability: bool = False,
+    before_restart: Callable[[], None] | None = None,
     persistence_timeout_s: float = 30,
 ) -> dict:
     overview = request_ok(bridge, "GET", "/api/v1/overview")[1]
@@ -2120,6 +2121,8 @@ def qualify_case(
             stopped = wait_for(stopped_instance, timeout=180, label=f"{name} STOPPED")
             if stopped["storage_state"] != "RETAINED":
                 raise RuntimeError("stopped qualification failed to retain storage")
+            if before_restart is not None:
+                before_restart()
             _, restart = request_ok(bridge, "POST", path + "/start")
             restarted_gpus = {gpu["gpu_uuid"] for gpu in restart["gpus"]}
             touched_uuids.update(restarted_gpus)

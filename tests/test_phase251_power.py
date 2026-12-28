@@ -11,6 +11,10 @@ B="GPU-11111111-2222-3333-4444-555555555556"
 
 class Profiles(unittest.TestCase):
     def setUp(self):
+        # This suite exercises the original, pre-controller host profile implementation.
+        enabled = patch("coresome.thermal_host.ENABLED")
+        enabled.start().exists.return_value = False
+        self.addCleanup(enabled.stop)
         self.table=f"{A}|pearl|01|320\n{B}|pearl|02|320\n"
         self.limits={A:320,B:320}
         self.calls=[]

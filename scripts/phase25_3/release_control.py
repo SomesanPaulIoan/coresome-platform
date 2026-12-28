@@ -33,13 +33,31 @@ def release(revision, activate):
     backup = json.loads(control.BACKUP_STATUS.read_text())
     proof = verify_backup(backup)
     before = control.snapshot()
+    enrolled = int(
+        control.run(
+            [
+                "docker",
+                "exec",
+                "coresome-postgres",
+                "psql",
+                "-XAt",
+                "-U",
+                "postgres",
+                "-d",
+                control.DATABASE,
+                "-c",
+                "SELECT COUNT(*) FROM hosts",
+            ]
+        )
+    )
     protected = (protected_docker_ids(), protected_financial_snapshot())
     if (
         backup.get("active_claims") != 0
         or before["claims"]
         or before["active"]
-        or before["hosts"] != 4
-        or before["gpus"] != 20
+        or not enrolled
+        or before["hosts"] != enrolled
+        or before["gpus"] < enrolled
         or before["mining"] != before["gpus"]
         or len(protected[0]) < 4
         or not control.healthy()
