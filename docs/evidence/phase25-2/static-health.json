@@ -1,0 +1,11 @@
+{
+  "utc": "2026-12-28T21:05:35.440395+00:00",
+  "status": {
+    "https://coresome.eu/apps/video": 200,
+    "https://coresome.eu/docs/creator-studio-projects": 200,
+    "https://coresome.eu/docs/video-generation": 200,
+    "https://coresome.eu/api/v1/workspace/models": 401,
+    "https://zecelaexamene.ro/": 200,
+    "https://zecelainfo.ro/": 200
+  }
+}

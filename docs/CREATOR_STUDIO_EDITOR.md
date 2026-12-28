@@ -1,5 +1,7 @@
 # Creator Studio guide
 
+[Current hardware, model limits and transfer instructions](CREATOR_STUDIO_FINAL_CAPABILITIES.md)
+
 The two workspace choices are live at [Video Generation](https://coresome.eu/apps/video). The multitrack controls below apply to the unified editor when supplied by your workspace. If you see the earlier Studio interface, use the [current project guide](https://coresome.eu/docs/creator-studio-projects). A running workspace keeps its installed tools.
 
 ## Choose a workspace

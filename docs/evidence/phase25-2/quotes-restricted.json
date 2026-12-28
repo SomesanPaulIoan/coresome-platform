@@ -1,0 +1,128 @@
+{
+  "candidate_bundle": false,
+  "production_backend": true,
+  "authenticated": true,
+  "submitted": 0,
+  "results": [
+    {
+      "width": 1440,
+      "tier": 0,
+      "model": "Wan 2.2 TI2V 5B",
+      "hardware": "1 × RTX 4090",
+      "signed": true,
+      "rate": 0.35,
+      "package": {
+        "cpu": 8,
+        "ram_mb": 20480
+      }
+    },
+    {
+      "width": 1440,
+      "tier": 1,
+      "model": "Wan 2.2 T2V-A14B FP8",
+      "hardware": "5 × RTX 5080",
+      "signed": true,
+      "rate": 1.35,
+      "package": {
+        "cpu": 35,
+        "ram_mb": 81920
+      }
+    },
+    {
+      "width": 1440,
+      "tier": 1,
+      "model": "Wan 2.2 I2V-A14B FP8",
+      "hardware": "5 × RTX 5080",
+      "signed": true,
+      "rate": 1.35,
+      "package": {
+        "cpu": 35,
+        "ram_mb": 81920
+      }
+    },
+    {
+      "width": 1440,
+      "tier": 1,
+      "model": "Wan 2.2 T2V-A14B FP8",
+      "hardware": "4 × RTX 4090",
+      "signed": true,
+      "rate": 1.4,
+      "package": {
+        "cpu": 32,
+        "ram_mb": 81920
+      }
+    },
+    {
+      "width": 1440,
+      "tier": 1,
+      "model": "Wan 2.2 T2V-A14B FP8",
+      "hardware": "6 × RTX 5080",
+      "signed": true,
+      "rate": 1.62,
+      "package": {
+        "cpu": 42,
+        "ram_mb": 98304
+      }
+    },
+    {
+      "width": 390,
+      "tier": 0,
+      "model": "Wan 2.2 TI2V 5B",
+      "hardware": "1 × RTX 4090",
+      "signed": true,
+      "rate": 0.35,
+      "package": {
+        "cpu": 8,
+        "ram_mb": 20480
+      }
+    },
+    {
+      "width": 390,
+      "tier": 1,
+      "model": "Wan 2.2 T2V-A14B FP8",
+      "hardware": "5 × RTX 5080",
+      "signed": true,
+      "rate": 1.35,
+      "package": {
+        "cpu": 35,
+        "ram_mb": 81920
+      }
+    },
+    {
+      "width": 390,
+      "tier": 1,
+      "model": "Wan 2.2 I2V-A14B FP8",
+      "hardware": "5 × RTX 5080",
+      "signed": true,
+      "rate": 1.35,
+      "package": {
+        "cpu": 35,
+        "ram_mb": 81920
+      }
+    },
+    {
+      "width": 390,
+      "tier": 1,
+      "model": "Wan 2.2 T2V-A14B FP8",
+      "hardware": "4 × RTX 4090",
+      "signed": true,
+      "rate": 1.4,
+      "package": {
+        "cpu": 32,
+        "ram_mb": 81920
+      }
+    },
+    {
+      "width": 390,
+      "tier": 1,
+      "model": "Wan 2.2 T2V-A14B FP8",
+      "hardware": "6 × RTX 5080",
+      "signed": true,
+      "rate": 1.62,
+      "package": {
+        "cpu": 42,
+        "ram_mb": 98304
+      }
+    }
+  ]
+}

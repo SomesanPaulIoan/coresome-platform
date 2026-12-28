@@ -29,7 +29,7 @@
         320.0
       ],
       "peak_current_temperature_c": 78.0,
-      "minimum_mining_hashrate_hs": 209720000000000.0,
+      "minimum_mining_hashrate_hs": 210000000000000.0,
       "pcie_links": [
         "3x16",
         "3x16",
@@ -54,7 +54,7 @@
         320.0
       ],
       "peak_current_temperature_c": 74.0,
-      "minimum_mining_hashrate_hs": 280000000000000.0,
+      "minimum_mining_hashrate_hs": 276410000000000.03,
       "pcie_links": [
         "3x16",
         "4x16",
@@ -81,7 +81,7 @@
         320.0
       ],
       "peak_current_temperature_c": 80.0,
-      "minimum_mining_hashrate_hs": 222450000000000.0,
+      "minimum_mining_hashrate_hs": 222670000000000.0,
       "pcie_links": [
         "3x16",
         "3x16",
@@ -108,7 +108,7 @@
         320.0
       ],
       "peak_current_temperature_c": 74.0,
-      "minimum_mining_hashrate_hs": 229660000000000.0,
+      "minimum_mining_hashrate_hs": 230200000000000.0,
       "pcie_links": [
         "2x16",
         "3x16",

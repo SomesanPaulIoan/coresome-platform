@@ -1,0 +1,127 @@
+[
+  {
+    "at": "2026-12-28T20:57:10Z",
+    "issues": [],
+    "count": 0,
+    "latency": 683.11,
+    "db": "ok",
+    "control_error": null,
+    "db_error": null,
+    "memory_mib": 603,
+    "load": 1.28
+  },
+  {
+    "at": "2026-12-28T20:58:13Z",
+    "issues": [],
+    "count": 0,
+    "latency": 670.09,
+    "db": "ok",
+    "control_error": null,
+    "db_error": null,
+    "memory_mib": 619,
+    "load": 0.43
+  },
+  {
+    "at": "2026-12-28T20:59:15Z",
+    "issues": [],
+    "count": 0,
+    "latency": 696.01,
+    "db": "ok",
+    "control_error": null,
+    "db_error": null,
+    "memory_mib": 621,
+    "load": 0.79
+  },
+  {
+    "at": "2026-12-28T21:00:18Z",
+    "issues": [],
+    "count": 0,
+    "latency": 1142.69,
+    "db": "ok",
+    "control_error": null,
+    "db_error": null,
+    "memory_mib": 626,
+    "load": 0.75
+  },
+  {
+    "at": "2026-12-28T21:01:21Z",
+    "issues": [],
+    "count": 0,
+    "latency": 711.47,
+    "db": "ok",
+    "control_error": null,
+    "db_error": null,
+    "memory_mib": 631,
+    "load": 1.02
+  },
+  {
+    "at": "2026-12-28T21:02:21Z",
+    "issues": [],
+    "count": 0,
+    "latency": 1958.85,
+    "db": "ok",
+    "control_error": null,
+    "db_error": null,
+    "memory_mib": 638,
+    "load": 1.27
+  },
+  {
+    "at": "2026-12-28T21:03:22Z",
+    "issues": [],
+    "count": 0,
+    "latency": 695.4,
+    "db": "ok",
+    "control_error": null,
+    "db_error": null,
+    "memory_mib": 727,
+    "load": 0.69
+  },
+  {
+    "at": "2026-12-28T21:04:25Z",
+    "issues": [
+      "control_plane_unavailable"
+    ],
+    "count": 1,
+    "latency": null,
+    "db": "ok",
+    "control_error": "TimeoutError",
+    "db_error": null,
+    "memory_mib": 665,
+    "load": 2.02
+  },
+  {
+    "at": "2026-12-28T21:05:30Z",
+    "issues": [
+      "control_plane_unavailable"
+    ],
+    "count": 1,
+    "latency": null,
+    "db": "ok",
+    "control_error": "TimeoutError",
+    "db_error": null,
+    "memory_mib": 677,
+    "load": 1.03
+  },
+  {
+    "at": "2026-12-28T21:06:32Z",
+    "issues": [],
+    "count": 0,
+    "latency": 1990.88,
+    "db": "ok",
+    "control_error": null,
+    "db_error": null,
+    "memory_mib": 670,
+    "load": 0.97
+  },
+  {
+    "at": "2026-12-28T21:07:34Z",
+    "issues": [],
+    "count": 0,
+    "latency": 893.82,
+    "db": "ok",
+    "control_error": null,
+    "db_error": null,
+    "memory_mib": 665,
+    "load": 0.95
+  }
+]
