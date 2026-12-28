@@ -92,6 +92,61 @@ class PortableTest(unittest.TestCase):
         with self.assertRaises(OSError):
             transfer.restore(self.target,{**body,"file":link.name})
 
+    def test_archive_budget_streams_the_boundary_and_rejects_an_extra_byte(self):
+        # Sparse payloads exercise the archive reader, not the media decoders.
+        path, body = self.deliver(self.project())
+        with path.open("rb") as stream:
+            manifest, _ = transfer._read(stream, body)
+        size = transfer.media.MAX_MEDIA_BYTES
+        sha = hashlib.sha256()
+        block = bytes(transfer.CHUNK)
+        for _ in range(size // len(block)):
+            sha.update(block)
+        clip = dict(kind="clip", size=size, sha256=sha.hexdigest())
+        self.assertEqual(size * 4, transfer.LIMIT)
+        for extra in (False, True):
+            manifest["files"] = [clip] * 4 + ([{**clip, "size":1}] if extra else [])
+            raw = json.dumps(manifest).encode()
+            digest = hashlib.sha256(raw).hexdigest()
+            seal = project_receipt(self.key, "one", digest)
+            query = dict(digest=digest, seal=seal)
+            with path.open("wb") as stream:
+                stream.write(transfer.HEADER.pack(transfer.MAGIC, digest.encode(), seal.encode(), len(raw)))
+                stream.write(raw)
+                stream.truncate(stream.tell() + transfer.LIMIT + int(extra))
+            with path.open("rb") as stream:
+                if extra:
+                    with self.assertRaisesRegex(ValueError, "media budget"):
+                        transfer._read(stream, query)
+                else:
+                    self.assertEqual(transfer._read(stream, query)[1], transfer.LIMIT)
+
+    def test_twenty_percent_headroom_and_pending_jobs_are_charged_at_import(self):
+        from types import SimpleNamespace
+        from coresome.creator_queue import WORKING_BYTES
+        _, body = self.deliver(self.project())
+        size = transfer.restore(self.target, body, inspect=True)["bytes"]
+        disk = SimpleNamespace(total=10 * WORKING_BYTES, free=2 * WORKING_BYTES + size)
+        with patch("coresome.creator_queue.shutil.disk_usage", return_value=disk):
+            self.assertEqual(transfer.restore(self.target, body, inspect=True)["bytes"], size)
+            disk.free -= 1
+            with self.assertRaisesRegex(ValueError, "20%"):
+                transfer.restore(self.target, body)
+            self.assertFalse(self.target.snapshot()["projects"])
+            disk.free += 1
+            self.target._workspace_space(size, include_queue=True)
+            result = transfer.restore(self.target, body)
+            self.assertFalse(result["existing"])
+        project = self.project()
+        self.source.generate_project(dict(request_id=uid(), id=project["id"], version=project["version"]))
+        disk.free = 3 * WORKING_BYTES - 1
+        with patch("coresome.creator_queue.shutil.disk_usage", return_value=disk):
+            self.source._workspace_space(0)
+            with self.assertRaisesRegex(ValueError, "20%"):
+                self.source._workspace_space(0, include_queue=True)
+            disk.free += 1
+            self.source._workspace_space(0, include_queue=True)
+
     def test_atomic_export_interruption_retry_and_collision(self):
         project = self.project()
         query = dict(id=project["id"], version=project["version"])
