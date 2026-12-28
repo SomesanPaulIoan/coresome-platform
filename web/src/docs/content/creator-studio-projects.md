@@ -1,6 +1,10 @@
 # Creator Studio projects and exports
 
-Open [Video Generation](/apps/video), select a model, and review its available GPU configuration and rate. The workspace shows the tools and native clip durations supported by that instance.
+Open [Video Generation](/apps/video). Choose **Creator Studio Essential** for short clips, image animation and connected scenes with TI2V. Choose **Creator Studio Pro** for larger A14B models. Both tiers include the editor. Check the model in the hardware selector before you rent. T2V starts with text. I2V needs an image for its first shot.
+
+Select a configuration, review its signed quote, then launch the workspace. An occupied setup stays visible until capacity returns. **Recommended** compares measured value for the same workload. **Fastest measured** compares speed. **Lowest hourly price** compares the available rates for that model. When measurements cannot be compared, speed and value labels are omitted.
+
+The signed quote fixes the selected hardware and hourly rate. The meter runs for all READY time, including editing and idle time. Check the stop and storage terms before confirming. The available models and native durations depend on the exact workspace. Existing single-model rentals retain that model. Opening the editor or another project does not start a rental.
 
 ## Compare qualified Creator Studio video configurations
 

@@ -18,7 +18,7 @@ import "./apps.css";
 
 const categories = [
   { id: "image", title: "Image Generation", icon: Image, preview: "/docs/benchmarks/flux-klein-observatory.jpg", description: "Create or edit images from a prompt.", templates: ["comfyui-image"] },
-  { id: "video", title: "Video Generation", icon: Film, preview: "/docs/benchmarks/first-light.jpg", description: "Animate a reference image or create a video from a story.", templates: ["comfyui-video"] },
+  { id: "video", title: "Video Generation", icon: Film, preview: "/docs/benchmarks/first-light.jpg", description: "Choose your workspace and hardware. Review the signed hourly rate before launch.", templates: ["comfyui-video"] },
   { id: "llm", title: "LLM Inference", icon: BrainCircuit, description: "Chat in Playground or run an inference server in your workspace.", templates: ["ollama", "vllm-cuda"] },
   { id: "training", title: "AI Fine-Tuning", icon: GraduationCap, description: "Adapt a model to your own data.", templates: ["pytorch-finetune", "jupyter-finetune"] },
   { id: "audio", title: "Audio & Transcription", icon: AudioLines, description: "Turn recorded speech into text.", templates: ["audio-transcribe"] },
@@ -443,7 +443,16 @@ function Comparison({ option, rows }: { option: Option; rows: Configuration[] })
   const benchmark = rows.find(c => c.model?.performance_comparison?.workload[0] === "generation");
   const specs = benchmark?.model?.performance_comparison?.workload;
   const same = specs && rows.every(row => JSON.stringify(row.model?.performance_comparison?.workload) === JSON.stringify(specs));
+  const live = rows.filter(c => c.hardware.available);
+  const value = live.find(c => c.model?.best_value);
+  const fastest = live.find(c => c.model?.higher_performance);
+  const lowest = [...live].sort((a,b) => a.hardware.hourly_usd - b.hardware.hourly_usd)[0];
   return <>
+    {live.length > 1 && option.category.id !== "development" && <div className="tier-picks">
+      {value && <button type="button" onClick={()=>select(value.key)}>Recommended</button>}
+      <button type="button" onClick={()=>select(lowest.key)}>Lowest hourly price</button>
+      {fastest && <button type="button" onClick={()=>select(fastest.key)}>Fastest measured</button>}
+    </div>}
     <div className="compare" role="radiogroup" aria-labelledby="apps-configs">
       <div className="compare-head" aria-hidden="true">
         <span>GPU setup</span><span>VRAM per GPU</span><span>Included resources</span><span>Benchmark</span><span>Hourly total</span>
@@ -507,6 +516,106 @@ function CompatibilityDetails({ modelId }: { modelId: string }) {
   </details>;
 }
 
+type WorkspaceRow = { option: Option; configuration: Configuration; key: string };
+
+function WorkspaceCard({ tier, rows }: { tier: "Essential" | "Pro"; rows: WorkspaceRow[] }) {
+  const available = rows.filter(r => r.configuration.hardware.available);
+  const preferred = available.find(r => r.configuration.model?.best_value) ?? available[0];
+  const [picked, choose] = useState<string | undefined>(() => preferred?.key);
+  const current = rows.find(row => row.key === (picked ?? preferred?.key)) ?? (!picked ? rows[0] : undefined);
+  const h = current?.configuration.model;
+  const sameTask = available.filter(r => r.option.id === current?.option.id);
+  const best = sameTask.find(r => r.configuration.model?.best_value);
+  const fastest = sameTask.find(r => r.configuration.model?.higher_performance);
+  const cheapest = sameTask[0];
+  const preview = examples[tier === "Pro" ? "comfyui-video-wan22-t2v-a14b-fp8" : "comfyui-video-wan22-ti2v-5b"];
+  const workflows = Array.isArray(h?.limits?.workflows) ? h.limits.workflows : [];
+  const fallbackProfiles = Array.isArray(h?.limits?.native_profiles) && typeof h.limits.native_fps === "number"
+    ? [{ id: current?.option.id, fps: h.limits.native_fps, text_to_video: workflows.includes("text_to_video"),
+        image_conditioning: workflows.includes("image_to_video"), native_sizes: h.limits.native_profiles as {size:number[],frames:number[]}[] }] : [];
+  const description = (row: WorkspaceRow) => row.configuration.model?.creative_workspace?.models.map(m => m.name).join(" + ") || optionName(row.option);
+  return <article>
+    <img className="tier-art" src={preview.src} alt={preview.alt}/>
+    <div className="tier-copy">
+      <h2>Creator Studio {tier}</h2>
+      <p>{tier === "Pro" ? "Cinematic sequences and detailed shots with larger models." : "Animate an image, create a social clip or extend a scene."}</p>
+      {!rows.length ? <p>No qualified configurations match this selection.</p> : <>
+        <label>Workspace configuration
+          <select value={current?.key ?? ""} onChange={event => choose(event.target.value)}>
+            {!current && <option value="" disabled>Offer changed · select again</option>}
+            {rows.map(row => {
+              const hardware = row.configuration.hardware;
+              return <option key={row.key} value={row.key} disabled={!hardware.available}>
+                {hardwareName(row.configuration)} · {description(row)} · {hardware.location} · {formatUsd(hardware.hourly_usd,2)}/hr
+                {!hardware.available && " · " + (hardware.availability_reason || "Occupied")}
+              </option>;
+            })}
+          </select>
+        </label>
+        {sameTask.length === 1 && <p className="tier-only">One available setup for this model</p>}
+        {sameTask.length > 1 && <div className="tier-picks" aria-label="Compare this model">
+          {best && <button type="button" aria-pressed={best===current} onClick={() => choose(best.key)}>Recommended</button>}
+          <button type="button" aria-pressed={cheapest===current} onClick={() => choose(cheapest.key)}>Lowest hourly price</button>
+          {fastest && <button type="button" aria-pressed={fastest===current} onClick={() => choose(fastest.key)}>Fastest measured</button>}
+        </div>}
+        {current && h ? <>
+          <div className="tier-price" aria-live="polite"><strong>{formatUsd(h.hourly_usd,2)}/hr</strong>
+            <span>{h.available ? "Available now" : h.availability_reason || "Temporarily occupied"}</span></div>
+          {h.available ? <LinkButton to={reviewUrl(current.option, current.configuration)}>Review signed quote <ArrowRight size={16}/></LinkButton>
+            : <Button disabled>Currently unavailable</Button>}
+          <strong>{description(current)}</strong>
+          {(h.creative_workspace?.models ?? fallbackProfiles).map(model => <details key={model.id}>
+            <summary>{model.text_to_video ? "Text to video" : ""}{model.image_conditioning ?
+              (model.text_to_video ? " · " : "") + "Image animation & continuation" : " · Independent shots"} · {model.fps} fps</summary>
+            {model.native_sizes.map(row => <p key={row.size.join("x")}>{row.size.join(" × ")} · {row.frames.map(n => (n/model.fps).toFixed(2) + " s").join(" / ")}</p>)}
+          </details>)}
+          {!(h.creative_workspace?.models ?? fallbackProfiles).some(m => m.image_conditioning) &&
+            <small>For an image reference or connected shots, choose an image-to-video configuration.</small>}
+          {current === best && <small>Best measured value for {optionName(current.option)} · {measured(current.configuration)}</small>}
+          <small>{h.vram_per_gpu_gb} GiB per GPU · {h.aggregate_vram_gb} GiB {h.gpu_count > 1 ? "distributed" : "total"} · {h.location}</small>
+          <small>{h.included_vcpus} vCPU · {h.included_memory_gib} GiB RAM · {h.included_storage_gib} GiB SSD</small>
+        </> : <p role="alert">Your selection changed. Choose a configuration again.</p>}
+      </>}
+    </div>
+  </article>;
+}
+
+function CreativeWorkspaces({ options, reload, busy }: { options: Option[]; reload: () => void; busy: boolean }) {
+  const offers = options.flatMap(option => option.configurations.flatMap(configuration => {
+    const model = configuration.model;
+    if (option.status === "not_qualified" || !model?.configuration_id || model.limits?.creator_studio !== true) return [];
+    // Older catalogs expose individual, single-model Studio configurations.
+    const tier = model.creative_workspace?.tier ?? (model.limits.creative_profile === "premium" ||
+      model.limits.creative_profile === "premium_i2v" ? "Pro" : option.id === "comfyui-video-wan22-ti2v-5b" ? "Essential" : null);
+    const key = JSON.stringify([option.id, configuration.key, model.hourly_usd, model.gpu_model, model.gpu_count,
+      model.included_vcpus, model.included_memory_gib, model.included_storage_gib, model.creative_workspace?.models.map(m => m.id)]);
+    return tier ? [{ option, configuration, tier, key }] : [];
+  })).sort((a,b) => a.configuration.hardware.hourly_usd - b.configuration.hardware.hourly_usd);
+  // Group only equivalent packages within the same location and capability set.
+  // Keep the offer identity in the selection so a refresh cannot substitute a different offer.
+  const groups = new Map<string, typeof offers[number]>();
+  for (const offer of offers) {
+    const m = offer.configuration.model!;
+    const key = JSON.stringify([offer.tier, offer.option.id, m.gpu_model, m.gpu_count, m.location,
+      m.hourly_usd,m.included_vcpus,m.included_memory_gib,m.included_storage_gib,m.creative_workspace,m.limits,m.performance_comparison]);
+    const existing = groups.get(key);
+    if (!existing || (!existing.configuration.hardware.available && m.available)) groups.set(key, offer);
+  }
+  const legacy = options.filter(o => !offers.some(row => row.option.id === o.id));
+  return <section className="apps-stage" aria-label="Creative workspaces">
+    <div className="apps-section-heading">
+      <p>Both tiers include the editor. Each workspace runs only the models listed for your selection.</p>
+      <Button variant="secondary" disabled={busy} onClick={reload}><RefreshCw size={15}/> Check availability</Button>
+    </div>
+    <div className="creator-tiers">{(["Essential", "Pro"] as const).map(tier =>
+      <WorkspaceCard key={tier} tier={tier} rows={[...groups.values()].filter(row => row.tier === tier)}/>)}</div>
+    <p>Ready time includes editing and idle time. GPU memory is separate. Performance labels compare matching jobs on available hardware.</p>
+    {!!legacy.length && <details className="deployment-details"><summary>Other standalone video models</summary>
+      {legacy.map(o => <LinkButton key={o.id} to={optionsUrl(o)} variant="secondary">{optionName(o)}</LinkButton>)}
+    </details>}
+  </section>;
+}
+
 export function AppsCatalogPage() {
   const { pathname, query } = useRouter();
   const catalog = useAppsCatalog();
@@ -556,7 +665,9 @@ export function AppsCatalogPage() {
       {catalog.error && <ErrorState title="Applications unavailable" message={catalog.error.message} retry={catalog.reload} />}
       {!catalog.ready && !catalog.error && (category || search) && <LoadingBlock label="Checking applications and model availability" />}
       {!category && !search && (catalog.ready || !catalog.error) && <Discovery options={catalog.options} busy={!catalog.ready} />}
-      {catalog.ready && (category || search) && !selected && <section className="apps-stage apps-models" aria-label={`${category?.title ?? "Search"} choices`}>
+      {catalog.ready && category?.id === "video" && !selected &&
+        <CreativeWorkspaces options={shown} busy={catalog.loading} reload={catalog.reload}/>}
+      {catalog.ready && category?.id !== "video" && (category || search) && !selected && <section className="apps-stage apps-models" aria-label={`${category?.title ?? "Search"} choices`}>
         {!shown.length && <p>No matches. Try a model family or clear your search.</p>}
         {visual.length > 0 && <div className="model-gallery">{visual.map(option => <ModelCard key={option.id} option={option}/>)}</div>}
         {remaining.map(option => <ModelCard key={option.id} option={option}/>)}
@@ -622,6 +733,7 @@ export function AppDeployPage({ user }: { user: User | null }) {
     && candidateQuote.offer_id === configuration?.hardware.offer_id
     && candidateQuote.configuration.gpu_count === configuration?.hardware.gpu_count
     && (!legacyGpu || candidateQuote.gpu_model === legacyGpu)
+    && (option?.category.id !== "video" || candidateQuote.gpu_model === configuration?.hardware.gpu_model)
     && (candidateQuote.model_configuration_id ?? "") === (configuration?.model?.configuration_id ?? "")
     ? candidateQuote : null;
   const summary = useContext(WalletContext);
@@ -672,7 +784,7 @@ export function AppDeployPage({ user }: { user: User | null }) {
   }
 
   const legacyApp = catalog.options.find((item) => item.app.id === query.get("app"));
-  const back = option ? optionsUrl(option) : legacyApp ? appCategoryUrl(legacyApp.app.id) : "/apps";
+  const back = option?.category.id === "video" ? "/apps/video" : option ? optionsUrl(option) : legacyApp ? appCategoryUrl(legacyApp.app.id) : "/apps";
   return <main className="app-page apps-page app-journey">
     <div className="app-page-container apps-review">
       <Link to={back}><ArrowLeft size={16} /> {option ? "Other configurations" : "Browse applications"}</Link>
@@ -722,7 +834,7 @@ export function AppDeployPage({ user }: { user: User | null }) {
         {automaticName.error && <ErrorState title="Instance name unavailable" message={automaticName.error} retry={automaticName.retry} />}
         {expired && <ErrorState title="Quote expired" message="Refresh and review the current rate before launching." retry={lookup.reload}/>}
         {user?.can_deploy && <Button disabled={busy || expired || lookup.loading || !quote?.quote_signature || !automaticName.name.trim() || !automaticName.reservationToken} onClick={() => void deploy()}>
-          <Rocket size={16} />{busy ? "Submitting…" : quote ? `Launch application · ${formatUsd(quote.totals.per_hour_usd,4)}/hr` : "Launch application"}
+          <Rocket size={16} />{busy ? "Submitting…" : quote ? `Launch ${option.category.id === "video" ? "workspace" : "application"} · ${formatUsd(quote.totals.per_hour_usd,4)}/hr` : "Launch application"}
         </Button>}
         </div>
       </Card>}
