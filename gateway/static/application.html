@@ -23,6 +23,13 @@
     .media-results .creator-actions {margin-top:auto!important;justify-content:start!important}
     #collection-body :is(button,a) {overflow-wrap:anywhere;white-space:normal;height:auto;min-height:36px}
     #creator-extension label:has(input[type=checkbox]) {display:flex;gap:8px;align-items:center}
+    .native-takes {display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0}
+    .native-takes legend {color:var(--muted);font-size:12px;font-weight:600;margin-bottom:6px;padding:0}
+    .native-takes label {flex:1 1 98px;display:grid;grid-template-columns:18px 1fr;gap:0 8px;align-items:center;border:1px solid var(--border-strong);border-radius:8px;padding:9px 12px;cursor:pointer}
+    .native-takes label:has(:checked) {border-color:var(--blue);background:var(--soft);box-shadow:inset 0 0 0 1px var(--blue)}
+    .native-takes strong {color:var(--text);font-size:14px}
+    .native-takes span {grid-column:2;font-size:12px}
+    .native-takes input[type=radio] {grid-row:1/3;min-height:0;width:17px;height:17px;margin:0;accent-color:var(--action)}
     #creator-extension-preserve {width:18px;height:18px;min-height:0}
     @media(max-width:600px){.creator-switch>.creator-actions {gap:4px}.creator-switch>.creator-actions button {padding:6px 9px;font-size:12px}}
   </style>

@@ -256,7 +256,8 @@
       const height = node("input");
       for (const input of [width, height]) {
         input.type = "number";
-        input.step = caps.alignment;
+        // Explicit qualified sizes can have different alignment (e.g. 720px).
+        input.step = 1;
         input.min = Math.min(...caps.native_sizes.map((item) => item.size[input === width ? 0 : 1]));
         input.max = Math.max(...caps.native_sizes.map((item) => item.size[input === width ? 0 : 1]));
         input.addEventListener("input", () => { sync(); change(); });
@@ -266,10 +267,37 @@
       const readout = node("p", undefined, "note");
       readout.setAttribute("aria-live", "polite");
       const duration = node("select");
-      duration.addEventListener("change", change);
+      const durationLabel = label("Clip duration", duration);
+      const takes = node("fieldset", undefined, "native-takes hidden");
+      const limit = $("creator-shot-limit");
+
+      function showSelection() {
+        for (const input of takes.querySelectorAll("input")) input.checked = input.value === duration.value;
+        if (!withDuration) return;
+        const selected = duration.selectedOptions[0];
+        const choices = [...duration.options].map(item => Number(item.value));
+        limit.textContent = selected
+          ? `${getNative().join(" × ")} native · ${caps.fps} fps · ${clipSeconds(Number(selected.value), caps.fps)} selected. ` +
+            (choices.length === 1 ? "Only this duration is qualified here." : "Choose one native take below.") +
+            " No stitching or loops. Motion can vary."
+          : "Choose a tested canvas to see its native durations.";
+      }
+
+      function showTakes(enabled) {
+        show(durationLabel, !enabled);
+        show(takes, enabled);
+        showSelection();
+      }
+
+      duration.addEventListener("change", () => { showSelection(); change(); });
+      takes.addEventListener("change", event => {
+        duration.value = event.target.value;
+        showSelection();
+        change();
+      });
       root.className = "form";
       root.append(field, size, readout);
-      if (withDuration) root.append(label("Clip duration", duration));
+      if (withDuration) root.append(durationLabel, takes);
 
       function getNative() {
         return selected.native || [Number(width.value), Number(height.value)];
@@ -277,7 +305,12 @@
 
       function lengths() {
         const native = getNative();
-        return caps.native_sizes.find((item) => item.size.every((value, index) => value === native[index]))?.frames || [];
+        // Native dimensions identify a profile. Cropped delivery sizes and
+        // the defaults of other GPU configurations must never add choices.
+        return [...new Set(caps.native_sizes
+          .filter(item => item.size.length === 2 && item.size[0] === native[0] && item.size[1] === native[1])
+          .flatMap(item => item.frames)
+          .filter(frames => Number.isSafeInteger(frames) && frames > 0))].sort((a, b) => a - b);
       }
 
       function fill(select, preferred) {
@@ -299,12 +332,26 @@
           ? `${(selected.output || getNative()).join(" × ")} output${selected.processing === "center_crop" ? ` · center crop from ${getNative().join(" × ")} native` : " · native"}`
           : "Qualified native canvases: " + caps.native_sizes.map((item) => item.size.join(" × ")).join(", ");
         fill(duration, preferred);
+        if (withDuration) {
+          takes.replaceChildren(node("legend", "Clip duration"), ...[...duration.options].map(item => {
+            const radio = node("input");
+            radio.type = "radio";
+            radio.name = "native-take";
+            radio.value = item.value;
+            const choice = node("label");
+            choice.append(radio, node("strong", clipSeconds(Number(item.value), caps.fps)),
+              node("span", item.value + " frames"));
+            return choice;
+          }));
+          showSelection();
+        }
       }
 
       function settings() {
         const [w, h] = getNative();
-        if (!lengths().length) throw new Error(readout.textContent);
-        return { aspect: selected.id, width: w, height: h, length: Number(duration.value) || lengths()[0] };
+        const length = Number(duration.value);
+        if (!lengths().includes(length)) throw new Error("Choose a supported canvas and native duration.");
+        return { aspect: selected.id, width: w, height: h, length };
       }
 
       function set(values) {
@@ -314,7 +361,7 @@
       }
 
       sync(caps.default_frames);
-      return { fill, settings, set, lengths };
+      return { fill, settings, set, lengths, showTakes };
     }
 
     function referencePicker(root, change) {
@@ -731,6 +778,7 @@
     let continuous = false;
     function setMode(next, singleTake = false) {
       continuous = singleTake;
+      simpleCanvas.showTakes(continuous);
       show($("creator-motion"), continuous);
       $("creator-shot-mode").setAttribute("aria-pressed", String(continuous));
       $("creator-clip-title").textContent = continuous ? "One native take" : "New clip";
@@ -824,12 +872,6 @@
       if (studio) {
         const frames = project.scenes.reduce((sum, item) => sum + Number(item.length), 0);
         $("timeline-duration").textContent = project.scenes.length + " clips · " + clipSeconds(frames, caps.fps) + " planned";
-      }
-      if (!studio && continuous) {
-        const frames = Math.max(...simpleCanvas.lengths());
-        $("creator-shot-limit").textContent = frames > 0
-          ? "Up to " + clipSeconds(frames, caps.fps) + " on this canvas. One native generation, no stitching or loops. Motion can vary."
-          : "Choose a tested canvas to see its native duration limit.";
       }
       if (!$("clip-draft")) return;
       let settings;
