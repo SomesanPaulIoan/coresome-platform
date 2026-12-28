@@ -21,6 +21,8 @@ def report(directory, ledger):
     summaries = []
     remaining = list(ledger)
     for folder in sorted(directory.glob("demo[0-9]*")):
+        if not folder.is_dir() or not folder.name.removeprefix("demo").isdigit():
+            continue
         data = load(folder/"receipt.json")
         if data.get("launches") != 1:
             continue

@@ -1,0 +1,300 @@
+[
+  {
+    "trial": 1,
+    "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+    "model": "NVIDIA GeForce RTX 4090",
+    "gpu_count": 4,
+    "status": "TERMINATED",
+    "editor": "studio-25.1",
+    "revisions": {
+      "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+      "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "ready_intervals": 2,
+    "open_intervals": 0,
+    "ready_seconds": 1265.966223955159,
+    "internal_credit_usd": 0.4923202,
+    "intervals": [
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798481701.3863206,
+        "stop": 1798482866.6538558,
+        "seconds": 1165.2675352096558,
+        "cost_usd": 0.4531596,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798481701.3863206,
+        "stop": 1798482866.6538558,
+        "seconds": 1165.2675352096558,
+        "cost_usd": 0.0,
+        "billed": 1
+      },
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798482967.8310828,
+        "stop": 1798483068.5297716,
+        "seconds": 100.69868874549866,
+        "cost_usd": 0.0391606,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798482967.8310828,
+        "stop": 1798483068.5297716,
+        "seconds": 100.69868874549866,
+        "cost_usd": 0.0,
+        "billed": 1
+      }
+    ]
+  },
+  {
+    "trial": 2,
+    "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+    "model": "NVIDIA GeForce RTX 5080",
+    "gpu_count": 5,
+    "status": "TERMINATED",
+    "editor": "studio-25.1",
+    "revisions": {
+      "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+      "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "ready_intervals": 2,
+    "open_intervals": 0,
+    "ready_seconds": 828.5231888294223,
+    "internal_credit_usd": 0.3106962,
+    "intervals": [
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798481883.4008057,
+        "stop": 1798482643.7280738,
+        "seconds": 760.3272681236267,
+        "cost_usd": 0.28512273,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798481883.4008057,
+        "stop": 1798482643.7280738,
+        "seconds": 760.3272681236267,
+        "cost_usd": 0.0,
+        "billed": 1
+      },
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798482748.0884976,
+        "stop": 1798482816.2844183,
+        "seconds": 68.19592070579529,
+        "cost_usd": 0.02557347,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798482748.0884976,
+        "stop": 1798482816.2844183,
+        "seconds": 68.19592070579529,
+        "cost_usd": 0.0,
+        "billed": 1
+      }
+    ]
+  },
+  {
+    "trial": 3,
+    "model_id": "comfyui-video-wan22-ti2v-5b",
+    "model": "NVIDIA GeForce RTX 4090",
+    "gpu_count": 1,
+    "status": "TERMINATED",
+    "editor": "studio-25.1",
+    "revisions": {
+      "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76"
+    },
+    "ready_intervals": 1,
+    "open_intervals": 0,
+    "ready_seconds": 254.994167089462,
+    "internal_credit_usd": 0.0247911,
+    "intervals": [
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798483428.4629543,
+        "stop": 1798483683.4571214,
+        "seconds": 254.99416708946228,
+        "cost_usd": 0.0247911,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798483428.4629543,
+        "stop": 1798483683.4571214,
+        "seconds": 254.99416708946228,
+        "cost_usd": 0.0,
+        "billed": 1
+      }
+    ]
+  },
+  {
+    "trial": 4,
+    "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+    "model": "NVIDIA GeForce RTX 5080",
+    "gpu_count": 5,
+    "status": "TERMINATED",
+    "editor": "studio-25.1",
+    "revisions": {
+      "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+      "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "ready_intervals": 2,
+    "open_intervals": 0,
+    "ready_seconds": 826.5490052700038,
+    "internal_credit_usd": 0.30995588,
+    "intervals": [
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798483454.0142295,
+        "stop": 1798484254.3386457,
+        "seconds": 800.3244161605835,
+        "cost_usd": 0.30012166,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798483454.0142295,
+        "stop": 1798484254.3386457,
+        "seconds": 800.3244161605835,
+        "cost_usd": 0.0,
+        "billed": 1
+      },
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798484358.4483058,
+        "stop": 1798484384.672895,
+        "seconds": 26.224589109420776,
+        "cost_usd": 0.00983422,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798484358.4483058,
+        "stop": 1798484384.672895,
+        "seconds": 26.224589109420776,
+        "cost_usd": 0.0,
+        "billed": 1
+      }
+    ]
+  },
+  {
+    "trial": 5,
+    "model_id": "comfyui-video-wan22-ti2v-5b",
+    "model": "NVIDIA GeForce RTX 4090",
+    "gpu_count": 1,
+    "status": "TERMINATED",
+    "editor": "studio-25.1",
+    "revisions": {
+      "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76"
+    },
+    "ready_intervals": 2,
+    "open_intervals": 0,
+    "ready_seconds": 281.1979553699491,
+    "internal_credit_usd": 0.02733869,
+    "intervals": [
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798483859.351322,
+        "stop": 1798484113.8897069,
+        "seconds": 254.5383849143982,
+        "cost_usd": 0.02474679,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798483859.351322,
+        "stop": 1798484113.8897069,
+        "seconds": 254.5383849143982,
+        "cost_usd": 0.0,
+        "billed": 1
+      },
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798484199.8952796,
+        "stop": 1798484226.55485,
+        "seconds": 26.659570455551147,
+        "cost_usd": 0.0025919,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798484199.8952796,
+        "stop": 1798484226.55485,
+        "seconds": 26.659570455551147,
+        "cost_usd": 0.0,
+        "billed": 1
+      }
+    ]
+  },
+  {
+    "trial": 6,
+    "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+    "model": "NVIDIA GeForce RTX 4090",
+    "gpu_count": 4,
+    "status": "TERMINATED",
+    "editor": "studio-25.1",
+    "revisions": {
+      "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+      "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "ready_intervals": 2,
+    "open_intervals": 0,
+    "ready_seconds": 229.7764058113098,
+    "internal_credit_usd": 0.08935749,
+    "intervals": [
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798484560.6397934,
+        "stop": 1798484752.7776802,
+        "seconds": 192.13788676261902,
+        "cost_usd": 0.07472029,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798484560.6397934,
+        "stop": 1798484752.7776802,
+        "seconds": 192.13788676261902,
+        "cost_usd": 0.0,
+        "billed": 1
+      },
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798484841.8959281,
+        "stop": 1798484879.5344472,
+        "seconds": 37.638519048690796,
+        "cost_usd": 0.0146372,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798484841.8959281,
+        "stop": 1798484879.5344472,
+        "seconds": 37.638519048690796,
+        "cost_usd": 0.0,
+        "billed": 1
+      }
+    ]
+  }
+]
