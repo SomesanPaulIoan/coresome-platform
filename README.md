@@ -10,9 +10,9 @@ Coresome is a production-oriented GPU compute platform operated directly by its 
 
 Start with [Apps](https://coresome.eu/apps) to compare qualified setups for a model, or [GPU Cloud](https://coresome.eu/gpus) to choose hardware first. Review the exact resources and signed price before launch. The console brings together instance access, persistent files, balances and usage. Creator Studio, Playground and Training Studio use the tools supported by each deployment.
 
-[Phase 24.1](docs/PHASE_24_1_NEXT_LEVEL_PRODUCT_EXPERIENCE_REPORT.md) covers the application marketplace, signed deployment review, allocation-scoped monitoring and Creator Studio production tools. See the [visual comparison](screenshots/phase24-1/index.html) locally and the [Creator Studio guide](web/src/docs/content/creator-studio-projects.md) for native shot limits, planning, generation and delivery.
+See the [current model and rate matrix](docs/CURRENT_MODEL_CAPABILITIES.md) for exact GPU choices, native frame counts, export limits and pricing. The [Creator Studio guide](web/src/docs/content/creator-studio-projects.md) explains continuous shots, project planning, audio and delivery. The [qualification index](docs/PRODUCT_QUALIFICATION.md) links measurements, prior reviews and acceptance still requiring an operator.
 
-The [Phase 24 release report](docs/PHASE_24_PREMIUM_PRODUCT_EXPERIENCE_REPORT.md) records production checks, open owner acceptance steps and the visual review. Open [the comparison gallery](screenshots/phase24/index.html) locally from a checkout. For component development, run the web development server and open `/design-system`. Keep the gateway palette synchronized with `python3 scripts/phase24/sync_tokens.py --check`.
+For component development, run the web development server and open `/design-system`. Keep the gateway palette synchronized with `python3 scripts/phase24/sync_tokens.py --check`.
 
 ## Mission and vision
 
@@ -76,9 +76,7 @@ Coresome is built to remove avoidable layers between a customer workload and the
 
 The guided FLUX.2 Klein 4B FP8 and Wan 2.2 TI2V 5B profiles use verified weights already on the host. Choose the exact single-GPU profile in the [live model catalog](https://coresome.eu/docs/model-catalog). The [Compute Benchmarks](https://coresome.eu/docs/compute-benchmarks) page records the tested image and video settings, execution times and memory use.
 
-Wan T2V-A14B offers four RTX 4090, five RTX 5080 or six RTX 5080 GPUs in the qualified layouts. All five qualified Creator Studio video configurations share project timelines, the included CPU storyboard planner, five hosted narration languages, timed captions and advanced MP4 export. Each configuration displays its measured native combinations, including up to 321 frames at 16 fps on the four-RTX 4090 vertical profile. Wan TI2V and I2V profiles support final-frame continuation. Qwen3 0.6B offers guided LoRA and QLoRA. The terminal catalog adds Qwen3 4B LoRA and Qwen2.5 7B QLoRA. The [Phase 22 and 23 requirements matrix](docs/PHASE_22_23_COMPLETE_REQUIREMENTS_MATRIX.md) links exact physical runs, deployed capabilities and open acceptance gates.
-
-[Creator Studio configuration and feature matrix](docs/PHASE_22_3_CREATOR_STUDIO_PARITY.md)
+Wan T2V-A14B offers four RTX 4090, five RTX 5080 or six RTX 5080 GPUs in the qualified layouts. All five qualified Creator Studio video configurations share project timelines, the included CPU storyboard planner, five hosted narration languages, timed captions and advanced MP4 export. Each configuration displays its measured native combinations, including up to 321 frames at 16 fps on the four-RTX 4090 vertical profile. Wan TI2V and I2V profiles support final-frame continuation. Qwen3 0.6B offers guided LoRA and QLoRA. The terminal catalog adds Qwen3 4B LoRA and Qwen2.5 7B QLoRA. In Continuous shot, the four-4090 landscape canvas offers 49, 81 and 121 frames at 832 × 480. Native 1280 × 720 offers 49 frames. The selected take determines playback duration.
 
 Approved shared weights are prepared by the platform and mounted read-only. Browsing the catalog or downloading shared weights does not start a billable deployment. Model loading is measured separately from downloads. [Model cache operations](docs/MODEL_CACHE_OPERATIONS.md)
 
@@ -184,7 +182,7 @@ Approved customers can work entirely in the browser or use conventional develope
 
 SSH forwarding, arbitrary tunnels and generic browser proxies are disabled. Workspace grants expire and are revoked on logout, suspension and lifecycle transitions.
 
-The [Creator Studio engineering report](docs/PHASE_22_CREATOR_STUDIO_PRO_REPORT.md) tracks encrypted projects, the video extension pipeline and long-form exports. The [Advanced AI engineering report](docs/PHASE_23_ADVANCED_AI_TRAINING_REPORT.md) records streaming inference and the single-GPU training workflow. The [production acceptance record](docs/PHASE_22_23_PRODUCTION_ACCEPTANCE.md) identifies which changes are deployed.
+See the [qualification records](docs/PRODUCT_QUALIFICATION.md) for encrypted projects, the video extension pipeline, streaming inference and single-GPU training. The [inference API guide](docs/INSTANCE_INFERENCE_API.md) identifies the steps required for customer activation.
 
 ## GPU allocation and resource isolation
 

@@ -1,0 +1,175 @@
+{
+  "review": {
+    "captures": 112,
+    "views": [
+      "api",
+      "apps",
+      "audio",
+      "compare",
+      "files",
+      "image",
+      "instance",
+      "instances",
+      "models",
+      "playground",
+      "review",
+      "simple",
+      "studio",
+      "training"
+    ],
+    "themes": [
+      "dark",
+      "light"
+    ],
+    "widths": [
+      390,
+      768,
+      1280,
+      1440
+    ],
+    "reported_issues": 0,
+    "page_errors": 0,
+    "max_overflow": 0
+  },
+  "final-director": {
+    "captures": 64,
+    "views": [
+      "continuous",
+      "export",
+      "insights",
+      "library",
+      "planning",
+      "queue",
+      "scene",
+      "voices"
+    ],
+    "themes": [
+      "dark",
+      "light"
+    ],
+    "widths": [
+      390,
+      768,
+      1280,
+      1440
+    ],
+    "reported_issues": 0,
+    "page_errors": 0,
+    "max_overflow": 0
+  },
+  "preview": {
+    "captures": 8,
+    "views": [
+      "apps"
+    ],
+    "themes": [
+      "dark",
+      "light"
+    ],
+    "widths": [
+      390,
+      768,
+      1280,
+      1440
+    ],
+    "reported_issues": 0,
+    "page_errors": 0,
+    "max_overflow": 0
+  },
+  "scope": "Production build with public catalog snapshots and local authenticated fixtures. Browser emulation only. Axe ran at 390 and 1440 in the director check. No signed-in production or physical device claim.",
+  "local_browser_suites": {
+    "phase3d1-admin-navigation-local": "OK",
+    "phase10-global-checkout": "OK",
+    "phase17-deployment": "OK",
+    "phase7_2-billing-profiles": "OK",
+    "legal-center": "OK",
+    "legal-operations": "OK",
+    "phase6-promotions-ui": "OK",
+    "founding-beta-customer-ui": "OK",
+    "founder-notifications": "OK",
+    "phase20-product": "OK after shortening the benchmark table",
+    "phase8-docs": "OK"
+  },
+  "market_interactions": [
+    "models passed",
+    "compare passed",
+    "review passed",
+    "models passed",
+    "compare passed",
+    "review passed"
+  ],
+  "timeline": [
+    {
+      "width": "390",
+      "theme": "light",
+      "count": "10",
+      "prior": "966",
+      "after": "966",
+      "interaction_ms": "93",
+      "vertical_delta": "0"
+    },
+    {
+      "width": "390",
+      "theme": "dark",
+      "count": "30",
+      "prior": "3566",
+      "after": "3566",
+      "interaction_ms": "105",
+      "vertical_delta": "0"
+    },
+    {
+      "width": "768",
+      "theme": "light",
+      "count": "10",
+      "prior": "588",
+      "after": "588",
+      "interaction_ms": "83",
+      "vertical_delta": "0"
+    },
+    {
+      "width": "768",
+      "theme": "dark",
+      "count": "30",
+      "prior": "3188",
+      "after": "3188",
+      "interaction_ms": "103",
+      "vertical_delta": "0"
+    },
+    {
+      "width": "1280",
+      "theme": "light",
+      "count": "10",
+      "prior": "761",
+      "after": "761",
+      "interaction_ms": "67",
+      "vertical_delta": "0"
+    },
+    {
+      "width": "1280",
+      "theme": "dark",
+      "count": "30",
+      "prior": "3801",
+      "after": "3801",
+      "interaction_ms": "85",
+      "vertical_delta": "0"
+    },
+    {
+      "width": "1440",
+      "theme": "light",
+      "count": "10",
+      "prior": "655",
+      "after": "655",
+      "interaction_ms": "73",
+      "vertical_delta": "0"
+    },
+    {
+      "width": "1440",
+      "theme": "dark",
+      "count": "30",
+      "prior": "3695",
+      "after": "3695",
+      "interaction_ms": "71",
+      "vertical_delta": "0"
+    }
+  ]
+}

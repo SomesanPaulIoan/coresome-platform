@@ -1,6 +1,17 @@
 # Coresome Compute Benchmarks
 
-These measurements come from physical Coresome hosts on 25–27 December 2026. Compare rows within the same workload before choosing a GPU count. Availability and your signed quote are shown in the live model catalog.
+These measurements come from physical Coresome hosts on 25–28 December 2026. Compare rows within the same workload before choosing a GPU count. Availability and your signed quote are shown in the live model catalog.
+
+## First Light landscape measurements
+
+These December 28 runs used Wan 2.2 T2V-A14B FP8, 20 steps, 832 × 480 native, 832 × 468 cropped output and 16 fps. The times include different amounts of generated footage. Compare identical workloads before choosing hardware on cost.
+
+| Configuration | Native playback | Generation | Ready time and cost |
+| --- | --- | ---: | --- |
+| 4 × RTX 4090 | 121 frames · 7.5625 s | 814.51 s | 836.41 s · $0.3253 |
+| 5 × RTX 5080 | 49 frames · 3.0625 s | 289.57 s | 302.74 s · $0.1135 |
+
+The hourly rates were $1.40 for four RTX 4090s and $1.35 for five RTX 5080s. These were internal tests. The Ready interval includes checking the results. A customer pays for the actual time an instance remains Ready at the rate in its quote.
 
 ## Large language model inference
 

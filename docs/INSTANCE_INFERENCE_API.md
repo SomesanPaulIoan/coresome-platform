@@ -94,3 +94,7 @@ The dashboard reports admitted requests and recent latency. It shows input and o
 ## Release gate
 
 Confirm the private agent route, scoped SSH host-key verification, signed digest and SBOM, and the existing GPU and billing fences. During production acceptance, the commercial configuration can limit new managed rentals, key management and bearer authorization to an explicit account allowlist. Keep the rollout restricted until the two authorized accounts complete the authenticated production acceptance cases in the Phase 23.2 report. Publish this guide to the customer documentation site after the corresponding endpoint passes that gate.
+
+### Production acceptance record
+
+The Phase 24.2 [client exercise](evidence/phase24-2/clients.json) verifies the examples against an isolated upstream. Production authorization remains pending. With the two assigned test identities, check the exact HTTPS origin, one-time key presentation, hash-only database representation and absence of raw keys from logs, storage and downloaded evidence. Use each key with its own deployment and confirm denial at the other test deployment. Confirm model discovery, streaming cancellation, concurrency and rate-limit responses, a near-limit request and an oversized context rejection. Revoke a key and immediately retry a new request. Check dashboard session expiry separately from API key expiry. Repeat availability checks through Stop, Start and termination, then compare usage with the accepted rental terms. Record only outcomes and redacted identifiers.

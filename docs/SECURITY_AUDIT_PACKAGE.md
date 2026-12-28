@@ -1,5 +1,7 @@
 # Independent Security Review Package
 
+See the [current security and acceptance handoff](PHASE_24_2_ACCEPTANCE_HANDOFF.md) for isolated browser remediation, external review scope and the remaining two-account checks. Earlier release observations below are retained for comparison.
+
 ## Purpose and boundary
 
 This package gives an independent reviewer the architecture, controls,

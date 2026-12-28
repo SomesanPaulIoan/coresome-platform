@@ -20,7 +20,9 @@ The signed quote confirms the current rate and included resources. Storyboard an
 
 Choose **Continuous shot** for one native generation. Select a camera path or describe the motion yourself. Keep one subject, one direction and one action in the prompt. A forward glide along a shoreline works well as a starting point. Use **Negative prompt** to exclude equipment or lettering. Check landmarks, the horizon and motion before keeping a take. The model can still produce jumps or artifacts.
 
-Choose the aspect before setting **Clip duration**. On four RTX 4090s, T2V-A14B supports a 121-frame take at 832 × 480 (7.56 seconds at 16 fps, center-cropped to 832 × 468 for 16:9). The native 1280 × 720 landscape profile supports 49 frames (3.06 seconds). The longer 161–321 frame options require smaller vertical canvases. The controls show only tested durations for the current model, hardware and canvas.
+Choose the aspect before setting **Clip duration**. On four RTX 4090s, T2V-A14B offers 49, 81 and 121 frames at 832 × 480. They play for 3.06, 5.06 and 7.56 seconds at 16 fps. The 16:9 output is center-cropped to 832 × 468. The native 1280 × 720 landscape profile supports 49 frames (3.06 seconds). The longer 161–321 frame options require smaller vertical canvases. The controls show only tested durations for the current model, hardware and canvas.
+
+An existing workspace may still show an earlier runtime. Save your work before updating it. For a 7.56-second aerial shot, select **16:9 Landscape** and choose **121 frames** under **Clip duration**. Confirm that the selected time has changed before generating. Choosing **16:9 HD** switches to 49 frames. Five- and six-RTX 5080 text-to-video workspaces offer 49 frames on the standard canvas. A different export resolution leaves that time unchanged.
 
 Each submission queues one clip. Extending an existing clip starts a separate generation from its final frame on compatible image-conditioned models. A frame can guide composition but cannot preserve camera velocity or guarantee matching geometry. Looping repeats existing content. Interpolation adds intermediate frames within the existing playback time.
 
@@ -66,6 +68,12 @@ Advanced export options upscale vertical and landscape projects up to 30 seconds
 Under **Create long-form loop**, select a completed MP4 and choose a target of roughly 5, 10 or 30 minutes or 1, 2 or 3 hours. You can also enter a custom repeat count. The available targets depend on the source length and size. Preview the cut first. A sequence with a similar opening and closing composition is more suitable for repetition. A source with a well-timed audio mix keeps that mix in each repeat. Playback time and estimated size appear before you submit.
 
 The long-form export limit is three hours and 4 GiB, subject to your workspace quota. In a one-hour test, looping a 30-second source with its existing audio mix 120 times produced an MP4 with synchronized audio and video. Downloads use the authenticated workspace. See [video generation](/docs/video-generation) for model-specific lengths and [hourly pricing](/docs/credits-and-pricing) for instance time and included resources.
+
+## Keep your work when changing instances
+
+Project archives are still undergoing cross-instance verification. Keep the source workspace until you have saved your clips, final frames, generation summary, captions and original sound files. Use the signed-in File Manager to download files you own. Upload the last frame to a compatible image-to-video workspace to continue a shot. The summary records settings and timings and cannot restore a timeline.
+
+If the queue loses its connection, wait for the current jobs to reappear before submitting another take. If workspace access has expired, reopen the instance from the dashboard. Closing a tab leaves the instance running.
 
 ## Update an existing Studio workspace
 

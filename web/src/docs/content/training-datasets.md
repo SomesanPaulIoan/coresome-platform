@@ -32,3 +32,5 @@ The upload meter counts transferred bytes. Validation follows the upload. Check 
 The training view shows completed steps and observed loss. **Checkpoint and stop** requests a save after a training step. **Resume from checkpoint** uses the same workspace and data. A new dataset, tokenizer choice or adapter configuration belongs in a separate run.
 
 Download the safetensors weights and adapter configuration together. Keep the recorded base-model revision with them. Load the adapter in a compatible runtime and compare it with the base on identical held-out prompts. Look at outputs and task-specific errors alongside loss. See [fine-tuning with LoRA and QLoRA](/docs/fine-tuning) for the developer workflow.
+
+Before stopping an instance, wait for the saved checkpoint to appear and download any adapter files you need. After starting again, reopen the same run and confirm its dataset and completed step before resuming. Terminating the instance deletes its workspace. Refer to your rental terms for storage charges while stopped.

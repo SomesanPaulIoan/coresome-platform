@@ -222,7 +222,7 @@ Publication and promotion require:
 
 Production hosts use local image identities and never request a mutable remote tag during container start. Customer environment variables cannot override the instruction that prevents Transformers from downloading unreviewed hub kernel packages.
 
-Supplemental SPDX scans help identify embedded dependencies and distribution-owned package copies. Review these findings against the distro's advisory and the final files before promotion. Preserve the full image scan, supplemental inventory and disposition evidence for the exact digest. [Phase 20 image review](docs/evidence/phase20/runtime-image-review.json)
+Supplemental SPDX scans help identify embedded dependencies and distribution-owned package copies. Review these findings against the distro's advisory and the final files before promotion. Preserve the full image scan, supplemental inventory and disposition evidence for the exact digest. [Runtime image review](docs/evidence/phase20/runtime-image-review.json)
 
 ## Data protection and recovery
 
@@ -298,4 +298,4 @@ Coresome does not claim SOC 2, ISO 27001, PCI DSS, an uptime SLA or another inde
 
 ## Managed inference release candidate
 
-API keys are deployment-scoped, generated with 256 random bits, and stored as hashes. The gateway checks current ownership, approval, funding, key state and deployment readiness. It builds an allowlisted request for the scoped, host-key-verified SSH application bridge. The engine is bound to workload loopback and uses a separate workload-only token. The gateway limits request bodies, response bytes, stream lifetime, idle time and concurrent requests. Usage records contain outcome, counters and timing. Infrastructure APIs, tenant routes, and existing registration and MFA policies keep their separate authorization boundaries. [Inference API contract](docs/INSTANCE_INFERENCE_API.md) · [Release acceptance](docs/PHASE_23_2_FINAL_INFERENCE_AND_TRAINING_CLOSURE.md)
+API keys are deployment-scoped, generated with 256 random bits, and stored as hashes. The gateway checks current ownership, approval, funding, key state and deployment readiness. It builds an allowlisted request for the scoped, host-key-verified SSH application bridge. The engine is bound to workload loopback and uses a separate workload-only token. The gateway limits request bodies, response bytes, stream lifetime, idle time and concurrent requests. Usage records contain outcome, counters and timing. Infrastructure APIs, tenant routes, and existing registration and MFA policies keep their separate authorization boundaries. [Inference API contract](docs/INSTANCE_INFERENCE_API.md) · [Release acceptance](docs/PRODUCT_QUALIFICATION.md)

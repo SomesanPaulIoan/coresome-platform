@@ -2,6 +2,12 @@
 
 This is the engineering reference for the production Coresome platform. It supersedes the historical phase-by-phase architecture descriptions retained in release reports. The concise repository overview is [ARCHITECTURE.md](../ARCHITECTURE.md).
 
+## Creator Studio generation and transfer
+
+The exact model and GPU scope select an instance-local renderer. The native canvas selects a list of qualified frame counts. The browser derives its choices and selected duration from that list. Backend validation independently checks the same pair before queuing work. The native worker writes one result, then the delivery encoder handles aspect crop, upscaling or supported frame conversion. Final-frame continuation is available only on conditioned renderers. The [model matrix](CURRENT_MODEL_CAPABILITIES.md) separates native production from delivery formats.
+
+Persistent queue and project records remain inside the encrypted workspace. After a temporary connection loss Studio reports unknown status until it receives a fresh queue snapshot. Portable export and import remain gated. See the [transfer design and limits](PRODUCT_QUALIFICATION.md#portability-boundaries).
+
 ## Production topology
 
 Coresome uses one authoritative scheduler, a separate commercial service, a workspace gateway, a public SSH broker, PostgreSQL 17 and host agents on GPU nodes.

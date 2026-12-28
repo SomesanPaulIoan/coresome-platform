@@ -4,6 +4,8 @@ Find an AI model and compare the GPU configurations Coresome has tested. Select 
 
 :::model-catalog
 
+The Video Generation card plays a silent excerpt from a Wan 2.2 T2V-A14B render on four RTX 4090s. Use the pause button in the corner to stop it. With reduced motion or data saving enabled, select play to load the video. Individual model samples play on a sustained mouse hover or when you select **Preview**. A preview never starts a rental.
+
 ## How to read a model entry
 
 Start in [Apps](/apps) and search by task, model or family. A category shows currently qualified choices and the lowest available hourly rate where capacity allows. Select **Preview** to play a muted model sample where one is available. Additional details include version, precision and license.
