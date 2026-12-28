@@ -18,8 +18,30 @@ BASES = {
 }
 
 
-def prepare(directory, rig, remote, commit):
-    record, version, _ = BASES[rig]
+MEDIA_BASES = {
+    "rig2": ("phase24-3/resume/rig2-installed", "0.4.50-media-ada", 5),
+    "rig3": ("phase24-3/resume/rig3-installed", "0.4.50-media-blackwell", 6),
+}
+
+
+def update_media(source, commit):
+    # The two releases have different, physically qualified extension functions.
+    # Patch only the shared project code and require an exact old implementation.
+    path = "coresome/creator_queue.py"
+    previous = rollout.git_file("45a1ee5a4d36", path).decode()
+    current = rollout.git_file(commit, path).decode()
+    for start, end in (("    def save_project(", "    def _editable_project("),
+                       ("    def _revision(", "    def project(")):
+        exact_replace(source / path, previous[previous.index(start):previous.index(end)],
+                      current[current.index(start):current.index(end)])
+    path = "coresome/creator_portability.py"
+    if (source / path).read_bytes() != rollout.git_file("45a1ee5a4d36", path):
+        raise RuntimeError("Unexpected installed archive implementation.")
+    (source / path).write_bytes(rollout.git_file(commit, path))
+
+
+def prepare(directory, rig, remote, commit, *, media=False):
+    record, version, _ = (MEDIA_BASES if media else BASES)[rig]
     proof = json.loads((ROOT / "docs/evidence" / (record + ".json")).read_bytes())
     base = proof["release"]
     rollout.verify_remote(remote, base, {})
@@ -37,30 +59,11 @@ def prepare(directory, rig, remote, commit):
         "__init__", "application_server", "creator_capabilities", "creator_queue", "workloads", "creator_portability")]
     before = {name: wan.digest(source / name) for name in files[:-1]}
     exact_replace(source / files[0], base, version)
-    server, manifest, queue, workloads, archive = [source / name for name in files[1:]]
-    current = rollout.git_file(commit, files[1]).decode()
-    server.write_text(replace_functions(server.read_text(), current, ["_creator_controls"]))
-    exact_replace(server, "    from .creator_queue import Conflict as CreatorConflict, CreatorQueue",
-                  "    from . import creator_portability\n    from .creator_queue import Conflict as CreatorConflict, CreatorQueue")
-    exact_replace(server, "        import creator_narration\n", "        import creator_narration\n        import creator_portability\n")
-    start = current.index('        if route.startswith("portable/"):')
-    end = current.index('        if route == "narration":', start)
-    exact_replace(server, '        if route == "narration":', current[start:end] + '        if route == "narration":')
-    # Preserve the measured frame choices and extension options on each host.
-    manifest.write_text(replace_functions(manifest.read_text(), rollout.git_file(commit, files[2]).decode(), ["runtime_config"]))
-    exact_replace(queue, "from contextlib import contextmanager\n", "from contextlib import contextmanager, nullcontext\n")
-    exact_replace(queue, 'if job["kind"] == "video":\n                key = self._sample_key',
-                  'if job["kind"] == "video" and not job.get("imported"):\n                key = self._sample_key')
-    exact_replace(queue, "def save_project(self, body):\n        with self.transaction():",
-                  "def save_project(self, body, *, _in_transaction=False):\n        with nullcontext() if _in_transaction else self.transaction():")
-    if rig == "rig3":
-        original = '        if body.get("replace_last") is True:'
-        exact_replace(queue, original, '        if not clips:\n            raise ValueError("This export has no linked native frames. Extend a source clip in the timeline.")\n' + original)
-    for old in ('("creator_queue.py", "creator_queue.py"),', '                "creator_queue.py",\n'):
-        extra = old.replace("creator_queue", "creator_portability")
-        exact_replace(workloads, old, old + ("" if old.endswith("\n") else "\n            ") + extra)
-    with archive.open("xb") as target:
-        target.write(rollout.git_file(commit, files[-1]))
+    if media:
+        before[files[-1]] = wan.digest(source / files[-1])
+        update_media(source, commit)
+    else:
+        install_transfer(source, files, rig, commit)
     for file in files:
         compile((source / file).read_bytes(), file, "exec")
     verify_mounted_imports(directory, source / "coresome")
@@ -93,18 +96,46 @@ for scope in caps.VIDEO_SCOPES:
     return package(source, directory, version), base, before, after
 
 
+def install_transfer(source, files, rig, commit):
+    server, manifest, queue, workloads, archive = [source / name for name in files[1:]]
+    current = rollout.git_file(commit, files[1]).decode()
+    server.write_text(replace_functions(server.read_text(), current, ["_creator_controls"]))
+    exact_replace(server, "    from .creator_queue import Conflict as CreatorConflict, CreatorQueue",
+                  "    from . import creator_portability\n    from .creator_queue import Conflict as CreatorConflict, CreatorQueue")
+    exact_replace(server, "        import creator_narration\n", "        import creator_narration\n        import creator_portability\n")
+    start = current.index('        if route.startswith("portable/"):')
+    end = current.index('        if route == "narration":', start)
+    exact_replace(server, '        if route == "narration":', current[start:end] + '        if route == "narration":')
+    # Preserve the measured frame choices and extension options on each host.
+    manifest.write_text(replace_functions(manifest.read_text(), rollout.git_file(commit, files[2]).decode(), ["runtime_config"]))
+    exact_replace(queue, "from contextlib import contextmanager\n", "from contextlib import contextmanager, nullcontext\n")
+    exact_replace(queue, 'if job["kind"] == "video":\n                key = self._sample_key',
+                  'if job["kind"] == "video" and not job.get("imported"):\n                key = self._sample_key')
+    exact_replace(queue, "def save_project(self, body):\n        with self.transaction():",
+                  "def save_project(self, body, *, _in_transaction=False):\n        with nullcontext() if _in_transaction else self.transaction():")
+    if rig == "rig3":
+        original = '        if body.get("replace_last") is True:'
+        exact_replace(queue, original, '        if not clips:\n            raise ValueError("This export has no linked native frames. Extend a source clip in the timeline.")\n' + original)
+    for old in ('("creator_queue.py", "creator_queue.py"),', '                "creator_queue.py",\n'):
+        extra = old.replace("creator_queue", "creator_portability")
+        exact_replace(workloads, old, old + ("" if old.endswith("\n") else "\n            ") + extra)
+    with archive.open("xb") as target:
+        target.write(rollout.git_file(commit, files[-1]))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rig", choices=BASES)
     parser.add_argument("--activate-reviewed-sha256")
+    parser.add_argument("--media-guard", action="store_true", help="Update the verified transfer releases in place as new immutable packages.")
     args = parser.parse_args()
     rig = args.rig
-    _, version, miners = BASES[rig]
+    _, version, miners = (MEDIA_BASES if args.media_guard else BASES)[rig]
     audit = Path.home() / ".ssh/pcg-rig-audit-ed25519"
     remote = [] if rig == "rig2" else ssh_base(audit, *HOSTS[rig])
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     with tempfile.TemporaryDirectory(prefix="coresome-transfer-") as directory:
-        archive, previous, before, after = prepare(Path(directory), rig, remote, commit)
+        archive, previous, before, after = prepare(Path(directory), rig, remote, commit, media=args.media_guard)
         evidence = dict(source_commit=commit, baseline=previous, release=version, activated=False,
                         archive_sha256=wan.digest(archive), changed_sha256=after, customer_access=False)
         if args.activate_reviewed_sha256:
