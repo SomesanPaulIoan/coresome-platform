@@ -42,7 +42,9 @@ class Agent:
         self.host_id = str(config["host_id"])
         self.control_url = str(config["control_url"]).rstrip("/")
         self.state = AgentState(config["state_file"])
+        from .power_profiles import PowerProfiles
         self.workloads = InstancesManager(config, self.state)
+        self.workloads.power_profiles = PowerProfiles(config, self.workloads._cmd)
         self.model_cache = self.workloads.model_cache
         self.stop_event = threading.Event()
         self.ssl_context = ssl.create_default_context(cafile=config["ca_file"])

@@ -207,6 +207,16 @@ def _size_to_bytes(value: str) -> int:
 
 
 class InstancesManager:
+    power_profiles = None
+
+    def _apply_power(self, uuids, role, *, verify_only=False):
+        if self.power_profiles is None:
+            return
+        try:
+            self.power_profiles.apply(uuids, role, verify_only=verify_only)
+        except (OSError, RuntimeError, ValueError, IndexError) as error:
+            raise WorkloadError("The host could not verify the assigned GPU power profile.") from error
+
     def __init__(
         self, config: dict[str, Any], state: AgentState
     ) -> None:
@@ -557,6 +567,7 @@ class InstancesManager:
         gpu_uuids: list[str],
         restart_map: dict[str, Any],
     ) -> dict[str, Any]:
+        self._apply_power(gpu_uuids, "mining")
         restart_uuids: list[str] = []
         for gpu_uuid in sorted(set(gpu_uuids)):
             if bool(restart_map.get(gpu_uuid, True)):
@@ -967,6 +978,7 @@ class InstancesManager:
                 )
             time.sleep(0.5)
 
+        self._apply_power(gpu_uuids, "ai")
         unaffected = self._verify_unaffected(
             before_containers, before_limits, gpu_uuids
         )
@@ -2263,6 +2275,7 @@ class InstancesManager:
             raise WorkloadError(
                 f"container GPU visibility mismatch: expected={expected} visible={visible}"
             )
+        self._apply_power(expected, "ai", verify_only=True)
         return visible
 
     def _wait_ssh(self, port: int, timeout: float | None = None) -> float:
@@ -3132,6 +3145,7 @@ class InstancesManager:
         self.state.put_allocation(allocation_id, record)
         if self._inspect_container(container):
             self._docker("stop", "--time", "20", container, timeout=40)
+        self._apply_power(record["gpu_uuids"], "mining")
         self._remove_instance_rate_limit(allocation_id)
         unaffected = self._verify_unaffected(
             before_containers, before_limits, record["gpu_uuids"]
@@ -3222,6 +3236,7 @@ class InstancesManager:
             record["instance_id"]
         )
         self.state.set_desired_state(allocation_id, "RUNNING")
+        self._apply_power(record["gpu_uuids"], "ai")
         before_containers, before_limits = self._unaffected_snapshot(
             record["gpu_uuids"], exclude_names={container}
         )
@@ -3438,6 +3453,7 @@ class InstancesManager:
             if runtime.is_dir():
                 self.revoke_all_access_keys(runtime)
             self._cleanup_provider_objects(record)
+            self._apply_power(gpu_uuids, "mining")
             self.state.remove_allocation(allocation_id)
         else:
             # Retry after a crash may find local claims already removed.
@@ -3447,6 +3463,7 @@ class InstancesManager:
                     raise WorkloadError(
                         f"GPU {gpu_uuid} belongs to another local allocation"
                     )
+            self._apply_power(gpu_uuids, "mining")
         cleanup_s = time.monotonic() - started
         mining_started = time.monotonic()
         restart_map = payload.get("restart_mining_by_gpu")
@@ -3567,6 +3584,7 @@ class InstancesManager:
             try:
                 if desired == "TERMINATED":
                     self._cleanup_provider_objects(record)
+                    self._apply_power(record["gpu_uuids"], "mining")
                     self.state.remove_allocation(allocation_id)
                     restart_map = record.get("restart_mining_by_gpu") or {}
                     restart_uuids = [
