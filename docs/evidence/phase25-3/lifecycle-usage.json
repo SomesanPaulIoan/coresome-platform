@@ -1,0 +1,22 @@
+{
+  "ready_intervals_seconds_by_attempt": [
+    [
+      20.539113521575928
+    ],
+    [
+      125.5686354637146
+    ],
+    [
+      10.109850406646729
+    ],
+    [
+      13.172178506851196,
+      35.29394483566284
+    ]
+  ],
+  "ready_seconds": 204.6837227344513,
+  "rate_usd_per_hour": 1.4,
+  "equivalent_usd": 0.07959923,
+  "customer_charge_usd": 0,
+  "all_closed": true
+}

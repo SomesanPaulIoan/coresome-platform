@@ -1,0 +1,81 @@
+{
+  "owner_in_production_gate": true,
+  "verified_approved_admin": true,
+  "browser_session": false,
+  "packages": [
+    {
+      "tier": "Essential",
+      "gpu": "RTX 4080 SUPER",
+      "count": 1,
+      "rate": 0.2,
+      "models": [
+        "Wan 2.2 TI2V 5B"
+      ],
+      "available": true,
+      "editor": "studio-25.1",
+      "music": true,
+      "effects": true,
+      "runtime": "ComfyUI · PyTorch 2.10 · CUDA 12.8"
+    },
+    {
+      "tier": "Essential",
+      "gpu": "RTX 4090",
+      "count": 1,
+      "rate": 0.35,
+      "models": [
+        "Wan 2.2 TI2V 5B"
+      ],
+      "available": true,
+      "editor": "studio-25.1",
+      "music": true,
+      "effects": true,
+      "runtime": "ComfyUI · PyTorch 2.10 · CUDA 12.8"
+    },
+    {
+      "tier": "Essential",
+      "gpu": "RTX 5080",
+      "count": 1,
+      "rate": 0.27,
+      "models": [
+        "Wan 2.2 TI2V 5B"
+      ],
+      "available": true,
+      "editor": "studio-25.1",
+      "music": true,
+      "effects": true,
+      "runtime": "ComfyUI · PyTorch 2.10 · CUDA 12.8"
+    },
+    {
+      "tier": "Pro",
+      "gpu": "RTX 4090",
+      "count": 4,
+      "rate": 1.4,
+      "models": [
+        "Wan 2.2 T2V-A14B FP8",
+        "Wan 2.2 I2V-A14B FP8",
+        "Wan 2.2 TI2V 5B"
+      ],
+      "available": true,
+      "editor": "studio-25.1",
+      "music": true,
+      "effects": true,
+      "runtime": "ComfyUI · CUDA 12.8"
+    },
+    {
+      "tier": "Pro",
+      "gpu": "RTX 5080",
+      "count": 5,
+      "rate": 1.35,
+      "models": [
+        "Wan 2.2 T2V-A14B FP8",
+        "Wan 2.2 I2V-A14B FP8",
+        "Wan 2.2 TI2V 5B"
+      ],
+      "available": true,
+      "editor": "studio-25.1",
+      "music": true,
+      "effects": true,
+      "runtime": "ComfyUI · CUDA 12.8 · GPU layer placement"
+    }
+  ]
+}

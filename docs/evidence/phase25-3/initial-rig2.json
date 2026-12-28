@@ -1,0 +1,27 @@
+{
+  "boards": 5,
+  "baseline_verified": true,
+  "unchanged": true,
+  "uninterrupted_miners": 5,
+  "autonomous": true,
+  "sample_span_s": 10.0,
+  "measured_caps_w": [
+    260,
+    280,
+    300,
+    310,
+    320
+  ],
+  "systemd_verified": true,
+  "watchdog_enabled": true,
+  "backup": {
+    "verified_at": "2026-12-28T21:36:03Z",
+    "backup_sha256": "1d0bda50970fe8019cc0bab105930f1580cb029248575dfab62361c81dc1268e",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "rig": "rig2",
+  "revision": "4c9e836976ea1583a669cb118bac85991c33c7d1",
+  "central_heartbeat": true,
+  "normal": true
+}

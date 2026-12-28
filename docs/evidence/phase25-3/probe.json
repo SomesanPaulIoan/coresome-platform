@@ -1,0 +1,247 @@
+{
+  "ready_seconds": 48.46612334251404,
+  "rate_usd": 1.4,
+  "equivalent_usd": 0.01884794,
+  "customer_charge_usd": 0,
+  "closed_intervals": 2,
+  "measurements": [
+    {
+      "at": 1798495700.9465668,
+      "boards": {
+        "95cc03f1ddc9": {
+          "role": "mining",
+          "core": 62.0,
+          "margin": 5.0,
+          "requested": 300.0,
+          "enforced": 300.0,
+          "baseline": 320,
+          "blocked": false,
+          "draw": 299.79
+        },
+        "74d03a90e62a": {
+          "role": "mining",
+          "core": 69.0,
+          "margin": 5.0,
+          "requested": 270.0,
+          "enforced": 270.0,
+          "baseline": 320,
+          "blocked": false,
+          "draw": 270.04
+        },
+        "ec074a8c3c5a": {
+          "role": "mining",
+          "core": 63.0,
+          "margin": 6.0,
+          "requested": 250.0,
+          "enforced": 250.0,
+          "baseline": 320,
+          "blocked": false,
+          "draw": 249.77
+        },
+        "408ba247e05d": {
+          "role": "mining",
+          "core": 74.0,
+          "margin": 9.0,
+          "requested": 320.0,
+          "enforced": 320.0,
+          "baseline": 320,
+          "blocked": false,
+          "draw": 320.14
+        },
+        "eb204fe27ab5": {
+          "role": "mining",
+          "core": 62.0,
+          "margin": 22.0,
+          "requested": 320.0,
+          "enforced": 320.0,
+          "baseline": 320,
+          "blocked": false,
+          "draw": 319.68
+        }
+      }
+    },
+    {
+      "at": 1798495788.1436353,
+      "boards": {
+        "95cc03f1ddc9": {
+          "role": "ai",
+          "core": 35.0,
+          "margin": 49.0,
+          "requested": 300.0,
+          "enforced": 300.0,
+          "baseline": 320,
+          "blocked": false,
+          "draw": 24.58
+        },
+        "74d03a90e62a": {
+          "role": "ai",
+          "core": 42.0,
+          "margin": 42.0,
+          "requested": 270.0,
+          "enforced": 270.0,
+          "baseline": 320,
+          "blocked": false,
+          "draw": 28.88
+        },
+        "ec074a8c3c5a": {
+          "role": "ai",
+          "core": 32.0,
+          "margin": 52.0,
+          "requested": 250.0,
+          "enforced": 250.0,
+          "baseline": 320,
+          "blocked": false,
+          "draw": 13.45
+        },
+        "408ba247e05d": {
+          "role": "ai",
+          "core": 47.0,
+          "margin": 36.0,
+          "requested": 320.0,
+          "enforced": 320.0,
+          "baseline": 320,
+          "blocked": false,
+          "draw": 32.52
+        },
+        "eb204fe27ab5": {
+          "role": "mining",
+          "core": 60.0,
+          "margin": 24.0,
+          "requested": 320.0,
+          "enforced": 320.0,
+          "baseline": 320,
+          "blocked": false,
+          "draw": 319.54
+        }
+      }
+    },
+    {
+      "at": 1798495838.0811267,
+      "boards": {
+        "95cc03f1ddc9": {
+          "role": "mining",
+          "core": 63.0,
+          "margin": 5.0,
+          "requested": 300.0,
+          "enforced": 300.0,
+          "baseline": 320,
+          "blocked": false,
+          "draw": 299.76
+        },
+        "74d03a90e62a": {
+          "role": "mining",
+          "core": 69.0,
+          "margin": 4.0,
+          "requested": 270.0,
+          "enforced": 270.0,
+          "baseline": 320,
+          "blocked": false,
+          "draw": 269.97
+        },
+        "ec074a8c3c5a": {
+          "role": "mining",
+          "core": 64.0,
+          "margin": 4.0,
+          "requested": 250.0,
+          "enforced": 250.0,
+          "baseline": 320,
+          "blocked": false,
+          "draw": 249.87
+        },
+        "408ba247e05d": {
+          "role": "mining",
+          "core": 70.0,
+          "margin": 13.0,
+          "requested": 320.0,
+          "enforced": 320.0,
+          "baseline": 320,
+          "blocked": false,
+          "draw": 319.76
+        },
+        "eb204fe27ab5": {
+          "role": "mining",
+          "core": 61.0,
+          "margin": 23.0,
+          "requested": 320.0,
+          "enforced": 320.0,
+          "baseline": 320,
+          "blocked": false,
+          "draw": 319.86
+        }
+      }
+    },
+    {
+      "at": 1798495934.1545126,
+      "boards": {
+        "95cc03f1ddc9": {
+          "role": "mining",
+          "core": 62.0,
+          "margin": 6.0,
+          "requested": 300.0,
+          "enforced": 300.0,
+          "baseline": 320,
+          "blocked": false,
+          "draw": 299.63
+        },
+        "74d03a90e62a": {
+          "role": "mining",
+          "core": 68.0,
+          "margin": 6.0,
+          "requested": 270.0,
+          "enforced": 270.0,
+          "baseline": 320,
+          "blocked": false,
+          "draw": 270.3
+        },
+        "ec074a8c3c5a": {
+          "role": "mining",
+          "core": 62.0,
+          "margin": 8.0,
+          "requested": 250.0,
+          "enforced": 250.0,
+          "baseline": 320,
+          "blocked": false,
+          "draw": 249.6
+        },
+        "408ba247e05d": {
+          "role": "mining",
+          "core": 66.0,
+          "margin": 17.0,
+          "requested": 320.0,
+          "enforced": 320.0,
+          "baseline": 320,
+          "blocked": false,
+          "draw": 319.58
+        },
+        "eb204fe27ab5": {
+          "role": "mining",
+          "core": 61.0,
+          "margin": 24.0,
+          "requested": 320.0,
+          "enforced": 320.0,
+          "baseline": 320,
+          "blocked": false,
+          "draw": 319.49
+        }
+      }
+    }
+  ],
+  "extra_miner_preserved": true,
+  "exact_gpu_scope": true,
+  "rig": "rig2",
+  "gpu_count": 4,
+  "registry_digest": "sha256:4eec69c82c87a59616ad8868d12c6438eae76fb4d37512091654e0d4e537cdf2",
+  "unrelated_miners_verified": 1,
+  "power_limits_unchanged": true,
+  "workload": {
+    "cuda": true,
+    "stop_start": {
+      "workspace_storage_retained": true,
+      "ssh_identity_preserved": true,
+      "outputs_verified": 1,
+      "application_ready": true
+    }
+  },
+  "provisioning_seconds": 76.148,
+  "terminated": true
+}

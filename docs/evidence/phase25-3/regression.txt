@@ -1,0 +1,12 @@
+PostgreSQL 17.12
+python -m unittest discover -s tests
+Ran 702 tests in 293.893s
+
+OK
+
+Validated 15 legal documents, 30 active language versions
+Built 41 public documentation articles in 9 categories.
+Validated 41 articles, 339 headed sections, 41 search records and 86 sitemap URLs.
+Validated documentation code examples: 62 blocks (bash=45, display-only=5, javascript=2, json=4, python=6).
+✓ built in 4.84s
+✓ built in 3.65s

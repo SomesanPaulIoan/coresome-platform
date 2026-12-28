@@ -1,0 +1,16 @@
+{
+  "generated": "2026-12-28T22:23:01.723942Z",
+  "context": {
+    "context": "ok",
+    "report": "ok"
+  },
+  "checks_failed": 0,
+  "events": {
+    "thermal_protecting": 7
+  },
+  "notifications": {
+    "delivered": 7
+  },
+  "pending_queue": 0,
+  "delivery_ready": true
+}

@@ -1,0 +1,20 @@
+{
+  "services": {
+    "coresome-control-plane": "active",
+    "coresome-commercial": "active",
+    "coresome-gateway": "active",
+    "coresome-public-ssh": "active",
+    "coresome-public-proxyd@commercial": "active",
+    "coresome-public-proxyd@jupyter": "active",
+    "coresome-public-proxyd@public-edge-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v6": "active"
+  },
+  "private_status": 401,
+  "backup": {
+    "verified_at": "2026-12-28T22:23:51Z",
+    "backup_sha256": "4d5b50060cc13ee13819b99d2b188ba119de64b434be92e7a1d54a36442cf876",
+    "restore_verified": true,
+    "replica_verified": true
+  }
+}

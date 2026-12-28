@@ -1,0 +1,33 @@
+{
+  "previous": "numa-restart-34cc38147752",
+  "backup": {
+    "verified_at": "2026-12-28T21:36:03Z",
+    "backup_sha256": "1d0bda50970fe8019cc0bab105930f1580cb029248575dfab62361c81dc1268e",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "before": {
+    "hosts": 4,
+    "gpus": 20,
+    "mining": 20,
+    "claims": 0,
+    "active": 0
+  },
+  "activated": true,
+  "sha256": {
+    "core": "fc85d9c2efb1c64e649c00dc242107275675ed0810ea8852b247c6d07d7a6c9f",
+    "scheduler": "fecef7d629a90e03e6a3b5d024331cbc1e9d0e6209033d8e0da69e5f6cf83679",
+    "control_plane": "99eb3cc59f609009656091e5e38d0822f30c4af044cafc4bbc807f3908acb952",
+    "alerting_store": "324538705c289f4b7344b2181059ffbe287635e7c7de0f42d7cc9aa3262101ba",
+    "thermal_policy": "cc408815549593458fe14ce0dd38151aaba11ccabc05c646890c9dd4a3a2a7c8"
+  },
+  "release": "thermal-7654c90f88fe",
+  "after": {
+    "hosts": 4,
+    "gpus": 20,
+    "mining": 20,
+    "claims": 0,
+    "active": 0
+  },
+  "protected_state_preserved": true
+}

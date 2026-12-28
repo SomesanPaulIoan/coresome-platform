@@ -1,0 +1,246 @@
+{
+  "rig1": {
+    "utc": "2026-12-28T21:20:58.712452+00:00",
+    "agent_policy_installed": true,
+    "boards": [
+      {
+        "board": "6625af26edad",
+        "gpu": "RTX 4080",
+        "current_w": 320.0,
+        "default_w": 320.0,
+        "draw_w": 318.44,
+        "temperature_c": 77.0,
+        "mining_w": 320,
+        "rental_w": 320,
+        "rental_override": false
+      },
+      {
+        "board": "b00c679f97ad",
+        "gpu": "RTX 4080 SUPER",
+        "current_w": 320.0,
+        "default_w": 320.0,
+        "draw_w": 318.76,
+        "temperature_c": 75.0,
+        "mining_w": 320,
+        "rental_w": 320,
+        "rental_override": false
+      },
+      {
+        "board": "cbfb8f72f494",
+        "gpu": "RTX 4080 SUPER",
+        "current_w": 320.0,
+        "default_w": 320.0,
+        "draw_w": 319.35,
+        "temperature_c": 70.0,
+        "mining_w": 320,
+        "rental_w": 320,
+        "rental_override": false
+      },
+      {
+        "board": "cf1e9164e91a",
+        "gpu": "RTX 4080 SUPER",
+        "current_w": 320.0,
+        "default_w": 320.0,
+        "draw_w": 319.16,
+        "temperature_c": 74.0,
+        "mining_w": 320,
+        "rental_w": 320,
+        "rental_override": false
+      }
+    ]
+  },
+  "rig2": {
+    "utc": "2026-12-28T21:20:58.449458+00:00",
+    "agent_policy_installed": true,
+    "boards": [
+      {
+        "board": "408ba247e05d",
+        "gpu": "RTX 4090",
+        "current_w": 320.0,
+        "default_w": 450.0,
+        "draw_w": 319.39,
+        "temperature_c": 74.0,
+        "mining_w": 320,
+        "rental_w": 320,
+        "rental_override": false
+      },
+      {
+        "board": "74d03a90e62a",
+        "gpu": "RTX 4090",
+        "current_w": 320.0,
+        "default_w": 500.0,
+        "draw_w": 310.17,
+        "temperature_c": 69.0,
+        "mining_w": 320,
+        "rental_w": 320,
+        "rental_override": false
+      },
+      {
+        "board": "95cc03f1ddc9",
+        "gpu": "RTX 4090",
+        "current_w": 320.0,
+        "default_w": 500.0,
+        "draw_w": 319.68,
+        "temperature_c": 63.0,
+        "mining_w": 320,
+        "rental_w": 320,
+        "rental_override": false
+      },
+      {
+        "board": "eb204fe27ab5",
+        "gpu": "RTX 4090",
+        "current_w": 320.0,
+        "default_w": 450.0,
+        "draw_w": 319.83,
+        "temperature_c": 62.0,
+        "mining_w": 320,
+        "rental_w": 320,
+        "rental_override": false
+      },
+      {
+        "board": "ec074a8c3c5a",
+        "gpu": "RTX 4090",
+        "current_w": 320.0,
+        "default_w": 450.0,
+        "draw_w": 272.15,
+        "temperature_c": 65.0,
+        "mining_w": 320,
+        "rental_w": 320,
+        "rental_override": false
+      }
+    ]
+  },
+  "rig3": {
+    "utc": "2026-12-28T21:20:59.115894+00:00",
+    "agent_policy_installed": true,
+    "boards": [
+      {
+        "board": "8ed215b8c659",
+        "gpu": "RTX 5080",
+        "current_w": 320.0,
+        "default_w": 360.0,
+        "draw_w": 319.82,
+        "temperature_c": 74.0,
+        "mining_w": 320,
+        "rental_w": 320,
+        "rental_override": false
+      },
+      {
+        "board": "a1b3d11aacd7",
+        "gpu": "RTX 5080",
+        "current_w": 320.0,
+        "default_w": 360.0,
+        "draw_w": 294.85,
+        "temperature_c": 80.0,
+        "mining_w": 320,
+        "rental_w": 320,
+        "rental_override": false
+      },
+      {
+        "board": "b3bdfdbcfb11",
+        "gpu": "RTX 5080",
+        "current_w": 320.0,
+        "default_w": 360.0,
+        "draw_w": 296.78,
+        "temperature_c": 78.0,
+        "mining_w": 320,
+        "rental_w": 320,
+        "rental_override": false
+      },
+      {
+        "board": "cec39a988eba",
+        "gpu": "RTX 5080",
+        "current_w": 320.0,
+        "default_w": 360.0,
+        "draw_w": 297.6,
+        "temperature_c": 74.0,
+        "mining_w": 320,
+        "rental_w": 320,
+        "rental_override": false
+      },
+      {
+        "board": "d6ade9ff3bed",
+        "gpu": "RTX 5080",
+        "current_w": 320.0,
+        "default_w": 360.0,
+        "draw_w": 293.83,
+        "temperature_c": 76.0,
+        "mining_w": 320,
+        "rental_w": 320,
+        "rental_override": false
+      },
+      {
+        "board": "f3e32df89faa",
+        "gpu": "RTX 5080",
+        "current_w": 320.0,
+        "default_w": 360.0,
+        "draw_w": 306.9,
+        "temperature_c": 68.0,
+        "mining_w": 320,
+        "rental_w": 320,
+        "rental_override": false
+      }
+    ]
+  },
+  "rig4": {
+    "utc": "2026-12-28T21:20:58.853737+00:00",
+    "agent_policy_installed": true,
+    "boards": [
+      {
+        "board": "1dbdbf32aa01",
+        "gpu": "RTX 5080",
+        "current_w": 320.0,
+        "default_w": 360.0,
+        "draw_w": 320.0,
+        "temperature_c": 74.0,
+        "mining_w": 320,
+        "rental_w": 320,
+        "rental_override": false
+      },
+      {
+        "board": "2f87dc3562e0",
+        "gpu": "RTX 5080",
+        "current_w": 320.0,
+        "default_w": 360.0,
+        "draw_w": 319.99,
+        "temperature_c": 70.0,
+        "mining_w": 320,
+        "rental_w": 320,
+        "rental_override": false
+      },
+      {
+        "board": "5f49bb856eaa",
+        "gpu": "RTX 5080",
+        "current_w": 320.0,
+        "default_w": 360.0,
+        "draw_w": 320.27,
+        "temperature_c": 72.0,
+        "mining_w": 320,
+        "rental_w": 320,
+        "rental_override": false
+      },
+      {
+        "board": "b43690be9202",
+        "gpu": "RTX 5080",
+        "current_w": 320.0,
+        "default_w": 360.0,
+        "draw_w": 320.01,
+        "temperature_c": 74.0,
+        "mining_w": 320,
+        "rental_w": 320,
+        "rental_override": false
+      },
+      {
+        "board": "cf8d9f4cb6d7",
+        "gpu": "RTX 5080",
+        "current_w": 320.0,
+        "default_w": 360.0,
+        "draw_w": 319.95,
+        "temperature_c": 74.0,
+        "mining_w": 320,
+        "rental_w": 320,
+        "rental_override": false
+      }
+    ]
+  }
+}
