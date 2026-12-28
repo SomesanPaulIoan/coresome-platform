@@ -1,0 +1,108 @@
+{
+  "title": "First Light — Created with Coresome",
+  "sources": [
+    {
+      "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "gpu_count": 4,
+      "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "cache_revisions": {
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca"
+      },
+      "ready_seconds": 864.3516495227814,
+      "rate_usd": 1.4,
+      "equivalent_usd": 0.336137,
+      "customer_charge_usd": 0,
+      "native": [
+        672,
+        384
+      ],
+      "encoded": [
+        672,
+        378
+      ],
+      "frames": 193,
+      "fps": 16,
+      "prompt": "A continuous forward tracking shot, skimming three metres above translucent blue tropical water at dawn. The view travels steadily parallel to an empty white sand beach on the right, passing close to distinct green coconut palm crowns in succession. The nearest palm fronds sweep backward past the right edge, white foam slides underneath and behind. Ahead, a golden sun above the far ocean horizon sends a shimmering trail over the turquoise water. A level horizon, constant direction and pace, detailed natural light, realistic travel film.",
+      "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+      "seed": 781243,
+      "steps": 20,
+      "job_seconds": 842.635,
+      "manifest_sha256": "962c36573b3fa3189ab4458a71d8bf6ec8c6d45e7fe1c0c03106a8a9f2f5e551",
+      "source_sha256": "9f36dd670030edeb01919ac8b9c1a11fe22d5d7c88fd3eaf281958f3d7c5efe2",
+      "native_duration": 12.0625,
+      "retained_frames_half_open": [
+        9,
+        185
+      ],
+      "generation_equivalent_usd": 0.3276913888888889
+    },
+    {
+      "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "gpu_count": 6,
+      "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "cache_revisions": {
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca"
+      },
+      "ready_seconds": 647.2967097759247,
+      "rate_usd": 1.62,
+      "equivalent_usd": 0.291284,
+      "customer_charge_usd": 0,
+      "native": [
+        608,
+        352
+      ],
+      "encoded": [
+        608,
+        342
+      ],
+      "frames": 161,
+      "fps": 16,
+      "prompt": "A continuous forward tracking shot, skimming three metres above translucent blue tropical water at dawn. The view travels steadily parallel to an empty white sand beach on the right, passing close to distinct green coconut palm crowns in succession. The nearest palm fronds sweep backward past the right edge, white foam slides underneath and behind. Ahead, a golden sun above the far ocean horizon sends a shimmering trail over the turquoise water. A level horizon, constant direction and pace, detailed natural light, realistic travel film.",
+      "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+      "seed": 781243,
+      "steps": 20,
+      "job_seconds": 626.175,
+      "manifest_sha256": "765c1971b6e86f9cb203775d7d5fbdf544410c412ef21aef72f7fb970ece388a",
+      "source_sha256": "0f421fdd1d9c9de0e39cf7cb4ae09e980d554b2a229bbafbca3f644a031938ca",
+      "native_duration": 10.0625,
+      "retained_frames_half_open": [
+        9,
+        153
+      ],
+      "generation_equivalent_usd": 0.28177875
+    }
+  ],
+  "export": {
+    "width": 1920,
+    "height": 1080,
+    "frames": 320,
+    "fps": 16,
+    "duration_seconds": 20.0,
+    "bytes": 21201099,
+    "encode_seconds": 50.688,
+    "codec": "h264",
+    "audio": "Original Coresome procedural surf, AAC stereo",
+    "wav_sha256": "9b221d1956f6fd6622a7e5cf16c6728a15c1139f9bca42ce4f918d26a871d64e",
+    "delivery": "1920×1080 upscale, native 16 fps, no interpolation or loop",
+    "sha256": "8eb951cda9868b2bacc27a3080d259d4628320edd5cdb59cfc38db67462ce4f9"
+  },
+  "production_path": "Private managed Creator Studio projects on production hardware. Editorial head trims and Studio CPU export on the qualification workstation. No funded customer session.",
+  "edit": "Two independent native shots with one editorial cut",
+  "cut_at_seconds": 11.0,
+  "generated_seconds": 22.125,
+  "generation_seconds": 1468.81,
+  "ready_seconds": 1511.648359298706,
+  "generation_only_usd": 0.60947,
+  "ready_equivalent_usd": 0.62742,
+  "customer_charge_usd": 0,
+  "published": false,
+  "visual_review": "Wide sunrise reflection leads into a closer pass beside the palms. Cut at 11 seconds. The sun shifts left at the edit. Sand and foliage are soft at delivery size. Leading exposure transitions removed from both takes. No visible aircraft, overlay or captions in the inspected frames.",
+  "native_frame_count": 354,
+  "billing_basis": "Internal scheduler qualification owner. No payment, customer credit or separately rented audio instance. Costs include both original takes before trims. Other qualification trials are recorded in the phase ledger."
+}

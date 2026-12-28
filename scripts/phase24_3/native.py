@@ -21,8 +21,18 @@ GLIDE = (
 )
 
 
+PASS = (
+    "Photorealistic tropical travel film at first light. In one unbroken smooth aerial tracking shot the "
+    "view flies forward above clear turquoise water, quickly passing a close sunlit coconut palm on "
+    "the right in the foreground. Its leaves sweep out of the picture, revealing the next palm trees "
+    "along a pristine white sand spit. Shallow ripples and the white edge of a small breaking wave travel "
+    "beneath the viewpoint. Warm early sunlight from the left glints on the water. Wide angle, strong "
+    "forward parallax, level horizon held high, steady heading toward a verdant island, realistic colors."
+)
+
+
 def candidate(scope, frames):
-    if (scope.count, frames) not in {(4,161), (4,193), (4,241), (4,321), (5,161), (6,161)}:
+    if (scope.count, frames) not in {(4,161), (4,193), (4,241), (4,321), (5,161), (6,161), (6,241)}:
         raise ValueError("Unreviewed native candidate.")
     ada = scope.count == 4
     baseline = "targets" if ada else "blackwell"
@@ -31,8 +41,16 @@ def candidate(scope, frames):
               if key.startswith("coresome/creator_") or key == "coresome/application_server.py"}
     native, output, aspect = ((672,384), (672,378), "16:9 Compact") if frames < 241 else (
         (512,288), (512,288), "16:9 Long")
-    if not ada:
+    if not ada and frames < 241:
         native, output = (608,352), (608,342)
+    if not ada and frames == 241:
+        update = json.loads((ROOT / "docs/evidence/phase24-3/rig3-release.json").read_bytes())
+        if not (update["activated"] and update["rig"] == "rig3" and update["baseline"] == info["release"]):
+            raise ValueError("Check current Studio helper release.")
+        hashes["application_server.py"] = update["changed_sha256"]["coresome/application_server.py"]
+    seed, direction = (614275, PROMPT) if frames == 161 and scope.count != 6 else (781243, GLIDE)
+    if frames >= 241:
+        seed, direction = 852701, PASS
     before = "        if model == A14B:\n            presets.extend"
     after = (f"        if model == {scope.renderer!r}:\n            native = {{**native, {native!r}: ({frames},)}}\n"
              f"            presets.append(_preset({aspect!r}, 'Landscape', {native!r}, {output!r}))\n" + before)
@@ -51,7 +69,7 @@ def candidate(scope, frames):
     values = dict(HASHES=hashes, BEFORE=before.encode(), AFTER=after.encode(),
                   SERVER=SERVER.replace("app.creator_capabilities.A14B_BLACKWELL[5]", repr(scope.renderer)),
                   RENDERER=scope.renderer, MODEL=scope.model_id, CHECK=check, NATIVE=native, OUTPUT=output,
-                  ASPECT=aspect, COUNT=scope.count, FRAMES=frames, SEED=614275 if frames == 161 and scope.count != 6 else 781243, PROMPT=PROMPT if frames == 161 and scope.count != 6 else GLIDE,
+                  ASPECT=aspect, COUNT=scope.count, FRAMES=frames, SEED=seed, PROMPT=direction,
                   EXCLUDE=EXCLUDE, DEADLINE=1750)
     script = "".join(f"{key}={value!r}\n" for key,value in values.items()) + isolate
     for program in (script, check, values["SERVER"]):

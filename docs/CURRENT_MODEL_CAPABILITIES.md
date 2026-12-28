@@ -1,6 +1,6 @@
 # Coresome capabilities and rental rates
 
-Public catalog snapshot at 2026-12-28T09:25:49Z. Each line represents one listed hardware choice. Availability can change. Rates are USD per hour for the entire configuration. The signed quote controls the final price and storage policy.
+Public catalog snapshot at 2026-12-28T12:32:06Z. Each line represents one listed hardware choice. Availability can change. Rates are USD per hour for the entire configuration. The signed quote controls the final price and storage policy.
 
 A dash means the feature does not apply or is unavailable. Frame counts describe native generation. Only rows marked for final-frame conditioning can extend a video. A new workspace always requires a separate deployment.
 
@@ -26,9 +26,9 @@ A dash means the feature does not apply or is unavailable. Frame counts describe
 | Wan 2.1 T2V 1.3B | ComfyUI — Video Generation | 1 × RTX 5080 · Bistrița | 0.27 | Guided text to video | 240–832 × 240–480, step 16. 9/17/25/33 frames at 16 fps (0.5625–2.0625 s) | Guided video only | None | None |
 | Wan 2.1 T2V 1.3B | ComfyUI — Video Generation | 1 × RTX 4090 · Bistrița | 0.35 | Guided text to video | 240–832 × 240–480, step 16. 9/17/25/33 frames at 16 fps (0.5625–2.0625 s) | Guided video only | None | None |
 | Wan 2.2 TI2V 5B | ComfyUI — Video Generation | 1 × RTX 4090 · Bistrița | 0.35 | Text or image · 24 fps | 832×480 · 49f (2.0417 s)<br>480×832 · 49f (2.0417 s), 81f (3.3750 s)<br>672×896 · 49f (2.0417 s) | Studio MP4¹ | One final frame | Studio audio² |
+| Wan 2.2 T2V-A14B FP8 | ComfyUI — Video Generation | 4 × RTX 4090 · Bistrița | 1.40 | Text only · 16 fps | 832×480 · 49f (3.0625 s), 81f (5.0625 s), 121f (7.5625 s)<br>480×832 · 81f (5.0625 s)<br>384×672 · 161f (10.0625 s), 193f (12.0625 s)<br>288×512 · 241f (15.0625 s), 321f (20.0625 s)<br>1280×720 · 49f (3.0625 s) | Studio MP4¹ | No conditioning | Studio audio² |
 | Wan 2.2 T2V-A14B FP8 | ComfyUI — Video Generation | 5 × RTX 5080 · Bistrița | 1.35 | Text only · 16 fps | 832×480 · 49f (3.0625 s), 81f (5.0625 s) | Studio MP4¹ | No conditioning | Studio audio² |
 | Wan 2.2 T2V-A14B FP8 | ComfyUI — Video Generation | 6 × RTX 5080 · Bistrița | 1.62 | Text only · 16 fps | 832×480 · 49f (3.0625 s), 81f (5.0625 s) | Studio MP4¹ | No conditioning | Studio audio² |
-| Wan 2.2 T2V-A14B FP8 | ComfyUI — Video Generation | 4 × RTX 4090 · Bistrița | 1.40 | Text only · 16 fps | 832×480 · 49f (3.0625 s), 81f (5.0625 s), 121f (7.5625 s)<br>480×832 · 81f (5.0625 s)<br>384×672 · 161f (10.0625 s), 193f (12.0625 s)<br>288×512 · 241f (15.0625 s), 321f (20.0625 s)<br>1280×720 · 49f (3.0625 s) | Studio MP4¹ | No conditioning | Studio audio² |
 | Wan 2.2 I2V-A14B FP8 | ComfyUI — Video Generation | 5 × RTX 5080 · Bistrița | 1.35 | Image required · 16 fps | 832×480 · 49f (3.0625 s)<br>480×832 · 49f (3.0625 s) | Studio MP4¹ | One final frame | Studio audio² |
 | Qwen-Image-2512 FP8 | ComfyUI — Image Generation | 4 × RTX 5080 · Năsăud | 1.08 | text to image | 1024×1024 | Still image | — | — |
 | Qwen 2.5 0.5B | Ollama | 1 × RTX 5080 · Năsăud | 0.27 | Playground chat | Runtime context applies | Text | History | — |
@@ -44,11 +44,11 @@ A dash means the feature does not apply or is unavailable. Frame counts describe
 | Qwen 2.5 0.5B Instruct | vLLM Inference | 2 × RTX 4080 SUPER · Bistrița | 0.40 | Private inference | Profile context applies | Text | Client context | — |
 | Qwen 2.5 0.5B Instruct | vLLM Inference | 2 × RTX 5080 · Năsăud | 0.54 | Private inference | Profile context applies | Text | Client context | — |
 | Qwen 2.5 0.5B Instruct | vLLM Inference | 2 × RTX 5080 · Bistrița | 0.54 | Private inference | Profile context applies | Text | Client context | — |
+| Qwen 2.5 0.5B Instruct | vLLM Inference | 2 × RTX 4090 · Bistrița | 0.70 | Private inference | Profile context applies | Text | Client context | — |
 | Qwen 2.5 0.5B Instruct | vLLM Inference | 1 × RTX 4080 · Bistrița | 0.18 | Private inference | Profile context applies | Text | Client context | — |
 | Qwen 2.5 0.5B Instruct | vLLM Inference | 1 × RTX 4080 SUPER · Bistrița | 0.20 | Private inference | Profile context applies | Text | Client context | — |
 | Qwen 2.5 0.5B Instruct | vLLM Inference | 1 × RTX 5080 · Bistrița | 0.27 | Private inference | Profile context applies | Text | Client context | — |
 | Qwen 2.5 0.5B Instruct | vLLM Inference | 1 × RTX 4090 · Bistrița | 0.35 | Private inference | Profile context applies | Text | Client context | — |
-| Qwen 2.5 0.5B Instruct | vLLM Inference | 2 × RTX 4090 · Bistrița | 0.70 | Private inference | Profile context applies | Text | Client context | — |
 | Qwen 2.5 7B Instruct | vLLM Inference | 2 × RTX 4080 SUPER · Bistrița | 0.40 | Private inference | Tested tokens 2048 | Text | Client context | — |
 | Qwen 2.5 Coder 7B | vLLM Inference | — | — | Pending qualification | No deployable configuration or price | — | — | — |
 | DeepSeek R1 Distill Qwen 7B | vLLM Inference | 1 × RTX 4090 · Bistrița | 0.35 | Private inference | Tested tokens 2048 | Text | Client context | — |
@@ -58,15 +58,15 @@ A dash means the feature does not apply or is unavailable. Frame counts describe
 | Qwen3 14B AWQ | vLLM Inference | 2 × RTX 5080 · Năsăud | 0.54 | Private inference TP2 | Tested tokens 2048/4096 | Text | Client context | — |
 | Qwen3 14B AWQ | vLLM Inference | 3 × RTX 4080 SUPER · Bistrița | 0.60 | Private inference DP3 | Tested tokens 2048/4096 | Text | Client context | — |
 | Qwen3 14B AWQ | vLLM Inference | 3 × RTX 5080 · Bistrița | 0.81 | Private inference DP3 | Tested tokens 2048/4096 | Text | Client context | — |
+| Qwen3 14B AWQ | vLLM Inference | 3 × RTX 4090 · Bistrița | 1.05 | Private inference DP3 | Tested tokens 2048/4096 | Text | Client context | — |
 | Qwen3 14B AWQ | vLLM Inference | 4 × RTX 5080 · Bistrița | 1.08 | Private inference DP4 | Tested tokens 2048/4096 | Text | Client context | — |
 | Qwen3 14B AWQ | vLLM Inference | 5 × RTX 5080 · Bistrița | 1.35 | Private inference DP5 | Tested tokens 2048/4096 | Text | Client context | — |
 | Qwen3 14B AWQ | vLLM Inference | 5 × RTX 5080 · Năsăud | 1.35 | Private inference DP5 | Tested tokens 2048/4096 | Text | Client context | — |
 | Qwen3 14B AWQ | vLLM Inference | 6 × RTX 5080 · Bistrița | 1.62 | Private inference DP6 | Tested tokens 2048/4096 | Text | Client context | — |
+| Qwen3 14B AWQ | vLLM Inference | 5 × RTX 4090 · Bistrița | 1.75 | Private inference DP5 | Tested tokens 2048/4096 | Text | Client context | — |
 | Qwen3 14B AWQ | vLLM Inference | 1 × RTX 4080 · Bistrița | 0.18 | Private inference | Tested tokens 2048/4096 | Text | Client context | — |
 | Qwen3 14B AWQ | vLLM Inference | 1 × RTX 4080 SUPER · Bistrița | 0.20 | Private inference | Tested tokens 2048/4096 | Text | Client context | — |
 | Qwen3 14B AWQ | vLLM Inference | 1 × RTX 4090 · Bistrița | 0.35 | Private inference | Tested tokens 2048/4096 | Text | Client context | — |
-| Qwen3 14B AWQ | vLLM Inference | 3 × RTX 4090 · Bistrița | 1.05 | Private inference DP3 | Tested tokens 2048/4096 | Text | Client context | — |
-| Qwen3 14B AWQ | vLLM Inference | 5 × RTX 4090 · Bistrița | 1.75 | Private inference DP5 | Tested tokens 2048/4096 | Text | Client context | — |
 | Qwen 2.5 32B Instruct | vLLM Inference | — | — | Pending qualification | No deployable configuration or price | — | — | — |
 | Qwen3 32B AWQ | vLLM Inference | 2 × RTX 4080 SUPER · Bistrița | 0.40 | Private inference TP2 | Profile context applies | Text | Client context | — |
 | Qwen3 32B AWQ | vLLM Inference | 2 × RTX 4090 · Bistrița | 0.70 | Private inference TP2 | Profile context applies | Text | Client context | — |

@@ -1,0 +1,189 @@
+{
+  "suite": "phase243-native161",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_count": 4,
+  "requested_resources": {
+    "vcpus": 32,
+    "memory_mb": 81920,
+    "storage_gb": 516
+  },
+  "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+  "model_cache_ids": [
+    "wan2.2-ti2v-5b",
+    "wan2.2-t2v-a14b-fp8",
+    "qwen3-0.6b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "provisioning_seconds": 91.513,
+  "unrelated_miners_verified": 1,
+  "power_limits_unchanged": true,
+  "workload": {
+    "private_managed": true,
+    "manifest_sha256": "19a117f4616f24a8ea9f2204d83264fc1aacab4f04d99ec864b225f3f5604e3d",
+    "driver_peak_mib_c_w": [
+      [
+        22791.0,
+        71.0,
+        321.5,
+        100.0
+      ],
+      [
+        22803.0,
+        72.0,
+        320.9,
+        100.0
+      ],
+      [
+        7965.0,
+        57.0,
+        143.46,
+        7.0
+      ],
+      [
+        4913.0,
+        61.0,
+        326.36,
+        100.0
+      ]
+    ],
+    "runtime": {
+      "model_load_seconds": 9.451,
+      "text_encode_seconds": 0.667,
+      "denoising_seconds": 602.323,
+      "vae_decode_seconds": 5.925,
+      "native_encode_seconds": 1.192,
+      "peak_allocated_bytes_by_device": [
+        20081671680,
+        20091344384,
+        7299859456,
+        2572715520
+      ],
+      "peak_reserved_bytes_by_device": [
+        22995271680,
+        23007854592,
+        7451181056,
+        4250927104
+      ],
+      "parameter_placement": {
+        "loaded": {
+          "high_noise": "cuda:0",
+          "low_noise": "cuda:1",
+          "text_encoder": "cuda:2",
+          "vae": "cuda:3"
+        },
+        "text_encoded": {
+          "high_noise": "cuda:0",
+          "low_noise": "cuda:1",
+          "text_encoder": "cuda:2",
+          "vae": "cuda:3"
+        },
+        "high_noise_sampled": {
+          "high_noise": "cuda:0",
+          "low_noise": "cuda:1",
+          "text_encoder": "cuda:2",
+          "vae": "cuda:3"
+        },
+        "low_noise_sampled": {
+          "high_noise": "cuda:0",
+          "low_noise": "cuda:1",
+          "text_encoder": "cuda:2",
+          "vae": "cuda:3"
+        },
+        "decoded": {
+          "high_noise": "cuda:0",
+          "low_noise": "cuda:1",
+          "text_encoder": "cuda:2",
+          "vae": "cuda:3"
+        }
+      }
+    },
+    "container_peak_bytes": 3105529856,
+    "accepted_and_cancelled": [
+      [
+        "16:9",
+        49
+      ],
+      [
+        "16:9",
+        81
+      ],
+      [
+        "16:9",
+        121
+      ],
+      [
+        "9:16",
+        81
+      ],
+      [
+        "16:9 Compact",
+        161
+      ],
+      [
+        "9:16 Compact",
+        161
+      ],
+      [
+        "9:16 Compact",
+        193
+      ],
+      [
+        "9:16 Long",
+        241
+      ],
+      [
+        "9:16 Long",
+        321
+      ],
+      [
+        "16:9 HD",
+        49
+      ]
+    ],
+    "hd_121_rejected": true,
+    "frames": 161,
+    "fps": 16,
+    "native": [
+      672,
+      384
+    ],
+    "encoded": [
+      672,
+      378
+    ],
+    "seed": 614275,
+    "steps": 20,
+    "prompt": "Photorealistic aerial travel cinematography. One smooth unbroken forward glide above a crystal clear turquoise lagoon toward the tip of a lush tropical island at sunrise. On the right, a crescent of pristine white sand curves into the distance below dense green coconut palms. On the left, tiny ripples in the transparent water catch warm gold reflections. Fine white surf washes gently ashore. Low peach sunlight from the right grazes the palm canopy. Stable level horizon in the upper third, constant speed, natural parallax, fine realistic ocean textures, subtle film color.",
+    "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+    "stages": [
+      "generating",
+      "encoding",
+      "completed"
+    ],
+    "idempotent_submit": true,
+    "job_seconds": 632.696,
+    "sha256": {
+      "sample.mp4": "fbb23b0d1d363edf71d511b5e7913893e0181f62849361285fef5dd78b60dfb3",
+      "last.png": "e834d315970d5cf4f424407a3c56692d5f3a0fdcd07de9886885b67c5c12b16e"
+    }
+  },
+  "terminated": true,
+  "cache_revisions": {
+    "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca"
+  },
+  "ready_seconds": 657.5654580593109,
+  "rate_usd": 1.4,
+  "equivalent_usd": 0.25572,
+  "customer_charge_usd": 0,
+  "closed_intervals": 1,
+  "exact_gpu_scope": true
+}

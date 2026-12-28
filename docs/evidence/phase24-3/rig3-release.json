@@ -1,0 +1,21 @@
+{
+  "source_commit": "d3ba95d75a4187071f855a1c861d434bc12df750",
+  "baseline": "0.4.45-creator-blackwell-81",
+  "release": "0.4.47-playground-blackwell",
+  "activated": true,
+  "archive_sha256": "714c08dae486b9b15a64d2c88585609782c3415b160f2a4088b3885797185f18",
+  "changed_sha256": {
+    "coresome/__init__.py": "5b238785ef2f119e275a4ac9a7c87f9f24903dff079091bb9387d2ebfcf123b3",
+    "coresome/application_server.py": "17d01772d62cce9abe93c700b22213a3d09ac1d3623862a32cfd532572c82ea6"
+  },
+  "backup": {
+    "verified_at": "2026-12-28T12:04:30Z",
+    "backup_sha256": "2fe0ee6c76996b6ed39c660e2a832d0dccf39667aa99dfee272dbbabf1b31971",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "agent_online": true,
+  "rig": "rig3",
+  "uninterrupted_miners": 6,
+  "power_limits_unchanged": true
+}

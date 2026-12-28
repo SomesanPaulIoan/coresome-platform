@@ -1,0 +1,62 @@
+[
+  {
+    "width": 1440,
+    "checks": [
+      {
+        "model": "vllm-qwen3-32b-awq",
+        "hardware": "2 × RTX 4080 SUPER",
+        "available": true,
+        "signed": true,
+        "rate": 0.4,
+        "overflow": false
+      },
+      {
+        "model": "finetune-qwen3-0.6b-pytorch",
+        "hardware": "1 × RTX 4080 SUPER",
+        "available": true,
+        "signed": true,
+        "rate": 0.2,
+        "overflow": false
+      },
+      {
+        "model": "comfyui-video-wan22-t2v-a14b-fp8",
+        "hardware": "4 × RTX 4090",
+        "available": true,
+        "signed": true,
+        "rate": 1.4,
+        "overflow": false
+      }
+    ],
+    "jobs_submitted": 0
+  },
+  {
+    "width": 390,
+    "checks": [
+      {
+        "model": "vllm-qwen3-32b-awq",
+        "hardware": "2 × RTX 4080 SUPER",
+        "available": true,
+        "signed": true,
+        "rate": 0.4,
+        "overflow": false
+      },
+      {
+        "model": "finetune-qwen3-0.6b-pytorch",
+        "hardware": "1 × RTX 4080 SUPER",
+        "available": true,
+        "signed": true,
+        "rate": 0.2,
+        "overflow": false
+      },
+      {
+        "model": "comfyui-video-wan22-t2v-a14b-fp8",
+        "hardware": "4 × RTX 4090",
+        "available": true,
+        "signed": true,
+        "rate": 1.4,
+        "overflow": false
+      }
+    ],
+    "jobs_submitted": 0
+  }
+]

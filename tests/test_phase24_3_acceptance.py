@@ -129,3 +129,29 @@ class CampaignAccounting(unittest.TestCase):
         for change in (dict(stopped_at=None),dict(instance_status="STOPPED"),dict(billable_seconds=90000)):
             with self.assertRaises(RuntimeError):
                 reconcile([{**trial,**change}],final=True)
+
+
+class PublicEvidence(unittest.TestCase):
+    def test_isolated_native_probe_never_changes_public_selector(self):
+        from coresome import creator_capabilities as caps
+        for scope_name, length, size in (("t2v-4090-4", 321, (512,288)),
+                                         ("t2v-5080-6", 241, (512,288))):
+            scope = SCOPES[scope_name]
+            initial = caps.studio_controls(scope.renderer, storyboard=True, voices=[])
+            program = candidate(scope, length)
+            self.assertIn(f"NATIVE={size!r}", program)
+            self.assertEqual(initial, caps.studio_controls(scope.renderer, storyboard=True, voices=[]))
+            rows = {tuple(row["size"]): row["frames"] for row in initial["native_sizes"]}
+            self.assertNotIn(length, rows.get(size, []))
+            self.assertEqual(list(rows.get((1280,720), [])), [49] if scope.count == 4 else [])
+        with self.assertRaises(ValueError):
+            candidate(SCOPES["t2v-5080-5"], 321)
+
+    def test_generation_equivalent_is_not_hourly_or_warm_cost(self):
+        from scripts.phase24_3.catalog import measurement, report
+        row = dict(hourly_usd=1.4, verified_performance=dict(
+            frames=49, generation_seconds=226.708, warm_generation_seconds=10))
+        self.assertIn("USD 0.088164 generation", measurement(row))
+        self.assertEqual(measurement(dict(verified_performance={})), "No result published")
+        with self.assertRaises(ValueError):
+            report({"generated_at":"first"}, {"catalog_at":"second"})

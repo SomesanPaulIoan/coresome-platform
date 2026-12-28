@@ -1,0 +1,22 @@
+[
+  {
+    "width": 1280,
+    "hardware": "1 × RTX 4080 Series",
+    "template": "ubuntu-cuda",
+    "signed": true,
+    "hourly_usd": 0.18,
+    "stopped_hourly_usd": 0,
+    "overflow": false,
+    "jobs_submitted": 0
+  },
+  {
+    "width": 390,
+    "hardware": "1 × RTX 4080 Series",
+    "template": "ubuntu-cuda",
+    "signed": true,
+    "hourly_usd": 0.18,
+    "stopped_hourly_usd": 0,
+    "overflow": false,
+    "jobs_submitted": 0
+  }
+]

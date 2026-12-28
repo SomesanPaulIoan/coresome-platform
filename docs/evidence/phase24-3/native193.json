@@ -1,0 +1,189 @@
+{
+  "suite": "phase243-native193",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_count": 4,
+  "requested_resources": {
+    "vcpus": 32,
+    "memory_mb": 81920,
+    "storage_gb": 516
+  },
+  "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+  "model_cache_ids": [
+    "wan2.2-ti2v-5b",
+    "wan2.2-t2v-a14b-fp8",
+    "qwen3-0.6b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "provisioning_seconds": 90.864,
+  "unrelated_miners_verified": 1,
+  "power_limits_unchanged": true,
+  "workload": {
+    "private_managed": true,
+    "manifest_sha256": "962c36573b3fa3189ab4458a71d8bf6ec8c6d45e7fe1c0c03106a8a9f2f5e551",
+    "driver_peak_mib_c_w": [
+      [
+        22799.0,
+        70.0,
+        321.48,
+        100.0
+      ],
+      [
+        23041.0,
+        72.0,
+        321.3,
+        100.0
+      ],
+      [
+        7965.0,
+        57.0,
+        144.91,
+        0
+      ],
+      [
+        5387.0,
+        59.0,
+        328.96,
+        100.0
+      ]
+    ],
+    "runtime": {
+      "model_load_seconds": 9.409,
+      "text_encode_seconds": 0.664,
+      "denoising_seconds": 808.938,
+      "vae_decode_seconds": 7.005,
+      "native_encode_seconds": 1.598,
+      "peak_allocated_bytes_by_device": [
+        21131087360,
+        21143731712,
+        7299859456,
+        2625629184
+      ],
+      "peak_reserved_bytes_by_device": [
+        23242735616,
+        23257415680,
+        7451181056,
+        4747952128
+      ],
+      "parameter_placement": {
+        "loaded": {
+          "high_noise": "cuda:0",
+          "low_noise": "cuda:1",
+          "text_encoder": "cuda:2",
+          "vae": "cuda:3"
+        },
+        "text_encoded": {
+          "high_noise": "cuda:0",
+          "low_noise": "cuda:1",
+          "text_encoder": "cuda:2",
+          "vae": "cuda:3"
+        },
+        "high_noise_sampled": {
+          "high_noise": "cuda:0",
+          "low_noise": "cuda:1",
+          "text_encoder": "cuda:2",
+          "vae": "cuda:3"
+        },
+        "low_noise_sampled": {
+          "high_noise": "cuda:0",
+          "low_noise": "cuda:1",
+          "text_encoder": "cuda:2",
+          "vae": "cuda:3"
+        },
+        "decoded": {
+          "high_noise": "cuda:0",
+          "low_noise": "cuda:1",
+          "text_encoder": "cuda:2",
+          "vae": "cuda:3"
+        }
+      }
+    },
+    "container_peak_bytes": 3211972608,
+    "accepted_and_cancelled": [
+      [
+        "16:9",
+        49
+      ],
+      [
+        "16:9",
+        81
+      ],
+      [
+        "16:9",
+        121
+      ],
+      [
+        "9:16",
+        81
+      ],
+      [
+        "16:9 Compact",
+        193
+      ],
+      [
+        "9:16 Compact",
+        161
+      ],
+      [
+        "9:16 Compact",
+        193
+      ],
+      [
+        "9:16 Long",
+        241
+      ],
+      [
+        "9:16 Long",
+        321
+      ],
+      [
+        "16:9 HD",
+        49
+      ]
+    ],
+    "hd_121_rejected": true,
+    "frames": 193,
+    "fps": 16,
+    "native": [
+      672,
+      384
+    ],
+    "encoded": [
+      672,
+      378
+    ],
+    "seed": 781243,
+    "steps": 20,
+    "prompt": "A continuous forward tracking shot, skimming three metres above translucent blue tropical water at dawn. The view travels steadily parallel to an empty white sand beach on the right, passing close to distinct green coconut palm crowns in succession. The nearest palm fronds sweep backward past the right edge, white foam slides underneath and behind. Ahead, a golden sun above the far ocean horizon sends a shimmering trail over the turquoise water. A level horizon, constant direction and pace, detailed natural light, realistic travel film.",
+    "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+    "stages": [
+      "generating",
+      "encoding",
+      "completed"
+    ],
+    "idempotent_submit": true,
+    "job_seconds": 842.635,
+    "sha256": {
+      "sample.mp4": "9f36dd670030edeb01919ac8b9c1a11fe22d5d7c88fd3eaf281958f3d7c5efe2",
+      "last.png": "61ff4823fd89afd81b7971094209902ea18339e1a3951b6348094171b00dd9c3"
+    }
+  },
+  "terminated": true,
+  "cache_revisions": {
+    "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca"
+  },
+  "ready_seconds": 864.3516495227814,
+  "rate_usd": 1.4,
+  "equivalent_usd": 0.336137,
+  "customer_charge_usd": 0,
+  "closed_intervals": 1,
+  "exact_gpu_scope": true
+}

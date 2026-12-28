@@ -1,0 +1,179 @@
+{
+  "host_ram_method": "MemTotal minus MemAvailable at intervals of 2 s on 4090, 4 s on 5080, including provisioning and cleanup. Host totals include unrelated system use. Cgroups include charged cache. Host baseline for the opening sample was unavailable.",
+  "samples": {
+    "native161": {
+      "suite": "phase243-native161",
+      "gpu_count": 4,
+      "native": [
+        672,
+        384
+      ],
+      "steps": 20,
+      "seed": 614275,
+      "sha256": "fbb23b0d1d363edf71d511b5e7913893e0181f62849361285fef5dd78b60dfb3",
+      "stream": {
+        "decoded": 161,
+        "rate": 16,
+        "size": [
+          672,
+          378
+        ],
+        "timestamps_exact": true,
+        "adjacent_mean_absolute_luma_difference": {
+          "median": 0.578,
+          "maximum": 8.176,
+          "maximum_at_frame": 1,
+          "at_joins": {}
+        }
+      },
+      "host_ram_sampled_peak_bytes": 11515387904,
+      "container_memory_peak_bytes": 3105529856,
+      "samples": 379
+    },
+    "bw161": {
+      "suite": "phase243-native161",
+      "gpu_count": 5,
+      "native": [
+        608,
+        352
+      ],
+      "steps": 20,
+      "seed": 614275,
+      "sha256": "8497c65d11cbaa524e1c3dd423f06d85d9a07cbaf5e1d4a509792137af2de258",
+      "stream": {
+        "decoded": 161,
+        "rate": 16,
+        "size": [
+          608,
+          342
+        ],
+        "timestamps_exact": true,
+        "adjacent_mean_absolute_luma_difference": {
+          "median": 0.401,
+          "maximum": 9.361,
+          "maximum_at_frame": 1,
+          "at_joins": {}
+        }
+      },
+      "host_ram_sampled_peak_bytes": 10603810816,
+      "container_memory_peak_bytes": 3261038592,
+      "samples": 580
+    },
+    "native193": {
+      "suite": "phase243-native193",
+      "gpu_count": 4,
+      "native": [
+        672,
+        384
+      ],
+      "steps": 20,
+      "seed": 781243,
+      "sha256": "9f36dd670030edeb01919ac8b9c1a11fe22d5d7c88fd3eaf281958f3d7c5efe2",
+      "stream": {
+        "decoded": 193,
+        "rate": 16,
+        "size": [
+          672,
+          378
+        ],
+        "timestamps_exact": true,
+        "adjacent_mean_absolute_luma_difference": {
+          "median": 2.448,
+          "maximum": 9.594,
+          "maximum_at_frame": 1,
+          "at_joins": {}
+        }
+      },
+      "host_ram_sampled_peak_bytes": 11772579840,
+      "container_memory_peak_bytes": 3211972608,
+      "samples": 481
+    },
+    "six161": {
+      "suite": "phase243-native161",
+      "gpu_count": 6,
+      "native": [
+        608,
+        352
+      ],
+      "steps": 20,
+      "seed": 781243,
+      "sha256": "0f421fdd1d9c9de0e39cf7cb4ae09e980d554b2a229bbafbca3f644a031938ca",
+      "stream": {
+        "decoded": 161,
+        "rate": 16,
+        "size": [
+          608,
+          342
+        ],
+        "timestamps_exact": true,
+        "adjacent_mean_absolute_luma_difference": {
+          "median": 3.348,
+          "maximum": 10.623,
+          "maximum_at_frame": 1,
+          "at_joins": {}
+        }
+      },
+      "host_ram_sampled_peak_bytes": 10516914176,
+      "container_memory_peak_bytes": 3366178816,
+      "samples": 569
+    },
+    "six241": {
+      "suite": "phase243-native241",
+      "gpu_count": 6,
+      "native": [
+        512,
+        288
+      ],
+      "steps": 20,
+      "seed": 852701,
+      "sha256": "9eaf9c58f654cd1c33565c9688a107858d7472a6dd1a6425416434d2615dd8ed",
+      "stream": {
+        "decoded": 241,
+        "rate": 16,
+        "size": [
+          512,
+          288
+        ],
+        "timestamps_exact": true,
+        "adjacent_mean_absolute_luma_difference": {
+          "median": 3.956,
+          "maximum": 8.13,
+          "maximum_at_frame": 1,
+          "at_joins": {}
+        }
+      },
+      "host_ram_sampled_peak_bytes": 10563891200,
+      "container_memory_peak_bytes": 3375349760,
+      "samples": 237
+    },
+    "native321": {
+      "suite": "phase243-native321",
+      "gpu_count": 4,
+      "native": [
+        512,
+        288
+      ],
+      "steps": 20,
+      "seed": 852701,
+      "sha256": "996713be71473e5fe4c4020dad0ef4b1d9d8e01814620d335fc55b5b548edd0f",
+      "stream": {
+        "decoded": 321,
+        "rate": 16,
+        "size": [
+          512,
+          288
+        ],
+        "timestamps_exact": true,
+        "adjacent_mean_absolute_luma_difference": {
+          "median": 2.6805000000000003,
+          "maximum": 10.783,
+          "maximum_at_frame": 1,
+          "at_joins": {}
+        }
+      },
+      "host_ram_sampled_peak_bytes": 11476193280,
+      "container_memory_peak_bytes": 3171373056,
+      "samples": 452
+    }
+  }
+}

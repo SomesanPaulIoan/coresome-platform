@@ -57,7 +57,23 @@ with managed("/api/chat/stream", {"model": model, "messages": messages, "max_tok
         raise RuntimeError("The live stream ended before its terminal event.")
 assert first is not None and packets > 0 and metrics["output_tokens"] > 0
 with managed(path) as result:
-    assert json.load(result)["messages"] == [*messages, {"role": "assistant", "content": "".join(answer)}]
+    saved = json.load(result)["messages"]
+    assert saved == [*messages, {"role": "assistant", "content": "".join(answer)}]
+named = metadata.get("named_conversations") is True
+if named:
+    def change(action, **changes):
+        with managed(path) as response:
+            version = json.load(response)["version"]
+        with managed("/api/chat/history", {"model": model, "version": version,
+                                           "action": action, **changes}) as response:
+            return json.load(response)
+
+    new = change("create", name="Second conversation")
+    assert not new["messages"] and len(new["chats"]) == 2
+    assert change("rename", name="Travel")["chats"][-1]["name"] == "Travel"
+    assert change("open", id="main")["messages"] == saved
+    assert not change("open", id=new["active"])["messages"]
+    assert change("delete", id=new["active"])["messages"] == saved
 with managed("/api/chat/history/clear", {"model": model}) as result:
     assert json.load(result)["cleared"]
 with managed(path) as result:
@@ -65,7 +81,7 @@ with managed(path) as result:
 print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     "measured_deployed_workload_helper": True, "stream_delta_events": packets,
     "first_visible_text_seconds": round(first, 3), "terminal_metrics": metrics,
-    "durable_history_roundtrip_and_clear": True,
+    "durable_history_roundtrip_and_clear": True, "named_create_rename_switch_delete": named,
 }))
 """
 
@@ -80,7 +96,8 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--phase243", action="store_true", help="Use the dedicated Phase 24.3 ledger prefix and sublimit.")
     args = parser.parse_args()
-    if args.phase243 and (not args.replacement or args.deployed_history or args.scope not in ("rig3", "rig4")):
+    if args.phase243 and (not args.replacement or args.scope not in ("rig3", "rig4")
+                          or (args.deployed_history and args.scope != "rig3")):
         parser.error("Use only the isolated signed RTX 5080 candidate for this probe.")
     rig, gpu, local_id, same_numa = SCOPES[args.scope]
     revision = json.loads((ROOT / "models/cache" / (CACHE + ".json")).read_text())["revision"]
@@ -110,6 +127,10 @@ def main():
             check_host(bridge, rig, 320)
         overview = request_ok(bridge, "GET", "/api/v1/overview")[1]
         host = next(item for item in overview["hosts"] if item["host_id"] == rig)
+        if args.phase243 and args.deployed_history and (
+                host["agent_version"] != "0.4.47-playground-blackwell" or host["status"] != "ONLINE"
+                or not host["scheduling_enabled"]):
+            raise RuntimeError("The qualified Playground release is unavailable.")
         if any(card.get("instance_id") for card in overview["gpus"] if card["host_id"] == rig):
             raise RuntimeError("The chosen Ollama host already has active claims.")
         if not any(item["cache_id"] == CACHE and item["state"] == "ready" and item["revision"] == revision
@@ -133,6 +154,8 @@ def main():
             result.pop(field, None)
         if args.deployed_history:
             result.pop("rig", None)
+            if args.phase243 and not result["workload"]["named_create_rename_switch_delete"]:
+                raise RuntimeError("The installed helper did not expose named conversations.")
         result["gpu_driver_versions"] = sorted(set(result["gpu_driver_versions"].values()))
         result["base_model_revision"] = revision
         result["preflight_target_claims"] = 0
