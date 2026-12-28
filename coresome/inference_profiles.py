@@ -70,8 +70,15 @@ def matched_profile(model_id, contract, gpu_count):
 
 
 def inference_origin(config):
-    value = config.get("inference_api", {}).get("origin", "")
-    parsed = urlsplit(value)
+    settings = config.get("inference_api")
+    value = settings.get("origin") if isinstance(settings, dict) else None
+    if not isinstance(value, str) or any(c.isspace() for c in value) or "\\" in value:
+        return ""
+    try:
+        parsed = urlsplit(value)
+        _ = parsed.port
+    except ValueError:
+        return ""
     if (parsed.scheme == "https" and parsed.hostname and not parsed.username
             and not parsed.password and parsed.path in {"", "/"}
             and not parsed.query and not parsed.fragment):
@@ -79,12 +86,14 @@ def inference_origin(config):
     return ""
 
 
-def inference_enabled_for(config, account_id):
+def inference_enabled_for(config, account_id, model_id):
     """Restrict a production acceptance rollout to explicitly named accounts."""
     settings = config.get("inference_api", {})
-    if not inference_origin(config):
+    if not isinstance(settings, dict) or not inference_origin(config):
         return False
-    if "allow_account_ids" not in settings:
-        return True
-    accounts = settings["allow_account_ids"]
-    return isinstance(accounts, list) and account_id in accounts
+    accounts = settings.get("allow_account_ids")
+    profiles = settings.get("managed_profiles")
+    return bool(settings.get("enabled", True) is True
+                and isinstance(account_id, str) and account_id and isinstance(accounts, list)
+                and account_id in accounts and isinstance(profiles, list)
+                and isinstance(model_id, str) and model_id in PROFILES and model_id in profiles)

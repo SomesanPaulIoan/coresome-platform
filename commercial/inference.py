@@ -35,7 +35,7 @@ class InferenceAccess:
                 return self._view(connection, row)
             with service.database.transaction(connection):
                 row = service._owned_deployment(connection, auth, deployment_id)
-                if not inference_enabled_for(service.config, user["id"]) or profile_for_deployment(row) is None:
+                if not inference_enabled_for(service.config, user["id"], row["model_id"]) or profile_for_deployment(row) is None:
                     raise ServiceError(404, "INFERENCE_UNAVAILABLE", "API Access is unavailable for this instance.")
                 if action != "revoke" and row["status"] in {"TERMINATING", "TERMINATED", "FAILED"}:
                     raise ServiceError(409, "INSTANCE_UNAVAILABLE", "This instance cannot enable API access.")
@@ -104,7 +104,7 @@ class InferenceAccess:
 
     def _view(self, connection, row):
         profile = (profile_for_deployment(row)
-                   if inference_enabled_for(self.service.config, row["user_id"]) else None)
+                   if inference_enabled_for(self.service.config, row["user_id"], row["model_id"]) else None)
         if not profile:
             return {"supported": False}
         deployment_id = row["id"]
@@ -150,7 +150,7 @@ class InferenceAccess:
                    JOIN users u ON u.id = d.user_id
                    WHERE k.secret_hash = ? AND d.id = ?""", (digest, deployment_id),
             ).fetchone()
-            if (not row or not inference_enabled_for(self.service.config, row["user_id"])
+            if (not row or not inference_enabled_for(self.service.config, row["user_id"], row["model_id"])
                     or row["revoked_at"] is not None or row["status"] in {"TERMINATING", "TERMINATED"}
                     or (row["expires_at"] is not None and row["expires_at"] <= now)):
                 return {"status": 401}

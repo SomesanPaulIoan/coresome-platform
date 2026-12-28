@@ -10754,7 +10754,7 @@ class CommercialService:
                 row["qualification_json"] or "{}"
             ).get("qualification_id"),
             "inference_api_supported": bool(
-                inference_enabled_for(self.config, row["user_id"])
+                inference_enabled_for(self.config, row["user_id"], row["model_id"])
                 and json.loads(row["qualification_json"] or "{}").get("managed_inference") is True
                 and matched_profile(row["model_id"], json.loads(row["qualification_json"]), row["gpu_count"])
             ),
@@ -12255,8 +12255,7 @@ class CommercialService:
                     if "application-proxy" not in capabilities:
                         capabilities_json = json.dumps([*capabilities, "application-proxy"])
                 if (
-                    inference_enabled_for(self.config, user["id"])
-                    and model_id in self.config["inference_api"].get("managed_profiles", ())
+                    inference_enabled_for(self.config, user["id"], model_id)
                     and matched_profile(model_id, current_contract, gpu_count)
                 ):
                     if env:

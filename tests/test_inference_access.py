@@ -48,7 +48,9 @@ class KeyManagementTests(unittest.TestCase):
         fixture = CommercialFixture()
         self.addCleanup(fixture.close)
         self.service = fixture.service
-        fixture.config["inference_api"] = {"origin": "https://api.example.test"}
+        fixture.config["inference_api"] = {"origin": "https://api.example.test",
+                                           "allow_account_ids": [fixture.customer_auth["user"]["id"]],
+                                           "managed_profiles": [PROFILE_ID]}
         self.keys = InferenceAccess(self.service)
         self.customer = fixture.customer_auth
         self.other = fixture.other_auth
@@ -112,6 +114,18 @@ class KeyManagementTests(unittest.TestCase):
         key = self.create()
         scope = {"deployment_id": self.deployment, "key_hash": token_hash(key["secret"])}
         settings = self.service.config["inference_api"]
+        for value in (None, [], PROFILE_ID, ["unqualified"]):
+            settings["managed_profiles"] = value
+            self.assertEqual(self.keys.authorize(scope)["status"], 401)
+        settings["managed_profiles"] = [PROFILE_ID]
+        settings["enabled"] = False
+        self.assertEqual(self.keys.authorize(scope)["status"], 401)
+        del settings["enabled"]
+        del settings["allow_account_ids"]
+        self.assertEqual(self.keys.authorize(scope)["status"], 401)
+        self.assertEqual(self.keys.customer(self.customer, self.deployment, "view", {}), {"supported": False})
+        settings["allow_account_ids"] = self.customer["user"]["id"]
+        self.assertEqual(self.keys.authorize(scope)["status"], 401)
         settings["allow_account_ids"] = [self.other["user"]["id"]]
         self.assertEqual(self.keys.customer(self.customer, self.deployment, "view", {}), {"supported": False})
         with self.assertRaises(ServiceError) as error:
