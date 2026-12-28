@@ -1,0 +1,1880 @@
+[
+  {
+    "mode": "summit",
+    "gpu": "RTX 4090",
+    "count": 4,
+    "host": "rig2",
+    "peaks": [
+      {
+        "board": "74d03a90e62a",
+        "samples": 312,
+        "peak_mib": 23388.0,
+        "max_c": 71.0,
+        "peak_draw_w": 326.6,
+        "hw_thermal_samples": 0,
+        "sw_thermal_samples": 0,
+        "brake_samples": 0
+      },
+      {
+        "board": "408ba247e05d",
+        "samples": 312,
+        "peak_mib": 18781.0,
+        "max_c": 69.0,
+        "peak_draw_w": 320.13,
+        "hw_thermal_samples": 0,
+        "sw_thermal_samples": 0,
+        "brake_samples": 0
+      },
+      {
+        "board": "ec074a8c3c5a",
+        "samples": 312,
+        "peak_mib": 8356.0,
+        "max_c": 50.0,
+        "peak_draw_w": 187.78,
+        "hw_thermal_samples": 0,
+        "sw_thermal_samples": 0,
+        "brake_samples": 0
+      },
+      {
+        "board": "95cc03f1ddc9",
+        "samples": 312,
+        "peak_mib": 5503.0,
+        "max_c": 57.0,
+        "peak_draw_w": 317.68,
+        "hw_thermal_samples": 0,
+        "sw_thermal_samples": 0,
+        "brake_samples": 0
+      }
+    ],
+    "container_memory_peak_bytes": 13645602816,
+    "workspace_peak_used_bytes": 101150720,
+    "jobs": [
+      {
+        "file": "scene-01.mp4",
+        "elapsed": 226.2958948612213,
+        "readings": [
+          {
+            "board": "74d03a90e62a",
+            "samples": 75,
+            "peak_mib": 18743.0,
+            "max_c": 71.0,
+            "peak_draw_w": 320.3,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "408ba247e05d",
+            "samples": 75,
+            "peak_mib": 18763.0,
+            "max_c": 69.0,
+            "peak_draw_w": 320.13,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "ec074a8c3c5a",
+            "samples": 75,
+            "peak_mib": 7965.0,
+            "max_c": 47.0,
+            "peak_draw_w": 67.17,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 75,
+            "peak_mib": 5349.0,
+            "max_c": 46.0,
+            "peak_draw_w": 250.01,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-02.mp4",
+        "elapsed": 230.35816407203674,
+        "readings": [
+          {
+            "board": "74d03a90e62a",
+            "samples": 77,
+            "peak_mib": 19186.0,
+            "max_c": 71.0,
+            "peak_draw_w": 320.58,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "408ba247e05d",
+            "samples": 77,
+            "peak_mib": 18781.0,
+            "max_c": 69.0,
+            "peak_draw_w": 320.13,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "ec074a8c3c5a",
+            "samples": 77,
+            "peak_mib": 8356.0,
+            "max_c": 50.0,
+            "peak_draw_w": 187.78,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 77,
+            "peak_mib": 5503.0,
+            "max_c": 57.0,
+            "peak_draw_w": 317.68,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-03.mp4",
+        "elapsed": 27.152427434921265,
+        "readings": [
+          {
+            "board": "74d03a90e62a",
+            "samples": 9,
+            "peak_mib": 23388.0,
+            "max_c": 69.0,
+            "peak_draw_w": 319.95,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "408ba247e05d",
+            "samples": 9,
+            "peak_mib": 396.0,
+            "max_c": 50.0,
+            "peak_draw_w": 33.07,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "ec074a8c3c5a",
+            "samples": 9,
+            "peak_mib": 396.0,
+            "max_c": 30.0,
+            "peak_draw_w": 12.76,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 9,
+            "peak_mib": 396.0,
+            "max_c": 38.0,
+            "peak_draw_w": 26.15,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-04.mp4",
+        "elapsed": 28.139166355133057,
+        "readings": [
+          {
+            "board": "74d03a90e62a",
+            "samples": 9,
+            "peak_mib": 23068.0,
+            "max_c": 69.0,
+            "peak_draw_w": 319.48,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "408ba247e05d",
+            "samples": 9,
+            "peak_mib": 396.0,
+            "max_c": 46.0,
+            "peak_draw_w": 32.14,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "ec074a8c3c5a",
+            "samples": 9,
+            "peak_mib": 396.0,
+            "max_c": 31.0,
+            "peak_draw_w": 12.82,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 9,
+            "peak_mib": 396.0,
+            "max_c": 37.0,
+            "peak_draw_w": 25.65,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-05.mp4",
+        "elapsed": 25.394537925720215,
+        "readings": [
+          {
+            "board": "74d03a90e62a",
+            "samples": 8,
+            "peak_mib": 22972.0,
+            "max_c": 69.0,
+            "peak_draw_w": 319.8,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "408ba247e05d",
+            "samples": 8,
+            "peak_mib": 396.0,
+            "max_c": 43.0,
+            "peak_draw_w": 30.78,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "ec074a8c3c5a",
+            "samples": 8,
+            "peak_mib": 396.0,
+            "max_c": 31.0,
+            "peak_draw_w": 12.94,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 8,
+            "peak_mib": 396.0,
+            "max_c": 38.0,
+            "peak_draw_w": 25.23,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-06.mp4",
+        "elapsed": 30.14359974861145,
+        "readings": [
+          {
+            "board": "74d03a90e62a",
+            "samples": 10,
+            "peak_mib": 22972.0,
+            "max_c": 69.0,
+            "peak_draw_w": 325.76,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "408ba247e05d",
+            "samples": 10,
+            "peak_mib": 396.0,
+            "max_c": 42.0,
+            "peak_draw_w": 30.85,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "ec074a8c3c5a",
+            "samples": 10,
+            "peak_mib": 396.0,
+            "max_c": 32.0,
+            "peak_draw_w": 12.96,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 10,
+            "peak_mib": 396.0,
+            "max_c": 38.0,
+            "peak_draw_w": 26.13,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-07.mp4",
+        "elapsed": 30.860717296600342,
+        "readings": [
+          {
+            "board": "74d03a90e62a",
+            "samples": 10,
+            "peak_mib": 21532.0,
+            "max_c": 68.0,
+            "peak_draw_w": 320.1,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "408ba247e05d",
+            "samples": 10,
+            "peak_mib": 396.0,
+            "max_c": 41.0,
+            "peak_draw_w": 31.73,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "ec074a8c3c5a",
+            "samples": 10,
+            "peak_mib": 396.0,
+            "max_c": 33.0,
+            "peak_draw_w": 12.86,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 10,
+            "peak_mib": 396.0,
+            "max_c": 38.0,
+            "peak_draw_w": 26.91,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-08.mp4",
+        "elapsed": 28.8994619846344,
+        "readings": [
+          {
+            "board": "74d03a90e62a",
+            "samples": 9,
+            "peak_mib": 22972.0,
+            "max_c": 69.0,
+            "peak_draw_w": 320.61,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "408ba247e05d",
+            "samples": 9,
+            "peak_mib": 396.0,
+            "max_c": 40.0,
+            "peak_draw_w": 31.33,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "ec074a8c3c5a",
+            "samples": 9,
+            "peak_mib": 396.0,
+            "max_c": 33.0,
+            "peak_draw_w": 13.14,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 9,
+            "peak_mib": 396.0,
+            "max_c": 39.0,
+            "peak_draw_w": 26.49,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-09.mp4",
+        "elapsed": 23.85173225402832,
+        "readings": [
+          {
+            "board": "74d03a90e62a",
+            "samples": 8,
+            "peak_mib": 23068.0,
+            "max_c": 69.0,
+            "peak_draw_w": 320.87,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "408ba247e05d",
+            "samples": 8,
+            "peak_mib": 396.0,
+            "max_c": 40.0,
+            "peak_draw_w": 30.47,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "ec074a8c3c5a",
+            "samples": 8,
+            "peak_mib": 396.0,
+            "max_c": 34.0,
+            "peak_draw_w": 13.19,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 8,
+            "peak_mib": 396.0,
+            "max_c": 39.0,
+            "peak_draw_w": 26.09,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-10.mp4",
+        "elapsed": 31.472262144088745,
+        "readings": [
+          {
+            "board": "74d03a90e62a",
+            "samples": 10,
+            "peak_mib": 22972.0,
+            "max_c": 69.0,
+            "peak_draw_w": 319.08,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "408ba247e05d",
+            "samples": 10,
+            "peak_mib": 396.0,
+            "max_c": 39.0,
+            "peak_draw_w": 30.59,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "ec074a8c3c5a",
+            "samples": 10,
+            "peak_mib": 396.0,
+            "max_c": 34.0,
+            "peak_draw_w": 13.42,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 10,
+            "peak_mib": 396.0,
+            "max_c": 39.0,
+            "peak_draw_w": 26.17,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-11.mp4",
+        "elapsed": 26.528701782226562,
+        "readings": [
+          {
+            "board": "74d03a90e62a",
+            "samples": 9,
+            "peak_mib": 21532.0,
+            "max_c": 69.0,
+            "peak_draw_w": 319.84,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "408ba247e05d",
+            "samples": 9,
+            "peak_mib": 396.0,
+            "max_c": 39.0,
+            "peak_draw_w": 30.46,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "ec074a8c3c5a",
+            "samples": 9,
+            "peak_mib": 396.0,
+            "max_c": 35.0,
+            "peak_draw_w": 13.51,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 9,
+            "peak_mib": 396.0,
+            "max_c": 39.0,
+            "peak_draw_w": 25.65,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-12.mp4",
+        "elapsed": 31.13114333152771,
+        "readings": [
+          {
+            "board": "74d03a90e62a",
+            "samples": 11,
+            "peak_mib": 21852.0,
+            "max_c": 69.0,
+            "peak_draw_w": 320.52,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "408ba247e05d",
+            "samples": 11,
+            "peak_mib": 396.0,
+            "max_c": 38.0,
+            "peak_draw_w": 30.71,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "ec074a8c3c5a",
+            "samples": 11,
+            "peak_mib": 396.0,
+            "max_c": 35.0,
+            "peak_draw_w": 13.23,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 11,
+            "peak_mib": 396.0,
+            "max_c": 39.0,
+            "peak_draw_w": 25.78,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-13.mp4",
+        "elapsed": 29.46651864051819,
+        "readings": [
+          {
+            "board": "74d03a90e62a",
+            "samples": 10,
+            "peak_mib": 21564.0,
+            "max_c": 68.0,
+            "peak_draw_w": 322.64,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "408ba247e05d",
+            "samples": 10,
+            "peak_mib": 396.0,
+            "max_c": 38.0,
+            "peak_draw_w": 31.37,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "ec074a8c3c5a",
+            "samples": 10,
+            "peak_mib": 396.0,
+            "max_c": 35.0,
+            "peak_draw_w": 13.54,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 10,
+            "peak_mib": 396.0,
+            "max_c": 40.0,
+            "peak_draw_w": 26.66,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-14.mp4",
+        "elapsed": 25.605643033981323,
+        "readings": [
+          {
+            "board": "74d03a90e62a",
+            "samples": 8,
+            "peak_mib": 22972.0,
+            "max_c": 69.0,
+            "peak_draw_w": 321.21,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "408ba247e05d",
+            "samples": 8,
+            "peak_mib": 396.0,
+            "max_c": 38.0,
+            "peak_draw_w": 30.22,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "ec074a8c3c5a",
+            "samples": 8,
+            "peak_mib": 396.0,
+            "max_c": 36.0,
+            "peak_draw_w": 13.47,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 8,
+            "peak_mib": 396.0,
+            "max_c": 40.0,
+            "peak_draw_w": 27.0,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-15.mp4",
+        "elapsed": 22.128873825073242,
+        "readings": [
+          {
+            "board": "74d03a90e62a",
+            "samples": 7,
+            "peak_mib": 21564.0,
+            "max_c": 69.0,
+            "peak_draw_w": 326.6,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "408ba247e05d",
+            "samples": 7,
+            "peak_mib": 396.0,
+            "max_c": 38.0,
+            "peak_draw_w": 30.86,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "ec074a8c3c5a",
+            "samples": 7,
+            "peak_mib": 396.0,
+            "max_c": 36.0,
+            "peak_draw_w": 13.56,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 7,
+            "peak_mib": 396.0,
+            "max_c": 40.0,
+            "peak_draw_w": 27.07,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "score.wav",
+        "elapsed": 32.6548330783844,
+        "readings": [
+          {
+            "board": "74d03a90e62a",
+            "samples": 11,
+            "peak_mib": 17563.0,
+            "max_c": 58.0,
+            "peak_draw_w": 164.06,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "408ba247e05d",
+            "samples": 11,
+            "peak_mib": 396.0,
+            "max_c": 38.0,
+            "peak_draw_w": 31.62,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "ec074a8c3c5a",
+            "samples": 11,
+            "peak_mib": 396.0,
+            "max_c": 37.0,
+            "peak_draw_w": 13.81,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 11,
+            "peak_mib": 396.0,
+            "max_c": 40.0,
+            "peak_draw_w": 26.5,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "surf.wav",
+        "elapsed": 9.022832870483398,
+        "readings": [
+          {
+            "board": "74d03a90e62a",
+            "samples": 3,
+            "peak_mib": 604.0,
+            "max_c": 41.0,
+            "peak_draw_w": 30.38,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "408ba247e05d",
+            "samples": 3,
+            "peak_mib": 396.0,
+            "max_c": 38.0,
+            "peak_draw_w": 32.4,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "ec074a8c3c5a",
+            "samples": 3,
+            "peak_mib": 396.0,
+            "max_c": 37.0,
+            "peak_draw_w": 13.84,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 3,
+            "peak_mib": 396.0,
+            "max_c": 40.0,
+            "peak_draw_w": 26.64,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "Film.mp4",
+        "elapsed": 83.33363103866577,
+        "readings": [
+          {
+            "board": "74d03a90e62a",
+            "samples": 28,
+            "peak_mib": 604.0,
+            "max_c": 42.0,
+            "peak_draw_w": 31.42,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "408ba247e05d",
+            "samples": 28,
+            "peak_mib": 396.0,
+            "max_c": 37.0,
+            "peak_draw_w": 32.0,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "ec074a8c3c5a",
+            "samples": 28,
+            "peak_mib": 396.0,
+            "max_c": 38.0,
+            "peak_draw_w": 14.91,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 28,
+            "peak_mib": 396.0,
+            "max_c": 41.0,
+            "peak_draw_w": 27.41,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "mode": "tide",
+    "gpu": "RTX 4080 SUPER",
+    "count": 1,
+    "host": "rig1",
+    "peaks": [
+      {
+        "board": "cbfb8f72f494",
+        "samples": 192,
+        "peak_mib": 15564.0,
+        "max_c": 66.0,
+        "peak_draw_w": 294.04,
+        "hw_thermal_samples": 0,
+        "sw_thermal_samples": 0,
+        "brake_samples": 0
+      }
+    ],
+    "container_memory_peak_bytes": 7936901120,
+    "workspace_peak_used_bytes": 50225152,
+    "jobs": [
+      {
+        "file": "scene-01.mp4",
+        "elapsed": 38.50399851799011,
+        "readings": [
+          {
+            "board": "cbfb8f72f494",
+            "samples": 12,
+            "peak_mib": 15456.0,
+            "max_c": 64.0,
+            "peak_draw_w": 290.64,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-02.mp4",
+        "elapsed": 38.48023009300232,
+        "readings": [
+          {
+            "board": "cbfb8f72f494",
+            "samples": 12,
+            "peak_mib": 15244.0,
+            "max_c": 65.0,
+            "peak_draw_w": 289.27,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-03.mp4",
+        "elapsed": 35.14091777801514,
+        "readings": [
+          {
+            "board": "cbfb8f72f494",
+            "samples": 12,
+            "peak_mib": 15324.0,
+            "max_c": 66.0,
+            "peak_draw_w": 293.59,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-04.mp4",
+        "elapsed": 36.484606981277466,
+        "readings": [
+          {
+            "board": "cbfb8f72f494",
+            "samples": 12,
+            "peak_mib": 15180.0,
+            "max_c": 66.0,
+            "peak_draw_w": 290.24,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-05.mp4",
+        "elapsed": 37.83271050453186,
+        "readings": [
+          {
+            "board": "cbfb8f72f494",
+            "samples": 12,
+            "peak_mib": 15260.0,
+            "max_c": 66.0,
+            "peak_draw_w": 293.79,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-06.mp4",
+        "elapsed": 42.080549478530884,
+        "readings": [
+          {
+            "board": "cbfb8f72f494",
+            "samples": 14,
+            "peak_mib": 15404.0,
+            "max_c": 65.0,
+            "peak_draw_w": 289.65,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-07.mp4",
+        "elapsed": 37.361127853393555,
+        "readings": [
+          {
+            "board": "cbfb8f72f494",
+            "samples": 13,
+            "peak_mib": 15564.0,
+            "max_c": 65.0,
+            "peak_draw_w": 294.04,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-08.mp4",
+        "elapsed": 36.73004174232483,
+        "readings": [
+          {
+            "board": "cbfb8f72f494",
+            "samples": 12,
+            "peak_mib": 15468.0,
+            "max_c": 65.0,
+            "peak_draw_w": 289.39,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-09.mp4",
+        "elapsed": 40.49243474006653,
+        "readings": [
+          {
+            "board": "cbfb8f72f494",
+            "samples": 13,
+            "peak_mib": 15564.0,
+            "max_c": 66.0,
+            "peak_draw_w": 292.75,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-10.mp4",
+        "elapsed": 42.06424617767334,
+        "readings": [
+          {
+            "board": "cbfb8f72f494",
+            "samples": 14,
+            "peak_mib": 15404.0,
+            "max_c": 64.0,
+            "peak_draw_w": 285.95,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-11.mp4",
+        "elapsed": 36.428093910217285,
+        "readings": [
+          {
+            "board": "cbfb8f72f494",
+            "samples": 12,
+            "peak_mib": 15564.0,
+            "max_c": 65.0,
+            "peak_draw_w": 292.28,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-12.mp4",
+        "elapsed": 38.62705039978027,
+        "readings": [
+          {
+            "board": "cbfb8f72f494",
+            "samples": 13,
+            "peak_mib": 15468.0,
+            "max_c": 65.0,
+            "peak_draw_w": 290.0,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "score.wav",
+        "elapsed": 43.59237456321716,
+        "readings": [
+          {
+            "board": "cbfb8f72f494",
+            "samples": 15,
+            "peak_mib": 10153.0,
+            "max_c": 44.0,
+            "peak_draw_w": 63.03,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "surf.wav",
+        "elapsed": 7.025760650634766,
+        "readings": [
+          {
+            "board": "cbfb8f72f494",
+            "samples": 2,
+            "peak_mib": 412.0,
+            "max_c": 41.0,
+            "peak_draw_w": 11.69,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "Film.mp4",
+        "elapsed": 73.66261339187622,
+        "readings": [
+          {
+            "board": "cbfb8f72f494",
+            "samples": 24,
+            "peak_mib": 412.0,
+            "max_c": 39.0,
+            "peak_draw_w": 11.15,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "mode": "arc",
+    "gpu": "RTX 5080",
+    "count": 5,
+    "host": "rig3",
+    "peaks": [
+      {
+        "board": "cec39a988eba",
+        "samples": 224,
+        "peak_mib": 15112.0,
+        "max_c": 70.0,
+        "peak_draw_w": 320.31,
+        "hw_thermal_samples": 0,
+        "sw_thermal_samples": 0,
+        "brake_samples": 0
+      },
+      {
+        "board": "b3bdfdbcfb11",
+        "samples": 224,
+        "peak_mib": 11119.0,
+        "max_c": 70.0,
+        "peak_draw_w": 280.26,
+        "hw_thermal_samples": 0,
+        "sw_thermal_samples": 0,
+        "brake_samples": 0
+      },
+      {
+        "board": "f3e32df89faa",
+        "samples": 224,
+        "peak_mib": 11637.0,
+        "max_c": 64.0,
+        "peak_draw_w": 290.47,
+        "hw_thermal_samples": 0,
+        "sw_thermal_samples": 0,
+        "brake_samples": 0
+      },
+      {
+        "board": "8ed215b8c659",
+        "samples": 224,
+        "peak_mib": 11119.0,
+        "max_c": 67.0,
+        "peak_draw_w": 268.0,
+        "hw_thermal_samples": 0,
+        "sw_thermal_samples": 0,
+        "brake_samples": 0
+      },
+      {
+        "board": "a1b3d11aacd7",
+        "samples": 224,
+        "peak_mib": 11671.0,
+        "max_c": 76.0,
+        "peak_draw_w": 320.43,
+        "hw_thermal_samples": 0,
+        "sw_thermal_samples": 0,
+        "brake_samples": 0
+      }
+    ],
+    "container_memory_peak_bytes": 23496306688,
+    "workspace_peak_used_bytes": 19324928,
+    "jobs": [
+      {
+        "file": "scene-01.mp4",
+        "elapsed": 293.23251390457153,
+        "readings": [
+          {
+            "board": "cec39a988eba",
+            "samples": 97,
+            "peak_mib": 11599.0,
+            "max_c": 70.0,
+            "peak_draw_w": 297.6,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "b3bdfdbcfb11",
+            "samples": 97,
+            "peak_mib": 11119.0,
+            "max_c": 70.0,
+            "peak_draw_w": 280.26,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "f3e32df89faa",
+            "samples": 97,
+            "peak_mib": 11619.0,
+            "max_c": 64.0,
+            "peak_draw_w": 290.47,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "8ed215b8c659",
+            "samples": 97,
+            "peak_mib": 11119.0,
+            "max_c": 64.0,
+            "peak_draw_w": 268.0,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "a1b3d11aacd7",
+            "samples": 97,
+            "peak_mib": 11671.0,
+            "max_c": 76.0,
+            "peak_draw_w": 315.68,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-02.mp4",
+        "elapsed": 292.11631417274475,
+        "readings": [
+          {
+            "board": "cec39a988eba",
+            "samples": 97,
+            "peak_mib": 11639.0,
+            "max_c": 68.0,
+            "peak_draw_w": 293.87,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "b3bdfdbcfb11",
+            "samples": 97,
+            "peak_mib": 11119.0,
+            "max_c": 70.0,
+            "peak_draw_w": 279.96,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "f3e32df89faa",
+            "samples": 97,
+            "peak_mib": 11637.0,
+            "max_c": 64.0,
+            "peak_draw_w": 289.18,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "8ed215b8c659",
+            "samples": 97,
+            "peak_mib": 11119.0,
+            "max_c": 67.0,
+            "peak_draw_w": 267.58,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "a1b3d11aacd7",
+            "samples": 97,
+            "peak_mib": 11535.0,
+            "max_c": 73.0,
+            "peak_draw_w": 320.43,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-03.mp4",
+        "elapsed": 35.647942304611206,
+        "readings": [
+          {
+            "board": "cec39a988eba",
+            "samples": 12,
+            "peak_mib": 15112.0,
+            "max_c": 69.0,
+            "peak_draw_w": 320.31,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "b3bdfdbcfb11",
+            "samples": 12,
+            "peak_mib": 272.0,
+            "max_c": 43.0,
+            "peak_draw_w": 17.45,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "f3e32df89faa",
+            "samples": 12,
+            "peak_mib": 272.0,
+            "max_c": 36.0,
+            "peak_draw_w": 11.6,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "8ed215b8c659",
+            "samples": 12,
+            "peak_mib": 272.0,
+            "max_c": 45.0,
+            "peak_draw_w": 17.34,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "a1b3d11aacd7",
+            "samples": 12,
+            "peak_mib": 272.0,
+            "max_c": 49.0,
+            "peak_draw_w": 17.26,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "score.wav",
+        "elapsed": 25.429548501968384,
+        "readings": [
+          {
+            "board": "cec39a988eba",
+            "samples": 9,
+            "peak_mib": 11621.0,
+            "max_c": 45.0,
+            "peak_draw_w": 60.53,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "b3bdfdbcfb11",
+            "samples": 9,
+            "peak_mib": 272.0,
+            "max_c": 43.0,
+            "peak_draw_w": 16.44,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "f3e32df89faa",
+            "samples": 9,
+            "peak_mib": 272.0,
+            "max_c": 36.0,
+            "peak_draw_w": 10.83,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "8ed215b8c659",
+            "samples": 9,
+            "peak_mib": 272.0,
+            "max_c": 41.0,
+            "peak_draw_w": 13.77,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "a1b3d11aacd7",
+            "samples": 9,
+            "peak_mib": 272.0,
+            "max_c": 42.0,
+            "peak_draw_w": 14.62,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "surf.wav",
+        "elapsed": 8.112066268920898,
+        "readings": [
+          {
+            "board": "cec39a988eba",
+            "samples": 3,
+            "peak_mib": 536.0,
+            "max_c": 40.0,
+            "peak_draw_w": 16.72,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "b3bdfdbcfb11",
+            "samples": 3,
+            "peak_mib": 272.0,
+            "max_c": 43.0,
+            "peak_draw_w": 16.05,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "f3e32df89faa",
+            "samples": 3,
+            "peak_mib": 272.0,
+            "max_c": 36.0,
+            "peak_draw_w": 10.64,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "8ed215b8c659",
+            "samples": 3,
+            "peak_mib": 272.0,
+            "max_c": 41.0,
+            "peak_draw_w": 12.6,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "a1b3d11aacd7",
+            "samples": 3,
+            "peak_mib": 272.0,
+            "max_c": 42.0,
+            "peak_draw_w": 13.39,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "Film.mp4",
+        "elapsed": 19.181113719940186,
+        "readings": [
+          {
+            "board": "cec39a988eba",
+            "samples": 6,
+            "peak_mib": 536.0,
+            "max_c": 41.0,
+            "peak_draw_w": 16.57,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "b3bdfdbcfb11",
+            "samples": 6,
+            "peak_mib": 272.0,
+            "max_c": 43.0,
+            "peak_draw_w": 16.55,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "f3e32df89faa",
+            "samples": 6,
+            "peak_mib": 272.0,
+            "max_c": 36.0,
+            "peak_draw_w": 10.82,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "8ed215b8c659",
+            "samples": 6,
+            "peak_mib": 272.0,
+            "max_c": 42.0,
+            "peak_draw_w": 14.39,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          },
+          {
+            "board": "a1b3d11aacd7",
+            "samples": 6,
+            "peak_mib": 272.0,
+            "max_c": 43.0,
+            "peak_draw_w": 13.83,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "mode": "ember",
+    "gpu": "RTX 4090",
+    "count": 1,
+    "host": "rig2",
+    "peaks": [
+      {
+        "board": "95cc03f1ddc9",
+        "samples": 33,
+        "peak_mib": 23036.0,
+        "max_c": 60.0,
+        "peak_draw_w": 321.33,
+        "hw_thermal_samples": 0,
+        "sw_thermal_samples": 0,
+        "brake_samples": 0
+      }
+    ],
+    "container_memory_peak_bytes": 13106552832,
+    "workspace_peak_used_bytes": 9695232,
+    "jobs": [
+      {
+        "file": "scene-01.mp4",
+        "elapsed": 33.67380404472351,
+        "readings": [
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 11,
+            "peak_mib": 21628.0,
+            "max_c": 60.0,
+            "peak_draw_w": 319.86,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-02.mp4",
+        "elapsed": 25.39005947113037,
+        "readings": [
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 8,
+            "peak_mib": 23036.0,
+            "max_c": 60.0,
+            "peak_draw_w": 321.33,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "score.wav",
+        "elapsed": 25.161605834960938,
+        "readings": [
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 8,
+            "peak_mib": 11013.0,
+            "max_c": 41.0,
+            "peak_draw_w": 86.25,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "surf.wav",
+        "elapsed": 9.024832248687744,
+        "readings": [
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 3,
+            "peak_mib": 572.0,
+            "max_c": 35.0,
+            "peak_draw_w": 23.03,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "Film.mp4",
+        "elapsed": 10.113814115524292,
+        "readings": [
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 3,
+            "peak_mib": 572.0,
+            "max_c": 34.0,
+            "peak_draw_w": 23.01,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "mode": "ember2",
+    "gpu": "RTX 4090",
+    "count": 1,
+    "host": "rig2",
+    "peaks": [
+      {
+        "board": "95cc03f1ddc9",
+        "samples": 31,
+        "peak_mib": 23164.0,
+        "max_c": 61.0,
+        "peak_draw_w": 320.67,
+        "hw_thermal_samples": 0,
+        "sw_thermal_samples": 0,
+        "brake_samples": 0
+      }
+    ],
+    "container_memory_peak_bytes": 5817417728,
+    "workspace_peak_used_bytes": 17272832,
+    "jobs": [
+      {
+        "file": "scene-01.mp4",
+        "elapsed": 30.997872829437256,
+        "readings": [
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 10,
+            "peak_mib": 23164.0,
+            "max_c": 58.0,
+            "peak_draw_w": 319.45,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-02.mp4",
+        "elapsed": 24.762344121932983,
+        "readings": [
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 8,
+            "peak_mib": 21916.0,
+            "max_c": 61.0,
+            "peak_draw_w": 320.67,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "score.wav",
+        "elapsed": 23.611100673675537,
+        "readings": [
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 7,
+            "peak_mib": 10447.0,
+            "max_c": 41.0,
+            "peak_draw_w": 103.52,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "surf.wav",
+        "elapsed": 8.023874521255493,
+        "readings": [
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 3,
+            "peak_mib": 572.0,
+            "max_c": 36.0,
+            "peak_draw_w": 24.65,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "Film.mp4",
+        "elapsed": 10.249202728271484,
+        "readings": [
+          {
+            "board": "95cc03f1ddc9",
+            "samples": 3,
+            "peak_mib": 572.0,
+            "max_c": 34.0,
+            "peak_draw_w": 23.15,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "mode": "glass",
+    "gpu": "RTX 5080",
+    "count": 1,
+    "host": "rig3",
+    "peaks": [
+      {
+        "board": "cec39a988eba",
+        "samples": 54,
+        "peak_mib": 15174.0,
+        "max_c": 71.0,
+        "peak_draw_w": 322.58,
+        "hw_thermal_samples": 0,
+        "sw_thermal_samples": 0,
+        "brake_samples": 0
+      }
+    ],
+    "container_memory_peak_bytes": 11912794112,
+    "workspace_peak_used_bytes": 32104448,
+    "jobs": [
+      {
+        "file": "scene-01.mp4",
+        "elapsed": 47.343827962875366,
+        "readings": [
+          {
+            "board": "cec39a988eba",
+            "samples": 16,
+            "peak_mib": 15074.0,
+            "max_c": 71.0,
+            "peak_draw_w": 322.58,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "scene-02.mp4",
+        "elapsed": 38.06568384170532,
+        "readings": [
+          {
+            "board": "cec39a988eba",
+            "samples": 13,
+            "peak_mib": 15174.0,
+            "max_c": 71.0,
+            "peak_draw_w": 320.93,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "score.wav",
+        "elapsed": 23.92296528816223,
+        "readings": [
+          {
+            "board": "cec39a988eba",
+            "samples": 8,
+            "peak_mib": 10233.0,
+            "max_c": 45.0,
+            "peak_draw_w": 55.53,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "surf.wav",
+        "elapsed": 9.064226865768433,
+        "readings": [
+          {
+            "board": "cec39a988eba",
+            "samples": 3,
+            "peak_mib": 502.0,
+            "max_c": 41.0,
+            "peak_draw_w": 16.38,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "alternate-score.wav",
+        "elapsed": 23.08960795402527,
+        "readings": [
+          {
+            "board": "cec39a988eba",
+            "samples": 8,
+            "peak_mib": 11597.0,
+            "max_c": 45.0,
+            "peak_draw_w": 63.87,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "alternate-surf.wav",
+        "elapsed": 8.053856611251831,
+        "readings": [
+          {
+            "board": "cec39a988eba",
+            "samples": 3,
+            "peak_mib": 502.0,
+            "max_c": 43.0,
+            "peak_draw_w": 27.47,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      },
+      {
+        "file": "Film.mp4",
+        "elapsed": 11.772014856338501,
+        "readings": [
+          {
+            "board": "cec39a988eba",
+            "samples": 3,
+            "peak_mib": 502.0,
+            "max_c": 42.0,
+            "peak_draw_w": 16.94,
+            "hw_thermal_samples": 0,
+            "sw_thermal_samples": 0,
+            "brake_samples": 0
+          }
+        ]
+      }
+    ]
+  }
+]
