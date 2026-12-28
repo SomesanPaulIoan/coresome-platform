@@ -1,0 +1,100 @@
+"""Ensure private native probes never alter the commercial profile."""
+import ast
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from scripts.phase24_2.native_candidate import SCOPES, candidate
+from coresome import creator_capabilities as caps
+
+
+class PrivateCandidateTests(unittest.TestCase):
+    def test_isolated_worker_sizes_and_crops(self):
+        for name in ("t2v-4090-4", "t2v-5080-6"):
+            scope = SCOPES[name]
+            for case, native, delivery in (("hd-horizontal",[1920,1088],[1920,1080]),
+                                           ("hd-vertical",[1088,1920],[1080,1920])):
+                with self.subTest(case=case, renderer=scope.renderer), tempfile.TemporaryDirectory() as work:
+                    probe = ast.parse(candidate(scope, case))
+                    files = next(ast.literal_eval(stmt.value) for stmt in probe.body
+                                 if isinstance(stmt, ast.Assign) and stmt.targets[0].id == "MODULES")
+                    for filename, code in files.items():
+                        (Path(work) / filename).write_text(code)
+                    result = json.loads(subprocess.check_output([sys.executable, "-B", "-c",
+                        "import json, creator_capabilities as c; print(json.dumps(c.studio_resolution("
+                        f"dict(aspect='isolated-crop',length=9), {scope.renderer!r})))"], cwd=work))
+                    self.assertEqual([result["width"],result["height"]],native)
+                    self.assertEqual([result["output_width"],result["output_height"]],delivery)
+                    with self.assertRaises(ValueError):
+                        caps.studio_resolution({"aspect":"isolated-crop","length":9},scope.renderer)
+                    with self.assertRaises(ValueError):
+                        caps.studio_resolution(dict(aspect="custom",width=native[0],height=native[1],length=9),scope.renderer)
+
+
+class CaptureTests(unittest.IsolatedAsyncioTestCase):
+    async def test_checkpoint_before_complete_manifest_and_reject_wrong_checksum(self):
+        import asyncio
+        import base64
+        import hashlib
+        from scripts.phase24_2.capture import receive
+
+        data = b"private-test-clip"
+        digest = hashlib.sha256(data).hexdigest()
+        payload = base64.b64encode(data).decode()
+        def message(marker, body):
+            return (marker + json.dumps(body) + "\n").encode()
+
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            stream = asyncio.StreamReader()
+            done = asyncio.create_task(receive(stream, folder, 1))
+            clip = {"number":1,"sha256":digest,"payload":payload}
+            stream.feed_data(message("STUDIO_TAKE=",clip))
+            await asyncio.sleep(0)
+            self.assertEqual((folder/"clip-01.mp4").read_bytes(),data)
+            final = {"artifacts":{"master.mp4":[digest,payload]}}
+            stream.feed_data(message("CORESOME_QUALIFICATION_JSON=",final))
+            stream.feed_eof()
+            self.assertEqual(await done,final)
+            self.assertEqual((folder/"review-copy.mp4").read_bytes(),data)
+            for changed in ({"number":2},{"sha256":"0"*64}):
+                stream = asyncio.StreamReader()
+                stream.feed_data(message("STUDIO_TAKE=",{**clip,**changed}))
+                stream.feed_eof()
+                with self.assertRaises(ValueError):
+                    await receive(stream, folder, 1)
+            self.assertEqual((folder/"clip-01.mp4").read_bytes(),data)
+
+
+class BudgetTests(unittest.TestCase):
+    def test_interrupted_project_is_charged_once_and_requires_explicit_declaration(self):
+        from scripts.phase24_2.reconcile import reconcile
+        interval = dict(name="qual-phase242-film-rig3-5g-1", started_at=1, stopped_at=61,
+                        instance_status="TERMINATED", owner="customer:phase2b2-qualification",
+                        gpu_count=5, gpu_models=["NVIDIA GeForce RTX 5080"]*5, billable_seconds=60)
+        with self.assertRaises(ValueError):
+            reconcile([], [interval])
+        result = reconcile([], [interval], incomplete=["phase242-film"])
+        self.assertEqual(result["total_usd"], 0.0225)
+        self.assertFalse(result["closed_intervals"][0]["evidence_retained"])
+        for events in ([interval,interval], [{**interval,"owner":"someone-else"}],
+                       [{**interval,"stopped_at":None}], [{**interval,"billable_seconds":72000}]):
+            with self.assertRaises(ValueError):
+                reconcile([], events, incomplete=["phase242-film"])
+
+
+class MotionTests(unittest.TestCase):
+    def test_matching_direction_and_blank_patch_rejection(self):
+        try:
+            import numpy as np
+            from scripts.phase24_2.motion import patches
+        except ModuleNotFoundError as error:
+            if error.name not in ("numpy","av"):
+                raise
+            self.skipTest("Media review dependencies unavailable")
+        texture = np.random.default_rng(42).uniform(0,255,(180,320)).astype(np.float32)
+        self.assertEqual(patches(texture, np.roll(texture,(3,-2),(0,1)))["median_xy_px"],[-2.,3.])
+        self.assertEqual(patches(np.zeros_like(texture),np.zeros_like(texture))["matched"],0)

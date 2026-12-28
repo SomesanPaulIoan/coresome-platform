@@ -114,7 +114,7 @@ emit({"visible_gpu_ids": list(peak), "driver_peak_mib_c_w": list(peak.values()),
 """
 
 
-def run(scope, script, label, timeout, output):
+def run(scope, script, label, timeout, output, *, workload_runner=None):
     narrator = scope.model_id == caps.WAN_SCOPE
     image_id = caps.VOICE_IMAGE if narrator else scope.image_id
     digest = caps.VOICE_IMAGE if narrator else scope.registry_digest
@@ -140,13 +140,14 @@ def run(scope, script, label, timeout, output):
             raise RuntimeError("The exact host is busy or unavailable.")
         intervals = request_ok(bridge, "GET", "/api/v1/usage")[1]["intervals"]
         previous = [i for i in intervals if i["name"].startswith("qual-phase242-")]
-        # Serial per physical host. Charge the worst approved rate even when
-        # cheaper, leaving $20 of the $25 ceiling for commercial acceptance.
+        # Reserve at most $8 of the phase allowance for physical probes, including
+        # failed attempts. Price all intervals at the highest approved hourly rate.
+        # Commercial acceptance must still reconcile the combined $25 ceiling.
         if scope.host not in ("rig2", "rig3"):
             raise ValueError("This host has no campaign allowance.")
         previous = [i for i in previous if "-" + scope.host + "-" in i["name"]]
         if (any(i["stopped_at"] is None for i in previous)
-                or (sum(float(i["billable_seconds"]) for i in previous) + timeout + 900) * 1.62 > 2.5 * 3600):
+                or (sum(float(i["billable_seconds"]) for i in previous) + timeout + 900) * 1.62 > 4 * 3600):
             raise RuntimeError("Reconcile open intervals or the qualification budget first.")
         output.mkdir(mode=0o700)
         with tempfile.TemporaryDirectory(prefix="coresome-first-light-") as directory:
@@ -159,6 +160,7 @@ def run(scope, script, label, timeout, output):
                 template_version="phase5s", cuda_version="12.8", suite="phase242-" + label, rig=scope.host,
                 gpu_models=["NVIDIA GeForce " + scope.gpu], gpu_count=scope.count, model_id=scope.model_id,
                 model_cache_ids=list(pins), model_cache_revisions=pins, custom_script=script, workload_timeout_s=timeout,
+                workload_runner=workload_runner,
             )
         own = [i for i in request_ok(bridge, "GET", "/api/v1/usage")[1]["intervals"]
                if i["instance_id"] == result["deployment_id"]]
@@ -196,9 +198,14 @@ if __name__ == "__main__":
     parser.add_argument("scope", choices=("t2v-4090-4", "t2v-5080-5", "t2v-5080-6"))
     parser.add_argument("output", type=Path)
     parser.add_argument("--seed", type=int, default=614275)
+    parser.add_argument("--landscape-81", action="store_true", help="Verify the measured Rig 2 profile on the installed runtime")
     args = parser.parse_args()
     scope = SCOPES[args.scope]
     frames, seconds = (121, 1300) if scope.count == 4 else (49, 520)
+    if args.landscape_81:
+        if scope.count != 4:
+            parser.error("The 81-frame profile requires the exact four-4090 scope.")
+        frames, seconds = 81, 850
     probe = (f"PROMPT={PROMPT!r}\nEXCLUDE={EXCLUDE!r}\nSEED={args.seed!r}\n"
              f"COUNT={scope.count}\nFRAMES={frames}\nDEADLINE={seconds}\n" + CLIENT + PROBE)
-    run(scope, probe, "opening", seconds + 100, args.output)
+    run(scope, probe, "managed81" if args.landscape_81 else "opening", seconds + 100, args.output)

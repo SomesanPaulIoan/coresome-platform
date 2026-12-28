@@ -1849,6 +1849,7 @@ def qualify_case(
     model_cache_revisions: dict[str, str] | None = None,
     custom_script: str | None = None,
     workload_timeout_s: float | None = None,
+    workload_runner: Callable[..., dict[str, Any]] | None = None,
     workload_diagnostics: Callable[[str, Path, str], dict[str, Any]] | None = None,
     persistent_output_probe: str | None = None,
     retain_unverified_measurement: Callable[[dict[str, Any]], None] | None = None,
@@ -2064,7 +2065,7 @@ def qualify_case(
         fingerprint = verify_instance_host_key(
             private_key, deployment, known_hosts
         )
-        workload = remote_script(
+        workload = (workload_runner or remote_script)(
             private_key,
             deployment,
             custom_script

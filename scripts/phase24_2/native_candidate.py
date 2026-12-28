@@ -1,8 +1,7 @@
-"""One private native 81-frame canary. Never edits the installed agent or published manifest."""
+"""One bounded private native canary. Never edits the installed agent or published manifest."""
 import argparse
 from pathlib import Path
 import signal
-import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,7 +32,7 @@ with tempfile.TemporaryDirectory(dir="/workspace", prefix="private-qualification
     assert Path(creator_queue.__file__).parent == root
     q = creator_queue.CreatorQueue(root/"ComfyUI", upstream, None, model=MODEL)
     try:
-        job = q.submit({"request_id":str(uuid.uuid4()), "aspect":"16:9", "length":81,
+        job = q.submit({"request_id":str(uuid.uuid4()), "aspect":ASPECT, "length":FRAMES,
                         "prompt":PROMPT,"negative_prompt":EXCLUDE, "seed":614275, "steps":20})
         history = []
         end = time.monotonic() + 970
@@ -47,20 +46,23 @@ with tempfile.TemporaryDirectory(dir="/workspace", prefix="private-qualification
             time.sleep(3)
         if item["state"] != "completed":
             raise RuntimeError("Private candidate did not finish.")
-        assert (item["settings"]["width"],item["settings"]["height"],item["settings"]["length"]) == (832,480,81)
+        assert (item["settings"]["width"],item["settings"]["height"],item["settings"]["length"]) == (*NATIVE, FRAMES)
         with q.open_media(job["id"], "video")[0] as content:
             data = content.read()
         with av.open(io.BytesIO(data)) as container:
             video = container.streams.video[0]
-            assert (video.width,video.height,video.average_rate) == (832,468,16)
-            assert [f.pts * f.time_base for f in container.decode(video=0)] == [i/16 for i in range(81)]
+            assert (video.width,video.height,video.average_rate) == (*OUTPUT, 16)
+            assert [f.pts * f.time_base for f in container.decode(video=0)] == [i/16 for i in range(FRAMES)]
+        from PIL import Image
+        with Image.open(q.staging/job["id"]/"last-frame.png") as last:
+            assert last.size == NATIVE
         runtime = json.loads((q.staging/job["id"]/"runtime.json").read_text())
         print("CORESOME_QUALIFICATION_JSON="+json.dumps({
             "private_candidate":True, "live_manifest":live["creator_studio"]["native_sizes"],
             "module_sha256":{n:hashlib.sha256(content.encode()).hexdigest() for n,content in MODULES.items()},
             "visible_gpu_ids":list(peak), "driver_peak_mib_c_w":list(peak.values()), "runtime":runtime,
             "container_peak_bytes":int(Path("/sys/fs/cgroup/memory.peak").read_text()),
-            "frames":81,"fps":16,"native":[832,480],"encoded":[832,468],"steps":20,"seed":614275,
+            "frames":FRAMES,"fps":16,"native":NATIVE,"encoded":OUTPUT,"steps":20,"seed":614275,
             "prompt":PROMPT,"negative_prompt":EXCLUDE,"stages":history,
             "job_seconds":round(item["finished_at"]-item["started_at"],3),
             "artifacts":{"sample.mp4":[hashlib.sha256(data).hexdigest(),base64.b64encode(data).decode()]},
@@ -70,20 +72,36 @@ with tempfile.TemporaryDirectory(dir="/workspace", prefix="private-qualification
 """
 
 
-def candidate(scope):
-    # Reproduce the private canary even after the profile enters the catalog.
-    modules = {f"creator_{name}.py": subprocess.check_output(
-        ["git", "show", f"d5741f2:coresome/creator_{name}.py"], cwd=ROOT, text=True) for name in
-               ("a14b", "capabilities", "queue", "wan_i2v", "media", "qwen_image", "storyboard", "storyboard_cpu")}
+def candidate(scope, case="standard81"):
+    # Load modules from the checkout so an exported source tree also works.
+    # Their exact hashes are recorded in each result.
+    modules = {f"creator_{name}.py": (ROOT / "coresome" / f"creator_{name}.py").read_text()
+               for name in ("a14b", "capabilities", "queue", "wan_i2v", "media",
+                            "qwen_image", "storyboard", "storyboard_cpu")}
     manifest = modules["creator_capabilities.py"]
-    old, new = ("(832, 480): (49, 121)", "(832, 480): (49, 81, 121)") if scope.count == 4 else (
-        "else {(832, 480): (49,)}", "else {(832, 480): (49, 81)}")
+    if case == "standard81":
+        aspect, frames, native, output = "16:9", 81, (832,480), (832,468)
+        old, new = ("(832, 480): (49, 81, 121)", "(832, 480): (49, 81, 121)") if scope.count == 4 else (
+            "else {(832, 480): (49,)}", "else {(832, 480): (49, 81)}")
+    elif case in ("hd-horizontal", "hd-vertical") and scope.count in (4, 6):
+        # The private worker receives full native dimensions. The normal Studio
+        # encoder trims four pixels at each opposing edge without resampling.
+        aspect, frames = "isolated-crop", 9
+        native, output = ((1920,1088),(1920,1080)) if case == "hd-horizontal" else ((1088,1920),(1080,1920))
+        old = '        if model == A14B:\n            presets.extend'
+        new = (f'        if model == {scope.renderer!r}:\n'
+               f'            native = {{**native, {native!r}: (9,)}}\n'
+               f'            presets.append(_preset("isolated-crop", "Qualification only", {native!r}, {output!r}))\n'
+               + old)
+    else:
+        raise ValueError("This host has no approved test case for the requested canvas.")
     if manifest.count(old) != 1:
         raise ValueError("The reviewed baseline changed.")
     modules["creator_capabilities.py"] = manifest.replace(old, new)
     for filename, code in modules.items():
         compile(code, filename, "exec")
-    script = (f"MODULES={modules!r}\nMODEL={scope.renderer!r}\nCOUNT={scope.count}\n"
+    script = (f"ASPECT={aspect!r}\nFRAMES={frames}\nNATIVE={native!r}\nOUTPUT={output!r}\n"
+              f"MODULES={modules!r}\nMODEL={scope.renderer!r}\nCOUNT={scope.count}\n"
               f"PROMPT={PROMPT!r}\nEXCLUDE={EXCLUDE!r}\n" + PROBE[:PROBE.index("profile = meta()")] + SCRIPT)
     compile(script, "<candidate>", "exec")
     return script
@@ -94,6 +112,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scope", choices=("t2v-4090-4", "t2v-5080-5", "t2v-5080-6"))
     parser.add_argument("output", type=Path)
+    parser.add_argument("--case", choices=("standard81","hd-horizontal","hd-vertical"), default="standard81")
     args = parser.parse_args()
     selected = SCOPES[args.scope]
-    run(selected, candidate(selected), "native81", 1080, args.output)
+    label = "native81" if args.case == "standard81" else args.case
+    run(selected, candidate(selected, args.case), label, 1080, args.output)

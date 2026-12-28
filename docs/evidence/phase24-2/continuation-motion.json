@@ -1,0 +1,127 @@
+{
+  "fps": 24,
+  "frame_count": 147,
+  "sample_size": [
+    320,
+    180
+  ],
+  "scope": "Image displacement on matched textured regions. No inference of physical camera speed.",
+  "per_clip": [
+    [
+      {
+        "start": 0,
+        "end": 6,
+        "matched": 24,
+        "median_xy_px": [
+          -1.5,
+          1.0
+        ],
+        "median_distance_px": 2.236
+      },
+      {
+        "start": 18,
+        "end": 24,
+        "matched": 23,
+        "median_xy_px": [
+          0.0,
+          1.0
+        ],
+        "median_distance_px": 1.0
+      },
+      {
+        "start": 42,
+        "end": 48,
+        "matched": 22,
+        "median_xy_px": [
+          0.0,
+          1.0
+        ],
+        "median_distance_px": 1.414
+      }
+    ],
+    [
+      {
+        "start": 48,
+        "end": 49,
+        "matched": 19,
+        "median_xy_px": [
+          0.0,
+          0.0
+        ],
+        "median_distance_px": 0.0
+      },
+      {
+        "start": 49,
+        "end": 55,
+        "matched": 17,
+        "median_xy_px": [
+          2.0,
+          1.0
+        ],
+        "median_distance_px": 2.0
+      },
+      {
+        "start": 67,
+        "end": 73,
+        "matched": 20,
+        "median_xy_px": [
+          2.0,
+          1.0
+        ],
+        "median_distance_px": 2.236
+      },
+      {
+        "start": 91,
+        "end": 97,
+        "matched": 19,
+        "median_xy_px": [
+          3.0,
+          2.0
+        ],
+        "median_distance_px": 3.0
+      }
+    ],
+    [
+      {
+        "start": 97,
+        "end": 98,
+        "matched": 17,
+        "median_xy_px": [
+          0.0,
+          0.0
+        ],
+        "median_distance_px": 0.0
+      },
+      {
+        "start": 98,
+        "end": 104,
+        "matched": 16,
+        "median_xy_px": [
+          0.0,
+          0.0
+        ],
+        "median_distance_px": 0.0
+      },
+      {
+        "start": 116,
+        "end": 122,
+        "matched": 15,
+        "median_xy_px": [
+          0.0,
+          1.0
+        ],
+        "median_distance_px": 1.0
+      },
+      {
+        "start": 140,
+        "end": 146,
+        "matched": 15,
+        "median_xy_px": [
+          0.0,
+          1.0
+        ],
+        "median_distance_px": 1.0
+      }
+    ]
+  ]
+}
