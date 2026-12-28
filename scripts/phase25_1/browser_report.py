@@ -60,7 +60,8 @@ def report(directory, ledger):
             internal_credit_usd=row["internal_credit_usd"], models=data.get("models"), validated_library=bool(validated),
             cancellation=data.get("cancelled"), voices=data.get("voices", []), narration_with_captions=bool(data.get("voice")),
             media_drop_and_clip_edits=bool(data.get("mediaDrop")), mixer_controls=bool(data.get("mixer")),
-            verified_1080p=bool(output and output["stereo"] and output["identical_pairs"] == 0),
+            verified_1080p=bool(output and output["stereo"] and
+                                (output["identical_pairs"] == 0 or output.get("audio_only_tail_verified"))),
             duration=output.get("seconds"), decoded=output, recovered_identical=bool(recovered),
             dashboard_retries=data.get("dashboard_retries", 0), failed_stage=data.get("failed_stage"),
             browser_retries=data["errors"], jobs=[{k:j[k] for k in ("file", "renderer", "conditioned", "elapsed_seconds",

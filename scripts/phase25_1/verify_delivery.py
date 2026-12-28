@@ -18,7 +18,7 @@ def score(path):
 
 
 def decode(path, export):
-    frames, changes, last = 0, [], None
+    frames, changes, last, black_tail = 0, [], None, 0
     with av.open(str(path)) as c:
         v = c.streams.video[0]
         fps = float(v.average_rate)
@@ -31,6 +31,7 @@ def decode(path, export):
         for frame in c.decode(video=0):
             assert frame.pts*frame.time_base*v.average_rate == frames
             luma = frame.reformat(width=160, height=90, format="gray").to_ndarray().astype(float)
+            black_tail = black_tail + 1 if not np.any(luma) else 0
             if last is not None:
                 changes.append(float(np.abs(luma-last).mean()))
             else:
@@ -41,7 +42,8 @@ def decode(path, export):
         if not export:
             assert frames == 49 and min(changes) > 0
         info = dict(width=v.width, height=v.height, fps=fps, frames=frames, seconds=frames/fps,
-                    mean_luma_change=float(np.mean(changes)), identical_pairs=changes.count(0.0))
+                    mean_luma_change=float(np.mean(changes)), identical_pairs=changes.count(0.0),
+                    trailing_black_frames=black_tail)
         return info, first, last
 
 
@@ -88,6 +90,19 @@ def verify(folder):
         if final:
             stats, data = mix(path, item)
             item.update(stats)
+            if receipt.get("mode") == "recovery":
+                # The four-GPU cancellation test uses a 16 fps project. Its two
+                # 49/24 s takes occupy 33 frames each, less one trimmed frame
+                # and a four-frame dissolve. Surf continues to frame 76.
+                picture_end = round((2 * round(49 * 16 / 24) - 1 - 4) * 24 / 16)
+                assert item["frames"] == 76 * 24 // 16 == 114
+                assert item["trailing_black_frames"] == item["frames"] - picture_end == 22
+                assert item["identical_pairs"] == item["trailing_black_frames"] - 1
+                tail = data[picture_end*2000:item["frames"]*2000]
+                assert np.max(np.abs(tail)) > .0001
+                item["audio_only_tail_verified"] = True
+            else:
+                assert item["identical_pairs"] == item["trailing_black_frames"] == 0
             if receipt.get("mode","founder") == "founder":
                 assert 30 <= item["seconds"] <= 60 and len(names) >= 6
                 # Check that each independently generated signal is in the delivered mix

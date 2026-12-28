@@ -1,0 +1,28 @@
+{
+  "trivy": "0.77.0",
+  "updated_at": "2026-12-28T13:15:19.495463687Z",
+  "npm_audit": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "browser_image": {
+    "created": "2026-12-28T18:47:28.375172906Z",
+    "sha256": "00db89c7408ab2ac932d9310422bb6086bf4ab14146abfd37190d66d5ae54f1c",
+    "image_id": "sha256:d193ff30195568bf3026c8d6b4ef023c53bd073c4a3cce3743267de548bcc594",
+    "package_targets": 1,
+    "high_critical": 0,
+    "secret_findings": null
+  },
+  "application_changes_and_dist": {
+    "created": "2026-12-28T18:59:42.963968869Z",
+    "sha256": "7f742b9e4c3c9c2f24f374d30dc469e6eedbc70dcae613f1140059f8fb1d348f",
+    "image_id": null,
+    "package_targets": 1,
+    "high_critical": 0,
+    "secret_findings": 0
+  }
+}
