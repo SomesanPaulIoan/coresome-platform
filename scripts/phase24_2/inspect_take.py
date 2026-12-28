@@ -54,7 +54,13 @@ def inspect(directory):
         with av.open(str(source)) as movie:
             track = movie.streams.audio[0]
             levels = np.concatenate([frame.to_ndarray().reshape(-1) for frame in movie.decode(audio=0)])
-            report["audio"]={"codec":track.codec_context.name,"hz":track.rate,"peak":float(np.max(np.abs(levels))),
+            # Measure both ends independently so an inaudible track cannot pass
+            # merely because the container has an audio stream.
+            hz = track.codec_context.sample_rate
+            window = hz//10 * track.codec_context.channels
+            report["audio"]={"codec":track.codec_context.name,"hz":hz,"peak":float(np.max(np.abs(levels))),
+                             "first_100ms_rms":float(np.sqrt(np.mean(levels[:window]**2))),
+                             "last_100ms_rms":float(np.sqrt(np.mean(levels[-window:]**2))),
                              "rms":float(np.sqrt(np.mean(levels**2))),"end_delta_s":abs(work["duration"]-work["audio_duration"])}
             assert 0 < report["audio"]["peak"] < 1 and report["audio"]["end_delta_s"] < .08
     return report

@@ -1,0 +1,423 @@
+{
+  "title": "First Light — Created with Coresome",
+  "production_path": "Managed Creator Studio project, save, generate, assemble and export on production hardware. Internal qualification identity using pinned SSH. Signed-in dashboard acceptance is outstanding.",
+  "published_to_linkedin": false,
+  "visual_review": "Warm light follows the right-hand beach across three forward glides. The reef is most visible in the middle view. Shorelines and the horizon remain readable. The edit changes view twice. The motion varies slightly across conditioned joins and the upscaled palm detail softens near the end. No aircraft, text, watermarks or severe defects were visible in the reviewed frames.",
+  "sha256": "e7c2872b2fcb2688ce200885bd8bdaaa2a0328c24e69c14bc03765e94a6948bc",
+  "references": [
+    {
+      "start_frame": 0,
+      "start_seconds": 0.0,
+      "model": "comfyui-video-wan22-t2v-a14b-fp8",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "count": 5,
+      "cache": {
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca"
+      },
+      "image_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "native": [
+        832,
+        480
+      ],
+      "frames": 49,
+      "fps": 16,
+      "prompt": "Photorealistic aerial travel cinematography. One smooth unbroken forward glide above a crystal clear turquoise lagoon toward the tip of a lush tropical island at sunrise. On the right, a crescent of pristine white sand curves into the distance below dense green coconut palms. On the left, tiny ripples in the transparent water catch warm gold reflections. Fine white surf washes gently ashore. Low peach sunlight from the right grazes the palm canopy. Stable level horizon in the upper third, constant speed, natural parallax, fine realistic ocean textures, subtle film color.",
+      "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+      "seed": 614275,
+      "steps": 20,
+      "sha256": {
+        "sample.mp4": "cdf1bfcb0dfa2d08f4ce31afa01e876f8dd1ea4a397c19703404c1613b0af375",
+        "last.png": "297aea13bd0ae8f5afab686a86693f0df8a663ca259acad0a2577d499f082bb9"
+      },
+      "job_seconds": 289.566
+    },
+    {
+      "start_frame": 196,
+      "start_seconds": 8.166666666666666,
+      "model": "comfyui-video-wan22-t2v-a14b-fp8",
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "count": 4,
+      "cache": {
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca"
+      },
+      "image_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "native": [
+        832,
+        480
+      ],
+      "frames": 81,
+      "fps": 16,
+      "prompt": "Photorealistic aerial travel cinematography. One smooth unbroken forward glide above a crystal clear turquoise lagoon toward the tip of a lush tropical island at sunrise. On the right, a crescent of pristine white sand curves into the distance below dense green coconut palms. On the left, tiny ripples in the transparent water catch warm gold reflections. Fine white surf washes gently ashore. Low peach sunlight from the right grazes the palm canopy. Stable level horizon in the upper third, constant speed, natural parallax, fine realistic ocean textures, subtle film color.",
+      "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+      "seed": 614275,
+      "steps": 20,
+      "sha256": {
+        "sample.mp4": "9d6cca4e26418624abd6feff112dd44fd2ccdb8b897a04afeb8650ef86ff4ad9",
+        "last.png": "d7713199ee181cf05b1401a24299ffd88fb55e93518d9517ec779597e8f693de"
+      },
+      "job_seconds": 443.033
+    },
+    {
+      "start_frame": 343,
+      "start_seconds": 14.291666666666666,
+      "model": "comfyui-video-wan22-t2v-a14b-fp8",
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "count": 4,
+      "cache": {
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca"
+      },
+      "image_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "native": [
+        832,
+        480
+      ],
+      "frames": 121,
+      "fps": 16,
+      "prompt": "Photorealistic aerial travel cinematography. One smooth unbroken forward glide above a crystal clear turquoise lagoon toward the tip of a lush tropical island at sunrise. On the right, a crescent of pristine white sand curves into the distance below dense green coconut palms. On the left, tiny ripples in the transparent water catch warm gold reflections. Fine white surf washes gently ashore. Low peach sunlight from the right grazes the palm canopy. Stable level horizon in the upper third, constant speed, natural parallax, fine realistic ocean textures, subtle film color.",
+      "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+      "seed": 614275,
+      "steps": 20,
+      "sha256": {
+        "sample.mp4": "b3ac92e0016f1616f9d9ac6929f6485777ea3c9032fbe7526fb157245929d989",
+        "last.png": "c75c868d180d96c460878396ab668190c8e943cd54231dee727a1c6eaef206d1"
+      },
+      "job_seconds": 814.51
+    }
+  ],
+  "edit": "Three related views. Each starts from the native final frame of a separately reviewed T2V clip. Seven joins use the previous TI2V final frame. The two cuts occur at frames 196 and 343.",
+  "model": "comfyui-video-wan22-ti2v-5b",
+  "gpus": "1 × RTX 4090",
+  "image_digest": "sha256:dda9932d1ccb2484f9803c1ea324a9c1e13152dea348cc9bad153ec0f86b9278",
+  "cache": {
+    "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca"
+  },
+  "driver_versions": [
+    "580.178.04"
+  ],
+  "processing": "Three groups of 4, 3 and 3 conditioned 49-frame passes. Native 832×480, 832×468 center crop, upscaled to 1920×1080 at native 24 fps. No loop, interpolation, narration, subtitles or slow motion.",
+  "generation_seconds": 258.889,
+  "generation_seconds_including_reference": 1805.998,
+  "film_and_reference_ready_seconds": 1976.963103,
+  "film_and_reference_ready_usd": 0.655126,
+  "all_demo_attempts_ready_seconds": 5605.248204,
+  "all_demo_attempts_ready_usd": 1.769029,
+  "other_runs": "All-attempts total includes the interrupted I2V render with unknown generation time, both conditioning samples and two rejected TI2V versions with visible artifacts. The three source jobs also supported qualification and are counted once in the phase total.",
+  "ready_intervals": [
+    {
+      "suite": "phase242-opening",
+      "gpu": "RTX 5080",
+      "count": 5,
+      "rate_usd": 1.35,
+      "evidence_retained": true,
+      "ready_seconds": 302.7359035015106,
+      "equivalent_usd": 0.113526
+    },
+    {
+      "suite": "phase242-opening",
+      "gpu": "RTX 4090",
+      "count": 4,
+      "rate_usd": 1.4,
+      "evidence_retained": true,
+      "ready_seconds": 836.4145934581757,
+      "equivalent_usd": 0.325272
+    },
+    {
+      "suite": "phase242-film",
+      "gpu": "RTX 5080",
+      "count": 5,
+      "rate_usd": 1.35,
+      "evidence_retained": false,
+      "ready_seconds": 2126.4981875419617,
+      "equivalent_usd": 0.797437
+    },
+    {
+      "suite": "phase242-managed81",
+      "gpu": "RTX 4090",
+      "count": 4,
+      "rate_usd": 1.4,
+      "evidence_retained": true,
+      "ready_seconds": 462.4235315322876,
+      "equivalent_usd": 0.179831
+    },
+    {
+      "suite": "phase242-continue",
+      "gpu": "RTX 4090",
+      "count": 1,
+      "rate_usd": 0.35,
+      "evidence_retained": true,
+      "ready_seconds": 179.030038356781,
+      "equivalent_usd": 0.017406
+    },
+    {
+      "suite": "phase242-film-i2v-sample",
+      "gpu": "RTX 5080",
+      "count": 5,
+      "rate_usd": 1.35,
+      "evidence_retained": true,
+      "ready_seconds": 613.6529760360718,
+      "equivalent_usd": 0.23012
+    },
+    {
+      "suite": "phase242-film-smooth",
+      "gpu": "RTX 4090",
+      "count": 1,
+      "rate_usd": 0.35,
+      "evidence_retained": true,
+      "ready_seconds": 337.82825803756714,
+      "equivalent_usd": 0.032844
+    },
+    {
+      "suite": "phase242-film-edit",
+      "gpu": "RTX 4090",
+      "count": 1,
+      "rate_usd": 0.35,
+      "evidence_retained": true,
+      "ready_seconds": 371.2756416797638,
+      "equivalent_usd": 0.036096
+    },
+    {
+      "suite": "phase242-film-master",
+      "gpu": "RTX 4090",
+      "count": 1,
+      "rate_usd": 0.35,
+      "evidence_retained": true,
+      "ready_seconds": 375.38907408714294,
+      "equivalent_usd": 0.036496
+    }
+  ],
+  "actual_charge_usd": 0,
+  "payments": 0,
+  "workload": {
+    "driver_peak_mib_c_w": [
+      [
+        23452.0,
+        63.0,
+        320.56
+      ]
+    ],
+    "clips": [
+      {
+        "frames": 49,
+        "seed": 86411,
+        "runtime": null,
+        "states": [
+          "preparing",
+          "generating",
+          "encoding",
+          "completed"
+        ],
+        "job_seconds": 29.617,
+        "pixel_handoff_verified": true,
+        "input": "upload",
+        "sha256": "0dfb6c54fd193a385c381a9843d199d284d7eb3421276ce17e4b9cb8be77e577"
+      },
+      {
+        "frames": 49,
+        "seed": 86412,
+        "runtime": null,
+        "states": [
+          "preparing",
+          "generating",
+          "encoding",
+          "completed"
+        ],
+        "job_seconds": 24.726,
+        "pixel_handoff_verified": true,
+        "input": "previous_frame",
+        "sha256": "e9f32add634890c34c625d30c883438f43fd1235565e9459e641cbfd81c3b628"
+      },
+      {
+        "frames": 49,
+        "seed": 86413,
+        "runtime": null,
+        "states": [
+          "preparing",
+          "generating",
+          "encoding",
+          "completed"
+        ],
+        "job_seconds": 25.667,
+        "pixel_handoff_verified": true,
+        "input": "previous_frame",
+        "sha256": "bf05bdba520e8ba2e5cbfb79fdf4fc49677d8d844ddcc7794ad258ee4250ad9f"
+      },
+      {
+        "frames": 49,
+        "seed": 86414,
+        "runtime": null,
+        "states": [
+          "preparing",
+          "generating",
+          "completed"
+        ],
+        "job_seconds": 24.036,
+        "pixel_handoff_verified": true,
+        "input": "previous_frame",
+        "sha256": "46d24d9550ab896e694176c281143158ac782adf1332605461cee55d1c601e20"
+      },
+      {
+        "frames": 49,
+        "seed": 86415,
+        "runtime": null,
+        "states": [
+          "preparing",
+          "generating",
+          "completed"
+        ],
+        "job_seconds": 26.682,
+        "pixel_handoff_verified": true,
+        "input": "upload",
+        "sha256": "292cbb344e6d211f4a393c442900486e0a510dfedcef615dfd43d0e5fd8699ec"
+      },
+      {
+        "frames": 49,
+        "seed": 86416,
+        "runtime": null,
+        "states": [
+          "preparing",
+          "generating",
+          "completed"
+        ],
+        "job_seconds": 25.673,
+        "pixel_handoff_verified": true,
+        "input": "previous_frame",
+        "sha256": "e5e5d3b71adc45fe1ab7dbb8eb7162e839cbfa8533755824c1e1d6b4b0c863d2"
+      },
+      {
+        "frames": 49,
+        "seed": 86417,
+        "runtime": null,
+        "states": [
+          "preparing",
+          "generating",
+          "encoding",
+          "completed"
+        ],
+        "job_seconds": 25.652,
+        "pixel_handoff_verified": true,
+        "input": "previous_frame",
+        "sha256": "a5c54a3efe2a989771ac6ff881ce3adbd6e83eb1da3ac5efeda306aa6eb28c56"
+      },
+      {
+        "frames": 49,
+        "seed": 614275,
+        "runtime": null,
+        "states": [
+          "preparing",
+          "generating",
+          "completed"
+        ],
+        "job_seconds": 26.439,
+        "pixel_handoff_verified": true,
+        "input": "upload",
+        "sha256": "dfba6aaba96910365841ee8e4c11514a2a94d5e6e8515a6a0f24fe91099523fa"
+      },
+      {
+        "frames": 49,
+        "seed": 521,
+        "runtime": null,
+        "states": [
+          "preparing",
+          "generating",
+          "encoding",
+          "completed"
+        ],
+        "job_seconds": 25.576,
+        "pixel_handoff_verified": true,
+        "input": "previous_frame",
+        "sha256": "037f26655f674b4bd4ca1b9a910539bd1ba35302734cb68b956906e1563fd214"
+      },
+      {
+        "frames": 49,
+        "seed": 523,
+        "runtime": null,
+        "states": [
+          "preparing",
+          "generating",
+          "encoding",
+          "completed"
+        ],
+        "job_seconds": 24.821,
+        "pixel_handoff_verified": true,
+        "input": "previous_frame",
+        "sha256": "eb6bc9636c845c272b9d622a7ce8a04b9f6a3824c10567998472fa37ea6f8044"
+      }
+    ],
+    "container_peak_bytes": 2828120064,
+    "shots": [
+      "Glide steadily forward just above the clear lagoon, parallel to the shore on the right.\nOne uninterrupted photorealistic aerial tracking shot. The same tropical coastline at golden sunrise. Translucent turquoise water to the left, a curved white beach and green palms on the right. Warm light from the right, pale peach sky, subtle ocean ripples. Maintain constant speed, height, lens, screen direction and a level horizon. Natural movement and perspective.",
+      "Continue at the same pace along the white sand toward the small palm-covered point.\nOne uninterrupted photorealistic aerial tracking shot. The same tropical coastline at golden sunrise. Translucent turquoise water to the left, a curved white beach and green palms on the right. Warm light from the right, pale peach sky, subtle ocean ripples. Maintain constant speed, height, lens, screen direction and a level horizon. Natural movement and perspective.",
+      "Follow the same gently curving white beach toward the point, horizon still level.\nOne uninterrupted photorealistic aerial tracking shot. The same tropical coastline at golden sunrise. Translucent turquoise water to the left, a curved white beach and green palms on the right. Warm light from the right, pale peach sky, subtle ocean ripples. Maintain constant speed, height, lens, screen direction and a level horizon. Natural movement and perspective.",
+      "Keep gliding forward. A fine line of white foam rolls onto the sand on the right.\nOne uninterrupted photorealistic aerial tracking shot. The same tropical coastline at golden sunrise. Translucent turquoise water to the left, a curved white beach and green palms on the right. Warm light from the right, pale peach sky, subtle ocean ripples. Maintain constant speed, height, lens, screen direction and a level horizon. Natural movement and perspective.",
+      "Wide view along the gentle curve of the sandbar. Move forward steadily above the clear lagoon.\nOne uninterrupted photorealistic aerial tracking shot. The same tropical coastline at golden sunrise. Translucent turquoise water to the left, a curved white beach and green palms on the right. Warm light from the right, pale peach sky, subtle ocean ripples. Maintain constant speed, height, lens, screen direction and a level horizon. Natural movement and perspective.",
+      "Continue at a constant pace toward the bend in the white sand, with soft ripples below.\nOne uninterrupted photorealistic aerial tracking shot. The same tropical coastline at golden sunrise. Translucent turquoise water to the left, a curved white beach and green palms on the right. Warm light from the right, pale peach sky, subtle ocean ripples. Maintain constant speed, height, lens, screen direction and a level horizon. Natural movement and perspective.",
+      "Maintain a level horizon and travel along the same shoreline with the sandbar on the right.\nOne uninterrupted photorealistic aerial tracking shot. The same tropical coastline at golden sunrise. Translucent turquoise water to the left, a curved white beach and green palms on the right. Warm light from the right, pale peach sky, subtle ocean ripples. Maintain constant speed, height, lens, screen direction and a level horizon. Natural movement and perspective.",
+      "Smooth steady forward aerial glide over the same turquoise lagoon at golden sunrise. The same curved beach and palms remain on the right. Hold course, focal length, pace and horizon.",
+      "Smooth steady forward aerial glide over the same turquoise lagoon at golden sunrise. The same curved beach and palms remain on the right. Hold course, focal length, pace and horizon.",
+      "Smooth steady forward aerial glide over the same turquoise lagoon at golden sunrise. The same curved beach and palms remain on the right. Hold course, focal length, pace and horizon."
+    ],
+    "guide": "",
+    "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+    "native": [
+      832,
+      480
+    ],
+    "export": [
+      1920,
+      1080
+    ],
+    "fps": 24,
+    "frames": 490,
+    "steps": 16,
+    "duration": 20.416666666666668,
+    "audio_duration": 20.416666666666668,
+    "audio_samples": 980000,
+    "audio": "Original instance-CPU procedural surf. No music, speech or captions.",
+    "assembly_seconds": 64.203,
+    "processing_seconds": 353.525,
+    "sha256": {
+      "master.mp4": "e7c2872b2fcb2688ce200885bd8bdaaa2a0328c24e69c14bc03765e94a6948bc"
+    }
+  },
+  "decode_checks": {
+    "decoded": 490,
+    "rate": 24,
+    "size": [
+      1920,
+      1080
+    ],
+    "timestamps_exact": true,
+    "adjacent_mean_absolute_luma_difference": {
+      "median": 0.688,
+      "maximum": 35.898,
+      "maximum_at_frame": 196,
+      "at_joins": {
+        "49": 1.499,
+        "98": 1.84,
+        "147": 1.623,
+        "196": 35.898,
+        "245": 1.654,
+        "294": 1.778,
+        "343": 27.623,
+        "392": 1.729,
+        "441": 1.76
+      }
+    },
+    "audio": {
+      "codec": "aac",
+      "hz": 48000,
+      "peak": 0.10282496362924576,
+      "first_100ms_rms": 0.0007588699227198958,
+      "last_100ms_rms": 0.0014664556365460157,
+      "rms": 0.02589578926563263,
+      "end_delta_s": 0.0
+    }
+  }
+}

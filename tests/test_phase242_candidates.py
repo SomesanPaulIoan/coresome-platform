@@ -98,3 +98,32 @@ class MotionTests(unittest.TestCase):
         texture = np.random.default_rng(42).uniform(0,255,(180,320)).astype(np.float32)
         self.assertEqual(patches(texture, np.roll(texture,(3,-2),(0,1)))["median_xy_px"],[-2.,3.])
         self.assertEqual(patches(np.zeros_like(texture),np.zeros_like(texture))["matched"],0)
+
+
+class FilmPlanTests(unittest.TestCase):
+    def test_three_reference_edit(self):
+        import base64
+        import time
+        import uuid
+        from unittest.mock import Mock
+        from scripts.phase24_2 import film
+
+        def request(path,body=None):
+            if path=="api/meta":
+                return dict(selected_model_id="model",creator_studio={"image_conditioning":True,"fps":24})
+            if "upload" in path:
+                return {"id":str(uuid.uuid4())}
+            return body
+
+        state = dict(MODEL="model",SHOTS=film.MASTER,FPS=24,GUIDE="",EXCLUDE=film.EXCLUDE,SEEDS=film.MASTER_SEEDS,
+                     REFERENCES={i:"" for i in [0,4,7]},request=request, time=time,base64=base64,
+                     Path=Path,uuid=uuid,original_surf=Mock(),PREFIX="api/creator/")
+        exec(film.PROBE.split("peaks = {}")[0],state)
+        scenes = state["project"]["scenes"]
+        self.assertEqual(len(scenes), 10)
+        self.assertEqual([s["seed"] for s in scenes[-3:]],[614275,521,523])
+        self.assertTrue(all(film.GUIDE in s["visual_prompt"] for s in scenes[:7]))
+        self.assertTrue(all(s["visual_prompt"] == film.CLOSING for s in scenes[7:]))
+        self.assertEqual([i for i,s in enumerate(scenes) if "reference" in s],[0,4,7])
+        self.assertTrue(all((s["reference_strategy"]=="upload")==("reference" in s) for s in scenes))
+        self.assertEqual(sum(s["length"] for s in scenes),490)
