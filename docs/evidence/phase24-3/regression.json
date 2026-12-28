@@ -1,7 +1,7 @@
 {
   "backend": "python3 -m unittest discover -s tests -v",
-  "passed": 627,
-  "seconds": 281.317,
+  "passed": 630,
+  "seconds": 282.899,
   "postgres_version": 170012,
   "postgres_role_preflight": true,
   "postgres_network": "isolated socket, no TCP",
@@ -12,5 +12,9 @@
   "sections": 332,
   "search_records": 41,
   "sitemap_urls": 86,
-  "code_examples": 59
+  "code_examples": 59,
+  "initial_passed": 627,
+  "initial_seconds": 281.317,
+  "isolated_role_preflight_seconds": 1.854,
+  "focused_tests": 9
 }

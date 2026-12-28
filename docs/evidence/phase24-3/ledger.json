@@ -1,0 +1,198 @@
+{
+  "samples": [
+    {
+      "suite": "portable-target",
+      "host": "rig3",
+      "gpus": 5,
+      "hourly_usd": 1.35,
+      "ready_seconds": 10.481209993362427,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.00393
+    },
+    {
+      "suite": "playground",
+      "host": "rig3",
+      "gpus": 1,
+      "hourly_usd": 0.27,
+      "ready_seconds": 133.75306034088135,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.010031
+    },
+    {
+      "suite": "portable-source",
+      "host": "rig2",
+      "gpus": 4,
+      "hourly_usd": 1.4,
+      "ready_seconds": 283.26586651802063,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.110159
+    },
+    {
+      "suite": "native241",
+      "host": "rig3",
+      "gpus": 6,
+      "hourly_usd": 1.62,
+      "ready_seconds": 671.6214916706085,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.30223
+    },
+    {
+      "suite": "native321",
+      "host": "rig2",
+      "gpus": 4,
+      "hourly_usd": 1.4,
+      "ready_seconds": 794.0731928348541,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.308806
+    },
+    {
+      "suite": "playground",
+      "host": "rig3",
+      "gpus": 1,
+      "hourly_usd": 0.27,
+      "ready_seconds": 126.39395451545715,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.00948
+    },
+    {
+      "suite": "guided",
+      "host": "rig4",
+      "gpus": 1,
+      "hourly_usd": 0.27,
+      "ready_seconds": 72.50782537460327,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.005438
+    },
+    {
+      "suite": "guided",
+      "host": "rig1",
+      "gpus": 1,
+      "hourly_usd": 0.2,
+      "ready_seconds": 79.03327775001526,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.004391
+    },
+    {
+      "suite": "terminal",
+      "host": "rig4",
+      "gpus": 1,
+      "hourly_usd": 0.27,
+      "ready_seconds": 91.7809853553772,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.006884
+    },
+    {
+      "suite": "terminal",
+      "host": "rig1",
+      "gpus": 1,
+      "hourly_usd": 0.2,
+      "ready_seconds": 88.20843505859375,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.0049
+    },
+    {
+      "suite": "native161",
+      "host": "rig3",
+      "gpus": 6,
+      "hourly_usd": 1.62,
+      "ready_seconds": 647.2967097759247,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.291284
+    },
+    {
+      "suite": "playground",
+      "host": "rig4",
+      "gpus": 1,
+      "hourly_usd": 0.27,
+      "ready_seconds": 131.26932525634766,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.009845
+    },
+    {
+      "suite": "terminal",
+      "host": "rig1",
+      "gpus": 1,
+      "hourly_usd": 0.2,
+      "ready_seconds": 26.61521291732788,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.001479
+    },
+    {
+      "suite": "guided",
+      "host": "rig1",
+      "gpus": 1,
+      "hourly_usd": 0.2,
+      "ready_seconds": 73.76775932312012,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.004098
+    },
+    {
+      "suite": "guided",
+      "host": "rig4",
+      "gpus": 1,
+      "hourly_usd": 0.27,
+      "ready_seconds": 78.0937864780426,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.005857
+    },
+    {
+      "suite": "guided",
+      "host": "rig1",
+      "gpus": 1,
+      "hourly_usd": 0.2,
+      "ready_seconds": 24.520413875579834,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.001362
+    },
+    {
+      "suite": "native193",
+      "host": "rig2",
+      "gpus": 4,
+      "hourly_usd": 1.4,
+      "ready_seconds": 864.3516495227814,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.336137
+    },
+    {
+      "suite": "native161",
+      "host": "rig3",
+      "gpus": 5,
+      "hourly_usd": 1.35,
+      "ready_seconds": 641.722403049469,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.240646
+    },
+    {
+      "suite": "native161",
+      "host": "rig2",
+      "gpus": 4,
+      "hourly_usd": 1.4,
+      "ready_seconds": 657.5654580593109,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.25572
+    }
+  ],
+  "total": 1.912677,
+  "remaining": 20.07274,
+  "previous_phase": 3.014583,
+  "cumulative": 4.92726
+}

@@ -1,5 +1,5 @@
 {
-  "host_ram_method": "MemTotal minus MemAvailable at intervals of 2 s on 4090, 4 s on 5080, including provisioning and cleanup. Host totals include unrelated system use. Cgroups include charged cache. Host baseline for the opening sample was unavailable.",
+  "host_ram_method": "MemTotal minus MemAvailable at nominal intervals of 2 s on 4090, 4 s on 5080, including provisioning and cleanup. The 5080 series was truncated to one observation per four elapsed seconds between local monitor start and trial closure. Host totals include unrelated system use. Cgroups include charged cache.",
   "samples": {
     "native161": {
       "suite": "phase243-native161",
@@ -57,7 +57,7 @@
       },
       "host_ram_sampled_peak_bytes": 10603810816,
       "container_memory_peak_bytes": 3261038592,
-      "samples": 580
+      "samples": 188
     },
     "native193": {
       "suite": "phase243-native193",
@@ -115,7 +115,7 @@
       },
       "host_ram_sampled_peak_bytes": 10516914176,
       "container_memory_peak_bytes": 3366178816,
-      "samples": 569
+      "samples": 199
     },
     "six241": {
       "suite": "phase243-native241",
@@ -144,7 +144,7 @@
       },
       "host_ram_sampled_peak_bytes": 10563891200,
       "container_memory_peak_bytes": 3375349760,
-      "samples": 237
+      "samples": 200
     },
     "native321": {
       "suite": "phase243-native321",

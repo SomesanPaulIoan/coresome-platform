@@ -1,0 +1,85 @@
+{
+  "suite": "phase243-portable-source",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_count": 4,
+  "requested_resources": {
+    "vcpus": 32,
+    "memory_mb": 81920,
+    "storage_gb": 516
+  },
+  "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+  "model_cache_ids": [
+    "wan2.2-ti2v-5b",
+    "wan2.2-t2v-a14b-fp8",
+    "qwen3-0.6b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "provisioning_seconds": 92.331,
+  "unrelated_miners_verified": 1,
+  "power_limits_unchanged": true,
+  "workload": {
+    "archive_bytes": 1543193,
+    "archive_sha256": "9274e7f7a2a6e2280ab7b1c1dc040979d84b73b82e85beb66438644c612983ae",
+    "same_owner_scope": true,
+    "export_idempotent": true,
+    "original_intact": true,
+    "voices": [
+      {
+        "voice": "en_US-joe-medium",
+        "preview_ms": 2194,
+        "narration_ms": 1102
+      },
+      {
+        "voice": "ro_RO-mihai-medium",
+        "preview_ms": 2961,
+        "narration_ms": 1230
+      },
+      {
+        "voice": "de_DE-thorsten-medium",
+        "preview_ms": 1846,
+        "narration_ms": 1090
+      },
+      {
+        "voice": "es_ES-davefx-medium",
+        "preview_ms": 2252,
+        "narration_ms": 1207
+      },
+      {
+        "voice": "fr_FR-gilles-medium",
+        "preview_ms": 2299,
+        "narration_ms": 1299
+      }
+    ],
+    "clip_sha": "0e590e971baf8360d8709916da7f32ae80172b2f3118d4fc293e5ca19c22b446",
+    "delivery_sha": "7879aefba616c8437b584caa2a4612fe967342b66f8f74963becf06d4720469d",
+    "subtitle_sha": [
+      "2addfc1e8ffcccbae565fa58cf1b1f0a502fad0956bdd5892d0a5bb9c580cb2e",
+      "1b1d6989ba4248dd90e4fc10c169fdf46cfb5e3d92fdd1bf135c4edd78b4e868"
+    ],
+    "frames": 49,
+    "audio_samples": 147000,
+    "av_drift": 0.0,
+    "seed": 19113,
+    "seconds": 269.489,
+    "file_count": 8
+  },
+  "terminated": true,
+  "cache_revisions": {
+    "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca"
+  },
+  "ready_seconds": 283.26586651802063,
+  "rate_usd": 1.4,
+  "equivalent_usd": 0.110159,
+  "customer_charge_usd": 0,
+  "closed_intervals": 1,
+  "exact_gpu_scope": true
+}
