@@ -13,7 +13,7 @@ const scope = "/workspace/33333333333333333333333333333333";
 const output = process.env.CORESOME_TRAINING_TEST_OUTPUT || "/tmp/coresome-phase23-training-browser";
 mkdirSync(output, { recursive: true });
 
-let run;
+let run, resumes = 0;
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, "http://127.0.0.1");
   if (!url.pathname.startsWith(scope + "/")) { res.writeHead(404).end(); return; }
@@ -54,6 +54,7 @@ const server = createServer(async (req, res) => {
     return send(run, 202);
   }
   if (path === runPath + "/resume") {
+    resumes++;
     assert.equal(body.steps, 12);
     run.state = "completed";
     run.progress = { step: 12, planned_steps: 12, metrics: { loss: measured.loss_samples.at(-1) } };
@@ -89,6 +90,9 @@ try {
   await page.getByRole("button", { name: "Resume from checkpoint" }).click();
   await expect(page.getByText("Step 12 of 12")).toBeVisible();
   await expect(page.getByRole("link", { name: /Download adapter_config.json/ })).toBeVisible();
+  await page.getByRole("button", { name: "Resume from checkpoint" }).click();
+  await expect(page.locator("#training-steps")).toBeFocused();
+  assert.equal(resumes, 1, "A completed checkpoint cannot replay the same step budget");
   await page.getByText("Base and adapter comparison").click();
   await expect(page.getByText(measured.inference_text.trim(), { exact: true })).toBeVisible();
   const checks = [];

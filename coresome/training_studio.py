@@ -173,6 +173,9 @@ class TrainingStudio:
             for name, key in (("training-progress.json", "progress"), ("training-result.json", "result")):
                 try:
                     with open_owned(root, name) as stream:
+                        if (result["state"] in ("running", "stopping")
+                                and os.fstat(stream.fileno()).st_mtime < result["started_at"]):
+                            continue  # The previous attempt's progress is stale during reload.
                         result[key] = json.loads(stream.read(384 * 1024))
                 except FileNotFoundError:
                     pass
@@ -241,11 +244,19 @@ class TrainingStudio:
             if type(steps) is not int or not run["options"]["steps"] <= steps <= 200:
                 raise ValueError("Choose a resumed step budget at or above the original planned steps, up to 200.")
             state = root / "output"
-            trustworthy = any(not path.is_symlink() and (path / "trainer_state.json").is_file()
-                              and (path / "adapter_model.safetensors").is_file()
-                              for path in state.glob("checkpoint-*"))
-            if state.is_symlink() or not trustworthy:
+            if state.is_symlink():
                 raise ValueError("This run has no completed checkpoint.")
+            latest = max((int(path.name[11:]) for path in state.glob("checkpoint-*")
+                          if re.fullmatch(r"checkpoint-[0-9]+", path.name) and not path.is_symlink()
+                          and (path / "trainer_state.json").is_file()
+                          and (path / "adapter_model.safetensors").is_file()), default=None)
+            if latest is None:
+                raise ValueError("This run has no completed checkpoint.")
+            completed = max(latest, run["options"]["steps"] if run["state"] == "completed" else 0)
+            if steps <= completed:
+                if completed >= 200:
+                    raise ValueError("This run has reached the 200-step limit. Start a new run.")
+                raise ValueError(f"Choose a total of {completed + 1}–200 steps to continue this run.")
             with open_owned(root, run["dataset"]) as source:
                 if hashlib.file_digest(source, "sha256").hexdigest() != run["dataset_sha256"]:
                     raise ValueError("The run's saved dataset has changed. Start a new run instead.")

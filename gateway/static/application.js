@@ -1576,10 +1576,24 @@
       if (!active && ["interrupted", "completed"].includes(run.state) && Object.keys(metrics?.checkpoint_bytes || {}).length) {
         items.push(el("h3", "Checkpoints"), el("p", Object.entries(metrics.checkpoint_bytes).map(([name,size]) =>
           name + " · " + bytes(size)).join(" · ")));
+        const latest = Math.max(0, ...Object.keys(metrics.checkpoint_bytes)
+          .filter(name => /^checkpoint-\d+$/.test(name)).map(name => Number(name.slice(11))));
+        const planned = run.options?.steps ?? progress?.planned_steps ?? 1;
+        const minimum = Math.max(planned, latest + 1, run.state === "completed" ? planned + 1 : 0);
+        const guidance = minimum > 200 ? "This run has reached the 200-step limit. Start a new run."
+          : `Choose a total of ${minimum}–200 steps to resume from the saved checkpoint.`;
         const resume = el("button", "Resume from checkpoint", "secondary");
+        items.push(el("p", guidance));
+        resume.disabled = minimum > 200;
         resume.addEventListener("click", async () => {
+          const steps = trainingNumber("steps");
+          if (steps < minimum || steps > 200) {
+            message(guidance, true);
+            document.getElementById("training-steps").focus();
+            return;
+          }
           resume.disabled = true;
-          try { await trainingPost("runs/" + id + "/resume", { steps: trainingNumber("steps") }); await showTraining(id); }
+          try { await trainingPost("runs/" + id + "/resume", { steps }); await showTraining(id); }
           catch (error) { message(error.message, true); resume.disabled = false; }
         });
         items.push(resume);
