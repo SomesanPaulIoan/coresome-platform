@@ -20,7 +20,7 @@ def enable(proof, activate, revision):
     key = Path.home() / ".ssh/pcg-hostinger-edge-ed25519"
     auditor = Path.home() / ".ssh/pcg-rig-audit-ed25519"
     remote = [] if rig == "rig2" else ssh_base(auditor, *HOSTS[rig])
-    version = "0.4.57-thermal-" + rig
+    version = "0.4.58-thermal-" + rig
     if not proof["activated"] or proof["release"] != version:
         raise RuntimeError("Review installed package")
     rollout.verify_remote(remote, version, proof["changed_sha256"])

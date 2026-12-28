@@ -18,9 +18,11 @@ BASE = "9296d3a7762498c3a34bf604b8cc5ff1fb986bb9"
 
 def prepare(directory, rig, remote, commit):
     proof = "phase25-1/release-rig4.json" if rig == "rig4" else f"phase25-2/port-live-{rig}.json"
+    if rig == "rig2":
+        proof = "phase25-3/rig2-first-agent.json"
     evidence = json.loads((ROOT / "docs/evidence" / proof).read_bytes())
     release = evidence["release"]
-    version = "0.4.57-thermal-" + rig
+    version = "0.4.58-thermal-" + rig
     rollout.verify_remote(remote, release, {})
     fetch = [
         "sudo",
@@ -47,19 +49,38 @@ def prepare(directory, rig, remote, commit):
         "coresome/workloads.py",
         "coresome/power_profiles.py",
     ]
+    helpers = [
+        "coresome/" + name + ".py" for name in ("thermal_policy", "thermal_host", "thermal_sensors")
+    ]
+    updated = rig == "rig2"
+    if updated:
+        files.extend(helpers)
     before = {n: wan.digest(source / n) for n in files}
     patch = subprocess.check_output(
-        ["git", "diff", "--no-ext-diff", BASE, commit, "--", *files[1:]], cwd=ROOT
+        [
+            "git",
+            "diff",
+            "--no-ext-diff",
+            evidence["source"] if updated else BASE,
+            commit,
+            "--",
+            *files[1:],
+        ],
+        cwd=ROOT,
     )
     if not patch or b"thermal_host" not in patch:
-        raise RuntimeError("Missing policy changes.")
+        raise RuntimeError("Missing policy changes")
     subprocess.run(["git", "apply", "--check", "-"], cwd=source, input=patch, check=True)
     subprocess.run(["git", "apply", "-"], cwd=source, input=patch, check=True)
     exact_replace(source / files[0], release, version)
-    for name in ("thermal_policy", "thermal_host", "thermal_sensors"):
-        files.append("coresome/" + name + ".py")
-        with (source / files[-1]).open("xb") as f:
-            f.write(rollout.git_file(commit, files[-1]))
+    if not updated:
+        files.extend(helpers)
+        for name in helpers:
+            with (source / name).open("xb") as f:
+                f.write(rollout.git_file(commit, name))
+    for name in helpers:
+        if (source / name).read_bytes() != rollout.git_file(commit, name):
+            raise RuntimeError("Unexpected thermal helper")
     for name in files:
         compile((source / name).read_bytes(), name, "exec")
     subprocess.run(

@@ -269,7 +269,7 @@ def tick(*, boot=False, watchdog=False):
                 if profiles.keys() <= rows.keys():
                     break
                 time.sleep(2)
-                rows = sensors(previous,wall)
+                rows = sensors(previous, wall)
             if not rows:
                 raise RuntimeError("Driver telemetry unavailable at boot")
         if boot:
@@ -306,6 +306,14 @@ def tick(*, boot=False, watchdog=False):
                 s.update(inspection=True, isolate=True, blocked=True)
             if s["status"] == "unavailable" and prior.get("inspection"):
                 s["isolate"] = True
+            if (r.get("enforced") or 0) > s["cap"] and r.get("requested") == s["cap"]:
+                s.update(
+                    status="unavailable",
+                    reason="Driver did not enforce cap",
+                    blocked=True,
+                    isolate=True,
+                    inspection=True,
+                )
             states[u] = s
             if (
                 r.get("requested") is not None
@@ -555,6 +563,9 @@ def main():
         return
     if args != ["run"]:
         raise SystemExit(2)
+    # systemd tools (notably journalctl) issue their own READY and STOPPING signals.
+    # Keep the watchdog socket exclusively in this long-lived parent process.
+    notify = os.environ.pop("NOTIFY_SOCKET", None)
     due = time.monotonic()
     ready = False
     while True:
@@ -569,11 +580,12 @@ def main():
                 fresh = False
             if not fresh:
                 fallback()
-        if ready and os.environ.get("NOTIFY_SOCKET"):
-            address = os.environ["NOTIFY_SOCKET"]
+        if ready and notify:
+            address = notify
             with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sock:
                 sock.sendto(
-                    b"READY=1\nWATCHDOG=1", ("\0" + address[1:]) if address.startswith("@") else address
+                    b"READY=1\nWATCHDOG=1",
+                    ("\0" + address[1:]) if address.startswith("@") else address,
                 )
         due += 5
         if due < time.monotonic():
