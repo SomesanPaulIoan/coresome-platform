@@ -157,3 +157,30 @@ class ManagedProbeTests(unittest.TestCase):
         self.assertEqual([node.name for node in source.body],
                          ["_extension_plan","_extension_count","estimate_extension","extend"])
         self.assertNotIn("self.private =",methods)
+
+
+class MountedImportsTests(unittest.TestCase):
+    def test_explicit_mappings_do_not_flatten_the_separate_training_file_list(self):
+        from scripts.phase22_3.release_agent import verify_mounted_imports
+
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            runtime=folder/"source"
+            runtime.mkdir()
+            (runtime/"workloads.py").write_text("""
+class InstancesManager:
+    def _prepare_runtime(self):
+        for source_name, target_name in (("app.py","application_server.py"),("helper.py","helper.py")):
+            pass
+        for name in ("finetune_lora.py","training_dataset.py"):
+            pass
+""")
+            (runtime/"app.py").write_text("assert __file__.endswith('application_server.py')")
+            (runtime/"helper.py").write_text("VALUE=1")
+            verify_mounted_imports(folder,runtime)
+            self.assertEqual(sorted(p.name for p in (folder/"runtime").iterdir()),["application_server.py","helper.py"])
+            (runtime/"helper.py").unlink()
+            check=folder/"missing"
+            check.mkdir()
+            with self.assertRaises(FileNotFoundError):
+                verify_mounted_imports(check,runtime)

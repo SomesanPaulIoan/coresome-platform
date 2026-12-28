@@ -104,7 +104,7 @@ class CreatorCapabilitiesTests(unittest.TestCase):
             self.assertEqual(caps.runtime_config("rig3", {**spec, "model_cache_mounts": mounts[:1]}), {})
             self.assertEqual(caps.runtime_config("rig3", {**spec, "gpu_uuids": ["one"] * count}), {})
             self.assertEqual(caps.capability(model)["native_sizes"], [
-                {"size": (832, 480), "frames": (49, 81) if count == 5 else (49,)}
+                {"size": (832, 480), "frames": (49, 81)}
             ])
             with self.assertRaises(ValueError):
                 caps.studio_resolution({"aspect": "9:16", "length": 81}, model)

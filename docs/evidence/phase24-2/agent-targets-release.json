@@ -1,0 +1,35 @@
+{
+  "activated": true,
+  "archive_sha256": "0d71cf968bcb59f1c4836c6b192661023e92a8d4b3fe080906e4a0027adbf896",
+  "deployed_file_sha256": {
+    "coresome/__init__.py": "ec053ca651dbb01f8707778786af9691cfc1881653655b3133e032f30ea4d628",
+    "coresome/application_server.py": "793ddca45b6018acde119753924eb1f2dfefdcf17f4af48d2a0e484919673d08",
+    "coresome/workloads.py": "8aaf2fcbf1e48be12ce4830a345d04fc8b66c174f6262f032529b91b60ff3c60",
+    "coresome/creator_a14b.py": "5a8048d98c52962e7f72e4aab42c14bb7b2be71fd24dd0160f0a948a44012401",
+    "coresome/creator_capabilities.py": "adf1c543a9286a0fa0a8d968d40c734ebef6e55716b649092836bbfc3311fa8c",
+    "coresome/creator_media.py": "9147e1020afcf54f0acf9e226334b33939de4f3525a78c8f33c92d06f97b9813",
+    "coresome/creator_queue.py": "ddad864ef57ec24f6f23c24a8aae6d6a8d9c655dba3959450f514cd867aec6e4",
+    "coresome/creator_qwen_image.py": "897ee22934a79593711bb7be7c50f0c02fefbe4aea594d6e8320cf581235462f",
+    "coresome/creator_storyboard.py": "1078609425226e552c5dd67f70b1decbe2cb9c3a9938464ad98b50ea548c042c",
+    "coresome/creator_storyboard_cpu.py": "83be3b3bb742ec10e2976388594c3c7b6f138f06c6dbb1d1f4970bb59ae45d5d",
+    "coresome/creator_wan_i2v.py": "8143e8483ff4c22dd114b8cff2efee1df2eb1074543493f23a9ef7f87cb364bc",
+    "coresome/creator_narration.py": "0f12def56d802473f88fb413dc518a0325dfce739642e0dc87afbaad18747213"
+  },
+  "native_sample_sha256": {
+    "extension-5.mp4": "51c8533430555373c2e2c33c9fb2bf61dce275619c3a63f9a8049eb1b1ebae3f",
+    "extension-10.mp4": "6d16102921133ce3f294a132bf0c51761021e00c4cbf6544ccb305a919f4806d",
+    "sample.mp4": "81ec2418b8f8f387e5e6b41a5e74d1de55b4a4ab07ec8d5508648c9d3d5ad4d5"
+  },
+  "backup": {
+    "verified_at": "2026-12-28T11:16:36Z",
+    "backup_sha256": "f2575248019a7bd1eef7bf35468702b365008011963c5e6dd44e256a73c3fbaf",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "release": "0.4.46-creator-extension-targets",
+  "baseline": "0.4.44-creator-ada-81",
+  "agent_online": true,
+  "rig": "rig2",
+  "uninterrupted_miners": 5,
+  "power_limits_unchanged": true
+}

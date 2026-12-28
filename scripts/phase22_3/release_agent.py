@@ -100,12 +100,18 @@ def verify_mounted_imports(directory, runtime):
     mount = directory / "runtime"
     mount.mkdir()
     preparation = functions((runtime / "workloads.py").read_text(), "InstancesManager")["_prepare_runtime"]
-    for pair in ast.walk(preparation):
-        if (isinstance(pair, ast.Tuple) and len(pair.elts) == 2
-                and all(isinstance(item, ast.Constant) and isinstance(item.value, str)
-                        and item.value.endswith(".py") for item in pair.elts)):
-            source, target = (item.value for item in pair.elts)
-            shutil.copyfile(runtime / source, mount / target)
+    # Only the two-variable loop contains source/destination mappings. A
+    # training-only loop also iterates two filenames, each mounted separately.
+    mappings, = [node.iter for node in ast.walk(preparation)
+                 if isinstance(node, ast.For) and isinstance(node.target, ast.Tuple)
+                 and [item.id for item in node.target.elts if isinstance(item, ast.Name)]
+                 == ["source_name", "target_name"]]
+    for source, target in ast.literal_eval(mappings):
+        if any(Path(name).name != name or not name.endswith(".py") for name in (source, target)):
+            raise RuntimeError("Unexpected runtime helper path.")
+        if (mount / target).exists():
+            raise RuntimeError("Duplicate runtime helper.")
+        shutil.copyfile(runtime / source, mount / target)
     subprocess.run([sys.executable, "-IB", "-c", "import runpy; runpy.run_path('application_server.py')"],
                    cwd=mount, check=True, timeout=20)
 
