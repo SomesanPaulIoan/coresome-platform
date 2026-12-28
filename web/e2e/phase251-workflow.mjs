@@ -245,7 +245,7 @@ export async function create({studio:s,out,report,title,record,wait,pending,film
   }
   if(!report.music) {
     await click("Media",nav);
-    const box=room.locator(".cut-asset").filter({hasText:"Soundtrack-"}).first();
+    const box=room.locator(".cut-asset").filter({hasText:/Soundtrack(?:-| · )/}).first();
     await click("Add audio",box);
     await expect(room.locator('[data-track="music"] .cut-wave')).toBeAttached({timeout:25000});
     await set("Trim start",report.mode==="tide"?24:48);await set("Clip gain",.65);await set("Fade in",18);await set("Fade out",44);
@@ -259,7 +259,7 @@ export async function create({studio:s,out,report,title,record,wait,pending,film
   }
   if(!report.ambience){
     await click("Media",nav);
-    await click("Add as ambience",room.locator(".cut-asset").filter({hasText:"Effect-"}).first());
+    await click("Add as ambience",room.locator(".cut-asset").filter({hasText:/Effect(?:-| · )/}).first());
     await expect(room.locator('[data-track="ambience"] .cut-wave')).toBeAttached({timeout:25000});
     await set("Start frame",0);await set("Clip gain",.3);await set("Length (frames)",quick?(film?.count===1?90:76):report.mode==="tide"?570:510);
     await set("Fade in",22);await set("Fade out",44);report.ambience=true;
@@ -270,12 +270,12 @@ export async function create({studio:s,out,report,title,record,wait,pending,film
       if(report.jobs.some(job=>job.file===file))continue;
       record("regenerate "+kind);
       await click("Media",nav);
-      const take=room.locator(".cut-asset").filter({hasText:kind+"-"}).first();
+      const take=room.locator(".cut-asset").filter({hasText:new RegExp(kind+"(?:-| · )")}).first();
       await submit("projects/"+route,()=>click("Regenerate",take),file);
       const previous=report.jobs.find(job=>job.file===source),next=report.jobs.find(job=>job.file===file);
       assert(previous.seed!==next.seed && previous.sha256!==next.sha256);
       await click("Media",nav);
-      await expect(room.locator(".cut-asset").filter({hasText:kind+"-"})).toHaveCount(2,{timeout:25000});
+      await expect(room.locator(".cut-asset").filter({hasText:new RegExp(kind+"(?:-| · )")})).toHaveCount(2,{timeout:25000});
     }
   }
   if((report.mode==="essential"||film)&&!report.voice&&!report.previewed_languages) {

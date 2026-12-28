@@ -538,6 +538,7 @@
     .cut-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px}
     .cut-grid.list {grid-template-columns:1fr}
     .cut-asset {display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px;border:1px solid var(--border);border-radius:9px;overflow-wrap:anywhere}
+    .cut-asset strong {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
     .cut-asset :is(img,audio),.cut-handoff img {width:100%;max-height:130px;object-fit:contain}
     .cut-export {max-height:85dvh;overflow:auto}
     .cut-transport label {font-size:0!important}

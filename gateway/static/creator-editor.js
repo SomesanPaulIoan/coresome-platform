@@ -17,7 +17,7 @@
   function mount({ base, caps, shell, post, get, media, node, button, label, option, action, announce,
     project, save, load, changed, poll, preview, inspect, referencePicker, uploadFile, fileDownloadUrl, fileRequest, roots, isDirty }) {
     const models = caps.models.filter(m => m.cache_ready);
-    const assets = new Map(), peaks = new Map(), pendingInserts = new Set(), undo = [], redo = [];
+    const assets = new Map(), audioTakes = new Map(), peaks = new Map(), pendingInserts = new Set(), undo = [], redo = [];
     let selected, clipboard, tick = 0, zoom = 64, playing = false, startTime, projectKey, draft,
       continuation, lastMark, currentPane, model, openAsset, queue, currentSearch = "", filter = "";
     const doc = () => project()?.timeline || draft;
@@ -387,7 +387,17 @@
       announce("Queued on this workspace. Review progress in Queue.");
       await poll();
     }
-    function remember(job) { if (job?.output) assets.set(job.id,job); }
+    function remember(job) {
+      if(!job?.output)return;
+      assets.set(job.id,job);
+      if(["music","effect"].includes(job.kind)&&job.output.file)audioTakes.set(job.output.file,job);
+    }
+    function takeLabel(take, source=false) {
+      if(!take)return "";
+      const kind=take.kind==="music"?"Soundtrack":"Effect";
+      const {seconds,prompt}=take.settings;
+      return [kind,source&&seconds?seconds+"s":"",prompt].filter(Boolean).join(" · ");
+    }
     function reference(image) {
       const candidate = models.find(m=>m.image_conditioning);
       if (!candidate) return announce("Image conditioning is unavailable on this configuration.",true);
@@ -726,7 +736,7 @@
         lane.onpointerdown=e=>{if(e.target===lane) seek(fromClient(e.clientX));};
         for(const clip of doc().clips.filter(c=>c.track===k && px(end(c))>=floor && px(c.at)<=ceiling)) {
           const job=assets.get(clip.asset);
-          const title=job?.settings.title || clip.text || clip.file || tracks[k];
+          const title=job?.settings.title || clip.text || takeLabel(audioTakes.get(clip.file)) || clip.file || tracks[k];
           const box=command(lane,"",e=>{if(e.detail===0) select(clip.id);},"cut-clip");
           box.style.left=(100+px(clip.at))+"px"; box.style.width=Math.max(3,px(clip.duration))+"px";
           box.dataset.clip=clip.id;box.setAttribute("aria-pressed",String(clip.id===selected));
@@ -951,8 +961,8 @@
     }
     function list() {
       grid.replaceChildren();
-      function card(title,category,url,download) {
-        if(filter&&category!==filter||!title.toLowerCase().includes(currentSearch))return;
+      function card(title,category,url,download,filename="") {
+        if(filter&&category!==filter||!(title+" "+filename).toLowerCase().includes(currentSearch))return;
         const box=make("article",grid,"cut-asset");
         if(category==="image"||category==="video"||category==="export") {
           if(url){const img=make("img",box,"");img.loading="lazy";img.alt="";img.src=url;}
@@ -981,13 +991,16 @@
       for(const file of files.values()) {
         const audio=fileAudio.test(file.name),video=fileVideo.test(file.name);
         if(!audio&&!video&&!/\.(jpe?g|png|webp)$/i.test(file.name))continue;
-        const box=card(file.name,audio?"audio":video?"video":"image",video?"":inputUrl(file.name),fileDownloadUrl(file.path,false));
+        const job=audio&&audioTakes.get(file.name);
+        const box=card(takeLabel(job,true)||file.name,audio?"audio":video?"video":"image",video?"":inputUrl(file.name),fileDownloadUrl(file.path,false),file.name);
         if(!box)continue;
         if(audio) {
           box.draggable=true;
           box.ondragstart=e=>e.dataTransfer.setData("application/x-creator-audio",file.name);
-          const job=[...assets.values()].find(j=>["music","effect"].includes(j.kind)&&j.output?.file===file.name);
-          if(job)make("small",box,"",job.settings.prompt+" · Seed "+job.settings.seed);
+          if(job){
+            box.title=file.name+" · "+job.settings.prompt;
+            make("small",box,"","Seed "+job.settings.seed);
+          }
           const effect=job?.kind==="effect";
           command(box,"Add audio",()=>addAudio(file.name,effect?"effects":"music"));
           if(effect)command(box,"Add as ambience",()=>addAudio(file.name,"ambience"));
