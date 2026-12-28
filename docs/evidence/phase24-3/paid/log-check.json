@@ -1,14 +1,14 @@
 {
   "commercial": {
-    "lines": 6608,
+    "lines": 7582,
     "raw_secret_matches": 0
   },
   "gateway": {
-    "lines": 3855,
+    "lines": 4228,
     "raw_secret_matches": 0
   },
   "public-proxyd@commercial": {
-    "lines": 9,
+    "lines": 17,
     "raw_secret_matches": 0
   },
   "public-proxyd@jupyter": {
@@ -16,7 +16,7 @@
     "raw_secret_matches": 0
   },
   "control-plane": {
-    "lines": 14688,
+    "lines": 16730,
     "raw_secret_matches": 0
   }
 }

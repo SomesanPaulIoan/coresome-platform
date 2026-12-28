@@ -1,0 +1,17 @@
+{
+  "checked": "2026-12-28T15:57:58.937140+00:00",
+  "accounts": [
+    {
+      "account": "A",
+      "final_browser_logout_confirmed": true,
+      "earlier_browser_sessions_pending_expiry": 2,
+      "idle_expiry_no_later_than": "2026-12-28T17:07:22.707474+00:00"
+    },
+    {
+      "account": "B",
+      "final_browser_logout_confirmed": true,
+      "earlier_browser_sessions_pending_expiry": 1,
+      "idle_expiry_no_later_than": "2026-12-28T17:07:17.189174+00:00"
+    }
+  ]
+}

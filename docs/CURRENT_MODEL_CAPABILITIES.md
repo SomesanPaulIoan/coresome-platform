@@ -1,6 +1,6 @@
 # Coresome capabilities and rental rates
 
-Public catalog snapshot at 2026-12-28T12:32:06Z. Each line represents one listed hardware choice. Availability can change. Rates are USD per hour for the entire configuration. The signed quote controls the final price and storage policy.
+Public catalog snapshot at 2026-12-28T15:58:21Z. Each line represents one listed hardware choice. Availability can change. Rates are USD per hour for the entire configuration. The signed quote controls the final price and storage policy.
 
 A dash means the feature does not apply or is unavailable. Frame counts describe native generation. Only rows marked for final-frame conditioning can extend a video. A new workspace always requires a separate deployment.
 
@@ -51,11 +51,11 @@ A dash means the feature does not apply or is unavailable. Frame counts describe
 | Qwen 2.5 0.5B Instruct | vLLM Inference | 1 × RTX 4090 · Bistrița | 0.35 | Private inference | Profile context applies | Text | Client context | — |
 | Qwen 2.5 7B Instruct | vLLM Inference | 2 × RTX 4080 SUPER · Bistrița | 0.40 | Private inference | Tested tokens 2048 | Text | Client context | — |
 | Qwen 2.5 Coder 7B | vLLM Inference | — | — | Pending qualification | No deployable configuration or price | — | — | — |
-| DeepSeek R1 Distill Qwen 7B | vLLM Inference | 1 × RTX 4090 · Bistrița | 0.35 | Private inference | Tested tokens 2048 | Text | Client context | — |
+| DeepSeek R1 Distill Qwen 7B | vLLM Inference | 1 × RTX 4090 · Bistrița | 0.35 | Managed API³ | 2048 context · 1024 max output tokens | Text | Client context | — |
 | Qwen 2.5 14B Instruct | vLLM Inference | — | — | Pending qualification | No deployable configuration or price | — | — | — |
 | Qwen3 14B AWQ | vLLM Inference | 2 × RTX 4080 SUPER · Bistrița | 0.40 | Private inference DP2 | Tested tokens 2048/4096 | Text | Client context | — |
 | Qwen3 14B AWQ | vLLM Inference | 2 × RTX 5080 · Bistrița | 0.54 | Private inference DP2 | Tested tokens 2048/4096 | Text | Client context | — |
-| Qwen3 14B AWQ | vLLM Inference | 2 × RTX 5080 · Năsăud | 0.54 | Private inference TP2 | Tested tokens 2048/4096 | Text | Client context | — |
+| Qwen3 14B AWQ | vLLM Inference | 2 × RTX 5080 · Năsăud | 0.54 | Managed API³ TP2 | 2048 context · 1024 max output tokens | Text | Client context | — |
 | Qwen3 14B AWQ | vLLM Inference | 3 × RTX 4080 SUPER · Bistrița | 0.60 | Private inference DP3 | Tested tokens 2048/4096 | Text | Client context | — |
 | Qwen3 14B AWQ | vLLM Inference | 3 × RTX 5080 · Bistrița | 0.81 | Private inference DP3 | Tested tokens 2048/4096 | Text | Client context | — |
 | Qwen3 14B AWQ | vLLM Inference | 3 × RTX 4090 · Bistrița | 1.05 | Private inference DP3 | Tested tokens 2048/4096 | Text | Client context | — |
@@ -68,11 +68,11 @@ A dash means the feature does not apply or is unavailable. Frame counts describe
 | Qwen3 14B AWQ | vLLM Inference | 1 × RTX 4080 SUPER · Bistrița | 0.20 | Private inference | Tested tokens 2048/4096 | Text | Client context | — |
 | Qwen3 14B AWQ | vLLM Inference | 1 × RTX 4090 · Bistrița | 0.35 | Private inference | Tested tokens 2048/4096 | Text | Client context | — |
 | Qwen 2.5 32B Instruct | vLLM Inference | — | — | Pending qualification | No deployable configuration or price | — | — | — |
-| Qwen3 32B AWQ | vLLM Inference | 2 × RTX 4080 SUPER · Bistrița | 0.40 | Private inference TP2 | Profile context applies | Text | Client context | — |
+| Qwen3 32B AWQ | vLLM Inference | 2 × RTX 4080 SUPER · Bistrița | 0.40 | Managed API³ TP2 | 4096 context · 1024 max output tokens | Text | Client context | — |
 | Qwen3 32B AWQ | vLLM Inference | 2 × RTX 4090 · Bistrița | 0.70 | Private inference TP2 | Profile context applies | Text | Client context | — |
 | Qwen 2.5 72B Instruct | vLLM Inference | — | — | Pending qualification | No deployable configuration or price | — | — | — |
 | Qwen 2.5 72B Instruct AWQ | vLLM Inference | 4 × RTX 4090 · Bistrița | 1.40 | Private inference PP4 | Profile context applies | Text | Client context | — |
-| Qwen 2.5 72B Instruct AWQ | vLLM Inference | 4 × RTX 4090 · Bistrița | 1.40 | Private inference TP4 | Profile context applies | Text | Client context | — |
+| Qwen 2.5 72B Instruct AWQ | vLLM Inference | 4 × RTX 4090 · Bistrița | 1.40 | Managed API³ TP4 | 4096 context · 1024 max output tokens | Text | Client context | — |
 | Mistral Small 3.2 24B | vLLM Inference | — | — | Pending qualification | No deployable configuration or price | — | — | — |
 | Qwen3 Coder 30B A3B Instruct FP8 | vLLM Inference | 2 × RTX 4090 · Bistrița | 0.70 | Private inference TP2 | Profile context applies | Text | Client context | — |
 | Whisper Large v3 | Audio & Transcription | 1 × RTX 5080 · Năsăud | 0.27 | Transcription | Speech with timestamps | TXT, SRT, VTT | — | Input audio |
@@ -92,4 +92,4 @@ A dash means the feature does not apply or is unavailable. Frame counts describe
 
 ² Studio audio is optional. Mix background sound and narration, choose a licensed German, English, Spanish, French or Romanian voice, and export captions as SRT or VTT. A native Wan take has no generated soundtrack.
 
-Training and inference rows reflect the selected workspace profile. A private model server does not grant an external API key. DP and TP identify data and tensor parallelism. Fine-tuning requires a compatible dataset and base model.
+³ [Managed API](INSTANCE_INFERENCE_API.md) requires an explicitly enabled Founding Beta account and a matching new deployment. Private model servers and Ollama Playground do not grant an external API key. DP and TP identify data and tensor parallelism. Fine-tuning requires a compatible dataset and base model.

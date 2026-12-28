@@ -1,0 +1,123 @@
+{
+  "captured": "2026-12-28T15:57:50.847620+00:00",
+  "catalog_at": "2026-12-28T15:55:05Z",
+  "models": 31,
+  "choices": 75,
+  "available": 45,
+  "signed_quotes_matched": 29,
+  "changes": [
+    {
+      "model": "comfyui-image-sd15",
+      "gpus": 1,
+      "location": "Năsăud, Romania",
+      "catalog_ssd_gib": 177,
+      "quote_ssd_gib": 221
+    },
+    {
+      "model": "comfyui-image-sdxl-base-1.0",
+      "gpus": 1,
+      "location": "Năsăud, Romania",
+      "catalog_ssd_gib": 177,
+      "quote_ssd_gib": 221
+    },
+    {
+      "model": "comfyui-video-wan21-1.3b",
+      "gpus": 1,
+      "location": "Năsăud, Romania",
+      "catalog_ssd_gib": 177,
+      "quote_ssd_gib": 221
+    },
+    {
+      "model": "comfyui-image-qwen-image-2512-fp8",
+      "gpus": 4,
+      "location": "Năsăud, Romania",
+      "catalog_ssd_gib": 708,
+      "quote_ssd_gib": 884
+    },
+    {
+      "model": "ollama-qwen2.5-0.5b",
+      "gpus": 1,
+      "location": "Năsăud, Romania",
+      "catalog_ssd_gib": 177,
+      "quote_ssd_gib": 221
+    },
+    {
+      "model": "ollama-deepseek-r1-7b",
+      "gpus": 1,
+      "location": "Năsăud, Romania",
+      "catalog_ssd_gib": 177,
+      "quote_ssd_gib": 221
+    },
+    {
+      "model": "ollama-mistral-7b",
+      "gpus": 1,
+      "location": "Năsăud, Romania",
+      "catalog_ssd_gib": 177,
+      "quote_ssd_gib": 221
+    },
+    {
+      "model": "vllm-qwen2.5-0.5b",
+      "gpus": 1,
+      "location": "Năsăud, Romania",
+      "catalog_ssd_gib": 177,
+      "quote_ssd_gib": 221
+    },
+    {
+      "model": "vllm-qwen2.5-0.5b",
+      "gpus": 2,
+      "location": "Năsăud, Romania",
+      "catalog_ssd_gib": 354,
+      "quote_ssd_gib": 442
+    },
+    {
+      "model": "vllm-qwen3-14b-awq",
+      "gpus": 2,
+      "location": "Năsăud, Romania",
+      "catalog_ssd_gib": 354,
+      "quote_ssd_gib": 442
+    },
+    {
+      "model": "vllm-qwen3-14b-awq",
+      "gpus": 5,
+      "location": "Năsăud, Romania",
+      "catalog_ssd_gib": 885,
+      "quote_ssd_gib": 1105
+    },
+    {
+      "model": "audio-faster-whisper-large-v3",
+      "gpus": 1,
+      "location": "Năsăud, Romania",
+      "catalog_ssd_gib": 177,
+      "quote_ssd_gib": 221
+    },
+    {
+      "model": "finetune-qwen3-0.6b-pytorch",
+      "gpus": 1,
+      "location": "Năsăud, Romania",
+      "catalog_ssd_gib": 177,
+      "quote_ssd_gib": 221
+    },
+    {
+      "model": "finetune-qwen3-0.6b-pytorch",
+      "gpus": 1,
+      "location": "Năsăud, Romania",
+      "catalog_ssd_gib": 177,
+      "quote_ssd_gib": 221
+    },
+    {
+      "model": "finetune-qwen3-0.6b-jupyter",
+      "gpus": 1,
+      "location": "Năsăud, Romania",
+      "catalog_ssd_gib": 177,
+      "quote_ssd_gib": 221
+    },
+    {
+      "model": "finetune-qwen3-4b-instruct-2507-pytorch",
+      "gpus": 1,
+      "location": "Năsăud, Romania",
+      "catalog_ssd_gib": 177,
+      "quote_ssd_gib": 221
+    }
+  ],
+  "scope": "Only the SSD amount changed between the catalog sample and the signed offer. No quote in this check was submitted."
+}

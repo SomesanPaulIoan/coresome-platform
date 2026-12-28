@@ -30,6 +30,21 @@ def verify(root=EVIDENCE):
                 and Decimal(account["balance_usd"]) + Decimal(account["test_debits_usd"]) == 10, "wallet")
         charges = sum(Decimal(r["metered_usd"]) for r in meter["deployments"] if r["account"] == letter)
         require(charges == Decimal(account["test_debits_usd"]), "usage by owner")
+    launches = [x for x in read("lifecycle") if x["event"] == "launch"]
+    closed = {r["key"]: r for r in meter["deployments"] if r["status"] == "TERMINATED"}
+    require(len({x["k"] for x in launches}) == len(launches)
+            and {x["k"] for x in launches} == set(closed) - {"cloud"}, "all Apps rentals metered")
+    for launch in launches:
+        rental = closed[launch["k"]]
+        require(launch["http"] == 202 and launch["signature_verified"]
+                and launch["price"] == rental["hourly_usd"] and launch["model"] == rental["model"]
+                and launch["l"].upper() == rental["account"], "accepted Apps quote")
+    cloud = read("cloud")
+    quote, = [x for x in cloud if x["event"] == "cloud_quote"]
+    require("cloud" in closed and quote["price"] == closed["cloud"]["hourly_usd"]
+            and quote["l"].upper() == closed["cloud"]["account"] and any(
+                x["event"] == "cloud_submit" and x["signed"] and x["status"] == 202 for x in cloud),
+            "accepted GPU Cloud quote")
     for row in meter["deployments"]:
         require(not row["open_intervals"] and (row["status"] == "TERMINATED"
                 or (row["status"] == "FAILED" and row["compute_seconds"] == 0)), "rental closed")
@@ -38,6 +53,14 @@ def verify(root=EVIDENCE):
     debits = sum(Decimal(row["test_debits_usd"]) for row in meter["accounts"])
     require(debits == Decimal(meter["test_debits_usd"]) == Decimal(budget["qa_credit_debits_usd"])
             and Decimal(budget["remaining_usd"]) == Decimal("19.953642") - debits >= 0, "test ceiling")
+    require({row["account"] for row in read("session-exit")["accounts"]
+             if row["final_browser_logout_confirmed"]} == {"A", "B"}, "QA session logout")
+    catalog = read("quotes")
+    available = [row for row in catalog["configurations"] if row["available"]]
+    require(catalog["choices"] == len(catalog["configurations"])
+            and catalog["available"] == catalog["signed_quotes_matched"] == len(available) > 0
+            and all(row["signed_quote"] and not row.get("mismatch") for row in available),
+            "final signed quote replay")
 
     profiles = {"7", "14", "32", "72"}
     api = read("inference")
@@ -62,17 +85,47 @@ def verify(root=EVIDENCE):
     for k in ("src", "bridge", "ti", "vid5", "vid6"):
         require(any(x["event"] == "voice_previews" and x["k"] == k and len(x["voices"]) == 5
                     and all(ms > 0 for _, ms in x["voices"]) for x in studio), "voices " + k)
-    require({"deep", "named", "mistral"} <= {x["k"] for x in read("playground")
+    playground = read("playground")
+    require({"deep", "named", "mistral"} <= {x["k"] for x in playground
             if x["event"] == "chat_restored" and x["match"]}, "Playground restarts")
+    canary = [x for x in playground if x["k"] == "stoptest"]
+    require(any(x["event"] == "chat_cancel" and x["stopped"] for x in canary)
+            and any(x["event"] == "chat_history" and x["create_rename_reload_delete_restore"] for x in canary)
+            and any(x["event"] == "chat_copy" and x["response"] for x in canary), "Playground after cancellation")
     training = read("training")
     for k in ("ada", "bw"):
         for name in ("adapter_config.json", "adapter_model.safetensors"):
             downloads = [x for x in training if x["event"] == "artifact" and x["k"] == k and x["name"] == name]
             require(len(downloads) >= 2 and len({x["sha256"] for x in downloads}) == 1
                     and all(x["other_http"] == 401 for x in downloads), "adapter recovery " + k)
+    release, web, workspace = read("post-release"), read("web-final"), read("transfer-ui")
+    guard = read("rollout-guard")["samples"]
+    require(guard and guard[-1]["gateway_idle"] and guard[-1]["gpu_claims"] ==
+            guard[-1]["active_instances"] == 0, "idle release window")
+    require(release["web"] == web["web"] != web["rollback"]
+            and release["workspace"] == web["workspace"] == workspace["release"] != workspace["rollback_release"]
+            and web["protected_state_unchanged"] and web["founding_beta_preserved"]
+            and workspace["protected_sites_and_financial_state_preserved"], "immutable release")
+    for asset in ("application.js", "creator-studio.js"):
+        require(release["asset_sha256"][asset] == workspace["asset_sha256"]["gateway/static/" + asset],
+                "deployed asset " + asset)
+    for capability, record in (("inference_api", "beta-api"), ("creator_portability", "beta-transfer")):
+        gate = read(record)
+        require(gate["mode"] == capability and gate["verified_approved_campaign_accounts"] == 2
+                and gate["qa_removed_from_this_gate"] and gate["protected_state_preserved"]
+                and gate["unauthenticated_tls_status"] == 401
+                and release["gateway_" + capability] == release["commercial_" + capability]
+                == "approved Founding Beta", capability + " restricted activation")
+    require(release["public_monitor"] == "success" and release["missing_key_status"] == 401
+            and release["backup"]["restore_verified"] and release["backup"]["replica_verified"]
+            and len(release["services"]) == 9 and set(release["services"].values()) == {"active"}
+            and len(release["protected_sites"]) == 3 and set(release["protected_sites"].values()) == {200},
+            "production health")
     fleet = read("fleet")
     require(fleet["online_hosts"] == 4 and fleet["mining_gpus"] + fleet["gpu_claims"] == 20
-            and not any(fleet[k] for k in ("test_gpu_claims", "orphan_claims", "open_test_usage_intervals"))
+            and not any(fleet[k] for k in ("test_gpu_claims", "orphan_claims", "open_test_usage_intervals",
+                                          "test_storage_allocations_not_released", "duplicate_interval_starts",
+                                          "overlapping_test_usage_intervals"))
             and all(rig["mining_cards"] == rig["cards_with_accepted_share_in_current_miner"]
                     and rig["live_miner_placement_matches_scheduler"] and rig["storage_above_mandatory_reserve"]
                     and rig["new_xid_errors"] == 0 for rig in fleet["rigs"].values()), "fleet")

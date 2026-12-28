@@ -473,5 +473,71 @@
     "history": true,
     "message": "Failed to fetch",
     "copy": 1
+  },
+  {
+    "time": "2026-12-28T15:52:30.775Z",
+    "event": "chat_ready",
+    "k": "stoptest",
+    "mode": "full",
+    "history": true,
+    "streaming": true,
+    "overflow": false,
+    "run": true,
+    "width": 390
+  },
+  {
+    "time": "2026-12-28T15:52:31.411Z",
+    "event": "chat_stream",
+    "k": "stoptest",
+    "status": 200
+  },
+  {
+    "time": "2026-12-28T15:53:40.363Z",
+    "event": "chat_settled",
+    "k": "stoptest",
+    "turns": 2,
+    "matches": false,
+    "history": true,
+    "message": "Loading qwen2.5:0.5b…",
+    "copy": 0
+  },
+  {
+    "time": "2026-12-28T15:54:28.635Z",
+    "event": "chat_result",
+    "k": "stoptest",
+    "size": 19,
+    "complete": true,
+    "code": 1,
+    "copy": 1,
+    "overflow": false
+  },
+  {
+    "time": "2026-12-28T15:54:28.755Z",
+    "event": "chat_cancel",
+    "k": "stoptest",
+    "stopped": true
+  },
+  {
+    "time": "2026-12-28T15:54:29.726Z",
+    "event": "chat_settled",
+    "k": "stoptest",
+    "turns": 4,
+    "matches": false,
+    "history": true,
+    "message": "Waiting for the previous response to stop…",
+    "copy": 1
+  },
+  {
+    "time": "2026-12-28T15:54:38.567Z",
+    "event": "chat_history",
+    "k": "stoptest",
+    "create_rename_reload_delete_restore": true
+  },
+  {
+    "time": "2026-12-28T15:54:38.885Z",
+    "event": "chat_copy",
+    "k": "stoptest",
+    "response": true,
+    "code_buttons": 1
   }
 ]

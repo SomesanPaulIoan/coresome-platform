@@ -2,6 +2,15 @@
 
 This is the internal checklist behind the public quickstart at [coresome.eu/docs/quickstart](https://coresome.eu/docs/quickstart).
 
+## Choose a workflow
+
+**Apps** starts with a model. Compare configurations and included resources, review the signed rate and launch. **GPU Cloud** starts with hardware. Each new launch reserves separate resources. Stop preserves encrypted storage under your signed storage terms. Termination permanently removes the workspace.
+
+- For chat, choose an Ollama Playground profile. Save conversations per model. If the stream is interrupted, check saved history before sending again.
+- For programmatic inference, use a [supported managed vLLM deployment](INSTANCE_INFERENCE_API.md). An eligible account sees **API Access** on the instance. Save the secret at creation. Revoke a lost key and create a replacement.
+- For guided fine-tuning, choose Qwen3 0.6B in Training Studio. Check the dataset preview and split, then follow measured steps and validation loss. Resume from a saved checkpoint only when the target step is greater. Download the adapter before terminating.
+- For video, choose a canvas before choosing duration. Text-to-video produces an independent take. [Move a compatible project](PRODUCT_QUALIFICATION.md#portability-boundaries) to a supported image-conditioned workspace for **Extend video**. Review the join, then export. Voiceover, music and captions are optional.
+
 ## Prerequisites
 
 - valid invitation;

@@ -48,5 +48,20 @@
         "jsEventListeners": 283
       }
     }
-  ]
+  ],
+  "closing_focused": {
+    "tests": 28,
+    "skips": 0,
+    "passed": true,
+    "seconds": 4.274,
+    "modules": [
+      "test_phase24_3_capability_report",
+      "test_phase24_3_acceptance",
+      "test_phase24_3_archive",
+      "test_phase24_3_resume",
+      "test_phase242_durations",
+      "test_phase241_portability"
+    ],
+    "log_sha256": "df33966c32be376b6f9e0a2c61059d84631d8c8f5b18b5e057d6673bffc7bbd3"
+  }
 }

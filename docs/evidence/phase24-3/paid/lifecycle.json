@@ -3409,5 +3409,93 @@
     "k": "vid6",
     "status": "TERMINATED",
     "ready": "2026-12-28T15:37:03Z"
+  },
+  {
+    "time": "2026-12-28T15:51:08.445Z",
+    "event": "launch",
+    "l": "b",
+    "k": "stoptest",
+    "model": "ollama-qwen2.5-0.5b",
+    "hardware": "1 × RTX 5080",
+    "price": 0.27,
+    "http": 202,
+    "signature_verified": true,
+    "ssh_selected": false,
+    "storage_gib": 221
+  },
+  {
+    "time": "2026-12-28T15:51:12.437Z",
+    "event": "observed",
+    "k": "stoptest",
+    "status": "PROVISIONING",
+    "ready": null
+  },
+  {
+    "time": "2026-12-28T15:52:15.345Z",
+    "event": "instance",
+    "k": "stoptest",
+    "status": "PROVISIONING",
+    "api": false,
+    "gpus": 1,
+    "hourly": 0.27,
+    "resources": {
+      "memory_mb": 16384,
+      "storage_gb": 221,
+      "storage_type": "local encrypted ephemeral SSD",
+      "vcpus": 8
+    },
+    "ready": null,
+    "template": "ollama"
+  },
+  {
+    "time": "2026-12-28T15:52:26.396Z",
+    "event": "observed",
+    "k": "stoptest",
+    "status": "READY",
+    "ready": "2026-12-28T15:52:18Z"
+  },
+  {
+    "time": "2026-12-28T15:52:27.389Z",
+    "event": "cross_account_dashboard",
+    "k": "stoptest",
+    "denies": {
+      "detail": 404,
+      "/metrics": 404,
+      "/logs?tail=5": 404,
+      "/inference": 404,
+      "terminal": 404,
+      "files": 404,
+      "application": 404
+    }
+  },
+  {
+    "time": "2026-12-28T15:52:28.666Z",
+    "event": "workspace",
+    "k": "stoptest",
+    "name": "Open Ollama",
+    "https": true,
+    "origin": "https://jupyter.coresome.eu"
+  },
+  {
+    "time": "2026-12-28T15:54:47.552Z",
+    "event": "lifecycle",
+    "k": "stoptest",
+    "name": "terminate",
+    "http": 202,
+    "code": "accepted"
+  },
+  {
+    "time": "2026-12-28T15:54:50.975Z",
+    "event": "observed",
+    "k": "stoptest",
+    "status": "TERMINATING",
+    "ready": "2026-12-28T15:52:18Z"
+  },
+  {
+    "time": "2026-12-28T15:55:03.260Z",
+    "event": "observed",
+    "k": "stoptest",
+    "status": "TERMINATED",
+    "ready": "2026-12-28T15:52:18Z"
   }
 ]

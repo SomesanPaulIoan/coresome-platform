@@ -3169,5 +3169,12 @@
     "scenes": 3,
     "available": true,
     "mode": "tracking"
+  },
+  {
+    "time": "2026-12-28T15:51:04.074Z",
+    "event": "review_quote",
+    "k": "stoptest",
+    "valid": true,
+    "expires": true
   }
 ]

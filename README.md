@@ -10,7 +10,7 @@ Coresome is a production-oriented GPU compute platform operated directly by its 
 
 [Release and limitations](docs/PHASE_24_3_FINAL_COMMERCIAL_ACTIVATION_REPORT.md) · [Hardware packages and rates](docs/CORESOME_FINAL_COMMERCIAL_CAPABILITIES.md) · [Requirement ledger](docs/CORESOME_MASTER_REQUIREMENTS_CLOSURE.md) · [Authenticated acceptance](docs/CORESOME_SECURITY_AND_PRODUCTION_ACCEPTANCE.md)
 
-Use the capabilities advertised by the running instance. The managed Inference API and portable project transfers remain gated. The [cross-host test](docs/PHASE_24_3_FINAL_COMMERCIAL_ACTIVATION_REPORT.md#installed-runtime-verification) verified the installed archive routes with internal receipts. Creator Studio distinguishes a native take from a sequence, final-frame extension, slow motion and repeated footage.
+The [instance Inference API](docs/INSTANCE_INFERENCE_API.md) and [Creator project transfers](docs/PRODUCT_QUALIFICATION.md#portability-boundaries) are live for the explicitly enrolled Founding Beta cohort on eligible new instances. Check the controls in your instance. A retained workspace can have an older runtime. Use **Continuous shot** on 832×480 with four RTX 4090s for 49, 81 or 121 frames. The native 720p option supports 49 frames.
 
 ## Product experience
 
@@ -240,7 +240,7 @@ The public catalog exposes read-only APIs for status, offers, pricing, applicati
 
 Authenticated browser sessions support accounts, SSH keys, deployments, lifecycle actions, telemetry, workspace grants, support, billing, payments, invoices, invitations and administration. The backend enforces ownership and role checks on every resource lookup.
 
-Coresome does **not** currently provide a general customer deployment API, public API keys, OAuth applications, SDK, CLI or customer webhooks. Those capabilities require a separately reviewed authentication, authorization and audit design.
+The four [managed vLLM configurations](docs/INSTANCE_INFERENCE_API.md) support instance-scoped keys for model discovery and streaming text chat. These keys cannot manage a deployment or access another instance. A general account API, OAuth applications, CLI and webhooks remain unavailable.
 
 ## Supported AI and ML environments
 

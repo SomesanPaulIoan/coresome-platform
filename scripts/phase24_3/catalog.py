@@ -60,8 +60,9 @@ def report(catalog, audit):
     lines.extend(["", "## Workspace destinations", "",
         "Qwen3 0.6B opens guided Training Studio on its two PyTorch profiles. The JupyterLab entry is separate. Qwen3 4B and Qwen2.5 7B use "
         "terminal training. Ollama Playground and managed vLLM have separate entry points. The reviewed Founding Beta cohort can "
-        "use the four marked API configurations and [transfer compatible projects](PRODUCT_QUALIFICATION.md#portability-boundaries) "
-        "between 4 × RTX 4090 T2V-A14B and 5 × RTX 5080 I2V-A14B workspaces. See the [quote checks](evidence/phase24-3/paid/quotes.json), "
+        "use the four marked API configurations. [Project transfers](PRODUCT_QUALIFICATION.md#portability-boundaries) require a separate "
+        "[account grant](evidence/phase24-3/paid/post-release.json) and compatible 4 × RTX 4090 T2V-A14B and 5 × RTX 5080 I2V-A14B "
+        "workspaces. See the [quote checks](evidence/phase24-3/paid/quotes.json), "
         "[job measurements](PHASE_24_3_FINAL_COMMERCIAL_ACTIVATION_REPORT.md) and "
         "[customer acceptance record](CORESOME_SECURITY_AND_PRODUCTION_ACCEPTANCE.md)."])
     return "\n".join(lines)+"\n"

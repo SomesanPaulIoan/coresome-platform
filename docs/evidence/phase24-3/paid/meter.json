@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-28T15:38:54.234816+00:00",
+  "checked": "2026-12-28T15:55:14.795065+00:00",
   "accounts": [
     {
       "account": "A",
@@ -17,8 +17,8 @@
     {
       "account": "B",
       "credit_usd": "10.00",
-      "balance_usd": "9.69760322",
-      "test_debits_usd": "0.30239678",
+      "balance_usd": "9.68559764",
+      "test_debits_usd": "0.31440236",
       "open_estimate_usd": "0",
       "payment_orders": 0,
       "ledger_chain_verified": true,
@@ -301,9 +301,22 @@
       "rate_equivalent_usd": "0.04485917",
       "metered_usd": "0.04485917",
       "open_intervals": 0
+    },
+    {
+      "key": "stoptest",
+      "account": "B",
+      "model": "ollama-qwen2.5-0.5b",
+      "hardware": "1 × RTX 5080",
+      "host": "rig4",
+      "status": "TERMINATED",
+      "hourly_usd": 0.27,
+      "compute_seconds": 160.074339,
+      "rate_equivalent_usd": "0.01200558",
+      "metered_usd": "0.01200558",
+      "open_intervals": 0
     }
   ],
   "limit_usd": "19.95364200",
-  "test_debits_usd": "1.57215052",
-  "remaining_before_open_usage_usd": "18.38149148"
+  "test_debits_usd": "1.58415610",
+  "remaining_before_open_usage_usd": "18.36948590"
 }

@@ -1,0 +1,41 @@
+{
+  "checked": "2026-12-28T15:56:33.542468+00:00",
+  "web": "phase243-web-0384be731c82",
+  "workspace": "phase243-workspace-457a060cd83e",
+  "backup": {
+    "verified_at": "2026-12-28T15:56:24Z",
+    "backup_sha256": "cd8ed140cf1988ab9a6e2cec9c553a4bb2534ba6ad93467abeeb67e214809acd",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "work": {
+    "gpu_claims": 0,
+    "active_instances": 0
+  },
+  "services": {
+    "coresome-control-plane": "active",
+    "coresome-commercial": "active",
+    "coresome-gateway": "active",
+    "coresome-public-ssh": "active",
+    "coresome-public-proxyd@commercial": "active",
+    "coresome-public-proxyd@jupyter": "active",
+    "coresome-public-proxyd@public-edge-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v6": "active"
+  },
+  "commercial_inference_api": "approved Founding Beta",
+  "commercial_creator_portability": "approved Founding Beta",
+  "gateway_inference_api": "approved Founding Beta",
+  "gateway_creator_portability": "approved Founding Beta",
+  "protected_sites": {
+    "coresome.eu": 200,
+    "zecelaexamene.ro": 200,
+    "zecelainfo.ro": 200
+  },
+  "missing_key_status": 401,
+  "public_monitor": "success",
+  "asset_sha256": {
+    "application.js": "d7df1b95b50cfb7185f278268cb4f65b4d34c6dcc9a0c60c04ca5716c6562983",
+    "creator-studio.js": "dbec5077e193639a20150331fd3224b4673f55e3086aeedcc9be48def2c67d87"
+  }
+}

@@ -690,6 +690,66 @@
           "both_snapshots": 5
         }
       }
+    },
+    {
+      "start": 1798472506.2825797,
+      "end": 1798473198.596538,
+      "rigs": {
+        "rig1": {
+          "before": 4,
+          "after": 4,
+          "same_miner_id": 4,
+          "both_snapshots": 4
+        },
+        "rig2": {
+          "before": 1,
+          "after": 5,
+          "same_miner_id": 1,
+          "both_snapshots": 1
+        },
+        "rig3": {
+          "before": 6,
+          "after": 6,
+          "same_miner_id": 6,
+          "both_snapshots": 6
+        },
+        "rig4": {
+          "before": 5,
+          "after": 4,
+          "same_miner_id": 4,
+          "both_snapshots": 4
+        }
+      }
+    },
+    {
+      "start": 1798473198.596538,
+      "end": 1798473497.2248545,
+      "rigs": {
+        "rig1": {
+          "before": 4,
+          "after": 4,
+          "same_miner_id": 4,
+          "both_snapshots": 4
+        },
+        "rig2": {
+          "before": 5,
+          "after": 5,
+          "same_miner_id": 5,
+          "both_snapshots": 5
+        },
+        "rig3": {
+          "before": 6,
+          "after": 6,
+          "same_miner_id": 6,
+          "both_snapshots": 6
+        },
+        "rig4": {
+          "before": 4,
+          "after": 5,
+          "same_miner_id": 4,
+          "both_snapshots": 4
+        }
+      }
     }
   ]
 }

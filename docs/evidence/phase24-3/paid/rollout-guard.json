@@ -1,0 +1,173 @@
+{
+  "scope": "Aggregate scheduler and connection checks before the workspace switch. The release ran only after the last sample.",
+  "samples": [
+    {
+      "utc": "2026-12-28T15:37:49Z",
+      "gpu_claims": 10,
+      "active_instances": 2,
+      "gateway_idle": false
+    },
+    {
+      "utc": "2026-12-28T15:38:13Z",
+      "gpu_claims": 10,
+      "active_instances": 2,
+      "gateway_idle": false
+    },
+    {
+      "utc": "2026-12-28T15:38:37Z",
+      "gpu_claims": 10,
+      "active_instances": 2,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:39:00Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": false
+    },
+    {
+      "utc": "2026-12-28T15:39:24Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:39:48Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:40:11Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:40:35Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:40:59Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:41:23Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:41:46Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:42:11Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:42:34Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:42:57Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:43:20Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:43:43Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:44:07Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:44:30Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:44:53Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:45:16Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:45:39Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:46:03Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:46:27Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:46:50Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": false
+    },
+    {
+      "utc": "2026-12-28T15:47:13Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:47:37Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": false
+    },
+    {
+      "utc": "2026-12-28T15:48:00Z",
+      "gpu_claims": 4,
+      "active_instances": 1,
+      "gateway_idle": true
+    },
+    {
+      "utc": "2026-12-28T15:48:24Z",
+      "gpu_claims": 0,
+      "active_instances": 0,
+      "gateway_idle": true
+    }
+  ]
+}
