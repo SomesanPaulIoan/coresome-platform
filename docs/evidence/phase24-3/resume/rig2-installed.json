@@ -1,0 +1,26 @@
+{
+  "source_commit": "67564bcf89deceb5c823d782e7cf5fee0c32f4ca",
+  "baseline": "0.4.46-creator-extension-targets",
+  "release": "0.4.48-transfer-ada",
+  "activated": true,
+  "archive_sha256": "a6a0834dfef769e664ee4e68cf3f4b31e3b586c77c593ea6310c6d16c6d9bca2",
+  "changed_sha256": {
+    "coresome/__init__.py": "ceb87274e2a97a1098cf4336ca8911f21afcb54245d1dcb36047a14e50b87db6",
+    "coresome/application_server.py": "3b913e187bac6a88674131c785a59c2ebe2d172989a6eedbb5e66a54660051c6",
+    "coresome/creator_capabilities.py": "cff9cfbfa3b0c4202a1027bae314b9eabfdce1174146e92f7ee8c4565c718ceb",
+    "coresome/creator_queue.py": "c995c6e7b1d9ba0357414f16cff33e638668171b7fffa89294c4d969b1fc2be1",
+    "coresome/workloads.py": "be3fc2a71d2e879eef589ebf4b407f950df41c6dab46382e246cb9cc3e7b7801",
+    "coresome/creator_portability.py": "a3ec0c3f729e2b36dbc75095a2078224282f7d44b7d8fa06564886195d052ac1"
+  },
+  "customer_access": false,
+  "backup": {
+    "verified_at": "2026-12-28T13:00:54Z",
+    "backup_sha256": "d9e147822b84b9ef44a258c0093d65ceaee17212a1ed1b6c8863e975a106dbd8",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "agent_online": true,
+  "rig": "rig2",
+  "uninterrupted_miners": 5,
+  "power_limits_unchanged": true
+}

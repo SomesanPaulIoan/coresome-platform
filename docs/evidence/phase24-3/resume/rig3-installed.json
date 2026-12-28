@@ -1,0 +1,26 @@
+{
+  "source_commit": "67564bcf89deceb5c823d782e7cf5fee0c32f4ca",
+  "baseline": "0.4.47-playground-blackwell",
+  "release": "0.4.48-transfer-blackwell",
+  "activated": true,
+  "archive_sha256": "c5dd6ffc75d6196ed7e2b75c770ed8dfd55466a282e7b9e4980ce8252949dfb8",
+  "changed_sha256": {
+    "coresome/__init__.py": "6355854e63994a6ce9b3b682f1f875fc61204728a045f5ac34e3546e6469c4bc",
+    "coresome/application_server.py": "df1a44bd7a68005b4cbf813eb5367b6e428138d3b87abe34706f9559e924945c",
+    "coresome/creator_capabilities.py": "b07cf418d948da738372f81f95313166c3ed454e83276ea2e9bd0c9003858143",
+    "coresome/creator_queue.py": "46d40ab7ce9ed1a299a536340c3ca6abcf8e7df3eaaef7eaabc3b366e290d221",
+    "coresome/workloads.py": "e58d26e09598477760c1b13124dcf241cd51de848dcde53630d97b54d4687389",
+    "coresome/creator_portability.py": "a3ec0c3f729e2b36dbc75095a2078224282f7d44b7d8fa06564886195d052ac1"
+  },
+  "customer_access": false,
+  "backup": {
+    "verified_at": "2026-12-28T13:00:54Z",
+    "backup_sha256": "d9e147822b84b9ef44a258c0093d65ceaee17212a1ed1b6c8863e975a106dbd8",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "agent_online": true,
+  "rig": "rig3",
+  "uninterrupted_miners": 6,
+  "power_limits_unchanged": true
+}

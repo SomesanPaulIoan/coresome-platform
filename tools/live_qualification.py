@@ -1854,6 +1854,7 @@ def qualify_case(
     persistent_output_probe: str | None = None,
     retain_unverified_measurement: Callable[[dict[str, Any]], None] | None = None,
     managed_inference: bool = False,
+    creator_portability: bool = False,
     persistence_timeout_s: float = 30,
 ) -> dict:
     overview = request_ok(bridge, "GET", "/api/v1/overview")[1]
@@ -1988,6 +1989,16 @@ def qualify_case(
     }
     if model_cache_revisions:
         contract["cache_revisions"] = model_cache_revisions
+    if creator_portability:
+        from coresome.creator_capabilities import VIDEO_SCOPES
+        if (suite not in {"phase243-installed-source", "phase243-installed-target"}
+                or template_id != "comfyui-video" or keep_case or managed_inference
+                or not any(scope.host == rig and scope.count == gpu_count and scope.model_id == model_id
+                           and (image_id, registry_digest) in scope.runtime_images
+                           and all(contract.get("cache_revisions", {}).get(k) == v for k, v in scope.caches)
+                           for scope in VIDEO_SCOPES)):
+            raise RuntimeError("The transfer probe requires a dedicated signed Studio deployment.")
+        contract["creator_portability"] = True
     if managed_inference:
         from coresome.inference_profiles import matched_profile
 

@@ -114,7 +114,7 @@ emit({"visible_gpu_ids": list(peak), "driver_peak_mib_c_w": list(peak.values()),
 """
 
 
-def run(scope, script, label, timeout, output, *, workload_runner=None, campaign="phase242"):
+def run(scope, script, label, timeout, output, *, workload_runner=None, campaign="phase242", creator_portability=False):
     if campaign not in ("phase242", "phase243"):
         raise ValueError("Unrecognized internal qualification campaign.")
     narrator = scope.model_id == caps.WAN_SCOPE
@@ -163,6 +163,7 @@ def run(scope, script, label, timeout, output, *, workload_runner=None, campaign
                 gpu_models=["NVIDIA GeForce " + scope.gpu], gpu_count=scope.count, model_id=scope.model_id,
                 model_cache_ids=list(pins), model_cache_revisions=pins, custom_script=script, workload_timeout_s=timeout,
                 workload_runner=workload_runner,
+                creator_portability=creator_portability,
             )
         own = [i for i in request_ok(bridge, "GET", "/api/v1/usage")[1]["intervals"]
                if i["instance_id"] == result["deployment_id"]]

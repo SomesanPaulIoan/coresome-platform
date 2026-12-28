@@ -1,0 +1,52 @@
+{
+  "suite": "phase243-installed-target",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 5,
+  "requested_resources": {
+    "vcpus": 35,
+    "memory_mb": 81920,
+    "storage_gb": 900
+  },
+  "model_id": "comfyui-video-wan22-i2v-a14b-fp8",
+  "model_cache_ids": [
+    "wan2.2-i2v-a14b-fp8",
+    "qwen3-0.6b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+  "provisioning_seconds": 107.293,
+  "unrelated_miners_verified": 1,
+  "power_limits_unchanged": true,
+  "workload": {
+    "archive_sha256": "66e79548e49b2c9d8f530e91c31fab7166ba71f9792fba589a46ac5eb4269987",
+    "duplicate_reused": true,
+    "installed_routes": true,
+    "wrong_receipt_rejected": true,
+    "truncation_rejected": true,
+    "clip_export_and_captions_match": true,
+    "frames_preserved": true,
+    "two_audio_tracks": true,
+    "seed_and_model_preserved": true,
+    "notices": [
+      "Different renderer. New clips use this instance's qualified settings.",
+      "Scene 1 needs an image for a new render. Existing clips stay in the timeline."
+    ]
+  },
+  "terminated": true,
+  "cache_revisions": {
+    "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca"
+  },
+  "ready_seconds": 18.189777612686157,
+  "rate_usd": 1.35,
+  "equivalent_usd": 0.006821,
+  "customer_charge_usd": 0,
+  "closed_intervals": 1,
+  "exact_gpu_scope": true
+}
