@@ -150,7 +150,8 @@ class CreatorQueueTests(unittest.TestCase):
         workspace.mkdir()
         queue = CreatorQueue(workspace / "ComfyUI", None, None, model=caps.A14B, start=False)
         self.addCleanup(queue.close)
-        for options in ({"aspect": "9:16", "length": 49}, {"length": 81}, {"aspect": "9:16", "length": 121}, {"steps": 16},
+        for options in ({"aspect": "9:16", "length": 49}, {"length": 161}, {"aspect": "9:16", "length": 121},
+                        {"aspect": "16:9 HD", "length": 81}, {"aspect": "16:9 HD", "length": 121}, {"steps": 16},
                         {"reference": uid()}, {"continue_from": uid()}):
             with self.subTest(options=options), self.assertRaises(ValueError):
                 queue.submit({"request_id": uid(), "prompt": "Floating lantern", **options})
@@ -158,10 +159,11 @@ class CreatorQueueTests(unittest.TestCase):
         settings = job["settings"]
         self.assertEqual((settings["length"], settings["fps"], settings["steps"]), (49, 16, 20))
         self.assertEqual((settings["width"], settings["height"]), (832, 480))
-        landscape = queue.submit({"request_id": uid(), "prompt": "Floating lantern",
-                                  "aspect": "16:9", "length": 121})["settings"]
-        self.assertEqual((landscape["length"], landscape["fps"]), (121, 16))
-        self.assertEqual((landscape["output_width"], landscape["output_height"]), (832, 468))
+        for length in (49, 81, 121):
+            landscape = queue.submit({"request_id": uid(), "prompt": "Floating lantern",
+                                      "aspect": "16:9", "length": length})["settings"]
+            self.assertEqual((landscape["length"], landscape["fps"]), (length, 16))
+            self.assertEqual((landscape["output_width"], landscape["output_height"]), (832, 468))
         vertical = queue.submit({"request_id": uid(), "prompt": "Floating lantern", "aspect": "9:16"})["settings"]
         self.assertEqual((vertical["length"], vertical["fps"]), (81, 16))
         compact = queue.submit({"request_id": uid(), "prompt": "Floating lantern", "aspect": "9:16 Compact"})["settings"]
