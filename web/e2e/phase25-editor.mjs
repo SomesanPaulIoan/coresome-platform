@@ -1,10 +1,12 @@
-import { chromium } from "playwright";
+import { chromium, firefox, webkit } from "playwright";
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 const origin = "http://127.0.0.1:"+Number(process.argv[2])+"/app/";
 const out=process.argv[3], campaign=process.argv[4]==="3", ada=process.argv[5]==="ada";
 mkdirSync(out,{recursive:true});
-const browser=await chromium.launch({channel:"chrome",args:["--disable-gpu"]});
+const engine=process.env.STUDIO_BROWSER||"chrome";
+const browser=engine==="chrome"?await chromium.launch({channel:"chrome",args:["--disable-gpu"]}):
+  await ({firefox,webkit})[engine].launch({executablePath:process.env.STUDIO_BROWSER_PATH});
 const context=await browser.newContext({viewport:{width:1440,height:1000},
   ...(campaign?{recordVideo:{dir:out,size:{width:1440,height:1000}}}:{})});
 const page=await context.newPage();
@@ -16,6 +18,16 @@ try{
   await page.goto(origin);
   await page.waitForSelector(".cut-nav",{timeout:5000});
   await page.getByLabel("Project name",{exact:true}).fill("Sunrise · Edit review");
+  for(const [selector,arrow] of [["left","ArrowRight"],["right","ArrowLeft"],["bottom","ArrowUp"]]){
+    const handle=page.locator(".grip-"+selector);
+    await handle.focus();
+    const before=Number(await handle.getAttribute("aria-valuenow"));
+    assert(before>0);
+    await handle.press(arrow);
+    assert.equal(Number(await handle.getAttribute("aria-valuenow")),before+12);
+    await handle.press("Enter");
+    assert.equal(Number(await handle.getAttribute("aria-valuenow")),before);
+  }
   await click("Media");
   const card=n=>page.locator(".cut-asset").filter({hasText:"Coast "+n+".mp4"});
   if (campaign) {

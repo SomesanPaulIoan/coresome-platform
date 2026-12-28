@@ -25,7 +25,7 @@ from coresome.alerting import (
     validate_settings,
 )
 from coresome.common import utc_iso
-from coresome.creator_capabilities import catalog_workspace, editor_contract
+from coresome.creator_capabilities import catalog_workspace, compact_workspace, editor_contract, profile_enabled
 from coresome.inference_profiles import inference_enabled_for, matched_profile
 from coresome.database import Database
 from coresome.included_resources import (
@@ -163,11 +163,7 @@ def _portable_project_contract(config, user_id, host_id, model_id, gpu_count, co
     settings = config.get("creator_portability")
     if not isinstance(settings, dict) or settings.get("enabled") is not True:
         return contract
-    accounts = settings.get("allow_account_ids")
-    profiles = settings.get("profiles")
-    selected = {"host": host_id, "model": model_id, "gpu_count": gpu_count}
-    if (not user_id or not isinstance(accounts, list) or user_id not in accounts
-            or not model_id or not isinstance(profiles, list) or selected not in profiles
+    if (not model_id or not profile_enabled(settings, user_id, host_id, model_id, gpu_count)
             or contract.get("template_id") != "comfyui-video"
             or contract.get("gpu_count") != gpu_count
             or contract.get("signature_required") is not True
@@ -4534,6 +4530,8 @@ class CommercialService:
                         self._model_cache_entry_ready(host_cache.get(key), revision)
                         for key, revision in cache_revisions.items()
                     )
+            if compact_workspace(config["host_id"], model["id"], count) and not (grant or {}).get("creator_editor"):
+                continue
             live_decision = self._evaluate_template_decision(
                 connection=None,
                 overview=overview,
@@ -4573,6 +4571,16 @@ class CommercialService:
                 availability_reason = ""
             studio = catalog_workspace(config["host_id"], config["gpu_model"], count, model["id"],
                                        cache_revisions, cache_ready, grant=grant) if config["template_id"] == "comfyui-video" else None
+            # Compare only the identical cold, seeded production workload. The
+            # legacy row and all outstanding quote snapshots remain untouched.
+            if (config["id"] == "mc-phase3d-comfyui-video-wan22-ti2v-5b-rig2-4090-single"
+                    and (grant or {}).get("creator_editor")):
+                config = {**config, "benchmarks": {
+                    "width": 832, "height": 480, "frames": 49, "steps": 20, "fps": 24,
+                    "benchmark_protocol": "wan22-5b-614275-832x480-49f-20steps-cold",
+                    "generation_seconds": 33.615, "warm_generation_seconds": 26.129,
+                    "peak_gpu_memory_mib": 23164, "peak_container_memory_bytes": 8453029888,
+                }}
             benchmarks = {**model["benchmarks"], **config["benchmarks"]}
             candidates.append(
                 {
@@ -12326,6 +12334,10 @@ class CommercialService:
                     qualification_contract = editor_contract(
                         self.config, user["id"], offer["host_id"], model_id, gpu_count, qualification_contract,
                     )
+                    if (compact_workspace(offer["host_id"], model_id, gpu_count)
+                            and not qualification_contract.get("creator_editor")):
+                        raise ServiceError(409, "MODEL_CONFIGURATION_UNAVAILABLE",
+                                           "Choose an eligible Creator Studio configuration and review a new quote.")
                     if qualification_contract.get("creator_editor"):
                         pinned = qualification_contract["cache_revisions"]
                         extras = [key for key in pinned if key not in model_cache_ids]

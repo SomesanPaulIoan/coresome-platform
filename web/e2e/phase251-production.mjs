@@ -4,23 +4,27 @@ import {join,resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {chromium,expect} from "@playwright/test";
 import {customer,logout,get} from "./phase24-3-customer.mjs";
+import {campaigns,pack} from "./phase252-films.mjs";
 import {randomUUID} from "node:crypto";
 import assert from "node:assert/strict";
 import {setTimeout as wait} from "node:timers/promises";
 assert(process.argv.includes("--approved-qa"));
 const out=resolve(process.argv[2]);
 mkdirSync(out,{mode:0o700});
-const origin="https://coresome.eu", title=process.argv.length===4?"FIRST LIGHT — CREATOR STUDIO PHASE 25":"Studio acceptance";
-const mode=process.argv.includes("--verify-5080")?"blackwell":process.argv.includes("--verify-essential")?"essential":
+const campaign=process.argv.find(v=>v.startsWith("--film="))?.slice(7);
+const film=campaigns[campaign];
+if(campaign)assert(Object.hasOwn(campaigns,campaign));
+const origin="https://coresome.eu", title=film?.title??(process.argv.length===4?"FIRST LIGHT — CREATOR STUDIO PHASE 25":"Studio acceptance");
+const mode=film?campaign:process.argv.includes("--verify-5080")?"blackwell":process.argv.includes("--verify-essential")?"essential":
   process.argv.includes("--verify-recovery")?"recovery":"founder";
-const essential=mode==="essential";
-const gpu=mode==="blackwell"?"RTX 5080":"RTX 4090",count=essential?1:mode==="blackwell"?5:4;
+const essential=film?film.count===1:mode==="essential";
+const gpu=film?.gpu??(mode==="blackwell"?"RTX 5080":"RTX 4090"),count=film?.count??(essential?1:mode==="blackwell"?5:4);
 const tier=essential?"Essential":"Pro";
-const name="qa251-"+randomUUID().slice(0,12);
+const name=(film?"qa252-":"qa251-")+randomUUID().slice(0,12);
 const browser=await chromium.launch({channel:"chrome",args:["--disable-gpu"]});
 const auth=await browser.newContext();
 const signIn=await auth.newPage();
-await customer(signIn,mode==="blackwell"?"a":"b");
+await customer(signIn,film?.qa??(mode==="blackwell"?"a":"b"));
 const context=await browser.newContext({storageState:await auth.storageState(),viewport:{width:1440,height:1000},
     recordVideo:{dir:join(out,"private-capture"),size:{width:1440,height:1000}},acceptDownloads:true});
 await auth.close();
@@ -113,7 +117,7 @@ try{
   await card.getByRole("link",{name:/Review signed quote/}).click();
   const q=await (await signed).json();
   assert(q.quote_signature&&q.signature_expires_at>Date.now()/1000+10&&q.gpu_model.endsWith(gpu));
-  assert.equal(q.totals.per_hour_usd,essential?.35:mode==="blackwell"?1.35:1.40);assert.equal(q.configuration.gpu_count,count);
+  assert.equal(q.totals.per_hour_usd,film?.rate??(essential?.35:mode==="blackwell"?1.35:1.40));assert.equal(q.configuration.gpu_count,count);
   assert.equal(q.template_id,"comfyui-video");
   await expect(page.locator(".review-summary h2")).toContainText(essential?"TI2V":"T2V-A14B");
   const start=page.getByRole("button",{name:/Launch workspace/});
@@ -141,11 +145,13 @@ try{
   record("open Studio");
   studio=await openStudio();
   studio.setDefaultTimeout(16000);
-  const tools={studio,out,report,title,record,wait,pending:{}};
+  const tools={studio,out,report,title,record,wait,pending:{},film};
   const workflow=pathToFileURL(resolve("web/e2e/phase251-workflow.mjs"));
   for(let trial=0;trial<5;trial++){
     try {
       await (await import(workflow+"?attempt="+trial)).create(tools);
+      if(film&&!report.archive&&await studio.locator("#creator-transfer:not(.hidden)").count())
+        await pack(studio,out,report,record);
       break;
     } catch(error) {
       const line=error.stack?.split("\n").find(x=>x.includes("phase251-workflow.mjs"))?.split(":").slice(-2).join(":");
@@ -183,7 +189,7 @@ try{
   const link=studio.locator(".creator-job").getByRole("link",{name:"MP4",exact:true}).first();
   await expect(link).toBeAttached({timeout:30000});
   const retained=await studio.request.get(await link.evaluate(l=>l.href),{maxRedirects:0});
-  assert(retained.ok() && (await retained.body()).equals(readFileSync(join(out,"First-Light.mp4"))));
+  assert(retained.ok() && (await retained.body()).equals(readFileSync(join(out,film?"Film.mp4":"First-Light.mp4"))));
   report.project_and_media_restored=true;
   await studio.screenshot({path:join(out,"reopened.png")});
   await studio.close();

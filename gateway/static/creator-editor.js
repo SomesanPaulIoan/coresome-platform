@@ -89,7 +89,10 @@
     keyButton(transport,"+1 frame","→",()=>seek(tick+1));
     const timecode = make("output",transport,"cut-time");
     command(transport,"Full screen",()=>previewFrame.requestFullscreen?.());
-    const safe = command(transport,"Safe area",()=>previewFrame.classList.toggle("guides"));
+    const safe = command(transport,"Safe area",()=>{
+      safe.setAttribute("aria-pressed",String(previewFrame.classList.toggle("guides")));
+    });
+    safe.setAttribute("aria-pressed","false");
     safe.title = "Toggle the title-safe guide";
     const scale=choices(transport,"Preview scale",[[1,"Fit"],[1.25,"125%"],[1.5,"150%"],[2,"200%"]]);
     scale.onchange=()=>{canvas.style.transform="scale("+scale.value+")";};
@@ -107,6 +110,85 @@
     inspectorButton.classList.add("cut-inspect-toggle");
     const rail = make("section",room,"cut-timeline");
     rail.setAttribute("aria-label","Multitrack timeline");
+    // Place dividers outside the scrolling regions so resizing never selects a clip.
+    function divider(target, name, key, side, horizontal=false) {
+      const grip=make("div",horizontal?desk:monitor,"cut-grip grip-"+side);
+      target.id="cut-"+side+"-panel";
+      grip.tabIndex=0;
+      grip.role="separator";
+      grip.setAttribute("aria-label",name);
+      grip.setAttribute("aria-controls",target.id);
+      grip.setAttribute("aria-orientation",horizontal?"horizontal":"vertical");
+      grip.title="Drag or use arrow keys to resize. Double-click to reset.";
+      const sign=side==="left"?1:-1;
+      const axis=horizontal?"clientY":"clientX";
+      const size=()=>horizontal?target.offsetHeight:target.offsetWidth;
+      const lower=horizontal?168:side==="left"?236:206;
+      const upper=()=>Math.max(lower,Math.floor(horizontal?Math.min(480,room.clientHeight-474):
+        Math.min(460,desk.clientWidth*.325)));
+      function apply(value) {
+        if(value==null)room.style.removeProperty(key);
+        else room.style.setProperty(key,Math.max(lower,Math.min(upper(),Math.round(value)))+"px");
+        grip.setAttribute("aria-valuemin",String(lower));
+        grip.setAttribute("aria-valuemax",String(upper()));
+        grip.setAttribute("aria-valuenow",String(size()));
+        grip.setAttribute("aria-valuetext",size()+" pixels");
+      }
+      grip.onpointerdown=e=>{
+        if(e.button!==0)return;
+        grip.setPointerCapture(e.pointerId);
+        const initial=size(),origin=e[axis];
+        grip.onpointermove=event=>apply(initial+sign*(event[axis]-origin));
+      };
+      grip.onlostpointercapture=()=>{grip.onpointermove=null;};
+      grip.ondblclick=()=>apply(null);
+      grip.onkeydown=e=>{
+        if(e.altKey||e.ctrlKey||e.metaKey)return;
+        const keys=horizontal?["ArrowUp","ArrowDown"]:["ArrowLeft","ArrowRight"];
+        if(keys.includes(e.key))apply(size()+sign*(keys[0]===e.key?-12:12));
+        else if(e.key==="Home")apply(lower);
+        else if(e.key==="End")apply(upper());
+        else if(e.key==="Enter")apply(null);
+        else return;
+        e.preventDefault();
+      };
+      const refresh=()=>{
+        if(grip.offsetWidth)apply(parseFloat(room.style.getPropertyValue(key))||null);
+      };
+      window.addEventListener("resize",refresh);
+      requestAnimationFrame(refresh);
+    }
+    divider(left,"Creation panel width","--cut-left","left");
+    divider(right,"Inspector width","--cut-right","right");
+    divider(rail,"Timeline height","--cut-height","bottom",true);
+    const work=command(monitor,"",()=>pane("Queue"),"cut-work");
+    work.hidden=true;
+    const meter=make("progress",work,"");
+    meter.setAttribute("aria-label","Current job");
+    const workText=make("span",work,"");
+    function progress(snapshot) {
+      const jobs=snapshot.jobs.filter(j=>["generating","preparing","encoding","queued"].includes(j.state));
+      const current=jobs.find(j=>j.state!=="queued")||jobs[0];
+      work.hidden=!current;
+      const emptyTitle=empty.querySelector("strong"),emptyHint=empty.querySelector("span");
+      if(!current) {
+        emptyTitle.textContent="Start with a shot";
+        emptyHint.textContent="Describe a scene, plan a storyboard or add media.";
+        return;
+      }
+      const task=current.cancel_requested?"Cancelling":current.operation||current.state;
+      const stats=current.cancel_requested?null:current.progress;
+      const measured=stats&&stats.steps>0&&stats.step>=0&&stats.step<=stats.steps;
+      if(measured) {meter.max=stats.steps;meter.value=stats.step;}
+      else meter.removeAttribute("value");
+      const seconds=Math.max(0,Math.floor(Date.now()/1000-(current.started_at||current.created_at)));
+      const phase=measured?" · "+stats.step+"/"+stats.steps+(stats.unit==="frames"?" frames":" steps"):"";
+      workText.textContent=task+phase+(Number.isFinite(seconds)?" · "+clock(seconds).split(".")[0]:"")+
+        (jobs.length>1?" · "+(jobs.length-1)+" waiting":"");
+      work.title=workText.textContent+" · Open queue";
+      emptyTitle.textContent=task;
+      emptyHint.textContent=current.settings?.title||models.find(m=>m.id===current.settings?.renderer)?.name||"Open Queue for details";
+    }
     const tools = make("div",rail,"cut-tools");
     keyButton(tools,"Split","S",split);
     keyButton(tools,"Cut","Ctrl / ⌘ X",()=>{copy();remove(false);});
@@ -126,6 +208,8 @@
     };
     const scroll = make("div",rail,"cut-scroll");
     scroll.tabIndex = 0;
+    scroll.setAttribute("role","region");
+    scroll.setAttribute("aria-label","Scrollable timeline");
     const strip = make("div",scroll,"cut-strip");
     const ruler = make("div",strip,"cut-ruler");
     const lanes = make("div",strip,"cut-lanes");
@@ -615,6 +699,8 @@
     }
     function drawTracks() {
       if (!doc()) return;
+      const focus=document.activeElement, lane=focus?.closest("[data-track]");
+      const focusIndex=lane&&lanes.contains(lane)?[...lane.querySelectorAll(".cut-track button,.cut-track input")].indexOf(focus):-1;
       const left = scroll.scrollLeft, top=scroll.scrollTop;
       const width = Math.max(scroll.clientWidth,100+px(max()+fps()*5));
       strip.style.width=width+"px";
@@ -715,6 +801,13 @@
             };
           };
         }
+      }
+      if(lane&&focusIndex>=0) {
+        const track=lanes.querySelector('[data-track="'+lane.dataset.track+'"]');
+        track?.querySelectorAll(".cut-track button,.cut-track input")[focusIndex]?.focus({preventScroll:true});
+      } else if(lane&&focus.dataset.clip) {
+        const item=[...lanes.querySelectorAll("[data-clip]")].find(el=>el.dataset.clip===focus.dataset.clip);
+        (item||scroll).focus({preventScroll:true});
       }
       scroll.scrollLeft=left;scroll.scrollTop=top;
       playhead.style.left=100+px(tick)+"px";
@@ -955,7 +1048,7 @@
       const tools=make("section",audio,"cut-fields");
       audio.prepend(tools);
       make("strong",tools,"","Generate sound effect");
-      make("small",tools,"","AI-directed synthesis · "+caps.effects.layers.join(", ")+". Uses this paid workspace.");
+      make("small",tools,"","AI-directed procedural synthesis · "+caps.effects.layers.join(", ")+". Uses this paid workspace.");
       const idea=field(tools,"Sound description","textarea");idea.maxLength=360;
       const seconds=field(tools,"Effect duration (seconds)","number");
       seconds.min=1;seconds.max=caps.effects.max_seconds;seconds.value=12;
@@ -1057,6 +1150,7 @@
     return {sync,remember,add,next,reference,narration,pane,queue(snapshot){
       const refresh=JSON.stringify(queue?.projects)!==JSON.stringify(snapshot.projects);
       queue=snapshot;
+      progress(snapshot);
       if(refresh&&currentPane==="Projects")recentProjects();
       snapshot.jobs.slice().reverse().forEach(remember);
       for(const item of snapshot.jobs)if(item.error||item.state==="cancelled"||item.placement_notice)pendingInserts.delete(item.id);

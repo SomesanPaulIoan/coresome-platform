@@ -520,14 +520,16 @@ type WorkspaceRow = { option: Option; configuration: Configuration; key: string 
 
 function WorkspaceCard({ tier, rows }: { tier: "Essential" | "Pro"; rows: WorkspaceRow[] }) {
   const available = rows.filter(r => r.configuration.hardware.available);
-  const preferred = available.find(r => r.configuration.model?.best_value) ?? available[0];
+  const eligible = available.filter(r => r.configuration.model?.creative_workspace?.editor);
+  const primary = eligible.length ? eligible : available;
+  const preferred = primary.find(r => r.configuration.model?.best_value) ?? primary[0];
   const [picked, choose] = useState<string | undefined>(() => preferred?.key);
   const current = rows.find(row => row.key === (picked ?? preferred?.key)) ?? (!picked ? rows[0] : undefined);
   const h = current?.configuration.model;
   const sameTask = available.filter(r => r.option.id === current?.option.id);
   const best = sameTask.find(r => r.configuration.model?.best_value);
   const fastest = sameTask.find(r => r.configuration.model?.higher_performance);
-  const cheapest = sameTask[0];
+  const cheapest = sameTask.find(r => r.configuration.model?.lowest_cost) ?? sameTask[0];
   const preview = examples[tier === "Pro" ? "comfyui-video-wan22-t2v-a14b-fp8" : "comfyui-video-wan22-ti2v-5b"];
   const workflows = Array.isArray(h?.limits?.workflows) ? h.limits.workflows : [];
   const fallbackProfiles = Array.isArray(h?.limits?.native_profiles) && typeof h.limits.native_fps === "number"
@@ -538,7 +540,7 @@ function WorkspaceCard({ tier, rows }: { tier: "Essential" | "Pro"; rows: Worksp
     <img className="tier-art" src={preview.src} alt={preview.alt}/>
     <div className="tier-copy">
       <h2>Creator Studio {tier}</h2>
-      <p>{tier === "Pro" ? "Cinematic sequences and detailed shots with larger models." : "Animate an image, create a social clip or extend a scene."}</p>
+      <p>{tier === "Pro" ? "Build cinematic sequences with larger Wan models." : "Animate images, extend shots and create short videos."}</p>
       {!rows.length ? <p>No qualified configurations match this selection.</p> : <>
         <label>Workspace configuration
           <select value={current?.key ?? ""} onChange={event => choose(event.target.value)}>
@@ -552,7 +554,7 @@ function WorkspaceCard({ tier, rows }: { tier: "Essential" | "Pro"; rows: Worksp
             })}
           </select>
         </label>
-        {sameTask.length === 1 && <p className="tier-only">One available setup for this model</p>}
+
         {sameTask.length > 1 && <div className="tier-picks" aria-label="Compare this model">
           {best && <button type="button" aria-pressed={best===current} onClick={() => choose(best.key)}>Recommended</button>}
           <button type="button" aria-pressed={cheapest===current} onClick={() => choose(cheapest.key)}>Lowest hourly price</button>
@@ -567,7 +569,7 @@ function WorkspaceCard({ tier, rows }: { tier: "Essential" | "Pro"; rows: Worksp
           {h.creative_workspace?.editor && <small>
             {h.creative_workspace.models.length > 1 ? "Switch models in this rental · " : ""}
             Multitrack editor{h.creative_workspace.music ? " · Instrumental music" : ""}
-            {h.creative_workspace.effects ? " · Sound effects" : ""}
+            {h.creative_workspace.effects ? " · Sound effects by synthesis" : ""}
           </small>}
           {(h.creative_workspace?.models ?? fallbackProfiles).map(model => <details key={model.id}>
             <summary>{(h.creative_workspace?.models.length ?? 0) > 1 && "name" in model ? model.name+" · " : ""}{model.text_to_video ? "Text to video" : ""}{model.image_conditioning ?
@@ -577,7 +579,7 @@ function WorkspaceCard({ tier, rows }: { tier: "Essential" | "Pro"; rows: Worksp
           {!(h.creative_workspace?.models ?? fallbackProfiles).some(m => m.image_conditioning) &&
             <small>For an image reference or connected shots, choose an image-to-video configuration.</small>}
           {current === best && <small>Best measured value for {optionName(current.option)} · {measured(current.configuration)}</small>}
-          <small>{h.vram_per_gpu_gb} GiB per GPU · {h.aggregate_vram_gb} GiB {h.gpu_count > 1 ? "distributed" : "total"} · {h.location}</small>
+          <small>{h.gpu_count > 1 ? h.vram_per_gpu_gb+" GiB per GPU · "+h.aggregate_vram_gb+" GiB distributed" : h.vram_per_gpu_gb+" GiB GPU memory"} · {h.location}</small>
           <small>{h.included_vcpus} vCPU · {h.included_memory_gib} GiB RAM · {h.included_storage_gib} GiB SSD</small>
         </> : <p role="alert">Your selection changed. Choose a configuration again.</p>}
       </>}
@@ -609,12 +611,12 @@ function CreativeWorkspaces({ options, reload, busy }: { options: Option[]; relo
   const legacy = options.filter(o => !offers.some(row => row.option.id === o.id));
   return <section className="apps-stage" aria-label="Creative workspaces">
     <div className="apps-section-heading">
-      <p>Both tiers include the editor. Each workspace runs only the models listed for your selection.</p>
+      <p>Choose your workspace. Both tiers include the same editor.</p>
       <Button variant="secondary" disabled={busy} onClick={reload}><RefreshCw size={15}/> Check availability</Button>
     </div>
     <div className="creator-tiers">{(["Essential", "Pro"] as const).map(tier =>
       <WorkspaceCard key={tier} tier={tier} rows={[...groups.values()].filter(row => row.tier === tier)}/>)}</div>
-    <p>Ready time includes editing and idle time. GPU memory is separate. Performance labels compare matching jobs on available hardware.</p>
+    <p>Editing and idle time count toward the hourly rate while your workspace is Ready. Recommendations compare the same measured workload on available hardware.</p>
     {!!legacy.length && <details className="deployment-details"><summary>Other standalone video models</summary>
       {legacy.map(o => <LinkButton key={o.id} to={optionsUrl(o)} variant="secondary">{optionName(o)}</LinkButton>)}
     </details>}

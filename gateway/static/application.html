@@ -451,7 +451,7 @@
     .cut-room .studio-page {width:100%;max-width:none;padding:0;margin:0;gap:0}
     .cut-room :is(.studio-hero,#workspace-jumps,.creation-head,#creator-shell>.creator-switch,#creator-shell>.tool-rail,#creator-shell>.creator-workspace,#creator-shell>.billable-note) {display:none!important}
     .cut-room .studio-page :is(.studio-layout,.studio-main,#create-view,#controls,#creator-shell) {display:block;min-width:0;width:100%;max-width:none;margin:0;padding:0;border:none}
-    .cut-room .cut {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(350px,1fr) clamp(218px,31vh,395px) auto;height:calc(100dvh - 48px);min-height:740px;background:var(--bg);color:var(--text);font-size:13px;overflow:hidden}
+    .cut-room .cut {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(286px,1fr) var(--cut-height,clamp(183px,31dvh,395px)) auto;height:calc(100dvh - 48px);min-height:618px;background:var(--bg);color:var(--text);font-size:13px;overflow:hidden}
     .cut [hidden] {display:none!important}
     .cut :is(button,input,select,textarea):focus-visible {outline:2px solid var(--blue);outline-offset:2px}
     .cut-room .cut :is(button,input,select,textarea) {font-size:12px;min-height:32px;padding:6px 9px;border-radius:6px;max-width:100%;min-width:0}
@@ -477,7 +477,7 @@
     .cut-room .cut .cut-clip:active {cursor:grabbing}
     .cut-room .cut-nav button,.cut-room .cut-tools button,.cut-room .cut-transport button {background:transparent;border-color:transparent;color:var(--muted)}
     .cut-room .cut-nav button[aria-pressed=true] {background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue);border-color:transparent}
-    .cut-desk {display:grid;grid-template-columns:clamp(265px,23vw,370px) minmax(0,1fr) clamp(220px,19vw,300px);min-height:0;grid-row:4}
+    .cut-desk {display:grid;grid-template-columns:var(--cut-left,clamp(265px,23vw,370px)) minmax(0,1fr) var(--cut-right,clamp(220px,19vw,300px));min-height:0;grid-row:4;position:relative}
     .cut-left,.cut-inspector {background:var(--surface);overflow:auto;min-width:0;scrollbar-width:thin;overscroll-behavior:contain}
     .cut-left {border-right:1px solid var(--border)}
     .cut-inspector {border-left:1px solid var(--border)}
@@ -533,6 +533,24 @@
     .cut-transport label {font-size:0!important}
     .cut-room .cut .cut-transport select {padding:2px 6px;max-width:72px}
     .cut-inspect-toggle {display:none}
+    .cut .cut-monitor {position:relative}
+    .cut-room .cut .cut-work {position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:2;display:flex;gap:8px;align-items:center;max-width:90%;background:#101827ee;border:1px solid #536985;color:#fff;box-shadow:0 2px 6px #0003}
+    .cut-work span {overflow:hidden;text-overflow:ellipsis}
+    .cut-work progress {width:64px;height:7px;accent-color:#59a4fd}
+    .cut-grip {position:absolute;z-index:3;touch-action:none;cursor:col-resize;top:0;bottom:0;width:8px}
+    .cut-grip:after {content:"";position:absolute;background:var(--muted);opacity:.48;inset:calc(50% - 16px) 3px;border-radius:4px}
+    .cut-grip:is(:focus-visible,:hover,:active):after {background:var(--blue);opacity:1;inset:0 2px}
+    .cut-grip:focus-visible,.cut-scroll:focus-visible {outline:2px solid var(--blue);outline-offset:-2px}
+    .cut-grip.grip-left {left:-4px}
+    .cut-grip.grip-right {right:-4px}
+    .cut-grip.grip-bottom {width:100%;height:8px;bottom:-4px;top:auto;cursor:row-resize}
+    .cut-grip.grip-bottom:after {inset:3px calc(50% - 18px)}
+    .cut-grip.grip-bottom:is(:focus-visible,:hover,:active):after {inset:2px 0}
+    .cut-room .cut-left details[open].cut-fields>label {margin-block:8px}
+    .cut-room .cut-left textarea {font-weight:400;line-height:1.45;min-height:84px}
+    @media(max-width:1020px) {.cut-grip {display:none}}
+    @media(max-width:700px) {.cut-room .cut .cut-work {top:11px}}
+    @media(prefers-reduced-motion:reduce) {.cut-work progress:indeterminate {display:none}}
     .cut-left,.cut-inspector {scrollbar-gutter:stable}
     .cut-room .cut .cut-nav button:focus-visible {outline-offset:-2px}
     @media(max-width:1020px) {

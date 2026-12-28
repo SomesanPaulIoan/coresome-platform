@@ -90,3 +90,19 @@ class EssentialQualification(unittest.TestCase):
             self.assertEqual(data["creator_portability"]["allow_account_ids"],["a","b","x","y"])
         with self.assertRaises(RuntimeError):
             scoped(before,["a","x"],qa)
+
+    def test_exact_native_and_benchmark_evidence(self):
+        from scripts.phase25_2.catalog import original, stage_sql, disable_sql
+        from scripts.phase25_2.release import profiles
+        offers = profiles(caps.ESSENTIAL_16)
+        self.assertEqual(len(offers), 2)
+        self.assertTrue(all(x["gpu_count"] == 1 for x in offers))
+        statement = stage_sql()
+        self.assertEqual(statement.count("INSERT INTO model_runtime_qualifications"), 2)
+        self.assertNotIn("price", statement.lower())
+        self.assertIn("evidence_json", disable_sql())
+        for s in (*caps.ESSENTIAL_16, caps.ESSENTIAL_4090):
+            proof = original(s)
+            self.assertEqual(proof["frames"], 49)
+            self.assertGreater(proof["generation_seconds"], 0)
+        self.assertEqual(caps.capability(caps.WAN, studio=True, device="RTX 4080 SUPER")["fixed_steps"], 20)

@@ -1,4 +1,5 @@
 // All authoring operations use visible controls. Read-only requests capture outputs, job times and digests.
+import {takes} from "./phase252-films.mjs";
 import {expect} from "@playwright/test";
 import assert from "node:assert/strict";
 import {join,resolve} from "node:path";
@@ -24,9 +25,9 @@ const coast=[
   [compact,false,"A tranquil aerial sunrise, the camera slowly pulls away from a tiny island covered in palms, curved white sand in the distance, open calm turquoise lagoon fills the foreground. Pale apricot sky. Clear natural textures, cinematic travel photography."],
   [compact,true,"Continue pulling back steadily, revealing the glowing coastline in the distance and a wide expanse of still blue water in the foreground."],
 ];
-export async function create({studio:s,out,report,title,record,wait,pending}){
-  const quick=["blackwell","essential","recovery"].includes(report.mode);
-  const shots=report.mode==="blackwell"?[[large+"-5gpu",false,opening],...coast.slice(1,3)]:
+export async function create({studio:s,out,report,title,record,wait,pending,film}){
+  const quick=film?film.shots.length<10:["blackwell","essential","recovery"].includes(report.mode);
+  const shots=film?takes(film):report.mode==="blackwell"?[[large+"-5gpu",false,opening],...coast.slice(1,3)]:
     quick?coast.slice(3,5):coast;
   const room=s.locator(".cut"), inspect=room.locator(".cut-inspector");
   const button=(name,root=room)=>root.getByRole("button",{name,exact:true}).first();
@@ -154,8 +155,8 @@ export async function create({studio:s,out,report,title,record,wait,pending}){
     await select("Native duration").selectOption("49");
     const advanced=room.locator("details").filter({hasText:"Advanced settings"}).filter({visible:true}).first();
     if(!await field("Seed (optional)").isVisible())await advanced.locator("summary").click();
-    await field("Seed (optional)").fill(String(614275+n));
-    await field("Avoid").fill(avoid);
+    await field("Seed (optional)").fill(String((film?.seed??614275)+n));
+    await field("Avoid").fill(film?"watermarks, people, letters, text, aircraft, propellers, drones, wings, camera shadows, handheld shake, cuts, flicker, artifacts, morphing, low quality, oversaturated, illustration":avoid);
     await select("When complete").selectOption("insert");
     await s.screenshot({path:join(out,"prompt-"+n+".png")});
     const result=await submit("jobs",()=>click(follow?"Generate next scene":"Generate clip",room.locator(".cut-left")),file);
@@ -215,11 +216,11 @@ export async function create({studio:s,out,report,title,record,wait,pending}){
   if(!report.jobs.some(j=>j.file==="score.wav")){
     record("compose soundtrack");
     await click("Audio",nav);
-    await field("Music prompt").fill("Original instrumental score for sunrise over a tropical island. Airy resonant piano, warm analogue pads, soft strings building to an expansive gentle swell, no vocals.");
-    await field("Mood").fill("peaceful, hopeful");await field("Genre").fill("cinematic ambient");
+    await field("Music prompt").fill(film?.music??"Original instrumental score for sunrise over a tropical island. Airy resonant piano, warm analogue pads, soft strings building to an expansive gentle swell, no vocals.");
+    await field("Mood").fill("peaceful, hopeful");await field("Genre").fill(film?.genre??"cinematic ambient");
     await select("When adding to timeline").selectOption("project");
-    await select("Music duration").selectOption(quick?"10":"60");
-    await field("Music seed (optional)").fill("618401");
+    await select("Music duration").selectOption(quick?"10":report.mode==="tide"?"30":"60");
+    await field("Music seed (optional)").fill(String(film?film.seed+200:618401));
     await submit("projects/soundtrack",()=>click("Generate soundtrack"),"score.wav");
   }
   if(!report.music) {
@@ -227,20 +228,20 @@ export async function create({studio:s,out,report,title,record,wait,pending}){
     const box=room.locator(".cut-asset").filter({hasText:"Soundtrack-"}).first();
     await click("Add audio",box);
     await expect(room.locator('[data-track="music"] .cut-wave')).toBeAttached({timeout:25000});
-    await set("Trim start",48);await set("Clip gain",.65);await set("Fade in",18);await set("Fade out",44);
+    await set("Trim start",report.mode==="tide"?24:48);await set("Clip gain",.65);await set("Fade in",18);await set("Fade out",44);
     report.music=true;
   }
   if(!report.jobs.some(j=>j.file==="surf.wav")){
     record("generate ambience");
-    await click("Audio",nav);await field("Sound description").fill("Gentle ocean surf rolling onto warm sand");
-    await field("Effect duration (seconds)").fill(quick?"10":"34");await field("Effect seed (optional)").fill("614279");
+    await click("Audio",nav);await field("Sound description").fill(film?.effect??"Gentle ocean surf rolling onto warm sand");
+    await field("Effect duration (seconds)").fill(quick?"10":report.mode==="tide"?"25":"34");await field("Effect seed (optional)").fill(String(film?film.seed+400:614279));
     await submit("projects/effect",()=>click("Generate sound effect"),"surf.wav");
   }
   if(!report.ambience){
     await click("Media",nav);
     await click("Add as ambience",room.locator(".cut-asset").filter({hasText:"Effect-"}).first());
     await expect(room.locator('[data-track="ambience"] .cut-wave')).toBeAttached({timeout:25000});
-    await set("Start frame",0);await set("Clip gain",.3);await set("Length (frames)",quick?76:510);
+    await set("Start frame",0);await set("Clip gain",.3);await set("Length (frames)",quick?(film?.count===1?90:76):report.mode==="tide"?570:510);
     await set("Fade in",22);await set("Fade out",44);report.ambience=true;
   }
   if(report.mode==="essential"){
@@ -257,7 +258,7 @@ export async function create({studio:s,out,report,title,record,wait,pending}){
       await expect(room.locator(".cut-asset").filter({hasText:kind+"-"})).toHaveCount(2,{timeout:25000});
     }
   }
-  if(report.mode==="essential"&&!report.voice) {
+  if((report.mode==="essential"||film?.voice||film&&quick)&&!report.voice) {
     await click("Audio",nav);
     const voices=s.locator("#creator-narration-voice");
     const available=await voices.locator("option").evaluateAll(options=>options.map(o=>o.value));
@@ -279,7 +280,7 @@ export async function create({studio:s,out,report,title,record,wait,pending}){
       await wait(3400);
     }
     await voices.selectOption(available.find(v=>v.startsWith("en_")));
-    await s.locator("#creator-narration-text").fill("First light.");
+    await s.locator("#creator-narration-text").fill(film?.voice??"First light.");
     await s.locator("#creator-narration-captions").check();
     await click("Generate scene narration");
     await expect(room.locator('[data-track="voice"] [data-clip]').first()).toBeVisible({timeout:30000});
@@ -304,11 +305,11 @@ export async function create({studio:s,out,report,title,record,wait,pending}){
     await field("Import media").setInputFiles(resolve("web/public/brand/coresome-horizontal-dark.png"));
     await expect(button("Add logo")).toBeVisible({timeout:24000});
     await click("+ Title");
-    const text=inspect.locator("textarea");await text.fill("FIRST LIGHT");await text.blur();
-    await set("Length (frames)",48);await set("Start frame",463);
+    const text=inspect.locator("textarea");await text.fill(film?.title??"FIRST LIGHT");await text.blur();
+    await set("Length (frames)",48);await set("Start frame",report.mode==="tide"?522:463);
     await set("Y · %",43);await set("Fade in",10);await set("Fade out",10);
     await click("Add logo");
-    await set("Length (frames)",48);await set("Start frame",463);
+    await set("Length (frames)",48);await set("Start frame",report.mode==="tide"?522:463);
     await set("X · %",50);await set("Y · %",63);await set("Fade in",10);await set("Fade out",10);
     await wait(2200);report.branded=true;
   }
@@ -325,10 +326,10 @@ export async function create({studio:s,out,report,title,record,wait,pending}){
     const dialog=s.locator(".cut-export");
     await select("Resolution",dialog).selectOption("1080");
     await select("Frame rate",dialog).selectOption("24");
-    await field("Output name",dialog).fill("First Light");
-    const result=await submit("projects/export-timeline",()=>click("Queue MP4",dialog),"First-Light.mp4");
+    await field("Output name",dialog).fill(film?.title??"First Light");
+    const result=await submit("projects/export-timeline",()=>click("Queue MP4",dialog),film?"Film.mp4":"First-Light.mp4");
     assert(result.output.width===1920&&result.output.height===1080&&result.output.exported_audio);
-    assert(result.output.frames/result.output.fps>=(quick?3:30)&&result.output.frames/result.output.fps<=60);
+    assert(result.output.frames/result.output.fps>=(quick?3:report.mode==="tide"?20:30)&&result.output.frames/result.output.fps<=60);
     report.final_export=true;
     await wait(5000);
     await s.screenshot({path:join(out,"delivery.png")});
