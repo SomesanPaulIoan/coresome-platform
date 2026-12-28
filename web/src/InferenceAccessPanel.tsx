@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, formatDate } from "./api";
 import { Button, Card, ErrorState, LoadingBlock, Notice, Stat, Tabs, Badge } from "./components";
 import { useApi } from "./hooks";
@@ -43,7 +43,34 @@ export function InferenceAccessPanel({ deploymentId, status }: { deploymentId: s
   const [language, setLanguage] = useState("Python");
   const [copied, setCopied] = useState("");
 
+  const changing = useRef(false);
+  const lifecycle = useRef(0);
+
+  useEffect(() => {
+    const dismiss = () => {
+      lifecycle.current += 1;
+      setSecret("");
+      setCopied("");
+    };
+    dismiss();
+    window.addEventListener("pagehide", dismiss);
+    return () => {
+      lifecycle.current += 1;
+      window.removeEventListener("pagehide", dismiss);
+    };
+  }, [deploymentId, status]);
+  useEffect(() => {
+    if (!copied) return;
+    const timeout = window.setTimeout(() => setCopied(""), 3000);
+    return () => window.clearTimeout(timeout);
+  }, [copied]);
+  useEffect(() => {
+    if (access.error || access.data?.supported === false) setSecret("");
+  }, [access.error, access.data]);
+
   async function change(operation: () => Promise<void>) {
+    if (changing.current || access.loading) return;
+    changing.current = true;
     setBusy(true);
     setError("");
     try {
@@ -52,6 +79,7 @@ export function InferenceAccessPanel({ deploymentId, status }: { deploymentId: s
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "The change could not be saved.");
     } finally {
+      changing.current = false;
       setBusy(false);
     }
   }
@@ -73,6 +101,7 @@ export function InferenceAccessPanel({ deploymentId, status }: { deploymentId: s
   const endpoint = JSON.stringify(detail.base_url);
   const model = JSON.stringify(detail.model);
   const examples = {
+    Discovery: `curl --fail-with-body "${detail.base_url}/models" \\\n  -H "Authorization: Bearer $CORESOME_API_KEY"`,
     curl: `curl --fail-with-body --no-buffer ${endpoint}/chat/completions \\\n  -H "Authorization: Bearer $CORESOME_API_KEY" \\\n  -H 'Content-Type: application/json' \\\n  -d '${JSON.stringify({ model: detail.model, messages: [{ role: "user", content: "Explain tensor parallelism." }], max_tokens: 128, stream: true })}'`,
     Python: `import os
 from openai import OpenAI
@@ -83,11 +112,24 @@ stream = client.chat.completions.create(
     messages=[{"role": "user", "content": "Explain tensor parallelism."}],
     max_tokens=128,
     stream=True,
+    stream_options={"include_usage": True},
 )
 with stream:
     for event in stream:
         if event.choices:
             print(event.choices[0].delta.content or "", end="", flush=True)`,
+    "Python HTTP": `import json, os
+from urllib.request import Request, urlopen
+
+request = Request(
+    ${endpoint} + "/chat/completions",
+    headers={"Authorization": "Bearer " + os.environ["CORESOME_API_KEY"],
+             "Content-Type": "application/json"},
+    data=json.dumps({"model": ${model}, "max_tokens": 128,
+                     "messages": [{"role": "user", "content": "Explain tensor parallelism."}]}).encode(),
+)
+with urlopen(request, timeout=120) as response:
+    print(json.load(response)["choices"][0]["message"]["content"])`,
     JavaScript: `import OpenAI from "openai";
 
 const client = new OpenAI({
@@ -95,12 +137,15 @@ const client = new OpenAI({
   apiKey: process.env.CORESOME_API_KEY,
   maxRetries: 0,
 });
-const result = await client.chat.completions.create({
+const stream = await client.chat.completions.create({
   model: ${model},
   messages: [{ role: "user", content: "Explain tensor parallelism." }],
   max_tokens: 128,
+  stream: true,
 });
-console.log(result.choices[0].message.content);`
+for await (const event of stream) {
+  process.stdout.write(event.choices[0]?.delta?.content ?? "");
+}`
   };
 
   return <div className="instance-column inference-access-panel">
@@ -111,6 +156,7 @@ console.log(result.choices[0].message.content);`
           {!detail.enabled ? "Disabled" : status === "READY" ? "Enabled" : "Waiting for instance"}
         </Badge>
       </div>
+      <p>Instance · {status}</p>
       <p>{!detail.enabled ? "API access is disabled." : status === "READY"
         ? "API access is enabled. Requests check model runtime readiness."
         : "API requests are unavailable until this instance is READY."}</p>
@@ -128,21 +174,32 @@ console.log(result.choices[0].message.content);`
       </div>
       </div>
       <p>{detail.context_tokens.toLocaleString()} context tokens · up to {detail.max_output_tokens.toLocaleString()} output tokens</p>
-      <Button disabled={busy || ended} onClick={() => void change(async () => {
+      <p><code>GET /models</code> · <code>POST /chat/completions</code> · text and SSE streaming</p>
+      <details className="api-help">
+        <summary>Limits and instance lifecycle</summary>
+        <p>Send up to 64 messages in 64 KiB of uncompressed JSON. The prompt and output share the context limit. End with a user message.</p>
+        <p>Gateway defaults allow 30 requests per minute and two concurrent requests per instance. Concurrent streams share those slots. Account and gateway limits also apply.</p>
+        <p>Stop suspends access. After Start, unexpired and unrevoked keys work again when the instance is ready and access is enabled. Termination ends access permanently.</p>
+      </details>
+      <Button disabled={busy || access.loading || ended} onClick={() => void change(async () => {
         await api(path, { method: "PUT", body: { enabled: !detail.enabled } });
       })}>{detail.enabled ? "Disable API access" : "Enable API access"}</Button>
       <span role="status">{copied && ` ${copied} copied`}</span>
     </Card>
     <Card>
       <h2>API keys</h2>
+      <p>Each key works only on this instance. To rotate, create and test a replacement, then revoke the old key. Keep at most 10 active keys.</p>
       <form className="api-credentials" onSubmit={(event) => {
         event.preventDefault();
+        if (secret || ended || !name.trim()) return;
+        const issuedDuring = lifecycle.current;
         void change(async () => {
           const key = await api<{ secret: string }>(`${path}/keys`, {
             method: "POST",
             body: { name, expires_in_days: expires ? Number(expires) : null },
           });
-          setSecret(key.secret);
+          if (issuedDuring === lifecycle.current) setSecret(key.secret);
+          else setError("The page or instance changed. Revoke the unseen key and create a replacement.");
           setName("");
           setExpires("");
         });
@@ -155,7 +212,7 @@ console.log(result.choices[0].message.content);`
           <label htmlFor="inference-key-expiry">Expires in days (optional)</label>
           <input id="inference-key-expiry" value={expires} onChange={(event) => setExpires(event.target.value)} type="number" min={1} max={365} />
         </div>
-        <Button type="submit" disabled={busy || ended || Boolean(secret)}>Create API key</Button>
+        <Button type="submit" disabled={busy || access.loading || ended || Boolean(secret) || !name.trim()}>Create API key</Button>
       </form>
       {secret && <Notice tone="success" title="Save your new API key">
         <p>This is the only time the full key is shown.</p>
@@ -171,8 +228,9 @@ console.log(result.choices[0].message.content);`
             <p>Created {formatDate(key.created_at)} · Last used {key.last_used_at ? formatDate(key.last_used_at) : "Never"}
               {" · "}{key.expires_at ? `Expires ${formatDate(key.expires_at)}` : "No expiry"}</p>
           </div>
-          {key.revoked_at ? <span>Revoked</span> : <Button disabled={busy}
+          {key.revoked_at ? <span>Revoked</span> : <Button disabled={busy || access.loading}
             onClick={() => void change(async () => {
+              setSecret("");
               await api(`${path}/keys/${key.id}`, { method: "DELETE" });
             })}>Revoke {key.name}</Button>}
         </li>)}
@@ -181,10 +239,11 @@ console.log(result.choices[0].message.content);`
     <Card>
       <h2>Usage</h2>
       <Button disabled={access.loading} onClick={access.reload}>Refresh usage</Button>
+      <p>Recent activity includes completed requests, errors and cancellations. Token totals include only usage reported by the runtime.</p>
       <div className="stat-grid four">
         <Stat label="Requests" value={detail.requests.toLocaleString()} />
         <Stat label="Successful" value={detail.successful.toLocaleString()} />
-        <Stat label="Failed" value={(detail.requests - detail.successful).toLocaleString()} />
+        <Stat label="Unsuccessful" value={(detail.requests - detail.successful).toLocaleString()} />
         <Stat label="Input tokens reported" value={detail.input_tokens?.toLocaleString() ?? "Unavailable"} />
         <Stat label="Output tokens reported" value={detail.output_tokens?.toLocaleString() ?? "Unavailable"} />
       </div>
@@ -204,7 +263,13 @@ console.log(result.choices[0].message.content);`
     </Card>
     <Card>
       <h2>Example requests</h2>
-      <p>Set CORESOME_API_KEY in your server environment. A 401 means the key is invalid for this instance. A 429 means a request limit was reached. A 503 can indicate the model is still loading.</p>
+      <p>Set <code>CORESOME_API_KEY</code> in your server environment. Every request uses bearer authentication. Install the OpenAI SDK for Python or JavaScript, or choose Python HTTP for the standard library.</p>
+      <details className="api-help">
+        <summary>Troubleshoot a request</summary>
+        <p>400 or 413 · Check the model, message roles, context and body size. 401 · Check the key, expiry and instance URL. 402 or 403 · Review credit and API access.</p>
+        <p>409 or 503 · Check instance and model readiness. 429 · Reduce concurrency and wait before retrying. 504 · Try a shorter prompt or smaller output limit.</p>
+        <p>Close the stream to cancel. Check activity before resubmitting an interrupted request.</p>
+      </details>
       <Tabs active={language} onChange={setLanguage} tabs={Object.keys(examples).map(label => ({id:label, label}))} />
       {Object.entries(examples).map(([label, code]) => label === language && <div key={label}>
         <pre tabIndex={0} aria-label={`${label} example`}><code>{code}</code></pre>

@@ -1,0 +1,14 @@
+{
+  "started_at": "2026-12-28T12:01:54.323Z",
+  "checks": {
+    "inference_access_mobile_axe": true,
+    "inference_access_create_revoke_and_no_secret_on_reload": true,
+    "no_page_errors": true
+  },
+  "screenshots": [],
+  "failures": [],
+  "propagation_ms": null,
+  "fallback_ms": null,
+  "completed_at": "2026-12-28T12:01:55.802Z",
+  "passed": true
+}

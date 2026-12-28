@@ -1,0 +1,22 @@
+{
+  "source_commit": "e92af7992ee9a74226a5ccd7e3117d4a1ec51a61",
+  "baseline": "0.4.36-inference-blackwell",
+  "release": "0.4.47-training-blackwell",
+  "activated": true,
+  "archive_sha256": "49d085c6c8dd14bd82b880d0ff5c7ebd78346ff5533af6ccae28417a5f3d9a01",
+  "changed_sha256": {
+    "coresome/__init__.py": "f1cf4053ea8e43ce4c9bbd55a06beb797000f2d5820ca9d45e3fe94b10eadd06",
+    "coresome/training_helpers/finetune_lora.py": "0046764119439223462ad52aa030e2657d12609da72167be7fa1c447de269e60",
+    "coresome/training_helpers/training_dataset.py": "21e6c44b531db95366e4298471cfb646db391cdf118a421fb4d69a5e03bbb167"
+  },
+  "backup": {
+    "verified_at": "2026-12-28T12:04:30Z",
+    "backup_sha256": "2fe0ee6c76996b6ed39c660e2a832d0dccf39667aa99dfee272dbbabf1b31971",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "agent_online": true,
+  "rig": "rig4",
+  "uninterrupted_miners": 5,
+  "power_limits_unchanged": true
+}

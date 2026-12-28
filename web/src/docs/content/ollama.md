@@ -38,7 +38,13 @@ The model cards show the exact model name, license and cache state. Choose a rev
 
 Enter a short prompt and select **Generate response**. Streaming-capable deployments show text as it arrives and report engine token usage and timing when available. Use **Response settings** for system instructions, temperature, top-p and seed when the controls appear. **Stop response** ends the current stream. **Regenerate** sends the last prompt again. Review any generated code before running it.
 
-Workspaces with history support restore the latest conversation for the selected model from the rented instance's encrypted workspace. **New conversation** clears the saved conversation for that model. A one-RTX 5080 Qwen 2.5 0.5B deployment passed the history check and produced its first streamed content in about 107 seconds on the cold run.
+### Manage conversations
+
+The controls depend on the installed runtime. If you see a **Conversation** menu, select **New conversation** to keep the current thread and start another. **Rename** and **Delete conversation** apply only to the selection. Names must be unique for that model. You can keep up to 24 conversations per model within the shared history size limit. Only recent turns fit into the prompt sent to the model.
+
+If you see **Clear conversation**, that runtime stores a single conversation per model. Save any text you want to keep before clearing it. Earlier workspaces keep their original runtime. Creating another instance incurs its own rental and leaves the original workspace in place.
+
+After a reload, choose the same installed model. If the workspace reports a conflicting edit, reload before sending another prompt. If it reports a save error, copy the response before closing the page and check available workspace storage. Loading a cold model can take time. A measured Qwen 2.5 0.5B trial on one RTX 5080 took about 108 seconds to first text. READY time includes model loading.
 
 ### 4. Inspect from Web Terminal
 

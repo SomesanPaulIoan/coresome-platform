@@ -90,3 +90,9 @@ For the first exercise, open **Stop** and confirm that the instance state change
 After verifying the workspace, terminate a disposable test instance. If you want to resume later, stop it instead and account for retained storage. A stopped instance retains its reserved workspace without ongoing charges under current quotes. Earlier quotes keep their original terms.
 
 If a command fails, capture the error text, instance state and timestamp, then follow [CUDA and GPU troubleshooting](/docs/cuda-troubleshooting). Never paste private keys or payment details into support messages.
+
+## Check the destination before launch
+
+Choose **Apps** to start with a model and compare hardware. An unavailable row remains visible so you can check its configuration without reserving it. Use **GPU Cloud** to start with hardware. Confirm the application, included CPU, system memory, local SSD and signed total before launching. Recheck a changed quote. A separate instance creates a separate rental.
+
+After an interrupted launch, open **Instances** before trying again. Reopen the existing workspace once it is ready. Save downloads before terminating. Check **Usage & billing** for compute intervals and any continuing storage charge.

@@ -1,0 +1,8 @@
+{
+  "transport": "real instance HTTP gateway with an isolated upstream fixture",
+  "checks": {
+    "curl_stream": true,
+    "python_openai_stream": true,
+    "javascript_openai_completion": true
+  }
+}

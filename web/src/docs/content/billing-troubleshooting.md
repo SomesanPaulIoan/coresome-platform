@@ -52,3 +52,7 @@ Open a reconciliation request with the affected time range, instance IDs and the
 Review the email or notification for the resources stopped and any storage retention still in effect. The notification explains whether only compute stopped or whether storage remains billable. Add credit only when you want to resume work. Starting after exhaustion can require compatible GPUs on the original host.
 
 For policy details, read [Billing and payments](/docs/billing-payments), [Invoices and billing profiles](/docs/invoices) and [Credits and hourly pricing](/docs/credits-and-pricing). For an unresolved financial issue, use `billing@coresome.eu`; use `support@coresome.eu` for a CUDA, SSH or storage-access problem.
+
+## Compare a job with its rental
+
+A generation estimate covers the measured job time multiplied by the signed hourly rate and divided by 3,600. READY usage can also include loading, reviewing the output and time between jobs. Check the billed intervals and storage terms in your instance details. Ending a stream or closing a browser tab leaves the rental running. If a charge looks wrong, send support the time range and invoice reference. Keep credentials and project media private.

@@ -1,0 +1,30 @@
+{
+  "commercial": {
+    "release": "phase242-web-7838a1721062",
+    "service": "active",
+    "origin_configured": false,
+    "allowlist_count": 0,
+    "profiles": 0,
+    "enabled": false,
+    "code": {
+      "commercial/inference.py": "5fc4ab515bd7e6bae53d9ee43490e23101fe4979aef115c303fc59b0b020ecb9",
+      "commercial/service.py": "11573d62e23e29ca9dac88e53191baf3393dd1cfd52729394b96ff0eb5f3ad5e",
+      "commercial/server.py": "7e54d53dbdcbd47de79459592d8f12a6566fb88fe2b23cec0ed4ffddc791fc25",
+      "coresome/inference_profiles.py": "be9a5cf8c6fb5ef16f892eb5c729f8f3dd00e06c987d25820762d355cb5143d8"
+    }
+  },
+  "gateway": {
+    "release": "phase242-workspace-afac0ebb43a8",
+    "service": "active",
+    "origin_configured": false,
+    "allowlist_count": 0,
+    "profiles": 0,
+    "enabled": false,
+    "code": {
+      "gateway/inference.py": "e068eddfea572f0db36f481f2e4148d7f80ae92ad41b64171a7d07d16f7ced7d",
+      "gateway/clients.py": "2b3f96753097bd1b413e159f07e02e57dad15cad9dcf762380947dbe5a3ccfd9",
+      "gateway/ssh.py": "9b86d95dc3f95b667c544f2eb2661899e52e64efa3bc169ada17e1e2aaea7576",
+      "coresome/inference_profiles.py": "be9a5cf8c6fb5ef16f892eb5c729f8f3dd00e06c987d25820762d355cb5143d8"
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "first_review": {
+    "cases": 644,
+    "themes": [
+      "dark",
+      "light"
+    ],
+    "pages": [
+      "about",
+      "activity",
+      "admin",
+      "api",
+      "apps",
+      "audio",
+      "benchmarks",
+      "billing",
+      "cache",
+      "catalog",
+      "checkout",
+      "compare",
+      "connect",
+      "contact",
+      "customers",
+      "deploy",
+      "docs",
+      "faq",
+      "feedback",
+      "files",
+      "first",
+      "gpus",
+      "guide",
+      "home",
+      "image",
+      "instance",
+      "instances",
+      "keys",
+      "legal",
+      "login",
+      "missing",
+      "models",
+      "operations",
+      "overview",
+      "playground",
+      "pricing",
+      "register",
+      "reset",
+      "security",
+      "simple",
+      "status",
+      "studio",
+      "support",
+      "terminal",
+      "terms",
+      "training"
+    ],
+    "widths": [
+      360,
+      390,
+      768,
+      1024,
+      1440,
+      1920,
+      2560
+    ],
+    "overflow": 0,
+    "reported_layout_or_axe_issues": 0,
+    "page_errors": 0,
+    "axe_widths": [
+      390,
+      1440
+    ]
+  },
+  "rebuilt": {
+    "cases": 112,
+    "themes": [
+      "dark",
+      "light"
+    ],
+    "pages": [
+      "admin",
+      "api",
+      "apps",
+      "billing",
+      "compare",
+      "deploy",
+      "docs",
+      "home",
+      "instances",
+      "login",
+      "models",
+      "playground",
+      "studio",
+      "training"
+    ],
+    "widths": [
+      390,
+      768,
+      1280,
+      1440
+    ],
+    "overflow": 0,
+    "reported_layout_or_axe_issues": 0,
+    "page_errors": 0,
+    "axe_widths": [
+      390,
+      1440
+    ]
+  },
+  "test_type": "Local static builds with fixture sessions. Viewport emulation only.",
+  "tests": {
+    "1-portable": "390 px, eight storyboard shots and explicit import confirmation passed\n1440 px, eight storyboard shots and explicit import confirmation passed\n",
+    "1-timeline": "{\n  width: 390,\n  theme: 'light',\n  count: 10,\n  prior: 966,\n  after: 966,\n  interaction_ms: 81,\n  vertical_delta: 0\n}\n{\n  width: 390,\n  theme: 'dark',\n  count: 30,\n  prior: 3566,\n  after: 3566,\n  interaction_ms: 84,\n  vertical_delta: 0\n}\n{\n  width: 768,\n  theme: 'light',\n  count: 10,\n  prior: 588,\n  after: 588,\n  interaction_ms: 89,\n  vertical_delta: 0\n}\n{\n  width: 768,\n  theme: 'dark',\n  count: 30,\n  prior: 3188,\n  after: 3188,\n  interaction_ms: 107,\n  vertical_delta: 0\n}\n{\n  width: 1280,\n  theme: 'light',\n  count: 10,\n  prior: 761,\n  after: 761,\n  interaction_ms: 63,\n  vertical_delta: 0\n}\n{\n  width: 1280,\n  theme: 'dark',\n  count: 30,\n  prior: 3801,\n  after: 3801,\n  interaction_ms: 79,\n  vertical_delta: 0\n}\n{\n  width: 1440,\n  theme: 'light',\n  count: 10,\n  prior: 655,\n  after: 655,\n  interaction_ms: 58,\n  vertical_delta: 0\n}\n{\n  width: 1440,\n  theme: 'dark',\n  count: 30,\n  prior: 3695,\n  after: 3695,\n  interaction_ms: 74,\n  vertical_delta: 0\n}\n",
+    "1-director": "{\"theme\":\"light\",\"cycles\":15,\"before\":{\"documents\":8,\"nodes\":4962,\"jsEventListeners\":283},\"after\":{\"documents\":8,\"nodes\":4962,\"jsEventListeners\":283}}\n{\"theme\":\"dark\",\"cycles\":15,\"before\":{\"documents\":8,\"nodes\":4959,\"jsEventListeners\":283},\"after\":{\"documents\":8,\"nodes\":4959,\"jsEventListeners\":283}}\n",
+    "keyboard": ""
+  }
+}

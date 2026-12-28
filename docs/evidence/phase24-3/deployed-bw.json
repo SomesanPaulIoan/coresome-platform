@@ -1,0 +1,102 @@
+{
+  "suite": "phase243-guided",
+  "rig": "rig4",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 8,
+    "memory_mb": 16384,
+    "storage_gb": 221
+  },
+  "model_id": "qwen3-0.6b",
+  "model_cache_ids": [
+    "qwen3-0.6b"
+  ],
+  "gpu_driver_versions": [
+    "580.196.07"
+  ],
+  "registry_digest": "sha256:adfcc1b95474ccd0e593174ba508fc86a051dca196fbbfb2ec521fe20d10b174",
+  "image_id": "sha256:d6fdc54f77dadf7907304289f84a437b215b028636490370183553d5e9c1fc39",
+  "provisioning_seconds": 73.226,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "workload": {
+    "observed_stages": [
+      "running",
+      "loading",
+      "training",
+      "checkpoint",
+      "training",
+      "checkpoint",
+      "exporting",
+      "evaluating",
+      "loading",
+      "training",
+      "evaluating",
+      "checkpoint",
+      "training",
+      "checkpoint",
+      "training",
+      "checkpoint",
+      "training",
+      "evaluating",
+      "checkpoint",
+      "training",
+      "checkpoint",
+      "training",
+      "evaluating",
+      "checkpoint",
+      "training",
+      "checkpoint",
+      "training",
+      "evaluating",
+      "checkpoint",
+      "training",
+      "checkpoint",
+      "exporting",
+      "evaluating"
+    ],
+    "guided_routes": true,
+    "deployed_application": true,
+    "dataset": {
+      "duplicates": 0,
+      "invalid": 0,
+      "invalid_examples": [],
+      "records": 32,
+      "sha256": "af5060bd11b88617b0c362a0f4f49ee4763b2ebff23eebc6f221714ac543cd10",
+      "training_rows": 26,
+      "unique_valid": 32,
+      "validation_rows": 6
+    },
+    "mode": "lora",
+    "precision": "FP16",
+    "max_length": 128,
+    "batch_size": 1,
+    "gradient_accumulation": 2,
+    "interrupted_at_step": 3,
+    "resumed_from": "checkpoint-3",
+    "final_step": 20,
+    "adapter_sha256": "2b3cc8676b8282e3288a5f7efede27a29d8febab64081a8835587ec348ae3606",
+    "metrics": {
+      "first_loss": 5.246246814727783,
+      "last_loss": 0.5401517152786255,
+      "evaluation_loss": 0.5391567349433899,
+      "training_seconds": 17.538085195003077,
+      "tokens_per_second": 62.61,
+      "peak_gpu_memory_mb": 2337.3,
+      "checkpoint_bytes": {
+        "checkpoint-18": 72406599,
+        "checkpoint-20": 72407401
+      },
+      "adapter_bytes": 20236472,
+      "base_output": "Also, explain what a GPU lease is in two sentences. Additionally, explain what a GPU lease is in three sentences. Additionally, explain what a GPU lease is",
+      "inference_text": "GPU lease is a service that allows users to lease their GPU cards for a fixed period of time. It provides users with access to the GPU card for a set"
+    }
+  },
+  "terminated": true,
+  "base_model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "preflight_target_claims": 0
+}

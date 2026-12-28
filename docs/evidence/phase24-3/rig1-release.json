@@ -1,0 +1,22 @@
+{
+  "source_commit": "e92af7992ee9a74226a5ccd7e3117d4a1ec51a61",
+  "baseline": "0.4.36-inference-ada",
+  "release": "0.4.47-training-ada",
+  "activated": true,
+  "archive_sha256": "dbf92ddad7973d3553f9f8d7369c18e5d287eab5db3e8d647719e60454e92a4e",
+  "changed_sha256": {
+    "coresome/__init__.py": "6c2a1dba34ce72d1d512d4bf6a5011760ba8cf49244cb9f56c1a7f483aa93168",
+    "coresome/training_helpers/finetune_lora.py": "0046764119439223462ad52aa030e2657d12609da72167be7fa1c447de269e60",
+    "coresome/training_helpers/training_dataset.py": "21e6c44b531db95366e4298471cfb646db391cdf118a421fb4d69a5e03bbb167"
+  },
+  "backup": {
+    "verified_at": "2026-12-28T12:04:30Z",
+    "backup_sha256": "2fe0ee6c76996b6ed39c660e2a832d0dccf39667aa99dfee272dbbabf1b31971",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "agent_online": true,
+  "rig": "rig1",
+  "uninterrupted_miners": 4,
+  "power_limits_unchanged": true
+}

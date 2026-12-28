@@ -88,3 +88,9 @@ If the queue loses its connection, wait for the current jobs to reappear before 
 ## Update an existing Studio workspace
 
 Let active jobs finish and save your project. From the instance page, select **Stop** and then **Start** when capacity is available. The next start loads the current Studio tools using the existing workspace. Projects, queued jobs, uploaded reference images, and exports remain in the workspace. Review the existing rental’s storage terms before stopping. Keep the instance if you want to retain its files. Termination deletes the workspace.
+
+## Check a finished video
+
+Open the MP4 after downloading. Inspect the first and last seconds, transitions and horizon, then listen at each audio edit. Keep the original take when regenerating a continuation. A final frame can guide composition but cannot convey the previous camera speed. Use the same movement direction, time of day and lighting in the next prompt.
+
+Looping a ten-second, 640×360 clip with audio at 24 fps produced about 21 MB for one minute, 206 MB for ten minutes and 1.24 GB for an hour in an internal export check. The hour repeats the same source 360 times. File size depends on the chosen source. Allow space for both the original and the export.

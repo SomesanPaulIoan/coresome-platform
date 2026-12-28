@@ -142,3 +142,11 @@ Download the adapter and any evaluation output you need from `/workspace`. The b
 ## Cost considerations
 
 Fine-tuning is charged for the READY instance by GPU-hour, including dataset loading, evaluation and idle periods. Checkpoints consume SSD quota and are retained after Stop under your accepted storage terms. Use a short smoke run to estimate time per step, then plan the full job from measured behavior rather than a single loss number.
+
+## Follow a run and recover its outputs
+
+The guided Qwen3 0.6B profiles open Training Studio. The 4B LoRA and 7B QLoRA profiles use the terminal workflow. Check the workspace type in the hardware row before launching.
+
+In Training Studio, preparation and model loading can take time before a step is reported. The newer runner reports training, checkpoint saves, adapter export and evaluation separately. Step counts describe training steps only. Output files can still be writing after the last step. Keep the instance running until a completed result or a confirmed checkpoint appears. Download the adapter and record the exact base model and revision used for comparison.
+
+To resume, choose the retained run in the same workspace and confirm its checkpoint. Stop the training job first. Stopping the instance before the checkpoint finishes can lose progress. Permanent termination deletes the local project and its artifacts.

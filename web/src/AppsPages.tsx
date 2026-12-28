@@ -93,7 +93,14 @@ function optionName(option: Option) {
   return option.model?.name ?? option.app.name;
 }
 
-function interfaceName(option: Option) {
+function interfaceName(option: Option, configuration?: Configuration) {
+  if (option.category.id === "training") {
+    if (option.app.browser_mode === "jupyter") return "JupyterLab";
+    if (configuration) return configuration.model?.limits?.guided_training === true ? "Training Studio" : "Web Terminal";
+    const guided = option.configurations.filter(c => c.model?.limits?.guided_training === true);
+    return guided.length ? "Training Studio and Web Terminal" : "Web Terminal";
+  }
+  if (option.app.id === "ollama") return "Playground";
   if (option.model?.limits?.creator_studio === true || option.model?.id === "comfyui-video-wan22-ti2v-5b") return "Creator Studio";
   if (option.app.browser_mode === "guided") return "Browser app";
   if (option.app.browser_mode === "jupyter") return "JupyterLab";
@@ -380,7 +387,12 @@ function shortDescription(option: Option) {
   if (id.includes("i2v-a14")) return "Animate a still and continue from the last frame.";
   if (id.endsWith("sd15")) return "Sketch concepts, edit a reference or upscale an illustration.";
   if (id.includes("sdxl")) return "Create intricate illustrations from text or an image.";
-  if (option.category.id === "training") return option.app.browser_mode === "jupyter" ? "Train in a notebook with your own code." : "Validate your dataset and fine-tune in Training Studio.";
+  if (option.category.id === "training") {
+    if (option.app.browser_mode === "jupyter") return "Train in a notebook with your own code.";
+    return option.configurations.some(c => c.model?.limits?.guided_training === true)
+      ? "Validate a dataset and fine-tune on a Training Studio configuration."
+      : "Fine-tune with the terminal recipe for this model.";
+  }
   if (option.category.id === "audio") return "Transcribe spoken audio to text.";
   if (option.category.id === "llm") {
     const use = id.includes("coder") ? "Write and explain code" : id.includes("deepseek") ? "Explore multi-step reasoning" : "Chat and follow instructions";
@@ -445,13 +457,14 @@ function Comparison({ option, rows }: { option: Option; rows: Configuration[] })
               disabled={!h.available} onChange={() => select(c.key)}/>
             <div><h3>{hardwareName(c)}</h3>
               <small>{h.location}{duplicate.length > 1 && " · Option " + (duplicate.indexOf(c) + 1)}</small>
+              {option.category.id === "training" && <small>{interfaceName(option, c)}</small>}
               {c.model?.parallelism && h.gpu_count > 1 && option.category.id === "llm" && <small>{c.model.parallelism.replaceAll("_"," ")}</small>}
               <small className="capacity">{h.available ? "Available now" : h.availability_reason || "Temporarily out of capacity"}</small>
             </div>
           </div>
           <div><strong>{h.vram_per_gpu_gb} GiB <span className="compact-only">per GPU</span></strong>
             <small>{h.gpu_count > 1 ? h.aggregate_vram_gb + " GiB distributed" : "Single GPU"}</small></div>
-          <div>{h.included_vcpus != null ? <><strong>{h.included_vcpus} vCPU · {h.included_memory_gib} GiB RAM</strong><small>{h.included_storage_gib} GiB SSD</small></> : "Check at review"}</div>
+          <div>{h.included_vcpus != null ? <><strong>{h.included_vcpus} vCPU · {h.included_memory_gib} GiB RAM</strong><small>{h.included_storage_gib ? `${h.included_storage_gib} GiB SSD` : "SSD confirmed when available"}</small></> : "Check at review"}</div>
           <div>{metric ? <><strong>{metric.result}</strong><small>{metric.estimate}{!same && metric.estimate && " · " + c.model!.performance_comparison!.workload.slice(3,5).join(" × ")}</small>
             {metric.label && <small className="advantage">{metric.label}</small>}</> :
             <small>{measured(c) ?? "No comparable run"}</small>}</div>
@@ -675,10 +688,16 @@ export function AppDeployPage({ user }: { user: User | null }) {
         <div className="review-summary">
         <div className="review-heading">
           {examples[option.id] && <img src={examples[option.id].src} alt={examples[option.id].alt} />}
-          <div><p>{option.category.title} · {interfaceName(option)}</p><h2>{optionName(option)}</h2></div>
+          <div><p>{option.category.title} · {interfaceName(option, configuration)}</p><h2>{optionName(option)}</h2></div>
         </div>
         <h3>{hardwareName(configuration)}</h3>
         <HardwareDetails configuration={configuration} quote={quote ?? undefined} />
+        {quote && configuration.model && (
+          quote.configuration.vcpus !== configuration.model.included_vcpus ||
+          quote.configuration.memory_gib !== configuration.model.included_memory_gib ||
+          quote.configuration.storage_gib !== configuration.model.included_storage_gib ||
+          quote.totals.per_hour_usd !== configuration.hardware.hourly_usd
+        ) && <p role="status">The available package changed. Review the current resources and signed price before launching.</p>}
         </div>
         <div className="review-total">
         {quote && <div className="apps-review-price"><span>Hourly total</span><strong>{formatUsd(quote.totals.per_hour_usd, 4)}/hr</strong>

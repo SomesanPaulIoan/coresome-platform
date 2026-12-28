@@ -1,0 +1,37 @@
+{
+  "bundle-scan": {
+    "created": "2026-12-28T12:24:30.315576914Z",
+    "sha256": "fd5b15e6f14e9a103b674c6e45126c9f09073cc2996b94c88e26312ef629290e",
+    "image_id": null,
+    "results": 0,
+    "high_critical": 0,
+    "secret_findings": 0
+  },
+  "browser-scan": {
+    "created": "2026-12-28T12:17:40.446337736Z",
+    "sha256": "9b8ef553a9b9ef4666982a7c665d4f5faa10ba0f14a68f5cfbfdb2b7b984c1cd",
+    "image_id": "sha256:d193ff30195568bf3026c8d6b4ef023c53bd073c4a3cce3743267de548bcc594",
+    "results": 1,
+    "high_critical": 0,
+    "secret_findings": 0
+  },
+  "npm": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 10,
+      "dev": 119,
+      "optional": 54,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 128
+    }
+  },
+  "method": "Trivy with cached advisory data and no finding exclusions. The web bundle has no package manifest. npm audit covers the source dependency tree."
+}

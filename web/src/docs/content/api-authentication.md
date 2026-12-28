@@ -57,3 +57,7 @@ For an authenticated product workflow, use the dashboard and its normal cookies:
 3. Use the visible action; the frontend attaches the CSRF header for you.
 
 If an integration needs unattended deployment, a separate token scope and audit design must be approved and documented. It should carry the narrowest account, instance, expiry and action permissions possible and must not expose a general administrative token or a payment secret.
+
+## Instance inference
+
+Managed instance keys remain gated in the Founding Beta. A signed GPU quote or a running Playground does not issue a bearer key. Use the workspace tools shown on your instance. A private model server in Web Terminal listens inside that workspace. Keep it private. Do not copy browser cookies into SDK configuration or expose the runtime to the Internet.

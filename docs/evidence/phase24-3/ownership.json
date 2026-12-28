@@ -1,0 +1,68 @@
+{
+  "production_https": true,
+  "accounts": [
+    {
+      "width": 1440,
+      "session_verified": true,
+      "admin_denied": 403,
+      "ssh_key_visible": true,
+      "open_usage": 0,
+      "balance_usd": 0,
+      "invoices": 0,
+      "widths": [
+        {
+          "width": 1440,
+          "overflow": false
+        },
+        {
+          "width": 1280,
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "session_verified": true,
+      "admin_denied": 403,
+      "ssh_key_visible": true,
+      "open_usage": 0,
+      "balance_usd": 0,
+      "invoices": 0,
+      "widths": [
+        {
+          "width": 1440,
+          "overflow": false
+        },
+        {
+          "width": 1280,
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "overflow": false
+        }
+      ]
+    }
+  ],
+  "distinct_identities": true,
+  "separate_key_lists": true,
+  "cross_account_revoke_denied": [
+    404,
+    404
+  ],
+  "keys_preserved": true,
+  "logout_confirmed": true,
+  "when": "2026-12-28T12:22:54.153Z"
+}
