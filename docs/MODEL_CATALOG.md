@@ -51,7 +51,7 @@ measurements, including the internal five-stage Qwen pipeline run, are in the
 
 ## Explicitly unavailable
 
-FLUX.1 Dev, Wan 2.x 14B/A14B, LTX-Video successors, HunyuanVideo, 720p Wan 2.2
+FLUX.1 Dev, unqualified Wan 2.x 14B/A14B profiles, HunyuanVideo, unmeasured 720p Wan 2.2
 and ComfyUI inpainting/outpainting/ControlNet/LoRA workflows remain unavailable
 until their commercial terms, pinned runtime, model manifest, VRAM and output
 checks pass. No payment or billing behavior was enabled by this catalog.

@@ -147,7 +147,7 @@ on permanent termination.
 The following candidates still need qualification or licensing work:
 
 - FLUX.1 Dev, FLUX.2 Dev/9B and other models with unresolved commercial terms;
-- Other Wan 14B placements and clip settings, LTX-Video successors and
+- Other Wan 14B placements and clip settings and
   HunyuanVideo variants outside the measured commercial profiles;
 - ComfyUI inpainting/outpainting/ControlNet/LoRA workflows without a pinned
   runtime workflow and measured compatibility;

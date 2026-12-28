@@ -75,7 +75,7 @@ and 4,096-token configured context.
   profile and do not claim inter-GPU NCCL or a unified VRAM pool.
 - No cross-NUMA NCCL, cross-host distribution, NAS dependency or shared KV
   cache is enabled.
-- FLUX.1 Dev, larger Wan/LTX/Hunyuan models, unmeasured 720p Wan, ComfyUI
+- FLUX.1 Dev, larger Wan and Hunyuan models, unmeasured 720p Wan, ComfyUI
   inpainting/outpainting/ControlNet workflows and unsupported quantizations are
   not advertised.
 - Passing functional qualification does not close the shared-kernel/NVIDIA

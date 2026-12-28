@@ -25,7 +25,7 @@ const categories = [
 function categoryFor(label: string) {
   if (/fine.tun|training|lora/i.test(label)) return 4;
   if (/audio|speech|whisper|transcri|tts/i.test(label)) return 5;
-  if (/video|wan2|hunyuan|ltx/i.test(label)) return 3;
+  if (/video|wan2|hunyuan/i.test(label)) return 3;
   if (/image|diffusion|comfy|flux|sdxl/i.test(label)) return 2;
   if (/vllm|ollama|llm|language|text.generation/i.test(label)) return 1;
   return 0;
