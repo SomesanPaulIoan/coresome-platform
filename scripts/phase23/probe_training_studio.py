@@ -22,10 +22,16 @@ def request(path, data=None, timeout=15):
         return json.load(response) if response.headers.get_content_type() == "application/json" else response.read()
 
 
+stages = []
+
+
 def wait(path, condition, timeout):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         record = request(path)
+        stage = record.get("progress", {}).get("stage") or record["state"]
+        if not stages or stages[-1] != stage:
+            stages.append(stage)
         if condition(record):
             return record
         if record["state"] == "failed":
@@ -94,7 +100,7 @@ def main():
             assert metrics["global_step"] == 20 and metrics["resumed_from"] and len(adapter) == metrics["adapter_bytes"]
             validation.pop("preview", None)
             print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
-                "guided_routes": True, "deployed_application": DEPLOYED,
+                "observed_stages": stages, "guided_routes": True, "deployed_application": DEPLOYED,
                 "dataset": validation, "mode": MODE, "precision": "FP16",
                 "max_length": 128, "batch_size": 1, "gradient_accumulation": 2,
                 "interrupted_at_step": interrupted["result"]["global_step"],

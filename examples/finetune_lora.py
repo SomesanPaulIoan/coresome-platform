@@ -105,18 +105,37 @@ class JobStatus(TrainerCallback):
     def __init__(self, path):
         self.path = path
         self.stop = False
+        self.latest = {}
+
+    def stage(self, stage, state=None):
+        if state is not None:
+            self.latest.update(step=state.global_step, planned_steps=state.max_steps, epoch=state.epoch)
+        write_json(self.path, {**self.latest, "stage": stage})
+
+    def on_step_begin(self, args, state, control, **kwargs):
+        self.stage("training", state)
 
     def on_step_end(self, args, state, control, **kwargs):
         if self.stop:
             control.should_save = True
             control.should_training_stop = True
+        if control.should_evaluate or control.should_save:
+            self.stage("evaluating" if control.should_evaluate else "checkpoint", state)
         return control
+
+    def on_evaluate(self, args, state, control, **kwargs):
+        if control.should_save:
+            self.stage("checkpoint", state)
+
+    def on_save(self, args, state, control, **kwargs):
+        self.stage("checkpoint_saved", state)
 
     def on_log(self, args, state, control, logs=None, **kwargs):
         values = {key: value for key, value in (logs or {}).items()
                   if type(value) in (int, float) and math.isfinite(value)}
-        write_json(self.path, {"step": state.global_step, "planned_steps": state.max_steps,
-                               "epoch": state.epoch, "metrics": values})
+        self.latest["metrics"] = values
+        self.stage("evaluating" if control.should_evaluate or "eval_loss" in values else
+                   "checkpoint" if control.should_save else "training", state)
 
 
 def main() -> int:
@@ -136,6 +155,7 @@ def main() -> int:
         raise RuntimeError(f"base model is not available at {model_path}")
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
+    status = JobStatus(output_dir / "training-progress.json")
     report = None
     dataset_rows = validation_rows = []
     if args.dataset:
@@ -151,6 +171,10 @@ def main() -> int:
             np.ndarray, np.dtype, np.dtypes.UInt32DType,
         ])
 
+        if not args.resume and any(output_dir.iterdir()):
+            raise ValueError("Choose an empty output directory for a new dataset training run.")
+        if not args.resume:
+            status.stage("preparing")
         dataset_rows, validation_rows, report = load_dataset(
             args.dataset, columns=args.columns, validation_percent=args.validation_percent, seed=args.seed,
         )
@@ -169,9 +193,8 @@ def main() -> int:
             if not contract_path.is_file() or json.loads(contract_path.read_text()) != contract:
                 raise ValueError("The dataset or training settings changed. Resume uses the original run settings.")
         else:
-            if any(output_dir.iterdir()):
-                raise ValueError("Choose an empty output directory for a new dataset training run.")
             write_json(contract_path, contract)
+        status.stage("loading")
 
     tokenizer = AutoTokenizer.from_pretrained(
         model_path,
@@ -306,7 +329,6 @@ def main() -> int:
         eval_strategy="steps" if validation is not None else "no",
         eval_steps=args.save_steps,
     )
-    status = JobStatus(output_dir / "training-progress.json")
     if args.dataset:
         def stop_after_step(*_):
             status.stop = True
@@ -323,11 +345,15 @@ def main() -> int:
     )
     train_result = trainer.train(resume_from_checkpoint=resume_checkpoint)
     training_seconds = time.perf_counter() - training_seconds
+    if args.dataset:
+        status.stage("exporting", trainer.state)
     model.save_pretrained(output_dir)
     if not args.dataset:
         tokenizer.save_pretrained(output_dir)
     trainer.save_state()
 
+    if args.dataset:
+        status.stage("evaluating", trainer.state)
     model.eval()
     with torch.inference_mode():
         after = model(**probe).logits[0, -1, :].float().cpu()
@@ -390,10 +416,7 @@ def main() -> int:
             "interrupted": status.stop,
         }
         result.update(info)
-    (output_dir / "training-result.json").write_text(
-        json.dumps(result, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
+    write_json(output_dir / "training-result.json", result)
     print("CORESOME_TRAINING_RESULT=" + json.dumps(result, sort_keys=True))
     return 0
 

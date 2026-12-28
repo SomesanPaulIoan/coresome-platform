@@ -18,6 +18,8 @@
   let chatRequest;
   let chatInput;
   let historyModel = "";
+  let chatBook;
+  let historyBusy = false;
   const uploadTasks = new Map();
   const COMFY_FILE_ROOTS = { input: "/ComfyUI/input", output: "/ComfyUI/output" };
   const AUDIO_FILE_ROOTS = { input: "/audio/input", output: "/audio/output" };
@@ -166,7 +168,7 @@
   async function sendRequest(path, options) {
     const headers = new Headers(options?.headers || {});
     if (options?.method === "POST" && (path.startsWith("/api/creator/") || path.startsWith("/api/training/") ||
-        path === "/api/storyboard" || path === "/api/chat/history/clear")) {
+        path === "/api/storyboard" || path === "/api/chat/history" || path === "/api/chat/history/clear")) {
       headers.set("X-Coresome-CSRF", csrfToken());
     }
     const response = await fetch(base + "/proxy" + path, { credentials: "same-origin", ...options, headers });
@@ -584,6 +586,9 @@
     }
     $("ollama-form").classList.toggle("hidden", !isOllama);
     $("ollama-playground-settings").classList.toggle("hidden", !isOllama || !meta.streaming_chat);
+    $("chat-library").classList.toggle("hidden", !isOllama || !meta.named_conversations);
+    $("chat-legacy").classList.toggle("hidden", !isOllama || !meta.chat_history || Boolean(meta.named_conversations));
+    $("ollama-clear").classList.toggle("hidden", Boolean(meta.named_conversations));
     $("ollama-playground-actions").classList.toggle("hidden", !isOllama || !meta.streaming_chat);
     $("ollama-prompt").maxLength = meta.streaming_chat ? 12000 : 16000;
     $("audio-form").classList.toggle("hidden", !isAudio);
@@ -1506,7 +1511,11 @@
       const panel = trainingPanel();
       const items = [el("h2", "Training run"), el("p", run.model + " · " + run.method + " · " + run.state)];
       const progress = run.progress;
-      if (active) items.push(activity("Training · " + run.state, {
+      const stage = ({preparing:"Preparing dataset",loading:"Loading model",training:"Training",
+        checkpoint:"Saving checkpoint",checkpoint_saved:"Checkpoint saved",evaluating:"Evaluating",exporting:"Exporting adapter"})[progress?.stage];
+      const operation = run.state === "stopping" ? "Checkpoint and stop requested" : stage ||
+        (progress?.metrics?.eval_loss != null ? "Evaluation reported" : progress?.step ? "Training" : "Starting training");
+      if (active) items.push(activity(operation, {
         started:run.started_at || run.created_at, done:progress?.step, total:progress?.planned_steps
       }).box);
       if (progress?.planned_steps && Number.isFinite(progress.step)) {
@@ -1517,9 +1526,10 @@
         if (!active) items.push(meter);
         items.push(el("p", `Step ${progress.step} of ${progress.planned_steps}`));
         if (Number.isFinite(progress.metrics?.loss)) items.push(el("p", `Training loss ${progress.metrics?.loss.toFixed(3)}`));
+        if (Number.isFinite(progress.metrics?.eval_loss)) items.push(el("p", `Evaluation loss ${progress.metrics.eval_loss.toFixed(3)}`));
         if (Number.isFinite(progress.metrics?.learning_rate)) items.push(el("p", `Learning rate ${progress.metrics?.learning_rate}`));
       }
-      const metrics = run.result;
+      const metrics = active ? null : run.result;
       if (metrics) {
         const rows = el("div", undefined, "metric");
         for (const [label, value, digits] of [["Validation loss", metrics.evaluation_loss, 3],
@@ -1574,8 +1584,9 @@
         });
         items.push(resume);
       }
-      if (run.artifacts?.length) items.push(el("h3", "Training artifacts"));
-      for (const file of run.artifacts || []) {
+      const downloads = ["completed","interrupted"].includes(run.state) ? run.artifacts || [] : [];
+      if (downloads.length) items.push(el("h3", "Training artifacts"));
+      for (const file of downloads) {
         if (!/^(adapter_model\.safetensors|adapter_config\.json|training-(result|contract)\.json)$/.test(file.name)) continue;
         const link = el("a", `Download ${file.name} · ${bytes(file.bytes)}`, "download");
         link.href = base + "/proxy/api/training/runs/" + id + "/artifact/" + file.name;
@@ -1650,6 +1661,8 @@
     if (trainingBusy || !trainingData || trainingData.validated !== JSON.stringify(options)) return;
     trainingBusy = true;
     $("training-start").disabled = true;
+    const starting = activity("Submitting training run", {announce:true});
+    trainingPanel().prepend(starting.box);
     try {
       trainingData.requestId ||= crypto.randomUUID().replace(/-/g, "");
       const run = await trainingPost("runs", { id: trainingData.requestId, ...options });
@@ -1660,16 +1673,20 @@
       message(error.message, true);
       $("training-start").disabled = false;
     } finally {
+      starting.box.remove();
       trainingBusy = false;
     }
   });
 
   function chatControls() {
-    $("ollama-run").disabled = Boolean(chatRequest);
+    const locked = Boolean(chatRequest) || historyBusy;
+    const unavailable = locked || (meta?.named_conversations && !chatBook);
+    $("ollama-run").disabled = Boolean(unavailable);
+    for (const id of ["chat-picker","chat-new","chat-rename","chat-delete"]) $(id).disabled = Boolean(unavailable);
     $("ollama-stop").disabled = !chatRequest || chatRequest.signal.aborted;
-    $("ollama-regenerate").disabled = Boolean(chatRequest) || !chatInput;
-    $("ollama-clear").disabled = Boolean(chatRequest) || !chatInput;
-    $("ollama-model").disabled = Boolean(chatRequest);
+    $("ollama-regenerate").disabled = locked || !chatInput;
+    $("ollama-clear").disabled = locked || !chatInput;
+    $("ollama-model").disabled = locked;
   }
 
   // Text-only rendering. Never interpret model-provided HTML, links or attributes.
@@ -1738,18 +1755,69 @@
     });
   }
 
-  async function restoreChat() {
+  async function changeConversation(action, options = {}) {
+    if (!chatBook || historyBusy || chatRequest) return;
+    const model = historyModel;
+    const discard = action !== "rename" && $("ollama-prompt").value.trim();
+    if (discard && !window.confirm("Discard your unsent message?")) {
+      $("chat-picker").value = chatBook.active;
+      return;
+    }
+    historyBusy = true;
+    chatControls();
+    message("Updating conversations…");
+    try {
+      const updated = await request("/api/chat/history", {method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({model,version:chatBook.version,action,...options})});
+      if (model !== $("ollama-model").value) return;
+      if (action !== "rename") $("ollama-prompt").value = "";
+      historyModel = "";
+      await restoreChat(updated);
+      message("Conversation saved.");
+    } catch (error) {
+      $("chat-picker").value = chatBook.active;
+      message(error.message, true);
+    } finally {
+      historyBusy = false;
+      chatControls();
+    }
+  }
+
+  $("chat-picker").addEventListener("change", event => void changeConversation("open",{id:event.target.value}));
+  for (const [id, action] of [["chat-new","create"], ["chat-rename","rename"]]) {
+    $(id).addEventListener("click", () => {
+      const name = window.prompt("Conversation name (up to 64 characters)", action === "rename" ?
+        $("chat-picker").selectedOptions[0]?.textContent : "")?.trim();
+      if (name) void changeConversation(action,{name});
+    });
+  }
+  $("chat-delete").addEventListener("click", () => {
+    if (chatBook && window.confirm("Delete this conversation and all its saved messages?")) {
+      void changeConversation("delete",{id:chatBook.active});
+    }
+  });
+
+  async function restoreChat(updated) {
     const model = $("ollama-model").value;
     if (!model || model === historyModel || chatRequest) return;
     historyModel = model;
+    historyBusy = true;
+    chatBook = null;
+    $("chat-picker").replaceChildren();
     conversation = [];
     chatInput = null;
     chatControls();
     try {
       $("result-panel").replaceChildren(activity("Restoring conversation", {announce:true}).box);
       updateTurnList();
-      const saved = await request("/api/chat/history?" + new URLSearchParams({ model }));
+      const saved = updated || await request("/api/chat/history?" + new URLSearchParams({ model }));
       if (historyModel !== model || chatRequest) return;
+      if (meta.named_conversations) {
+        chatBook = saved;
+        $("chat-picker").replaceChildren(...saved.chats.map(chat => new Option(chat.name,chat.id)));
+        $("chat-picker").value = saved.active;
+      }
       const items = Array.isArray(saved.messages) ? saved.messages : [];
       conversation = items.filter(item => ["user", "assistant"].includes(item?.role) && typeof item.content === "string");
       const system = items.find(item => item?.role === "system" && typeof item.content === "string");
@@ -1776,6 +1844,9 @@
         $("result-panel").replaceChildren(el("p", "Conversation history unavailable."), retry);
         message(error.message, true);
       }
+    } finally {
+      historyBusy = false;
+      chatControls();
     }
   }
 
@@ -1793,7 +1864,7 @@
   }
 
   async function streamChat(regenerate = false) {
-    if (chatRequest) return;
+    if (chatRequest || historyBusy || (meta?.named_conversations && !chatBook)) return;
     const model = $("ollama-model").value;
     const prompt = regenerate ? chatInput?.prompt : $("ollama-prompt").value.trim();
     if (!model || !prompt) { message("Choose an installed model and enter a message.", true); return; }
@@ -1812,6 +1883,7 @@
       max_tokens: Number($("ollama-tokens").value),
       temperature: Number($("ollama-temperature").value), top_p: Number($("ollama-top-p").value),
     };
+    if (chatBook) body.history_version = chatBook.version;
     if ($("ollama-seed").value !== "") body.seed = $("ollama-seed").valueAsNumber;
     const panel = $("result-panel");
     panel.className = "panel results has-output chat-results";
@@ -1872,6 +1944,7 @@
         if (metrics) break;
       }
       if (!metrics || !content.trim()) throw new Error("The model returned no complete text. Try a higher output token limit.");
+      if (chatBook && metrics.history_version) chatBook.version = metrics.history_version;
       conversation = [...history, user, { role: "assistant", content }];
       if (!regenerate && $("ollama-prompt").value.trim() === prompt) $("ollama-prompt").value = "";
       message(metrics.history_saved === false ? "Response complete. Workspace history could not be saved." : "Response complete.");
@@ -1890,7 +1963,8 @@
   $("ollama-stop").addEventListener("click", () => { chatRequest?.abort(); chatControls(); });
   $("ollama-regenerate").addEventListener("click", () => void streamChat(true));
   $("ollama-clear").addEventListener("click", async () => {
-    if (chatRequest) return;
+    if (chatRequest || historyBusy || meta?.named_conversations) return;
+    if (!window.confirm("Clear all messages for this conversation?")) return;
     if (meta?.chat_history) {
       try {
         await request("/api/chat/history/clear", { method: "POST", headers: { "Content-Type": "application/json" },

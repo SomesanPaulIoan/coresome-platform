@@ -431,11 +431,15 @@ def _playground_history():
         with creator_media.open_owned(WORKSPACE, CHAT_HISTORY_FILE) as source:
             data = source.read(CHAT_HISTORY_LIMIT + 1)
         if len(data) > CHAT_HISTORY_LIMIT:
-            return {}
+            raise ValueError("The conversation library exceeds the workspace history limit.")
         decoded = json.loads(data)
-        return decoded if isinstance(decoded, dict) else {}
-    except (OSError, ValueError, RecursionError):
+        if not isinstance(decoded, dict):
+            raise ValueError("Invalid conversation library.")
+        return decoded
+    except FileNotFoundError:
         return {}
+    except (OSError, ValueError, RecursionError) as error:
+        raise ValueError("Cannot load conversation history. Preserve the workspace file for recovery.") from error
 
 
 def _save_playground_history(records):
@@ -454,16 +458,84 @@ def _save_playground_history(records):
             temporary.unlink(missing_ok=True)
 
 
-def _remember_playground(payload, answer):
+def _chat_book(records, model):
+    # The original single chat stays readable until the first successful write.
+    item = records.get(model, [])
+    if isinstance(item, list):
+        item = {"active": "main", "version": "initial",
+                "chats": {"main": {"name": "First conversation", "messages": item}}}
+    if (not isinstance(item, dict) or not isinstance(item.get("chats"), dict)
+            or not isinstance(item.get("active"), str) or item["active"] not in item["chats"]
+            or not isinstance(item.get("version"), str) or len(item["chats"]) > 24):
+        raise ValueError("This conversation library cannot be read. Preserve the workspace file for recovery.")
+    for key, chat in item["chats"].items():
+        if (not re.fullmatch(r"main|[a-f0-9]{32}", key) or not isinstance(chat, dict)
+                or not isinstance(chat.get("name"), str) or not 1 <= len(chat["name"]) <= 64
+                or not isinstance(chat.get("messages"), list) or len(chat["messages"]) > 26
+                or any(not isinstance(message, dict) or not isinstance(message.get("content"), str)
+                       or message.get("role") not in ("system", "user", "assistant") for message in chat["messages"])):
+            raise ValueError("Invalid conversation in workspace. Preserve the history file for recovery.")
+    return item
+
+
+def _chat_view(book):
+    return {"messages": book["chats"][book["active"]]["messages"], "active": book["active"],
+            "version": book["version"], "chats": [{"id": key, "name": item["name"]}
+                                                  for key, item in book["chats"].items()]}
+
+
+def _chat_mutation(model, body):
+    with CHAT_LOCK:
+        if ACTIVE_CHAT:
+            raise CreatorConflict("Stop the active response before changing conversations.")
+        records = _playground_history()
+        book = _chat_book(records, model)
+        chats = book["chats"]
+        if body.get("version") != book["version"]:
+            raise CreatorConflict("Conversation changed. Reload before editing.")
+        action = body.get("action")
+        if action in ("create", "rename"):
+            value = body.get("name")
+            if not isinstance(value, str) or not 1 <= len(value.strip()) <= 64 or not value.strip().isprintable():
+                raise ValueError("Enter a conversation name of up to 64 characters.")
+            name = value.strip()
+            if any(row["name"].casefold() == name.casefold() for row in chats.values()):
+                raise ValueError("Choose a different conversation name.")
+            if action == "create":
+                if len(chats) >= 24:
+                    raise ValueError("This model has 24 conversations. Delete an unused one to make room.")
+                book["active"] = uuid.uuid4().hex
+                chats[book["active"]] = {"name": name, "messages": []}
+            else:
+                chats[book["active"]]["name"] = name
+        elif action == "open" and isinstance(body.get("id"), str) and body["id"] in chats:
+            book["active"] = body["id"]
+        elif action == "delete" and body.get("id") == book["active"]:
+            del chats[book["active"]]
+            if not chats:
+                chats["main"] = {"name": "First conversation", "messages": []}
+            book["active"] = next(reversed(chats))
+        else:
+            raise ValueError("Choose a saved conversation for this model.")
+        book["version"] = uuid.uuid4().hex
+        records[model] = book
+        _save_playground_history(records)
+        return _chat_view(book)
+
+
+def _remember_playground(payload, answer, version=None):
     model = payload["model"]
     messages = [*payload["messages"], {"role": "assistant", "content": answer[:12000]}]
     with CHAT_LOCK:
         histories = _playground_history()
-        histories.pop(model, None)
-        histories[model] = messages
-        while len(histories) > 4:
-            histories.pop(next(iter(histories)))
+        book = _chat_book(histories, model)
+        if version is not None and version != book["version"]:
+            raise ValueError("Conversation changed during generation.")
+        book["chats"][book["active"]]["messages"] = messages
+        book["version"] = uuid.uuid4().hex
+        histories[model] = book
         _save_playground_history(histories)
+        return book["version"]
 
 
 def _playground_events(payload, upstream, started):
@@ -541,7 +613,7 @@ def _run_playground(payload, port, session):
                         answer += event["text"][:12000 - len(answer)]
                     if event["type"] == "done" and answer.strip() and not stopped.is_set():
                         try:
-                            _remember_playground(payload, answer)
+                            event["history_version"] = _remember_playground(payload, answer, session.get("version"))
                         except (OSError, ValueError, RecursionError):
                             event["history_saved"] = False
                     send(event)
@@ -1764,6 +1836,7 @@ def _meta() -> dict[str, Any]:
         "name": "Ollama",
         "streaming_chat": True,
         "chat_history": True,
+        "named_conversations": True,
         "upstream_healthy": _healthy(),
         "models": _ollama_models(),
         "storyboard_models": sorted(STORYBOARD_MODELS),
@@ -1876,10 +1949,8 @@ class Handler(BaseHTTPRequestHandler):
                 if model not in {record["id"] for record in _ollama_models()}:
                     raise ValueError("Choose an installed model.")
                 with CHAT_LOCK:
-                    saved = _playground_history().get(model, [])
-                if not isinstance(saved, list) or len(saved) > 26:
-                    saved = []
-                self._json(200, {"messages": saved})
+                    saved = _chat_view(_chat_book(_playground_history(), model))
+                self._json(200, saved)
                 return
             if parsed.path.startswith("/api/jobs/"):
                 job_id = parsed.path.rsplit("/", 1)[-1]
@@ -1935,6 +2006,13 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/chat/stream" and _kind() == "ollama":
                 self._stream_playground(self._json_body())
                 return
+            if parsed.path == "/api/chat/history" and _kind() == "ollama":
+                body = self._json_body()
+                model = body.get("model")
+                if not isinstance(model, str) or model not in {record["id"] for record in _ollama_models()}:
+                    raise ValueError("Choose an installed model.")
+                self._json(200, _chat_mutation(model, body))
+                return
             if parsed.path == "/api/chat/history/clear" and _kind() == "ollama":
                 body = self._json_body()
                 model = body.get("model")
@@ -1945,6 +2023,9 @@ class Handler(BaseHTTPRequestHandler):
                         raise CreatorConflict("Stop the active response before clearing its history.")
                     saved = _playground_history()
                     if model in saved:
+                        book = _chat_book(saved, model)
+                        if len(book["chats"]) > 1:
+                            raise CreatorConflict("Reload to manage named conversations separately.")
                         saved.pop(model)
                         _save_playground_history(saved)
                 self._json(200, {"cleared": True})
@@ -2115,12 +2196,18 @@ class Handler(BaseHTTPRequestHandler):
 
     def _stream_playground(self, body):
         available = {item["id"] for item in _ollama_models() if item["state"] == "ready"}
+        version = body.pop("history_version", None)
         payload = _playground_payload(body, available)
         session = {"events": queue.Queue(maxsize=24), "stopped": threading.Event()}
         worker = threading.Thread(target=_run_playground, args=(payload, _upstream_port(), session), daemon=True)
         with CHAT_LOCK:
             if ACTIVE_CHAT:
                 raise CreatorConflict("A generation is already running in this instance.")
+            book = _chat_book(_playground_history(), payload["model"])
+            if ((version is not None and version != book["version"])
+                    or (version is None and len(book["chats"]) > 1)):
+                raise CreatorConflict("Conversation changed. Reload before sending.")
+            session["version"] = book["version"]
             ACTIVE_CHAT["session"] = session
             try:
                 worker.start()

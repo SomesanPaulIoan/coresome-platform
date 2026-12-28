@@ -47,7 +47,7 @@ def measure():
                     progress = output / "training-progress.json"
                     deadline = time.monotonic() + 140
                     while time.monotonic() < deadline and process.poll() is None:
-                        if progress.exists() and json.loads(progress.read_text())["step"] >= 2:
+                        if progress.exists() and json.loads(progress.read_text()).get("step", 0) >= 2:
                             process.send_signal(signal.SIGINT)
                             break
                         time.sleep(0.1)

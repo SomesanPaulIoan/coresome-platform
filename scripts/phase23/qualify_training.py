@@ -36,7 +36,10 @@ def main():
                         help="Exercise the Training Studio process installed by the production agent.")
     parser.add_argument("--ddp", action="store_true", help="Exercise two same-NUMA RTX 5080s with the signed candidate and DDP LoRA.")
     parser.add_argument("--publication", type=Path, help="Verify the signed replacement recorded by the private publisher.")
+    parser.add_argument("--phase243", action="store_true", help="Use the dedicated Phase 24.3 ledger prefix and sublimit.")
     args = parser.parse_args()
+    if args.phase243 and (not args.publication or args.ddp):
+        parser.error("Phase 24.3 requires the signed, single-device training profile.")
     if args.deployed_guided and not args.publication:
         parser.error("The deployed guided canary requires the signed replacement.")
     args.guided = args.guided or args.deployed_guided
@@ -69,7 +72,7 @@ def main():
     if args.ddp:
         probe_name = "probe_ddp_training.py"
     if args.guided:
-        modules = ("application_server", "training_studio", "creator_a14b", "creator_capabilities", "creator_media", "creator_narration",
+        modules = ("application_server", "training_studio", "creator_a14b", "creator_capabilities", "creator_media", "creator_narration", "creator_portability",
                    "creator_queue", "creator_qwen_image", "creator_wan_i2v", "creator_storyboard", "creator_storyboard_cpu")
         parts.update({name + ".py": (ROOT / "coresome" / (name + ".py")).read_text() for name in modules})
         probe_name = "probe_training_studio.py"
@@ -77,6 +80,9 @@ def main():
              + Path(__file__).with_name(probe_name).read_text())
     bridge = ControlBridge(Path.home() / ".ssh/pcg-hostinger-edge-ed25519", "100.119.169.43")
     try:
+        if args.phase243:
+            from scripts.phase24_3.budget import check_host
+            check_host(bridge, rig, 480)
         overview = request_ok(bridge, "GET", "/api/v1/overview")[1]
         host = next(item for item in overview["hosts"] if item["host_id"] == rig)
         if any(card.get("instance_id") for card in overview["gpus"] if card["host_id"] == rig):
@@ -97,7 +103,8 @@ def main():
                 image_ref=f"100.106.202.56:9500/{repository}@{registry_digest}",
                 image_id=local_id, registry_digest=registry_digest, template_id="pytorch-finetune",
                 template_version="phase5s", cuda_version="12.8",
-                suite="training-studio-qualification" if args.guided else
+                suite=("phase243-guided" if args.guided else "phase243-terminal") if args.phase243 else
+                "training-studio-qualification" if args.guided else
                 "dataset-ddp-lora" if args.ddp else "dataset-lora-qualification",
                 rig=rig, gpu_models=[gpu], gpu_count=2 if args.ddp else 1, require_same_numa=rig == "rig4",
                 model_id=args.base, model_cache_ids=[args.base], model_cache_revisions={args.base: revision},

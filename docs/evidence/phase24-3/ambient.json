@@ -1,0 +1,59 @@
+{
+  "source_seconds": 10,
+  "looped": true,
+  "newly_generated_seconds": 0,
+  "environment": "Isolated CPU Studio export and full decode",
+  "measurements": [
+    {
+      "width": 640,
+      "height": 360,
+      "fps": 24,
+      "frames": 1440,
+      "duration_seconds": 60.0,
+      "codec": "h264",
+      "bytes": 20648491,
+      "repeats": 6,
+      "exported_audio": true,
+      "encode_seconds": 0.11,
+      "video_decoded_end_seconds": 60.0,
+      "video_decoded_frames": 1440,
+      "audio_decoded_end_seconds": 60.0,
+      "audio_decoded_frames": 2814,
+      "sha256": "3c58b7d7811d32eba79cc49851a98d8d7a4ee39730dde0e9a5e4901406570601"
+    },
+    {
+      "width": 640,
+      "height": 360,
+      "fps": 24,
+      "frames": 14400,
+      "duration_seconds": 600.0,
+      "codec": "h264",
+      "bytes": 206469997,
+      "repeats": 60,
+      "exported_audio": true,
+      "encode_seconds": 0.948,
+      "video_decoded_end_seconds": 600.0,
+      "video_decoded_frames": 14400,
+      "audio_decoded_end_seconds": 600.0,
+      "audio_decoded_frames": 28140,
+      "sha256": "0a1e6cf32b5678d5517e03c994d8309d56114ea3a031004d5a3121d3c9d59e3f"
+    },
+    {
+      "width": 640,
+      "height": 360,
+      "fps": 24,
+      "frames": 86400,
+      "duration_seconds": 3600.0,
+      "codec": "h264",
+      "bytes": 1238811697,
+      "repeats": 360,
+      "exported_audio": true,
+      "encode_seconds": 5.723,
+      "video_decoded_end_seconds": 3600.0,
+      "video_decoded_frames": 86400,
+      "audio_decoded_end_seconds": 3600.0,
+      "audio_decoded_frames": 168840,
+      "sha256": "75b3719fd6a91dc3892db1705ca8d12f149d15578d9d5761e9bc7cedb7f26511"
+    }
+  ]
+}

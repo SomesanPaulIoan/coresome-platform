@@ -838,6 +838,16 @@
             <nav id="turn-list" class="hidden" aria-label="Conversation history"></nav>
             <form id="ollama-form" class="form hidden">
               <label>Installed model<select id="ollama-model"></select></label>
+              <div id="chat-library" class="hidden">
+                <label>Conversation<select id="chat-picker"></select></label>
+                <div class="creator-actions">
+                  <button class="secondary" type="button" id="chat-new">New conversation</button>
+                  <button class="secondary" type="button" id="chat-rename">Rename</button>
+                  <button class="secondary" type="button" id="chat-delete">Delete conversation</button>
+                </div>
+                <p class="hint">Saved in this workspace for the selected model. Older turns may fall outside the model’s context.</p>
+              </div>
+              <p id="chat-legacy" class="hint hidden">This runtime keeps one conversation per model. Clearing it removes the saved history.</p>
               <details id="ollama-playground-settings" class="advanced-settings hidden">
                 <summary>Response settings</summary>
                 <label>System instructions<textarea id="ollama-system" maxlength="3000"></textarea></label>
@@ -853,7 +863,7 @@
               <div id="ollama-playground-actions" class="creator-actions hidden">
                 <button class="secondary" id="ollama-stop" type="button" disabled>Stop response</button>
                 <button class="secondary" id="ollama-regenerate" type="button" disabled>Regenerate</button>
-                <button class="secondary" id="ollama-clear" type="button" disabled>New conversation</button>
+                <button class="secondary" id="ollama-clear" type="button" disabled>Clear conversation</button>
               </div>
               <p class="note">Ollama binds to loopback only. From Web Terminal use <code>ollama list</code> and <code>ollama run</code>.</p>
             </form>

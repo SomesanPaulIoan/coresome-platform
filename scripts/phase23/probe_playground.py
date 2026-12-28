@@ -104,6 +104,22 @@ def measure():
                     saved = json.load(response)["messages"]
                 if saved != [*messages, {"role": "assistant", "content": text}]:
                     raise RuntimeError("The completed streamed conversation was not restored.")
+                if meta.get("named_conversations"):
+                    def change(action, **changes):
+                        with request(8901, history) as response:
+                            version = json.load(response)["version"]
+                        with request(8901, "/api/chat/history", {"model": MODEL, "version": version,
+                                                                 "action": action, **changes}) as response:
+                            return json.load(response)
+
+                    new = change("create", name="Second conversation")
+                    assert not new["messages"] and len(new["chats"]) == 2
+                    renamed = change("rename", name="Travel")
+                    assert renamed["chats"][-1]["name"] == "Travel"
+                    assert change("open", id="main")["messages"] == saved
+                    assert not change("open", id=new["active"])["messages"]
+                    assert change("delete", id=new["active"])["messages"] == saved
+                    measured["named_create_rename_switch_delete"] = True
                 with request(8901, "/api/chat/history/clear", {"model": MODEL}) as response:
                     assert json.load(response)["cleared"]
                 with request(8901, history) as response:

@@ -78,7 +78,10 @@ def main():
                         help="Measure the first native request, then test the managed stream with a resident runner.")
     parser.add_argument("--deployed-history", action="store_true", help="Exercise the installed workload helper.")
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--phase243", action="store_true", help="Use the dedicated Phase 24.3 ledger prefix and sublimit.")
     args = parser.parse_args()
+    if args.phase243 and (not args.replacement or args.deployed_history or args.scope not in ("rig3", "rig4")):
+        parser.error("Use only the isolated signed RTX 5080 candidate for this probe.")
     rig, gpu, local_id, same_numa = SCOPES[args.scope]
     revision = json.loads((ROOT / "models/cache" / (CACHE + ".json")).read_text())["revision"]
     image, digest = IMAGE, DIGEST
@@ -92,7 +95,7 @@ def main():
             parser.error("Choose either the deployed history or the isolated direct-cold-first probe.")
         probe = DEPLOYED_HISTORY
     else:
-        names = ("application_server", "creator_a14b", "creator_capabilities", "creator_media", "creator_narration",
+        names = ("application_server", "creator_a14b", "creator_capabilities", "creator_media", "creator_narration", "creator_portability",
                  "creator_queue", "creator_qwen_image", "creator_wan_i2v", "creator_storyboard", "creator_storyboard_cpu")
         modules = {name + ".py": (ROOT / "coresome" / (name + ".py")).read_text() for name in names}
         probe = f"MODULES = {modules!r}\nNATIVE_FIRST = {args.direct_cold_first!r}\n" + Path(__file__).with_name(
@@ -102,6 +105,9 @@ def main():
         parser.error("Choose a new evidence path.")
     bridge = ControlBridge(Path.home() / ".ssh/pcg-hostinger-edge-ed25519", "100.119.169.43")
     try:
+        if args.phase243:
+            from scripts.phase24_3.budget import check_host
+            check_host(bridge, rig, 320)
         overview = request_ok(bridge, "GET", "/api/v1/overview")[1]
         host = next(item for item in overview["hosts"] if item["host_id"] == rig)
         if any(card.get("instance_id") for card in overview["gpus"] if card["host_id"] == rig):
@@ -117,7 +123,7 @@ def main():
                 key.with_suffix(".pub").read_text().strip(),
                 image_ref=image, image_id=local_id, registry_digest=digest,
                 template_id="ollama", template_version="phase5s", cuda_version="12.8.1",
-                suite="phase23-2-playground-history" if args.deployed_history else
+                suite="phase243-playground" if args.phase243 else "phase23-2-playground-history" if args.deployed_history else
                 "ollama-playground-replacement" if args.replacement else "ollama-playground",
                 rig=rig, gpu_models=[gpu], gpu_count=1, require_same_numa=same_numa,
                 model_id=CACHE, model_cache_ids=[CACHE], model_cache_revisions={CACHE: revision},

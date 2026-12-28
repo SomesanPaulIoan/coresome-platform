@@ -114,7 +114,9 @@ emit({"visible_gpu_ids": list(peak), "driver_peak_mib_c_w": list(peak.values()),
 """
 
 
-def run(scope, script, label, timeout, output, *, workload_runner=None):
+def run(scope, script, label, timeout, output, *, workload_runner=None, campaign="phase242"):
+    if campaign not in ("phase242", "phase243"):
+        raise ValueError("Unrecognized internal qualification campaign.")
     narrator = scope.model_id == caps.WAN_SCOPE
     image_id = caps.VOICE_IMAGE if narrator else scope.image_id
     digest = caps.VOICE_IMAGE if narrator else scope.registry_digest
@@ -139,10 +141,10 @@ def run(scope, script, label, timeout, output, *, workload_runner=None):
                        for g in overview["gpus"] if g["host_id"] == scope.host)):
             raise RuntimeError("The exact host is busy or unavailable.")
         intervals = request_ok(bridge, "GET", "/api/v1/usage")[1]["intervals"]
-        previous = [i for i in intervals if i["name"].startswith("qual-phase242-")]
+        previous = [i for i in intervals if i["name"].startswith("qual-" + campaign + "-")]
         # Reserve at most $8 of the phase allowance for physical probes, including
         # failed attempts. Price all intervals at the highest approved hourly rate.
-        # Commercial acceptance must still reconcile the combined $25 ceiling.
+        # Phase 24.3 has its own confirmed $21.985417 ceiling and separate $4 per-host sublimits.
         if scope.host not in ("rig2", "rig3"):
             raise ValueError("This host has no campaign allowance.")
         previous = [i for i in previous if "-" + scope.host + "-" in i["name"]]
@@ -157,7 +159,7 @@ def run(scope, script, label, timeout, output, *, workload_runner=None):
                 bridge, Path.home() / ".ssh/pcg-rig-audit-ed25519", key, key.with_suffix(".pub").read_text().strip(),
                 image_ref=f"100.106.202.56:9500/{repo}@{digest}",
                 image_id=image_id, registry_digest=digest, template_id="comfyui-video",
-                template_version="phase5s", cuda_version="12.8", suite="phase242-" + label, rig=scope.host,
+                template_version="phase5s", cuda_version="12.8", suite=campaign + "-" + label, rig=scope.host,
                 gpu_models=["NVIDIA GeForce " + scope.gpu], gpu_count=scope.count, model_id=scope.model_id,
                 model_cache_ids=list(pins), model_cache_revisions=pins, custom_script=script, workload_timeout_s=timeout,
                 workload_runner=workload_runner,
