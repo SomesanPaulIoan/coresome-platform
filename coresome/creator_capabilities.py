@@ -309,10 +309,10 @@ def editor_contract(config, user_id, host, model_id, count, contract):
     pins = contract.get("cache_revisions")
     if not scope or not isinstance(pins, dict) or not all(pins.get(k) == v for k,v in scope.caches):
         return contract
-    # Private acceptance may add only reviewed, public, read-only media weights
+    # An approved bundle may add only reviewed, public, read-only media weights
     # to the same allocation. Never override an accepted revision or image.
     additional = {}
-    if policy.get("acceptance") is True:
+    if policy.get("acceptance") is True or policy.get("bundle") == EDITOR_RELEASE:
         for renderer in SWITCHING_RELEASES.get(scope, ()):
             if renderer == WAN:
                 additional.update([WAN_CACHE])
@@ -384,7 +384,7 @@ def model_registry(primary, models, ready):
     return rows
 
 
-def catalog_workspace(host, gpu_model, count, model_id, revisions, cache_ready):
+def catalog_workspace(host, gpu_model, count, model_id, revisions, cache_ready, *, grant=None):
     """Project only a matching, already qualified catalog row into customer controls."""
     for scope in VIDEO_SCOPES:
         if ((scope.host, "NVIDIA GeForce " + scope.gpu, scope.count, scope.model_id)
@@ -392,9 +392,20 @@ def catalog_workspace(host, gpu_model, count, model_id, revisions, cache_ready):
             continue
         if not all(revisions.get(k) == v for k, v in scope.caches):
             return None
-        extra = SWITCHING_RELEASES.get(scope, ())
+        enabled = (grant and grant.get("creator_editor") == EDITOR_RELEASE
+                   and (grant.get("image_digest"), grant.get("registry_digest")) in scope.runtime_images
+                   and _signed_creative_runtime(grant) and grant.get("cache_revisions") == revisions)
+        extra = SWITCHING_RELEASES.get(scope, ()) if enabled else ()
         required = [I2V_WEIGHTS if renderer == creator_wan_i2v.MODEL else WAN_CACHE for renderer in extra]
         models = (scope.renderer, *extra) if all(revisions.get(k) == v for k, v in required) else (scope.renderer,)
-        return {"tier": "Essential" if scope.renderer == WAN else "Pro",
-                "models": model_registry(scope.renderer, models, lambda _: cache_ready)}
+        result = {"tier": "Essential" if scope.renderer == WAN else "Pro",
+                  "models": model_registry(scope.renderer, models, lambda _: cache_ready)}
+        if enabled:
+            result["editor"] = EDITOR_RELEASE
+            for grants, key in ((MUSIC_RELEASES, "music"), (EFFECT_RELEASES, "effects")):
+                if scope in grants:
+                    cache, pin, image = grants[scope]
+                    if grant["registry_digest"] == image and revisions.get(cache) == pin:
+                        result[key] = True
+        return result
     return None

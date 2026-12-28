@@ -57,6 +57,16 @@ class Workspace(unittest.TestCase):
             args = (scope.host, scope.model_id, scope.count, contract)
             self.assertIs(caps.editor_contract(config, "other", *args), contract)
             grant = caps.editor_contract(config, "qa", *args)
+            catalog_args = (scope.host, contract["gpu_model"], scope.count, scope.model_id,
+                            grant["cache_revisions"], True)
+            public = caps.catalog_workspace(*catalog_args)
+            self.assertEqual(len(public["models"]), 1)
+            self.assertNotIn("music", public)
+            scoped = caps.catalog_workspace(*catalog_args, grant=grant)
+            self.assertTrue(scoped["effects"] and scoped["music"])
+            self.assertEqual(len(scoped["models"]), 3 if scope in caps.PRO_WORKSPACES else 1)
+            stale = caps.catalog_workspace(*catalog_args, grant={**grant, "signature_required": False})
+            self.assertEqual(stale, public)
             spec = dict(model_id=scope.model_id, vcpus=scope.vcpus, memory_mb=scope.memory_mb,
                         image_id=contract["image_digest"], gpu_uuids=list(range(scope.count)),
                         model_cache_mounts=[dict(cache_id=n, revision=v) for n,v in grant["cache_revisions"].items()],

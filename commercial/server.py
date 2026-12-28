@@ -532,6 +532,9 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/v1/public/apps":
                 self.send_json(HTTPStatus.OK, self.service.public_apps())
                 return
+            if path == "/api/v1/workspace/models":
+                self.send_json(HTTPStatus.OK, self.service.workspace_models(self._auth(True)))
+                return
             if path == "/api/v1/public/models":
                 self.send_json(HTTPStatus.OK, self.service.public_models())
                 return

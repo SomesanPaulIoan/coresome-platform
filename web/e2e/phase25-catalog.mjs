@@ -7,6 +7,8 @@ import {resolve,sep} from "node:path";
 import assert from "node:assert/strict";
 const out=process.argv[2], auth=process.argv.includes("--customers");
 const live=process.argv.includes("--live");
+const studio=process.argv.includes("--studio");
+if(studio)assert(live&&auth);
 const root=resolve("web/dist"), origin="https://coresome.eu";
 mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({channel:"chrome",args:["--disable-gpu"]});
@@ -76,6 +78,16 @@ try{
           assert(details.length>0&&details.some(d=>d.includes(" fps")));
           assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
           const heading=row.title.split(" · ")[0];
+          if(studio&&["1 × RTX 4090","4 × RTX 4090","5 × RTX 5080"].includes(heading)
+             &&(index===0||model.includes("T2V-A14B"))){
+            await expect(card).toContainText("Instrumental music");
+            await expect(card).toContainText("Sound effects");
+            if(index===1){
+              assert(model.includes("I2V-A14B")&&model.includes("TI2V 5B")&&details.length===3);
+              await expect(card).toContainText("Switch models in this rental");
+            }
+            await page.locator(".creator-tiers").screenshot({path:out+"/studio-"+width+"-"+heading[0]+".png"});
+          }
           stage="quote "+width+" "+heading+" "+model;
           const pending=page.waitForResponse(r=>r.url().includes("/api/v1/public/pricing/quote?")&&r.request().method()==="GET");
           await card.getByRole("link",{name:/Review signed quote/}).click();
@@ -85,6 +97,8 @@ try{
           assert.equal(q.totals.per_hour_usd,Number(price.replace(/[^0-9.]/g,"")));
           await expect(page.locator(".review-summary h3")).toHaveText(heading);
           await expect(page.locator(".apps-review-price strong")).toContainText(q.totals.per_hour_usd.toFixed(2));
+          if(studio && model.includes(" + "))for(const name of model.split(" + "))
+            await expect(page.locator(".review-summary")).toContainText(name);
           if(auth)await expect(page.getByRole("button",{name:/Launch workspace/})).toBeEnabled({timeout:15000});
           results.push({width,tier:index,model,hardware:heading,signed:true,rate:q.totals.per_hour_usd});
           await page.goBack();await expect(cards).toHaveCount(2,{timeout:16000});

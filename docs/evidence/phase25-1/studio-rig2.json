@@ -1,0 +1,31 @@
+{
+  "rig": "rig2",
+  "source": "49f7edc73d28e5b6bc1a14f51c97133bbdeff616",
+  "release": "0.4.54-studio-rig2",
+  "baseline": "0.4.53-power-rig2",
+  "archive_sha256": "7623ffb3aec80429b390e23ab078a5712179dc812ee655c48cfb6224d0ee5fd4",
+  "changed_sha256": {
+    "coresome/__init__.py": "64cc5f9ebdd5ec4eb276b885a2f0f9b1edaa10154da014e8a5b91af87633f66e",
+    "coresome/workloads.py": "1791db731347da63cda86f82864997a6e43a2d65aeda698fc8c583766ca250ee",
+    "coresome/application_server.py": "47189dcd2d97237243334702bfa3cab6c16c1595ecc421c193e4b42a605c1eb4",
+    "coresome/creator_queue.py": "d52bdf28448f114d25653bff22dcf28e7f3066eb9d8b84f7f8a2fe5e02b7ee2a",
+    "coresome/creator_capabilities.py": "051740070be3e4e69ac4b0ff1970d7f39db08525555d759c3b8327b2f80007ed",
+    "coresome/creator_media.py": "26d28881d8880ce54f400f48fc609e7298a09dbd6e53cfea26cbe9cd50b541ee",
+    "coresome/creator_a14b.py": "ab091963199e6de2814843ad0a5f039a7babee98877b4e61e67f8ae18260199c",
+    "coresome/creator_wan_i2v.py": "c72b577dcf357ffac96319a522f03c03739d82462d408d64bc694663da808eb6",
+    "coresome/creator_portability.py": "f0955a48f348aad580ec7e102fe4306d07cf56e53ce70cd934ea42cd203fbf9e",
+    "coresome/creator_timeline.py": "975f8530efd287baf81dc89f682f3048ede30d8d8d07e83a70b8aa648ec637b7",
+    "coresome/creator_music.py": "4bd7a38534c1fad1a219f86bc9a6fb0101ea5a6e56c754114c68a1ffa5641b5b",
+    "coresome/creator_effects.py": "375643fc92b376d139408c975853c2b66d2a71ba4bef1153b4fce54f81db6f9e"
+  },
+  "activated": true,
+  "backup": {
+    "verified_at": "2026-12-28T18:10:38Z",
+    "backup_sha256": "e8819fb68ad55edd87c02c8217392a7d5d5e9b324b1e04e47fc275519f0740fd",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "agent_online": true,
+  "uninterrupted_miners": 5,
+  "power_limits_unchanged": true
+}

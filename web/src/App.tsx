@@ -195,7 +195,7 @@ function AppFrame() {
   } else if (pathname === "/apps/deploy") {
     page = <AppDeployPage key={query.toString()} user={user} />;
   } else if (appsRoute) {
-    page = <AppsCatalogPage />;
+    page = <AppsCatalogPage user={user} />;
   } else if (pathname === "/pricing") {
     page = <PricingPage />;
   } else if (docsRoute) {

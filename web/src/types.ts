@@ -279,6 +279,9 @@ export type ApplicationCatalogResponse = {
 
 export type ModelConfiguration = {
   creative_workspace?: {
+    editor?: string;
+    music?: boolean;
+    effects?: boolean;
     tier: "Essential" | "Pro";
     models: Array<{ id: string; name: string; fps: number; image_conditioning: boolean; text_to_video: boolean;
       native_sizes: Array<{size: number[]; frames: number[]}> }>;

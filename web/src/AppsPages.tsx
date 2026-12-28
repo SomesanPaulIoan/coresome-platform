@@ -204,9 +204,9 @@ function reviewUrl(option: Option, configuration: Configuration) {
   });
 }
 
-function useAppsCatalog() {
+function useAppsCatalog(personalized = false) {
   const apps = useApi<ApplicationCatalogResponse>("/api/v1/public/apps");
-  const models = useApi<ModelCatalogResponse>("/api/v1/public/models");
+  const models = useApi<ModelCatalogResponse>(personalized ? "/api/v1/workspace/models" : "/api/v1/public/models");
   const reload = () => { apps.reload(); models.reload(); };
   useEffect(() => {
     const refreshVisible = () => { if (!document.hidden) { apps.reload(); models.reload(); } };
@@ -564,8 +564,13 @@ function WorkspaceCard({ tier, rows }: { tier: "Essential" | "Pro"; rows: Worksp
           {h.available ? <LinkButton to={reviewUrl(current.option, current.configuration)}>Review signed quote <ArrowRight size={16}/></LinkButton>
             : <Button disabled>Currently unavailable</Button>}
           <strong>{description(current)}</strong>
+          {h.creative_workspace?.editor && <small>
+            {h.creative_workspace.models.length > 1 ? "Switch models in this rental · " : ""}
+            Multitrack editor{h.creative_workspace.music ? " · Instrumental music" : ""}
+            {h.creative_workspace.effects ? " · Sound effects" : ""}
+          </small>}
           {(h.creative_workspace?.models ?? fallbackProfiles).map(model => <details key={model.id}>
-            <summary>{model.text_to_video ? "Text to video" : ""}{model.image_conditioning ?
+            <summary>{(h.creative_workspace?.models.length ?? 0) > 1 && "name" in model ? model.name+" · " : ""}{model.text_to_video ? "Text to video" : ""}{model.image_conditioning ?
               (model.text_to_video ? " · " : "") + "Image animation & continuation" : " · Independent shots"} · {model.fps} fps</summary>
             {model.native_sizes.map(row => <p key={row.size.join("x")}>{row.size.join(" × ")} · {row.frames.map(n => (n/model.fps).toFixed(2) + " s").join(" / ")}</p>)}
           </details>)}
@@ -616,9 +621,9 @@ function CreativeWorkspaces({ options, reload, busy }: { options: Option[]; relo
   </section>;
 }
 
-export function AppsCatalogPage() {
+export function AppsCatalogPage({ user }: { user: User | null }) {
   const { pathname, query } = useRouter();
-  const catalog = useAppsCatalog();
+  const catalog = useAppsCatalog(user?.can_deploy && pathname === "/apps/video");
   const [, , categoryPath, modelPath] = pathname.split("/");
   const modelKey = modelPath ?? query.get("model");
   const selected = catalog.options.find((option) => option.id === modelKey && (!categoryPath || option.category.id === categoryPath));
@@ -713,7 +718,7 @@ export function AppsCatalogPage() {
 
 export function AppDeployPage({ user }: { user: User | null }) {
   const { query, navigate, location } = useRouter();
-  const catalog = useAppsCatalog();
+  const catalog = useAppsCatalog(user?.can_deploy && !!query.get("model")?.startsWith("comfyui-video-"));
   const option = catalog.options.find((item) => item.id === query.get("model") && item.app.id === query.get("app"));
   const configuration = option?.configurations.find((item) => item.key === query.get("selection"));
   const template = configuration?.model?.template_id ?? option?.app.id ?? "";
@@ -803,6 +808,11 @@ export function AppDeployPage({ user }: { user: User | null }) {
           <div><p>{option.category.title} · {interfaceName(option, configuration)}</p><h2>{optionName(option)}</h2></div>
         </div>
         <h3>{hardwareName(configuration)}</h3>
+        {configuration.model?.creative_workspace?.editor && <p>
+          {configuration.model.creative_workspace.models.map(m => m.name).join(" · ")}
+          {configuration.model.creative_workspace.music ? " · Music" : ""}
+          {configuration.model.creative_workspace.effects ? " · Sound effects" : ""}
+        </p>}
         <HardwareDetails configuration={configuration} quote={quote ?? undefined} />
         {quote && configuration.model && (
           quote.configuration.vcpus !== configuration.model.included_vcpus ||

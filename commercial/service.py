@@ -4416,6 +4416,7 @@ class CommercialService:
         policy_row: sqlite3.Row,
         capacity_index: dict[str, Any],
         pricing_rows: dict[str, sqlite3.Row],
+        studio_user: str | None = None,
     ) -> tuple[list[dict[str, Any]], list[str]]:
         candidates: list[dict[str, Any]] = []
         unavailable: list[str] = []
@@ -4523,6 +4524,16 @@ class CommercialService:
             if not structural_decision.qualified:
                 unavailable.append(structural_decision.reason)
                 continue
+            grant = None
+            if studio_user and config["template_id"] == "comfyui-video":
+                grant = editor_contract(self.config, studio_user, config["host_id"], model["id"], count,
+                                        structural_decision.contract(dict(template)))
+                if grant.get("creator_editor"):
+                    cache_revisions = grant["cache_revisions"]
+                    cache_ready = cache_ready and all(
+                        self._model_cache_entry_ready(host_cache.get(key), revision)
+                        for key, revision in cache_revisions.items()
+                    )
             live_decision = self._evaluate_template_decision(
                 connection=None,
                 overview=overview,
@@ -4561,7 +4572,7 @@ class CommercialService:
             else:
                 availability_reason = ""
             studio = catalog_workspace(config["host_id"], config["gpu_model"], count, model["id"],
-                                       cache_revisions, cache_ready) if config["template_id"] == "comfyui-video" else None
+                                       cache_revisions, cache_ready, grant=grant) if config["template_id"] == "comfyui-video" else None
             benchmarks = {**model["benchmarks"], **config["benchmarks"]}
             candidates.append(
                 {
@@ -4626,8 +4637,15 @@ class CommercialService:
         offers = self._build_offers(overview)
         return self._public_models(overview, offers)
 
+    def workspace_models(self, auth):
+        """Personalized catalog without changing the public cache, quote or scheduler."""
+        user = self._require_user(auth, deploy=True)
+        overview = self._catalog_overview()
+        return self._public_models(overview, self._build_offers(overview), studio_user=user["id"])
+
     def _public_models(
         self, overview: dict[str, Any], offers: list[dict[str, Any]], *, model_id: str | None = None,
+        studio_user: str | None = None,
     ) -> dict[str, Any]:
         offer_by_id = {offer["id"]: offer for offer in offers}
         connection = self._connection()
@@ -4716,6 +4734,7 @@ class CommercialService:
                     policy_row=policy_row,
                     capacity_index=capacity_index,
                     pricing_rows=pricing_rows,
+                    studio_user=studio_user,
                 )
             supported_models = set(model["supported_gpu_models"])
             for offer in (
