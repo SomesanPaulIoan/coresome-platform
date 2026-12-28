@@ -6,6 +6,12 @@ Coresome is a production-oriented GPU compute platform operated directly by its 
 
 [Website](https://coresome.eu) · [Documentation](https://coresome.eu/docs) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
+## Founding Beta qualification
+
+[Release and limitations](docs/PHASE_24_3_FINAL_COMMERCIAL_ACTIVATION_REPORT.md) · [Hardware packages and rates](docs/CORESOME_FINAL_COMMERCIAL_CAPABILITIES.md) · [Requirement ledger](docs/CORESOME_MASTER_REQUIREMENTS_CLOSURE.md) · [Authenticated acceptance](docs/CORESOME_SECURITY_AND_PRODUCTION_ACCEPTANCE.md)
+
+Use the capabilities advertised by the running instance. The managed Inference API and portable project transfers remain gated. Creator Studio distinguishes a native take from a sequence, final-frame extension, slow motion and repeated footage.
+
 ## Product experience
 
 Start with [Apps](https://coresome.eu/apps) to compare qualified setups for a model, or [GPU Cloud](https://coresome.eu/gpus) to choose hardware first. Review the exact resources and signed price before launch. The console brings together instance access, persistent files, balances and usage. Creator Studio, Playground and Training Studio use the tools supported by each deployment.

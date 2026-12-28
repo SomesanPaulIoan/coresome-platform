@@ -8,6 +8,14 @@ The exact model and GPU scope select an instance-local renderer. The native canv
 
 Persistent queue and project records remain inside the encrypted workspace. After a temporary connection loss Studio reports unknown status until it receives a fresh queue snapshot. Portable export and import remain gated. See the [transfer design and limits](PRODUCT_QUALIFICATION.md#portability-boundaries).
 
+## Application capabilities and access
+
+The [commercial catalog](CORESOME_FINAL_COMMERCIAL_CAPABILITIES.md) records qualified choices. The scheduler rechecks capacity at reservation. A public configuration can temporarily lack an available CPU, RAM or storage package. The browser displays the resources in the signed review before charging. A saved workspace keeps its own installed application contract.
+
+The workspace proxy authorizes a fixed chat route and requires CSRF protection for changes. A named history belongs to a model in the deployment’s local workspace. The helper reads older histories as the main conversation. Version checks prevent stale edits or a late stream from overwriting a newer conversation. A client seeing an older manifest must continue to use its original controls. Guided training reports stages from actual worker events and checkpoints. Only measured steps have a numeric total.
+
+Inference API admission requires the commercial profile, account authorization, a READY deployment and a valid deployment-scoped credential. The [release candidate](INSTANCE_INFERENCE_API.md) remains gated. The [production acceptance record](CORESOME_SECURITY_AND_PRODUCTION_ACCEPTANCE.md) covers the trust boundary and outstanding checks.
+
 ## Production topology
 
 Coresome uses one authoritative scheduler, a separate commercial service, a workspace gateway, a public SSH broker, PostgreSQL 17 and host agents on GPU nodes.
