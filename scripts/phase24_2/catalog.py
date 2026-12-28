@@ -8,6 +8,17 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from coresome import creator_capabilities as caps
+from coresome.inference_profiles import PROFILES
+
+
+# The catalog can list both pipeline and tensor parallelism for identical
+# hardware. Mark only the configuration actually admitted during acceptance.
+MANAGED_CONFIGS = {
+    "vllm-deepseek-r1-distill-qwen-7b": "mc-phase23-2-deepseek-r1-distill-qwen-7b-rtx4090-single",
+    "vllm-qwen3-14b-awq": "mc-qwen3-14b-awq-blackwell-tp2-remediated",
+    "vllm-qwen3-32b-awq": "mc-qwen3-32b-awq-ada-tp2-remediated",
+    "vllm-qwen2.5-72b-instruct-awq": "mc-phase3d-vllm-qwen2.5-72b-instruct-awq-rig2-4090-4g-tp4",
+}
 
 
 def details(model, config):
@@ -53,7 +64,15 @@ def details(model, config):
     mode = re.search(r"-(dp|tp|pp)([0-9]+)", config["id"])
     context = limits.get("tested_contexts") or ([limits["tested_context_length"]] if "tested_context_length" in limits else [])
     bound = "Tested tokens " + "/".join(map(str, context)) if context else "Profile context applies"
-    return "Private inference" + (" " + mode[0][1:].upper() if mode else ""), bound, "Text", "Client context", "—"
+    label = "Private inference"
+    if config["id"].partition(":")[0] == MANAGED_CONFIGS.get(model["id"]):
+        profile = PROFILES[model["id"]]
+        if (config["gpu_model"], config["gpu_count"], config.get("template_id", app)) != (
+                profile.gpu, profile.gpu_count, profile.template_id):
+            raise ValueError("Managed profile changed. Review production eligibility.")
+        label = "Managed API³"
+        bound = f"{profile.context} context · {profile.output_limit} max output tokens"
+    return label + (" " + mode[0][1:].upper() if mode else ""), bound, "Text", "Client context", "—"
 
 
 def render(data):
@@ -79,7 +98,8 @@ def render(data):
                   "Choosing a different export rate never generates additional native action.",
                   "", "² Studio audio is optional. Mix background sound and narration, choose a licensed German, English, Spanish, French or Romanian voice, "
                   "and export captions as SRT or VTT. A native Wan take has no generated soundtrack.",
-                  "", "Training and inference rows reflect the selected workspace profile. A private model server does not grant an external API key. "
+                  "", "³ [Managed API](INSTANCE_INFERENCE_API.md) requires an explicitly enabled Founding Beta account and a matching new deployment. "
+                  "Private model servers and Ollama Playground do not grant an external API key. "
                   "DP and TP identify data and tensor parallelism. Fine-tuning requires a compatible dataset and base model.",
                   ""])
     return "\n".join(lines)
