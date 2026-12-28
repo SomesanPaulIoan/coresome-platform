@@ -62,7 +62,7 @@ validate(json.load(sys.stdin),8,[3.0625])`],{input:JSON.stringify(data)});
  await $("story-template").selectOption("tracking");
  assert(await $("story-template").evaluate(select=>{
   const style=getComputedStyle(select),context=document.createElement("canvas").getContext("2d");
-  context.font=style.font;
+  context.font=style.fontWeight+" "+style.fontSize+" "+style.fontFamily;
   const usable=select.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-24;
   return context.measureText(select.selectedOptions[0].text).width<=usable;
  }),"Tracking format must fit next to the picker arrow");
