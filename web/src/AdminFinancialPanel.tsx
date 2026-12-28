@@ -288,6 +288,15 @@ export function AdminFinancialPanel() {
   const [adjustType, setAdjustType] = useState("ADMIN_ADJUSTMENT");
   const [adjustReason, setAdjustReason] = useState("");
   const [adjustConfirm, setAdjustConfirm] = useState(false);
+  const [adjustError, setAdjustError] = useState("");
+  const [adjustReceipt, setAdjustReceipt] = useState("");
+  const pendingAdjustment = React.useRef(new Map<string, {
+    amount: string; type: string; reason: string; key: string;
+  }>());
+  const postingAdjustment = React.useRef(false);
+  const retrying = !!adjustAccount && pendingAdjustment.current.has(adjustAccount.user_id);
+  const amountValid = /^[+-]?(?:\d+(?:\.\d{0,8})?|\.\d{1,8})$/.test(adjustAmount.trim())
+    && /[1-9]/.test(adjustAmount);
   const [resolveInvoice, setResolveInvoice] = useState<FinancialInvoice | null>(null);
   const [resolveNumber, setResolveNumber] = useState("");
   const [resolveEvidence, setResolveEvidence] = useState("");
@@ -375,29 +384,61 @@ export function AdminFinancialPanel() {
     }
   }
 
+  function openAdjustment(customer: CustomerBalance) {
+    const pending = pendingAdjustment.current.get(customer.user_id);
+    setAdjustAccount(customer);
+    setAdjustAmount(pending?.amount ?? "");
+    setAdjustReason(pending?.reason ?? "");
+    setAdjustType(pending?.type ?? "ADMIN_ADJUSTMENT");
+    setAdjustError("");
+    setAdjustReceipt("");
+    setAdjustConfirm(false);
+  }
+
   async function submitAdjustment() {
-    if (!adjustAccount || !adjustConfirm || adjustReason.trim().length < 8) return;
+    if (!adjustAccount || postingAdjustment.current || !amountValid || !adjustConfirm || adjustReason.trim().length < 8) return;
+    const customer = adjustAccount;
+    const previous = pendingAdjustment.current.get(customer.user_id);
+    const attempt = previous ?? {
+      amount: adjustAmount.trim(), type: adjustType, reason: adjustReason.trim(), key: newIdempotencyKey(),
+    };
+    postingAdjustment.current = true;
     setBusy("adjust");
-    setError("");
+    setAdjustError("");
     try {
-      await api(`/api/v1/admin/financial/accounts/${encodeURIComponent(adjustAccount.user_id)}/adjust`, {
-        method: "POST",
-        idempotencyKey: newIdempotencyKey(),
-        body: {
-          amount_usd: adjustAmount,
-          entry_type: adjustType,
-          reason: adjustReason,
-          confirm_adjustment: true,
+      const result = await api<{ entry_id: string; created: boolean; balance_usd: string }>(
+        '/api/v1/admin/financial/accounts/' + encodeURIComponent(customer.user_id) + '/adjust', {
+          method: "POST",
+          idempotencyKey: attempt.key,
+          body: {
+            amount_usd: attempt.amount,
+            entry_type: attempt.type,
+            reason: attempt.reason,
+            confirm_adjustment: true,
+          },
         },
-      });
+      );
+      if (!result?.entry_id || typeof result.created !== "boolean" || typeof result.balance_usd !== "string") {
+        throw new Error("Missing ledger receipt");
+      }
+      pendingAdjustment.current.delete(customer.user_id);
+      setAdjustReceipt([customer.display_name, result.created ? "Adjustment posted" : "Already posted, no duplicate",
+        "Balance " + result.balance_usd + " USD", "Entry " + result.entry_id].join(" · "));
       setAdjustAccount(null);
       setAdjustAmount("");
       setAdjustReason("");
       setAdjustConfirm(false);
       overview.reload();
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : "Adjustment could not be applied.");
+      // A server or transport failure may follow a committed ledger entry.
+      // Keep that exact request in memory for an idempotent retry, including across modal closes.
+      if (previous || !(caught instanceof ApiError) || !caught.status || caught.status >= 500) {
+        pendingAdjustment.current.set(customer.user_id, attempt);
+      }
+      setAdjustError(caught instanceof ApiError ? caught.message : "The server did not confirm a ledger entry.");
+      setAdjustConfirm(false);
     } finally {
+      postingAdjustment.current = false;
       setBusy("");
     }
   }
@@ -908,6 +949,7 @@ export function AdminFinancialPanel() {
 
         <Card className="table-card admin-financial-card">
           <div className="card-heading"><div><h2 id="section-balances">Customer credit balances</h2><p>Paid credits and expiring promotional credits come from separate append-only ledgers.</p></div></div>
+          {adjustReceipt && <Notice tone="success" title="Ledger receipt" onDismiss={() => setAdjustReceipt("")}>{adjustReceipt}</Notice>}
           {data.customer_balances.length === 0 ? <EmptyState title="No customer wallets" description="No customer real-credit balances exist yet." /> : (
             <div className="responsive-table" tabIndex={0}>
               <table>
@@ -920,7 +962,7 @@ export function AdminFinancialPanel() {
                       <td>{customer.promotional_balance_exact} USD</td>
                       <td><strong>{formatUsd(customer.spendable_balance_usd, 2)}</strong></td>
                       <td><Badge tone={customer.status === "APPROVED" ? "green" : "amber"}>{customer.status}</Badge></td>
-                      <td><Button variant="secondary" size="sm" onClick={() => { setAdjustAccount(customer); setAdjustAmount(""); }}>Adjust</Button></td>
+                      <td><Button variant="secondary" size="sm" onClick={() => openAdjustment(customer)}>{pendingAdjustment.current.has(customer.user_id) ? "Review pending" : "Adjust"}</Button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -1205,11 +1247,31 @@ export function AdminFinancialPanel() {
         {adjustAccount && (
           <div className="admin-financial-modal">
             <p><strong>{adjustAccount.display_name}</strong> · {adjustAccount.email} · current {adjustAccount.balance_exact} USD</p>
-            <Field label="Amount in USD (negative debits, positive credits)" htmlFor="admin-adjust-amount"><input id="admin-adjust-amount" inputMode="decimal" value={adjustAmount} onChange={(event) => setAdjustAmount(event.target.value.replace(/[^0-9.-]/g, ""))} /></Field>
-            <Field label="Entry type" htmlFor="admin-adjust-type"><select id="admin-adjust-type" value={adjustType} onChange={(event) => setAdjustType(event.target.value)}><option value="ADMIN_ADJUSTMENT">Administrative adjustment</option><option value="CORRECTION">Correction</option></select></Field>
-            <Field label="Audit reason" htmlFor="admin-adjust-reason"><textarea id="admin-adjust-reason" rows={3} value={adjustReason} onChange={(event) => setAdjustReason(event.target.value)} /></Field>
-            <label className="billing5-save-check"><input type="checkbox" checked={adjustConfirm} onChange={(event) => setAdjustConfirm(event.target.checked)} /><span>I reviewed the balance impact and authorize this append-only ledger adjustment.</span></label>
-            <div className="billing5-modal-actions"><Button variant="ghost" onClick={() => setAdjustAccount(null)}>Cancel</Button><Button disabled={busy === "adjust" || !adjustConfirm || adjustReason.trim().length < 8} onClick={() => void submitAdjustment()}>{busy === "adjust" ? "Applying..." : "Apply adjustment"}</Button></div>
+            {adjustError && <Notice tone="danger" title="Adjustment not confirmed">{adjustError}</Notice>}
+            {retrying && <Notice tone="warning" title="Check the ledger before continuing">The previous request may have posted. Retrying here uses the same reference and cannot add a second entry. Do not start a new adjustment after refreshing until you reconcile the original.</Notice>}
+            <Field label="Amount in USD (negative debits, positive credits)" htmlFor="admin-adjust-amount">
+              <input id="admin-adjust-amount" inputMode="decimal" value={adjustAmount} disabled={retrying || !!busy}
+                aria-invalid={!!adjustAmount && !amountValid} aria-describedby="admin-adjust-format"
+                onChange={(event) => { setAdjustAmount(event.target.value); setAdjustConfirm(false); }} />
+            </Field>
+            <small id="admin-adjust-format">Enter a nonzero amount with a decimal point and up to eight decimal places, for example 3.00.</small>
+            <Field label="Entry type" htmlFor="admin-adjust-type">
+              <select id="admin-adjust-type" value={adjustType} disabled={retrying || !!busy}
+                onChange={(event) => { setAdjustType(event.target.value); setAdjustConfirm(false); }}>
+                <option value="ADMIN_ADJUSTMENT">Administrative adjustment</option><option value="CORRECTION">Correction</option>
+              </select>
+            </Field>
+            <Field label="Audit reason" htmlFor="admin-adjust-reason">
+              <textarea id="admin-adjust-reason" rows={3} value={adjustReason} disabled={retrying || !!busy}
+                onChange={(event) => { setAdjustReason(event.target.value); setAdjustConfirm(false); }} />
+            </Field>
+            <label className="billing5-save-check"><input type="checkbox" checked={adjustConfirm} disabled={!!busy}
+              onChange={(event) => setAdjustConfirm(event.target.checked)} /><span>I reviewed the balance impact and authorize this append-only ledger adjustment.</span></label>
+            <div className="billing5-modal-actions">
+              <Button variant="ghost" disabled={!!busy} onClick={() => setAdjustAccount(null)}>Cancel</Button>
+              <Button disabled={!!busy || !amountValid || !adjustConfirm || adjustReason.trim().length < 8}
+                onClick={() => void submitAdjustment()}>{busy === "adjust" ? "Applying…" : retrying ? "Retry same adjustment" : "Apply adjustment"}</Button>
+            </div>
           </div>
         )}
       </Modal>

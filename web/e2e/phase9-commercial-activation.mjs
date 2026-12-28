@@ -7,7 +7,7 @@ import { chromium } from "@playwright/test";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const dist = path.join(repoRoot, "web", "dist");
-const evidenceDir = path.join(repoRoot, "docs", "evidence", "phase9");
+const evidenceDir = process.env.CORESOME_FINANCIAL_FIXTURE_DIR ?? path.join(repoRoot, "docs", "evidence", "phase9");
 const screenshotDir = path.join(evidenceDir, "screenshots");
 fs.mkdirSync(screenshotDir, { recursive: true });
 const now = "2026-12-24T09:00:00Z";
@@ -330,6 +330,69 @@ try {
   assert.equal(eRequest.body.status, "ACCEPTED");
   assert.match(eRequest.body.evidence_ref, /spv-manual-receipt/);
   evidence.checks.efactura_manual_evidence_ui = true;
+
+  // The earlier screens remain unchanged. Exercise only synthetic wallets on the local origin.
+  financialOverview.customer_balances = ["A", "B"].map(letter => ({
+    user_id: "fixture-" + letter, display_name: "Operator fixture " + letter,
+    email: letter + "@example.test", status: "APPROVED", balance_exact: "0.00000000",
+    promotional_balance_exact: "0.00000000", spendable_balance_usd: 0,
+  }));
+  const posted = [];
+  await page.route("**/api/v1/admin/financial/accounts/*/adjust", async route => {
+    const req = route.request();
+    assert.equal(new URL(req.url()).origin, base);
+    assert.equal(req.method(), "POST");
+    const wallet = new URL(req.url()).pathname.split("/").at(-2);
+    const key = req.headers()["idempotency-key"];
+    const body = req.postDataJSON();
+    assert(key && body.confirm_adjustment && body.amount_usd === "3.00");
+    posted.push({key, body, wallet});
+    // Simulate a committed change whose response is unreadable, followed by a replay receipt.
+    if (posted.length === 1) return route.fulfill({status:200,body:""});
+    const created = posted.length === 3;
+    return route.fulfill({json:{entry_id:"led-fixture-" + wallet,created,balance_usd:"3.00000000"}});
+  });
+  await page.reload();
+  const wallet = letter => page.getByRole("row").filter({hasText:"Operator fixture "+letter});
+  await wallet("A").getByRole("button",{name:"Adjust"}).click();
+  const modal = page.getByRole("dialog");
+  const amount = modal.locator("#admin-adjust-amount");
+  const reason = modal.locator("#admin-adjust-reason");
+  const approval = modal.getByRole("checkbox");
+  const apply = modal.getByRole("button",{name:"Apply adjustment"});
+  await reason.fill("Synthetic adjustment");
+  for (const invalid of ["3,00","0","0.000000001","3x00"]) {
+    await amount.fill(invalid);
+    await approval.check();
+    assert(await apply.isDisabled());
+  }
+  await amount.fill("3.00");
+  assert(!await approval.isChecked());
+  await approval.check();
+  await apply.click();
+  await modal.getByRole("alert").waitFor();
+  assert(await amount.isDisabled());
+  await modal.getByRole("button",{name:"Cancel"}).click();
+  await wallet("A").getByRole("button",{name:"Review pending"}).click();
+  assert(!await approval.isChecked());
+  await approval.check();
+  await modal.getByRole("button",{name:"Retry same adjustment"}).click();
+  await page.getByText(/Already posted, no duplicate/).waitFor();
+  assert.deepEqual(posted[0],posted[1]);
+  await page.setViewportSize({width:390,height:844});
+  await wallet("B").getByRole("button",{name:"Adjust"}).click();
+  assert(!await approval.isChecked() && !(await amount.inputValue()) && !(await reason.inputValue()));
+  await amount.fill("3.00");
+  await reason.fill("Second fixture");
+  await approval.check();
+  await apply.click();
+  await page.getByText(/Adjustment posted.*led-fixture-fixture-B/).waitFor();
+  assert.equal(posted.length,3);
+  assert.notEqual(posted[1].key,posted[2].key);
+  assert.equal(posted[2].wallet,"fixture-B");
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1));
+  evidence.checks.adjustment_receipts_retry_and_account_reset = true;
+  await page.setViewportSize({width:1440,height:1000});
 
   await setTheme(page, "light");
   await page.screenshot({ path: path.join(screenshotDir, "admin-commercial-activation-light-desktop.png"), fullPage: true });
