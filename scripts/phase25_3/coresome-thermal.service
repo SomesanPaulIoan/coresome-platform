@@ -1,0 +1,26 @@
+[Unit]
+Description=Coresome independent per-GPU thermal control
+After=docker.service coresome-gpu-power-limit.service
+Before=coresome-agent.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+WorkingDirectory=/opt/coresome/current
+ExecStart=/usr/bin/python3 -B -m coresome.thermal_host run
+Restart=always
+RestartSec=2
+WatchdogSec=20
+TimeoutStartSec=25
+TimeoutStopSec=8
+UMask=0077
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+MemoryMax=256M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

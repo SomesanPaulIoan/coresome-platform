@@ -627,6 +627,14 @@ class AdminHandler(BaseHandler):
                 )
                 self.send_json(HTTPStatus.OK, result)
                 return
+            policy_match = re.fullmatch(r"/api/v1/gpus/([^/]+)/thermal-policy",path)
+            if policy_match:
+                if scope not in {"admin","commercial"}:
+                    self.send_json(HTTPStatus.FORBIDDEN,{"error":"GPU operations forbidden"})
+                    return
+                result = core.tighten_thermal_policy(policy_match[1],self.read_json(),f"{scope}:operations")
+                self.send_json(HTTPStatus.OK,result)
+                return
             operator_gpu_match = re.fullmatch(
                 r"/api/v1/gpus/([^/]+)/operator-state", path
             )

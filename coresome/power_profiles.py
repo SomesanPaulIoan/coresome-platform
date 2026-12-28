@@ -50,6 +50,9 @@ class PowerProfiles:
         profiles = policy(self.config)
         if role not in ("ai", "mining") or len(set(devices)) != len(devices) or set(devices) - profiles.keys():
             raise ValueError("Unrecognized GPU power assignment.")
+        from . import thermal_host
+        if thermal_host.ENABLED.exists():
+            return thermal_host.transition(profiles, devices, role, verify_only)
         query = ["/usr/bin/nvidia-smi", "--query-gpu=uuid,power.limit,power.min_limit,power.max_limit",
                  "--format=csv,noheader,nounits"]
 

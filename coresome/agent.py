@@ -150,6 +150,8 @@ class Agent:
                 payload["model_cache"].get("used_bytes") or 0
             ),
         )
+        from . import thermal_host
+        thermal_host.attach(payload)
         response = self.request(
             "POST",
             "/api/v1/agent/heartbeat",
@@ -157,6 +159,8 @@ class Agent:
             timeout=20,
         )
         if response:
+            if thermal_host.ENABLED.exists() and response.get("thermal_limits"):
+                thermal_host.settings(response["thermal_limits"])
             heartbeat = max(
                 1.0,
                 min(float(response.get("heartbeat_interval_s", 5)), 60.0),

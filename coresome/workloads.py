@@ -21,6 +21,7 @@ from functools import wraps
 from pathlib import Path
 from typing import Any
 
+from . import thermal_host
 from .common import redact, run, utc_now
 from .inventory import pcie_topology
 from .model_cache import HostModelCache, ModelCacheError
@@ -696,7 +697,8 @@ class InstancesManager:
         changed_limits = {}
         for uuid, before in before_limits.items():
             after = after_limits.get(uuid)
-            if after is None or abs(after - before) > 2.0:
+            if after is None or (abs(after - before) > 2.0
+                                 and not thermal_host.thermal_change(uuid, before, after)):
                 changed_limits[uuid] = {"before": before, "after": after}
         if changed_limits:
             raise WorkloadError(
@@ -858,6 +860,8 @@ class InstancesManager:
         compute_generation = int(payload.get("compute_generation") or 1)
         resume = bool(payload.get("resume"))
         gpu_uuids = sorted(set(payload["gpu_uuids"]))
+        if any(not thermal_host.allowed(uid, new=True) for uid in gpu_uuids):
+            raise WorkloadError("GPU unavailable under host thermal policy")
         if not gpu_uuids or any(not item.startswith("GPU-") for item in gpu_uuids):
             raise WorkloadError("prepare_gpus requires exact GPU UUIDs")
         existing = self.state.allocation(allocation_id)
@@ -2805,6 +2809,8 @@ class InstancesManager:
         instance_id = str(payload["instance_id"])
         fence_token = str(payload["fence_token"])
         gpu_uuids = sorted(set(payload["gpu_uuids"]))
+        if any(not thermal_host.allowed(uid, new=True) for uid in gpu_uuids):
+            raise WorkloadError("GPU unavailable under host thermal policy")
         record = self.state.allocation(allocation_id)
         if not record:
             raise WorkloadError("allocation is not prepared locally")
@@ -3364,6 +3370,14 @@ class InstancesManager:
                 "mining_recovered_by_gpu": {},
             }
 
+        held = [uid for uid in gpu_uuids if not thermal_host.allowed(uid)]
+        if held:
+            # Keep affected units fenced. Never change persistent manual mining intent here.
+            _, detail = self._start_mining_independent([u for u in gpu_uuids if u not in held])
+            detail["mining_recovered_by_gpu"].update(dict.fromkeys(held, False))
+            detail["thermal_hold"] = held + detail.get("thermal_hold", [])
+            return False, detail
+
         def start_one(gpu_uuid: str) -> None:
             self._cmd(
                 [
@@ -3656,6 +3670,10 @@ class InstancesManager:
                         self.state.put_allocation(allocation_id, record)
                     report["stopped"].append(allocation_id)
                     continue
+                if record.get("desired_state") == "RUNNING" and any(
+                    not thermal_host.allowed(uid) for uid in record.get("gpu_uuids", [])
+                ):
+                    continue
                 if record.get("storage") or (
                     record.get("provision_spec") or {}
                 ).get("storage_bytes"):
@@ -3804,6 +3822,10 @@ class InstancesManager:
                 return report
         for allocation_id, record in snapshot["allocations"].items():
             if record.get("desired_state") != "RUNNING":
+                continue
+            if record.get("desired_state") == "RUNNING" and any(
+                not thermal_host.allowed(uid) for uid in record.get("gpu_uuids", [])
+            ):
                 continue
             container = record.get("container_name")
             if not container:

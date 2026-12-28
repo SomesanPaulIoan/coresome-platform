@@ -225,6 +225,24 @@ def build_fleet_observations(
                     },
                 }
             )
+        board = gpu.get("thermal") or {}
+        incidents = {entry["kind"]:entry for entry in board.get("events") or []
+                     if entry.get("kind") in {"urgent","slowdown","critical","persistent","maintenance",
+                                              "inspection","unavailable","protecting"}
+                     and 0 <= observed-entry["at"] <= 300}
+        if board.get("status") in {"urgent","critical","inspection","unavailable","protecting"}:
+            incidents[board["status"]] = board
+        for kind, reading in incidents.items():
+            observations.append({
+                "category":"fleet.gpu_temperature", "condition":"thermal_"+kind,
+                "subject_id":uuid,"subject_name":display,"host":host_id,"gpu":uuid,
+                "service":f"{host_id} GPU",
+                "severity":"critical" if kind in {"critical","inspection","unavailable"} else
+                           "error" if kind in {"urgent","persistent","maintenance"} else "warning",
+                "summary":f"{display} · {reading.get('reason') or kind} · {reading.get('role','unknown')} "
+                          f"· cap {reading.get('cap','—')} W",
+                "measured":{key:reading.get(key) for key in ("core","memory","margin","draw","cap","role","xid")}
+            })
         temperature = gpu.get("temperature_c")
         if temperature is not None:
             try:

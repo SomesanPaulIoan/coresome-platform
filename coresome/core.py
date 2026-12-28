@@ -26,6 +26,7 @@ from .common import (
     validate_ssh_public_key,
 )
 from .database import Database
+from . import thermal_policy as thermal
 from .scheduler import (
     ConflictError,
     Scheduler,
@@ -999,11 +1000,11 @@ class Orchestrator:
         connection = self.database.connect()
         try:
             with self.database.transaction(connection):
-                host = connection.execute(
-                    "SELECT * FROM hosts WHERE host_id = ?", (host_id,)
-                ).fetchone()
+                host = self._thermal_host(connection,host_id)
                 if host is None:
                     raise CoreError("host is not enrolled")
+                thermal_limits = json.loads(host["metadata_json"] or "{}").get("thermal_limits",{})
+                metadata = dict(payload.get("metadata") or {},thermal_limits=thermal_limits)
                 old_status = host["status"]
                 connection.execute(
                     """
@@ -1049,7 +1050,7 @@ class Orchestrator:
                         usable_memory_mb,
                         usable_disk_gb,
                         json.dumps(payload.get("network") or {}, sort_keys=True),
-                        json.dumps(payload.get("metadata") or {}, sort_keys=True),
+                        json.dumps(metadata, sort_keys=True),
                         storage_total_bytes,
                         storage_available_bytes,
                         storage_root_used_bytes,
@@ -1152,6 +1153,10 @@ class Orchestrator:
                 if workspace_sample_json and auto_cache_ids and model_cache.get("reservation_protocol") == 1:
                     self._schedule_approved_cache(connection, host_id, auto_cache_ids, now)
             return {
+                "thermal_limits": {
+                    uid:thermal.limits(thermal_limits.get("*",{}),thermal_limits.get(uid,{}))
+                    for uid in observed_uuids
+                } if thermal_limits else {},
                 "heartbeat_interval_s": float(host["heartbeat_interval_s"]),
                 "poll_interval_s": float(host["poll_interval_s"]),
                 "server_time": now,
@@ -1362,6 +1367,48 @@ class Orchestrator:
                     timestamp=now,
                 )
 
+    def _thermal_host(self, connection, host_id):
+        lock = " FOR UPDATE" if self.database.backend == "postgresql" else ""
+        return connection.execute(
+            "SELECT * FROM hosts WHERE host_id = ?" + lock, (host_id,)
+        ).fetchone()
+
+    def tighten_thermal_policy(self, uid, body, actor):
+        scope = body.get("scope")
+        reason = " ".join(str(body.get("reason") or "").split())
+        if (scope not in ("host", "gpu") or not 3 <= len(reason) <= 200
+                or not body.get("limits") or set(body) != {"limits", "scope", "reason"}):
+            raise CoreError("Invalid thermal settings request")
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                gpu = connection.execute("SELECT host_id FROM gpus WHERE gpu_uuid = ?", (uid,)).fetchone()
+                if not gpu:
+                    raise CoreError("Unknown board")
+                host_id = gpu["host_id"]
+                host = self._thermal_host(connection, host_id)
+                metadata = json.loads(host["metadata_json"] or "{}")
+                policies = metadata.setdefault("thermal_limits", {})
+                key = "*" if scope == "host" else uid
+                try:
+                    current = thermal.limits(policies.get("*",{}), policies.get(key,{}))
+                    desired = thermal.limits(current, body["limits"])
+                    if desired == current or any(desired[k] != v for k,v in body["limits"].items()):
+                        raise ValueError("Only stricter thermal settings are permitted")
+                    policies[key] = desired
+                    for policy in policies.values():
+                        thermal.limits(policies.get("*",{}),policy)
+                except ValueError as exc:
+                    raise CoreError(str(exc)) from exc
+                connection.execute("UPDATE hosts SET metadata_json = ? WHERE host_id = ?",
+                                   (json.dumps(metadata),host_id))
+                add_event(connection,"thermal_settings","Thermal protection tightened",
+                          host_id=host_id,gpu_uuid=uid,detail=dict(actor=actor,reason=reason,
+                          scope=scope,previous=current,limits=desired))
+                return {"limits":desired,"scope":scope,"pending_heartbeat":True}
+        finally:
+            connection.close()
+
     def _upsert_gpu_from_heartbeat(
         self,
         connection: sqlite3.Connection,
@@ -1402,6 +1449,28 @@ class Orchestrator:
         else:
             commercial_qualified = 1
             qualification_reason = None
+        topology = thermal.topology_only(gpu.get("topology") or {})
+        previous = json.loads(existing["topology_json"] or "{}").get("thermal") if existing else None
+        if "thermal" in gpu or previous is not None:
+            reported = gpu.get("thermal")
+            if not isinstance(reported,dict) or len(json.dumps(reported)) > 24576:
+                reported = {}
+            view = thermal.projection(reported,now)
+            last_event = (previous or {}).get("last_event_at",0)
+            for event in (view.get("events") or [])[-12:]:
+                if (not isinstance(event,dict) or not thermal.number(event.get("at"))
+                        or not last_event < event["at"] <= now+2):
+                    continue
+                last_event = event["at"]
+                kind = str(event.get("kind") or "unknown")[:32]
+                severity = ("error" if kind in {"critical","inspection","unavailable","urgent","maintenance"}
+                            else "info" if kind in {"healthy","recovering","inspected"} else "warning")
+                add_event(connection,"thermal_protection","GPU thermal state: "+kind,
+                          severity=severity,host_id=host_id,gpu_uuid=gpu_uuid,detail=event)
+            topology["thermal"] = dict(view,last_event_at=last_event)
+            if commercial_qualified and not thermal.eligible(view,now):
+                commercial_qualified = 0
+                qualification_reason = "Thermal protection: " + str(view.get("reason") or "allocation on hold")[:128]
         common_values = {
             "alias": gpu.get("alias"),
             "pci_bus_id": gpu.get("pci_bus_id"),
@@ -1441,7 +1510,7 @@ class Orchestrator:
             "pcie_width_current": gpu.get("pcie_width_current"),
             "pcie_width_max": gpu.get("pcie_width_max"),
             "topology_json": json.dumps(
-                gpu.get("topology") or {}, sort_keys=True
+                topology, sort_keys=True
             ),
             "health_status": health_status,
             "health_detail": (
@@ -1722,6 +1791,18 @@ class Orchestrator:
                     self._ensure_open_usage_interval(
                         connection, instance, started_at=now
                     )
+                elif (metric.get("allocation_id") == instance["allocation_id"]
+                      and thermal.number(metric.get("thermal_stop_at"))
+                      and float(instance["ready_at"] or instance["updated_at"]) <= metric["thermal_stop_at"] <= now+2):
+                    stopped_at = min(now,metric["thermal_stop_at"])
+                    self._close_usage_intervals(connection,instance_id,stopped_at,"thermal_protection")
+                    self._revoke_instance_workspace_access(connection,instance_id,now)
+                    connection.execute(
+                        "UPDATE instances SET status = 'INTERRUPTED', status_reason = 'thermal_protection', "
+                        "updated_at = ? WHERE id = ?", (now,instance_id))
+                    add_event(connection,"thermal_interruption","Host isolated the workload",
+                              severity="error",host_id=host_id,instance_id=instance_id,
+                              detail={"stopped_at":stopped_at})
                 elif now - float(instance["ready_at"] or instance["updated_at"]) > 15:
                     self._close_usage_intervals(
                         connection, instance_id, now, "unexpected_interruption"
@@ -3389,6 +3470,12 @@ class Orchestrator:
                         f"instance is {instance['status']}, expected {'/'.join(allowed)}"
                     )
                 now = utc_now()
+                if target == "STARTING":
+                    devices = connection.execute(
+                        "SELECT g.topology_json FROM gpus g JOIN gpu_claims c ON c.gpu_uuid = g.gpu_uuid "
+                        "WHERE c.allocation_id = ?",(instance["allocation_id"],)).fetchall()
+                    if any(not thermal.admitted(json.loads(row["topology_json"] or "{}"),now) for row in devices):
+                        raise ConflictError("GPU temporarily unavailable under thermal policy")
                 connection.execute(
                     "UPDATE instances SET status = ?, status_reason = ?, updated_at = ? WHERE id = ?",
                     (target, f"{command_prefix}_requested", now, instance_id),
@@ -4718,6 +4805,7 @@ class Orchestrator:
                     "SELECT * FROM hosts ORDER BY host_id"
                 ).fetchall()
             ]
+            observed_at = utc_now()
             gpus = [
                 {
                     "uuid": row["gpu_uuid"],
@@ -4757,7 +4845,8 @@ class Orchestrator:
                     ),
                     "last_seen": utc_iso(row["last_seen"]),
                     "state": row["state"],
-                    "commercial_qualified": bool(row["commercial_qualified"]),
+                    "commercial_qualified": bool(row["commercial_qualified"]) and thermal.admitted(topology,observed_at),
+                    "thermal": thermal.projection(topology["thermal"],observed_at) if "thermal" in topology else None,
                     "qualification_reason": row["qualification_reason"],
                     "operator_quarantine": bool(row["operator_quarantine"]),
                     "operator_quarantine_reason": row[
@@ -4783,7 +4872,7 @@ class Orchestrator:
                         "width_current": row["pcie_width_current"],
                         "width_max": row["pcie_width_max"],
                     },
-                    "topology": json.loads(row["topology_json"] or "{}"),
+                    "topology": thermal.topology_only(topology),
                     "accepted_shares": row["accepted_shares"],
                     "rejected_shares": row["rejected_shares"],
                     "instance_id": row["instance_id"],
@@ -4811,6 +4900,7 @@ class Orchestrator:
                     ORDER BY g.host_id, g.gpu_uuid
                     """
                 ).fetchall()
+                for topology in [json.loads(row["topology_json"] or "{}")]
             ]
             instances = [
                 self.scheduler.get_instance_in_connection(connection, row["id"])

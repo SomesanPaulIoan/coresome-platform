@@ -20,6 +20,7 @@ from .common import (
     validate_ssh_public_key,
 )
 from .database import Database
+from .thermal_policy import admitted, topology_only
 from .included_resources import (
     GIB,
     MIN_WORKSPACE_GIB,
@@ -1099,6 +1100,7 @@ class Scheduler:
             """,
             params,
         ).fetchall()
+        rows = [row for row in rows if admitted(json.loads(row["topology_json"] or "{}"), now)]
         if effective_at(self.config, now):
             # Placement checks the complete host row and the storage ledger.
             return rows
@@ -1648,7 +1650,7 @@ class Scheduler:
                     "host_id": gpu["host_id"],
                     "model": gpu["model"],
                     "vram_mb": gpu["vram_mb"],
-                    "topology": json.loads(gpu["topology_json"] or "{}"),
+                    "topology": topology_only(json.loads(gpu["topology_json"] or "{}")),
                 }
                 for gpu in gpus
             ],

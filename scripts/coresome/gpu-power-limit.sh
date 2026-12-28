@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+if [[ -f /etc/coresome/thermal-enabled ]]; then
+  cd /opt/coresome/current
+  exec /usr/bin/python3 -B -m coresome.thermal_host boot
+fi
+
 config=${CORESOME_GPU_CONFIG:-/etc/coresome/mining-gpus.tsv}
 waited=0
 
