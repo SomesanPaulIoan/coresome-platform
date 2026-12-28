@@ -306,9 +306,20 @@ def _restore(q, source, body, manifest, total, inspect):
     if not isinstance(scenes, list) or not 1 <= len(scenes) <= 30 or not all(isinstance(s, dict) for s in scenes):
         raise ValueError("Invalid scene list.")
     canvas = project.get("canvas")
-    if not isinstance(canvas, dict) or caps.studio_resolution(canvas, q.model) != canvas:
+    if not isinstance(canvas, dict) or caps.studio_resolution(canvas, manifest["model"]) != canvas:
         raise ValueError("Native canvas or frame rate differs. Keep the original and choose a matching workspace.")
     notices = []
+    # The editor's default for *new* scenes is independent of every saved take.
+    # Compare both renderers' complete canvas contracts except for that preference.
+    destination = caps.studio_resolution({k:v for k,v in canvas.items() if k != "length"}, q.model)
+    if {**canvas, "length":destination["length"]} != destination:
+        raise ValueError("Native canvas or frame rate differs. Keep the original and choose a matching workspace.")
+    allowed = next(item["frames"] for item in caps.capability(q.model, studio=True)["native_sizes"]
+                   if tuple(item["size"]) == (canvas["width"], canvas["height"]))
+    if canvas["length"] not in allowed:
+        notices.append(f"New scenes default to {destination['length']} frames here instead of {canvas['length']}. "
+                       "Saved scene lengths and media stay unchanged.")
+        project["canvas"] = canvas = destination
     used = set()
 
     def asset(index, kind):

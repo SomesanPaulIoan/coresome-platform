@@ -537,6 +537,10 @@ class CreatorQueue:
             project_id = body.get("id")
             if project_id:
                 project = self._editable_project(body)
+                # Verify legacy fingerprints against the persisted scene before
+                # editing its script. Never bless an already changed visual.
+                if any(s.get("job_id") and s.get("narration_text") for s in project["scenes"]):
+                    self._project_states(project, migrate=True)
             else:
                 if self.db.execute("SELECT count(*) FROM projects").fetchone()[0] >= MAX_PROJECTS:
                     raise ValueError("This workspace reached the video project limit.")
@@ -708,9 +712,11 @@ class CreatorQueue:
             result["continue_from"] = prior
         return result
 
-    def _revision(self, project, scene, prior):
+    def _revision(self, project, scene, prior, *, legacy=False):
         values = {key: value for key, value in scene.items() if key not in
                   ("job_id", "caption", "caption_start_ms", "caption_end_ms")}
+        if not legacy:
+            values.pop("narration_text", None)
         parts = [project["canvas"], values, prior]
         if project.get("visual_guide"):
             parts.append(project["visual_guide"])
@@ -718,14 +724,20 @@ class CreatorQueue:
             parts.append({"characters": project["characters"]})
         return hashlib.sha256(json_value(parts).encode()).hexdigest()
 
-    def _project_states(self, project):
+    def _project_states(self, project, *, migrate=False):
         states = []
         prior = None
         prior_stale = False
         for scene in project["scenes"]:
             connects = scene["reference_strategy"] == "previous_frame"
             job = self._get(scene["job_id"]) if scene.get("job_id") else None
-            expected = self._revision(project, scene, prior if connects else None)
+            reference = prior if connects else None
+            expected = self._revision(project, scene, reference)
+            if (job and scene.get("narration_text") and job["settings"].get("revision") != expected
+                    and job["settings"].get("revision") == self._revision(project, scene, reference, legacy=True)):
+                job["settings"]["revision"] = expected
+                if migrate:
+                    self._put(job)
             stale = bool(job and (job["settings"].get("revision") != expected or (connects and prior_stale)))
             states.append({"job": job, "stale": stale})
             prior = scene.get("job_id")

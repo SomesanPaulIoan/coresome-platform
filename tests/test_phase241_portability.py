@@ -180,6 +180,39 @@ class PortableTest(unittest.TestCase):
             transfer.restore(self.target,body,inspect=True)
         self.assertFalse(self.target.snapshot()["projects"])
 
+    def test_only_new_scene_default_can_change_during_import(self):
+        project = self.project()
+        project["canvas"]["length"] = 81
+        saved = self.source.save_project(dict(project, request_id=uid()))
+        _, body = self.deliver(saved)
+        review = transfer.restore(self.target, body, inspect=True)
+        self.assertIn("New scenes default to 49 frames here instead of 81.", " ".join(review["notices"]))
+        self.assertFalse(self.target.snapshot()["projects"])
+        restored = self.target.project(transfer.restore(self.target, body)["id"])
+        self.assertEqual(restored["canvas"], dict(saved["canvas"], length=49))
+        self.assertEqual(restored["scenes"][0]["length"], 49)
+        self.assertEqual(self.source.project(saved["id"])["canvas"]["length"], 81)
+
+    def test_script_edit_keeps_new_and_verified_legacy_video_without_requeue(self):
+        for legacy in (False, True):
+            project = self.project()
+            def generate(p):
+                return self.source.generate_project(dict(request_id=uid(), id=p["id"], version=p["version"]))
+            generate(project)
+            job = self.source._take()
+            saved = self.source._project(project["id"])
+            if legacy:
+                job["settings"]["revision"] = self.source._revision(saved, saved["scenes"][0], None, legacy=True)
+            self.source._finish(job, "completed")
+            self.assertFalse(self.source.project(saved["id"])["scenes"][0]["stale"])
+            saved["scenes"][0]["narration_text"] = "New voiceover"
+            updated = self.source.save_project(dict(saved, request_id=uid()))
+            self.assertFalse(self.source.project(saved["id"])["scenes"][0]["stale"])
+            self.assertEqual(generate(updated)["jobs"], [])
+            updated["scenes"][0]["camera"] = "Rise above the trees"
+            self.source.save_project(dict(updated, request_id=uid()))
+            self.assertTrue(self.source.project(saved["id"])["scenes"][0]["stale"])
+
     @unittest.skipUnless(av,"PyAV and Pillow are required for full media testing")
     def test_qualified_sample_survives_t2v_to_i2v_and_extension_without_generation(self):
         p=self.project()
