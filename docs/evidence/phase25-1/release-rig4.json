@@ -1,0 +1,23 @@
+{
+  "rig": "rig4",
+  "source": "f369a1b8691526d2404d415f020da958ac471673",
+  "release": "0.4.53-power-rig4",
+  "baseline": "0.4.52-playground-blackwell",
+  "archive_sha256": "b515de506ff7d6912eb46b5510fca5422aee289f05005a1bc5cd4f5070d5b919",
+  "changed_sha256": {
+    "coresome/__init__.py": "5f686882726c32b81795e56e70ed922856929d53ef5a1a8932e19ceca308b03a",
+    "coresome/agent.py": "eb3fcf2635b51203593e0e6707296091564fc848e93f656933f56bb49a06564b",
+    "coresome/workloads.py": "dbc3b7b4639d89e325ae38adf597216182aac86bc8e7a25326c817b82fe8067b",
+    "coresome/power_profiles.py": "3d0fcc6f1319d48ef29009d99969e94dba1f27cacd4a7ed49b5584e842157678"
+  },
+  "activated": true,
+  "backup": {
+    "verified_at": "2026-12-28T17:29:31Z",
+    "backup_sha256": "c48ec772425e92fb398158a750f25e50e7ba7b5f4731cf10b5954a07ce20896f",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "agent_online": true,
+  "uninterrupted_miners": 5,
+  "power_limits_unchanged": true
+}
