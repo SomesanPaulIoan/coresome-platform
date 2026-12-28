@@ -21,6 +21,7 @@ BEFORE = {
     "commercial/inference.py": "5fc4ab515bd7e6bae53d9ee43490e23101fe4979aef115c303fc59b0b020ecb9",
     "coresome/inference_profiles.py": "be9a5cf8c6fb5ef16f892eb5c729f8f3dd00e06c987d25820762d355cb5143d8",
     "gateway/server.py": "ff9ace7a71bf397cefb92e3ea754190baf8d0fecc85e71bba74a2c34b70ab5ca",
+    "gateway/inference.py": "e068eddfea572f0db36f481f2e4148d7f80ae92ad41b64171a7d07d16f7ced7d",
 }
 
 
@@ -76,7 +77,7 @@ def install(revision, *, check):
     web_name, workspace_name = "phase243-web-"+revision, "phase243-workspace-"+revision
     previous = commercial.install_release(ROOT, web_name, activate=False, retain_assets=True,
         backend_overlay=tuple(name for name in BEFORE if not name.startswith("gateway/")))
-    GATEWAY.GATEWAY_FILES = ("gateway/server.py", "coresome/inference_profiles.py")
+    GATEWAY.GATEWAY_FILES = ("gateway/server.py", "gateway/inference.py", "coresome/inference_profiles.py")
     old, candidate = GATEWAY.install_gateway(ROOT, workspace_name)
     if (Path(previous["previous"]).name, old.name) != (WEB, WORKSPACE) or workspace.protected_state() != before:
         raise RuntimeError("State changed during staging.")

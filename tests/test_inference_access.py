@@ -214,6 +214,13 @@ class GatewayTransportTests(unittest.TestCase):
         gateway._release("deployment-a", "account-a", True)
         gateway._reserve("deployment-a", "account-a", True)
 
+    def test_gateway_requires_independent_account_and_profile_selection(self):
+        complete = dict(enabled=True, allow_account_ids=["account"], managed_profiles=[PROFILE_ID])
+        for invalid in ({"enabled": True}, {**complete, "allow_account_ids": "account"},
+                        {**complete, "managed_profiles": []}, {**complete, "managed_profiles": ["unknown"]},
+                        {**complete, "allow_account_ids": [None]}, {**complete, "enabled": False}):
+            self.assertFalse(InferenceGateway({"inference_api": invalid}, None, None).enabled)
+
     def test_openai_models_and_real_http_stream_through_gateway(self):
         # The subprocess is a deterministic engine transport fixture. This test
         # exercises real HTTP framing and pipes without allocating a GPU.
@@ -246,7 +253,8 @@ sys.stdout.buffer.write(b"HTTP/1.1 200 OK\r\nContent-Type: " + kind + b"\r\nCont
             inference_usage=lambda record: stats.append(dict(record)),
         )
         lease = SimpleNamespace(command_argv=lambda: [sys.executable, "-c", program])
-        gateway = InferenceGateway({"inference_api": {"enabled": True}}, commercial,
+        gateway = InferenceGateway({"inference_api": {"enabled": True, "allow_account_ids":["account"],
+                                                      "managed_profiles":[PROFILE_ID]}}, commercial,
                                    SimpleNamespace(acquire=lambda *_, **_options: lease))
         class Handler(BaseHTTPRequestHandler):
             def log_message(self, *_):
@@ -274,6 +282,13 @@ sys.stdout.buffer.write(b"HTTP/1.1 200 OK\r\nContent-Type: " + kind + b"\r\nCont
                 headers = {"Authorization": "Bearer cs_inf_" + "a" * 43, "Content-Type": "application/json"}
                 with_http = http.client.HTTPConnection(*server.server_address, timeout=5)
                 try:
+                    for mismatch in ({"account_id":"other"}, {"profile_id":"vllm-qwen3-32b-awq"}):
+                        with patch.dict(auth, mismatch):
+                            with_http.request("GET", url + "/models", headers=headers)
+                            denied = with_http.getresponse()
+                            self.assertEqual(denied.status, 401)
+                            denied.read()
+                            self.assertFalse(stats)
                     with_http.request("GET", url + "/models", headers=headers)
                     models = with_http.getresponse()
                     self.assertEqual(models.status, 200)

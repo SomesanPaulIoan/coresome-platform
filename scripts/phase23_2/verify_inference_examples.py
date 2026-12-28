@@ -70,7 +70,8 @@ def main():
 
     commercial = SimpleNamespace(inference_authorize=authorize, inference_usage=lambda _result: None)
     lease = SimpleNamespace(command_argv=lambda: [sys.executable, "-c", ENGINE])
-    runtime = InferenceGateway({"inference_api": {"enabled": True}}, commercial,
+    runtime = InferenceGateway({"inference_api": {"enabled": True, "allow_account_ids":[auth["account_id"]],
+                                                  "managed_profiles":[auth["profile_id"]]}}, commercial,
                                SimpleNamespace(acquire=lambda *_args, **_kwargs: lease))
 
     class Handler(BaseHTTPRequestHandler):

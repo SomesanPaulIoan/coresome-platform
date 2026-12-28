@@ -123,7 +123,11 @@ def _generated_content(event):
 class InferenceGateway:
     def __init__(self, config, commercial, leases):
         settings = config.get("inference_api", {})
-        self.enabled = settings.get("enabled") is True
+        accounts = settings.get("allow_account_ids")
+        profiles = settings.get("managed_profiles")
+        self.accounts = frozenset(a for a in accounts if isinstance(a, str) and a) if isinstance(accounts, list) else frozenset()
+        self.profiles = frozenset(name for name in PROFILES if name in profiles) if isinstance(profiles, list) else frozenset()
+        self.enabled = bool(settings.get("enabled") is True and self.accounts and self.profiles)
         self.commercial = commercial
         self.leases = leases
         self.slots = threading.BoundedSemaphore(min(8, max(1, int(settings.get("global_concurrency", 4)))))
@@ -254,9 +258,10 @@ class InferenceGateway:
         status = authorization.get("status")
         if status != 200:
             raise InferenceError(status if status in {401, 402, 403, 409} else 503)
-        profile = PROFILES.get(authorization.get("profile_id"))
-        if profile is None:
-            raise InferenceError(503)
+        if (authorization.get("account_id") not in self.accounts
+                or authorization.get("profile_id") not in self.profiles):
+            raise InferenceError(401)
+        profile = PROFILES[authorization["profile_id"]]
         payload = self._request_body(handler, handler.command == "POST")
         stream = include_usage = False
         if payload:
