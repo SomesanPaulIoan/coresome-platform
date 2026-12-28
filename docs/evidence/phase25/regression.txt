@@ -1,0 +1,7 @@
+----------------------------------------------------------------------
+Ran 656 tests in 289.268s
+
+OK
+Built 41 public documentation articles in 9 categories.
+Validated 41 articles, 338 headed sections, 41 search records and 86 sitemap URLs.
+Validated documentation code examples: 62 blocks (bash=45, display-only=5, javascript=2, json=4, python=6).

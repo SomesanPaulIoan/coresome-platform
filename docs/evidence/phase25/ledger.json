@@ -1,0 +1,48 @@
+{
+  "samples": [
+    {
+      "suite": "switch",
+      "host": "rig2",
+      "gpus": 4,
+      "hourly_usd": 1.4,
+      "ready_seconds": 598.9817607402802,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.232937
+    },
+    {
+      "suite": "switch",
+      "host": "rig2",
+      "gpus": 4,
+      "hourly_usd": 1.4,
+      "ready_seconds": 290.6947329044342,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.113048
+    },
+    {
+      "suite": "music",
+      "host": "rig2",
+      "gpus": 1,
+      "hourly_usd": 0.35,
+      "ready_seconds": 68.02663397789001,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.006614
+    },
+    {
+      "suite": "switch",
+      "host": "rig3",
+      "gpus": 5,
+      "hourly_usd": 1.35,
+      "ready_seconds": 894.205465555191,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.335327
+    }
+  ],
+  "total_ready_seconds": 1851.9085931777954,
+  "equivalent_usd": 0.687926,
+  "customer_charges_usd": 0,
+  "scope": "Internal scheduler probes only. Dedicated browser QA credit is reconciled separately."
+}

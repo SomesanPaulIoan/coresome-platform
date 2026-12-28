@@ -1,0 +1,93 @@
+{
+  "attempts": [
+    {
+      "production": true,
+      "candidate_editor": false,
+      "launches": 1,
+      "rate": 0.35,
+      "signed": true,
+      "model": "comfyui-video-wan22-ti2v-5b",
+      "failed_stage": "provision",
+      "final_state": "FAILED",
+      "reconcile_required": true
+    },
+    {
+      "production": true,
+      "candidate_editor": false,
+      "launches": 1,
+      "rate": 0.35,
+      "signed": true,
+      "model": "comfyui-video-wan22-ti2v-5b",
+      "provision_wait_seconds": 92,
+      "project_saved": true,
+      "failed_stage": "generation",
+      "final_state": "TERMINATED",
+      "open_usage_usd": 0,
+      "internal_credit_delta_usd": 0.00555472,
+      "logout": true
+    },
+    {
+      "production": true,
+      "candidate_editor": false,
+      "launches": 1,
+      "rate": 0.35,
+      "signed": true,
+      "model": "comfyui-video-wan22-ti2v-5b",
+      "provision_wait_seconds": 83,
+      "project_saved": true,
+      "generation_accepted": true,
+      "generation_wait_seconds": 44,
+      "decoded": true,
+      "stop_wait_seconds": 21,
+      "start_wait_seconds": 90,
+      "project_and_media_restored": true,
+      "final_state": "TERMINATED",
+      "open_usage_usd": 0,
+      "internal_credit_delta_usd": 0.00943428,
+      "logout": true
+    }
+  ],
+  "review": "The initial failed provisioning hit a lifecycle fence. Read-only reconciliation verified released storage and no usage. The next test raced project saving. The last run waited for the save confirmation and passed.",
+  "usage_latest_first": [
+    {
+      "status": "TERMINATED",
+      "ready": true,
+      "storage": "RELEASED",
+      "gpu_seconds": 97.038,
+      "intervals": [
+        {
+          "seconds": 23.645649909973145,
+          "gpus": 1,
+          "closed": true
+        },
+        {
+          "seconds": 73.39272260665894,
+          "gpus": 1,
+          "closed": true
+        }
+      ]
+    },
+    {
+      "status": "TERMINATED",
+      "ready": true,
+      "storage": "RELEASED",
+      "gpu_seconds": 57.134,
+      "intervals": [
+        {
+          "seconds": 57.134273529052734,
+          "gpus": 1,
+          "closed": true
+        }
+      ]
+    },
+    {
+      "status": "FAILED",
+      "ready": false,
+      "storage": "RELEASED",
+      "gpu_seconds": 0.0,
+      "intervals": []
+    }
+  ],
+  "qa_credit_delta_usd": 0.014989,
+  "customer_funds_spent": 0
+}

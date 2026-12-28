@@ -1,0 +1,35 @@
+{
+  "loopback": true,
+  "inputs": "Separate internal 5 \u00d7 RTX 5080 video and single RTX 4090 audio canaries. Browser edit and export, without sign-in.",
+  "video": {
+    "frames": 212,
+    "fps": 24,
+    "width": 1920,
+    "height": 1080,
+    "errors": []
+  },
+  "audio": {
+    "audio_seconds": 8.853333333333333,
+    "video_seconds": 8.833333333333334,
+    "peak": 0.6477068066596985
+  },
+  "timeline": {
+    "times": [
+      {
+        "elapsed_ms": 149,
+        "clock": "00:11.91 / 00:15.00"
+      },
+      {
+        "elapsed_ms": 597,
+        "clock": "00:27.33 / 00:30.41"
+      },
+      {
+        "elapsed_ms": 4008,
+        "clock": "03:01.50 / 03:04.58"
+      }
+    ],
+    "left": 10596,
+    "visible_clips": 8,
+    "scroll_retained": true
+  }
+}
