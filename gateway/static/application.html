@@ -445,6 +445,118 @@
       .creator-shell .billable-note {margin:0}
     }
   </style>
+  <style>
+    body.cut-room {font-size:13px}
+    .cut-room header {min-height:48px;height:48px;position:static;padding:0 16px}
+    .cut-room .studio-page {width:100%;max-width:none;padding:0;margin:0;gap:0}
+    .cut-room :is(.studio-hero,#workspace-jumps,.creation-head,#creator-shell>.creator-switch,#creator-shell>.tool-rail,#creator-shell>.creator-workspace,#creator-shell>.billable-note) {display:none!important}
+    .cut-room .studio-page :is(.studio-layout,.studio-main,#create-view,#controls,#creator-shell) {display:block;min-width:0;width:100%;max-width:none;margin:0;padding:0;border:none}
+    .cut-room .cut {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(350px,1fr) clamp(218px,31vh,395px) auto;height:calc(100dvh - 48px);min-height:740px;background:var(--bg);color:var(--text);font-size:13px;overflow:hidden}
+    .cut [hidden] {display:none!important}
+    .cut :is(button,input,select,textarea):focus-visible {outline:2px solid var(--blue);outline-offset:2px}
+    .cut-room .cut :is(button,input,select,textarea) {font-size:12px;min-height:32px;padding:6px 9px;border-radius:6px;max-width:100%;min-width:0}
+    .cut-room .cut label,.cut-room .cut small,.cut-room .cut p {font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+    .cut small,.cut p,.cut-cost,.cut-detail {color:var(--muted)}
+    .cut-room .cut button {font-weight:550;white-space:nowrap}
+    .cut-room .cut button:not(:disabled):hover {border-color:var(--blue)}
+    .cut :is(.cut-bar,.cut-nav,.cut-transport,.cut-tools) {display:flex;align-items:center;gap:6px;padding:6px 10px;overflow:auto;scrollbar-width:thin}
+    .cut :is(.cut-bar,.cut-nav,.cut-tools)>* {flex:none}
+    .cut-bar {background:var(--surface);border-bottom:1px solid var(--border)}
+    .cut-bar>label,.cut-tools>label,.cut-track label {display:flex;font-size:0!important;align-items:center}
+    .cut-bar>label input {font-weight:650;width:clamp(115px,20vw,320px)}
+    .cut-bar .cut-cost {margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums}
+    .cut #creator-save-state {font-size:11px;margin:0;white-space:nowrap}
+    .cut-nav {border-bottom:1px solid var(--border)}
+    .cut-room .cut-nav button,.cut-room .cut-tools button,.cut-room .cut-transport button {background:transparent;border-color:transparent;color:var(--muted)}
+    .cut-room .cut-nav button[aria-pressed=true] {background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue);border-color:transparent}
+    .cut-desk {display:grid;grid-template-columns:clamp(265px,23vw,370px) minmax(0,1fr) clamp(220px,19vw,300px);min-height:0;grid-row:4}
+    .cut-left,.cut-inspector {background:var(--surface);overflow:auto;min-width:0;scrollbar-width:thin;overscroll-behavior:contain}
+    .cut-left {border-right:1px solid var(--border)}
+    .cut-inspector {border-left:1px solid var(--border)}
+    .cut-fields,.cut-export[open] {display:flex;flex-direction:column;gap:12px;padding:14px;min-width:0}
+    .cut-fields>* {flex:none;min-width:0}
+    .cut-fields textarea {min-height:82px;resize:vertical;font-size:13px!important}
+    .cut-fields :is(.panel,.cut-fields) {padding:0;border:0}
+    .cut-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .cut-fields label:has(input[type=checkbox]),.cut-export label:has(input[type=checkbox]) {display:flex;align-items:center;gap:8px}
+    .cut-fields input[type=checkbox],.cut-export input[type=checkbox] {width:16px}
+    .cut-room .cut #creator-project {min-height:0;max-height:none;overflow:visible}
+    .cut-left :is(.row,.creator-actions) {display:flex;flex-wrap:wrap}
+    .cut-left :is(.row,.creator-actions)>* {min-width:0;flex:1 1 98px}
+    .cut-room .cut-left button {white-space:normal;overflow-wrap:anywhere}
+    .cut .cut-monitor {display:flex;min-width:0;min-height:0;flex-direction:column;align-items:center;gap:6px;padding:12px 14px}
+    .cut-frame {display:grid;place-items:center;flex:1;min-height:0;position:relative;background:#05070c;width:100%;border-radius:8px;overflow:hidden}
+    .cut-frame canvas {display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+    .cut-frame.guides:after {content:"";position:absolute;inset:10%;border:1px dashed #ffffff80}
+    .cut-empty {display:grid;gap:4px;text-align:center;color:#a8b7cc;z-index:1;padding:20px;max-width:320px}
+    .cut-empty strong {color:#eef2fa;font-size:18px}
+    .cut-transport {max-width:100%;flex-shrink:0}
+    .cut-time {font:12px monospace;white-space:nowrap}
+    .cut-timeline {grid-row:5;display:flex;flex-direction:column;overflow:hidden;border-top:1px solid var(--border);background:var(--surface)}
+    .cut-tools {flex-shrink:0}
+    .cut-tools label {margin-left:auto}
+    .cut-tools input {width:110px}
+    .cut-scroll {flex:1;overflow:auto;position:relative;overflow-anchor:none;overscroll-behavior:contain}
+    .cut-strip {position:relative;min-height:100%}
+    .cut-ruler {position:sticky;top:0;background:var(--soft);height:24px;z-index:4;cursor:crosshair;touch-action:none}
+    .cut-ruler span {position:absolute;font:10px/24px monospace;color:var(--muted);padding-left:4px;border-left:1px solid var(--border)}
+    .cut-lane {position:relative;height:46px;background:var(--bg);border-bottom:1px solid var(--border)}
+    .cut-track {position:sticky;left:0;display:flex;align-items:center;flex-wrap:wrap;z-index:3;height:100%;width:100px;border-right:1px solid var(--border);background:var(--surface);padding:1px 5px}
+    .cut-room .cut-track button {padding:1px 5px;border:none;min-height:20px;font-size:11px}
+    .cut-room .cut-track [aria-pressed=true] {background:var(--blue);color:var(--bg)}
+    .cut-room .cut-track input {width:76px;padding:0;min-height:14px;height:14px}
+    .cut-room .cut button.cut-clip {position:absolute;top:3px;height:38px;display:flex;max-width:none;gap:4px;align-items:center;padding:0 5px;min-width:2px;white-space:nowrap;overflow:hidden;touch-action:none;background:#154e58;color:#ecfeff;border:1px solid #3e9291;text-align:left;cursor:grab}
+    .cut-room .cut :is([data-track=video],[data-track=overlay]) .cut-clip {background:#214a87;border-color:#4884d5}
+    .cut-room .cut :is([data-track=title],[data-track=caption]) .cut-clip {background:#583f84;border-color:#9473cc}
+    .cut .cut-clip[aria-pressed=true] {outline:2px solid #e6b95a;outline-offset:-1px;z-index:2}
+    .cut-clip span {position:relative;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+    .cut-clip img {height:32px;width:50px;object-fit:cover;pointer-events:none}
+    .cut-wave,.cut-overlap {position:absolute;inset:0;width:100%;height:100%;opacity:.48;pointer-events:none}
+    .cut-overlap {background:linear-gradient(to bottom right,transparent 48%,white 50%,transparent 52%)}
+    .cut-head {position:absolute;top:0;bottom:0;border-left:2px solid #ff8569;z-index:5;pointer-events:none}
+    .cut-head:before {content:"";position:absolute;top:0;left:-6px;border:5px solid transparent;border-top:9px solid #ff8569}
+    .cut-detail {grid-row:6;padding:3px 12px;border-top:1px solid var(--border);font-size:11px}
+    .cut-notices {grid-row:3;max-height:105px;overflow:auto}
+    .cut-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px}
+    .cut-grid.list {grid-template-columns:1fr}
+    .cut-asset {display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px;border:1px solid var(--border);border-radius:9px;overflow-wrap:anywhere}
+    .cut-asset :is(img,audio),.cut-handoff img {width:100%;max-height:130px;object-fit:contain}
+    .cut-export {max-height:85dvh;overflow:auto}
+    .cut-transport label {font-size:0!important}
+    .cut-room .cut .cut-transport select {padding:2px 6px;max-width:72px}
+    .cut-inspect-toggle {display:none}
+    .cut-left,.cut-inspector {scrollbar-gutter:stable}
+    .cut-room .cut .cut-nav button:focus-visible {outline-offset:-2px}
+    @media(max-width:1020px) {
+      .cut-desk {grid-template-columns:255px minmax(0,1fr)}
+      .cut-desk:not(.show-inspector) .cut-inspector,.cut-desk.show-inspector .cut-left {display:none}
+      .cut-inspect-toggle {display:inline-flex}
+      .cut-inspector {grid-row:1;grid-column:1}
+      .cut-desk .cut-monitor {grid-column:2}
+      .cut-room .cut .cut-transport {flex-wrap:wrap;justify-content:center;gap:2px}
+      .cut-fields {padding:10px}
+      .cut-cost {max-width:230px}
+    }
+    @media(max-width:800px) {
+      .cut-room .cut {height:auto;min-height:0;grid-template-rows:auto auto auto auto 268px auto}
+      .cut-desk {display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+      .cut .cut-monitor {grid-row:1;grid-column:1;min-height:230px;padding:8px}
+      .cut .cut-inspector {grid-row:2;grid-column:1}
+      .cut-room .cut .cut-nav button {padding:6px 8px}
+      .cut-frame {min-height:180px;aspect-ratio:16/9;max-height:36vh}
+      .cut-left,.cut-inspector {border:0;max-height:330px;border-bottom:1px solid var(--border)}
+      .cut-room .cut-inspector:has(.cut-fields>small:only-of-type) {max-height:240px}
+      .cut-room .cut :is(button,select,input) {min-height:38px}
+      .cut-room .cut-track :is(button,input) {min-height:17px}
+      .cut-bar {flex-wrap:wrap}
+      .cut-bar .cut-cost {order:4;max-width:100%;margin-left:0;flex:1 0 100%}
+      .cut-room .cut-nav {padding-inline:6px}
+      .cut-room .cut .cut-transport {padding:0}
+      .cut-room .cut .cut-transport button {padding:5px}
+      .cut-room .cut-inspector .cut-fields {gap:7px}
+    }
+    @media(prefers-reduced-motion:reduce) {.cut * {transition:none!important;animation:none!important}}
+  </style>
 </head>
 <body>
   <header>
@@ -977,6 +1089,7 @@
       </aside>
     </div>
   </main>
+  <script src="./creator-editor.js" defer></script>
   <script src="./creator-studio.js" defer></script>
   <script src="./application.js" defer></script>
 </body>

@@ -2315,6 +2315,9 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == base + "/application-theme-init.js":
                 self._serve_application_asset("application-theme-init.js")
                 return
+            if parsed.path == base + "/creator-editor.js":
+                self._serve_application_asset("creator-editor.js")
+                return
             if parsed.path == base + "/creator-studio.js":
                 self._serve_application_asset("creator-studio.js")
                 return

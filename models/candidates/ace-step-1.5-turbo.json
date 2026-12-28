@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "cache_id": "ace-step-1.5-turbo",
+  "model_id": "Comfy-Org/ACE-Step-1.5",
+  "revision": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+  "visibility": "public",
+  "requires_token": false,
+  "license": {
+    "spdx": "Apache-2.0",
+    "redistribution_allowed": true,
+    "reviewed_by": "Coresome platform engineering",
+    "source": "https://huggingface.co/Comfy-Org/ACE-Step-1.5/tree/371bb1680f8c88d8c1083f6ffb6330d3d55bff76"
+  },
+  "manifest_budget_gib": 10,
+  "total_bytes": 10025478736,
+  "files": [
+    {
+      "path": "checkpoints/ace_step_1.5_turbo_aio.safetensors",
+      "remote": "checkpoints/ace_step_1.5_turbo_aio.safetensors",
+      "sha256": "67b0f43aa5c51c840bd0228e6a935d8ff416ec87e5df2fc0637da17a561252bc",
+      "size_bytes": 10025478736
+    }
+  ]
+}

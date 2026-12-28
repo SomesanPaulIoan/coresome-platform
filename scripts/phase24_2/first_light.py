@@ -115,7 +115,7 @@ emit({"visible_gpu_ids": list(peak), "driver_peak_mib_c_w": list(peak.values()),
 
 
 def run(scope, script, label, timeout, output, *, workload_runner=None, campaign="phase242", creator_portability=False):
-    if campaign not in ("phase242", "phase243"):
+    if campaign not in ("phase242", "phase243", "phase25"):
         raise ValueError("Unrecognized internal qualification campaign.")
     narrator = scope.model_id == caps.WAN_SCOPE
     image_id = caps.VOICE_IMAGE if narrator else scope.image_id
@@ -147,9 +147,14 @@ def run(scope, script, label, timeout, output, *, workload_runner=None, campaign
         # Phase 24.3 has its own confirmed $21.985417 ceiling and separate $4 per-host sublimits.
         if scope.host not in ("rig2", "rig3"):
             raise ValueError("This host has no campaign allowance.")
+        # Phase 25 has independent owner authorization. Bound each canary
+        # and reconcile closed usage before starting another on that host.
+        cap = 25 if campaign == "phase25" else 4
+        if campaign == "phase25" and not 0 < timeout <= 2400:
+            raise ValueError("Check the Phase 25 canary deadline.")
         previous = [i for i in previous if "-" + scope.host + "-" in i["name"]]
         if (any(i["stopped_at"] is None for i in previous)
-                or (sum(float(i["billable_seconds"]) for i in previous) + timeout + 900) * 1.62 > 4 * 3600):
+                or (sum(float(i["billable_seconds"]) for i in previous) + timeout + 900) * 1.62 > cap * 3600):
             raise RuntimeError("Reconcile open intervals or the qualification budget first.")
         output.mkdir(mode=0o700)
         with tempfile.TemporaryDirectory(prefix="coresome-first-light-") as directory:
@@ -183,7 +188,10 @@ def run(scope, script, label, timeout, output, *, workload_runner=None, campaign
                   closed_intervals=len(own), exact_gpu_scope=True)
     for name, (digest, encoded) in work.pop("artifacts").items():
         data = base64.b64decode(encoded, validate=True)
-        if name not in ("sample.mp4", "last.png", "master.mp4", "extension-5.mp4", "extension-10.mp4") or hashlib.sha256(data).hexdigest() != digest:
+        allowed = {"sample.mp4", "last.png", "master.mp4", "extension-5.mp4", "extension-10.mp4"}
+        if campaign == "phase25" and label in ("music", "switch"):
+            allowed.add("music.wav")
+        if name not in allowed or hashlib.sha256(data).hexdigest() != digest:
             raise RuntimeError("Unexpected media or checksum.")
         (output / name).write_bytes(data)
         work.setdefault("sha256", {})[name] = digest

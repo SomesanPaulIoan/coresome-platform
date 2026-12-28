@@ -111,6 +111,14 @@ def runtime_config(host, spec):
     if (scope in VIDEO_SCOPES and contract.get("creator_portability") is True
             and contract.get("gpu_count") == scope.count):
         config["creator_portability"] = True
+    if scope in SWITCHING_RELEASES and contract.get("gpu_count") == scope.count:
+        config["creator_models"] = [scope.renderer, *SWITCHING_RELEASES[scope]]
+    if scope in MUSIC_RELEASES and contract.get("gpu_count") == scope.count:
+        cache_id, revision, digest = MUSIC_RELEASES[scope]
+        if (contract.get("registry_digest") == digest and any(
+                mount.get("cache_id") == cache_id and mount.get("revision") == revision
+                for mount in spec.get("model_cache_mounts", ()))):
+            config["creator_music"] = revision
     if scope.renderer != STUDIO_MODELS.get(scope.model_id, scope.renderer):
         config["creator_model"] = scope.renderer
     return config
@@ -271,3 +279,53 @@ def studio_resolution(body, model=WAN):
         output = preset["output"]
     return {"aspect": preset_id, "width": width, "height": height, "length": length,
             "output_width": output[0], "output_height": output[1], "fps": profile["fps"]}
+
+
+# Additional renderer grants are made only on a specific verified StudioScope.
+# A matching GPU count or the mere presence of weights never grants access.
+SWITCHING_RELEASES: dict[StudioScope, tuple[str, ...]] = {}
+MUSIC_RELEASES: dict[StudioScope, tuple[str, str, str]] = {}
+CACHE_BYTES = {WAN_CACHE[0]: 18144966705, A14B_CACHE: 28841662582, I2V_WEIGHTS[0]: 35579207879}
+
+
+def workspace_models(primary, config):
+    scope = next((s for s in VIDEO_SCOPES if s.renderer == primary), None)
+    if scope is None:
+        raise ValueError("This Studio runtime has no qualified video profile.")
+    extra = SWITCHING_RELEASES.get(scope, ())
+    if config.get("creator_models") != list((primary, *extra)):
+        return (primary,)
+    return (primary, *extra)
+
+
+def model_registry(primary, models, ready):
+    scope = next(s for s in VIDEO_SCOPES if s.renderer == primary)
+    rows = []
+    for model in models:
+        controls = capability(model, studio=True)
+        weights = (WAN_CACHE,) if model == WAN else (I2V_WEIGHTS,) if model == creator_wan_i2v.MODEL else scope.caches
+        rows.append({
+            **controls, "id": model, "version": "2.2", "license": "Apache-2.0",
+            "runtime": "ComfyUI" if model == WAN else "Wan FP8 worker",
+            "text_to_video": not controls.get("image_required", False),
+            "continuation": controls["image_conditioning"], "video_conditioning": False, "audio": False,
+            "reference_frames": ["first", "last"] if controls["image_conditioning"] else [],
+            "gpu": scope.gpu, "gpu_count": scope.count, "memory_mb": scope.memory_mb,
+            "weights": dict(weights), "cache_bytes": sum(CACHE_BYTES[k] for k, _ in weights),
+            "cache_ready": ready(model),
+        })
+    return rows
+
+
+def catalog_workspace(host, gpu_model, count, model_id, revisions, cache_ready):
+    """Project only a matching, already qualified catalog row into customer controls."""
+    for scope in VIDEO_SCOPES:
+        if ((scope.host, "NVIDIA GeForce " + scope.gpu, scope.count, scope.model_id)
+                != (host, gpu_model, count, model_id)):
+            continue
+        if not all(revisions.get(k) == v for k, v in scope.caches):
+            return None
+        models = (scope.renderer, *SWITCHING_RELEASES.get(scope, ()))
+        return {"tier": "Essential" if scope.renderer == WAN else "Pro",
+                "models": model_registry(scope.renderer, models, lambda _: cache_ready)}
+    return None

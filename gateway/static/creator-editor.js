@@ -1,0 +1,989 @@
+/* A single project clock for preview, edit decisions, generation and delivery. */
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const tracks = {video:"Video", overlay:"Overlay", title:"Titles", caption:"Captions", music:"Music",
+    voice:"Narration", effects:"Effects", ambience:"Ambience", audio:"Audio"};
+  const sound = key => ["music","voice","effects","ambience","audio"].includes(key);
+  const uid = () => crypto.randomUUID();
+  const end = c => c.at + c.duration;
+  const length = doc => Math.max(0, ...doc.clips.map(end));
+  const clone = value => structuredClone(value);
+  const clock = seconds => [Math.floor(seconds/60),Math.floor(seconds%60)].map(n=>String(n).padStart(2,"0")).join(":") +
+    "." + String(Math.floor(seconds*100)%100).padStart(2,"0");
+  const fileVideo = /\.mp4$/i, fileAudio = /\.(wav|mp3|m4a|flac|ogg|aac|opus)$/i;
+  const clamp = (n,low,high) => Math.max(low,Math.min(n,high));
+  const timeOf = (clip, tick, fps, rate) => (clip.offset || 0)/rate + (tick - clip.at)/fps * (clip.speed ?? 1);
+  function mount({ base, caps, shell, post, get, media, node, button, label, option, action, announce,
+    project, save, load, changed, poll, preview, inspect, referencePicker, uploadFile, fileDownloadUrl, fileRequest, roots, isDirty }) {
+    const models = caps.models.filter(m => m.cache_ready);
+    const assets = new Map(), peaks = new Map(), undo = [], redo = [];
+    let selected, clipboard, tick = 0, zoom = 64, playing = false, startTime, projectKey, draft,
+      continuation, lastMark, currentPane, model, openAsset, queue, currentSearch = "", filter = "";
+    const doc = () => project()?.timeline || draft;
+    const fps = () => doc().fps;
+    const active = () => doc()?.clips.find(c => c.id === selected);
+    const max = () => length(doc());
+    const inputUrl = name => fileDownloadUrl(roots.input + "/" + name, true);
+    const run = (control, fn) => void action(control, fn);
+    function make(tag, parent, cls, value) {
+      const ele = node(tag, value, cls);
+      parent.append(ele);
+      return ele;
+    }
+    function field(parent, title, type = "text", value = "") {
+      const el = node(type === "textarea" ? "textarea" : "input");
+      if (type !== "textarea") el.type = type;
+      el.value = value;
+      parent.append(label(title, el));
+      return el;
+    }
+    function choices(parent, title, values, value) {
+      const el = node("select");
+      el.append(...values.map(([k,v]) => option(k, v)));
+      if (value != null) el.value = value;
+      parent.append(label(title, el));
+      return el;
+    }
+    function command(parent, name, fn, cls = "secondary") {
+      const control = button(name, fn, cls);
+      parent.append(control);
+      return control;
+    }
+    function keyButton(parent, name, shortcut, fn) {
+      const el = command(parent, name, fn);
+      el.title = name + " · " + shortcut;
+      return el;
+    }
+    document.body.classList.add("cut-room");
+    const room = node("div", undefined, "cut");
+    shell.prepend(room);
+    const bar = make("div", room, "cut-bar");
+    const name = field(bar,"Project name","text");
+    name.maxLength = 90;
+    name.oninput = () => {
+      $("creator-project-title").value = name.value;
+      $("creator-project-title").dispatchEvent(new Event("input",{bubbles:true}));
+    };
+    bar.append($("creator-save-state"));
+    const undoBtn = keyButton(bar,"Undo","Ctrl / ⌘ Z",() => history(undo,redo));
+    const redoBtn = keyButton(bar,"Redo","Ctrl / ⌘ Shift Z",() => history(redo,undo));
+    const cost = make("span",bar,"cut-cost","Checking workspace rate…");
+    cost.title = "Estimated cost for this READY interval, including editing and idle time. Check Billing for the account ledger.";
+    command(bar,"Export MP4",openExport,"primary");
+    const nav = make("nav",room,"cut-nav");
+    nav.setAttribute("aria-label","Creation tools");
+    const desk = make("div",room,"cut-desk");
+    const left = make("div",desk,"cut-left");
+    const monitor = make("div",desk,"cut-monitor");
+    const previewFrame = make("div", monitor, "cut-frame");
+    const canvas = make("canvas",previewFrame,"cut-picture");
+    canvas.setAttribute("aria-label","Timeline composition");
+    const ctx = canvas.getContext("2d",{alpha:false});
+    const empty = make("div",previewFrame,"cut-empty");
+    make("strong",empty,"","Start with a shot");
+    make("span",empty,"","Describe a scene, plan a storyboard or add media.");
+    const transport = make("div",monitor,"cut-transport");
+    keyButton(transport,"−1 frame","←",()=>seek(tick-1));
+    const playBtn = keyButton(transport,"Play","Space",toggle);
+    keyButton(transport,"+1 frame","→",()=>seek(tick+1));
+    const timecode = make("output",transport,"cut-time");
+    command(transport,"Full screen",()=>previewFrame.requestFullscreen?.());
+    const safe = command(transport,"Safe area",()=>previewFrame.classList.toggle("guides"));
+    safe.title = "Toggle the title-safe guide";
+    const scale=choices(transport,"Preview scale",[[1,"Fit"],[1.25,"125%"],[1.5,"150%"],[2,"200%"]]);
+    scale.onchange=()=>{canvas.style.transform="scale("+scale.value+")";};
+    const monitorClip=()=>active()?.asset?active():doc()?.clips.find(c=>c.track==="video"&&tick>=c.at&&tick<end(c));
+    const nextBtn = command(monitor,"Generate next scene",()=>{
+      const c=monitorClip();next(assets.get(c?.asset),c);
+    },"primary");
+    const right = make("aside",desk,"cut-inspector");
+    const selection = make("div",right,"cut-fields");
+    const inspectorButton=command(nav,"Inspector",()=>{
+      const open=desk.classList.toggle("show-inspector");
+      inspectorButton.setAttribute("aria-pressed",String(open));
+      if(open)right.scrollTop=0;
+    });
+    inspectorButton.classList.add("cut-inspect-toggle");
+    const rail = make("section",room,"cut-timeline");
+    rail.setAttribute("aria-label","Multitrack timeline");
+    const tools = make("div",rail,"cut-tools");
+    keyButton(tools,"Split","S",split);
+    keyButton(tools,"Cut","Ctrl / ⌘ X",()=>{copy();remove(false);});
+    keyButton(tools,"Copy","Ctrl / ⌘ C",copy);
+    keyButton(tools,"Paste","Ctrl / ⌘ V",paste);
+    command(tools,"Duplicate",()=>{if(active()){copy(); paste(end(active()));}});
+    keyButton(tools,"Delete","Delete",()=>remove(false));
+    command(tools,"Ripple delete",()=>remove(true));
+    command(tools,"+ Title",()=>addText("title"));
+    command(tools,"+ Caption",()=>addText("caption"));
+    const zoomControl = field(tools,"Timeline zoom","range",zoom);
+    Object.assign(zoomControl,{min:15,max:200,step:5});
+    zoomControl.oninput = () => {
+      const position = scroll.scrollLeft/zoom;
+      zoom = Number(zoomControl.value);
+      drawTracks(); scroll.scrollLeft = position*zoom;
+    };
+    const scroll = make("div",rail,"cut-scroll");
+    scroll.tabIndex = 0;
+    const strip = make("div",scroll,"cut-strip");
+    const ruler = make("div",strip,"cut-ruler");
+    const lanes = make("div",strip,"cut-lanes");
+    const playhead = make("div",strip,"cut-head");
+    const detail = make("div",room,"cut-detail");
+    detail.setAttribute("role","status");
+    const generator = make("div",left,"cut-fields");
+    const library = make("div",left,"cut-fields");
+    const board = make("div",left,"cut-fields");
+    const audio = make("div",left,"cut-fields");
+    const jobs = make("div",left,"cut-fields");
+    const source = make("div",left,"cut-fields");
+    const original = $("creator-project");
+    board.append(original,$("timeline-panel"));
+    jobs.append(shell.querySelector(".creator-queue"));
+    source.append(shell.querySelector(".creator-preview"));
+    audio.append($("creator-narration"));
+    const oldTools = make("div",board,"cut-tools");
+    board.prepend(oldTools);
+    for (const [title, section] of [["Project & plan","plan"],["Scene","scene"],["Scene export","audio"]]) {
+      command(oldTools,title,()=>inspect(section));
+    }
+    const notices = make("div",room,"cut-notices");
+    notices.append($("creator-activity"),$("creator-planning"),$("message"));
+    const tabs = new Map();
+    function pane(key) {
+      currentPane = key;
+      desk.classList.remove("show-inspector");
+      inspectorButton.setAttribute("aria-pressed","false");
+      for (const [name, [element, tab]] of tabs) {
+        element.hidden = name !== key;
+        tab.setAttribute("aria-pressed", String(key === name));
+      }
+      if (key === "Media") void refreshMedia();
+      if (key === "Storyboard") inspect("plan");
+      left.scrollTop = 0;
+    }
+    for (const [title, element] of [["Generate",generator],["Media",library],["Storyboard",board],
+      ["Audio",audio],["Queue",jobs],["Source",source]]) {
+      tabs.set(title,[element,command(nav,title,()=>pane(title))]);
+    }
+    command(nav,"Workspace files",()=>$("creator-files-toggle").click());
+    const recents=make("div",left,"cut-fields");
+    const findProject=field(recents,"Search projects","search");
+    const recentList=make("div",recents,"cut-grid");
+    function recentProjects(){
+      recentList.replaceChildren();
+      const query=findProject.value.trim().toLowerCase();
+      for(const row of queue?.projects||[]){
+        if(!row.title.toLowerCase().includes(query))continue;
+        const box=make("article",recentList,"cut-asset");
+        if(row.thumbnail){
+          const img=make("img",box,"");img.loading="lazy";img.alt="";img.src=media(row.thumbnail);
+        }
+        command(box,row.title,()=>{
+          const select=$("creator-project-select");
+          select.value=row.id;select.dispatchEvent(new Event("change",{bubbles:true}));
+          pane("Storyboard");
+        });
+        make("small",box,"",[row.archived_at?"Archived":"",row.duration_seconds?clock(row.duration_seconds):"",
+          new Date(row.updated_at*1000).toLocaleDateString()].filter(Boolean).join(" · "));
+      }
+      if(!recentList.children.length)make("small",recentList,"","No matching projects");
+    }
+    findProject.oninput=recentProjects;
+    command(recents,"New project",()=>{$("creator-new-project").click();pane("Storyboard");});
+    command(recents,"Manage current project",()=>pane("Storyboard"));
+    tabs.set("Projects",[recents,command(nav,"Projects",()=>{pane("Projects");recentProjects();findProject.focus();})]);
+    pane("Generate");
+    const selector = choices(generator,"Generation model",models.map(m=>[m.id,m.name]));
+    const type = choices(generator,"Creation",[]);
+    const refHost = make("div",generator,"cut-ref");
+    const ref = referencePicker(refHost,()=>{});
+    const handoff = make("div",generator,"cut-handoff");
+    const continuity = choices(generator,"Continuity",[
+      ["continuous","Continuous movement"],["angle","New cinematic shot"],["story","Story continuation"],["independent","Independent scene"]]);
+    const endpoint = choices(generator,"Reference frame",[["last","Last frame"],["first","First frame"]]);
+    const prompt = field(generator,"Prompt","textarea");
+    prompt.placeholder = "Describe the setting, subject, light and motion…"; prompt.maxLength = 1800;
+    const camera = choices(generator,"Camera direction",["Forward glide","Backward glide","Lateral movement","Orbit","Reveal",
+      "Slow push-in","Pullback","Static shot","Custom instructions in prompt"].map(v=>[v,v]));
+    const aspect = choices(generator,"Aspect & native resolution",[]);
+    const duration = choices(generator,"Native duration",[]);
+    const advanced = make("details",generator,"cut-fields");
+    make("summary",advanced,"","Advanced settings");
+    const seed = field(advanced,"Seed (optional)","number");
+    const negative = field(advanced,"Avoid");
+    negative.maxLength = 1600;
+    const steps = field(advanced,"Denoising steps","number");
+    const placement = choices(generator,"When complete",[["insert","Insert on main track"],["library","Save as an alternative"]]);
+    const generate = command(generator,"Generate clip",()=>run(generate,submit),"primary");
+    const genNote = make("small",generator,"","Uses the current paid workspace. Camera instructions guide the model and can drift.");
+    const insertAfter = () => continuation?.anchor || (active()?.track === "video" ? selected : null);
+    function lengths(preferred) {
+      const preset = model.presets.find(p=>p.id === aspect.value);
+      const row = model.native_sizes.find(r=>r.size.join() === preset.native.join());
+      duration.replaceChildren(...row.frames.map(n=>option(n, (n/model.fps).toFixed(3) + " s · " + n + " frames at " + model.fps + " fps")));
+      if (row.frames.includes(preferred)) duration.value = preferred;
+    }
+    function generationType() {
+      const connected = type.value === "next";
+      const guided = connected && continuity.value !== "independent";
+      refHost.hidden = type.value !== "image";
+      camera.parentElement.hidden = type.value !== "motion";
+      continuity.parentElement.hidden = !connected;
+      endpoint.parentElement.hidden = !guided;
+      handoff.hidden = !guided;
+      if (guided && continuation) {
+        const image = node("img");
+        image.src = media(continuation.job.output[endpoint.value === "first" ? "start_frame_url":"last_frame_url"]);
+        image.alt = "Selected handoff frame";
+        handoff.replaceChildren(image,node("small",continuation.job.settings.title));
+      }
+      generate.textContent = connected ? "Generate next scene" : type.value === "motion" ? "Generate continuous shot" :
+        type.value === "image" ? "Animate image" : "Generate clip";
+    }
+    function chooseModel(preferType, preset, frames) {
+      model = models.find(m=>m.id === selector.value);
+      if (!model) { generate.disabled = true; genNote.textContent = "No verified model cache is ready. Reopen after preparation."; return; }
+      const actions = [];
+      if (model.text_to_video) actions.push(["text","New shot from text"],["motion","Continuous shot"]);
+      if (model.image_conditioning) actions.push(["image","Animate image"]);
+      if (continuation && (model.image_conditioning || model.text_to_video)) actions.push(["next","Generate next scene"]);
+      type.replaceChildren(...actions.map(a=>option(...a)));
+      if (actions.some(a=>a[0]===preferType)) type.value = preferType;
+      for (const item of continuity.options) item.disabled = item.value === "independent" ? !model.text_to_video : !model.image_conditioning;
+      if (!model.image_conditioning) continuity.value = "independent";
+      else if (!model.text_to_video && continuity.value === "independent") continuity.value = "continuous";
+      aspect.replaceChildren(...model.presets.map(p=>option(p.id,p.id+" · "+p.native.join(" × "))));
+      if (model.presets.some(p=>p.id===preset)) aspect.value = preset;
+      steps.value = model.fixed_steps || ""; steps.readOnly = !!model.fixed_steps;
+      lengths(frames); generationType();
+    }
+    selector.onchange = () => chooseModel(type.value,aspect.value,Number(duration.value));
+    type.onchange = continuity.onchange = endpoint.onchange = generationType;
+    aspect.onchange = () => lengths(Number(duration.value));
+    chooseModel();
+    function next(job,anchor) {
+      if (!job) return;
+      const matching = models.find(m=>m.image_conditioning && job.output.last_frame_url &&
+        (job.kind==="import" || m.native_sizes.some(r=>r.size[0] === job.settings.width && r.size[1] === job.settings.height)));
+      const candidate = matching || models.find(m=>m.text_to_video);
+      if (!candidate) return announce("No qualified model can continue this canvas.",true);
+      continuation = {job,anchor:anchor?.track === "video" ? anchor.id : null};
+      selector.value = candidate.id;
+      endpoint.value = "last";
+      continuity.value = matching ? "continuous" : "independent";
+      chooseModel("next", job.settings.aspect || (job.output.width>=job.output.height?"16:9":"9:16"), job.settings.length);
+      prompt.value = "";
+      pane("Generate"); prompt.focus();
+      genNote.textContent = matching ? "The reference guides appearance. Motion and identity can drift. Uses paid READY time." :
+        "Independent shot only. This workspace has no matching image-conditioned model for this clip.";
+    }
+    async function submit() {
+      if (!prompt.value.trim() || !model) throw new Error("Describe the shot to generate.");
+      if (ref.busy()) throw new Error("Wait for the reference image to finish uploading.");
+      const settings = {renderer:model.id, prompt:prompt.value.trim(), aspect:aspect.value,length:Number(duration.value),
+        negative_prompt:negative.value, place:placement.value, after:insertAfter()};
+      if (type.value === "motion") settings.prompt = "Single unbroken shot. " +
+        (camera.selectedIndex < 8 ? camera.value + ". " : "") + settings.prompt;
+      if (type.value === "image") {
+        if (!ref.get()?.id) throw new Error("Choose an image first.");
+        settings.reference = ref.get().id; settings.fit = ref.fit();
+      }
+      if (type.value === "next" && continuity.value !== "independent") {
+        const directions = {continuous:"Continue at the same speed and heading. Preserve horizon, light and color.",
+          angle:"New cinematic angle on the same environment.",story:"Preserve characters, visual style and setting as the story progresses."};
+        settings.prompt = directions[continuity.value] + " " + settings.prompt;
+        settings.continue_from = continuation.job.id;
+        settings.endpoint = endpoint.value;
+      }
+      if (seed.value) settings.seed = Number(seed.value);
+      if (steps.value) settings.steps = Number(steps.value);
+      if (settings.place==="insert" && !project().timeline && doc().clips.length) {
+        project().timeline=clone(doc()); changed();
+      }
+      await save();
+      const p = project();
+      await post("jobs",{...settings,project_id:p.id,version:p.version});
+      announce("Queued on this workspace. Review progress in Queue.");
+      await poll();
+    }
+    function remember(job) { if (job?.output) assets.set(job.id,job); }
+    function reference(image) {
+      const candidate = models.find(m=>m.image_conditioning);
+      if (!candidate) return announce("Image conditioning is unavailable on this configuration.",true);
+      selector.value = candidate.id; chooseModel("image"); ref.set(image); pane("Generate");
+    }
+    function legacy(p) {
+      const fps = p.canvas.fps || caps.fps;
+      const clips = [];
+      let at = 0;
+      for (const s of p.scenes) {
+        if (s.job?.output) {
+          remember(s.job);
+          clips.push({id:uid(), track:"video",asset:s.job.id,at,duration:s.length});
+          if (s.caption) clips.push({id:uid(),track:"caption",at:at+Math.round(s.caption_start_ms*fps/1000),
+            duration:Math.max(1,Math.round((s.caption_end_ms-s.caption_start_ms)*fps/1000)),text:s.caption,y:85});
+        }
+        at += s.length;
+      }
+      if (clips.length) for (const a of p.export_options?.audio || []) {
+        const start = Math.round(a.offset_ms*fps/1000);
+        if (start < at) clips.push({id:uid(),track:a.kind === "narration" ? "voice":"music",file:a.file,at:start,
+          duration:Math.min(at-start,Math.max(1,Math.round(a.length_ms*fps/1000))),offset:Math.round(a.trim_ms*fps/1000),gain:a.volume,
+          fadeIn:Math.round(a.fade_in_ms*fps/1000),fadeOut:Math.round(a.fade_out_ms*fps/1000)});
+      }
+      return {schema:1, fps, clips, tracks:{}};
+    }
+    function sync(p) {
+      if (!p) return;
+      const key = p.id || p;
+      if (projectKey !== key) {
+        if (!(typeof projectKey === "object" && projectKey?.id === p.id && p.id)) {
+          undo.length = redo.length = 0; selected = continuation = clipboard = null; tick = 0; pause();
+          scroll.scrollLeft = 0;
+          chooseModel(undefined,p.canvas.aspect);
+        }
+        projectKey = key;
+      }
+      if (document.activeElement !== name) name.value = p.title;
+      (p.assets || []).forEach(remember);
+      draft = p.timeline || legacy(p);
+      const preset = caps.presets.find(row=>row.id === p.canvas.aspect) || caps.presets[0];
+      const width = p.canvas.output_width || preset.output[0], height = p.canvas.output_height || preset.output[1];
+      canvas.width = width; canvas.height = height;
+      if (!active()) selected = doc().clips[0]?.id;
+      paint();
+    }
+    function edit(fn) {
+      if (!doc() || project().archived_at) return announce("Open an editable project first.",true);
+      pause();
+      const next = clone(doc());
+      const c = next.clips.find(x=>x.id === selected);
+      if (fn(next,c) === false) return;
+      if (next.clips.length > 240 || length(next)>300*next.fps) return announce("Use up to 240 clips and five minutes.",true);
+      for (const track of Object.keys(tracks).filter(k=>!sound(k))) {
+        let last;
+        for (const item of next.clips.filter(x=>x.track===track).sort((a,b)=>a.at-b.at)) {
+          const overlap = last ? Math.max(0,end(last)-item.at) : 0;
+          if (!overlap) item.dissolve = 0;
+          if (overlap !== (item.dissolve || 0) || overlap && (overlap >= item.duration || overlap + (last.dissolve || 0) >= last.duration)) {
+            return announce("This position overlaps another clip. Use a dissolve, another track or an empty space.",true);
+          }
+          last = item;
+        }
+      }
+      undo.push(clone(doc())); if (undo.length>60) undo.shift();
+      redo.length = 0; apply(next);
+    }
+    function history(from,to) {
+      if (!from.length || project().archived_at) return;
+      to.push(clone(doc())); apply(from.pop());
+    }
+    function apply(next) {
+      project().timeline = draft = next;
+      tick = Math.min(tick,max());
+      changed(); paint();
+    }
+    function copy() { if (active()) clipboard = clone(active()); }
+    function paste(at=tick) {
+      if (!clipboard) return;
+      insert({...clipboard,id:uid(),at:typeof at==="number"?at:tick,dissolve:0});
+    }
+    function insert(clip) {
+      edit(d=>{
+        if (!sound(clip.track)) for (const old of d.clips) if(old.track===clip.track && old.at>=clip.at) old.at+=clip.duration;
+        d.clips.push(clip);
+      });
+      if (doc().clips.some(c=>c.id===clip.id)) select(clip.id,true);
+    }
+    function remove(ripple) {
+      if (!active()) return;
+      edit((d,c)=>{
+        d.clips = d.clips.filter(x=>x.id!==c.id);
+        if (ripple) for (const x of d.clips) if(x.track===c.track && x.at>=end(c)) x.at-=c.duration;
+      });
+    }
+    function sourceStep(c) {
+      return c.asset ? (assets.get(c.asset)?.output.fps || fps()) / fps() * (c.speed ?? 1) : 1;
+    }
+    function split() {
+      if (!active() || tick<=active().at || tick>=end(active())) return announce("Place the playhead inside the selected clip.",true);
+      const id = uid();
+      edit((d,c)=>{
+        const right = {...c, id, duration:end(c)-tick,at:tick,fadeIn:0,dissolve:0};
+        c.duration = tick-c.at; c.fadeOut=0;
+        if (right.asset || sound(c.track)) right.offset=(c.offset||0)+c.duration*sourceStep(c);
+        c.fadeIn=Math.min(c.fadeIn||0,c.duration); right.fadeOut=Math.min(right.fadeOut||0,right.duration);
+        d.clips.push(right);
+      });
+      if (doc().clips.some(c=>c.id===id)) select(id);
+    }
+    function add(job, at) {
+      remember(job);
+      const duration = Math.max(1, Math.round(job.output.frames*fps()/job.output.fps));
+      insert({id:uid(),asset:job.id,track:"video",at:at??Math.max(0,...doc().clips.filter(c=>c.track==="video").map(end)),duration});
+    }
+    function addText(track) {
+      insert({id:uid(),track,text:track==="title"?"Your title":"Caption",at:tick,duration:fps()*2,y:track==="title"?50:85});
+    }
+    function select(id,reveal=false) {
+      selected=id;
+      if (!active()) return;
+      if (matchMedia("(max-width: 1020px)").matches) {
+        desk.classList.add("show-inspector");
+        inspectorButton.setAttribute("aria-pressed","true");
+        right.scrollTop=0;
+      }
+      seek(active().at);
+      if (reveal) {
+        const x=active().at*zoom/fps();
+        if (x<scroll.scrollLeft || x>scroll.scrollLeft+scroll.clientWidth-140) scroll.scrollLeft=Math.max(0,x-45);
+      }
+      paint();
+    }
+    function controls() {
+      selection.replaceChildren();
+      const c = active(), job = assets.get(c?.asset);
+      nextBtn.hidden = !job?.output?.last_frame_url;
+      undoBtn.disabled = !undo.length;
+      redoBtn.disabled = !redo.length;
+      make("strong",selection,"",c ? tracks[c.track] + " · Inspector" : "Inspector");
+      if (!c) {
+        make("small",selection,"","Select a clip to trim it or adjust its position, volume and transitions.");
+        make("small",selection,"","Space plays or pauses. Use ← and → to move one frame. S splits at the playhead.");
+        return;
+      }
+      function change(prop, value) {
+        edit((d,clip)=>{
+          clip[prop] = value;
+          if (prop==="dissolve") {
+            const previous = d.clips.filter(x=>x.track===clip.track && x.at<clip.at).sort((a,b)=>b.at-a.at)[0];
+            if (!previous) return false;
+            const delta = end(previous)-value-clip.at;
+            for (const other of d.clips) if(other.track===clip.track && other.at>=c.at) other.at+=delta;
+          }
+          if (clip.asset && (clip.offset||0)+(clip.duration-1)*sourceStep(clip)>=job.output.frames) {
+            if (sourceStep(clip)>0) clip.duration = Math.max(1,Math.ceil((job.output.frames-(clip.offset||0))/sourceStep(clip)));
+          }
+          clip.fadeIn = Math.min(clip.fadeIn||0,clip.duration);
+          clip.fadeOut = Math.min(clip.fadeOut||0,clip.duration-clip.fadeIn);
+        });
+      }
+      function number(parent,title,key,value,min,max,step=1) {
+        const input = field(parent,title,"number",value);
+        Object.assign(input,{min,max,step});
+        input.onchange = () => {
+          if (input.value!=="" && input.checkValidity()) change(key,input.valueAsNumber);
+          else input.value = value;
+        };
+        return input;
+      }
+      const row = () => make("div",selection,"cut-pair");
+      const timing = row();
+      number(timing,"Start frame","at",c.at,0,300*fps()-1);
+      number(timing,"Length (frames)","duration",c.duration,1,300*fps());
+      if (c.asset || sound(c.track)) {
+        number(selection,c.asset?"Trim start · source frames":"Trim start · timeline frames","offset",c.offset||0,0,
+          c.asset ? job.output.frames-1 : 300*fps(),c.asset?"any":1);
+      }
+      if (c.asset) {
+        const speed = choices(selection,"Speed",[[0,"Freeze frame"],[.5,"0.5×"],[1,"1×"],[1.5,"1.5×"],[2,"2×"],[4,"4×"]],c.speed??1);
+        speed.onchange = () => change("speed",Number(speed.value));
+        const track = choices(selection,"Video track",[["video","Main"],["overlay","Overlay"]],c.track);
+        track.onchange = () => change("track",track.value);
+        if (doc().clips.some(x=>x.track===c.track && x.at<c.at)) {
+          number(selection,"Cross dissolve · frames (0 cuts)","dissolve",c.dissolve||0,0,Math.min(c.duration-1,3*fps()));
+        }
+      }
+      if (sound(c.track)) {
+        const track = choices(selection,"Audio track",Object.entries(tracks).filter(([k])=>sound(k)),c.track);
+        track.onchange = () => change("track",track.value);
+        number(selection,"Clip gain","gain",c.gain??1,0,2,.05);
+        const previous=doc().clips.filter(p=>p.track===c.track&&p.at<c.at).sort((a,b)=>b.at-a.at)[0];
+        if (previous) {
+          const limit=Math.min(c.duration-(c.fadeOut||0),previous.duration-(previous.fadeIn||0),fps()*3);
+          if(limit>0) {
+            const cross=field(selection,"Crossfade from previous · frames","number",Math.max(0,end(previous)-c.at));
+            Object.assign(cross,{min:0,max:limit,step:1});
+            cross.onchange=()=>{if(cross.value!==""&&cross.checkValidity())edit((d,clip)=>{
+              const prior=d.clips.find(x=>x.id===previous.id);
+              prior.fadeOut=clip.fadeIn=cross.valueAsNumber;
+              clip.at=end(prior)-clip.fadeIn;
+            });};
+          }
+        }
+        for (const [k,v] of [["loop","Loop trimmed source"],["normalize","Normalize peak"]]) {
+          const checkbox = field(selection,v,"checkbox");
+          checkbox.checked=!!c[k]; checkbox.onchange=()=>change(k,checkbox.checked);
+        }
+      } else {
+        if (c.text) {
+          const text = field(selection,"Text","textarea",c.text);
+          text.maxLength=160;
+          text.onchange=()=>change("text",text.value.trim()||c.text);
+          const format = row();
+          number(format,"Size · %","size",c.size??6,1,22);
+          const color = field(format,"Color","color",c.color||"#ffffff");
+          color.onchange = ()=>change("color",color.value);
+          const align=choices(selection,"Alignment",["left","center","right"].map(x=>[x,x]),c.align||"center");
+          align.onchange=()=>change("align",align.value);
+        } else number(selection,"Scale · %","scale",c.scale??100,5,150);
+        const pos=row();
+        number(pos,"X · %","x",c.x??50,0,100);
+        number(pos,"Y · %","y",c.y??50,0,100);
+        number(selection,"Opacity","opacity",c.opacity??1,0,1,.05);
+      }
+      const fades=row();
+      number(fades,"Fade in · frames","fadeIn",c.fadeIn||0,0,c.duration);
+      number(fades,"Fade out · frames","fadeOut",c.fadeOut||0,0,c.duration);
+      if (job) {
+        make("strong",selection,"",job.settings.title);
+        make("small",selection,"",[job.settings.renderer,job.output.width+" × "+job.output.height,job.output.fps+" fps",
+          job.settings.seed != null ? "Seed "+job.settings.seed : ""].filter(Boolean).join(" · "));
+        if (job.settings.prompt) {
+          make("p",selection,"",job.settings.prompt);
+          command(selection,"Reuse prompt",()=>{
+            if (models.some(m=>m.id===job.settings.renderer)) selector.value=job.settings.renderer;
+            chooseModel("text",job.settings.aspect,job.settings.length); prompt.value=job.settings.prompt; pane("Generate");
+          });
+        }
+        if (job.output.last_frame_url) command(selection,"Generate next scene",()=>next(job,c));
+      } else if (c.file) make("small",selection,"",c.file);
+    }
+    const px = t => t*zoom/fps();
+    const fromClient = x=>Math.max(0,Math.round((x-strip.getBoundingClientRect().left-100)*fps()/zoom));
+    let waveformRead = Promise.resolve();
+    async function waveform(file) {
+      if (peaks.has(file)) return;
+      peaks.set(file,null);
+      try {
+        const response = await (waveformRead = waveformRead.catch(()=>{}).then(()=>get("waveform?file="+encodeURIComponent(file))));
+        peaks.set(file,response); drawTracks();
+      } catch { peaks.delete(file); }
+    }
+    function drawWave(clip,box) {
+      const result = peaks.get(clip.file);
+      if (!result) { if (!peaks.has(clip.file)) void waveform(clip.file); return; }
+      const wave=make("canvas",box,"cut-wave");
+      wave.width=clamp(Math.round(px(clip.duration)),1,1400);wave.height=34;
+      const paint=wave.getContext("2d"); paint.fillStyle="#7de8c6";
+      const full=Math.max(.0001,...result.peaks);
+      for(let x=0;x<wave.width;x+=2) {
+        const t=((clip.offset||0)+clip.duration*x/wave.width)/fps();
+        const sample=result.peaks[Math.floor((clip.loop?t%result.seconds:t)*result.peaks.length/result.seconds)];
+        const h=Math.round(Math.sqrt((sample||0)/full)*33);
+        paint.fillRect(x,(34-h)/2,1.5,h);
+      }
+    }
+    function drawTracks() {
+      if (!doc()) return;
+      const left = scroll.scrollLeft, top=scroll.scrollTop;
+      const width = Math.max(scroll.clientWidth,100+px(max()+fps()*5));
+      strip.style.width=width+"px";
+      const floor = Math.max(0,left-300), ceiling=left+scroll.clientWidth+400;
+      const step = zoom<38?5:zoom<72?2:1;
+      ruler.replaceChildren();
+      for(let n=Math.floor(floor/zoom/step)*step;n*zoom<ceiling;n+=step) {
+        const mark=make("span",ruler,"",clock(n).slice(0,5));mark.style.left=(100+n*zoom)+"px";
+      }
+      lanes.replaceChildren();
+      const keys=Object.keys(tracks).filter(k=>["video","overlay","title","music","voice"].includes(k)||doc().clips.some(c=>c.track===k));
+      for(const k of keys) {
+        const lane=make("div",lanes,"cut-lane");
+        lane.dataset.track=k;
+        const buttons=make("div",lane,"cut-track");
+        const settings=doc().tracks[k] || {};
+        function toggleTrack(prop,value) {
+          edit(d=>{(d.tracks[k] ||= {})[prop]=value;});
+        }
+        const mute=command(buttons,tracks[k],()=>toggleTrack("muted",!settings.muted));
+        mute.setAttribute("aria-pressed",String(!!settings.muted));
+        mute.title= (settings.muted?"Enable ":"Mute or hide ")+tracks[k];
+        if(sound(k)) {
+          const solo=command(buttons,"S",()=>toggleTrack("solo",!settings.solo));
+          solo.title="Solo "+tracks[k]; solo.setAttribute("aria-pressed",String(!!settings.solo));
+          const gain=field(buttons,tracks[k]+" gain","range",settings.gain??1);
+          Object.assign(gain,{min:0,max:2,step:.05}); gain.onchange=()=>toggleTrack("gain",gain.valueAsNumber);
+        }
+        lane.ondragover=e=>e.preventDefault();
+        lane.ondrop=e=>{
+          e.preventDefault();
+          const job=assets.get(e.dataTransfer.getData("application/x-creator-asset"));
+          if(job&&k==="video") add(job,fromClient(e.clientX));
+        };
+        lane.onpointerdown=e=>{if(e.target===lane) seek(fromClient(e.clientX));};
+        for(const clip of doc().clips.filter(c=>c.track===k && px(end(c))>=floor && px(c.at)<=ceiling)) {
+          const job=assets.get(clip.asset);
+          const title=job?.settings.title || clip.text || clip.file || tracks[k];
+          const box=command(lane,"",e=>{if(e.detail===0) select(clip.id);},"cut-clip");
+          box.style.left=(100+px(clip.at))+"px"; box.style.width=Math.max(3,px(clip.duration))+"px";
+          box.dataset.clip=clip.id;box.setAttribute("aria-pressed",String(clip.id===selected));
+          box.title=title+" · "+clock(clip.at/fps())+" · "+clip.duration+" frames";
+          if(job?.output.start_frame_url) {
+            const thumbnail=make("img",box,"");thumbnail.src=media(job.output.start_frame_url);thumbnail.alt="";
+          }
+          if(sound(k)) drawWave(clip,box);
+          make("span",box,"",title+" · "+(clip.duration/fps()).toFixed(2)+"s");
+          if(clip.dissolve) make("i",box,"cut-overlap").style.width=px(clip.dissolve)+"px";
+          box.onpointerdown=e=>{
+            if(e.button!==0) return;
+            e.preventDefault();
+            const x=e.clientX;
+            const rect=box.getBoundingClientRect();
+            const trim=rect.width<28?null:x<rect.left+8?"start":x>rect.right-8?"end":null;
+            box.setPointerCapture(e.pointerId);
+            let delta=0;
+            box.onpointermove=event=>{
+              delta = Math.round((event.clientX-x)*fps()/zoom);
+              if(Math.abs(event.clientX-x)<4) delta=0;
+              if(!event.altKey && delta) {
+                const anchors=[tick,...doc().clips.filter(c=>c.id!==clip.id).flatMap(c=>[c.at,end(c)])];
+                const edges=trim==="start"?[clip.at]:trim==="end"?[end(clip)]:[clip.at,end(clip)];
+                const distance=anchors.flatMap(a=>edges.map(b=>a-b-delta)).sort((a,b)=>Math.abs(a)-Math.abs(b))[0];
+                if(Math.abs(px(distance))<6) delta+=distance;
+              }
+              box.style.transform="translateX("+px(delta)+"px)";
+            };
+            box.onpointercancel=()=>drawTracks();
+            box.onpointerup=()=>{
+              box.onpointermove=null;
+              if(!delta) {select(clip.id);return;}
+              selected=clip.id;
+              edit((d,c)=>{
+                if(trim==="start") {
+                  delta=clamp(delta,Math.max(-c.at,sourceStep(c)?-Math.floor((c.offset||0)/sourceStep(c)):-c.at),c.duration-1);
+                  c.at+=delta;c.duration-=delta;
+                  if(c.asset||sound(k)) c.offset=(c.offset||0)+delta*sourceStep(c);
+                } else if(trim==="end") {
+                  const limit=c.asset&&sourceStep(c)?Math.ceil((job.output.frames-(c.offset||0))/sourceStep(c)):300*fps();
+                  c.duration=clamp(c.duration+delta,1,limit);
+                } else {
+                  const at=Math.max(0,c.at+delta);
+                  const dest=d.clips.find(other=>other.id!==c.id&&other.track===k&&at>=other.at&&at<end(other));
+                  if(dest&&!sound(k)) {
+                    const list=d.clips.filter(x=>x.track===k).sort((a,b)=>a.at-b.at);
+                    const start=list[0].at, target=list.indexOf(dest);
+                    list.splice(list.indexOf(c),1); list.splice(target,0,c);
+                    let pos=start;
+                    for(const item of list){item.at=pos;item.dissolve=0;pos=end(item);}
+                  } else c.at=at;
+                }
+                c.fadeIn=Math.min(c.fadeIn||0,c.duration);c.fadeOut=Math.min(c.fadeOut||0,c.duration-c.fadeIn);
+              });
+              drawTracks();
+            };
+          };
+        }
+      }
+      scroll.scrollLeft=left;scroll.scrollTop=top;
+      playhead.style.left=100+px(tick)+"px";
+    }
+    let scrollPaint;
+    scroll.onscroll=()=>{cancelAnimationFrame(scrollPaint);scrollPaint=requestAnimationFrame(drawTracks);};
+    ruler.onpointerdown=e=>{
+      ruler.setPointerCapture(e.pointerId);
+      seek(fromClient(e.clientX));
+      ruler.onpointermove=event=>{if(event.buttons)seek(fromClient(event.clientX));};
+    };
+    const players=new Map();
+    function pause() {
+      playing=false; playBtn.textContent="Play";
+      for(const p of players.values()) p.pause?.();
+    }
+    function seek(frame) { pause();tick=clamp(Math.round(frame),0,max());draw(); }
+    function toggle() {
+      if(playing) return pause();
+      if(!max()) return;
+      if(tick>=max()) tick=0;
+      startTime=performance.now()-1000*tick/fps();
+      playing=true;playBtn.textContent="Pause";loop();
+    }
+    function loop() {
+      if(!playing) return;
+      tick=Math.min(max(),Math.floor((performance.now()-startTime)*fps()/1000));
+      draw();
+      if(tick>=max()) return pause();
+      requestAnimationFrame(loop);
+    }
+    function draw() {
+      if(!doc()) return;
+      timecode.textContent=clock(tick/fps())+" / "+clock(max()/fps());
+      playhead.style.left=100+px(tick)+"px";
+      empty.hidden=!!max();
+      nextBtn.hidden=!assets.get(monitorClip()?.asset)?.output.last_frame_url;
+      const now=Math.min(tick,Math.max(0,max()-1));
+      const W=canvas.width,H=canvas.height;
+      ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+      const solo=Object.entries(doc().tracks).some(([k,p])=>sound(k)&&p.solo);
+      const visible=doc().clips.filter(c=>now>=c.at&&now<end(c)&&!doc().tracks[c.track]?.muted&&
+        (!sound(c.track)||!solo||doc().tracks[c.track]?.solo)).sort((a,b)=>Object.keys(tracks).indexOf(a.track)-Object.keys(tracks).indexOf(b.track)||a.at-b.at);
+      for(const [id,p] of players) if(!visible.some(c=>c.id===id)) {
+        p.pause?.();p.onloadeddata=p.onseeked=p.onload=null;p.removeAttribute("src");p.load?.();players.delete(id);
+      }
+      for(const c of visible) {
+        let opacity=c.opacity??1;
+        for(const [fade,position] of [[c.fadeIn,now-c.at],[c.fadeOut,end(c)-now],[c.dissolve,now-c.at]]) if(fade) opacity*=Math.min(1,position/fade);
+        ctx.globalAlpha=opacity;
+        const x=W*(c.x??50)/100,y=H*(c.y??50)/100;
+        if(c.text) {
+          const size=Math.max(8,Math.round(H*(c.size||6)/100));
+          ctx.font=size+"px sans-serif";ctx.textAlign=c.align||"center";ctx.textBaseline="middle";
+          ctx.strokeStyle="#111";ctx.lineWidth=2;ctx.fillStyle=c.color||"#fff";
+          const lines=c.text.split("\n");
+          lines.forEach((text,i)=>{const y0=y+(i-(lines.length-1)/2)*(size+4);ctx.strokeText(text,x,y0);ctx.fillText(text,x,y0);});
+          continue;
+        }
+        const job=assets.get(c.asset);
+        if(c.asset&&!job) continue;
+        const url=job?media(job.output.url):inputUrl(c.file);
+        let p=players.get(c.id);
+        if(!p||p.dataset.url!==url) {
+          p?.pause?.();p=node(job?"video":sound(c.track)?"audio":"img");
+          p.dataset.url=url;p.muted=!!job;p.playsInline=true;p.preload="auto";
+          p.onloadeddata=p.onseeked=p.onload=()=>{if(!playing)draw();};
+          p.onerror=()=>{detail.textContent="Preview unavailable. Check the original media in this workspace.";};
+          p.src=url;players.set(c.id,p);
+        }
+        if(p.play) {
+          let target=timeOf(c,now,fps(),job?.output.fps||fps());
+          if(c.loop && p.duration && p.duration>c.offset/fps()) target=c.offset/fps()+(target-c.offset/fps())%(p.duration-c.offset/fps());
+          if(p.readyState>=1 && !p.seeking && target<p.duration && Math.abs(p.currentTime-target)>(playing?.12:.002)) p.currentTime=target;
+          if(sound(c.track)) p.volume=Math.min(1,(c.gain??1)*(doc().tracks[c.track]?.gain??1)*opacity);
+          p.playbackRate=c.speed||1;
+          if(playing&&p.paused&&c.speed!==0&&(!p.ended||c.loop)) void p.play().catch(()=>{});
+          if(!playing||c.speed===0) p.pause();
+          if(!job||p.readyState<2) continue;
+        }
+        const w=p.videoWidth||p.naturalWidth,h=p.videoHeight||p.naturalHeight;
+        if(!w||!h) continue;
+        const scale=(c.scale??100)/100;
+        const factor=job?Math.max(W/w,H/h)*scale:Math.min(1,W*scale/w,H/h);
+        ctx.save();
+        if(job){ctx.beginPath();ctx.rect(x-W*scale/2,y-H*scale/2,W*scale,H*scale);ctx.clip();}
+        ctx.drawImage(p,x-w*factor/2,y-h*factor/2,w*factor,h*factor);ctx.restore();
+      }
+      ctx.globalAlpha=1;
+    }
+    function paint() {
+      if(!doc()) return;
+      controls();drawTracks();draw();
+      detail.textContent= (active()?tracks[active().track]+" · "+active().duration+" frames":"No clip selected")+
+        "   /   "+fps()+" fps timeline   /   "+doc().clips.length+" clips";
+    }
+    command(board,"Append rendered scenes",()=>{
+      const rendered=project().scenes.filter(s=>s.job?.output&&!s.stale);
+      if(!rendered.length)return announce("Generate a storyboard scene first.");
+      edit(d=>{
+        let at=Math.max(0,...d.clips.filter(c=>c.track==="video").map(end));
+        for(const s of rendered) {
+          if(d.clips.some(c=>c.asset===s.job.id))continue;
+          remember(s.job);
+          const duration=Math.max(1,Math.round(s.job.output.frames*fps()/s.job.output.fps));
+          d.clips.push({id:uid(),track:"video",asset:s.job.id,at,duration});
+          if(s.caption) {
+            const start=Math.round(s.caption_start_ms*fps()/1000);
+            d.clips.push({id:uid(),track:"caption",at:at+start,text:s.caption,y:85,
+              duration:Math.max(1,Math.round(s.caption_end_ms*fps()/1000)-start)});
+          }
+          at+=duration;
+        }
+      });
+    });
+    const importer = field(library,"Import media","file");
+    importer.accept=".mp4,.jpg,.jpeg,.png,.webp,.mp3,.wav,.m4a,.flac,.ogg,.opus,.aac";
+    importer.onchange=()=>run(importer,async()=>{
+      const file=importer.files[0];if(!file)return;
+      const limit=fileVideo.test(file.name)?128:fileAudio.test(file.name)?32:16;
+      if(file.size>limit*1024**2)throw new Error("Choose a file up to "+limit+" MiB.");
+      const result=await uploadFile(file,({uploaded,total})=>announce("Importing · "+Math.round(uploaded*100/total)+"%"));
+      importer.value="";
+      await refreshMedia();
+      if(fileVideo.test(result.entry.name))await importVideo(result.entry.name);
+    });
+    const search=field(library,"Search media","search");
+    const kind=choices(library,"Filter",[["","All media"],["video","Clips"],["export","Exports"],["image","Images"],["audio","Audio"]]);
+    const grid=make("div",library,"cut-grid");
+    search.oninput=kind.onchange=()=>{currentSearch=search.value.toLowerCase();filter=kind.value;list();};
+    const files = new Map();
+    const librarySwitch=command(library,"List / grid",()=>grid.classList.toggle("list"));
+    grid.before(librarySwitch);
+    async function importVideo(file) {
+      await save();
+      await post("projects/import-video",{id:project().id,version:project().version,file});
+      announce("Checking and importing the video track. Add audio separately.");
+      await poll();
+    }
+    function addAudio(file,lane="music") {
+      const insertAudio=data=>{
+        peaks.set(file,data);
+        const fit=file.startsWith("Soundtrack-") ? musicFit : "full";
+        const at=fit==="project"?0:fit==="clip"&&active()?active().at:tick;
+        const span=fit==="project"?max():fit==="clip"?active()?.duration:0;
+        insert({id:uid(),file,track:lane,at,offset:0,duration:Math.min(span||Infinity,Math.max(1,Math.round(data.seconds*fps()))),gain:.7});
+      };
+      if(peaks.get(file))insertAudio(peaks.get(file));
+      else {
+        const owner=project();
+        void (waveformRead=waveformRead.catch(()=>{}).then(()=>get("waveform?file="+encodeURIComponent(file))))
+          .then(data=>{if(owner===project()||owner.id&&owner.id===project()?.id)insertAudio(data);})
+          .catch(e=>announce(e.message,true));
+      }
+    }
+    function list() {
+      grid.replaceChildren();
+      function card(title,category,url,download) {
+        if(filter&&category!==filter||!title.toLowerCase().includes(currentSearch))return;
+        const box=make("article",grid,"cut-asset");
+        if(category==="image"||category==="video"||category==="export") {
+          if(url){const img=make("img",box,"");img.loading="lazy";img.alt="";img.src=url;}
+        } else {
+          const player=make("audio",box,"");player.controls=true;player.preload="none";player.src=url;
+        }
+        make("strong",box,"",title);
+        const link=make("a",box,"","Download");link.href=download;link.download="";
+        return box;
+      }
+      for(const job of [...assets.values()].reverse()) {
+        const {output:o,settings:s}=job;
+        if(!o?.url||job.kind==="ambient") continue;
+        const box=card(s.title||o.filename,job.kind==="video"||job.kind==="import"?"video":"export",
+          o.start_frame_url?media(o.start_frame_url):"",media(o.url,true));
+        if(!box) continue;
+        box.draggable=true;box.ondragstart=e=>e.dataTransfer.setData("application/x-creator-asset",job.id);
+        make("small",box,"",o.width+" × "+o.height+" · "+clock(o.frames/o.fps));
+        command(box,"Preview",()=>{preview(job);pane("Source");});
+        command(box,"Add to timeline",()=>add(job));
+        if(active()?.asset)command(box,"Replace selected",()=>edit((d,c)=>{
+          c.asset=job.id;c.speed=1;c.offset=0;c.duration=Math.min(c.duration,Math.round(o.frames*fps()/o.fps));
+        }));
+        if(o.last_frame_url)command(box,"Generate next scene",()=>next(job));
+      }
+      for(const file of files.values()) {
+        const audio=fileAudio.test(file.name),video=fileVideo.test(file.name);
+        if(!audio&&!video&&!/\.(jpe?g|png|webp)$/i.test(file.name))continue;
+        const box=card(file.name,audio?"audio":video?"video":"image",video?"":inputUrl(file.name),fileDownloadUrl(file.path,false));
+        if(!box)continue;
+        if(audio) {
+          const job=[...assets.values()].find(j=>j.kind==="music"&&j.output.file===file.name);
+          if(job)make("small",box,"",job.settings.prompt+" · Seed "+job.settings.seed);
+          command(box,"Add audio",()=>addAudio(file.name));
+        }
+        else if(video)command(box,"Import video track",e=>run(e.currentTarget,()=>importVideo(file.name)));
+        else {
+          command(box,"Add logo",()=>insert({id:uid(),file:file.name,at:tick,duration:fps()*3,scale:20,x:80,y:18,track:"overlay"}));
+          if(models.some(m=>m.image_conditioning))command(box,"Use as reference",e=>run(e.currentTarget,async()=>{
+            reference(await post("references/import",{folder:"input",name:file.name}));
+          }));
+        }
+      }
+      if(!grid.children.length)make("small",grid,"","No matching media. Import files or generate a clip.");
+    }
+    async function refreshMedia() {
+      list();
+      try {
+        const result=await fileRequest("/list?path="+encodeURIComponent(roots.input));
+        files.clear();
+        for(const f of result.entries) if(f.type==="file"&&f.path===roots.input+"/"+f.name)files.set(f.name,f);
+        list();
+      } catch {announce("Workspace files unavailable. Reopen Media to retry.",true);}
+    }
+    function narration(track,cues) {
+      edit(d=>{
+        const at=Math.round(track.offset_ms*fps()/1000);
+        d.clips.push({track:"voice",id:uid(),at,file:track.file,duration:Math.ceil(track.length_ms*fps()/1000),gain:1});
+        for(const cue of cues) {
+          const start=at+Math.round(cue.start_ms*fps()/1000);
+          d.clips.push({track:"caption",id:uid(),text:cue.text,at:start,y:85,
+            duration:Math.max(1,at+Math.round(cue.end_ms*fps()/1000)-start)});
+        }
+      });
+    }
+    if(caps.music) {
+      const tools=make("section",audio,"cut-fields");
+      audio.prepend(tools);
+      make("strong",tools,"","Generate soundtrack");
+      make("small",tools,"",caps.music.name+" · Original instrumental · current paid workspace");
+      const idea=field(tools,"Music prompt","textarea");idea.maxLength=360;
+      const mood=field(tools,"Mood");mood.maxLength=45;
+      const genre=field(tools,"Genre");genre.maxLength=45;
+      const energy=choices(tools,"Energy",["Gentle","Moderate","High"].map(x=>[x,x]));
+      const seconds=choices(tools,"Music duration",caps.music.seconds.map(n=>[n,n+" s"]));
+      const match=choices(tools,"When adding to timeline",[["full","Full track"],["project","Trim to project"],["clip","Trim to selected clip"]]);
+      const musicSeed=field(tools,"Music seed (optional)","number");
+      const create=command(tools,"Generate soundtrack",()=>run(create,async()=>{
+        if(!idea.value.trim())throw new Error("Describe the music to generate.");
+        const prompt=[idea.value.trim(),mood.value.trim(),genre.value.trim(),energy.value+" energy"].filter(Boolean).join(", ");
+        await save();
+        await post("projects/soundtrack",{id:project().id,version:project().version,prompt,seconds:Number(seconds.value),
+          seed:musicSeed.value?Number(musicSeed.value):null});
+        pane("Queue");await poll();
+      }),"primary");
+      tools.addEventListener("change",()=>{musicFit=match.value;});
+      make("small",tools,"","Find completed WAVs in Media. Matching trims available music without repeating it.");
+    }
+    let musicFit="full";
+    command(audio,"Browse or import audio",()=>{kind.value="audio";filter="audio";pane("Media");});
+    make("small",audio,"","Mix files you have rights to use. The export lowers background audio under narration and limits peaks.");
+    const exports=make("dialog",shell,"creator-review cut-export");
+    exports.setAttribute("aria-label","Export timeline");
+    make("h2",exports,"","Export timeline");
+    const exportName=field(exports,"Output name");exportName.maxLength=90;
+    const resolution=choices(exports,"Resolution",[[0,"Project size"],[720,"720p · resize"],[1080,"1080p · resize"]]);
+    const ratio=choices(exports,"Aspect",[["project","Project"],["landscape","16:9"],["vertical","9:16"],["square","1:1"]]);
+    const rate=choices(exports,"Frame rate",[[0,"Timeline clock"],[24,"24 fps"],[30,"30 fps"]]);
+    const quality=choices(exports,"Quality",[["high","High"],["compact","Compact"]]);
+    const burn=field(exports,"Burn in captions","checkbox");burn.checked=true;
+    const summary=make("p",exports,"note");
+    const cancel=command(exports,"Cancel",()=>exports.close());
+    const submitExport=command(exports,"Queue MP4",()=>run(submitExport,async()=>{
+      try {
+        if(!project().timeline) {project().timeline=clone(doc());changed();}
+        await save();
+        await post("projects/export-timeline",{id:project().id,version:project().version,title:exportName.value,
+          options:{resolution:Number(resolution.value),fps:Number(rate.value),preset:ratio.value,quality:quality.value,burn:burn.checked}});
+        exports.close();pane("Queue");await poll();
+      } catch(e) {summary.textContent=e.message;}
+    }),"primary");
+    function openExport() {
+      pause(); exportName.value=project().title;
+      summary.textContent=max()?clock(max()/fps())+" · H.264 · AAC for active audio tracks · captions include separate SRT and VTT. Uses paid READY time.":
+        "Add media to the timeline before exporting.";
+      submitExport.disabled=!max();exports.showModal();
+    }
+    async function budget() {
+      try {
+        const response=await fetch(base+"/creator-budget",{credentials:"same-origin"});
+        if(!response.ok)throw new Error();
+        const b=await response.json();
+        if(!Number.isFinite(b.instance_hourly_usd))throw new Error();
+        cost.textContent="$"+b.instance_hourly_usd.toFixed(2)+"/hr · READY includes idle time";
+        if(Number.isFinite(b.ready_seconds)&&Number.isFinite(b.ready_estimate_usd))
+          cost.textContent+=" · "+clock(b.ready_seconds).split(".")[0]+" · ≈ $"+b.ready_estimate_usd.toFixed(3);
+      } catch {cost.textContent="Rate unavailable · READY time is billed";}
+    }
+    void budget(); setInterval(()=>{if(!document.hidden)void budget();},30000);
+    window.addEventListener("keydown",event=>{
+      if(event.defaultPrevented||event.target.closest("input,textarea,select,button,a,[contenteditable]")||document.querySelector("dialog[open]")||!doc())return;
+      const mod=event.ctrlKey||event.metaKey;
+      const shortcut=mod?{z:()=>event.shiftKey?history(redo,undo):history(undo,redo),y:()=>history(redo,undo),c:copy,
+        v:()=>paste(),x:()=>{copy();remove(false);}}:
+        {" ":toggle,s:split,arrowleft:()=>seek(tick-1),arrowright:()=>seek(tick+1),delete:()=>remove(false)};
+      const fn=shortcut[event.key.toLowerCase()];
+      if(!event.altKey&&fn&&(!mod||!["x","c","v"].includes(event.key.toLowerCase())||active()||clipboard)){
+        event.preventDefault();fn();
+      }
+    });
+    new ResizeObserver(drawTracks).observe(scroll);
+    return {sync,remember,add,next,reference,narration,pane,queue(snapshot){
+      const refresh=JSON.stringify(queue?.projects)!==JSON.stringify(snapshot.projects);
+      queue=snapshot;
+      if(refresh&&currentPane==="Projects")recentProjects();
+      snapshot.jobs.slice().reverse().forEach(remember);
+      if (currentPane==="Media" && !(grid.contains(document.activeElement)||[...grid.querySelectorAll("audio")].some(a=>!a.paused))) list();
+      const last=snapshot.jobs.find(j=>j.placement_notice||j.error);
+      if(last&&last.id!==lastMark) {lastMark=last.id;detail.textContent=last.placement_notice||last.error;}
+    }};
+  }
+  window.mountCreatorEditor=mount;
+})();

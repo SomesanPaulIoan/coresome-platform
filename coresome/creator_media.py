@@ -43,7 +43,7 @@ def open_owned(root, *parts):
         os.close(fd)
 
 
-def decode_reference(stream):
+def decode_reference(stream, *, alpha=False):
     from PIL import Image, ImageOps, UnidentifiedImageError
 
     data = stream.read(MAX_REFERENCE_BYTES + 1)
@@ -57,7 +57,9 @@ def decode_reference(stream):
                 raise ValueError("Choose a still image.")
             image.load()
             image = ImageOps.exif_transpose(image)
-            if "A" in image.getbands() or "transparency" in image.info:
+            if alpha:
+                result = image.convert("RGBA")
+            elif "A" in image.getbands() or "transparency" in image.info:
                 result = Image.new("RGB", image.size)
                 rgba = image.convert("RGBA")
                 result.paste(rgba, mask=rgba.getchannel("A"))
@@ -170,6 +172,7 @@ def _mix_audio(root, tracks, seconds, check):
                 stream.codec_context.thread_count = 1
                 resampler = av.AudioResampler(format="fltp", layout="stereo", rate=AUDIO_RATE)
                 target = narration if track["kind"] == "narration" else music
+                clip = np.zeros((2, maximum), dtype=np.float32)
 
                 def add(frame):
                     nonlocal read, rendered
@@ -178,16 +181,9 @@ def _mix_audio(root, tracks, seconds, check):
                     read += samples.shape[1]
                     samples = samples[:, start:start + maximum - rendered]
                     size = samples.shape[1]
-                    volume = track["volume"]
-                    fade_in = track["fade_in_ms"] * AUDIO_RATE // 1000
-                    fade_out = track["fade_out_ms"] * AUDIO_RATE // 1000
-                    if fade_in or fade_out:
-                        positions = np.arange(rendered, rendered + size)
-                        if fade_in:
-                            volume = volume * np.minimum(1, positions / fade_in)
-                        if fade_out:
-                            volume = volume * np.minimum(1, (maximum - positions - 1) / fade_out)
-                    target[:, begin + rendered:begin + rendered + size] += samples * volume
+                    if not np.isfinite(samples).all():
+                        raise ValueError("Invalid audio samples.")
+                    clip[:, rendered:rendered + size] = samples
                     rendered += size
 
                 for frame in audio.decode(stream):
@@ -203,6 +199,30 @@ def _mix_audio(root, tracks, seconds, check):
                         add(converted)
         if not rendered:
             raise ValueError("An audio trim starts beyond the end of its source.")
+        if track.get("loop"):
+            while rendered < maximum:
+                check()
+                length = min(rendered, maximum - rendered)
+                clip[:, rendered:rendered+length] = clip[:, :length]
+                rendered += length
+        gain = track["volume"]
+        if track.get("normalize"):
+            peak = float(np.max(np.abs(clip)))
+            if peak:
+                gain *= min(8, .85 / peak)
+        fade_in = track["fade_in_ms"] * AUDIO_RATE // 1000
+        fade_out = track["fade_out_ms"] * AUDIO_RATE // 1000
+        for offset in range(0, rendered, AUDIO_RATE):
+            check()
+            end = min(rendered, offset + AUDIO_RATE)
+            positions = np.arange(offset, end)
+            volume = gain
+            if fade_in:
+                volume = volume * np.minimum(1, positions / fade_in)
+            if fade_out:
+                volume = volume * np.minimum(1, (rendered - positions - 1) / fade_out)
+            target[:, begin + offset:begin + end] += clip[:, offset:end] * volume
+        del clip
     if any(track["kind"] == "narration" for track in tracks):
         gain = 1.0
         for offset in range(0, count, 480):
@@ -219,7 +239,7 @@ def _mix_audio(root, tracks, seconds, check):
 
 
 def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=None, edit=None, audio_root=None,
-               trim_boundaries=False):
+               trim_boundaries=False, composition=None, operation=None):
     """Encode and validate the full export and save the selected native frames."""
     import av
 
@@ -235,11 +255,15 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
     interpolate = edit.get("interpolate", False)
     if interpolate and (fps != 60 or trim_boundaries):
         raise ValueError("Choose a supported motion interpolation export.")
-    cues = edit.get("captions", ())
+    cues = edit.get("captions", ()) if composition is None else ()
     cue_index = 0
     cue_image = None
     audio_tracks = edit.get("audio", ())
     duration = sum(Fraction(length, rate) for _, _, length, rate in sources)
+    if composition is not None:
+        duration = Fraction(composition[0], fps)
+    if operation and audio_tracks:
+        operation("Mixing audio")
     audio_samples = _mix_audio(audio_root, audio_tracks, duration, check) if audio_tracks else None
     with av.open(str(target), "w", format="mp4", options=MP4_OPTIONS) as mux:
         output = mux.add_stream("libx264", rate=fps)
@@ -289,6 +313,15 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
             count += 1
             encode_audio(count * AUDIO_RATE // fps)
 
+        if composition is not None:
+            if operation:
+                operation("Rendering video and transitions")
+            for frame in composition[1]:
+                encode_video(frame)
+                if count % fps == 0 and target.stat().st_size > MAX_MEDIA_BYTES:
+                    raise ValueError("The export exceeds 128 MiB. Shorten it or choose compact quality.")
+            if count != composition[0]:
+                raise ValueError("The timeline returned an unexpected number of frames.")
         for path, native_size, native_frames, native_fps in sources:
             segment_frames = 0
             segment_trim = 0
@@ -374,6 +407,8 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
             playback += Fraction(native_frames - segment_trim, native_fps)
             trimmed += segment_trim
             trimmed_by_clip.append(segment_trim)
+        if operation:
+            operation("Finalizing MP4")
         for packet in output.encode():
             mux.mux(packet)
         if audio_output is not None:
@@ -394,6 +429,8 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
             check()
             if (frame.width, frame.height) != size or frame.format.name != "yuv420p":
                 raise ValueError("The MP4 dimensions or pixel format changed during export.")
+            if frame.pts is None or frame.pts * frame.time_base != Fraction(decoded, fps):
+                raise ValueError("The MP4 has invalid frame timestamps.")
             decoded += 1
         if decoded != count or count == 0:
             raise ValueError("The MP4 could not be decoded in full.")

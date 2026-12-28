@@ -25,6 +25,7 @@ from coresome.alerting import (
     validate_settings,
 )
 from coresome.common import utc_iso
+from coresome.creator_capabilities import catalog_workspace
 from coresome.inference_profiles import inference_enabled_for, matched_profile
 from coresome.database import Database
 from coresome.included_resources import (
@@ -4559,11 +4560,14 @@ class CommercialService:
                 )
             else:
                 availability_reason = ""
+            studio = catalog_workspace(config["host_id"], config["gpu_model"], count, model["id"],
+                                       cache_revisions, cache_ready) if config["template_id"] == "comfyui-video" else None
             benchmarks = {**model["benchmarks"], **config["benchmarks"]}
             candidates.append(
                 {
                     "id": f"{config['id']}:{offer['id']}",
                     "configuration_id": config["id"],
+                    **({"creative_workspace": studio} if studio else {}),
                     "template_id": config["template_id"],
                     "template_name": template.get("name"),
                     "offer_id": offer["id"],
@@ -10093,7 +10097,16 @@ class CommercialService:
             (user_id,),
         ).fetchone()
         available = max(Decimal(0), self._available_funding_balance(connection, user_id) - Decimal(str(row[0])))
+        current_interval = connection.execute(
+            "SELECT started_at FROM usage_snapshots WHERE deployment_id = ? AND user_id = ? "
+            "AND stopped_at IS NULL AND gpu_count > 0 ORDER BY started_at DESC LIMIT 1",
+            (deployment_id, user_id),
+        ).fetchone()
+        elapsed = max(0, self._now() - self._timestamp(current_interval[0])) if current_interval else None
         return {
+            "ready_seconds": elapsed,
+            "ready_estimate_usd": round(float(hourly * Decimal(str(elapsed)) / 3600), 8)
+            if hourly is not None and elapsed is not None else None,
             "instance_hourly_usd": float(hourly) if hourly is not None else None,
             "account_hourly_usd": float(current),
             "available_credit_usd": float(available),

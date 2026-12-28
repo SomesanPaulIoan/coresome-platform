@@ -120,6 +120,7 @@
       : "Independent shots from text. The timeline joins them with cuts.";
     const prefix = "/api/creator/";
     const sessionKey = "creator:" + base;
+    let editor;
     let mode = "simple";
     let project;
     let activeScene = 0;
@@ -525,6 +526,7 @@
 
     function preview(job) {
       if (!job?.output || job.id === selectedPreview) return;
+      editor?.remember(job);
       selectedPreview = job.id;
       const output = job.output;
       const settings = job.settings;
@@ -554,7 +556,10 @@
       download.href = media(output.url, true);
       download.download = output.filename;
       const actions = [download];
-      if (!imageConditioning && job.kind === "video") {
+      if (editor && job.kind === "video") {
+        actions.push(button("Add to timeline", () => editor.add(job)), button("Generate next scene", () => editor.next(job)));
+      }
+      if (!editor && !imageConditioning && job.kind === "video") {
         const help = node("details", undefined, "creator-continuity");
         help.append(node("summary", "How to extend this shot"),
           node("p", "This model takes text only. Download the final frame and use it in Wan 2.2 I2V-A14B or TI2V 5B. Compare availability in Apps. A new rental requires your confirmation.", "note"));
@@ -645,6 +650,7 @@
       if (queueMark === mark) return;
       queueMark = mark;
       latestQueue = snapshot;
+      editor?.queue(snapshot);
       const jobs = [...snapshot.jobs].sort((a, b) => {
         const aGroup = working.has(a.state) ? 0 : 1;
         const bGroup = working.has(b.state) ? 0 : 1;
@@ -682,7 +688,7 @@
         }
         if (job === primary) {
           const settings = job.settings;
-          const name = job.kind === "assembly" ? "Assembling MP4" : job.kind === "ambient" ? "Exporting loop" :
+          const name = job.kind === "music" ? "Instrumental soundtrack" : job.kind === "assembly" ? "Assembling MP4" : job.kind === "ambient" ? "Exporting loop" :
             settings.continue_from || settings.extend_source ? "Continuing scene" : "Video";
           const steps = job.state === "generating" && !job.cancel_requested ? job.progress : null;
           const encoding = job.state === "encoding" && !job.cancel_requested;
@@ -691,7 +697,7 @@
             settings.edit.interpolate && "frame interpolation",
             settings.edit.audio?.length && "audio mix",
           ].filter(Boolean).join(", ") : "";
-          const title = [settings.title, name, queueStatus(job), effects].filter(Boolean).join(" · ");
+          const title = [settings.title, job.kind === "timeline" ? "Timeline export" : name, job.operation || queueStatus(job), effects].filter(Boolean).join(" · ");
           const activeWork = activity(title, {started:job.started_at || job.created_at, done:steps?.step, total:steps?.steps, unit:"denoising steps"});
           if (job.started_at && job.estimated_seconds > 0 && !job.cancel_requested && job.state !== "queued") {
             const remaining = node("small");
@@ -726,9 +732,14 @@
         if (job.kind !== "ambient" && !job.settings.extend_source && (job.state === "failed" || job.state === "cancelled")) {
           addAction("Retry", async () => { await post("jobs/" + job.id + "/retry", {}); await poll(); });
         }
-        if (job.kind === "video") addAction("Duplicate settings", () => duplicate(job));
-        if (job.output) {
-          addAction("Preview", async () => { followLatest = false; preview(job); });
+        if (job.kind === "video" && !editor) addAction("Duplicate settings", () => duplicate(job));
+        if (job.kind === "music" && job.output) {
+          addAction("Open audio", () => editor?.pane("Media"));
+          const link = node("a", "WAV");
+          link.href = fileDownloadUrl(roots.input + "/" + job.output.file, false);
+          controls.append(link);
+        } else if (job.output) {
+          addAction("Preview", async () => { followLatest = false; preview(job); editor?.pane("Source"); });
           const link = node("a", "MP4");
           link.href = media(job.output.url, true);
           link.download = job.output.filename;
@@ -739,7 +750,7 @@
       }
       queue.replaceChildren(...cards);
       if (active) [...queue.querySelectorAll("button")].find((item) => item.dataset.queueAction === active)?.focus({ preventScroll: true });
-      const newest = jobs.find((job) => job.state === "completed");
+      const newest = jobs.find((job) => job.state === "completed" && job.kind !== "music");
       const completedExport = jobs.find((job) => job.id === followExport && !working.has(job.state));
       if (completedExport) {
         followExport = null;
@@ -776,7 +787,7 @@
             project = current;
             activeScene = Math.max(0, project.scenes.findIndex(item => item.id === selectedId));
             if (changedVersion) loadProjectFields();
-            else { if (!dragging) renderTimeline(); renderSceneStatus(); }
+            else { if (!dragging) renderTimeline(); renderSceneStatus(); if (!project.timeline) editor?.sync(project); }
             if (!wasOutput && scene()?.job?.output) syncPreview();
           }
         }
@@ -817,7 +828,7 @@
       show($("creator-simple"), next === "simple");
       show($("creator-project"), next === "studio");
       if (next === "simple" && latestQueue) {
-        const latest = latestQueue.jobs.find(job => job.output);
+        const latest = latestQueue.jobs.find(job => job.output?.url);
         if (latest) preview(latest);
       }
       if (next === "studio") {
@@ -837,7 +848,7 @@
       $("creator-feedback").value = $("creator-exclusions").value = "";
       clearTimeout(saveTimer);
       batch.clear();
-      const preset = caps.presets.find((item) => item.id === "9:16") || caps.presets[0];
+      const preset = caps.presets.find((item) => item.id === (caps.timeline_schema === 1 ? "16:9" : "9:16")) || caps.presets[0];
       const lengths = caps.native_sizes.find((item) => item.size.every((value, index) => value === preset.native[index])).frames;
       const first = { ...makeScene(true), length: lengths.includes(caps.default_frames) ? caps.default_frames : lengths[0] };
       project = { title: "Untitled project", instruction: "", canvas: { aspect: preset.id }, scenes: [first] };
@@ -848,6 +859,7 @@
     }
 
     function loadProjectFields(restoreLeft) {
+      editor?.sync(project);
       $("creator-project-title").value = project.title;
       $("creator-story-idea").value = project.instruction || "";
       $("creator-visual-guide").value = project.visual_guide || "";
@@ -1155,7 +1167,7 @@
         visual_guide: project.visual_guide || "", target_duration: project.target_duration,
         ...(managedProjects && { language: project.language || "en", platform: project.platform || "",
           characters: project.characters || "" }),
-        export_options: project.export_options, scenes });
+        export_options: project.export_options, timeline: project.timeline, scenes });
         const current = await get("projects/" + saved.id);
         if (project !== draft) return;
         sessionStorage.setItem(sessionKey + ":project", current.id);
@@ -1164,6 +1176,7 @@
           project.version = current.version;
           return;
         }
+        draft.id = current.id;
         project = current;
         dirty = false;
         if (!managedProjects || !$("creator-project").contains(document.activeElement)) loadProjectFields();
@@ -1263,6 +1276,7 @@
         changed();
         loadSceneFields();
         renderAudioTracks();
+        editor?.narration(track, $("creator-narration-captions").checked ? result.cues : []);
         $("creator-audio-status").textContent = "Narration added.";
       });
     }
@@ -2477,6 +2491,16 @@
       });
     });
 
+    if (caps.timeline_schema === 1 && window.mountCreatorEditor) {
+      setMode("studio");
+      editor = window.mountCreatorEditor({
+        base, caps, shell, post, get, media, node, button, label, option, action, announce, changed,
+        project: () => project, save: saveProject, load: loadProject, poll, preview, inspect,
+        referencePicker, uploadFile, fileDownloadUrl, fileRequest, roots, openFiles,
+        isDirty: () => dirty || Boolean(saving),
+      });
+      if (project) editor.sync(project);
+    }
     void poll();
     window.setInterval(() => {
       if (!document.hidden) $("creator-activity").querySelectorAll("[data-eta]").forEach(updateRemaining);
@@ -2487,6 +2511,7 @@
       async useWorkspaceImage(entry, folder) {
         const ref = await request(prefix + "references/import", { method: "POST",
           headers: { "Content-Type": "application/json" }, body: JSON.stringify({ folder, name: entry.name }) });
+        if (editor) return editor.reference(ref);
         setMode("simple");
         continuedFrom = null;
         simpleReference.set(ref);

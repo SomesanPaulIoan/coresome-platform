@@ -38,7 +38,7 @@ from typing import Any
 if __package__:
     from . import creator_a14b, creator_capabilities, creator_media, creator_qwen_image, creator_storyboard, creator_storyboard_cpu, creator_wan_i2v
     from .creator_queue import Conflict as CreatorConflict, CreatorQueue
-    from . import creator_narration, creator_portability
+    from . import creator_narration, creator_portability, creator_music
 else:
     # The supervisor uses -I. Only import siblings from the verified,
     # read-only runtime helper directory.
@@ -48,6 +48,7 @@ else:
         import creator_capabilities
         import creator_media
         import creator_narration
+        import creator_music
         import creator_portability
         import creator_qwen_image
         import creator_storyboard
@@ -680,10 +681,30 @@ def _qwen_image_selected() -> bool:
     )
 
 
+def _music_enabled(model):
+    return (_application_config().get("creator_music") == creator_music.REVISION
+            and any(s.renderer == model and grant[:2] == (creator_music.MODEL, creator_music.REVISION)
+                    for s, grant in creator_capabilities.MUSIC_RELEASES.items())
+            and creator_music.ready())
+
+
 def _creator_controls(model):
     controls = creator_capabilities.studio_controls(
         model, storyboard=creator_storyboard_cpu.available(), voices=creator_narration.public_voices(),
     )
+    def ready(renderer):
+        if renderer == creator_capabilities.WAN:
+            return _comfy_model_state(renderer).get("state") == "ready"
+        if renderer == creator_wan_i2v.MODEL:
+            return creator_wan_i2v.cache_ready()
+        return creator_a14b.cache_ready(renderer)
+
+    models = creator_capabilities.workspace_models(model, _application_config())
+    controls["timeline_schema"] = 1
+    if _music_enabled(model):
+        controls["music"] = {"id": creator_music.MODEL, "revision": creator_music.REVISION,
+                             "name": "ACE-Step 1.5 Turbo", "seconds": [30], "instrumental": True}
+    controls["models"] = creator_capabilities.model_registry(model, models, ready)
     if _application_config().get("creator_portability") is True:
         controls["project_portability"] = True
     return controls
@@ -697,7 +718,8 @@ def _creator() -> CreatorQueue:
         if CREATOR is None:
             CREATOR = CreatorQueue(
                 COMFY_BASE, _upstream_json, lambda body: _comfy_workflow(body, studio=True),
-                model=_creator_model(), progress_port=_upstream_port(),
+                model=_creator_model(), models=creator_capabilities.workspace_models(_creator_model(), _application_config()),
+                music_enabled=_music_enabled(_creator_model()), progress_port=_upstream_port(),
             )
         return CREATOR
 
@@ -2246,6 +2268,9 @@ class Handler(BaseHTTPRequestHandler):
         parts = parsed.path.removeprefix("/api/creator/").split("/")
         if parts == ["queue"]:
             self._json(200, queue.snapshot())
+        elif parts == ["waveform"]:
+            name = urllib.parse.parse_qs(parsed.query).get("file", [""])[0]
+            self._json(200, queue.audio_waveform(name))
         elif parts == ["references"]:
             self._json(200, queue.reference_library())
         elif len(parts) == 2 and parts[0] == "projects":
@@ -2328,6 +2353,9 @@ class Handler(BaseHTTPRequestHandler):
             "projects/estimate": (queue.estimate, 200),
             "projects/generate": (queue.generate_project, 202),
             "projects/assemble": (queue.assemble, 202),
+            "projects/soundtrack": (queue.soundtrack, 202),
+            "projects/import-video": (queue.import_video, 202),
+            "projects/export-timeline": (queue.export_timeline, 202),
             "extensions/estimate": (queue.estimate_extension, 200),
             "extensions": (queue.extend, 202),
             "exports/loop": (queue.ambient_loop, 202),

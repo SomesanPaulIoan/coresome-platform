@@ -16,11 +16,12 @@ import time
 import uuid
 
 if __package__:
-    from . import creator_capabilities as caps, creator_media as media
+    from . import creator_capabilities as caps, creator_media as media, creator_timeline as timeline
     from .creator_queue import MAX_HISTORY, identifier, json_value, safe_name
 else:
     import creator_capabilities as caps
     import creator_media as media
+    import creator_timeline as timeline
     from creator_queue import MAX_HISTORY, identifier, json_value, safe_name
 
 MAGIC = b"CORESP01"
@@ -32,7 +33,7 @@ DIGEST = re.compile("[0-9a-f]{64}")
 FIELDS = ("title", "instruction", "visual_guide", "characters", "language", "platform",
           "target_duration", "canvas", "scenes", "export_options")
 TYPES = {"clip": ".mp4", "export": ".mp4", "first": ".png", "last": ".png",
-         "reference": ".png", "srt": ".srt", "vtt": ".vtt"}
+         "reference": ".png", "graphic": ".png", "srt": ".srt", "vtt": ".vtt"}
 
 
 def _copy(source, size, target=None):
@@ -50,7 +51,7 @@ def _copy(source, size, target=None):
 
 
 def _media_size(kind, size):
-    limit = (media.MAX_REFERENCE_BYTES if kind in ("reference", "first", "last") else
+    limit = (media.MAX_REFERENCE_BYTES if kind in ("reference", "graphic", "first", "last") else
              media.MAX_AUDIO_BYTES if kind == "audio" else 2**20 if kind in ("srt", "vtt") else media.MAX_MEDIA_BYTES)
     if type(size) is not int or not 1 <= size <= limit:
         raise ValueError("A project file is empty or outside its size limit.")
@@ -83,7 +84,7 @@ def _records(q, body):
         result = {"file": add(kind, lambda: q.open_media(job["id"], "video")[0]),
                   "settings": job.get("original_settings") or {key: job["settings"].get(key) for key in
                                ("width", "height", "aspect", "length", "steps", "seed", "prompt", "negative_prompt")},
-                  "origin": job.get("origin") or {"model": q.model, "started": job.get("started_at"),
+                  "origin": job.get("origin") or {"model": job["settings"].get("renderer", q.model), "started": job.get("started_at"),
                                                   "finished": job.get("finished_at")}}
         if kind == "export":
             result["output"] = {field:output[field] for field in ("width","height","fps","frames")}
@@ -111,6 +112,27 @@ def _records(q, body):
             audio[name] = add("audio", lambda n=name: media.open_owned(q.base, "input", n),
                               extension=Path(name).suffix.lower())
         track["asset"] = audio[name]
+    if "timeline" in source:
+        edit = timeline.validate(source["timeline"], q._get)
+        videos, graphics = {}, {}
+        for clip in edit["clips"]:
+            if "asset" in clip:
+                old = clip.pop("asset")
+                if old not in videos:
+                    job = q._get(old)
+                    record = job_files(job, "export")
+                    record["title"] = job["settings"].get("title", "Imported media")[:90]
+                    videos[old] = record
+                clip["media_index"] = videos[old]["file"]
+            elif "file" in clip:
+                name = clip.pop("file")
+                graphic = clip["track"] == "overlay"
+                bank = graphics if graphic else audio
+                if name not in bank:
+                    bank[name] = add("graphic" if graphic else "audio", lambda n=name: media.open_owned(q.base,"input",n),
+                                     **({} if graphic else {"extension":Path(name).suffix.lower()}))
+                clip["input_index"] = bank[name]
+        project["composition"] = dict(edit=edit, videos=list(videos.values()))
     if source.get("assembly_id"):
         assembly = q._get(source["assembly_id"])
         if assembly["state"] == "completed":
@@ -118,7 +140,9 @@ def _records(q, body):
         elif assembly["state"] not in ("cancelled","failed"):
             raise ValueError("Wait for the current export to finish.")
     profile = next(item for item in caps.VIDEO_SCOPES if item.renderer == q.model)
-    manifest = json_value({"version": 1, "model": q.model, "project": project, "files": assets,
+    if len(assets) > 130:
+        raise ValueError("A portable project can include up to 130 media files.")
+    manifest = json_value({"version": 2 if "composition" in project else 1, "model": q.model, "project": project, "files": assets,
                            "profile": {"gpu": profile.gpu, "count": profile.count,
                                        "weights": dict(profile.caches)}}).encode()
     if len(manifest) > MANIFEST_LIMIT:
@@ -210,11 +234,12 @@ def _read(stream, body):
     except RecursionError as exc:
         raise ValueError("Too many nested project fields.") from exc
     if (not isinstance(manifest, dict) or set(manifest) != {"version","model","profile","project","files"}
-            or type(manifest["version"]) is not int or manifest["version"] != 1
+            or type(manifest["version"]) is not int or manifest["version"] not in (1, 2)
             or not isinstance(manifest["model"], str) or manifest["model"] not in {s.renderer for s in caps.VIDEO_SCOPES}
             or not isinstance(manifest["files"], list) or len(manifest["files"]) > 130
             or not isinstance(manifest["project"], dict)
-            or set(manifest["project"]) - set(FIELDS) - {"delivery"}):
+            or ("composition" in manifest["project"]) != (manifest["version"] == 2)
+            or set(manifest["project"]) - set(FIELDS) - {"delivery", "composition"}):
         raise ValueError("Unsupported portable project schema.")
     scope = next(item for item in caps.VIDEO_SCOPES if item.renderer == manifest["model"])
     if manifest["profile"] != dict(gpu=scope.gpu, count=scope.count, weights=dict(scope.caches)):
@@ -373,6 +398,57 @@ def _restore(q, source, body, manifest, total, inspect):
         if not isinstance(track, dict) or "file" in track:
             raise ValueError("Invalid audio metadata.")
         asset(track.get("asset"), "audio")
+    composition = project.pop("composition", None)
+    mapped, sources, inputs_by_clip = {}, {}, {}
+    if manifest.get("version") == 2:
+        if (not isinstance(composition, dict) or set(composition) != {"edit","videos"}
+                or not isinstance(composition["videos"], list) or not isinstance(composition["edit"], dict)
+                or not isinstance(composition["edit"].get("clips"), list)):
+            raise ValueError("Invalid timeline manifest.")
+        decode_seconds = 0
+        for record in composition["videos"]:
+            if not isinstance(record,dict) or not isinstance(record.get("title"), str) or len(record["title"]) > 90:
+                raise ValueError("Invalid source description.")
+            referenced({k:v for k,v in record.items() if k not in ("title","first","last")}, "export")
+            for part in ("first","last"):
+                if part in record:
+                    asset(record[part],part)
+            spec_media = record.get("output")
+            if (not isinstance(spec_media,dict) or set(spec_media) != {"width","height","frames","fps"}
+                    or not all(type(v) is int and v > 0 for v in spec_media.values())
+                    or max(spec_media["width"],spec_media["height"]) > 3840
+                    or spec_media["width"]*spec_media["height"] > 3840*2160
+                    or spec_media["fps"] > 60 or spec_media["frames"] > spec_media["fps"]*timeline.LIMIT
+                    or record["file"] in mapped):
+                raise ValueError("Invalid timeline media properties.")
+            decode_seconds += spec_media["frames"]/spec_media["fps"]
+            if decode_seconds > 900:
+                raise ValueError("Portable video sources exceed fifteen minutes.")
+            new = mapped[record["file"]] = str(uuid.uuid4())
+            sources[new] = dict(id=new,kind="import",state="completed",output=spec_media)
+        edit = composition["edit"]
+        referenced_videos = set()
+        for clip in edit["clips"]:
+            if not isinstance(clip,dict) or "asset" in clip or "file" in clip:
+                raise ValueError("External timeline references are not allowed.")
+            if "input_index" in clip:
+                index = clip.pop("input_index")
+                graphic = clip.get("track") == "overlay"
+                if not graphic and clip.get("track") not in timeline.SOUND:
+                    raise ValueError("Invalid input track.")
+                info = asset(index,"graphic" if graphic else "audio")
+                inputs_by_clip[identifier(clip.get("id"))] = index
+                clip["file"] = "input" + info.get("extension", ".png")
+            if "media_index" in clip:
+                index = clip.pop("media_index")
+                if (type(index) is not int or index not in mapped or "file" in clip
+                        or clip.get("track") not in ("video","overlay")):
+                    raise ValueError("Unknown timeline video.")
+                clip["asset"] = mapped[index]
+                referenced_videos.add(index)
+        if referenced_videos != set(mapped):
+            raise ValueError("Unused timeline video.")
+        edit = timeline.validate(edit, sources.__getitem__)
     if len(used) != len(files):
         raise ValueError("Unreferenced project files.")
     if manifest["model"] != q.model:
@@ -392,7 +468,7 @@ def _restore(q, source, body, manifest, total, inspect):
     if existing:
         return {"id": saved[0], "existing": True}
     q._workspace_space(total, include_queue=True)
-    if q.db.execute("SELECT count(*) FROM jobs").fetchone()[0] + sum("media" in s for s in scenes) + int("delivery" in project) > MAX_HISTORY:
+    if q.db.execute("SELECT count(*) FROM jobs").fetchone()[0] + sum("media" in s for s in scenes) + int("delivery" in project) + len(mapped) > MAX_HISTORY:
         raise ValueError("Generation history is full.")
     with contextlib.ExitStack() as directories, contextlib.ExitStack() as rollback:
         inputs, outputs, references, staging = [directories.enter_context(_directory(q.workspace, *path)) for path in
@@ -418,6 +494,9 @@ def _restore(q, source, body, manifest, total, inspect):
                 if entry["kind"] == "audio":
                     put(i, inputs, "audio-" + str(uuid.uuid4()) + entry["extension"])
                     _check_audio(inputs, copied[i])
+                if entry["kind"] == "graphic":
+                    put(i, inputs, "overlay-" + str(uuid.uuid4()) + ".png")
+                    verify_image(inputs, copied[i])
                 if entry["kind"] == "reference":
                     if q.db.execute("SELECT count(*) FROM references_owned").fetchone()[0] >= 1000:
                         raise ValueError("The reference library is full.")
@@ -492,6 +571,44 @@ def _restore(q, source, body, manifest, total, inspect):
                            created_at=time.time(), finished_at=None)
                 q.db.execute("INSERT INTO jobs(id,state,data) VALUES (?,?,?)", (job_id,"completed",json_value(job)))
                 restored["assembly_id"] = job_id
+            if composition:
+                for record in composition["videos"]:
+                    new = mapped[record["file"]]
+                    spec_media = record["output"]
+                    name = "source-" + new + ".mp4"
+                    put(record["file"], outputs, name)
+                    _check_video(outputs, name, dict(output_width=spec_media["width"], output_height=spec_media["height"],
+                                 length=spec_media["frames"], fps=spec_media["fps"]), delivery=True)
+                    output = dict(spec_media, filename=name, url=f"api/creator/media/{new}/video",
+                                  duration_seconds=spec_media["frames"]/spec_media["fps"], bytes=files[record["file"]]["size"])
+                    if "first" in record or "last" in record:
+                        os.mkdir(new, 0o700, dir_fd=staging)
+                        rollback.callback(os.rmdir, new, dir_fd=staging)
+                        folder = os.open(new,os.O_DIRECTORY|os.O_NOFOLLOW|os.O_RDONLY,dir_fd=staging)
+                        directories.callback(os.close,folder)
+                        for part, label in (("first","start"),("last","last")):
+                            if part in record:
+                                frame_name=label+"-frame.png"
+                                put(record[part],folder,frame_name)
+                                verify_image(folder,frame_name)
+                                output[label+"_frame_url"]=f"api/creator/media/{new}/{label}-frame"
+                    original = record["settings"]
+                    settings = dict(project_id=restored["id"], title=record["title"], fps=output["fps"],
+                                    length=output["frames"],width=output["width"],height=output["height"],
+                                    renderer=record["origin"]["model"])
+                    for field in ("prompt","negative_prompt","aspect"):
+                        if isinstance(original.get(field),str):
+                            settings[field] = original[field][:2000]
+                    if type(original.get("seed")) is int:
+                        settings["seed"] = original["seed"]
+                    job = dict(id=new, kind="import", state="completed", settings=settings, output=output,
+                               imported=True, origin=record["origin"],original_settings=original,
+                               created_at=time.time(), finished_at=None)
+                    q.db.execute("INSERT INTO jobs(id,state,data) VALUES (?,?,?)", (new,"completed",json_value(job)))
+                for clip in edit["clips"]:
+                    if clip["id"] in inputs_by_clip:
+                        clip["file"] = copied[inputs_by_clip[clip["id"]]]
+                restored["timeline"] = timeline.validate(edit,q._get)
             if len(copied) != len(files):
                 raise ValueError("Unrecognized media association.")
             restored["imported_from"] = manifest["model"]
