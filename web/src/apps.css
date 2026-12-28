@@ -183,7 +183,6 @@
 .app-journey .apps-section-heading p {color:var(--muted);font-size:.86rem}
 .app-journey .apps-setup-tools {font-size:.86rem}
 .app-journey .apps-setup-tools select {max-width:178px}
-.discovery .showcase:nth-child(2) img {object-position:50% 75%}
 @media(max-width:660px) {
   .app-journey .apps-setup-tools {width:100%;gap:8px}
   .app-journey .apps-setup-tools select {max-width:116px}
@@ -196,4 +195,21 @@
   .apps-review-price {gap:7px}
   .apps-review-price p,.apps-review-price small {font-size:.8rem}
   .review-total>.button {position:sticky;bottom:8px}
+}
+.motion-showcase {position:relative;isolation:isolate;border-radius:var(--radius-lg);background:#101622;min-width:0}
+.motion-showcase :is(img,video) {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none}
+.discovery .motion-showcase .showcase {height:100%;background:transparent}
+.motion-showcase button {position:absolute;right:14px;top:14px;display:grid;place-items:center;min-height:44px;width:44px;border-radius:50%;border:1px solid #ffffff99;background:#050d1cbd;color:#fff;cursor:pointer}
+.motion-showcase button:hover {background:#050d1cee}
+:is(.motion-showcase,.sample) video:not(.in-motion) {opacity:0}
+:is(.motion-showcase,.sample) button:focus-visible {outline:3px solid white;outline-offset:2px;box-shadow:0 0 0 6px #101622}
+.sample button {min-height:44px}
+/* Keep the shoreline visible above the text, including on narrow cards. */
+.motion-showcase {overflow:hidden}
+.motion-showcase :is(img,video) {height:118%;top:-18%;object-position:55% 100%}
+.discovery .motion-showcase .showcase:after {background:linear-gradient(180deg,transparent 34%,#03071420 47%,#030714bc 68%,#030714ee)}
+.discovery .motion-showcase .showcase:focus-visible {outline-offset:-4px}
+@media(max-width:660px) {
+  .motion-showcase :is(img,video) {height:124%;top:-24%}
+  .discovery .motion-showcase .showcase:after {background:linear-gradient(transparent 24%,#03071422 36%,#030714bd 53%,#030714f2)}
 }

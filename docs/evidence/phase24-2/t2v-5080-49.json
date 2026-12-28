@@ -1,0 +1,176 @@
+{
+  "suite": "phase242-opening",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 5,
+  "requested_resources": {
+    "vcpus": 35,
+    "memory_mb": 81920,
+    "storage_gb": 900
+  },
+  "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+  "model_cache_ids": [
+    "wan2.2-t2v-a14b-fp8",
+    "wan2.2-i2v-a14b-fp8",
+    "qwen3-0.6b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+  "provisioning_seconds": 107.229,
+  "unrelated_miners_verified": 1,
+  "power_limits_unchanged": true,
+  "workload": {
+    "driver_peak_mib_c_w": [
+      [
+        11599.0,
+        67.0,
+        294.32
+      ],
+      [
+        11119.0,
+        70.0,
+        280.18
+      ],
+      [
+        11619.0,
+        63.0,
+        289.01
+      ],
+      [
+        11119.0,
+        66.0,
+        267.92
+      ],
+      [
+        11671.0,
+        75.0,
+        313.43
+      ]
+    ],
+    "runtime": {
+      "model_load_seconds": 9.118,
+      "text_encode_seconds": 0.889,
+      "denoising_seconds": 265.14,
+      "vae_decode_seconds": 3.343,
+      "native_encode_seconds": 0.62,
+      "peak_allocated_bytes_by_device": [
+        10117920256,
+        9840521728,
+        10123291136,
+        9840521728,
+        10300749312
+      ],
+      "peak_reserved_bytes_by_device": [
+        11532238848,
+        11039408128,
+        11553210368,
+        11039408128,
+        11607736320
+      ],
+      "parameter_placement": {
+        "loaded": {
+          "high_noise": [
+            "cuda:0",
+            "cuda:1"
+          ],
+          "low_noise": [
+            "cuda:2",
+            "cuda:3"
+          ],
+          "text_encoder": "cuda:4",
+          "vae": "cuda:4"
+        },
+        "text_encoded": {
+          "high_noise": [
+            "cuda:0",
+            "cuda:1"
+          ],
+          "low_noise": [
+            "cuda:2",
+            "cuda:3"
+          ],
+          "text_encoder": "cuda:4",
+          "vae": "cuda:4"
+        },
+        "high_noise_sampled": {
+          "high_noise": [
+            "cuda:0",
+            "cuda:1"
+          ],
+          "low_noise": [
+            "cuda:2",
+            "cuda:3"
+          ],
+          "text_encoder": "cuda:4",
+          "vae": "cuda:4"
+        },
+        "low_noise_sampled": {
+          "high_noise": [
+            "cuda:0",
+            "cuda:1"
+          ],
+          "low_noise": [
+            "cuda:2",
+            "cuda:3"
+          ],
+          "text_encoder": "cuda:4",
+          "vae": "cuda:4"
+        },
+        "decoded": {
+          "high_noise": [
+            "cuda:0",
+            "cuda:1"
+          ],
+          "low_noise": [
+            "cuda:2",
+            "cuda:3"
+          ],
+          "text_encoder": "cuda:4",
+          "vae": "cuda:4"
+        }
+      }
+    },
+    "container_peak_bytes": 2969473024,
+    "frames": 49,
+    "fps": 16,
+    "native": [
+      832,
+      480
+    ],
+    "encoded": [
+      832,
+      468
+    ],
+    "seed": 614275,
+    "steps": 20,
+    "prompt": "Photorealistic aerial travel cinematography. One smooth unbroken forward glide above a crystal clear turquoise lagoon toward the tip of a lush tropical island at sunrise. On the right, a crescent of pristine white sand curves into the distance below dense green coconut palms. On the left, tiny ripples in the transparent water catch warm gold reflections. Fine white surf washes gently ashore. Low peach sunlight from the right grazes the palm canopy. Stable level horizon in the upper third, constant speed, natural parallax, fine realistic ocean textures, subtle film color.",
+    "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+    "stages": [
+      "generating",
+      "completed"
+    ],
+    "idempotent_submit": true,
+    "job_seconds": 289.566,
+    "sha256": {
+      "sample.mp4": "cdf1bfcb0dfa2d08f4ce31afa01e876f8dd1ea4a397c19703404c1613b0af375",
+      "last.png": "297aea13bd0ae8f5afab686a86693f0df8a663ca259acad0a2577d499f082bb9"
+    }
+  },
+  "terminated": true,
+  "cache_revisions": {
+    "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca"
+  },
+  "ready_seconds": 302.7359035015106,
+  "rate_usd": 1.35,
+  "equivalent_usd": 0.113526,
+  "customer_charge_usd": 0,
+  "closed_intervals": 1,
+  "exact_gpu_scope": true
+}

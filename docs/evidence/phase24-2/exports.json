@@ -1,0 +1,71 @@
+{
+  "source_sha256": "41ea54f53d70e133b8d30da3dfad3f1e0f29a5afb16de6861d4d2232cf1cae46",
+  "native_size": [
+    1280,
+    720
+  ],
+  "native_steps": 20,
+  "prior_generation_and_validation_seconds": 769.539,
+  "prior_driver_peak_mib_and_celsius": [
+    [
+      23835,
+      71
+    ],
+    [
+      23843,
+      73
+    ],
+    [
+      8358,
+      57
+    ],
+    [
+      11347,
+      62
+    ]
+  ],
+  "prior_cgroup_peak_bytes": 3237089280,
+  "results": [
+    {
+      "delivery": [
+        1280,
+        720
+      ],
+      "upscaled": false,
+      "cpu_export_seconds": null,
+      "decoded_native_rate_frames": 49,
+      "fps": 16,
+      "mean_luma_error_vs_source": 0.0,
+      "median_adjacent_luma_change": 3.8186,
+      "max_adjacent_luma_change": 4.8552
+    },
+    {
+      "delivery": [
+        1920,
+        1080
+      ],
+      "upscaled": true,
+      "cpu_export_seconds": 6.669,
+      "decoded_native_rate_frames": 49,
+      "fps": 16,
+      "mean_luma_error_vs_source": 1.2155,
+      "median_adjacent_luma_change": 3.6216,
+      "max_adjacent_luma_change": 4.8521
+    },
+    {
+      "delivery": [
+        3840,
+        2160
+      ],
+      "upscaled": true,
+      "cpu_export_seconds": 14.867,
+      "decoded_native_rate_frames": 49,
+      "fps": 16,
+      "mean_luma_error_vs_source": 1.4139,
+      "median_adjacent_luma_change": 3.3826,
+      "max_adjacent_luma_change": 4.682
+    }
+  ],
+  "comparison_process_peak_rss_kib": 817584,
+  "notes": "CPU-only re-encode. No new GPU rental. Luma compared at 640x360 for cadence and fidelity, not new detail."
+}

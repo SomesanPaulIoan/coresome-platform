@@ -1,0 +1,36 @@
+[
+  {
+    "mode": "normal",
+    "origin": "http://127.0.0.1:4266",
+    "width": 1440,
+    "clips": [
+      "/docs/benchmarks/first-light.mp4",
+      "/docs/benchmarks/wan-ti2v-vertical.mp4"
+    ]
+  },
+  {
+    "mode": "reduced",
+    "origin": "http://127.0.0.1:4266",
+    "width": 1440,
+    "clips": [
+      "/docs/benchmarks/first-light.mp4",
+      "/docs/benchmarks/wan-ti2v-vertical.mp4"
+    ]
+  },
+  {
+    "mode": "saveData",
+    "origin": "http://127.0.0.1:4266",
+    "width": 390,
+    "clips": [
+      "/docs/benchmarks/first-light.mp4"
+    ]
+  },
+  {
+    "mode": "failed",
+    "origin": "http://127.0.0.1:4266",
+    "width": 1440,
+    "clips": [
+      "/docs/benchmarks/first-light.mp4"
+    ]
+  }
+]

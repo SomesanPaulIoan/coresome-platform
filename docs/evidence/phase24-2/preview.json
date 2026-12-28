@@ -1,0 +1,19 @@
+{
+  "source": "b3ac92e0016f1616f9d9ac6929f6485777ea3c9032fbe7526fb157245929d989",
+  "source_range": [
+    17,
+    119
+  ],
+  "frames": 102,
+  "fps": 16,
+  "assets": {
+    "first-light.mp4": {
+      "bytes": 1092789,
+      "sha256": "f8671fc28b84420ad7c9efcfa7883447391d7d17732c1b3635a605810ec864f5"
+    },
+    "first-light.jpg": {
+      "bytes": 74954,
+      "sha256": "d199c8a89dd120946be55e8eebac80c494f930eac2ce903740d9a703e34c6d04"
+    }
+  }
+}
