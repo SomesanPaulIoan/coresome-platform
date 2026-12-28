@@ -1781,9 +1781,23 @@
     chatControls();
     message("Updating conversations…");
     try {
-      const updated = await request("/api/chat/history", {method:"POST",
+      const mutation = {method:"POST",
         headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({model,version:chatBook.version,action,...options})});
+        body:JSON.stringify({model,version:chatBook.version,action,...options})};
+      let updated;
+      // Aborting a stream in the browser can precede release of the model's
+      // chat lock. Only this explicit pre-write refusal is safe to retry.
+      for (const delay of [0, 300, 700, 1400, 2400]) {
+        if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+        try {
+          updated = await request("/api/chat/history", mutation);
+          break;
+        } catch (error) {
+          if (error.status !== 409 || error.message !== "Stop the active response before changing conversations.") throw error;
+          message("Waiting for the previous response to stop…");
+        }
+      }
+      if (!updated) throw new Error("The previous response is still stopping. Try your conversation change again shortly.");
       if (model !== $("ollama-model").value) return;
       if (action !== "rename") $("ollama-prompt").value = "";
       historyModel = "";

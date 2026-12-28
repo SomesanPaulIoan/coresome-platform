@@ -29,6 +29,7 @@ try {
     const directory = mkdtempSync(join(tmpdir(),"coresome-history-"));
     const page = await browser.newPage({viewport:{width,height:950}});
     const errors = [];
+    const creates = [];
     page.on("pageerror", e => errors.push(e.name));
     await page.addInitScript(t => {
       localStorage.setItem("coresome-theme-preference", t);
@@ -45,6 +46,11 @@ try {
         workflows:[], streaming_chat:true, chat_history:true, named_conversations:true}});
       if (!["proxy/api/chat/history","proxy/api/chat/stream"].includes(path)) return route.fulfill({status:404});
       if (request.method()==="POST") assert.equal(request.headers()["x-coresome-csrf"],"browser-fixture");
+      if (path.endsWith("history") && request.method()==="POST" && request.postDataJSON().action==="create") {
+        creates.push(request.postData());
+        if (creates.length===1) return route.fulfill({status:409,json:{error:"Stop the active response before changing conversations."}});
+        if (creates.length===3) return route.fulfill({status:409,json:{error:"Conversation changed. Reload before editing."}});
+      }
       const data = JSON.parse(execFileSync("python3",["-c",py,directory], {input:request.postData() || JSON.stringify({model})}));
       if (path.endsWith("stream")) return route.fulfill({contentType:"application/x-ndjson",
         body:[{type:"delta",text:"A blue sky"},{type:"done",history_version:data}].map(s=>JSON.stringify(s)+"\n").join("")});
@@ -69,9 +75,16 @@ try {
       await page.click("#chat-delete");
       await expect(picker).toHaveValue("main");
       await expect(page.locator("#result-panel")).toContainText("A blue sky");
+      assert.equal(creates.length,2);
+      assert.equal(creates[0],creates[1]);
+      page.once("dialog", dialog=>dialog.accept("Stale change"));
+      await page.click("#chat-new");
+      await expect(page.locator("#message")).toHaveText("Conversation changed. Reload before editing.");
+      assert.equal(creates.length,3);
+      await expect(picker).toHaveValue("main");
       assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1));
       assert.deepEqual(errors,[]);
-      result.push({width,theme,create_rename_reload_delete_restore:true,overflow:false});
+      result.push({width,theme,create_rename_reload_delete_restore:true,lock_retry:true,stale_rejected:true,overflow:false});
     } finally {
       await page.close();
       rmSync(directory,{recursive:true});
