@@ -10,6 +10,7 @@ const browser=engine==="chrome"?await chromium.launch({channel:"chrome",args:["-
 const context=await browser.newContext({viewport:{width:1440,height:1000},
   ...(campaign?{recordVideo:{dir:out,size:{width:1440,height:1000}}}:{})});
 const page=await context.newPage();
+await page.emulateMedia({reducedMotion:"reduce"});
 const errors=[];
 page.on("pageerror",e=>{errors.push(e.message);console.error(e.message,e.stack?.slice(0,400));});
 page.on("response",r=>{if(r.status()>=400)console.error(r.status(),new URL(r.url()).pathname);});
@@ -28,6 +29,16 @@ try{
     await handle.press("Enter");
     assert.equal(Number(await handle.getAttribute("aria-valuenow")),before);
   }
+  const projectName=page.getByLabel("Project name",{exact:true});
+  await projectName.focus();
+  await projectName.press("End");
+  await projectName.press("s");
+  await projectName.press("Backspace");
+  assert.equal(await projectName.inputValue(),"Sunrise · Edit review");
+  await projectName.press("Tab");
+  await page.waitForTimeout(100);
+  assert(await page.evaluate(()=>document.activeElement.matches(":focus-visible") &&
+    getComputedStyle(document.activeElement).outlineStyle!=="none"));
   await click("Media");
   const card=n=>page.locator(".cut-asset").filter({hasText:"Coast "+n+".mp4"});
   if (campaign) {
@@ -95,6 +106,24 @@ try{
     await page.waitForTimeout(260);
     await page.screenshot({path:out+"/editor-"+width+".png",fullPage:true});
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    const audit=await page.locator(".cut").first().evaluate(root=>{
+      const visible=[...root.querySelectorAll("button,input:not([type=hidden]),textarea,select")].filter(
+        e=>!!e.getClientRects().length);
+      return {visible:visible.length,
+        reduced:matchMedia("(prefers-reduced-motion: reduce)").matches,
+        animations:visible.filter(e=>getComputedStyle(e).animationName!=="none").length};
+    });
+    // Use computed ARIA names. Nodes inside closed details can have layout
+    // rectangles even though their label is excluded from innerText.
+    const roles=["button","textbox","slider","combobox","spinbutton","checkbox"];
+    audit.unnamed=[];
+    for(const role of roles){
+      const empty=page.locator(".cut").getByRole(role,{name:"",exact:true});
+      if(await empty.count())audit.unnamed.push(role);
+    }
+    console.log(JSON.stringify({browser:browser.version(),engine,width,height,theme,...audit}));
+    assert(audit.visible>5&&audit.reduced&&audit.animations===0);
+    assert.deepEqual(audit.unnamed,[]);
   }
   await page.setViewportSize({width:1440,height:1000});
   await page.reload();await page.waitForSelector("[data-clip]",{timeout:5000});

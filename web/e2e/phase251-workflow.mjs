@@ -89,7 +89,8 @@ export async function create({studio:s,out,report,title,record,wait,pending,film
     if(job.output.url)asset.sha256=await saveMedia(base+"/proxy/"+job.output.url+"?download=1",file);
     else {
       await click("Media",nav);
-      const box=room.locator(".cut-asset").filter({hasText:job.output.file});
+      const cards=room.locator(".cut-asset");
+      const box=cards.filter({hasText:job.output.file}).or(cards.and(room.getByTitle(job.output.file)));
       const link=box.getByRole("link",{name:"Download"}).first();
       await expect(link).toBeVisible({timeout:26000});
       asset.sha256=await saveMedia(await link.evaluate(a=>a.href),file);

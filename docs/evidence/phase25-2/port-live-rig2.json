@@ -1,0 +1,21 @@
+{
+  "rig": "rig2",
+  "source": "7610313693799b5855337ba827b4df2744357727",
+  "release": "0.4.56-studio-rig2",
+  "baseline": "0.4.55-studio-rig2",
+  "archive_sha256": "3be03401a7364820db55cfc95be079370a3015714d2767b4125bcc9c059a4815",
+  "changed_sha256": {
+    "coresome/__init__.py": "3b730336cf27c88157f20908796a8df4698330237e9e495c81c7a89ebb699e7f",
+    "coresome/creator_portability.py": "b024a48a783d494885b5ee10b6cad85d985962b4a43c10704d4e3b68c799b4b9"
+  },
+  "activated": true,
+  "backup": {
+    "verified_at": "2026-12-28T20:14:32Z",
+    "backup_sha256": "6f38851f0d50d31da10af9dd5f1e932c21ebbb40d85bf460ff1487428e1cd48c",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "agent_online": true,
+  "uninterrupted_miners": 5,
+  "power_limits_unchanged": true
+}

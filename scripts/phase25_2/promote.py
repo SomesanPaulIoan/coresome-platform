@@ -54,24 +54,42 @@ def trials(rows):
             raise RuntimeError("Both original films must pass media acceptance.")
     routes=set()
     for t in good:
-        data=t.get("transfer") or {}
-        if data.get("identical_media") and data.get("identical_edit") and data.get("editable"):
-            if not any(s["archive"]["sha256"]==data["source"] and s["gpu"]==data["from"]
-                       and s["count"]==t["count"] and s["archive"]["files"]==data["files"] for s in good
-                       if s["count"]==1) and not any(s["archive"]["sha256"]==data["source"] and
-                       s["gpu"]==data["from"] and s["count"]==4 and t["count"]==5 for s in good):
+        for data in (t.get("transfer"),t.get("additional_transfer")):
+            if not data:
+                continue
+            if (not all(data.get(k) for k in ("identical_media","identical_edit","editable"))
+                    or data["to"]!=t["gpu"]):
+                raise RuntimeError("Verify the restored media and edit decisions.")
+            sources=[s for s in good if s["archive"]["sha256"]==data["source"] and
+                     s["gpu"]==data["from"] and (s["count"],t["count"]) in ((1,1),(4,5))]
+            if len(sources)!=1 or any(sources[0]["archive"].get(k)!=data.get(k)
+                                      for k in ("files","items","delivery")):
                 raise RuntimeError("Unmatched transfer proof.")
+            source=sources[0]
+            if source["archive"].get("delivery"):
+                if not (data.get("audio_recipes")==source["archive"].get("audio_recipes")==2
+                        and any(j["file"]=="Film.mp4" and j["sha256"]==data["delivery"] for j in source["jobs"])):
+                    raise RuntimeError("Verify the linked audio settings and complete export.")
             routes.add((data["from"],t["count"],data["to"]))
-    if not {("RTX 4090",5,"RTX 5080"),("RTX 4080 SUPER",1,"RTX 5080"),
+    if not {("RTX 4090",5,"RTX 5080"),("RTX 4080 SUPER",1,"RTX 5080"),("RTX 4090",1,"RTX 5080"),
             ("RTX 4080 SUPER",1,"RTX 4090")}<=routes or not any(
                 t.get("foreign_denied") in (400,403,404,409,422) for t in good):
         raise RuntimeError("Review same-owner migration and account denial.")
+    if not any(t.get("additional_transfer",{}).get("delivery") and
+               {"alternate-score.wav","alternate-surf.wav"}.issubset(j["file"] for j in t["jobs"])
+               for t in good if t.get("additional_transfer")):
+        raise RuntimeError("Verify the new archive reader and independent audio regeneration.")
     return len(good)
 
 
 def evidence():
     check_trials()
-    runs=trials(read("production-browser"))
+    records=read("production-browser")
+    runs=trials(records)
+    accounts=read("reconciliation")
+    if ({a["qa"] for a in accounts}!={"a","b"} or any(a["open_usage_usd"] or a["billable_reservations"] for a in accounts)
+            or sum(a["trials"] for a in accounts)!=len(records)):
+        raise RuntimeError("Check authorized QA balances.")
     quotes=read("quotes-refined")
     if not quotes["authenticated"] or quotes["submitted"] or quotes["candidate_bundle"]:
         raise RuntimeError("Verify signed customer prices.")
@@ -79,15 +97,18 @@ def evidence():
         for scope in (*caps.ESSENTIAL_16,caps.ESSENTIAL_4090,*caps.PRO_WORKSPACES):
             if not any(r.get("signed") and r["width"]==width and r["hardware"]==f"{scope.count} × {scope.gpu}"
                        and r["package"]["ram_mb"]>=scope.memory_mb and r["package"]["cpu"]>=scope.vcpus
-                       and r["rate"]>0 for r in quotes["results"]):
+                       and (scope.count==1 or " + " in r["model"])
+                       and any(t["rate"]==r["rate"] and t["gpu"]==scope.gpu and t["count"]==scope.count
+                               for t in records) for r in quotes["results"]):
                 raise RuntimeError("Review production quote and RAM allowance.")
     for s in caps.ESSENTIAL_16:
         original(s)
         evidence_for(s)
     for rig in ("rig1","rig2","rig3"):
-        agent=read("live-"+rig)
-        if not (agent["activated"] and agent["agent_online"] and agent["power_limits_unchanged"]):
-            raise RuntimeError("Verify release and power policy.")
+        for key in ("live-","port-live-"):
+            agent=read(key+rig)
+            if not (agent["activated"] and agent["agent_online"] and agent["power_limits_unchanged"]):
+                raise RuntimeError("Verify release and power policy.")
     for key in ("d4bd50","dda993"):
         result=read("assess-"+key)
         if result["blocked"] or result["image_id"] not in (caps.WAN_IMAGE,caps.VOICE_IMAGE):

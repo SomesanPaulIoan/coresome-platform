@@ -130,3 +130,32 @@ class EssentialQualification(unittest.TestCase):
         for bad in [[],[dict(open_usage_usd=.01)],[dict(open_usage_usd=0,final_state="READY")]]:
             with self.assertRaises(RuntimeError):
                 trials(bad)
+
+    def test_trial_gate_binds_receipts_to_model_scope_and_render(self):
+        from scripts.phase25_2.promote import trials
+        def row(gpu,count,length):
+            return dict(gpu=gpu,count=count,duration=length,signed=True,launches=1,ready_intervals=2,
+                archive=dict(sha256=f"{count}x{gpu}",files=5,items=5),final_state="TERMINATED",
+                open_usage_usd=0,editor=caps.EDITOR_RELEASE,verified_1080p=True,validated_library=True,
+                recovered_identical=True,voices=list("abcde"),jobs=[],
+                decoded={"score.wav_correlation":.5,"surf.wav_correlation":.25})
+        def link(source,target):
+            return dict(source=source["archive"]["sha256"],files=5,items=5,to=target["gpu"],
+                identical_edit=True,identical_media=True,editable=True,**{"from":source["gpu"]})
+        a,b,c=row("RTX 4080 SUPER",1,24),row("RTX 4090",1,4),row("RTX 5080",1,4)
+        pro,other=row("RTX 4090",4,32),row("RTX 5080",5,8)
+        b.update(transfer=link(a,b),jobs=[dict(file="Film.mp4",sha256="render")])
+        b["archive"].update(delivery="render",audio_recipes=2)
+        c.update(transfer=link(a,c),additional_transfer=dict(link(b,c),delivery="render",audio_recipes=2),
+                 foreign_denied=400,jobs=[dict(file="alternate-score.wav"),dict(file="alternate-surf.wav")])
+        other.update(transfer=link(pro,other))
+        rows=[a,b,c,pro,other]
+        self.assertEqual(trials(rows),5)
+        for obj,key,value in [(c,"foreign_denied",200),(b["archive"],"delivery","stale"),
+                              (other["transfer"],"source","different"),(a,"verified_1080p",False),
+                              (c["additional_transfer"],"audio_recipes",0),(pro,"duration",12)]:
+            previous=obj[key]
+            obj[key]=value
+            with self.assertRaises(RuntimeError):
+                trials(rows)
+            obj[key]=previous

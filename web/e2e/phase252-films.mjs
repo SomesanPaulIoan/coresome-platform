@@ -90,7 +90,7 @@ export async function pack(studio,out,report,record) {
   assert(report.jobs.filter(j=>j.file.startsWith("scene")||["score.wav","surf.wav"].includes(j.file))
     .every(j=>m.files.some(x=>x.sha256===j.sha256)));
   report.archive={bytes:raw.length,sha256:hash(raw),files:m.files.length,
-    audio_recipes:m.project.export_options.generated_audio?.length??0,
+    audio_recipes:m.project.export_options?.generated_audio?.length??0,
     delivery:m.project.delivery?m.files[m.project.delivery.file].sha256:null,items:m.project.composition.edit.clips.length};
   await studio.screenshot({path:join(out,"portable.png")});
   record("verified project hashes");
@@ -114,6 +114,8 @@ export async function transfer(studio,out,report,record,source,foreign=false) {
     assert([400,403,404,409,422].includes(check.status()));
     await expect(control("-confirm")).not.toBeVisible();
     report.rejected_foreign=check.status();
+    const denial=await check.json().catch(()=>({}));
+    report.foreign_receipt_mismatch=denial.error==="Project header does not match the reviewed manifest.";
     record("foreign archive rejected");
     return;
   }
@@ -140,13 +142,13 @@ export async function transfer(studio,out,report,record,source,foreign=false) {
   assert.deepEqual(after.files,expected.files);
   assert.deepEqual(after.project.composition,expected.project.composition);
   assert.deepEqual(after.project.delivery,expected.project.delivery);
-  assert.deepEqual(after.project.export_options.generated_audio,expected.project.export_options.generated_audio);
+  assert.deepEqual(after.project.export_options?.generated_audio,expected.project.export_options?.generated_audio);
   await name.fill(expected.project.title+" · Reopened");await name.blur();
   await expect(studio.locator("#creator-save-state")).toHaveText("Saved",{timeout:20000});
   report.transfer={source:hash(raw),from:expected.profile.gpu,to:after.profile.gpu,
     files:after.files.length,items:after.project.composition.edit.clips.length,
     identical_media:true,identical_edit:true,editable:true,
-    audio_recipes:after.project.export_options.generated_audio?.length??0,
+    audio_recipes:after.project.export_options?.generated_audio?.length??0,
     delivery:after.project.delivery?after.files[after.project.delivery.file].sha256:null};
   record("verified restored media and edit decisions");
 }

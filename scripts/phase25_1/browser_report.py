@@ -59,7 +59,8 @@ def report(directory, ledger, *, films=False):
                      and any(j["conditioned"] for j in jobs) and data.get("edited") and data.get("previewed"))
         summaries.append(dict(
             **(dict(gpu=data["gpu"], archive=data.get("archive"), transfer=data.get("transfer"),
-                    additional_transfer=data.get("additional_transfer"), foreign_denied=data.get("rejected_foreign"), storage_and_compute=row["intervals"]) if films else {}),
+                    additional_transfer=data.get("additional_transfer"),
+                    foreign_receipt_mismatch=data.get("foreign_receipt_mismatch"), foreign_denied=data.get("rejected_foreign"), storage_and_compute=row["intervals"]) if films else {}),
             trial=row["trial"], mode=data.get("mode", "founder"), count=count, rate=data["rate"], editor=row["editor"],
             signed=data["signed"], launches=data["launches"], final_state=data["final_state"], open_usage_usd=0,
             ready_seconds=row["ready_seconds"], ready_intervals=row["ready_intervals"],
