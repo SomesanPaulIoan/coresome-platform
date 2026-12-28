@@ -53,12 +53,17 @@ try {
       assert.equal(body.expected_quote_signature,quote.quote_signature);
       assert.equal(body.model_id,model);
       assert.equal(response.status(),402);
-      assert((await response.text()).includes("INSUFFICIENT_SERVICE_CREDIT"));
-      await expect(page.locator(".form-error")).toContainText("minimum runtime reserve");
+      const error = await response.json();
+      assert.equal(error.error,"INSUFFICIENT_SERVICE_CREDIT");
+      assert.equal(error.spendable_credit_usd,"0.00");
+      assert(Number(error.minimum_reserve_usd) >= price);
+      await expect(page.locator(".form-error")).toContainText("minimum runtime reserve of USD " + error.minimum_reserve_usd);
+      await expect(page.locator(".form-error")).toContainText("USD 0.00 in spendable credit");
       await empty(page);
       assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1));
       results.push({account:letter.toUpperCase(),width,model,hardware,hourly_usd:price,signed:true,
-        http_status:402,code:"INSUFFICIENT_SERVICE_CREDIT",visible_error:true,reservations:0,open_usage_usd:0});
+        http_status:402,code:error.error,minimum_reserve_usd:error.minimum_reserve_usd,
+        spendable_credit_usd:error.spendable_credit_usd,visible_error:true,reservations:0,open_usage_usd:0});
     } finally {
       await logout(page);
       await context.close();

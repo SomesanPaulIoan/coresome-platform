@@ -189,6 +189,19 @@ class ServiceError(RuntimeError):
         self.details = details or {}
 
 
+def _reserve_error(balance: Decimal, required: Decimal) -> ServiceError:
+    def amount(value: Decimal) -> str:
+        whole, _, fraction = format(value, "f").partition(".")
+        return whole + "." + fraction.rstrip("0").ljust(2, "0")
+
+    return ServiceError(
+        402, "INSUFFICIENT_SERVICE_CREDIT",
+        f"This configuration needs a minimum runtime reserve of USD {amount(required)}. "
+        f"You have USD {amount(balance)} in spendable credit. Check your balance in Usage & billing.",
+        {"minimum_reserve_usd": amount(required), "spendable_credit_usd": amount(balance)},
+    )
+
+
 class CommercialService:
     def __init__(
         self,
@@ -11861,11 +11874,7 @@ class CommercialService:
             quote["totals"]["per_hour_usd"]
         )
         if balance < required:
-            raise ServiceError(
-                402,
-                "INSUFFICIENT_SERVICE_CREDIT",
-                "The available paid and promotional service credit must meet the minimum runtime reserve. Add credits before deploying.",
-            )
+            raise _reserve_error(balance, required)
         now = self._now()
         deployment_id = f"dep-{uuid.uuid4()}"
         workspace_path_id = uuid.uuid4().hex
@@ -12178,11 +12187,7 @@ class CommercialService:
                     accepted_quote["totals"]["per_hour_usd"]
                 )
                 if current_balance < required_balance:
-                    raise ServiceError(
-                        402,
-                        "INSUFFICIENT_SERVICE_CREDIT",
-                        "The current paid and promotional service-credit balance must meet the minimum runtime reserve.",
-                    )
+                    raise _reserve_error(current_balance, required_balance)
                 vcpus = int(accepted_resources["vcpus"])
                 memory_mb = int(accepted_resources["memory_mb"])
                 accepted_snapshot["accepted_quote"] = {
@@ -13096,11 +13101,7 @@ class CommercialService:
                 self.config.get("balance_enforcement", True)
                 and balance < required
             ):
-                raise ServiceError(
-                    402,
-                    "INSUFFICIENT_SERVICE_CREDIT",
-                    "Add paid service credits or an active promotional grant before starting this instance",
-                )
+                raise _reserve_error(balance, required)
         if status == {
             "stop": "STOPPED",
             "start": "READY",

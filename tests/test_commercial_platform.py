@@ -16,6 +16,7 @@ import urllib.request
 import urllib.error
 import uuid
 from concurrent.futures import Future, ThreadPoolExecutor
+from decimal import Decimal
 from pathlib import Path
 from unittest import mock
 
@@ -1105,6 +1106,22 @@ class CommercialPlatformTests(unittest.TestCase):
         self.f._fund_test_account(auth, 50)
         deployed = self._deploy(auth, offer, key)
         self.assertEqual(deployed["status"], "PROVISIONING")
+
+    def test_deployment_reserve_discloses_only_current_spendable_credit_before_reserving(self):
+        auth = self.f.customer_auth
+        key, offer = self._add_key(auth), self._offer()
+        with mock.patch.object(self.f.service.billing, "minimum_deployment_balance", return_value=Decimal("1.40")):
+            for balances in ([Decimal("0")], [Decimal("3"), Decimal("1.39999999")]):
+                with mock.patch.object(self.f.service, "_available_funding_balance", side_effect=balances):
+                    with self.assertRaises(ServiceError) as error:
+                        self._deploy(auth, offer, key)
+                self.assertEqual(error.exception.status, 402)
+                self.assertEqual(error.exception.code, "INSUFFICIENT_SERVICE_CREDIT")
+                available = "0.00" if not balances[-1] else "1.39999999"
+                self.assertEqual(error.exception.details,
+                                 {"minimum_reserve_usd":"1.40", "spendable_credit_usd":available})
+                self.assertIn("USD " + available, str(error.exception))
+                self.assertFalse(self.f.infra.instances)
 
     def test_deploy_is_idempotent_and_cross_account_access_is_hidden(self) -> None:
         key_a = self._add_key(self.f.customer_auth)
