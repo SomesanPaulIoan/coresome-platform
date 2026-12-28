@@ -22,6 +22,7 @@ for(const theme of ["light","dark"]) {
  if(process.env.CORESOME_AXE_PATH) await page.addInitScript({path:process.env.CORESOME_AXE_PATH});
  await page.addInitScript(t=>localStorage.setItem("coresome-theme-preference",t),theme);
  page.on("dialog",dialog=>dialog.accept());
+ let disconnected=false;
  let project, takes=[], prompts=[], release, fail=false, jobs=[], saves=0;
  const captures=async name=>{
    for(const width of (process.env.WIDTHS||"390 768 1280 1440").split(" ").map(Number)){
@@ -46,6 +47,7 @@ for(const theme of ["light","dark"]) {
   if(p==="creator-budget")return send({instance_hourly_usd:1.40,estimated_cost_usd:0.088});
   if(p.endsWith("/video"))return route.fulfill({path:"docs/evidence/phase21-2/wan-a14b-managed.mp4"});
   if(p.endsWith("/last-frame")||p.endsWith("/start-frame"))return route.fulfill({path:"web/public/docs/benchmarks/wan-a14b-lantern.jpg"});
+  if(p.endsWith("/queue") && disconnected)return route.fulfill({status:503,json:{error:"Offline"}});
   if(p.endsWith("/queue"))return send({jobs,projects:project?[{id:project.id,title:project.title}]:[]});
   if(p.endsWith("/projects/save")){
     saves++;
@@ -60,7 +62,7 @@ for(const theme of ["light","dark"]) {
     if(fail===true)return send({scenes:[]});
     return send({scenes:body.lengths.map((frames,i)=>({number:i+1,title:"Coast at sunset",
      visual_prompt:"Aerial beach at sunset with a visible drone and a palm tree underwater.",
-     camera:"Glide", subject:"Coast",environment:"Palm trees",lighting:"Sunset",continuity:"",
+     camera:"Orbit then pull back", subject:"Visible drone",environment:"Palm trees underwater",lighting:"Sunset",continuity:"",
      reference_strategy:"none",negative_prompt:"",duration_seconds:Number((frames/caps.fps).toFixed(4))}))});
   }
   if(p.endsWith("/storyboard/validate")){
@@ -148,6 +150,13 @@ validate(p,len(p["scenes"]),[3.0625])`],{input:JSON.stringify(plan)});
  if(!baseline){
    await expect($("activity").locator("progress")).toHaveAttribute("value","7");
    await expect($("activity").locator("progress")).toHaveAttribute("max","20");
+   disconnected=true;
+   await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
+   await expect($("activity")).toContainText("job status unknown");
+   await expect($("activity").locator("progress:not([value])")).toHaveCount(1);
+   disconnected=false;
+   await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
+   await expect($("activity").locator("progress")).toHaveAttribute("value","7");
  }
  await $("queue-title").scrollIntoViewIfNeeded();
  await captures("queue");
@@ -216,6 +225,19 @@ validate(p,len(p["scenes"]),[3.0625])`],{input:JSON.stringify(plan)});
    const after=await protocol.send("Memory.getDOMCounters");
    console.log(JSON.stringify({theme,cycles:15,before,after}));
    assert(after.nodes < before.nodes + 160 && after.jsEventListeners < before.jsEventListeners + 60);
+   fail=false;
+   await page.locator('[data-tool="creator-story-idea"]').click();
+   await $("story-idea").fill("A forward drone shot of a tropical lagoon at sunrise. No aircraft.");
+   await $("story-duration").selectOption("120");
+   await $("generate-story").click();
+   await expect(cards).toHaveCount(30,{timeout:20000});
+   await expect($("story-status")).toContainText("ready to edit");
+   assert.equal(new Set(project.scenes.map(s=>s.visual_prompt)).size,30);
+   for(const s of project.scenes){
+     assert.match(s.camera,/forward/);
+     assert.doesNotMatch([s.visual_prompt,s.camera,s.subject,s.environment,s.lighting].join(" "),/drone|aircraft|underwater|sunset|orbit/i);
+     assert.match(s.negative_prompt,/aircraft/);
+   }
  }
  assert.deepEqual(errors,[]);
  await page.close();

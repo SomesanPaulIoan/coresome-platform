@@ -736,13 +736,14 @@
       show($("creator-project-select-wrap"), snapshot.projects.length > 0);
     }
 
-    let polling = false;
+    let polling = false, disconnectedAt;
     async function poll() {
       if (document.hidden || polling) return;
       polling = true;
       try {
         const snapshot = await get("queue");
         renderQueue(snapshot);
+        disconnectedAt = undefined;
         if (!planning && mode === "studio" && project?.id && !dirty && !saving) {
           const edit = projectEdit;
           const current = await get("projects/" + project.id);
@@ -761,8 +762,12 @@
         }
       } catch (error) {
         queueMark = "";
-        $("creator-activity").replaceChildren();
-        $("creator-queue-status").textContent = error.status === 401 || error.status === 403
+        const ended = error.status === 401 || error.status === 403;
+        const host = $("creator-activity");
+        disconnectedAt ||= Date.now() / 1000;
+        if (ended) host.replaceChildren();
+        else host.replaceChildren(activity("Reconnecting to Studio · job status unknown", {started:disconnectedAt}).box);
+        $("creator-queue-status").textContent = ended
           ? "Workspace access ended. Reopen this instance from the dashboard to reconnect."
           : "Queue status unavailable. Reconnecting…";
       } finally { polling = false; }
@@ -2081,6 +2086,10 @@
       const evening = ["sunset", "dusk"].includes(time);
       const templateId = $("creator-story-template").value;
       const coast = !["product","education","story"].includes(templateId) && /\b(coast(line)?|tropical (island|beach)|seashore|lagoon)\b/i.test(positive);
+      const aerial = /\b(?:drone(?:'s)? (?:view|shot|footage|flight|perspective)|aerial|flyover)\b/i.test(positive);
+      const excludeAircraft = /\b(?:drone|drones|aircraft|propellers?)\b/i.test([...avoid].join(" ")) ||
+        (aerial && !/\b(?:visible|show|following|film|a) (?:a )?drone\b(?! (?:view|shot|footage|flight|perspective))/i.test(positive));
+      if (excludeAircraft) avoid.add("drone, propellers, aircraft, camera equipment");
       const noDive = /(?:remove|fewer|reduce|avoid|no|without)[^.]{0,40}underwater|above (the )?(surface|water)/i.test(constraints);
       if (noDive) avoid.add("underwater shots");
       if (morning) avoid.add("sunset, dusk, night");
@@ -2099,6 +2108,40 @@
         ["Transition", "Let a foreground shadow slide across the frame."],
         ["Distance", "Let the subject recede against the setting."],
       ];
+      // Follow a single route. Keep the camera vector independent of the subject's motion.
+      const forward = /\b(?:forward|onward|straight ahead|approach(?:ing)? the beach)\b/i.test(positive);
+      const coastline = [
+        ["Lagoon", "The pale sandbar forms a slender arc under transparent water."],
+        ["Channel", "A darker blue channel winds past a shallow shelf."],
+        ["First light", "Reflections flicker along the broken edge of the shallows."],
+        ["Swell", "A single low swell travels toward the beach."],
+        ["Crescent", "The white curve of the coastline gradually fills the frame."],
+        ["Ripples", "Small ripples trace the contours of a pale reef."],
+        ["Point", "A narrow spit of sand separates two coves."],
+        ["Sparkle", "A band of glints crosses the sheltered water."],
+        ["Shallows", "Pale patterns of sand become visible through the clear shallows."],
+        ["Surf", "A single wave breaks along the outer sandbar."],
+        ["Inlet", "A sheltered inlet opens beyond the first headland."],
+        ["Reflection", "A dark coastal reflection undulates on the surface."],
+        ["Foam line", "Lace-like foam spreads across the wet sand."],
+        ["Palm shadows", "Long palm shadows stripe the beach."],
+        ["Rock shelf", "A shallow sheet of water slides over smooth rock."],
+        ["Tide", "A receding wave exposes a thin mirror of wet sand."],
+        ["Ridge", "The forested ridgeline rises above the near canopy."],
+        ["Canopy", "Palm fronds catch the light along the forest edge."],
+        ["Bend", "The near shore bends gently around a rocky outcrop."],
+        ["Spray", "A brief veil of sea spray drifts across the rocks."],
+        ["Cove", "The sheltered water beyond the point looks almost still."],
+        ["Pool", "A ripple bends the reflection in a tidal pool."],
+        ["Current", "A narrow current threads between two coastal rocks."],
+        ["Fringe", "Low branches cast a moving pattern on the sand."],
+        ["Break", "White water curls around the far side of the point."],
+        ["Cliffs", "Distant stone faces separate from the wooded hills in parallax."],
+        ["Headland", "The final headland slips toward the edge of the frame."],
+        ["Blue water", "The color deepens beyond the edge of the reef."],
+        ["Open sea", "A long band of light reaches across the open sea."],
+        ["Horizon", "The island and its pale shoreline taper toward the distant horizon."],
+      ];
       const shore = [
         ["Headland", "A wooded headland curves into clear water. A slow lateral glide reveals a single sheltered cove."],
         ["Foam line", "A lace edge of foam recedes across wet sand in a low close-up."],
@@ -2112,6 +2155,8 @@
         ["Horizon", "Hold on the island silhouette as a long swell reaches the shoreline."],
       ];
       const roles = Array.from({length:count}, (_, index) => {
+        if (coast && (forward || count > shore.length))
+          return coastline[Math.round(index * (coastline.length - 1) / Math.max(1, count - 1))];
         if (index === count - 1 && count > 1) return coast ? shore.at(-1) : ["Resolution", "Hold a clear final view of the changed subject in its setting."];
         if (coast && index < shore.length - 1) return shore[index];
         const purpose = {
@@ -2136,18 +2181,21 @@
       const titles = new Set();
       const clean = value => String(value || "").trim().replace(morning ? /\b(?:sunset|dusk|twilight|evening|midnight|night)\b/gi
         : evening ? /\b(?:sunrise|dawn|morning)\b/gi : /$^/, time || "");
-      const context = clean(brief.replace(/\b(?:no|avoid|exclude|without|do not show|never show)\s+[^.;!\n]+/gi, "").replace(/\b(?:remove|fewer|reduce)\b[^.!?;]*underwater(?: shots)?/gi, "").replace(/(?:\s*\.){2,}/g,".").trim());
+      const direction = brief.replace(/\bdrone(?:'s)? (view|shot|footage|flight|perspective)\b/gi, "aerial $1");
+      const context = clean(direction.replace(/\b(?:no|avoid|exclude|without|do not show|never show)\s+[^.;!\n]+/gi, "").replace(/\b(?:remove|fewer|reduce)\b[^.!?;]*underwater(?: shots)?/gi, "").replace(/(?:\s*\.){2,}/g,".").trim());
       function expand(shot, index, fallback) {
         const [role, beat] = roles[index];
         const original = clean(shot.visual_prompt);
         const tokens = normalized(original);
         const repeated = history.some(old => [...old].filter(t => tokens.has(t)).length / Math.max(1, old.size, tokens.size) >= .7);
         history.push(tokens);
-        const submerged = /underwater|below the surface|submerged/i.test(original);
-        const impossible = submerged && (noDive || /palm|sky|beach|sunrise|birds|clouds/i.test(original));
-        const conflicts = negative.toLowerCase().split(/[,;]|\band\b/).some(x => x.trim().length > 2 && original.toLowerCase().includes(x.trim()));
-        const multi = /cut to|montage|then (?:a|the|we)|switch(?:es)? to/i.test(original);
-        const repair = fallback || repeated || impossible || multi || conflicts;
+        const fields = [original, shot.camera, shot.environment, shot.subject, shot.lighting].map(clean).join(". ");
+        const submerged = /underwater|below the surface|submerged/i.test(fields);
+        const impossible = submerged && (noDive || /palm|sky|beach|sunrise|birds|clouds/i.test(fields));
+        const conflicts = negative.toLowerCase().split(/[,;]|\band\b/).some(x => x.trim().length > 2 && fields.toLowerCase().includes(x.trim()));
+        const multi = /\b(?:cut to|montage|then|switch(?:es)? to|followed by|finally)\b/i.test(fields);
+        const reverse = forward && /\b(?:backwards?|revers\w*|orbit\w*|pull\w* (?:out|back)|lateral|sideways|pan\w* (?:left|right))\b/i.test(fields);
+        const repair = fallback || reverse || repeated || impossible || multi || conflicts;
         const excludedBeat = negative.split(/[,;]|\band\b/i).some(x => x.trim().length > 2 && beat.toLowerCase().includes(x.trim().toLowerCase()));
         const shotAction = repair ? (excludedBeat ? beats[index % beats.length][1] : beat) : original;
         const shared = time ? "Light stays at " + time + "." : "";
@@ -2160,7 +2208,7 @@
         titles.add(title.toLowerCase());
         const ref = !imageConditioning ? "none" : index && $("creator-condition").checked ? "previous_frame" : imageRequired ? "upload" : "none";
         return { ...shot, title, visual_prompt:prompt, negative_prompt:neg, reference_strategy:ref,
-          camera: repair ? "One continuous shot, restrained natural motion" : clean(shot.camera),
+          camera: forward ? "Steady forward tracking at constant speed and height, level horizon" : repair ? "One continuous shot, restrained natural motion" : clean(shot.camera),
           lighting: time ? time + ", consistent color temperature" : clean(shot.lighting),
           environment: repair ? "" : clean(shot.environment), subject:repair ? "" : clean(shot.subject),
           continuity: ref === "previous_frame" ? "Match the supplied frame and movement." : "Consistent palette and screen direction." };
