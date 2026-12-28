@@ -153,6 +153,9 @@ validate(p,len(p["scenes"]),[3.0625])`],{input:JSON.stringify(plan)});
  if(!baseline){
    await expect($("activity").locator("progress")).toHaveAttribute("value","7");
    await expect($("activity").locator("progress")).toHaveAttribute("max","20");
+   await expect($("narration-preview")).toBeDisabled();
+   await expect($("narration-scene")).toBeDisabled();
+   await expect($("narration-text")).toBeEnabled();
    disconnected=true;
    await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
    await expect($("activity")).toContainText("job status unknown");
@@ -167,6 +170,7 @@ validate(p,len(p["scenes"]),[3.0625])`],{input:JSON.stringify(plan)});
  await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
  await page.locator("#audio-tool").click();
  await expect($("narration-voice").locator("option")).toHaveCount(5);
+ if (!baseline) await expect($("narration-preview")).toBeEnabled();
  if(!baseline){
    await expect($("export-resolution").locator('option[value="2160"]')).toHaveJSProperty("disabled",true);
    await expect($("export-fps").locator('option[value="60"]')).toHaveJSProperty("disabled",true);

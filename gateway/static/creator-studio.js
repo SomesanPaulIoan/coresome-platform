@@ -648,6 +648,13 @@
       const cards = [];
       const active = document.activeElement?.dataset.queueAction;
       const primary = jobs.find(job => working.has(job.state) && job.state !== "queued") || jobs.find(job => job.state === "queued");
+      const voiceBusy = jobs.some(job => working.has(job.state) && job.state !== "queued");
+      if (voiceBusy !== narrationHold.disabled) {
+        narrationHold.disabled = voiceBusy;
+        narrationWait.textContent = voiceBusy
+          ? "Voice preview and narration will be available when the current video operation finishes." : "";
+        show(narrationWait, voiceBusy);
+      }
       const activityHost = $("creator-activity");
       if (!primary) activityHost.replaceChildren();
       for (const job of jobs) {
@@ -1176,6 +1183,16 @@
     const narrationVoice = $("creator-narration-voice");
     const narrationText = $("creator-narration-text");
     const narrationPlayer = $("creator-narration-player");
+    // Video operations and speech synthesis share the workspace execution slot.
+    // Keep script editing available and preserve each action's own disabled state.
+    const narrationHold = node("fieldset");
+    narrationHold.setAttribute("aria-label", "Narration actions");
+    narrationHold.style.cssText = "border:0;padding:0;margin:0;min-width:0";
+    const narrationWait = node("p", "", "note hidden");
+    narrationWait.setAttribute("role", "status");
+    const voiceActions = $("creator-narration-preview").parentElement;
+    voiceActions.before(narrationWait, narrationHold);
+    narrationHold.append(voiceActions);
     show($("creator-narration"), editedExports && voices.length > 0);
     narrationVoice.replaceChildren(...voices.map((voice) => option(voice.id, voice.language + " · " + voice.name)));
     const voiceNotice = () => {
