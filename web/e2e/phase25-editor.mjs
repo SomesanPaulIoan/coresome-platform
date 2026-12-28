@@ -38,8 +38,15 @@ try{
     await click("Add to timeline",card(3));
     await set("Cross dissolve",10);
     await page.locator('[data-track="video"] [data-clip]').first().click();
+    let waveformReads=0;
+    await page.route("**/api/creator/waveform?*",route=>{
+      assert.equal(route.request().method(),"GET");
+      return ++waveformReads===1 ? route.abort("connectionreset") : route.continue();
+    });
     await click("Add audio");
     await page.waitForSelector(".cut-wave",{timeout:5000});
+    assert.equal(waveformReads,2);
+    assert.equal(await page.locator('[data-track="music"] [data-clip]').count(),1);
     await set("Length (frames)",ada?187:212);
     await set("Trim start",240);
     await set("Clip gain",.75);

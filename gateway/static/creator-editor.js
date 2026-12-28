@@ -577,11 +577,25 @@
     const px = t => t*zoom/fps();
     const fromClient = x=>Math.max(0,Math.round((x-strip.getBoundingClientRect().left-100)*fps()/zoom));
     let waveformRead = Promise.resolve();
+    function readWaveform(file) {
+      // Serialize decoder requests and retry only a dropped GET. An HTTP
+      // admission or media validation error must reach the editor unchanged.
+      waveformRead = waveformRead.catch(()=>{}).then(async()=>{
+        const path="waveform?file="+encodeURIComponent(file);
+        try { return await get(path); }
+        catch(error) {
+          if (!(error instanceof TypeError)) throw error;
+          await new Promise(resolve=>setTimeout(resolve,800));
+          return get(path);
+        }
+      });
+      return waveformRead;
+    }
     async function waveform(file) {
       if (peaks.has(file)) return;
       peaks.set(file,null);
       try {
-        const response = await (waveformRead = waveformRead.catch(()=>{}).then(()=>get("waveform?file="+encodeURIComponent(file))));
+        const response = await readWaveform(file);
         peaks.set(file,response); drawTracks();
       } catch { peaks.delete(file); }
     }
@@ -852,7 +866,7 @@
       if(peaks.get(file))insertAudio(peaks.get(file));
       else {
         const owner=project();
-        void (waveformRead=waveformRead.catch(()=>{}).then(()=>get("waveform?file="+encodeURIComponent(file))))
+        void readWaveform(file)
           .then(data=>{if(owner===project()||owner.id&&owner.id===project()?.id)insertAudio(data);})
           .catch(e=>announce(e.message,true));
       }
