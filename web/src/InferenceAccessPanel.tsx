@@ -5,6 +5,7 @@ import { useApi } from "./hooks";
 
 type InferenceAccess = {
   supported: boolean;
+  short_expiry_minutes?: number;
   enabled: boolean;
   base_url: string;
   model: string;
@@ -36,6 +37,7 @@ export function InferenceAccessPanel({ deploymentId, status }: { deploymentId: s
   const path = `/api/v1/instances/${encodeURIComponent(deploymentId)}/inference`;
   const access = useApi<InferenceAccess>(path, [status]);
   const [name, setName] = useState("");
+  const [temporary, setTemporary] = useState(false);
   const [expires, setExpires] = useState("");
   const [secret, setSecret] = useState("");
   const [busy, setBusy] = useState(false);
@@ -196,7 +198,9 @@ for await (const event of stream) {
         void change(async () => {
           const key = await api<{ secret: string }>(`${path}/keys`, {
             method: "POST",
-            body: { name, expires_in_days: expires ? Number(expires) : null },
+            body: temporary
+              ? { name, expires_in_days: 0, expires_in_minutes: 5 }
+              : { name, expires_in_days: expires ? Number(expires) : null },
           });
           if (issuedDuring === lifecycle.current) setSecret(key.secret);
           else setError("The page or instance changed. Revoke the unseen key and create a replacement.");
@@ -209,8 +213,14 @@ for await (const event of stream) {
           <input id="inference-key-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={60} required />
         </div>
         <div className="field">
+          {detail.short_expiry_minutes === 5 && (
+            <label className="temporary-key-choice">
+              <input type="checkbox" checked={temporary} onChange={(event) => setTemporary(event.target.checked)} />
+              Expire after 5 minutes
+            </label>
+          )}
           <label htmlFor="inference-key-expiry">Expires in days (optional)</label>
-          <input id="inference-key-expiry" value={expires} onChange={(event) => setExpires(event.target.value)} type="number" min={1} max={365} />
+          <input id="inference-key-expiry" disabled={temporary} value={temporary ? "" : expires} onChange={(event) => setExpires(event.target.value)} type="number" min={1} max={365} />
         </div>
         <Button type="submit" disabled={busy || access.loading || ended || Boolean(secret) || !name.trim()}>Create API key</Button>
       </form>

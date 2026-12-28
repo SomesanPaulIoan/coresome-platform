@@ -961,6 +961,19 @@ button:focus-visible {
 .api-credentials .field {
   margin: 0;
 }
+.api-credentials .field .temporary-key-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.api-credentials .temporary-key-choice input {
+  width: 16px;
+  min-height: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
 .api-addresses .field input {
   font: 13px/1.5 var(--mono);
 }

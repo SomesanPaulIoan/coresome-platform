@@ -276,14 +276,25 @@ try {
     };
     const secret = "display-only-test-value";
     const detail = {
-      supported: true, enabled: false, base_url: "https://inference.example.test/inference/fixture/v1",
+      supported: true, short_expiry_minutes: 5, enabled: false, base_url: "https://inference.example.test/inference/fixture/v1",
       model: "qwen3-14b-awq", context_tokens: 2048, max_output_tokens: 1024,
       keys: [], activity: [], requests: 2, successful: 1, input_tokens: 20, output_tokens: 8,
     };
+    let detailReads = 0;
+    await page.route("**/api/v1/instances/dep-browser", async (route) => {
+      if (++detailReads === 1) return route.abort("connectionreset");
+      return route.continue();
+    });
     await page.route(/\/api\/v1\/instances\/dep-browser\/inference(?:\/.*)?$/, async (route) => {
       const method = route.request().method();
       if (method === "PUT") detail.enabled = route.request().postDataJSON().enabled;
       if (method === "POST") {
+        if (route.request().postDataJSON().name === "Short") {
+          assert.deepEqual(route.request().postDataJSON(), { name: "Short", expires_in_days: 0, expires_in_minutes: 5 });
+          detail.keys.push({ ...fixtureKey, id: "00000000-0000-4000-8000-000000000002",
+            name: "Short", revoked_at: null, expires_at: fixtureKey.created_at + 300 });
+          return route.fulfill({ json: { id: detail.keys.at(-1).id, secret } });
+        }
         assert.deepEqual(route.request().postDataJSON(), { name: "Integration", expires_in_days: 7 });
         detail.keys.push(fixtureKey);
         return route.fulfill({ json: { id: fixtureKey.id, secret } });
@@ -295,6 +306,8 @@ try {
     if (axe) await page.addInitScript({ path: axe });
     await page.goto(`${baseUrl}/dashboard/instances/dep-browser?view=api`);
     await page.getByRole("tab", { name: "API Access" }).waitFor();
+    assert.equal(detailReads, 2);
+    result.checks.instance_detail_recovered_dropped_get = true;
     await page.getByRole("button", { name: "Enable API access" }).click();
     await page.getByRole("button", { name: "Disable API access" }).waitFor();
     await page.getByLabel("Key name").fill("Integration");
@@ -309,6 +322,14 @@ try {
     await page.getByText("Revoked", { exact: true }).waitFor();
     assert.equal(await page.getByLabel("New API key").count(), 0);
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByLabel("Key name").fill("Short");
+    await page.getByLabel("Expire after 5 minutes").check();
+    assert(await page.getByLabel("Expires in days (optional)").isDisabled());
+    await page.getByRole("button", { name: "Create API key" }).click();
+    await page.getByLabel("New API key").waitFor();
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await page.getByRole("button", { name: "Revoke Short" }).waitFor();
+    result.checks.short_expiry_mobile = true;
     await page.getByText("JavaScript", { exact: true }).click();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
     if (axe) {

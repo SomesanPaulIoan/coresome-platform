@@ -176,6 +176,18 @@ async function performRequest<T>(
 
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const method = options.method ?? "GET";
+  if (method === "GET" && /^\/api\/v1\/instances\/dep-[a-z0-9-]+(?:\/inference)?$/.test(path)) {
+    try {
+      return await authenticatedRequest<T>(path, options);
+    } catch (error) {
+      // A network change can drop the lifecycle snapshot and its detail request together.
+      // Retry the read once. Never replay a mutation or a server denial.
+      if (!(error instanceof ApiError) || error.code !== "NETWORK_ERROR" || error.status !== 0 || options.signal?.aborted) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 750));
+      if (options.signal?.aborted) throw error;
+      return authenticatedRequest<T>(path, options);
+    }
+  }
   if (method === "GET" || typeof window === "undefined") return authenticatedRequest<T>(path, options);
   const finish = track(activityLabel(path, method));
   try {

@@ -83,9 +83,12 @@ class InferenceAccess:
     def _create(self, connection, deployment_id, body, now):
         name = body.get("name")
         expires = body.get("expires_in_days")
+        # Explicit zero days makes older services reject short keys on rollback.
+        short = type(expires) is int and expires == 0 and type(body.get("expires_in_minutes")) is int and body["expires_in_minutes"] == 5
         if (not isinstance(name, str) or not re.fullmatch(r"[\w .()-]{1,60}", name.strip())
-                or (expires is not None and (type(expires) is not int or not 1 <= expires <= 365))):
-            raise ServiceError(400, "INVALID_INPUT", "Enter a key name and an optional expiration of 1–365 days.")
+                or (not short and ("expires_in_minutes" in body
+                    or (expires is not None and (type(expires) is not int or not 1 <= expires <= 365))))):
+            raise ServiceError(400, "INVALID_INPUT", "Enter a key name and an optional expiration of five minutes or 1–365 days.")
         counts = connection.execute(
             "SELECT count(*), SUM(CASE WHEN revoked_at IS NULL AND (expires_at IS NULL OR expires_at > ?) "
             "THEN 1 ELSE 0 END) FROM inference_keys WHERE deployment_id = ?", (now, deployment_id),
@@ -95,7 +98,7 @@ class InferenceAccess:
         key_id = str(uuid.uuid4())
         secret = "cs_inf_" + new_token(32)
         prefix = secret[:18]
-        expiry = now + expires * 86400 if expires else None
+        expiry = now + 300 if short else (now + expires * 86400 if expires else None)
         connection.execute(
             "INSERT INTO inference_keys(id, deployment_id, secret_hash, prefix, name, created_at, expires_at) "
             "VALUES (?, ?, ?, ?, ?, ?, ?)", (key_id, deployment_id, token_hash(secret), prefix, name.strip(), now, expiry),
@@ -121,7 +124,7 @@ class InferenceAccess:
             "WHERE deployment_id = ? ORDER BY finished_at DESC LIMIT 16", (deployment_id,),
         ).fetchall()
         return {
-            "supported": True, "enabled": bool(settings and settings["enabled"]),
+            "supported": True, "short_expiry_minutes": 5, "enabled": bool(settings and settings["enabled"]),
             "status": row["status"], "base_url": f"{self.origin}/inference/{deployment_id}/v1",
             "model": profile.model, "context_tokens": profile.context, "max_output_tokens": profile.output_limit,
             "keys": [dict(key) for key in keys], "activity": [dict(item) for item in activity],

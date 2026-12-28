@@ -88,6 +88,27 @@ class KeyManagementTests(unittest.TestCase):
         self.keys.customer(self.customer, self.deployment, "settings", {"enabled": True})
         return self.keys.customer(self.customer, self.deployment, "create", {"name": "Integration", "expires_in_days": 7})
 
+    def test_temporary_key_expires_on_the_server_and_invalid_units_fail_closed(self):
+        self.keys.customer(self.customer, self.deployment, "settings", {"enabled": True})
+        for days, minutes in [(0, None), (1, 5), (None, 5), (False, 5), (0, 5.0), (0, 0), (0, 60), (0, "5")]:
+            with self.subTest(days=days, minutes=minutes), self.assertRaises(ServiceError) as error:
+                self.keys.customer(self.customer, self.deployment, "create", {
+                    "name": "Short", "expires_in_days": days, "expires_in_minutes": minutes,
+                })
+            self.assertEqual(error.exception.status, 400)
+        key = self.keys.customer(self.customer, self.deployment, "create", {
+            "name": "Short", "expires_in_days": 0, "expires_in_minutes": 5,
+        })
+        view = self.keys.customer(self.customer, self.deployment, "view", {})
+        self.assertEqual(view["short_expiry_minutes"], 5)
+        entry, = view["keys"]
+        self.assertEqual(entry["expires_at"] - entry["created_at"], 300)
+        scope = {"deployment_id": self.deployment, "key_hash": token_hash(key["secret"])}
+        with patch.object(self.service, "_now", return_value=entry["expires_at"] - 1):
+            self.assertEqual(self.keys.authorize(scope)["status"], 200)
+        with patch.object(self.service, "_now", return_value=entry["expires_at"]):
+            self.assertEqual(self.keys.authorize(scope)["status"], 401)
+
     def test_scoped_hash_only_lifecycle_and_revocation(self):
         key = self.create()
         scope = {"deployment_id": self.deployment, "key_hash": token_hash(key["secret"])}
