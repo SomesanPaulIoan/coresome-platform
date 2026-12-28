@@ -10,7 +10,7 @@ from tools.live_qualification import HOSTS, run, ssh_base
 
 PROBE="""
 import csv, hashlib, json, subprocess, time
-columns = ['uuid','index','name','temperature.gpu','temperature.gpu.tlimit','power.draw','power.limit']
+columns = ['uuid','index','name','temperature.gpu','temperature.gpu.tlimit','fan.speed','power.draw','power.limit']
 for key in ('hw_thermal_slowdown','sw_thermal_slowdown','hw_power_brake_slowdown'):
     columns.extend(['clocks_event_reasons.'+key,'clocks_event_reasons_counters.'+key])
 out = subprocess.check_output(['nvidia-smi','--query-gpu='+','.join(columns),'--format=csv,noheader,nounits'],
