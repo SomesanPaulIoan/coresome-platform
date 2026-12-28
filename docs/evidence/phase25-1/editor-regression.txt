@@ -1,0 +1,3 @@
+{"frames":187,"fps":24,"width":1920,"height":1080,"errors":[]}
+New tabs reopen saved projects. Real unsaved edits still prompt.
+{"audio_seconds": 7.808, "video_seconds": 7.791666666666667, "peak": 0.5771200060844421}

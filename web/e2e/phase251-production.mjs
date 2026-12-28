@@ -1,0 +1,230 @@
+// Dedicated production QA only. Record from signed selection, with login and reusable cookies outside the capture.
+import {mkdirSync,writeFileSync,existsSync,readFileSync} from "node:fs";
+import {join,resolve} from "node:path";
+import {pathToFileURL} from "node:url";
+import {chromium,expect} from "@playwright/test";
+import {customer,logout,get} from "./phase24-3-customer.mjs";
+import {randomUUID} from "node:crypto";
+import assert from "node:assert/strict";
+import {setTimeout as wait} from "node:timers/promises";
+assert(process.argv.includes("--approved-qa"));
+const out=resolve(process.argv[2]);
+mkdirSync(out,{mode:0o700});
+const origin="https://coresome.eu", title=process.argv.length===4?"FIRST LIGHT — CREATOR STUDIO PHASE 25":"Studio acceptance";
+const mode=process.argv.includes("--verify-5080")?"blackwell":process.argv.includes("--verify-essential")?"essential":
+  process.argv.includes("--verify-recovery")?"recovery":"founder";
+const essential=mode==="essential";
+const gpu=mode==="blackwell"?"RTX 5080":"RTX 4090",count=essential?1:mode==="blackwell"?5:4;
+const tier=essential?"Essential":"Pro";
+const name="qa251-"+randomUUID().slice(0,12);
+const browser=await chromium.launch({channel:"chrome",args:["--disable-gpu"]});
+const auth=await browser.newContext();
+const signIn=await auth.newPage();
+await customer(signIn,mode==="blackwell"?"a":"b");
+const context=await browser.newContext({storageState:await auth.storageState(),viewport:{width:1440,height:1000},
+    recordVideo:{dir:join(out,"private-capture"),size:{width:1440,height:1000}},acceptDownloads:true});
+await auth.close();
+const page=await context.newPage();
+page.setDefaultTimeout(30000);
+let stage="login",id,submitted=false,prior,credit,studio;
+const report={production:true,mode,gpu,count,launches:0,jobs:[],errors:[]};
+function record(label){
+  stage=label;
+  console.log(new Date().toISOString(),stage);
+  writeFileSync(join(out,"receipt.json"),JSON.stringify(report,null,2));
+}
+const instances=async()=> (await get(page,"instances")).instances;
+const summary=async()=> get(page,"billing/summary");
+const clock=()=>Math.round(Date.now()/1000);
+async function mine(){
+  const rows=(await instances()).filter(r=>r.name===name&&!prior.includes(r.id));
+  assert(rows.length<=1);
+  if(!rows.length)return;
+  const r=rows[0];
+  if(id)assert.equal(r.id,id);
+  id=r.id;
+  return r;
+}
+async function status(wanted,deadline=300){
+  const start=clock();
+  do{
+    const current=await mine();
+    if(current?.status===wanted)return clock()-start;
+    if(current?.status==="FAILED")throw new Error("Instance failed");
+    await wait(4500);
+  }while(clock()-start<deadline);
+  throw new Error("Lifecycle timeout");
+}
+async function dashboardAction(action){
+  // An interrupted dashboard poll can leave a retry panel even after the
+  // read-only customer status check succeeded. Never replay a mutation.
+  const retry=page.getByRole("button",{name:"Try again",exact:true});
+  for(let n=0;n<5;n++){
+    if(await action.isVisible()&&await action.isEnabled())return;
+    if(await retry.isVisible()){
+      await retry.click();
+      report.dashboard_retries=(report.dashboard_retries||0)+1;
+    }
+    await wait(2800);
+  }
+  if(!(await action.isVisible()))await page.reload({waitUntil:"domcontentloaded"});
+  await expect(action).toBeEnabled({timeout:30000});
+}
+async function openStudio(){
+  const action=page.locator(".workspace-action-primary").filter({hasText:/Creator Studio/}).first();
+  await dashboardAction(action);
+  await expect(action).toBeEnabled({timeout:50000});
+  const ready=context.waitForEvent("page");
+  await action.click();
+  const studio=await ready;
+  try {await studio.locator(".cut-nav").waitFor({timeout:60000});}
+  catch (error) {
+    await studio.screenshot({path:join(out,"open-failure.png")}).catch(()=>{});
+    throw error;
+  }
+  assert.equal(new URL(studio.url()).origin,"https://jupyter.coresome.eu");
+  return studio;
+}
+try{
+  await page.goto(origin+"/apps/video");
+  stage="verify idle QA account";
+  const list=await instances();prior=list.map(r=>r.id);
+  assert(list.every(r=>["FAILED","TERMINATED"].includes(r.status)));
+  const funds=await summary();credit=Number(funds.balance_usd);
+  assert(credit>1&&Number(funds.available_after_open_usage_usd)>1&&Number(funds.open_usage_usd)===0);
+  record("select "+tier);
+  const cards=page.locator(".creator-tiers article");
+  await expect(cards).toHaveCount(2);
+  const card=cards.filter({hasText:"Creator Studio "+tier});
+  const select=card.locator("select");
+  const choice=select.locator("option").filter({hasText:count+" × "+gpu})
+    .filter({hasText:essential?"TI2V":"T2V-A14B"}).first();
+  await expect(choice).toBeAttached();
+  assert(!await choice.isDisabled());
+  if(!essential) {
+    await expect(choice).toContainText("I2V-A14B");
+    await expect(choice).toContainText("TI2V");
+  }
+  await select.selectOption(await choice.getAttribute("value"));
+  await expect(card).toContainText("Instrumental music");
+  await expect(card).toContainText("Sound effects");
+  await page.waitForTimeout(1200);
+  const signed=page.waitForResponse(r=>r.url().includes("/api/v1/public/pricing/quote?")&&r.request().method()==="GET");
+  await card.getByRole("link",{name:/Review signed quote/}).click();
+  const q=await (await signed).json();
+  assert(q.quote_signature&&q.signature_expires_at>Date.now()/1000+10&&q.gpu_model.endsWith(gpu));
+  assert.equal(q.totals.per_hour_usd,essential?.35:mode==="blackwell"?1.35:1.40);assert.equal(q.configuration.gpu_count,count);
+  assert.equal(q.template_id,"comfyui-video");
+  await expect(page.locator(".review-summary h2")).toContainText(essential?"TI2V":"T2V-A14B");
+  const start=page.getByRole("button",{name:/Launch workspace/});
+  await expect(start).toBeEnabled();
+  await page.getByLabel("Instance name").fill(name);
+  record("launch");
+  const deployed=page.waitForResponse(r=>r.url()===origin+"/api/v1/instances"&&r.request().method()==="POST");
+  submitted=true;
+  await start.click();
+  const response=await deployed;
+  const body=response.request().postDataJSON();
+  assert(body.expected_quote_signature===q.quote_signature&&body.name===name);
+  assert.equal(body.model_id,essential?"comfyui-video-wan22-ti2v-5b":"comfyui-video-wan22-t2v-a14b-fp8");
+  if(!response.ok()){
+    report.decision=response.status();
+    throw new Error("No launch confirmation");
+  }
+  id=(await response.json()).id;assert(id&&!prior.includes(id));
+  Object.assign(report,{launches:1,rate:q.totals.per_hour_usd,signed:true,model:body.model_id});
+  record("provision");
+  report.provision_wait_seconds=await status("READY");
+  const r=await mine();
+  assert.equal(r.template_id,q.template_id);
+  assert.equal(r.gpu.count,count);assert(r.gpu.model.endsWith(gpu));
+  record("open Studio");
+  studio=await openStudio();
+  studio.setDefaultTimeout(16000);
+  const tools={studio,out,report,title,record,wait,pending:{}};
+  const workflow=pathToFileURL(resolve("web/e2e/phase251-workflow.mjs"));
+  for(let trial=0;trial<5;trial++){
+    try {
+      await (await import(workflow+"?attempt="+trial)).create(tools);
+      break;
+    } catch(error) {
+      const line=error.stack?.split("\n").find(x=>x.includes("phase251-workflow.mjs"))?.split(":").slice(-2).join(":");
+      report.errors.push({stage,line,kind:error.name});
+      await studio.screenshot({path:join(out,"check-"+trial+".png")}).catch(()=>{});
+      record("workflow requires review "+trial);
+      const resume=join(out,"proceed-"+trial);
+      for(let t=0;t<66&&!existsSync(resume);t++)await wait(3000);
+      if(!existsSync(resume)||trial===4)throw error;
+    }
+  }
+  assert(report.final_export);
+  await studio.close();
+  await studio.video().saveAs(join(out,"studio.webm"));
+  record("stop");
+  await dashboardAction(page.getByRole("button",{name:"Stop",exact:true}).first());
+  await page.getByRole("button",{name:"Stop",exact:true}).first().click();
+  await page.getByRole("button",{name:"Stop and keep files",exact:true}).click();
+  report.stop_wait_seconds=await status("STOPPED");
+  record("start");
+  await dashboardAction(page.getByRole("button",{name:"Start",exact:true}).first());
+  await page.getByRole("button",{name:"Start",exact:true}).first().click();
+  report.start_wait_seconds=await status("READY");
+  record("reopen");
+  studio=await openStudio();
+  await studio.waitForTimeout(3000);
+  const titleField=studio.getByLabel("Project name",{exact:true});
+  if(await titleField.inputValue()!==title) {
+    await studio.locator(".cut-nav").getByRole("button",{name:"Projects",exact:true}).click();
+    await studio.locator(".cut-left").getByRole("button",{name:title,exact:true}).click();
+  }
+  await expect(titleField).toHaveValue(title,{timeout:35000});
+  await expect(studio.locator('[data-track="video"] [data-clip]').first()).toBeVisible();
+  await studio.locator(".cut-nav").getByRole("button",{name:"Queue",exact:true}).click();
+  const link=studio.locator(".creator-job").getByRole("link",{name:"MP4",exact:true}).first();
+  await expect(link).toBeAttached({timeout:30000});
+  const retained=await studio.request.get(await link.evaluate(l=>l.href),{maxRedirects:0});
+  assert(retained.ok() && (await retained.body()).equals(readFileSync(join(out,"First-Light.mp4"))));
+  report.project_and_media_restored=true;
+  await studio.screenshot({path:join(out,"reopened.png")});
+  await studio.close();
+  await studio.video().saveAs(join(out,"recovery.webm"));
+  record("customer acceptance passed");
+}catch(e){
+  report.failed_stage=stage;
+  await studio?.screenshot({path:join(out,"studio-failure.png")}).catch(()=>{});
+  await page.screenshot({path:join(out,"account-failure.png")}).catch(()=>{});
+  console.error(stage,e.name,e.stack.split("\n").filter(l=>l.includes("phase251-production.mjs:")).map(l=>l.slice(-10)));
+  process.exitCode=1;
+}finally{
+  try {
+    if(submitted){
+      for(let i=0;i<60;i++){
+        const row=await mine();
+        if(!row){if(i>=3)break;await wait(3000);continue;}
+        if(["TERMINATED","FAILED"].includes(row.status)){report.final_state=row.status;break;}
+        if(!["TERMINATING","STOPPING","STARTING"].includes(row.status)){
+          await page.evaluate(async identifier=>{
+            const csrf=document.cookie.split("; ").find(s=>s.startsWith("coresome_csrf="))?.split("=")[1];
+            const response=await fetch("/api/v1/instances/"+encodeURIComponent(identifier)+"/terminate",{
+              method:"POST",headers:{"X-CSRF-Token":decodeURIComponent(csrf),"Content-Type":"application/json"},
+              body:JSON.stringify({acknowledge_data_loss:true})});
+            return response.status;
+          },id);
+        }
+        await wait(4000);
+      }
+      if(id)assert(["TERMINATED","FAILED"].includes(report.final_state));
+      const funds=await summary();
+      report.open_usage_usd=Number(funds.open_usage_usd);
+      report.internal_credit_delta_usd=Number((credit-Number(funds.balance_usd)).toFixed(8));
+      assert.equal(report.open_usage_usd,0);
+    }
+  }catch{report.reconcile_required=true;process.exitCode=1;}
+  try {await logout(page);report.logout=true;}catch{report.logout=false;process.exitCode=1;}
+  await page.close().catch(()=>{});
+  await context.close();
+  await page.video().saveAs(join(out,"deployment.webm"));
+  await browser.close();
+  record("closed admission");
+  console.log(JSON.stringify(report,null,2));
+}

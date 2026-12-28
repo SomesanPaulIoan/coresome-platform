@@ -1,0 +1,336 @@
+// All authoring operations use visible controls. Read-only requests capture outputs, job times and digests.
+import {expect} from "@playwright/test";
+import assert from "node:assert/strict";
+import {join,resolve} from "node:path";
+import {writeFileSync} from "node:fs";
+import {createHash} from "node:crypto";
+const large="wan22-t2v-a14b-fp8",reference="wan22-i2v-a14b-fp8",compact="wan22-ti2v-5b";
+const opening="Photorealistic aerial travel cinematography. One smooth unbroken forward glide above a crystal clear turquoise lagoon toward the tip of a lush tropical island at sunrise. On the right, a crescent of pristine white sand curves into the distance below dense green coconut palms. On the left, tiny ripples in the transparent water catch warm gold reflections. Fine white surf washes gently ashore. Low peach sunlight from the right grazes the palm canopy. Stable level horizon in the upper third, constant speed, natural parallax, fine realistic ocean textures, subtle film color.";
+const avoid="aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration";
+const coast=[
+  [large,false,opening],
+  [reference,true,"Continue flying forward past the same crescent of palms, gradually descending toward the turquoise water. The shoreline gently curves to the right."],
+  [compact,true,"Glide forward just above the clear lagoon, wavelets sliding across the foreground, the same island on the right, the sun just above the horizon."],
+  [compact,false,"Macro shot of tiny wavelets at the edge of a tropical lagoon. Warm sunrise backlight through translucent aquamarine water, crisp detail on a single line of white foam, fine sand, very shallow focus. Camera glides low along the shore."],
+  [compact,true,"The wave recedes, leaving tiny rivulets and sparkling reflections on the wet sand. Smooth lateral tracking camera."],
+  [compact,false,"Photorealistic tropical travel film. Camera slowly rises through lush palm fronds with morning dew. Warm light shines between the leaves revealing a turquoise lagoon in the distance. Gentle breeze. Natural detail."],
+  [compact,true,"Continue rising through the gently moving palm canopy, opening onto the sunlit aquamarine lagoon. Preserve natural colors."],
+  [compact,false,"Vertical overhead aerial film shot looking straight down at an empty white sand beach on the right and a clear turquoise sea on the left. The slow curling surf paints a delicate lace edge. Stable dolly gently moves forward, early golden light."],
+  [compact,true,"Fly forward at constant altitude along the edge of the surf as the foam washes up the sand."],
+  [compact,false,"Low aerial pass across translucent blue water, rippled pale sand and dark coral silhouettes visible through the shallow lagoon. A warm streak of morning sun glitters on the surface, slight ocean swell, no land in frame. Photorealistic, steady tracking."],
+  [compact,true,"Glide across the same shimmering shallow water toward the reef, slight waves move in from the left."],
+  [compact,false,"Cinematic wide view from the shade of coconut palms framing an empty island beach. Slow push toward the luminous turquoise water and pale gold morning sky. Leaves sway in the warm breeze. Natural tropical colors."],
+  [compact,true,"Move forward out of the shade, holding the same horizon and pale gold light as gentle waves break."],
+  [compact,false,"A tranquil aerial sunrise, the camera slowly pulls away from a tiny island covered in palms, curved white sand in the distance, open calm turquoise lagoon fills the foreground. Pale apricot sky. Clear natural textures, cinematic travel photography."],
+  [compact,true,"Continue pulling back steadily, revealing the glowing coastline in the distance and a wide expanse of still blue water in the foreground."],
+];
+export async function create({studio:s,out,report,title,record,wait,pending}){
+  const quick=["blackwell","essential","recovery"].includes(report.mode);
+  const shots=report.mode==="blackwell"?[[large+"-5gpu",false,opening],...coast.slice(1,3)]:
+    quick?coast.slice(3,5):coast;
+  const room=s.locator(".cut"), inspect=room.locator(".cut-inspector");
+  const button=(name,root=room)=>root.getByRole("button",{name,exact:true}).first();
+  const click=(name,root)=>button(name,root).click();
+  const field=(name,root=room)=>root.getByLabel(name,{exact:true}).first();
+  const select=(name,root=room)=>root.getByRole("combobox",{name,exact:true}).first();
+  const set=async(name,value,root=inspect)=>{
+    const f=root.getByLabel(name).first();
+    await f.fill(String(value));await f.blur();await wait(160);
+  };
+  const nav=room.locator(".cut-nav");
+  const base=s.url().split(/[?#]/)[0].replace(/\/$/,"");
+  const url=path=>base+"/proxy/api/creator/"+path;
+  const read=async path=>{
+    const response=await s.request.get(url(path),{maxRedirects:0,timeout:30000});
+    assert(response.ok());return response.json();
+  };
+  const saveMedia=async(href,file)=>{
+    const target=new URL(href);
+    assert(target.origin===new URL(base).origin&&target.href.startsWith(base+"/"));
+    const response=await s.request.get(href,{maxRedirects:0,timeout:120000});
+    assert(response.ok());
+    const content=await response.body();
+    assert(content.length>256);
+    writeFileSync(join(out,file),content);
+    return createHash("sha256").update(content).digest("hex");
+  };
+  async function submit(route,action,file) {
+    if (!pending.id) {
+      const [answer]=await Promise.all([s.waitForResponse(r=>new URL(r.url()).pathname.endsWith("/api/creator/"+route)
+        &&r.request().method()==="POST",{timeout:30000}),action()]);
+      if(!answer.ok()){report.response_status=answer.status();throw Error("Submission rejected");}
+      const initial=await answer.json();
+      assert(initial.id);
+      Object.assign(pending,{id:initial.id,file,start:Date.now(),phases:[]});
+    }
+    assert.equal(pending.file,file);
+    report.pending=true;
+    await click("Queue",nav);
+    const {start,phases}=pending;
+    let job=await read("jobs/"+pending.id);
+    while(Date.now()-start<1000000) {
+      const phase=job.operation||job.state;
+      if(phases.at(-1)?.name!==phase){
+        phases.push({name:phase,observed_s:(Date.now()-start)/1000});
+        record(file+" · "+phase);
+      }
+      if(job.state==="completed")break;
+      assert(!["cancelled","failed"].includes(job.state));
+      await wait(2400);
+      job=await read("jobs/"+pending.id);
+    }
+    assert.equal(job.state,"completed");
+    const {renderer,seed,steps,prompt,width,height,length,fps,seconds,revision,intensity,negative_prompt}=job.settings;
+    const asset={file,renderer,seed,steps,prompt,width,height,length,fps,seconds,revision,intensity,negative_prompt,
+      conditioned:!!job.settings.continue_from,phases,created:job.created_at,started:job.started_at,finished:job.finished_at,
+      elapsed_seconds:job.finished_at-job.started_at,output_frames:job.output.frames,output_fps:job.output.fps,
+      output_width:job.output.width,output_height:job.output.height};
+    if(job.output.url)asset.sha256=await saveMedia(base+"/proxy/"+job.output.url+"?download=1",file);
+    else {
+      await click("Media",nav);
+      const box=room.locator(".cut-asset").filter({hasText:job.output.file});
+      const link=box.getByRole("link",{name:"Download"}).first();
+      await expect(link).toBeVisible({timeout:26000});
+      asset.sha256=await saveMedia(await link.evaluate(a=>a.href),file);
+    }
+    report.jobs.push(asset);report.pending=false;delete pending.id;
+    record("retained "+file);
+    return job;
+  }
+  await expect(room).toBeVisible();
+  const name=field("Project name");
+  if(!report.named) {
+    record("save new project");
+    await name.fill(title);await name.blur();
+    await expect(s.locator("#creator-save-state")).toHaveText("Saved",{timeout:20000});
+    report.named=true;
+  }
+  const clips=room.locator('[data-track="video"] [data-clip]');
+  if(report.mode==="recovery"&&!report.cancelled) {
+    record("verify cancellation and memory recovery");
+    await click("Generate",nav);
+    await select("Generation model").selectOption(large);
+    await select("Creation").selectOption("text");
+    await field("Prompt").fill(opening);
+    await select("Aspect & native resolution").selectOption("16:9");
+    await select("Native duration").selectOption("49");
+    await select("When complete").selectOption("library");
+    const [submission]=await Promise.all([
+      s.waitForResponse(r=>new URL(r.url()).pathname.endsWith("/api/creator/jobs")&&r.request().method()==="POST"),
+      click("Generate clip",room.locator(".cut-left"))
+    ]);
+    assert(submission.ok());
+    const {id}=await submission.json();
+    assert(/^[a-f0-9-]{36}$/.test(id));
+    await click("Queue",nav);
+    const path="jobs/"+id;
+    await expect.poll(async()=>(await read(path)).operation,{timeout:55000}).toMatch(/Loading weights|distributed|Generating motion/);
+    await s.screenshot({path:join(out,"cancellation.png")});
+    const [cancel]=await Promise.all([
+      s.waitForResponse(r=>new URL(r.url()).pathname.endsWith("/api/creator/"+path+"/cancel")),
+      s.locator('[data-queue-action="'+id+':Cancel"]').click()
+    ]);
+    assert(cancel.ok());
+    await expect.poll(async()=>(await read(path)).state,{timeout:70000}).toBe("cancelled");
+    const stopped=await read(path);
+    assert(!stopped.output && stopped.started_at && stopped.finished_at);
+    report.cancelled={renderer:stopped.settings.renderer,elapsed:stopped.finished_at-stopped.started_at};
+    record("cancellation confirmed");
+    await s.screenshot({path:join(out,"cancelled.png")});
+  }
+  for(let n=0;n<shots.length;n++){
+    const file="scene-"+String(n+1).padStart(2,"0")+".mp4";
+    if(report.jobs.some(x=>x.file===file))continue;
+    const [model,follow,prompt]=shots[n];
+    record("compose "+file);
+    await click("Generate",nav);
+    if(follow)await click("Generate next scene",room.locator(".cut-monitor"));
+    report.models=await room.locator(".cut-left select:visible").first().locator("option").evaluateAll(items=>items.map(item=>item.value));
+    await select("Generation model").selectOption(model);
+    await select("Creation").selectOption(follow?"next":"text");
+    if(follow)await select("Continuity").selectOption("continuous");
+    await field("Prompt").fill(prompt);
+    await select("Aspect & native resolution").selectOption("16:9");
+    await select("Native duration").selectOption("49");
+    const advanced=room.locator("details").filter({hasText:"Advanced settings"}).filter({visible:true}).first();
+    if(!await field("Seed (optional)").isVisible())await advanced.locator("summary").click();
+    await field("Seed (optional)").fill(String(614275+n));
+    await field("Avoid").fill(avoid);
+    await select("When complete").selectOption("insert");
+    await s.screenshot({path:join(out,"prompt-"+n+".png")});
+    const result=await submit("jobs",()=>click(follow?"Generate next scene":"Generate clip",room.locator(".cut-left")),file);
+    assert.equal(result.settings.renderer,model);
+    await expect(clips.first()).toBeVisible({timeout:20000});
+    await expect(room.locator(".cut-detail")).toContainText("/ "+(n+1)+" clips",{timeout:25000});
+    if(n===0)await clips.first().click();
+    await wait(800);
+    if(n===1||n===8)await s.screenshot({path:join(out,"next-"+n+".png")});
+  }
+  if(report.mode==="recovery"&&!report.mediaDrop) {
+    record("drag source, cut, paste and ripple delete");
+    await click("Media",nav);
+    await expect(clips).toHaveCount(2);
+    const source=room.locator(".cut-asset").filter({hasText:"Add to timeline"}).first();
+    await source.dragTo(room.locator('[data-track="video"]'),{targetPosition:{x:101,y:25}});
+    await expect(clips).toHaveCount(3);
+    await s.screenshot({path:join(out,"media-drop.png")});
+    await click("Cut");await expect(clips).toHaveCount(2);
+    await click("Paste");await expect(clips).toHaveCount(3);
+    await click("Undo");await expect(clips).toHaveCount(2);
+    await click("Undo");await expect(clips).toHaveCount(3);
+    await click("Undo");await expect(clips).toHaveCount(2);
+    await clips.nth(1).click();
+    await click("Duplicate");await expect(clips).toHaveCount(3);
+    await click("Ripple delete");await expect(clips).toHaveCount(2);
+    report.mediaDrop=true;
+  }
+  if(quick&&!report.edited) {
+    await clips.first().click();
+    await set("Trim start",1);
+    await clips.nth(1).click();
+    await set("Cross dissolve",4);
+    report.edited=true;
+  }
+  if(!report.edited) {
+    record("cut, trim and reorder");
+    const zoom=field("Timeline zoom");
+    await zoom.focus();await zoom.press("Home");await zoom.blur();await wait(550);
+    await expect(clips).toHaveCount(shots.length);
+    await clips.first().click();
+    await s.locator("body").click({position:{x:6,y:6}});
+    for(let i=0;i<18;i++)await s.keyboard.press("ArrowRight");
+    await click("Split");await expect(clips).toHaveCount(shots.length+1);
+    await click("Undo");await expect(clips).toHaveCount(shots.length);
+    await click("Redo");await expect(clips).toHaveCount(shots.length+1);
+    await clips.first().click();await set("Trim start",1);
+    await wait(1200);
+    const from=await clips.nth(6).boundingBox(),to=await clips.nth(9).boundingBox();
+    await s.mouse.move(from.x+from.width/2,from.y+18);
+    await s.mouse.down();await s.mouse.move(to.x+to.width/2,to.y+18,{steps:18});await s.mouse.up();
+    await wait(500);await click("Undo");
+    await clips.nth(4).click();await set("Cross dissolve",6);
+    await clips.nth(8).click();await set("Cross dissolve",4);
+    await wait(1800);report.edited=true;
+  }
+  if(!report.jobs.some(j=>j.file==="score.wav")){
+    record("compose soundtrack");
+    await click("Audio",nav);
+    await field("Music prompt").fill("Original instrumental score for sunrise over a tropical island. Airy resonant piano, warm analogue pads, soft strings building to an expansive gentle swell, no vocals.");
+    await field("Mood").fill("peaceful, hopeful");await field("Genre").fill("cinematic ambient");
+    await select("When adding to timeline").selectOption("project");
+    await select("Music duration").selectOption(quick?"10":"60");
+    await field("Music seed (optional)").fill("618401");
+    await submit("projects/soundtrack",()=>click("Generate soundtrack"),"score.wav");
+  }
+  if(!report.music) {
+    await click("Media",nav);
+    const box=room.locator(".cut-asset").filter({hasText:"Soundtrack-"}).first();
+    await click("Add audio",box);
+    await expect(room.locator('[data-track="music"] .cut-wave')).toBeAttached({timeout:25000});
+    await set("Trim start",48);await set("Clip gain",.65);await set("Fade in",18);await set("Fade out",44);
+    report.music=true;
+  }
+  if(!report.jobs.some(j=>j.file==="surf.wav")){
+    record("generate ambience");
+    await click("Audio",nav);await field("Sound description").fill("Gentle ocean surf rolling onto warm sand");
+    await field("Effect duration (seconds)").fill(quick?"10":"34");await field("Effect seed (optional)").fill("614279");
+    await submit("projects/effect",()=>click("Generate sound effect"),"surf.wav");
+  }
+  if(!report.ambience){
+    await click("Media",nav);
+    await click("Add as ambience",room.locator(".cut-asset").filter({hasText:"Effect-"}).first());
+    await expect(room.locator('[data-track="ambience"] .cut-wave')).toBeAttached({timeout:25000});
+    await set("Start frame",0);await set("Clip gain",.3);await set("Length (frames)",quick?76:510);
+    await set("Fade in",22);await set("Fade out",44);report.ambience=true;
+  }
+  if(report.mode==="essential"){
+    for(const [kind,route,source] of [["Soundtrack","soundtrack","score.wav"],["Effect","effect","surf.wav"]]){
+      const file="alternate-"+source;
+      if(report.jobs.some(job=>job.file===file))continue;
+      record("regenerate "+kind);
+      await click("Media",nav);
+      const take=room.locator(".cut-asset").filter({hasText:kind+"-"}).first();
+      await submit("projects/"+route,()=>click("Regenerate",take),file);
+      const previous=report.jobs.find(job=>job.file===source),next=report.jobs.find(job=>job.file===file);
+      assert(previous.seed!==next.seed && previous.sha256!==next.sha256);
+      await click("Media",nav);
+      await expect(room.locator(".cut-asset").filter({hasText:kind+"-"})).toHaveCount(2,{timeout:25000});
+    }
+  }
+  if(report.mode==="essential"&&!report.voice) {
+    await click("Audio",nav);
+    const voices=s.locator("#creator-narration-voice");
+    const available=await voices.locator("option").evaluateAll(options=>options.map(o=>o.value));
+    assert.equal(available.length,5);
+    report.voices??=[];
+    for(const voice of available){
+      if(report.voices.includes(voice))continue;
+      record("preview "+voice);
+      await voices.selectOption(voice);
+      const [preview]=await Promise.all([
+        s.waitForResponse(r=>r.request().method()==="POST"&&new URL(r.url()).pathname.endsWith("/api/creator/narration")),
+        click("Preview voice")
+      ]);
+      assert(preview.ok());
+      const player=s.locator("#creator-narration-player");
+      await expect(player).toBeVisible();
+      await expect.poll(()=>player.evaluate(p=>p.duration>0&&p.readyState>=2)).toBe(true);
+      report.voices.push(voice);
+      await wait(3400);
+    }
+    await voices.selectOption(available.find(v=>v.startsWith("en_")));
+    await s.locator("#creator-narration-text").fill("First light.");
+    await s.locator("#creator-narration-captions").check();
+    await click("Generate scene narration");
+    await expect(room.locator('[data-track="voice"] [data-clip]').first()).toBeVisible({timeout:30000});
+    await expect(room.locator('[data-track="caption"] [data-clip]').first()).toBeVisible();
+    report.voice=true;
+    await s.screenshot({path:join(out,"voice.png")});
+  }
+  if(report.mode==="recovery"&&!report.mixer) {
+    record("verify mixer controls");
+    for (const name of ["Music","Solo Music","Ambience","Solo Ambience"]) {
+      const control=button(name,room.locator(".cut-timeline"));
+      await control.click();
+      await expect(control).toHaveAttribute("aria-pressed","true");
+      await control.click();
+      await expect(control).toHaveAttribute("aria-pressed","false");
+    }
+    report.mixer=true;
+  }
+  if(!quick&&!report.branded) {
+    record("closing title and logo");
+    await click("Media",nav);
+    await field("Import media").setInputFiles(resolve("web/public/brand/coresome-horizontal-dark.png"));
+    await expect(button("Add logo")).toBeVisible({timeout:24000});
+    await click("+ Title");
+    const text=inspect.locator("textarea");await text.fill("FIRST LIGHT");await text.blur();
+    await set("Length (frames)",48);await set("Start frame",463);
+    await set("Y · %",43);await set("Fade in",10);await set("Fade out",10);
+    await click("Add logo");
+    await set("Length (frames)",48);await set("Start frame",463);
+    await set("X · %",50);await set("Y · %",63);await set("Fade in",10);await set("Fade out",10);
+    await wait(2200);report.branded=true;
+  }
+  if(!report.previewed){
+    record("preview complete timeline");
+    await click("Generate",nav);
+    await clips.first().click();await click("Play");await wait(quick?11000:34200);
+    await s.screenshot({path:join(out,"composition.png")});
+    report.previewed=true;
+  }
+  if(!report.final_export) {
+    record("export synchronized 1080p");
+    await click("Export MP4");
+    const dialog=s.locator(".cut-export");
+    await select("Resolution",dialog).selectOption("1080");
+    await select("Frame rate",dialog).selectOption("24");
+    await field("Output name",dialog).fill("First Light");
+    const result=await submit("projects/export-timeline",()=>click("Queue MP4",dialog),"First-Light.mp4");
+    assert(result.output.width===1920&&result.output.height===1080&&result.output.exported_audio);
+    assert(result.output.frames/result.output.fps>=(quick?3:30)&&result.output.frames/result.output.fps<=60);
+    report.final_export=true;
+    await wait(5000);
+    await s.screenshot({path:join(out,"delivery.png")});
+  }
+}

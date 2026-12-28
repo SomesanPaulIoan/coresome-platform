@@ -1,0 +1,904 @@
+{
+  "project": "FIRST LIGHT — CREATOR STUDIO PHASE 25",
+  "platform": "Coresome Creator Studio",
+  "production_browser": true,
+  "automation": "Chrome via Playwright. Visible generation, editing and export controls. Read-only download and timing checks.",
+  "native": "832×480, 49 frames. 832×468 after aspect crop. Wan 2.2 FP8 at 16 fps, TI2V 5B at 24 fps.",
+  "timeline": "517 frame positions at 16 fps. MP4 resized to 1920×1080 at 24 fps, H.264 and 48 kHz stereo AAC.",
+  "frame_rate_conversion": "Output cadence conversion, no neural interpolation.",
+  "effects": "Local Qwen3 0.6B directed procedural stereo surf synthesis.",
+  "exact_signed_hourly_usd": 1.4,
+  "deployment_count": 1,
+  "rental": {
+    "trial": 1,
+    "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+    "model": "NVIDIA GeForce RTX 4090",
+    "gpu_count": 4,
+    "status": "TERMINATED",
+    "editor": "studio-25.1",
+    "revisions": {
+      "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+      "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "ready_intervals": 2,
+    "open_intervals": 0,
+    "ready_seconds": 1265.966223955159,
+    "internal_credit_usd": 0.4923202,
+    "intervals": [
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798481701.3863206,
+        "stop": 1798482866.6538558,
+        "seconds": 1165.2675352096558,
+        "cost_usd": 0.4531596,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798481701.3863206,
+        "stop": 1798482866.6538558,
+        "seconds": 1165.2675352096558,
+        "cost_usd": 0.0,
+        "billed": 1
+      },
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798482967.8310828,
+        "stop": 1798483068.5297716,
+        "seconds": 100.69868874549866,
+        "cost_usd": 0.0391606,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798482967.8310828,
+        "stop": 1798483068.5297716,
+        "seconds": 100.69868874549866,
+        "cost_usd": 0.0,
+        "billed": 1
+      }
+    ]
+  },
+  "browser_wait_seconds": {
+    "provision": 99,
+    "stop": 31,
+    "start": 102
+  },
+  "observed_phases": "Browser observations in seconds after job submission. Includes poll delay and preparation. Worker elapsed_seconds is finished minus started. No separately instrumented duration for unloading only.",
+  "generation_seconds": 865.9852554798126,
+  "video_job_seconds": 821.3099479675293,
+  "recovery": "Initial runner dismissed a blank draft confirmation. A second authenticated session on the same restarted rental opened all 20 edit items and retrieved the byte-identical MP4.",
+  "runner_observations": {
+    "retried": [
+      {
+        "stage": "compose scene-01.mp4",
+        "line": "114:37)",
+        "kind": "TimeoutError"
+      }
+    ],
+    "first_assertion_failure": "reopen"
+  },
+  "restored_sha256": "5efb8589354102c6aa52f8b793db3333db412c1144d3691ddbb1e7b71c2e559f",
+  "decoded": {
+    "scene-01.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 16.0,
+      "frames": 49,
+      "seconds": 3.0625,
+      "mean_luma_change": 1.1467375578703702,
+      "identical_pairs": 0
+    },
+    "scene-02.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 16.0,
+      "frames": 49,
+      "seconds": 3.0625,
+      "mean_luma_change": 1.5185763888888892,
+      "identical_pairs": 0,
+      "handoff_mean_luma_delta": 4.118611111111111
+    },
+    "scene-03.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 24.0,
+      "frames": 49,
+      "seconds": 2.0416666666666665,
+      "mean_luma_change": 0.7599508101851852,
+      "identical_pairs": 0,
+      "handoff_mean_luma_delta": 1.7954861111111111
+    },
+    "scene-04.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 24.0,
+      "frames": 49,
+      "seconds": 2.0416666666666665,
+      "mean_luma_change": 3.880228587962963,
+      "identical_pairs": 0
+    },
+    "scene-05.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 24.0,
+      "frames": 49,
+      "seconds": 2.0416666666666665,
+      "mean_luma_change": 3.3327980324074074,
+      "identical_pairs": 0,
+      "handoff_mean_luma_delta": 1.5196527777777777
+    },
+    "scene-06.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 24.0,
+      "frames": 49,
+      "seconds": 2.0416666666666665,
+      "mean_luma_change": 4.81372974537037,
+      "identical_pairs": 0
+    },
+    "scene-07.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 24.0,
+      "frames": 49,
+      "seconds": 2.0416666666666665,
+      "mean_luma_change": 9.751047453703704,
+      "identical_pairs": 0,
+      "handoff_mean_luma_delta": 1.4523611111111112
+    },
+    "scene-08.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 24.0,
+      "frames": 49,
+      "seconds": 2.0416666666666665,
+      "mean_luma_change": 0.3603645833333333,
+      "identical_pairs": 0
+    },
+    "scene-09.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 24.0,
+      "frames": 49,
+      "seconds": 2.0416666666666665,
+      "mean_luma_change": 0.5945746527777777,
+      "identical_pairs": 0,
+      "handoff_mean_luma_delta": 1.4696527777777777
+    },
+    "scene-10.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 24.0,
+      "frames": 49,
+      "seconds": 2.0416666666666665,
+      "mean_luma_change": 0.5100101273148149,
+      "identical_pairs": 0
+    },
+    "scene-11.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 24.0,
+      "frames": 49,
+      "seconds": 2.0416666666666665,
+      "mean_luma_change": 6.105619212962963,
+      "identical_pairs": 0,
+      "handoff_mean_luma_delta": 1.6256944444444446
+    },
+    "scene-12.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 24.0,
+      "frames": 49,
+      "seconds": 2.0416666666666665,
+      "mean_luma_change": 0.22157552083333334,
+      "identical_pairs": 0
+    },
+    "scene-13.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 24.0,
+      "frames": 49,
+      "seconds": 2.0416666666666665,
+      "mean_luma_change": 2.4647251157407406,
+      "identical_pairs": 0,
+      "handoff_mean_luma_delta": 1.6325694444444445
+    },
+    "scene-14.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 24.0,
+      "frames": 49,
+      "seconds": 2.0416666666666665,
+      "mean_luma_change": 0.12991319444444446,
+      "identical_pairs": 0
+    },
+    "scene-15.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 24.0,
+      "frames": 49,
+      "seconds": 2.0416666666666665,
+      "mean_luma_change": 0.4047685185185186,
+      "identical_pairs": 0,
+      "handoff_mean_luma_delta": 1.301111111111111
+    },
+    "score.wav": {
+      "seconds": 60.0
+    },
+    "surf.wav": {
+      "seconds": 34.0
+    },
+    "First-Light.mp4": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 24.0,
+      "frames": 776,
+      "seconds": 32.333333333333336,
+      "mean_luma_change": 2.9768137992831543,
+      "identical_pairs": 0,
+      "audio_seconds": 32.34133333333333,
+      "decoded_end_delta_ms": 7.999999999995566,
+      "peak": 0.5421595573425293,
+      "rms": 0.08927301317453384,
+      "stereo": true,
+      "score.wav_correlation": 0.9776271368089662,
+      "surf.wav_correlation": 0.21401044040307596
+    }
+  },
+  "jobs": [
+    {
+      "file": "scene-01.mp4",
+      "renderer": "wan22-t2v-a14b-fp8",
+      "seed": 614275,
+      "steps": 20,
+      "prompt": "Photorealistic aerial travel cinematography. One smooth unbroken forward glide above a crystal clear turquoise lagoon toward the tip of a lush tropical island at sunrise. On the right, a crescent of pristine white sand curves into the distance below dense green coconut palms. On the left, tiny ripples in the transparent water catch warm gold reflections. Fine white surf washes gently ashore. Low peach sunlight from the right grazes the palm canopy. Stable level horizon in the upper third, constant speed, natural parallax, fine realistic ocean textures, subtle film color.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 16,
+      "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+      "conditioned": false,
+      "phases": [
+        {
+          "name": "Preparing model",
+          "observed_s": 0.61
+        },
+        {
+          "name": "Loading weights",
+          "observed_s": 6.617
+        },
+        {
+          "name": "Initializing distributed execution",
+          "observed_s": 9.572
+        },
+        {
+          "name": "Generating motion",
+          "observed_s": 18.679
+        },
+        {
+          "name": "Refining detail",
+          "observed_s": 120.061
+        },
+        {
+          "name": "Decoding frames",
+          "observed_s": 221.185
+        },
+        {
+          "name": "encoding",
+          "observed_s": 227.119
+        },
+        {
+          "name": "completed",
+          "observed_s": 230.107
+        }
+      ],
+      "created": 1798481758.7103376,
+      "started": 1798481758.8060253,
+      "finished": 1798481986.3883612,
+      "elapsed_seconds": 227.5823359489441,
+      "output_frames": 49,
+      "output_fps": 16,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "4b41da6e69a7516eb2843bb03dd10611ba478c4718369d9a3b5be517e37e34dc"
+    },
+    {
+      "file": "scene-02.mp4",
+      "renderer": "wan22-i2v-a14b-fp8",
+      "seed": 614276,
+      "steps": 20,
+      "prompt": "Continue at the same speed and heading. Preserve horizon, light and color. Continue flying forward past the same crescent of palms, gradually descending toward the turquoise water. The shoreline gently curves to the right.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 16,
+      "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+      "conditioned": true,
+      "phases": [
+        {
+          "name": "Preparing model",
+          "observed_s": 0.745
+        },
+        {
+          "name": "Loading weights",
+          "observed_s": 6.651
+        },
+        {
+          "name": "Initializing distributed execution",
+          "observed_s": 9.682
+        },
+        {
+          "name": "Encoding prompt and references",
+          "observed_s": 22.217
+        },
+        {
+          "name": "Generating motion",
+          "observed_s": 25.363
+        },
+        {
+          "name": "Refining detail",
+          "observed_s": 127.572
+        },
+        {
+          "name": "Decoding frames",
+          "observed_s": 227.435
+        },
+        {
+          "name": "encoding",
+          "observed_s": 233.498
+        },
+        {
+          "name": "completed",
+          "observed_s": 236.437
+        }
+      ],
+      "created": 1798481991.85659,
+      "started": 1798481991.859467,
+      "finished": 1798482225.441413,
+      "elapsed_seconds": 233.58194589614868,
+      "output_frames": 49,
+      "output_fps": 16,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "40ff1670dd1e55f84bb50a17a986caa4d6616c0d2dcf62753c9a859224274d2b"
+    },
+    {
+      "file": "scene-03.mp4",
+      "renderer": "wan22-ti2v-5b",
+      "seed": 614277,
+      "steps": 16,
+      "prompt": "Continue at the same speed and heading. Preserve horizon, light and color. Glide forward just above the clear lagoon, wavelets sliding across the foreground, the same island on the right, the sun just above the horizon.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 24,
+      "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+      "conditioned": true,
+      "phases": [
+        {
+          "name": "generating",
+          "observed_s": 0.552
+        },
+        {
+          "name": "encoding",
+          "observed_s": 30.421
+        },
+        {
+          "name": "completed",
+          "observed_s": 33.453
+        }
+      ],
+      "created": 1798482231.22306,
+      "started": 1798482231.225858,
+      "finished": 1798482261.7404273,
+      "elapsed_seconds": 30.51456928253174,
+      "output_frames": 49,
+      "output_fps": 24,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "e4b5972ba3200028668d72dacd4746da4d8b884837edca98682a27b2147d01fd"
+    },
+    {
+      "file": "scene-04.mp4",
+      "renderer": "wan22-ti2v-5b",
+      "seed": 614278,
+      "steps": 20,
+      "prompt": "Macro shot of tiny wavelets at the edge of a tropical lagoon. Warm sunrise backlight through translucent aquamarine water, crisp detail on a single line of white foam, fine sand, very shallow focus. Camera glides low along the shore.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 24,
+      "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+      "conditioned": false,
+      "phases": [
+        {
+          "name": "generating",
+          "observed_s": 0.557
+        },
+        {
+          "name": "completed",
+          "observed_s": 30.268
+        }
+      ],
+      "created": 1798482267.2143238,
+      "started": 1798482267.2174072,
+      "finished": 1798482296.98839,
+      "elapsed_seconds": 29.77098274230957,
+      "output_frames": 49,
+      "output_fps": 24,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "e8ba8cbb0458108756535638854c11e85db03b36fb13039b3ec117f81683bba6"
+    },
+    {
+      "file": "scene-05.mp4",
+      "renderer": "wan22-ti2v-5b",
+      "seed": 614279,
+      "steps": 16,
+      "prompt": "Continue at the same speed and heading. Preserve horizon, light and color. The wave recedes, leaving tiny rivulets and sparkling reflections on the wet sand. Smooth lateral tracking camera.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 24,
+      "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+      "conditioned": true,
+      "phases": [
+        {
+          "name": "generating",
+          "observed_s": 2.01
+        },
+        {
+          "name": "encoding",
+          "observed_s": 25.29
+        },
+        {
+          "name": "completed",
+          "observed_s": 28.258
+        }
+      ],
+      "created": 1798482300.3129566,
+      "started": 1798482300.3158715,
+      "finished": 1798482326.7579868,
+      "elapsed_seconds": 26.442115306854248,
+      "output_frames": 49,
+      "output_fps": 24,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "5e82a556905a8cf871485ff1da875dd26929804d8d17b5808cf65f538896687f"
+    },
+    {
+      "file": "scene-06.mp4",
+      "renderer": "wan22-ti2v-5b",
+      "seed": 614280,
+      "steps": 20,
+      "prompt": "Photorealistic tropical travel film. Camera slowly rises through lush palm fronds with morning dew. Warm light shines between the leaves revealing a turquoise lagoon in the distance. Gentle breeze. Natural detail.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 24,
+      "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+      "conditioned": false,
+      "phases": [
+        {
+          "name": "generating",
+          "observed_s": 0.553
+        },
+        {
+          "name": "completed",
+          "observed_s": 30.628
+        }
+      ],
+      "created": 1798482331.2420075,
+      "started": 1798482331.2446928,
+      "finished": 1798482361.2790985,
+      "elapsed_seconds": 30.03440570831299,
+      "output_frames": 49,
+      "output_fps": 24,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "74011e56f4073754eae7b9b033e82b1d020019386ae0c7a1edc09326256bd3fb"
+    },
+    {
+      "file": "scene-07.mp4",
+      "renderer": "wan22-ti2v-5b",
+      "seed": 614281,
+      "steps": 16,
+      "prompt": "Continue at the same speed and heading. Preserve horizon, light and color. Continue rising through the gently moving palm canopy, opening onto the sunlit aquamarine lagoon. Preserve natural colors.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 24,
+      "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+      "conditioned": true,
+      "phases": [
+        {
+          "name": "generating",
+          "observed_s": 0.68
+        },
+        {
+          "name": "completed",
+          "observed_s": 30.671
+        }
+      ],
+      "created": 1798482367.4738705,
+      "started": 1798482367.4760818,
+      "finished": 1798482397.5941184,
+      "elapsed_seconds": 30.11803650856018,
+      "output_frames": 49,
+      "output_fps": 24,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "1a00d2ab018aae44a0d67c24f8841b356effda3b99625e3cdb38e511dedc0441"
+    },
+    {
+      "file": "scene-08.mp4",
+      "renderer": "wan22-ti2v-5b",
+      "seed": 614282,
+      "steps": 20,
+      "prompt": "Vertical overhead aerial film shot looking straight down at an empty white sand beach on the right and a clear turquoise sea on the left. The slow curling surf paints a delicate lace edge. Stable dolly gently moves forward, early golden light.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 24,
+      "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+      "conditioned": false,
+      "phases": [
+        {
+          "name": "generating",
+          "observed_s": 0.603
+        },
+        {
+          "name": "completed",
+          "observed_s": 28.096
+        }
+      ],
+      "created": 1798482400.8734746,
+      "started": 1798482400.8763702,
+      "finished": 1798482427.3365233,
+      "elapsed_seconds": 26.460153102874756,
+      "output_frames": 49,
+      "output_fps": 24,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "cfe05e6bbe3c433d4a16306abbfeb9f5178ac6c757d4fd8c013997fa6d3b3b48"
+    },
+    {
+      "file": "scene-09.mp4",
+      "renderer": "wan22-ti2v-5b",
+      "seed": 614283,
+      "steps": 16,
+      "prompt": "Continue at the same speed and heading. Preserve horizon, light and color. Fly forward at constant altitude along the edge of the surf as the foam washes up the sand.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 24,
+      "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+      "conditioned": true,
+      "phases": [
+        {
+          "name": "generating",
+          "observed_s": 0.6
+        },
+        {
+          "name": "completed",
+          "observed_s": 24.377
+        }
+      ],
+      "created": 1798482431.6082401,
+      "started": 1798482431.6118479,
+      "finished": 1798482454.72027,
+      "elapsed_seconds": 23.10842204093933,
+      "output_frames": 49,
+      "output_fps": 24,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "a3d3cdf3d2aee025cb4aa4ed62a4d0bc1749b11957a2085cbf52cd052214f733"
+    },
+    {
+      "file": "scene-10.mp4",
+      "renderer": "wan22-ti2v-5b",
+      "seed": 614284,
+      "steps": 20,
+      "prompt": "Low aerial pass across translucent blue water, rippled pale sand and dark coral silhouettes visible through the shallow lagoon. A warm streak of morning sun glitters on the surface, slight ocean swell, no land in frame. Photorealistic, steady tracking.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 24,
+      "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+      "conditioned": false,
+      "phases": [
+        {
+          "name": "generating",
+          "observed_s": 0.659
+        },
+        {
+          "name": "completed",
+          "observed_s": 30.878
+        }
+      ],
+      "created": 1798482459.524714,
+      "started": 1798482459.5287752,
+      "finished": 1798482489.8991148,
+      "elapsed_seconds": 30.3703396320343,
+      "output_frames": 49,
+      "output_fps": 24,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "b07d1259b1224d0635d1bf6b64e44fda9274170b4ea3e52ef26defea7cc3a3e0"
+    },
+    {
+      "file": "scene-11.mp4",
+      "renderer": "wan22-ti2v-5b",
+      "seed": 614285,
+      "steps": 16,
+      "prompt": "Continue at the same speed and heading. Preserve horizon, light and color. Glide across the same shimmering shallow water toward the reef, slight waves move in from the left.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 24,
+      "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+      "conditioned": true,
+      "phases": [
+        {
+          "name": "generating",
+          "observed_s": 0.604
+        },
+        {
+          "name": "encoding",
+          "observed_s": 30.336
+        },
+        {
+          "name": "completed",
+          "observed_s": 33.333
+        }
+      ],
+      "created": 1798482493.3852062,
+      "started": 1798482493.3898501,
+      "finished": 1798482524.294463,
+      "elapsed_seconds": 30.90461277961731,
+      "output_frames": 49,
+      "output_fps": 24,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "eb2d3942a77ae1caa1d3e6f31c369bae27568ec71634582719d76bdbc675700e"
+    },
+    {
+      "file": "scene-12.mp4",
+      "renderer": "wan22-ti2v-5b",
+      "seed": 614286,
+      "steps": 20,
+      "prompt": "Cinematic wide view from the shade of coconut palms framing an empty island beach. Slow push toward the luminous turquoise water and pale gold morning sky. Leaves sway in the warm breeze. Natural tropical colors.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 24,
+      "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+      "conditioned": false,
+      "phases": [
+        {
+          "name": "generating",
+          "observed_s": 0.616
+        },
+        {
+          "name": "encoding",
+          "observed_s": 27.77
+        },
+        {
+          "name": "completed",
+          "observed_s": 30.736
+        }
+      ],
+      "created": 1798482529.3272517,
+      "started": 1798482529.3330512,
+      "finished": 1798482557.1341288,
+      "elapsed_seconds": 27.801077604293823,
+      "output_frames": 49,
+      "output_fps": 24,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "160c6c2492dd6ae7c571dffa2fcbeac5b5670cde508ebc5d5a9ee651ac040481"
+    },
+    {
+      "file": "scene-13.mp4",
+      "renderer": "wan22-ti2v-5b",
+      "seed": 614287,
+      "steps": 16,
+      "prompt": "Continue at the same speed and heading. Preserve horizon, light and color. Move forward out of the shade, holding the same horizon and pale gold light as gentle waves break.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 24,
+      "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+      "conditioned": true,
+      "phases": [
+        {
+          "name": "generating",
+          "observed_s": 0.658
+        },
+        {
+          "name": "completed",
+          "observed_s": 27.542
+        }
+      ],
+      "created": 1798482562.7011986,
+      "started": 1798482562.7043078,
+      "finished": 1798482588.994342,
+      "elapsed_seconds": 26.290034294128418,
+      "output_frames": 49,
+      "output_fps": 24,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "865363f52f4a9420f367dcfade7139bcad3399d5d88e4d5f41e5a8554edf1ab7"
+    },
+    {
+      "file": "scene-14.mp4",
+      "renderer": "wan22-ti2v-5b",
+      "seed": 614288,
+      "steps": 20,
+      "prompt": "A tranquil aerial sunrise, the camera slowly pulls away from a tiny island covered in palms, curved white sand in the distance, open calm turquoise lagoon fills the foreground. Pale apricot sky. Clear natural textures, cinematic travel photography.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 24,
+      "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+      "conditioned": false,
+      "phases": [
+        {
+          "name": "generating",
+          "observed_s": 0.551
+        },
+        {
+          "name": "completed",
+          "observed_s": 25.879
+        }
+      ],
+      "created": 1798482594.6919494,
+      "started": 1798482594.6943686,
+      "finished": 1798482620.149621,
+      "elapsed_seconds": 25.455252408981323,
+      "output_frames": 49,
+      "output_fps": 24,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "d372c9bb6247ec03a7621d76598d5371b5b2781af86fa84e62d58ce14c87c890"
+    },
+    {
+      "file": "scene-15.mp4",
+      "renderer": "wan22-ti2v-5b",
+      "seed": 614289,
+      "steps": 16,
+      "prompt": "Continue at the same speed and heading. Preserve horizon, light and color. Continue pulling back steadily, revealing the glowing coastline in the distance and a wide expanse of still blue water in the foreground.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 24,
+      "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+      "conditioned": true,
+      "phases": [
+        {
+          "name": "generating",
+          "observed_s": 0.536
+        },
+        {
+          "name": "completed",
+          "observed_s": 24.371
+        }
+      ],
+      "created": 1798482623.6023905,
+      "started": 1798482623.6061056,
+      "finished": 1798482646.4817703,
+      "elapsed_seconds": 22.875664710998535,
+      "output_frames": 49,
+      "output_fps": 24,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "75b6d195b9e8db22b5986f596b58d4a782e32a327b4dc7afb4409fbd55fd8394"
+    },
+    {
+      "file": "score.wav",
+      "renderer": "ace-step-1.5-turbo",
+      "seed": 618401,
+      "prompt": "Original instrumental score for sunrise over a tropical island. Airy resonant piano, warm analogue pads, soft strings building to an expansive gentle swell, no vocals., peaceful, hopeful, cinematic ambient, Gentle energy",
+      "seconds": 60,
+      "revision": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+      "conditioned": false,
+      "phases": [
+        {
+          "name": "Preparing model",
+          "observed_s": 0.599
+        },
+        {
+          "name": "Verifying weights",
+          "observed_s": 3.546
+        },
+        {
+          "name": "Loading weights",
+          "observed_s": 15.824
+        },
+        {
+          "name": "Encoding prompt and references",
+          "observed_s": 21.981
+        },
+        {
+          "name": "Generating music",
+          "observed_s": 30.934
+        },
+        {
+          "name": "Decoding stereo audio",
+          "observed_s": 33.936
+        },
+        {
+          "name": "completed",
+          "observed_s": 36.91
+        }
+      ],
+      "created": 1798482656.219745,
+      "started": 1798482656.2224748,
+      "finished": 1798482691.8743036,
+      "elapsed_seconds": 35.65182876586914,
+      "sha256": "a6e950303739bd9fe6828dc2eaead01298df220a4bb4e094e0ef8973f1aed22d"
+    },
+    {
+      "file": "surf.wav",
+      "renderer": "coresome-foley-qwen3-v1",
+      "seed": 614279,
+      "prompt": "Gentle ocean surf rolling onto warm sand",
+      "seconds": 34,
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "intensity": 50,
+      "conditioned": false,
+      "phases": [
+        {
+          "name": "Preparing model",
+          "observed_s": 0.567
+        },
+        {
+          "name": "Loading weights",
+          "observed_s": 3.542
+        },
+        {
+          "name": "completed",
+          "observed_s": 9.497
+        }
+      ],
+      "created": 1798482699.8773792,
+      "started": 1798482699.880077,
+      "finished": 1798482708.9035556,
+      "elapsed_seconds": 9.023478746414185,
+      "sha256": "47cc52548e21e8ab6a294fd6a49a8ce987604560a1953b37a63a9aebd6b046b9"
+    },
+    {
+      "file": "First-Light.mp4",
+      "length": 776,
+      "fps": 24,
+      "conditioned": false,
+      "phases": [
+        {
+          "name": "Rendering video and transitions",
+          "observed_s": 0.589
+        },
+        {
+          "name": "Finalizing MP4",
+          "observed_s": 82.097
+        },
+        {
+          "name": "completed",
+          "observed_s": 85.422
+        }
+      ],
+      "created": 1798482753.496677,
+      "started": 1798482753.5002737,
+      "finished": 1798482837.240941,
+      "elapsed_seconds": 83.74066734313965,
+      "output_frames": 776,
+      "output_fps": 24,
+      "output_width": 1920,
+      "output_height": 1080,
+      "sha256": "5efb8589354102c6aa52f8b793db3333db412c1144d3691ddbb1e7b71c2e559f"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "services": {
+    "coresome-control-plane": "active",
+    "coresome-commercial": "active",
+    "coresome-gateway": "active",
+    "coresome-public-ssh": "active",
+    "coresome-public-proxyd@commercial": "active",
+    "coresome-public-proxyd@jupyter": "active",
+    "coresome-public-proxyd@public-edge-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v6": "active"
+  },
+  "backup": {
+    "verified_at": "2026-12-28T18:38:38Z",
+    "backup_sha256": "5cb3cde1d72dd19e454cfea525330102d37d61e27064328deb13428c6abc6cc1",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "qa_only": true,
+  "previous": "phase251-web-49f7edc73d28",
+  "gateway": "phase251-workspace-49f7edc73d28",
+  "sha256": {
+    "commercial/server.py": "97855037e5f26f0b79dc3cd8661f7e94b7c343d7c2f1dad0c46b24326da3be46",
+    "commercial/service.py": "c9cc46c753d03a356cf6366a26a1b314cd998e00c945e2864d9227c6ef1cda1e",
+    "coresome/creator_capabilities.py": "885046da8ab9c78b403541115265a896995dd216c308064bc002919982b19aaa",
+    "web/dist/index.html": "30580d340df08cbe3b7d027714222cc55573abd9a327c4448484011c950395ab"
+  },
+  "private_status": 401,
+  "web": "phase251-offers-3a52cef349e1",
+  "protected_state_preserved": true
+}

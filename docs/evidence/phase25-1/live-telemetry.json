@@ -1,0 +1,732 @@
+{
+  "sampling_seconds": 5,
+  "scope": "Same-boot GPU indices, only to describe telemetry during the observed job windows. Stable hashed UUIDs and the before/after audit establish board policy. Includes adjacent mining devices. Values are samples, not time integrals.",
+  "windows": [
+    {
+      "trial": 1,
+      "host": "rig2",
+      "job": "scene-01.mp4",
+      "started": 1798481758.8060253,
+      "finished": 1798481986.3883612,
+      "first_sample": 1798481778.07,
+      "last_sample": 1798481983.19,
+      "boards": [
+        {
+          "index": 0,
+          "samples": 42,
+          "observed_limit_w": 320,
+          "peak_w": 320.51,
+          "peak_c": 70.0,
+          "peak_mib": 18743.0,
+          "max_utilization_pct": 100.0
+        },
+        {
+          "index": 1,
+          "samples": 42,
+          "observed_limit_w": 320,
+          "peak_w": 319.7,
+          "peak_c": 68.0,
+          "peak_mib": 18763.0,
+          "max_utilization_pct": 100.0
+        },
+        {
+          "index": 2,
+          "samples": 42,
+          "observed_limit_w": 320,
+          "peak_w": 56.43,
+          "peak_c": 46.0,
+          "peak_mib": 7965.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 3,
+          "samples": 42,
+          "observed_limit_w": 320,
+          "peak_w": 77.57,
+          "peak_c": 44.0,
+          "peak_mib": 5349.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 4,
+          "samples": 42,
+          "observed_limit_w": 320,
+          "peak_w": 319.9,
+          "peak_c": 61.0,
+          "peak_mib": 773.0,
+          "max_utilization_pct": 100.0
+        }
+      ]
+    },
+    {
+      "trial": 1,
+      "host": "rig2",
+      "job": "scene-02.mp4",
+      "started": 1798481991.859467,
+      "finished": 1798482225.441413,
+      "first_sample": 1798481993.19,
+      "last_sample": 1798482223.31,
+      "boards": [
+        {
+          "index": 0,
+          "samples": 47,
+          "observed_limit_w": 320,
+          "peak_w": 320.1,
+          "peak_c": 71.0,
+          "peak_mib": 18783.0,
+          "max_utilization_pct": 100.0
+        },
+        {
+          "index": 1,
+          "samples": 47,
+          "observed_limit_w": 320,
+          "peak_w": 319.97,
+          "peak_c": 69.0,
+          "peak_mib": 18781.0,
+          "max_utilization_pct": 100.0
+        },
+        {
+          "index": 2,
+          "samples": 47,
+          "observed_limit_w": 320,
+          "peak_w": 179.04,
+          "peak_c": 50.0,
+          "peak_mib": 7965.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 3,
+          "samples": 47,
+          "observed_limit_w": 320,
+          "peak_w": 161.36,
+          "peak_c": 57.0,
+          "peak_mib": 5503.0,
+          "max_utilization_pct": 100.0
+        },
+        {
+          "index": 4,
+          "samples": 47,
+          "observed_limit_w": 320,
+          "peak_w": 319.88,
+          "peak_c": 63.0,
+          "peak_mib": 773.0,
+          "max_utilization_pct": 100.0
+        }
+      ]
+    },
+    {
+      "trial": 1,
+      "host": "rig2",
+      "job": "scene-03.mp4",
+      "started": 1798482231.225858,
+      "finished": 1798482261.7404273,
+      "first_sample": 1798482233.31,
+      "last_sample": 1798482258.33,
+      "boards": [
+        {
+          "index": 0,
+          "samples": 6,
+          "observed_limit_w": 320,
+          "peak_w": 318.98,
+          "peak_c": 70.0,
+          "peak_mib": 23420.0,
+          "max_utilization_pct": 100.0
+        },
+        {
+          "index": 1,
+          "samples": 6,
+          "observed_limit_w": 320,
+          "peak_w": 32.93,
+          "peak_c": 49.0,
+          "peak_mib": 396.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 2,
+          "samples": 6,
+          "observed_limit_w": 320,
+          "peak_w": 12.72,
+          "peak_c": 30.0,
+          "peak_mib": 396.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 3,
+          "samples": 6,
+          "observed_limit_w": 320,
+          "peak_w": 27.27,
+          "peak_c": 38.0,
+          "peak_mib": 396.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 4,
+          "samples": 6,
+          "observed_limit_w": 320,
+          "peak_w": 319.73,
+          "peak_c": 61.0,
+          "peak_mib": 773.0,
+          "max_utilization_pct": 100.0
+        }
+      ]
+    },
+    {
+      "trial": 1,
+      "host": "rig2",
+      "job": "score.wav",
+      "started": 1798482656.2224748,
+      "finished": 1798482691.8743036,
+      "first_sample": 1798482658.51,
+      "last_sample": 1798482688.52,
+      "boards": [
+        {
+          "index": 0,
+          "samples": 7,
+          "observed_limit_w": 320,
+          "peak_w": 102.72,
+          "peak_c": 47.0,
+          "peak_mib": 10557.0,
+          "max_utilization_pct": 24.0
+        },
+        {
+          "index": 1,
+          "samples": 7,
+          "observed_limit_w": 320,
+          "peak_w": 28.32,
+          "peak_c": 37.0,
+          "peak_mib": 396.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 2,
+          "samples": 7,
+          "observed_limit_w": 320,
+          "peak_w": 13.75,
+          "peak_c": 36.0,
+          "peak_mib": 396.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 3,
+          "samples": 7,
+          "observed_limit_w": 320,
+          "peak_w": 26.32,
+          "peak_c": 40.0,
+          "peak_mib": 396.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 4,
+          "samples": 7,
+          "observed_limit_w": 320,
+          "peak_w": 320.17,
+          "peak_c": 60.0,
+          "peak_mib": 773.0,
+          "max_utilization_pct": 100.0
+        }
+      ]
+    },
+    {
+      "trial": 1,
+      "host": "rig2",
+      "job": "surf.wav",
+      "started": 1798482699.880077,
+      "finished": 1798482708.9035556,
+      "first_sample": 1798482703.53,
+      "last_sample": 1798482708.53,
+      "boards": [
+        {
+          "index": 0,
+          "samples": 2,
+          "observed_limit_w": 320,
+          "peak_w": 29.12,
+          "peak_c": 41.0,
+          "peak_mib": 604.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 1,
+          "samples": 2,
+          "observed_limit_w": 320,
+          "peak_w": 26.53,
+          "peak_c": 38.0,
+          "peak_mib": 396.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 2,
+          "samples": 2,
+          "observed_limit_w": 320,
+          "peak_w": 13.74,
+          "peak_c": 36.0,
+          "peak_mib": 396.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 3,
+          "samples": 2,
+          "observed_limit_w": 320,
+          "peak_w": 26.23,
+          "peak_c": 40.0,
+          "peak_mib": 396.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 4,
+          "samples": 2,
+          "observed_limit_w": 320,
+          "peak_w": 319.86,
+          "peak_c": 60.0,
+          "peak_mib": 773.0,
+          "max_utilization_pct": 100.0
+        }
+      ]
+    },
+    {
+      "trial": 1,
+      "host": "rig2",
+      "job": "First-Light.mp4",
+      "started": 1798482753.5002737,
+      "finished": 1798482837.240941,
+      "first_sample": 1798482753.55,
+      "last_sample": 1798482833.59,
+      "boards": [
+        {
+          "index": 0,
+          "samples": 17,
+          "observed_limit_w": 320,
+          "peak_w": 29.52,
+          "peak_c": 42.0,
+          "peak_mib": 604.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 1,
+          "samples": 17,
+          "observed_limit_w": 320,
+          "peak_w": 30.35,
+          "peak_c": 39.0,
+          "peak_mib": 396.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 2,
+          "samples": 17,
+          "observed_limit_w": 320,
+          "peak_w": 14.12,
+          "peak_c": 38.0,
+          "peak_mib": 396.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 3,
+          "samples": 17,
+          "observed_limit_w": 320,
+          "peak_w": 27.17,
+          "peak_c": 41.0,
+          "peak_mib": 396.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 4,
+          "samples": 17,
+          "observed_limit_w": 320,
+          "peak_w": 320.0,
+          "peak_c": 60.0,
+          "peak_mib": 773.0,
+          "max_utilization_pct": 100.0
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "host": "rig3",
+      "job": "scene-01.mp4",
+      "started": 1798481898.3192143,
+      "finished": 1798482192.8569927,
+      "first_sample": 1798481899.07,
+      "last_sample": 1798482189.77,
+      "boards": [
+        {
+          "index": 0,
+          "samples": 59,
+          "observed_limit_w": 320,
+          "peak_w": 293.41,
+          "peak_c": 67.0,
+          "peak_mib": 11599.0,
+          "max_utilization_pct": 100.0
+        },
+        {
+          "index": 1,
+          "samples": 59,
+          "observed_limit_w": 320,
+          "peak_w": 278.81,
+          "peak_c": 69.0,
+          "peak_mib": 11119.0,
+          "max_utilization_pct": 100.0
+        },
+        {
+          "index": 2,
+          "samples": 59,
+          "observed_limit_w": 320,
+          "peak_w": 290.21,
+          "peak_c": 61.0,
+          "peak_mib": 11619.0,
+          "max_utilization_pct": 100.0
+        },
+        {
+          "index": 3,
+          "samples": 59,
+          "observed_limit_w": 320,
+          "peak_w": 275.54,
+          "peak_c": 65.0,
+          "peak_mib": 11119.0,
+          "max_utilization_pct": 100.0
+        },
+        {
+          "index": 4,
+          "samples": 59,
+          "observed_limit_w": 320,
+          "peak_w": 255.55,
+          "peak_c": 74.0,
+          "peak_mib": 11671.0,
+          "max_utilization_pct": 100.0
+        },
+        {
+          "index": 5,
+          "samples": 59,
+          "observed_limit_w": 320,
+          "peak_w": 290.09,
+          "peak_c": 72.0,
+          "peak_mib": 565.0,
+          "max_utilization_pct": 100.0
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "host": "rig3",
+      "job": "scene-02.mp4",
+      "started": 1798482198.012601,
+      "finished": 1798482491.8028488,
+      "first_sample": 1798482199.77,
+      "last_sample": 1798482490.08,
+      "boards": [
+        {
+          "index": 0,
+          "samples": 59,
+          "observed_limit_w": 320,
+          "peak_w": 293.73,
+          "peak_c": 65.0,
+          "peak_mib": 11639.0,
+          "max_utilization_pct": 100.0
+        },
+        {
+          "index": 1,
+          "samples": 59,
+          "observed_limit_w": 320,
+          "peak_w": 278.78,
+          "peak_c": 70.0,
+          "peak_mib": 11119.0,
+          "max_utilization_pct": 100.0
+        },
+        {
+          "index": 2,
+          "samples": 59,
+          "observed_limit_w": 320,
+          "peak_w": 289.14,
+          "peak_c": 62.0,
+          "peak_mib": 11637.0,
+          "max_utilization_pct": 100.0
+        },
+        {
+          "index": 3,
+          "samples": 59,
+          "observed_limit_w": 320,
+          "peak_w": 267.64,
+          "peak_c": 64.0,
+          "peak_mib": 11119.0,
+          "max_utilization_pct": 100.0
+        },
+        {
+          "index": 4,
+          "samples": 59,
+          "observed_limit_w": 320,
+          "peak_w": 322.4,
+          "peak_c": 72.0,
+          "peak_mib": 11535.0,
+          "max_utilization_pct": 100.0
+        },
+        {
+          "index": 5,
+          "samples": 59,
+          "observed_limit_w": 320,
+          "peak_w": 290.28,
+          "peak_c": 72.0,
+          "peak_mib": 565.0,
+          "max_utilization_pct": 100.0
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "host": "rig3",
+      "job": "scene-03.mp4",
+      "started": 1798482498.5013025,
+      "finished": 1798482537.3531382,
+      "first_sample": 1798482500.09,
+      "last_sample": 1798482535.21,
+      "boards": [
+        {
+          "index": 0,
+          "samples": 8,
+          "observed_limit_w": 320,
+          "peak_w": 320.21,
+          "peak_c": 68.0,
+          "peak_mib": 14696.0,
+          "max_utilization_pct": 100.0
+        },
+        {
+          "index": 1,
+          "samples": 8,
+          "observed_limit_w": 320,
+          "peak_w": 16.44,
+          "peak_c": 42.0,
+          "peak_mib": 272.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 2,
+          "samples": 8,
+          "observed_limit_w": 320,
+          "peak_w": 11.25,
+          "peak_c": 35.0,
+          "peak_mib": 272.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 3,
+          "samples": 8,
+          "observed_limit_w": 320,
+          "peak_w": 16.69,
+          "peak_c": 44.0,
+          "peak_mib": 272.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 4,
+          "samples": 8,
+          "observed_limit_w": 320,
+          "peak_w": 16.69,
+          "peak_c": 49.0,
+          "peak_mib": 272.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 5,
+          "samples": 8,
+          "observed_limit_w": 320,
+          "peak_w": 289.78,
+          "peak_c": 72.0,
+          "peak_mib": 565.0,
+          "max_utilization_pct": 100.0
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "host": "rig3",
+      "job": "score.wav",
+      "started": 1798482542.112742,
+      "finished": 1798482570.3123224,
+      "first_sample": 1798482545.22,
+      "last_sample": 1798482570.3,
+      "boards": [
+        {
+          "index": 0,
+          "samples": 6,
+          "observed_limit_w": 320,
+          "peak_w": 58.98,
+          "peak_c": 44.0,
+          "peak_mib": 7931.0,
+          "max_utilization_pct": 21.0
+        },
+        {
+          "index": 1,
+          "samples": 6,
+          "observed_limit_w": 320,
+          "peak_w": 16.54,
+          "peak_c": 42.0,
+          "peak_mib": 272.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 2,
+          "samples": 6,
+          "observed_limit_w": 320,
+          "peak_w": 10.85,
+          "peak_c": 35.0,
+          "peak_mib": 272.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 3,
+          "samples": 6,
+          "observed_limit_w": 320,
+          "peak_w": 13.61,
+          "peak_c": 40.0,
+          "peak_mib": 272.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 4,
+          "samples": 6,
+          "observed_limit_w": 320,
+          "peak_w": 13.91,
+          "peak_c": 42.0,
+          "peak_mib": 272.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 5,
+          "samples": 6,
+          "observed_limit_w": 320,
+          "peak_w": 286.7,
+          "peak_c": 70.0,
+          "peak_mib": 565.0,
+          "max_utilization_pct": 100.0
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "host": "rig3",
+      "job": "surf.wav",
+      "started": 1798482578.7585778,
+      "finished": 1798482586.8155904,
+      "first_sample": 1798482580.32,
+      "last_sample": 1798482585.35,
+      "boards": [
+        {
+          "index": 0,
+          "samples": 2,
+          "observed_limit_w": 320,
+          "peak_w": 16.32,
+          "peak_c": 40.0,
+          "peak_mib": 536.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 1,
+          "samples": 2,
+          "observed_limit_w": 320,
+          "peak_w": 16.4,
+          "peak_c": 43.0,
+          "peak_mib": 272.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 2,
+          "samples": 2,
+          "observed_limit_w": 320,
+          "peak_w": 10.77,
+          "peak_c": 35.0,
+          "peak_mib": 272.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 3,
+          "samples": 2,
+          "observed_limit_w": 320,
+          "peak_w": 13.12,
+          "peak_c": 41.0,
+          "peak_mib": 272.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 4,
+          "samples": 2,
+          "observed_limit_w": 320,
+          "peak_w": 13.45,
+          "peak_c": 42.0,
+          "peak_mib": 272.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 5,
+          "samples": 2,
+          "observed_limit_w": 320,
+          "peak_w": 286.61,
+          "peak_c": 69.0,
+          "peak_mib": 565.0,
+          "max_utilization_pct": 100.0
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "host": "rig3",
+      "job": "First-Light.mp4",
+      "started": 1798482603.5279396,
+      "finished": 1798482625.0737026,
+      "first_sample": 1798482605.45,
+      "last_sample": 1798482620.52,
+      "boards": [
+        {
+          "index": 0,
+          "samples": 4,
+          "observed_limit_w": 320,
+          "peak_w": 16.52,
+          "peak_c": 41.0,
+          "peak_mib": 536.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 1,
+          "samples": 4,
+          "observed_limit_w": 320,
+          "peak_w": 15.99,
+          "peak_c": 43.0,
+          "peak_mib": 272.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 2,
+          "samples": 4,
+          "observed_limit_w": 320,
+          "peak_w": 10.74,
+          "peak_c": 35.0,
+          "peak_mib": 272.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 3,
+          "samples": 4,
+          "observed_limit_w": 320,
+          "peak_w": 13.13,
+          "peak_c": 41.0,
+          "peak_mib": 272.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 4,
+          "samples": 4,
+          "observed_limit_w": 320,
+          "peak_w": 13.2,
+          "peak_c": 43.0,
+          "peak_mib": 272.0,
+          "max_utilization_pct": 0.0
+        },
+        {
+          "index": 5,
+          "samples": 4,
+          "observed_limit_w": 320,
+          "peak_w": 290.46,
+          "peak_c": 69.0,
+          "peak_mib": 565.0,
+          "max_utilization_pct": 100.0
+        }
+      ]
+    }
+  ]
+}
