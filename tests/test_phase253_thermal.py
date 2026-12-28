@@ -345,3 +345,74 @@ class Admission(unittest.TestCase):
         self.assertEqual(
             db.execute("SELECT stopped_at FROM usage_intervals").fetchone()[0], ready + 2
         )
+
+
+class Escalation(unittest.TestCase):
+    def test_hot_episode_cooldown_and_maintenance(self):
+        state = {}
+        for t in range(0, 945, 5):
+            state = sample(state, t, 81 if t in (0, 315, 630) else 70)
+        self.assertTrue(state["maintenance"])
+        self.assertEqual(state["status"], "inspection")
+        self.assertTrue(state["blocked"])
+        cap = state["cap"]
+        for t in range(945, 1620, 5):
+            state = sample(state, t, 60)
+        self.assertEqual(cap, state["cap"])
+
+    def test_fast_rise_reacts_before_declining_temperature(self):
+        warm = cooling = sample({}, 0, 77)
+        for t in range(5, 35, 5):
+            warm = sample(warm, t, 77 + t // 10)
+            cooling = sample(cooling, t, 77 if t < 15 else 76)
+        self.assertLess(warm["cap"], cooling["cap"])
+        self.assertEqual(cooling["cap"], 310)
+        self.assertGreater(warm["cap"], 280)
+        self.assertEqual(sample({}, 0, 75)["cap"], 320)
+        self.assertEqual(sample({}, 0, 80)["cap"], 310)
+        self.assertTrue(sample({}, 0, 55, memory=94)["blocked"])
+
+    def test_previous_cool_time_does_not_authorize_recovery_after_loss(self):
+        state = sample({}, 0, 77)
+        for t in range(5, 305, 5):
+            state = sample(state, t, 62)
+        state = sample(state, 305, 62, margin=None)
+        self.assertTrue(state["blocked"])
+        self.assertEqual(sample(state, 310, 62)["cap"], state["cap"])
+
+    def test_unavailable_sensor_and_floor(self):
+        bad = dict(row(), requested=None)
+        for i in range(3):
+            s = decide({} if i == 0 else s, bad, 320, 5 * i)
+        self.assertTrue(s["isolate"])
+        s = sample({}, 0, 81, minimum=310)
+        for t in range(5, 125, 5):
+            s = sample(s, t, 81, minimum=310)
+        self.assertEqual(s["cap"], 310)
+        self.assertTrue(s["inspection"])
+
+    def test_admin_only_read_and_confirmed_change(self):
+        from commercial.service import CommercialService, ServiceError
+
+        api = CommercialService.__new__(CommercialService)
+        api.infra = mock.Mock()
+        api.infra.overview.return_value = {
+            "gpus": [dict(uuid="board", thermal={"core": 72}, secret="hidden")]
+        }
+        for auth in (None, {"user": {"role": "customer", "status": "APPROVED"}}):
+            with self.assertRaises(ServiceError):
+                api.admin_thermal(auth)
+            with self.assertRaises(ServiceError):
+                api.admin_tighten_thermal_policy(auth, "board", {})
+        admin = {"user": {"role": "admin", "status": "APPROVED", "id": "operator"}}
+        self.assertNotIn("secret", api.admin_thermal(admin)["boards"][0])
+        with self.assertRaises(ServiceError):
+            api.admin_tighten_thermal_policy(admin, "board", dict(confirm_gpu_uuid="different"))
+        api.infra.thermal_policy.assert_not_called()
+        api.database = mock.MagicMock()
+        api._connection = mock.MagicMock()
+        api._audit = mock.Mock()
+        update = dict(reason="Inspection", scope="gpu", limits={"urgent": 79})
+        api.admin_tighten_thermal_policy(admin, "board", dict(confirm_gpu_uuid="board", **update))
+        api.infra.thermal_policy.assert_called_once_with("board", update)
+        api._audit.assert_called_once()

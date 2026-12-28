@@ -1,3 +1,4 @@
+import { ThermalPanel } from "./ThermalPanel";
 import { Activity as WorkProgress } from "./Activity";
 import React, { useState } from "react";
 import {
@@ -431,6 +432,7 @@ export function AdminPage({ user }: { user: User }) {
         {(tab === "accounts" || tab === "instances") && controls}
         {tab === "fleet" && (
           <div className="admin-grid">
+            <ThermalPanel />
             <Card className="table-card wide-card location-monitor">
               <div className="card-heading">
                 <div>

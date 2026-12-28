@@ -15865,6 +15865,33 @@ class CommercialService:
             connection.close()
         return result
 
+    def admin_thermal(self, auth):
+        self._require_user(auth,admin=True)
+        return {"boards":[{key:gpu.get(key) for key in
+                          ("uuid","model","host_id","thermal","instance_id","state","commercial_qualified")}
+                          for gpu in self._overview().get("gpus",[])], "at":self._now()}
+
+    def admin_tighten_thermal_policy(self, auth, gpu_uuid, payload, *, ip_hash="", user_agent=""):
+        actor = self._require_user(auth,admin=True)
+        if payload.get("confirm_gpu_uuid") != gpu_uuid or not gpu_uuid:
+            raise ServiceError(400,"CONFIRMATION_REQUIRED","Confirm the exact board UUID")
+        body = {k:v for k,v in payload.items() if k != "confirm_gpu_uuid"}
+        try:
+            result = self.infra.thermal_policy(gpu_uuid,body)
+        except InfraError as error:
+            status = error.status if error.status in (400,404,409) else 503
+            raise ServiceError(status,"THERMAL_POLICY","Only stricter thermal settings are permitted"
+                               if status<500 else "Controller unavailable") from error
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._audit(connection,"admin.thermal_policy_tightened",actor_user_id=actor["id"],
+                            actor_role="admin",target_type="gpu",target_id=gpu_uuid,ip_hash=ip_hash,
+                            user_agent=user_agent,detail=body,now=self._now())
+        finally:
+            connection.close()
+        return result
+
     def admin_set_gpu_operator_state(
         self,
         auth: dict[str, Any],

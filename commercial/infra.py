@@ -108,6 +108,17 @@ class InfraClient:
             body=payload,
         )
 
+    def thermal_policy(
+        self, gpu_uuid: str, payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        return self._request(
+            "POST",
+            "/api/v1/gpus/"
+            + urllib.parse.quote(gpu_uuid, safe="")
+            + "/thermal-policy",
+            body=payload,
+        )
+
     def gpu_operator_state(
         self, gpu_uuid: str, payload: dict[str, Any]
     ) -> dict[str, Any]:

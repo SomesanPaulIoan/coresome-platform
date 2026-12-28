@@ -1,0 +1,326 @@
+.thermal {
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  font-size: 0.82rem;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.thermal > header,
+.thermal-heading,
+.thermal-filter,
+.thermal figcaption,
+.thermal figure div,
+.thermal-facts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+}
+.thermal > header,
+.thermal article {
+  padding: 20px 22px;
+}
+.thermal h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.04rem;
+  letter-spacing: -0.02em;
+}
+.thermal h2 svg {
+  color: var(--accent);
+}
+.thermal p,
+.thermal footer,
+.thermal small,
+.thermal time,
+.thermal-facts {
+  color: var(--muted);
+}
+.thermal p {
+  margin: 5px 0 0;
+  font-size: 0.8rem;
+}
+.thermal select,
+.thermal input,
+.thermal button {
+  font: inherit;
+  color: inherit;
+  width: auto;
+  min-width: 0;
+  min-height: 34px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  padding: 7px 10px;
+  border-radius: 7px;
+}
+.thermal button,
+.thermal summary {
+  cursor: pointer;
+}
+.thermal button[aria-pressed="true"],
+.thermal button:hover,
+.thermal summary:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.thermal :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.thermal-list {
+  overflow: auto;
+  max-height: 340px;
+  border-block: 1px solid var(--border);
+  overscroll-behavior: contain;
+}
+.thermal-list table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  text-align: left;
+}
+.thermal-list th,
+.thermal-list td {
+  padding: 10px 12px;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+.thermal-list th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: var(--bg-soft);
+  color: var(--text-soft);
+  font-size: 0.72rem;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 600;
+}
+.thermal-list :is(td, th):first-child {
+  padding-left: 22px;
+}
+.thermal-list :is(td, th):last-child {
+  padding-right: 22px;
+}
+.thermal-list tr {
+  cursor: pointer;
+}
+.thermal-list tr:hover {
+  background: var(--bg-soft);
+}
+.thermal-list tr[data-selected="true"] {
+  background: rgba(var(--accent-rgb), 0.1);
+}
+.thermal-list tr[data-selected="true"] td:first-child {
+  box-shadow: inset 3px 0 var(--accent);
+}
+.thermal-list td button {
+  padding: 0;
+  background: none;
+  border: none;
+  text-align: left;
+  font-weight: 600;
+  display: block;
+}
+.thermal small {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.7rem;
+  font-weight: 400;
+}
+.thermal-list button small,
+.thermal-heading code {
+  font-family: "IBM Plex Mono", monospace;
+}
+.thermal .temp-healthy {
+  color: var(--green);
+}
+.thermal :is(.temp-protecting, .temp-recovering) {
+  color: var(--amber);
+}
+.thermal :is(.temp-critical, .temp-urgent, .temp-inspection, .temp-unavailable) {
+  color: var(--red);
+}
+.thermal-heading code {
+  margin-left: 12px;
+  overflow-wrap: anywhere;
+}
+.thermal-heading span {
+  color: var(--text-soft);
+}
+.thermal-facts {
+  margin: 15px 0;
+  justify-content: flex-start;
+  column-gap: 23px;
+}
+.thermal-facts b {
+  color: var(--text);
+  font-weight: 550;
+  margin-left: 4px;
+}
+.thermal-trends {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 13px;
+}
+.thermal figure {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.thermal figure svg {
+  width: 100%;
+  height: 83px;
+  display: block;
+  margin-block: 8px;
+}
+.thermal time,
+.thermal footer {
+  font-size: 0.72rem;
+}
+.thermal summary {
+  padding-block: 7px;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+.thermal summary svg {
+  vertical-align: middle;
+  margin: 0 4px;
+}
+.thermal-events div {
+  color: var(--muted);
+  padding: 6px;
+  line-height: 1.6;
+}
+.thermal-settings form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  align-items: end;
+  gap: 12px;
+  padding: 12px 0;
+}
+.thermal-settings label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.76rem;
+  color: var(--text-soft);
+}
+.thermal-settings output {
+  grid-column: 1/-1;
+}
+.thermal footer {
+  padding: 12px 22px;
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 720px) {
+  .thermal > header,
+  .thermal article,
+  .thermal footer {
+    padding: 14px;
+  }
+  .thermal-filter {
+    justify-content: start;
+    gap: 6px;
+  }
+  .thermal-filter input {
+    width: 145px;
+    flex-grow: 1;
+  }
+  .thermal-filter button,
+  .thermal-filter input,
+  .thermal-filter select,
+  .thermal summary {
+    min-height: 42px;
+  }
+  .thermal-heading code {
+    display: block;
+    margin: 4px 0;
+  }
+  .thermal-trends {
+    grid-template-columns: 1fr;
+  }
+  .thermal-list :is(td, th):first-child {
+    padding-left: 14px;
+  }
+}
+.thermal summary svg {
+  display: inline-block;
+}
+@media (max-width: 720px) {
+  .thermal-list table,
+  .thermal-list tbody {
+    display: block;
+  }
+  .thermal-list thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .thermal-list tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 6px;
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .thermal-list tr[data-selected="true"] {
+    box-shadow: inset 3px 0 var(--accent);
+  }
+  .thermal-list tr[data-selected="true"] td:first-child {
+    box-shadow: none;
+  }
+  .thermal-list tr td:nth-child(n) {
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+    font-size: 0.76rem;
+  }
+  .thermal-list td:first-child {
+    grid-column: span 2;
+  }
+  .thermal-list td:last-child {
+    grid-row: 1;
+    grid-column: 3;
+    text-align: right;
+  }
+  .thermal-list td::before {
+    display: block;
+    color: var(--muted);
+    font-size: 0.68rem;
+  }
+  .thermal-list td:nth-child(2)::before {
+    content: "Workload";
+  }
+  .thermal-list td:nth-child(3)::before {
+    content: "Core / memory";
+  }
+  .thermal-list td:nth-child(4)::before {
+    content: "Headroom";
+  }
+  .thermal-list td:nth-child(5)::before {
+    content: "Draw";
+  }
+  .thermal-list td:nth-child(6)::before {
+    content: "Limit / baseline";
+  }
+  .thermal-list td:nth-child(7)::before {
+    content: "Reduction";
+  }
+  .thermal-filter input {
+    width: 118px;
+  }
+}
