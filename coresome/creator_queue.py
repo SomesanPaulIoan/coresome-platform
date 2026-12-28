@@ -977,6 +977,8 @@ class CreatorQueue:
             raise Conflict("Choose a completed video to extend.")
         original = source["settings"]
         clips = original["clips"].copy() if source["kind"] == "assembly" else [source["id"]]
+        if not clips:
+            raise ValueError("This export has no linked native frames. Extend a source clip in the timeline.")
         if body.get("replace_last") is True:
             if not original.get("extension_sequence") or len(clips) < 2:
                 raise ValueError("Only a completed extension can be regenerated.")

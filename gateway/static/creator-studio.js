@@ -554,7 +554,7 @@
           actions.push(link);
         }
       }
-      if (caps.video_extension && (job.kind === "video" || job.kind === "assembly")) {
+      if (caps.video_extension && (job.kind === "video" || (job.kind === "assembly" && !job.imported))) {
         actions.push(button("Extend video", (event) => void action(event.currentTarget, () => openExtension(job, false)), "primary"));
         if (settings.extension_sequence) {
           actions.push(button("Regenerate extension", (event) => void action(event.currentTarget, () => openExtension(job, true))));

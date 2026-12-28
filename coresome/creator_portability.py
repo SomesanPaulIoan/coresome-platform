@@ -169,15 +169,18 @@ def export(q, body, *, prepare=False):
         if expected != digest:
             raise ValueError("Project changed. Review the current version and export again.")
         name = "project-" + digest + ".csproject"
-        with _directory(q.base, "output") as output, contextlib.ExitStack() as cleanup:
+        with _directory(q.base, "output") as output:
             try:
-                target = _create(output, name, cleanup)
-            except FileExistsError:
                 with media.open_owned(q.base, "output", name) as previous:
                     _read(previous, body)
                 return dict(filename=name, bytes=size)
-            with target:
-                q._workspace_space(size, include_queue=True)
+            except FileNotFoundError:
+                pass
+            q._workspace_space(size, include_queue=True)
+            # Linux encrypted ext4. An anonymous inode is reclaimed even on
+            # process death. Publish the exact completed inode, never overwrite.
+            fd = os.open(".", os.O_TMPFILE | os.O_WRONLY, 0o600, dir_fd=output)
+            with os.fdopen(fd, "wb") as target:
                 target.write(HEADER.pack(MAGIC, digest.encode(), seal.encode(), len(raw)))
                 target.write(raw)
                 for opener, entry in zip(files, assets):
@@ -186,7 +189,8 @@ def export(q, body, *, prepare=False):
                             raise ValueError("Source media changed while writing the project.")
                 target.flush()
                 os.fsync(target.fileno())
-            cleanup.pop_all()
+                os.link(f"/proc/self/fd/{fd}", name, dst_dir_fd=output, follow_symlinks=True)
+                os.fsync(output)
         return dict(filename=name, bytes=size)
 
 
@@ -201,7 +205,10 @@ def _read(stream, body):
     raw = stream.read(length)
     if len(raw) != length or hashlib.sha256(raw).hexdigest() != digest:
         raise ValueError("Invalid project manifest checksum.")
-    manifest = json.loads(raw)
+    try:
+        manifest = json.loads(raw)
+    except RecursionError as exc:
+        raise ValueError("Too many nested project fields.") from exc
     if (not isinstance(manifest, dict) or set(manifest) != {"version","model","profile","project","files"}
             or type(manifest["version"]) is not int or manifest["version"] != 1
             or not isinstance(manifest["model"], str) or manifest["model"] not in {s.renderer for s in caps.VIDEO_SCOPES}
@@ -272,12 +279,13 @@ def _check_video(fd, name, settings, *, delivery=False):
             if (track.codec_context.name != "h264" or (track.codec_context.width,track.codec_context.height) != (width,height)
                     or track.average_rate != settings["fps"]):
                 raise ValueError("Clip format does not match this canvas.")
-            previous, count = -1, 0
+            count = 0
             for frame in video.decode(video=0):
                 count += 1
-                if count > settings["length"] or (frame.width,frame.height) != (width,height) or frame.pts is None or frame.pts <= previous:
+                if count > settings["length"] or (frame.width,frame.height) != (width,height) or frame.pts is None or (
+                    frame.pts * frame.time_base != Fraction(count - 1, settings["fps"])
+                ):
                     raise ValueError("Invalid clip frames.")
-                previous = frame.pts
             if count != settings["length"]:
                 raise ValueError("Incomplete clip.")
 
@@ -316,13 +324,15 @@ def _restore(q, source, body, manifest, total, inspect):
                 or item["origin"].get("model") not in tuple(s.renderer for s in caps.VIDEO_SCOPES)
                 or type(item.get("stale", False)) is not bool):
             raise ValueError("Invalid clip metadata.")
-        asset(item["file"], kind)
+        asset(item.get("file"), kind)
         for part in ("first", "last", "srt", "vtt"):
             if part in item:
                 asset(item[part], part)
 
     for index, scene in enumerate(scenes):
         identifier(scene.get("id"))
+        if type(scene.get("length")) is not int:
+            raise ValueError("Every scene requires a native frame count.")
         caps.dimensions(q.model, {**canvas,"length":scene["length"]}, studio=True)
         if scene.get("reference") or scene.get("job_id"):
             raise ValueError("External references are not allowed.")
@@ -343,21 +353,32 @@ def _restore(q, source, body, manifest, total, inspect):
                 or max(spec["width"],spec["height"]) > 3840 or spec["width"]*spec["height"] > 3840*2160
                 or spec["fps"] > 60 or spec["frames"] > spec["fps"] * 180):
             raise ValueError("Invalid export dimensions or playback duration.")
-    for track in (project.get("export_options") or {}).get("audio", []):
-        asset(track["asset"], "audio")
+    options = project.get("export_options")
+    if options is None:
+        options = {}
+    if not isinstance(options, dict) or not isinstance(options.get("audio", []), list):
+        raise ValueError("Invalid project export settings.")
+    for track in options.get("audio", []):
+        if not isinstance(track, dict) or "file" in track:
+            raise ValueError("Invalid audio metadata.")
+        asset(track.get("asset"), "audio")
     if len(used) != len(files):
         raise ValueError("Unreferenced project files.")
     if manifest["model"] != q.model:
         notices.insert(0, "Different renderer. New clips use this instance's qualified settings.")
-    if inspect:
-        q._workspace_space(total, include_queue=True)
-        return {"title": str(project.get("title",""))[:90], "model":manifest["model"], "scenes":len(scenes),
-                "bytes":total, "notices":notices}
-    if body.get("confirm") is not True:
-        raise ValueError("Review and confirm the project import.")
     state_key = "portable:" + body["digest"]
     saved = q.db.execute("SELECT value FROM state WHERE name=?", (state_key,)).fetchone()
-    if saved and q.db.execute("SELECT 1 FROM projects WHERE id=?", (saved[0],)).fetchone():
+    existing = bool(saved and q.db.execute("SELECT 1 FROM projects WHERE id=?", (saved[0],)).fetchone())
+    if inspect:
+        if existing:
+            notices.insert(0, "Already imported. Open the existing project without copying any files.")
+        else:
+            q._workspace_space(total, include_queue=True)
+        return {"title": str(project.get("title",""))[:90], "model":manifest["model"], "scenes":len(scenes),
+                "bytes":total, "notices":notices, "existing":existing}
+    if body.get("confirm") is not True:
+        raise ValueError("Review and confirm the project import.")
+    if existing:
         return {"id": saved[0], "existing": True}
     q._workspace_space(total, include_queue=True)
     if q.db.execute("SELECT count(*) FROM jobs").fetchone()[0] + sum("media" in s for s in scenes) + int("delivery" in project) > MAX_HISTORY:

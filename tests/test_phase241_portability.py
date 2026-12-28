@@ -78,6 +78,9 @@ class PortableTest(unittest.TestCase):
                 transfer.restore(self.target,body)
         project = transfer.restore(self.target,body)
         self.assertEqual(transfer.restore(self.target,body),{"id":project["id"],"existing":True})
+        with patch.object(self.target, "_workspace_space", side_effect=ValueError("quota")):
+            self.assertTrue(transfer.restore(self.target, body, inspect=True)["existing"])
+            self.assertTrue(transfer.restore(self.target, body)["existing"])
         self.assertEqual(len(self.target.snapshot()["projects"]),1)
         self.assertEqual(self.target.snapshot()["jobs"],[])
         target=self.target.project(project["id"])
@@ -88,6 +91,33 @@ class PortableTest(unittest.TestCase):
         link.symlink_to(path)
         with self.assertRaises(OSError):
             transfer.restore(self.target,{**body,"file":link.name})
+
+    def test_atomic_export_interruption_retry_and_collision(self):
+        project = self.project()
+        query = dict(id=project["id"], version=project["version"])
+        digest = transfer.export(self.source, query, prepare=True)["digest"]
+        query.update(digest=digest, seal=project_receipt(self.key, "one", digest))
+        path = self.source.base / "output" / f"project-{digest}.csproject"
+        with patch.object(transfer.os, "link", side_effect=InterruptedError):
+            with self.assertRaises(InterruptedError):
+                transfer.export(self.source, query)
+        self.assertFalse(path.exists())
+        self.assertEqual(transfer.export(self.source, query)["filename"], path.name)
+        path.write_bytes(b"other content")
+        with self.assertRaises(ValueError):
+            transfer.export(self.source, query)
+        self.assertEqual(path.read_bytes(), b"other content")
+
+    def test_invalid_scene_and_audio_metadata_do_not_stage_files(self):
+        path, body = self.deliver(self.project())
+        with path.open("rb") as stream:
+            manifest, total = transfer._read(stream, body)
+            for invalid in ({"export_options": ["audio"]}, {"export_options": {"audio": [{}]}},
+                            {"scenes": [{"id": uid()}]}):
+                project = {**manifest["project"], **invalid}
+                with self.assertRaises(ValueError):
+                    transfer._restore(self.target, stream, body, {**manifest, "project": project}, total, True)
+        self.assertFalse(self.target.snapshot()["projects"])
 
     def test_incompatible_native_duration_fails_without_modifying_destination(self):
         _,body=self.deliver(self.project(121))
@@ -178,6 +208,8 @@ class PortableTest(unittest.TestCase):
             p = self.target.project(transfer.restore(self.target,body)["id"])
             self.assertTrue(p["assembly_stale"])
             self.assertTrue(p["assembly"]["imported"])
+            with self.assertRaisesRegex(ValueError, "source clip"):
+                self.target.estimate_extension({"source_id": p["assembly_id"]})
             self.assertEqual(p["assembly"]["origin"]["model"],caps.A14B)
             for ext,expected in (("video",clip.read_bytes()), ("srt",subtitle.encode())):
                 with self.target.open_media(p["assembly_id"],ext)[0] as content:
