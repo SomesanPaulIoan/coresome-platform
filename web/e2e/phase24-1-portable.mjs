@@ -59,6 +59,13 @@ validate(json.load(sys.stdin),8,[3.0625])`],{input:JSON.stringify(data)});
  await $("project-title").fill("First light");
  await $("project-canvas").getByRole("button",{name:"16:9 HD 720p landscape"}).click();
  await $("storyboard").locator("summary").click();
+ await $("story-template").selectOption("tracking");
+ assert(await $("story-template").evaluate(select=>{
+  const style=getComputedStyle(select),context=document.createElement("canvas").getContext("2d");
+  context.font=style.font;
+  const usable=select.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-24;
+  return context.measureText(select.selectedOptions[0].text).width<=usable;
+ }),"Tracking format must fit next to the picker arrow");
  await $("story-json").fill(plan);
  await $("import-story").click();
  await expect(page.locator(".creator-shot")).toHaveCount(8);
