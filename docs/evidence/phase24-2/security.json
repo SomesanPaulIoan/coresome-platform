@@ -1,0 +1,43 @@
+{
+  "scanner": "Trivy 0.77.0",
+  "db_utc": "2026-12-27T19:05:59Z",
+  "filters": [
+    "HIGH",
+    "CRITICAL"
+  ],
+  "suppressions": [],
+  "browser": {
+    "sha256": "12da990f6bff262763e21214278b2f4dd27d5f5bb30f64d7e20c64e95f73b8c0",
+    "image": "sha256:d193ff30195568bf3026c8d6b4ef023c53bd073c4a3cce3743267de548bcc594",
+    "os": {
+      "Family": "ubuntu",
+      "Name": "26.04"
+    },
+    "packages": 481,
+    "high_or_critical": 0,
+    "media": {
+      "gstreamer1.0-plugins-bad": "1.28.2-1ubuntu1.3",
+      "libgstreamer-plugins-bad1.0-0": "1.28.2-1ubuntu1.3"
+    }
+  },
+  "postgres": {
+    "sha256": "e86f259f7158c9094cbae92d5a31d266cc957bc7c951d41a719e6684c938159e",
+    "image": "sha256:60143f5e7cc04f0e502c5b33a654f4b18a3afd87a5d8dea9bca41270c1660878",
+    "os": {
+      "Family": "alpine",
+      "Name": "3.25.1"
+    },
+    "packages": 45,
+    "high_or_critical": 0,
+    "media": {}
+  },
+  "browser_spdx_sha256": "1bea821d240e36bc65420ca29ca7080a81a058f3d581a593d7afa2783ed1094f",
+  "npm": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  }
+}
