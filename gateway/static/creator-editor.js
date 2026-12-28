@@ -824,6 +824,7 @@
       if(file.size>limit*1024**2)throw new Error("Choose a file up to "+limit+" MiB.");
       const result=await uploadFile(file,({uploaded,total})=>announce("Importing · "+Math.round(uploaded*100/total)+"%"));
       importer.value="";
+      announce("Imported "+result.entry.name);
       await refreshMedia();
       if(fileVideo.test(result.entry.name))await importVideo(result.entry.name);
     });

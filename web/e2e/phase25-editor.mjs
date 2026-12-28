@@ -116,6 +116,26 @@ try{
     await page.screenshot({path:out+"/long-edit.png",fullPage:true});
     console.log(JSON.stringify({times,left,visible_clips:loaded,scroll_retained:true}));
   }
+  if(campaign) {
+    // Reopen in an independent tab with no sessionStorage pointer.
+    const fresh=await context.newPage();
+    let prompts=0;
+    fresh.on("dialog", async d=>{prompts++;await d.dismiss();});
+    await fresh.goto(origin);
+    await fresh.locator(".cut-nav").waitFor();
+    await click("Projects",fresh.locator(".cut-nav"));
+    await click("Sunrise · Edit review",fresh.locator(".cut-left"));
+    await fresh.locator('[data-track="video"] [data-clip]').first().waitFor({timeout:8000});
+    assert.equal(await fresh.getByLabel("Project name",{exact:true}).inputValue(),"Sunrise · Edit review");
+    assert.equal(prompts,0);
+    await fresh.getByLabel("Project name",{exact:true}).fill("Unsaved work");
+    await click("Projects",fresh.locator(".cut-nav"));
+    await click("New project",fresh.locator(".cut-left"));
+    assert.equal(prompts,1);
+    assert.equal(await fresh.getByLabel("Project name",{exact:true}).inputValue(),"Unsaved work");
+    await fresh.close();
+    console.log("New tabs reopen saved projects. Real unsaved edits still prompt.");
+  }
   assert.deepEqual(errors,[]);
 }finally{
   await page.screenshot({path:out+"/last.png",fullPage:true});

@@ -853,7 +853,9 @@
       const first = { ...makeScene(true), length: lengths.includes(caps.default_frames) ? caps.default_frames : lengths[0] };
       project = { title: "Untitled project", instruction: "", canvas: { aspect: preset.id }, scenes: [first] };
       activeScene = 0;
-      dirty = true;
+      // A fresh tab after Stop/Start has no edits to discard. The first
+      // change marks it dirty, and the first save still creates the project.
+      dirty = !(caps.timeline_schema === 1 && window.mountCreatorEditor);
       loadProjectFields();
       syncPreview();
     }
