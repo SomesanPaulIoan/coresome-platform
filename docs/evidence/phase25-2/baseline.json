@@ -1,0 +1,36 @@
+{
+  "web": "phase251-guide-e715c6c7a17e",
+  "gateway": "phase251-waveform-9f644c0f84e2",
+  "operation": "verify",
+  "services": {
+    "coresome-control-plane": "active",
+    "coresome-commercial": "active",
+    "coresome-gateway": "active",
+    "coresome-public-ssh": "active",
+    "coresome-public-proxyd@commercial": "active",
+    "coresome-public-proxyd@jupyter": "active",
+    "coresome-public-proxyd@public-edge-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v6": "active"
+  },
+  "private_status": 401,
+  "profiles": [
+    {
+      "host": "rig2",
+      "model": "comfyui-video-wan22-ti2v-5b",
+      "gpu_count": 1
+    },
+    {
+      "host": "rig2",
+      "model": "comfyui-video-wan22-t2v-a14b-fp8",
+      "gpu_count": 4
+    },
+    {
+      "host": "rig3",
+      "model": "comfyui-video-wan22-t2v-a14b-fp8",
+      "gpu_count": 5
+    }
+  ],
+  "verified_approved_campaign_accounts": 2,
+  "qa_removed_from_editor": true
+}

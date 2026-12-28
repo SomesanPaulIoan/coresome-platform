@@ -1,0 +1,20 @@
+[
+  {
+    "name": "take-0.mp4",
+    "frames": 49,
+    "fps": 24.0,
+    "mean_delta": 1.221,
+    "min_delta": 0.178,
+    "max_delta": 2.689,
+    "duplicate_frames": 0
+  },
+  {
+    "name": "take-1.mp4",
+    "frames": 49,
+    "fps": 24.0,
+    "mean_delta": 1.881,
+    "min_delta": 0.518,
+    "max_delta": 3.992,
+    "duplicate_frames": 0
+  }
+]

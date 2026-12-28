@@ -19,6 +19,11 @@ from tools.live_qualification import ControlBridge, request_ok, qualify_case
 
 # Existing commercial price book used only to reconcile closed internal metering.
 PROFILES = {
+    "canvas-refined": ("rig1", "RTX 4080 SUPER", 1, "0.20"),
+    "canvas-super": ("rig1", "RTX 4080 SUPER", 1, "0.20"),
+    "canvas-bw": ("rig3", "RTX 5080", 1, "0.27"),
+    "dual-super": ("rig1", "RTX 4080 SUPER", 2, "0.40"),
+    "dual-bw": ("rig3", "RTX 5080", 2, "0.54"),
     "super": ("rig1", "RTX 4080 SUPER", 1, "0.20"),
     "ada": ("rig1", "RTX 4080", 1, "0.18"),
     "bw": ("rig3", "RTX 5080", 1, "0.27"),
@@ -43,6 +48,9 @@ with tempfile.TemporaryDirectory(dir="/workspace", prefix="verify-") as work:
             self.staging = self.private / "staging"
             self.references = self.private / "references"
             super()._initialize_paths()
+    if canvases:
+        # Private canary only. The running service and catalog are unchanged.
+        cq.caps.WAN_NATIVE[(832,480)] = (49,81)
     measure()
     for _ in range(60):
         try:
@@ -73,10 +81,16 @@ with tempfile.TemporaryDirectory(dir="/workspace", prefix="verify-") as work:
                         "Original cinematic island sunrise, soft piano and warm sustained strings, gentle uplifting instrumental progression, no vocals")
                     job=q.soundtrack(args,effect=effect)
                 else:
-                    conditioned = last and (renderer==cq.creator_wan_i2v.MODEL or renderer==cq.caps.WAN and i>0 and (count==1 or i==2))
-                    args=dict(base,project_id=project["id"],renderer=renderer,aspect="16:9",length=49,
+                    conditioned = last and (renderer==cq.creator_wan_i2v.MODEL or renderer==cq.caps.WAN and i>0 and (count<=2 or i==2))
+                    aspect, frames = canvases[i] if canvases else ("16:9",49)
+                    if canvases:
+                        conditioned = i % 2 == 1
+                    args=dict(base,project_id=project["id"],renderer=renderer,aspect=aspect,length=frames,
                         prompt="Continue gliding forward along this same tropical coast towards clear turquoise water. Stable horizon, matching golden light and camera speed." if conditioned else PROMPT,
                         negative_prompt=EXCLUDE)
+                    if refined and conditioned:
+                        args["steps"]=20
+                    run.update(aspect=aspect,requested_frames=frames,steps=args.get("steps",16 if conditioned else 20))
                     if conditioned:
                         args["continue_from"]=last
                     job=q.submit(args)
@@ -114,7 +128,8 @@ with tempfile.TemporaryDirectory(dir="/workspace", prefix="verify-") as work:
                         v=container.streams.video[0]
                         rate=24 if renderer==cq.caps.WAN else 16
                         times=[frame.pts*frame.time_base for frame in container.decode(video=0)]
-                        assert (v.width,v.height,v.average_rate,len(times))==(832,468,rate,49)
+                        expected = (832,468) if aspect=="16:9" else (468,832)
+                        assert (v.width,v.height,v.average_rate,len(times))==(*expected,rate,frames)
                         assert all(t*rate==n for n,t in enumerate(times))
                     if conditioned:
                         assert checksum((stage/"reference.png").read_bytes())==last_hash
@@ -141,7 +156,7 @@ def candidate(label, effects=True, audio_only=False):
     rig, _, count, _ = PROFILES[label]
     models = [caps.WAN]
     pins = dict([caps.WAN_CACHE])
-    if count > 1:
+    if count > 2:
         models = [caps.A14B if count==4 else caps.A14B_BLACKWELL[count], creator_wan_i2v.MODEL, caps.WAN]
         pins.update([caps.A14B_WEIGHTS,caps.I2V_WEIGHTS])
     if effects:
@@ -155,7 +170,19 @@ def candidate(label, effects=True, audio_only=False):
     sequence+=(["effect"] if effects else [])+(["music30","music10","music60"] if audio else [])
     if not sequence:
         raise ValueError("No jobs.")
-    values=dict(count=count,models=models,effects=effects,audio=audio,sequence=sequence,helpers=helpers,PROMPT=PROMPT,EXCLUDE=EXCLUDE)
+    if count == 2:
+        if not effects or audio_only:
+            raise ValueError("Dual-GPU comparison requires the full protected cache and a warm video pair.")
+        sequence = [caps.WAN, caps.WAN, "effect", "music30"]
+    canvases = []
+    if label.startswith("canvas-"):
+        if not effects or audio_only:
+            raise ValueError("Check the installed model cache first.")
+        canvases = [("9:16",49)]*2 + [("16:9",81)]*2 + [("9:16",81)]*2
+        sequence = [caps.WAN]*len(canvases)
+    if label=="canvas-refined":
+        canvases[-2:]=[("16:9",49)]*2
+    values=dict(count=count,refined=label=="canvas-refined",canvases=canvases,models=models,effects=effects,audio=audio,sequence=sequence,helpers=helpers,PROMPT=PROMPT,EXCLUDE=EXCLUDE)
     script=CLIENT+"".join(f"{key}={value!r}\n" for key,value in values.items())+PROGRAM
     compile(script,"<private-canary>","exec")
     return script,pins
@@ -163,6 +190,8 @@ def candidate(label, effects=True, audio_only=False):
 
 def run(label, output, audio_only=False):
     rig,gpu,count,price=PROFILES[label]
+    campaign = "phase252" if count == 2 or label.startswith("canvas-") else "phase251"
+    baseline = "0.4.54-studio-rig3" if campaign=="phase252" and rig == "rig3" else "0.4.53-power-"+rig
     bridge=ControlBridge(Path.home()/".ssh/pcg-hostinger-edge-ed25519","100.119.169.43")
     try:
         view=request_ok(bridge,"GET","/api/v1/overview")[1]
@@ -170,13 +199,13 @@ def run(label, output, audio_only=False):
         ready={x["cache_id"]:x["revision"] for x in host["model_cache"]["entries"] if x["state"]=="ready"}
         script,pins=candidate(label,ready.get(creator_effects.PLANNER)==creator_effects.REVISION,audio_only)
         if (host["status"]!="ONLINE" or not host["scheduling_enabled"] or host["storage"]["cache_outstanding_bytes"]
-            or not host["agent_version"].startswith("0.4.53-power-") or not pins.items()<=ready.items()
+            or host["agent_version"] != baseline or not pins.items()<=ready.items()
             or any(g.get("instance_id") or g.get("orphaned_local_claim") for g in view["gpus"] if g["host_id"]==rig)):
             raise RuntimeError("Host busy, policy or protected caches unavailable.")
         intervals=request_ok(bridge,"GET","/api/v1/usage")[1]["intervals"]
-        previous=[i for i in intervals if i["name"].startswith("qual-phase251-") and "-"+rig+"-" in i["name"]]
-        timeout=2000 if count>1 else 930
-        if any(i["stopped_at"] is None for i in previous) or (sum(float(i["billable_seconds"]) for i in previous)+timeout+900)*1.62>25*3600:
+        previous=[i for i in intervals if i["name"].startswith("qual-"+campaign+"-") and "-"+rig+"-" in i["name"]]
+        timeout=2000 if count>2 else 930
+        if any(i["stopped_at"] is None for i in previous) or (sum(float(i["billable_seconds"]) for i in previous)+timeout+900)*1.62>(2 if campaign=="phase252" else 25)*3600:
             raise RuntimeError("Reconcile open intervals or the qualification budget first.")
         output.mkdir(mode=0o700)
         with tempfile.TemporaryDirectory() as work:
@@ -188,8 +217,8 @@ def run(label, output, audio_only=False):
               image_ref=f"100.106.202.56:9500/{repo}@{digest}",
               image_id=caps.CLASSIC_CREATIVE_IMAGE if rig=="rig3" else digest,
               registry_digest=digest,template_id="comfyui-video",template_version="phase5s",cuda_version="12.8",
-              suite="phase251-"+label,rig=rig,gpu_models=["NVIDIA GeForce "+gpu],gpu_count=count,
-              model_id=caps.WAN_SCOPE if count==1 else caps.A14B_SCOPE,model_cache_ids=list(pins),model_cache_revisions=pins,
+              suite=campaign+"-"+label,rig=rig,gpu_models=["NVIDIA GeForce "+gpu],gpu_count=count,
+              model_id=caps.WAN_SCOPE if count<=2 else caps.A14B_SCOPE,model_cache_ids=list(pins),model_cache_revisions=pins,
               custom_script=script,workload_timeout_s=timeout)
         own=[i for i in request_ok(bridge,"GET","/api/v1/usage")[1]["intervals"] if i["instance_id"]==result["deployment_id"]]
         if not own or any(i["stopped_at"] is None for i in own):

@@ -1,0 +1,345 @@
+{
+  "suite": "phase252-canvas-bw",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 7,
+    "memory_mb": 16384,
+    "storage_gb": 176
+  },
+  "model_id": "comfyui-video-wan22-ti2v-5b",
+  "model_cache_ids": [
+    "wan2.2-ti2v-5b",
+    "qwen3-0.6b",
+    "ace-step-1.5-turbo"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+  "provisioning_seconds": 107.638,
+  "unrelated_miners_verified": 5,
+  "power_limits_unchanged": true,
+  "workload": {
+    "runs": [
+      {
+        "renderer": "wan22-ti2v-5b",
+        "before_mib": [
+          270
+        ],
+        "states": [
+          "generating",
+          "encoding",
+          "completed"
+        ],
+        "phases": [
+          [
+            "generating",
+            0.072
+          ],
+          [
+            "encoding",
+            41.95
+          ],
+          [
+            "completed",
+            43.615
+          ]
+        ],
+        "aspect": "9:16",
+        "requested_frames": 49,
+        "prompt": "Photorealistic aerial travel cinematography. One smooth unbroken forward glide above a crystal clear turquoise lagoon toward the tip of a lush tropical island at sunrise. On the right, a crescent of pristine white sand curves into the distance below dense green coconut palms. On the left, tiny ripples in the transparent water catch warm gold reflections. Fine white surf washes gently ashore. Low peach sunlight from the right grazes the palm canopy. Stable level horizon in the upper third, constant speed, natural parallax, fine realistic ocean textures, subtle film color.",
+        "seed": 614275,
+        "frames": 49,
+        "fps": 24,
+        "conditioned": false,
+        "sha256": "c7e47d9536688f3e5181702ff699bea32eba423d3bb61de616159534cb0005d2",
+        "validated": true,
+        "after_mib": [
+          8502
+        ],
+        "peak_mib_c_w": [
+          [
+            15204.0,
+            71.0,
+            320.75
+          ]
+        ],
+        "elapsed": 43.758
+      },
+      {
+        "renderer": "wan22-ti2v-5b",
+        "before_mib": [
+          8502
+        ],
+        "states": [
+          "preparing",
+          "generating",
+          "encoding",
+          "completed"
+        ],
+        "phases": [
+          [
+            "Preparing model",
+            0.087
+          ],
+          [
+            "generating",
+            0.926
+          ],
+          [
+            "encoding",
+            33.587
+          ],
+          [
+            "completed",
+            35.256
+          ]
+        ],
+        "aspect": "9:16",
+        "requested_frames": 49,
+        "prompt": "Continue gliding forward along this same tropical coast towards clear turquoise water. Stable horizon, matching golden light and camera speed.",
+        "seed": 614276,
+        "frames": 49,
+        "fps": 24,
+        "conditioned": true,
+        "sha256": "a456d397e3832570e659c0f54764af1a59b8ed724db800c84eb763e9f76f0ceb",
+        "validated": true,
+        "after_mib": [
+          8374
+        ],
+        "peak_mib_c_w": [
+          [
+            15350.0,
+            71.0,
+            325.1
+          ]
+        ],
+        "elapsed": 35.425
+      },
+      {
+        "renderer": "wan22-ti2v-5b",
+        "before_mib": [
+          8374
+        ],
+        "states": [
+          "generating",
+          "encoding",
+          "completed"
+        ],
+        "phases": [
+          [
+            "generating",
+            0.084
+          ],
+          [
+            "encoding",
+            62.053
+          ],
+          [
+            "completed",
+            63.722
+          ]
+        ],
+        "aspect": "16:9",
+        "requested_frames": 81,
+        "prompt": "Photorealistic aerial travel cinematography. One smooth unbroken forward glide above a crystal clear turquoise lagoon toward the tip of a lush tropical island at sunrise. On the right, a crescent of pristine white sand curves into the distance below dense green coconut palms. On the left, tiny ripples in the transparent water catch warm gold reflections. Fine white surf washes gently ashore. Low peach sunlight from the right grazes the palm canopy. Stable level horizon in the upper third, constant speed, natural parallax, fine realistic ocean textures, subtle film color.",
+        "seed": 614277,
+        "frames": 81,
+        "fps": 24,
+        "conditioned": false,
+        "sha256": "e6f40298b8fbf8a6e8ec8c4d9b55dca5628bcf8d4f519ac2d995af3d0aa00aa9",
+        "validated": true,
+        "after_mib": [
+          7734
+        ],
+        "peak_mib_c_w": [
+          [
+            15654.0,
+            73.0,
+            327.31
+          ]
+        ],
+        "elapsed": 63.874
+      },
+      {
+        "renderer": "wan22-ti2v-5b",
+        "before_mib": [
+          7734
+        ],
+        "states": [
+          "preparing",
+          "generating",
+          "encoding",
+          "completed"
+        ],
+        "phases": [
+          [
+            "Preparing model",
+            0.075
+          ],
+          [
+            "generating",
+            0.917
+          ],
+          [
+            "encoding",
+            50.341
+          ],
+          [
+            "completed",
+            52.004
+          ]
+        ],
+        "aspect": "16:9",
+        "requested_frames": 81,
+        "prompt": "Continue gliding forward along this same tropical coast towards clear turquoise water. Stable horizon, matching golden light and camera speed.",
+        "seed": 614278,
+        "frames": 81,
+        "fps": 24,
+        "conditioned": true,
+        "sha256": "da25732ee36b0c6a923dccce4f568daff3b46c9166bc0a1fd8a09b51feafe601",
+        "validated": true,
+        "after_mib": [
+          8470
+        ],
+        "peak_mib_c_w": [
+          [
+            14982.0,
+            73.0,
+            324.2
+          ]
+        ],
+        "elapsed": 52.135
+      },
+      {
+        "renderer": "wan22-ti2v-5b",
+        "before_mib": [
+          8470
+        ],
+        "states": [
+          "generating",
+          "encoding",
+          "completed"
+        ],
+        "phases": [
+          [
+            "generating",
+            0.078
+          ],
+          [
+            "encoding",
+            59.569
+          ],
+          [
+            "completed",
+            61.25
+          ]
+        ],
+        "aspect": "9:16",
+        "requested_frames": 81,
+        "prompt": "Photorealistic aerial travel cinematography. One smooth unbroken forward glide above a crystal clear turquoise lagoon toward the tip of a lush tropical island at sunrise. On the right, a crescent of pristine white sand curves into the distance below dense green coconut palms. On the left, tiny ripples in the transparent water catch warm gold reflections. Fine white surf washes gently ashore. Low peach sunlight from the right grazes the palm canopy. Stable level horizon in the upper third, constant speed, natural parallax, fine realistic ocean textures, subtle film color.",
+        "seed": 614279,
+        "frames": 81,
+        "fps": 24,
+        "conditioned": false,
+        "sha256": "49b5c651741aa0b4221bcd39805e3cf9c9637c14a0c005af42fb0d80dac5cb95",
+        "validated": true,
+        "after_mib": [
+          8278
+        ],
+        "peak_mib_c_w": [
+          [
+            15750.0,
+            73.0,
+            324.31
+          ]
+        ],
+        "elapsed": 61.398
+      },
+      {
+        "renderer": "wan22-ti2v-5b",
+        "before_mib": [
+          8278
+        ],
+        "states": [
+          "preparing",
+          "generating",
+          "encoding",
+          "completed"
+        ],
+        "phases": [
+          [
+            "Preparing model",
+            0.08
+          ],
+          [
+            "generating",
+            0.922
+          ],
+          [
+            "encoding",
+            53.691
+          ],
+          [
+            "completed",
+            55.363
+          ]
+        ],
+        "aspect": "9:16",
+        "requested_frames": 81,
+        "prompt": "Continue gliding forward along this same tropical coast towards clear turquoise water. Stable horizon, matching golden light and camera speed.",
+        "seed": 614280,
+        "frames": 81,
+        "fps": 24,
+        "conditioned": true,
+        "sha256": "96181000ed245c85f7fb925b75ce072c93244f461953f4cd04d1c0e05f6a9a63",
+        "validated": true,
+        "after_mib": [
+          8214
+        ],
+        "peak_mib_c_w": [
+          [
+            15046.0,
+            73.0,
+            323.72
+          ]
+        ],
+        "elapsed": 55.52
+      }
+    ],
+    "peak_bytes": 3543625728,
+    "helpers": {
+      "creator_storyboard.py": "1078609425226e552c5dd67f70b1decbe2cb9c3a9938464ad98b50ea548c042c",
+      "creator_wan_i2v.py": "c72b577dcf357ffac96319a522f03c03739d82462d408d64bc694663da808eb6",
+      "creator_media.py": "26d28881d8880ce54f400f48fc609e7298a09dbd6e53cfea26cbe9cd50b541ee",
+      "creator_timeline.py": "975f8530efd287baf81dc89f682f3048ede30d8d8d07e83a70b8aa648ec637b7",
+      "creator_qwen_image.py": "897ee22934a79593711bb7be7c50f0c02fefbe4aea594d6e8320cf581235462f",
+      "creator_storyboard_cpu.py": "83be3b3bb742ec10e2976388594c3c7b6f138f06c6dbb1d1f4970bb59ae45d5d",
+      "creator_narration.py": "0f12def56d802473f88fb413dc518a0325dfce739642e0dc87afbaad18747213",
+      "creator_portability.py": "f0955a48f348aad580ec7e102fe4306d07cf56e53ce70cd934ea42cd203fbf9e",
+      "creator_queue.py": "d52bdf28448f114d25653bff22dcf28e7f3066eb9d8b84f7f8a2fe5e02b7ee2a",
+      "creator_a14b.py": "ab091963199e6de2814843ad0a5f039a7babee98877b4e61e67f8ae18260199c",
+      "creator_capabilities.py": "885046da8ab9c78b403541115265a896995dd216c308064bc002919982b19aaa",
+      "creator_effects.py": "375643fc92b376d139408c975853c2b66d2a71ba4bef1153b4fce54f81db6f9e",
+      "creator_music.py": "4bd7a38534c1fad1a219f86bc9a6fb0101ea5a6e56c754114c68a1ffa5641b5b",
+      "application_server.py": "7400f1fae82e9e77b7de436918c7615c8a931a6163416abde6e3c5bb00c9dd42"
+    }
+  },
+  "terminated": true,
+  "cache_revisions": {
+    "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76"
+  },
+  "ready_seconds": 330.7275822162628,
+  "rate_usd": 0.27,
+  "equivalent_usd": 0.024805,
+  "customer_charge_usd": 0,
+  "exact_gpu_scope": true,
+  "closed_intervals": 1
+}

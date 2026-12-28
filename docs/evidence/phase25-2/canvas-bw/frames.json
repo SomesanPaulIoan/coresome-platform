@@ -1,0 +1,56 @@
+[
+  {
+    "name": "take-0.mp4",
+    "frames": 49,
+    "fps": 24.0,
+    "mean_delta": 1.301,
+    "min_delta": 0.331,
+    "max_delta": 4.024,
+    "duplicate_frames": 0
+  },
+  {
+    "name": "take-1.mp4",
+    "frames": 49,
+    "fps": 24.0,
+    "mean_delta": 1.831,
+    "min_delta": 0.79,
+    "max_delta": 4.66,
+    "duplicate_frames": 0
+  },
+  {
+    "name": "take-2.mp4",
+    "frames": 81,
+    "fps": 24.0,
+    "mean_delta": 1.399,
+    "min_delta": 0.135,
+    "max_delta": 2.469,
+    "duplicate_frames": 0
+  },
+  {
+    "name": "take-3.mp4",
+    "frames": 81,
+    "fps": 24.0,
+    "mean_delta": 0.445,
+    "min_delta": 0.165,
+    "max_delta": 1.967,
+    "duplicate_frames": 0
+  },
+  {
+    "name": "take-4.mp4",
+    "frames": 81,
+    "fps": 24.0,
+    "mean_delta": 1.7,
+    "min_delta": 0.98,
+    "max_delta": 2.837,
+    "duplicate_frames": 0
+  },
+  {
+    "name": "take-5.mp4",
+    "frames": 81,
+    "fps": 24.0,
+    "mean_delta": 2.371,
+    "min_delta": 0.214,
+    "max_delta": 5.557,
+    "duplicate_frames": 0
+  }
+]

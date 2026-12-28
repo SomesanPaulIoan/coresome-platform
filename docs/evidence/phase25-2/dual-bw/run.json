@@ -1,0 +1,302 @@
+{
+  "suite": "phase252-dual-bw",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 2,
+  "requested_resources": {
+    "vcpus": 14,
+    "memory_mb": 32768,
+    "storage_gb": 352
+  },
+  "model_id": "comfyui-video-wan22-ti2v-5b",
+  "model_cache_ids": [
+    "wan2.2-ti2v-5b",
+    "qwen3-0.6b",
+    "ace-step-1.5-turbo"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+  "provisioning_seconds": 96.439,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "workload": {
+    "runs": [
+      {
+        "renderer": "wan22-ti2v-5b",
+        "before_mib": [
+          270,
+          270
+        ],
+        "states": [
+          "generating",
+          "encoding",
+          "completed"
+        ],
+        "phases": [
+          [
+            "generating",
+            0.1
+          ],
+          [
+            "encoding",
+            41.058
+          ],
+          [
+            "completed",
+            42.763
+          ]
+        ],
+        "prompt": "Photorealistic aerial travel cinematography. One smooth unbroken forward glide above a crystal clear turquoise lagoon toward the tip of a lush tropical island at sunrise. On the right, a crescent of pristine white sand curves into the distance below dense green coconut palms. On the left, tiny ripples in the transparent water catch warm gold reflections. Fine white surf washes gently ashore. Low peach sunlight from the right grazes the palm canopy. Stable level horizon in the upper third, constant speed, natural parallax, fine realistic ocean textures, subtle film color.",
+        "seed": 614275,
+        "frames": 49,
+        "fps": 24,
+        "conditioned": false,
+        "sha256": "390898a9dae35c8717d025d46d2828933c4a2e03c9ab46b01129442754bef93c",
+        "validated": true,
+        "after_mib": [
+          8246,
+          270
+        ],
+        "peak_mib_c_w": [
+          [
+            15810.0,
+            72.0,
+            327.02
+          ],
+          [
+            270.0,
+            47.0,
+            36.87
+          ]
+        ],
+        "elapsed": 42.917
+      },
+      {
+        "renderer": "wan22-ti2v-5b",
+        "before_mib": [
+          8246,
+          270
+        ],
+        "states": [
+          "preparing",
+          "generating",
+          "encoding",
+          "completed"
+        ],
+        "phases": [
+          [
+            "Preparing model",
+            0.125
+          ],
+          [
+            "generating",
+            0.98
+          ],
+          [
+            "encoding",
+            31.751
+          ],
+          [
+            "completed",
+            33.45
+          ]
+        ],
+        "prompt": "Continue gliding forward along this same tropical coast towards clear turquoise water. Stable horizon, matching golden light and camera speed.",
+        "seed": 614276,
+        "frames": 49,
+        "fps": 24,
+        "conditioned": true,
+        "sha256": "4b5b9b23d84244beb485f5e034fc030ba71ac532d6ee02446f65c040285e6163",
+        "validated": true,
+        "after_mib": [
+          8374,
+          270
+        ],
+        "peak_mib_c_w": [
+          [
+            15350.0,
+            72.0,
+            322.83
+          ],
+          [
+            270.0,
+            45.0,
+            14.74
+          ]
+        ],
+        "elapsed": 33.605
+      },
+      {
+        "renderer": "effect",
+        "before_mib": [
+          8374,
+          270
+        ],
+        "states": [
+          "preparing",
+          "generating",
+          "completed"
+        ],
+        "phases": [
+          [
+            "Releasing resources",
+            0.125
+          ],
+          [
+            "Preparing model",
+            0.98
+          ],
+          [
+            "Loading weights",
+            1.831
+          ],
+          [
+            "Synthesizing sound",
+            7.776
+          ],
+          [
+            "completed",
+            9.477
+          ]
+        ],
+        "prompt": "Gentle ocean surf rolling onto warm sand",
+        "seed": 614277,
+        "runtime": {
+          "layers": {
+            "ocean surf": 1.0
+          },
+          "samples": 576000,
+          "sample_rate": 48000,
+          "rms": 0.08158775418996811,
+          "tone": 0.9437,
+          "pace": 0.8988,
+          "planner_seconds": 6.549,
+          "render_seconds": 0.216
+        },
+        "sha256": "9b5b316fe4c3125bd9c9ef9762e68f9d60516a83253247fa00194e5639c69c7f",
+        "validated": true,
+        "after_mib": [
+          502,
+          270
+        ],
+        "peak_mib_c_w": [
+          [
+            8374.0,
+            50.0,
+            44.21
+          ],
+          [
+            270.0,
+            45.0,
+            14.32
+          ]
+        ],
+        "elapsed": 9.538
+      },
+      {
+        "renderer": "music30",
+        "before_mib": [
+          502,
+          270
+        ],
+        "states": [
+          "generating",
+          "completed"
+        ],
+        "phases": [
+          [
+            "Preparing model",
+            0.119
+          ],
+          [
+            "Verifying weights",
+            1.823
+          ],
+          [
+            "Loading weights",
+            14.756
+          ],
+          [
+            "Encoding prompt and references",
+            16.503
+          ],
+          [
+            "Generating music",
+            22.62
+          ],
+          [
+            "Decoding stereo audio",
+            26.115
+          ],
+          [
+            "completed",
+            27.825
+          ]
+        ],
+        "prompt": "Original cinematic island sunrise, soft piano and warm sustained strings, gentle uplifting instrumental progression, no vocals",
+        "seed": 614278,
+        "runtime": {
+          "model_load_seconds": 2.804,
+          "render_seconds": 12.289,
+          "sample_rate": 48000,
+          "samples": 1440000,
+          "rms": 0.0976361483335495,
+          "peak_cuda_allocated_bytes": 12152267776
+        },
+        "sha256": "3b7991d9d19cbbc8b8c6905aa92a043d477c894d459eeb3ad6d51b30a95808f1",
+        "validated": true,
+        "after_mib": [
+          502,
+          270
+        ],
+        "peak_mib_c_w": [
+          [
+            14155.0,
+            52.0,
+            106.36
+          ],
+          [
+            270.0,
+            46.0,
+            15.41
+          ]
+        ],
+        "elapsed": 27.913
+      }
+    ],
+    "peak_bytes": 15030226944,
+    "helpers": {
+      "creator_storyboard.py": "1078609425226e552c5dd67f70b1decbe2cb9c3a9938464ad98b50ea548c042c",
+      "creator_wan_i2v.py": "c72b577dcf357ffac96319a522f03c03739d82462d408d64bc694663da808eb6",
+      "creator_media.py": "26d28881d8880ce54f400f48fc609e7298a09dbd6e53cfea26cbe9cd50b541ee",
+      "creator_timeline.py": "975f8530efd287baf81dc89f682f3048ede30d8d8d07e83a70b8aa648ec637b7",
+      "creator_qwen_image.py": "897ee22934a79593711bb7be7c50f0c02fefbe4aea594d6e8320cf581235462f",
+      "creator_storyboard_cpu.py": "83be3b3bb742ec10e2976388594c3c7b6f138f06c6dbb1d1f4970bb59ae45d5d",
+      "creator_narration.py": "0f12def56d802473f88fb413dc518a0325dfce739642e0dc87afbaad18747213",
+      "creator_portability.py": "f0955a48f348aad580ec7e102fe4306d07cf56e53ce70cd934ea42cd203fbf9e",
+      "creator_queue.py": "d52bdf28448f114d25653bff22dcf28e7f3066eb9d8b84f7f8a2fe5e02b7ee2a",
+      "creator_a14b.py": "ab091963199e6de2814843ad0a5f039a7babee98877b4e61e67f8ae18260199c",
+      "creator_capabilities.py": "885046da8ab9c78b403541115265a896995dd216c308064bc002919982b19aaa",
+      "creator_effects.py": "375643fc92b376d139408c975853c2b66d2a71ba4bef1153b4fce54f81db6f9e",
+      "creator_music.py": "4bd7a38534c1fad1a219f86bc9a6fb0101ea5a6e56c754114c68a1ffa5641b5b",
+      "application_server.py": "7400f1fae82e9e77b7de436918c7615c8a931a6163416abde6e3c5bb00c9dd42"
+    }
+  },
+  "terminated": true,
+  "cache_revisions": {
+    "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76"
+  },
+  "ready_seconds": 128.22236585617065,
+  "rate_usd": 0.54,
+  "equivalent_usd": 0.019233,
+  "customer_charge_usd": 0,
+  "exact_gpu_scope": true,
+  "closed_intervals": 1
+}

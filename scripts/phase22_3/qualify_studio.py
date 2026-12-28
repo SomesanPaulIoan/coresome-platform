@@ -15,7 +15,7 @@ from coresome import creator_capabilities as caps, creator_narration
 from coresome.creator_storyboard_cpu import REVISION as STORYBOARD_REVISION
 from tools.live_qualification import ControlBridge, qualify_case, request_ok, wait_for
 
-SCOPES = dict(zip(("ti2v-4090", "t2v-4090-4", "t2v-5080-5", "t2v-5080-6", "i2v-5080-5"), caps.VIDEO_SCOPES, strict=True))
+SCOPES = dict(zip(("ti2v-4090", "t2v-4090-4", "t2v-5080-5", "t2v-5080-6", "i2v-5080-5"), (s for s in caps.VIDEO_SCOPES if s not in caps.ESSENTIAL_16), strict=True))
 VOICE_SCRIPTS = {
     "en_US-joe-medium": "Good morning.",
     "ro_RO-mihai-medium": "Bună ziua.",
