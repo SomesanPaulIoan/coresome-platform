@@ -1,0 +1,34 @@
+{
+  "isolated_symlinks_only": true,
+  "live_service_switched": false,
+  "checks": {
+    "gateway": [
+      {
+        "release": "phase243-workspace-b70805b5699e",
+        "entry_sha256": "b2c38cf8154a690f916afb61f915baf53a8cfa3ee4313d5c12d85a3271e81017"
+      },
+      {
+        "release": "phase243-workspace-66ef99918b22",
+        "entry_sha256": "b2c38cf8154a690f916afb61f915baf53a8cfa3ee4313d5c12d85a3271e81017"
+      },
+      {
+        "release": "phase243-workspace-b70805b5699e",
+        "entry_sha256": "b2c38cf8154a690f916afb61f915baf53a8cfa3ee4313d5c12d85a3271e81017"
+      }
+    ],
+    "commercial": [
+      {
+        "release": "phase243-web-b70805b5699e",
+        "entry_sha256": "26dd140ec8a1eedf12c7fed9910ca9e390f7ce548b6ae754bbce0301ddd94860"
+      },
+      {
+        "release": "phase243-web-9b132fdc9399",
+        "entry_sha256": "26dd140ec8a1eedf12c7fed9910ca9e390f7ce548b6ae754bbce0301ddd94860"
+      },
+      {
+        "release": "phase243-web-b70805b5699e",
+        "entry_sha256": "26dd140ec8a1eedf12c7fed9910ca9e390f7ce548b6ae754bbce0301ddd94860"
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 # Coresome final commercial capabilities
 
-Public catalog snapshot at 2026-12-28T12:32:06Z. Each line represents one listed hardware choice. Availability can change. Rates are USD per hour for the entire configuration. The signed quote controls the final price and storage policy.
+Public catalog snapshot at 2026-12-28T13:36:22Z. Each line represents one listed hardware choice. Availability can change. Rates are USD per hour for the entire configuration. The signed quote controls the final price and storage policy.
 
 A dash means the feature does not apply or is unavailable. Frame counts describe native generation. Only rows marked for final-frame conditioning can extend a video. A new workspace always requires a separate deployment.
 

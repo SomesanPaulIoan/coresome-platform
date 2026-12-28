@@ -1,0 +1,23 @@
+{
+  "checked": "2026-12-28T13:36:14.220764+00:00",
+  "customers": [
+    {
+      "account": "A",
+      "display_name_matches": true,
+      "unique_match": true,
+      "approved": true,
+      "real_credit_ledger": [],
+      "promotional_credit_ledger": [],
+      "audited_adjustments": 0
+    },
+    {
+      "account": "B",
+      "display_name_matches": true,
+      "unique_match": true,
+      "approved": true,
+      "real_credit_ledger": [],
+      "promotional_credit_ledger": [],
+      "audited_adjustments": 0
+    }
+  ]
+}

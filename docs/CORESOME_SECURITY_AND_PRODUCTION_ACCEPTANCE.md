@@ -4,11 +4,13 @@ Reviewed on 28 December 2026 for the controlled Founding Beta. Customer inferenc
 
 ## One owner action
 
-Allow about three minutes. The two dedicated customers are already approved, email verified and enrolled with separate SSH keys. They require no administrator role.
+The owner reported two USD 3 adjustments. A [production check](evidence/phase24-3/resume/credits-final.json) matched both approved, verified identities. Neither credit ledger nor the corresponding financial audit contained either adjustment. Both [authenticated launch attempts](evidence/phase24-3/resume/reserve-final.json) returned HTTP 402 before any charge or allocation. The initial reserve is USD 1.00 on these two quotes.
 
-1. Sign in at [Coresome](https://coresome.eu/login) as the financial administrator. Complete the normal MFA challenge and open [Financial → Balances](https://coresome.eu/admin?tab=financial#section-balances). Confirm any fresh MFA prompt there. Never send a password, session, verification link or MFA code to another person.
-2. Select **Coresome QA 243 A**, then **Coresome QA 243 B**. For each, first verify no matching entry exists. Apply **+USD 3.00** once as **Administrative adjustment** with reason **Phase 24.3 internal acceptance, no payment**. Confirm and inspect the resulting ledger and audit entry. If a submission times out, check history before retrying.
-3. No checkout, card, invoice, revenue or campaign redemption is needed. A credit is a test spending limit. Only measured READY time consumes the separately approved qualification allowance.
+Allow about three minutes to reconcile the receipts. No customer needs administrator permissions.
+
+1. Sign in at [Coresome](https://coresome.eu/login) as the financial administrator. Complete the normal MFA challenge and open [Financial → Balances](https://coresome.eu/admin?tab=financial#section-balances). Confirm any fresh MFA prompt there. Never share credentials, a session or an MFA code.
+2. Check **Coresome QA 243 A** and **Coresome QA 243 B**. For an existing **Ledger receipt**, retain the entry reference and timestamp for reconciliation. Do not duplicate it. If the wallet and audit history both show no entry, apply **+USD 3.00** once to that account as **Administrative adjustment** with reason **Phase 24.3 internal acceptance, no payment**. Confirm and verify the receipt. An uncertain submission can be retried in the same page using its original request reference. Recheck history after reloading.
+3. No checkout, card, invoice, revenue or campaign redemption is needed. The test credit is a spending limit. Reconcile actual READY intervals separately.
 
 The [sensitive-action guard](../commercial/server.py) requires a recent MFA-authenticated administrator session. The [adjustment service](../commercial/service.py) checks financial authority, explicit confirmation and idempotency. Neither test user has that authority. SQL edits or invoking internal billing code directly would skip these controls. A scoped read of the two ledgers found no entries. Both accounts and their test keys are retained for the blocked, authenticated checks. Local credentials live outside the repository in a private directory with owner-only files.
 
@@ -18,9 +20,15 @@ The [sensitive-action guard](../commercial/server.py) requires a recent MFA-auth
 |---|---|
 | Invitations and verification | Two operator-issued invitations were redeemed once each. Separate mailbox aliases delivered the normal verification links. Both identities have the customer role and passed the normal sign-in and logout flow. They share an authorized mailbox operator. These were non-campaign invitations. Promotional credit redemption is untested. |
 | Account isolation | [Two separate sessions](evidence/phase24-3/ownership-final.json) at 390, 768, 1280 and 1440 CSS pixels. Both saw their own SSH key, no open usage, zero balance and no invoices. Each received 403 on administration and 404 when requesting revocation of the other's test key. Both keys survived. This establishes only the tested key boundary. |
-| Apps-first | [Signed quote review](evidence/phase24-3/quotes-final-ui.json) for Qwen3 32B, Qwen3 0.6B training and Wan A14B on desktop and mobile layouts. Checked live signature presence, expiry, visible resources and rate. No launch or quote redemption. |
+| Apps-first | [Signed quote review](evidence/phase24-3/quotes-final-ui.json) for Qwen3 32B, Qwen3 0.6B training and Wan A14B on desktop and mobile layouts. Checked live signature presence, expiry, visible resources and rate. The subsequent signed launch requests stopped at the funding check. |
 | Hardware-first | [GPU Cloud](evidence/phase24-3/cloud.json) selected one RTX 4080 Series card and Ubuntu CUDA. The signed summary showed USD 0.18/hour and zero stopped rate on these quotes. No deployment. |
-| Managed API | [Client checks](evidence/phase24-3/clients.json) used a real HTTP gateway and an isolated upstream. [Panel checks](evidence/phase24-3/panel.json) used a fixture. No production key was generated. Production endpoint access, customer request billing, rate limits and data separation remain unaccepted. |
+| Managed API | [Client checks](evidence/phase24-3/resume/clients.json) used a real HTTP gateway and an isolated upstream. [Panel checks](evidence/phase24-3/panel.json) used a fixture. No production key was generated. Production endpoint access, customer request billing, rate limits and data separation remain unaccepted. |
+
+## Release controls
+
+The [commercial service](../coresome/inference_profiles.py) and [gateway](../gateway/inference.py) must independently allow the signed-in account and managed model. Keep the two `inference_api.allow_account_ids` and `managed_profiles` lists explicit on both services. The commercial origin must use HTTPS. The gateway must also be enabled. Removing an account or model blocks new requests with existing keys. Keep the public rollout closed until live authorization, cancellation, lifecycle, reconciliation and isolation checks pass.
+
+For project transfers, both services require `creator_portability.enabled` and an explicit `allow_account_ids` list. On the commercial side, each entry in `profiles` identifies an exact `host`, `model` and `gpu_count`. Only new deployments receive the opt-in. The host checks the signed image, cache revisions, resource limits and distinct GPUs. The gateway reads a private 32-byte `creator_transfer_key_file` owned by the service with mode 0600. Keep it outside the repository and workspaces, back it up securely before use and retain it across releases. Switching it invalidates earlier receipts. Removing the gateway grant stops transfers even for a running opted-in workspace.
 
 ## Ordered acceptance after adjustment
 
@@ -33,7 +41,7 @@ The [sensitive-action guard](../commercial/server.py) requires a recent MFA-auth
 
 ## Internal security review and external handoff
 
-The [release pair](evidence/phase24-3/release.json) preserved service configuration, protected sites and the financial snapshot. Named chat writes use the existing workspace authorization, CSRF, a fixed route and a version check. History is scoped by model and encrypted workspace. The gateway takes no arbitrary destination from a browser. [Regression coverage](evidence/phase24-3/regression.json) includes authorization, billing, sessions, quote and scheduler checks. Browser checks do not prove that every protected route is free of XSS or CSRF defects.
+The [initial release pair](evidence/phase24-3/release.json) preserved service configuration, protected sites and the financial snapshot. Named chat writes use the existing workspace authorization, CSRF, a fixed route and a version check. History is scoped by model and encrypted workspace. The gateway takes no arbitrary destination from a browser. [Regression coverage](evidence/phase24-3/regression.json) includes authorization, billing, sessions, quote and scheduler checks. Browser checks do not prove that every protected route is free of XSS or CSRF defects.
 
 The [scan summary](evidence/phase24-3/scan.json) records zero npm findings and zero HIGH or CRITICAL findings on the **isolated browser image** using cached Trivy data. The static bundle has no package manifest. Its scan cannot establish dependency safety. [GStreamer remediation](PHASE_24_2_ACCEPTANCE_HANDOFF.md#security-review-scope) remains in place. The [legacy Ollama assessment](evidence/phase23-2/ollama-existing-image-reassessment.json) recorded 313 fixable HIGH/CRITICAL header findings. Do not republish that digest. The [signed replacement](evidence/phase21-2/ollama-image-security.json) needs full per-placement compatibility or a reviewed narrower mapping before migration. No blanket exception or production image substitution was made.
 

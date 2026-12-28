@@ -1,0 +1,38 @@
+{
+  "web": "phase243-web-9b132fdc9399",
+  "workspace": "phase243-workspace-66ef99918b22",
+  "services": {
+    "coresome-control-plane": "active",
+    "coresome-commercial": "active",
+    "coresome-gateway": "active",
+    "coresome-public-ssh": "active",
+    "coresome-public-proxyd@commercial": "active",
+    "coresome-public-proxyd@jupyter": "active",
+    "coresome-public-proxyd@public-edge-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v6": "active"
+  },
+  "workloads": {
+    "gpu_claims": 0,
+    "active_instances": 0
+  },
+  "backup": {
+    "verified_at": "2026-12-28T13:00:54Z",
+    "backup_sha256": "d9e147822b84b9ef44a258c0093d65ceaee17212a1ed1b6c8863e975a106dbd8",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "commercial_inference": {
+    "enabled": false,
+    "origin_configured": false,
+    "allowlist_count": 0,
+    "profiles": 0
+  },
+  "gateway_inference": {
+    "enabled": false,
+    "origin_configured": false,
+    "allowlist_count": 0,
+    "profiles": 0
+  },
+  "transfer_receipts_configured": false
+}

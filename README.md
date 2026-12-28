@@ -10,7 +10,7 @@ Coresome is a production-oriented GPU compute platform operated directly by its 
 
 [Release and limitations](docs/PHASE_24_3_FINAL_COMMERCIAL_ACTIVATION_REPORT.md) · [Hardware packages and rates](docs/CORESOME_FINAL_COMMERCIAL_CAPABILITIES.md) · [Requirement ledger](docs/CORESOME_MASTER_REQUIREMENTS_CLOSURE.md) · [Authenticated acceptance](docs/CORESOME_SECURITY_AND_PRODUCTION_ACCEPTANCE.md)
 
-Use the capabilities advertised by the running instance. The managed Inference API and portable project transfers remain gated. Creator Studio distinguishes a native take from a sequence, final-frame extension, slow motion and repeated footage.
+Use the capabilities advertised by the running instance. The managed Inference API and portable project transfers remain gated. The [cross-host test](docs/PHASE_24_3_FINAL_COMMERCIAL_ACTIVATION_REPORT.md#installed-runtime-verification) verified the installed archive routes with internal receipts. Creator Studio distinguishes a native take from a sequence, final-frame extension, slow motion and repeated footage.
 
 ## Product experience
 

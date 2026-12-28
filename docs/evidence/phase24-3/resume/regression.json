@@ -1,0 +1,41 @@
+{
+  "backend": "python3 -m unittest discover -s tests -v",
+  "passed": 635,
+  "seconds": 284.781,
+  "postgres_version": 170012,
+  "postgres_role_preflight": true,
+  "postgres_network": "isolated socket, no TCP",
+  "typescript": true,
+  "web_build": true,
+  "workspace_build": true,
+  "articles": 41,
+  "sections": 332,
+  "search_records": 41,
+  "sitemap_urls": 86,
+  "code_examples": 59,
+  "initial_passed": 631,
+  "initial_seconds": 282.641,
+  "isolated_role_preflight_seconds": 1.909,
+  "focused_tests": {
+    "signed_reserve": 1,
+    "inference": 9,
+    "duration_and_portability": 14
+  },
+  "admin_form_fixture_checks": 7,
+  "archive_import_confirmation_fixture_widths": [
+    390,
+    1440
+  ],
+  "customer_browser_rejection_widths": [
+    1440,
+    390
+  ],
+  "fixture_upstream_clients": [
+    "curl",
+    "OpenAI Python",
+    "OpenAI JavaScript"
+  ],
+  "skips": 0,
+  "pre_ready_aborts": 1,
+  "pre_ready_abort_reason": "An unrelated disposable PostgreSQL test container stopped during provisioning. The host refused the change and released storage and claims. Retried after the test stopped."
+}

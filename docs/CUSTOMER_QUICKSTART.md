@@ -23,6 +23,8 @@ Open `https://coresome.eu` and sign in. Confirm:
 
 ## 2. Fund credits when needed
 
+A declined launch shows the minimum runtime reserve for the configuration and the spendable credit on your account. Check **Usage & billing** for posted credit, current usage and expired promotions. If you already have a receipt, check its status before trying again. A decline at the reserve check creates no instance or READY charge.
+
 Open **Usage & billing**, select an amount, create or choose a billing profile, and review:
 
 - USD service credit;

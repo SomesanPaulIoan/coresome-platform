@@ -1,0 +1,36 @@
+{
+  "checked": "2026-12-28T13:37:01.474Z",
+  "production_https": true,
+  "results": [
+    {
+      "account": "A",
+      "width": 1440,
+      "model": "vllm-qwen3-32b-awq",
+      "hardware": "2 × RTX 4080 SUPER",
+      "hourly_usd": 0.4,
+      "signed": true,
+      "http_status": 402,
+      "code": "INSUFFICIENT_SERVICE_CREDIT",
+      "minimum_reserve_usd": "1.00",
+      "spendable_credit_usd": "0.00",
+      "visible_error": true,
+      "reservations": 0,
+      "open_usage_usd": 0
+    },
+    {
+      "account": "B",
+      "width": 390,
+      "model": "finetune-qwen3-0.6b-pytorch",
+      "hardware": "1 × RTX 4080 SUPER",
+      "hourly_usd": 0.2,
+      "signed": true,
+      "http_status": 402,
+      "code": "INSUFFICIENT_SERVICE_CREDIT",
+      "minimum_reserve_usd": "1.00",
+      "spendable_credit_usd": "0.00",
+      "visible_error": true,
+      "reservations": 0,
+      "open_usage_usd": 0
+    }
+  ]
+}

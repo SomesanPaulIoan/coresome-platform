@@ -2,6 +2,8 @@
 
 This guide describes the checked-in managed API candidate. Customer activation requires the production gateway, the matching host agent, authorized Founding Beta acceptance, and the published runtime qualification for the deployment. The existing terminal vLLM guide covers live manual serving.
 
+The gateway and commercial service each check the approved accounts and model profiles. A vLLM terminal alone does not provide API Access. Only use the endpoint shown by the selected deployment. [Production acceptance status](CORESOME_SECURITY_AND_PRODUCTION_ACCEPTANCE.md)
+
 ## Start with an Apps configuration
 
 After customer activation, open Apps and choose an eligible signed configuration. The candidate uses the exact assigned GPUs, pinned model cache and signed vLLM image from the accepted offer. The managed engine listens on loopback inside the deployment. Your instance pays the accepted GPU-hour rate and API usage is informational. [Eligible profiles and release status](PHASE_23_2_FINAL_INFERENCE_AND_TRAINING_CLOSURE.md#physical-managed-runtime-acceptance)
