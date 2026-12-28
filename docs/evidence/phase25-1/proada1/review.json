@@ -1,0 +1,68 @@
+{
+  "effect.wav": {
+    "seconds": 12.0,
+    "peak": 0.514984130859375,
+    "rms": 0.06988783180713654,
+    "distinct_channels": true
+  },
+  "effect12.wav": {
+    "seconds": 12.0,
+    "peak": 0.514984130859375,
+    "rms": 0.06988783180713654,
+    "distinct_channels": true
+  },
+  "music10.wav": {
+    "seconds": 10.0,
+    "peak": 0.929962158203125,
+    "rms": 0.08498479425907135,
+    "distinct_channels": true
+  },
+  "music30.wav": {
+    "seconds": 30.0,
+    "peak": 0.929962158203125,
+    "rms": 0.0597781166434288,
+    "distinct_channels": true
+  },
+  "music60.wav": {
+    "seconds": 60.0,
+    "peak": 0.929962158203125,
+    "rms": 0.0966578871011734,
+    "distinct_channels": true
+  },
+  "take-0.mp4": {
+    "frames": 49,
+    "fps": 16.0,
+    "width": 832,
+    "height": 468,
+    "mean_change": 3.088310738404592,
+    "min_change": 2.247321367263794,
+    "max_change": 3.8246424198150635
+  },
+  "take-1.mp4": {
+    "frames": 49,
+    "fps": 16.0,
+    "width": 832,
+    "height": 468,
+    "mean_change": 3.2099929799636207,
+    "min_change": 2.5697500705718994,
+    "max_change": 4.373135566711426
+  },
+  "take-2.mp4": {
+    "frames": 49,
+    "fps": 24.0,
+    "width": 832,
+    "height": 468,
+    "mean_change": 1.8482325424750645,
+    "min_change": 0.5518008470535278,
+    "max_change": 3.731454849243164
+  },
+  "take-3.mp4": {
+    "frames": 49,
+    "fps": 24.0,
+    "width": 832,
+    "height": 468,
+    "mean_change": 2.2157203145325184,
+    "min_change": 0.9038564562797546,
+    "max_change": 4.247657775878906
+  }
+}

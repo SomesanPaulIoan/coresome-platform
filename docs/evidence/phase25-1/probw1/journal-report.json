@@ -1,0 +1,411 @@
+{
+  "workload": {
+    "runs": [
+      {
+        "kind": "video",
+        "state": "completed",
+        "created_at": 1798479984.3582304,
+        "started_at": 1798479984.3673882,
+        "finished_at": 1798480275.076535,
+        "operation": null,
+        "error": null,
+        "settings": {
+          "prompt": "Photorealistic aerial travel cinematography. One smooth unbroken forward glide above a crystal clear turquoise lagoon toward the tip of a lush tropical island at sunrise. On the right, a crescent of pristine white sand curves into the distance below dense green coconut palms. On the left, tiny ripples in the transparent water catch warm gold reflections. Fine white surf washes gently ashore. Low peach sunlight from the right grazes the palm canopy. Stable level horizon in the upper third, constant speed, natural parallax, fine realistic ocean textures, subtle film color.",
+          "seed": 614275,
+          "renderer": "wan22-t2v-a14b-fp8-5gpu",
+          "fps": 16,
+          "length": 49,
+          "seconds": null,
+          "aspect": "16:9",
+          "steps": 20,
+          "width": 832,
+          "height": 480
+        },
+        "continued": false,
+        "runtime": {
+          "model_load_seconds": 9.652,
+          "text_encode_seconds": 0.907,
+          "denoising_seconds": 265.119,
+          "vae_decode_seconds": 3.373,
+          "native_encode_seconds": 0.628,
+          "peak_allocated_bytes_by_device": [
+            10117920256,
+            9840521728,
+            10123291136,
+            9840521728,
+            10300749312
+          ],
+          "peak_reserved_bytes_by_device": [
+            11532238848,
+            11039408128,
+            11553210368,
+            11039408128,
+            11607736320
+          ],
+          "parameter_placement": {
+            "loaded": {
+              "high_noise": [
+                "cuda:0",
+                "cuda:1"
+              ],
+              "low_noise": [
+                "cuda:2",
+                "cuda:3"
+              ],
+              "text_encoder": "cuda:4",
+              "vae": "cuda:4"
+            },
+            "text_encoded": {
+              "high_noise": [
+                "cuda:0",
+                "cuda:1"
+              ],
+              "low_noise": [
+                "cuda:2",
+                "cuda:3"
+              ],
+              "text_encoder": "cuda:4",
+              "vae": "cuda:4"
+            },
+            "high_noise_sampled": {
+              "high_noise": [
+                "cuda:0",
+                "cuda:1"
+              ],
+              "low_noise": [
+                "cuda:2",
+                "cuda:3"
+              ],
+              "text_encoder": "cuda:4",
+              "vae": "cuda:4"
+            },
+            "low_noise_sampled": {
+              "high_noise": [
+                "cuda:0",
+                "cuda:1"
+              ],
+              "low_noise": [
+                "cuda:2",
+                "cuda:3"
+              ],
+              "text_encoder": "cuda:4",
+              "vae": "cuda:4"
+            },
+            "decoded": {
+              "high_noise": [
+                "cuda:0",
+                "cuda:1"
+              ],
+              "low_noise": [
+                "cuda:2",
+                "cuda:3"
+              ],
+              "text_encoder": "cuda:4",
+              "vae": "cuda:4"
+            }
+          }
+        },
+        "renderer": "wan22-t2v-a14b-fp8-5gpu",
+        "elapsed": 290.709,
+        "sha256": "cdf1bfcb0dfa2d08f4ce31afa01e876f8dd1ea4a397c19703404c1613b0af375",
+        "measured_ready_job_seconds": 290.709
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "created_at": 1798480275.8048177,
+        "started_at": 1798480275.8255506,
+        "finished_at": 1798480569.3184414,
+        "operation": null,
+        "error": null,
+        "settings": {
+          "prompt": "Continue gliding forward along this same tropical coast towards clear turquoise water. Stable horizon, matching golden light and camera speed.",
+          "seed": 614276,
+          "renderer": "wan22-i2v-a14b-fp8",
+          "fps": 16,
+          "length": 49,
+          "seconds": null,
+          "aspect": "16:9",
+          "steps": 20,
+          "width": 832,
+          "height": 480
+        },
+        "continued": true,
+        "runtime": {
+          "model_load_seconds": 10.878,
+          "generation_seconds": 264.926,
+          "elapsed_seconds": 282.537,
+          "parameter_placement": {
+            "loaded": {
+              "high_noise": {
+                "cuda:0": 14523515008,
+                "cuda:1": 14055772160
+              },
+              "low_noise": {
+                "cuda:2": 14523515008,
+                "cuda:3": 14055772160
+              },
+              "text_encoder": {
+                "cuda:4": 11361820676
+              },
+              "vae": {
+                "cuda:4": 253785062
+              }
+            },
+            "high_noise": {
+              "high_noise": {
+                "cuda:0": 14523515008,
+                "cuda:1": 14055772160
+              },
+              "low_noise": {
+                "cuda:2": 14523515008,
+                "cuda:3": 14055772160
+              },
+              "text_encoder": {
+                "cuda:4": 11361820676
+              },
+              "vae": {
+                "cuda:4": 253785062
+              }
+            },
+            "low_noise": {
+              "high_noise": {
+                "cuda:0": 14523515008,
+                "cuda:1": 14055772160
+              },
+              "low_noise": {
+                "cuda:2": 14523515008,
+                "cuda:3": 14055772160
+              },
+              "text_encoder": {
+                "cuda:4": 11361820676
+              },
+              "vae": {
+                "cuda:4": 253785062
+              }
+            },
+            "decoded": {
+              "high_noise": {
+                "cuda:0": 14523515008,
+                "cuda:1": 14055772160
+              },
+              "low_noise": {
+                "cuda:2": 14523515008,
+                "cuda:3": 14055772160
+              },
+              "text_encoder": {
+                "cuda:4": 11361820676
+              },
+              "vae": {
+                "cuda:4": 253785062
+              }
+            }
+          },
+          "peak_cuda_reserved_bytes": [
+            11574181888,
+            11039408128,
+            11572084736,
+            11039408128,
+            11465129984
+          ],
+          "peak_cuda_allocated_bytes": [
+            10138763776,
+            9840521728,
+            10144014848,
+            9840521728,
+            10310099968
+          ]
+        },
+        "handoff_equal": true,
+        "renderer": "wan22-i2v-a14b-fp8",
+        "elapsed": 293.493,
+        "sha256": "2e402a6796ece4008a99b5c7e2c9deb91dc5981929e188278a4784d4da84b482",
+        "measured_ready_job_seconds": 293.493
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "created_at": 1798480569.831006,
+        "started_at": 1798480569.8553114,
+        "finished_at": 1798480607.9887009,
+        "operation": null,
+        "error": null,
+        "settings": {
+          "prompt": "Continue gliding forward along this same tropical coast towards clear turquoise water. Stable horizon, matching golden light and camera speed.",
+          "seed": 614277,
+          "renderer": "wan22-ti2v-5b",
+          "fps": 24,
+          "length": 49,
+          "seconds": null,
+          "aspect": "16:9",
+          "steps": 16,
+          "width": 832,
+          "height": 480
+        },
+        "continued": true,
+        "handoff_equal": true,
+        "renderer": "wan22-ti2v-5b",
+        "elapsed": 38.133,
+        "sha256": "8fca937ac816c74cfe6707f9621ab6552776437816a9402d5050580e732434bf",
+        "measured_ready_job_seconds": 38.133
+      },
+      {
+        "kind": "video",
+        "state": "completed",
+        "created_at": 1798480608.6360435,
+        "started_at": 1798480608.6550488,
+        "finished_at": 1798480639.3253527,
+        "operation": null,
+        "error": null,
+        "settings": {
+          "prompt": "Continue gliding forward along this same tropical coast towards clear turquoise water. Stable horizon, matching golden light and camera speed.",
+          "seed": 614278,
+          "renderer": "wan22-ti2v-5b",
+          "fps": 24,
+          "length": 49,
+          "seconds": null,
+          "aspect": "16:9",
+          "steps": 16,
+          "width": 832,
+          "height": 480
+        },
+        "continued": true,
+        "handoff_equal": true,
+        "renderer": "wan22-ti2v-5b",
+        "elapsed": 30.67,
+        "sha256": "e7914590bbcec54b750a2aaf73f466df3dfbfe9b03a9fde4d69efbf2856c2c3e",
+        "measured_ready_job_seconds": 30.67
+      },
+      {
+        "kind": "effect",
+        "state": "completed",
+        "created_at": 1798480639.807956,
+        "started_at": 1798480639.8270972,
+        "finished_at": 1798480648.75944,
+        "operation": null,
+        "error": null,
+        "settings": {
+          "prompt": "Gentle ocean surf rolling onto warm sand",
+          "seed": 614279,
+          "renderer": "coresome-foley-qwen3-v1",
+          "fps": null,
+          "length": null,
+          "seconds": 12,
+          "aspect": null,
+          "steps": null,
+          "width": null,
+          "height": null
+        },
+        "continued": false,
+        "runtime": {
+          "layers": {
+            "cinematic whoosh": 1.0
+          },
+          "samples": 576000,
+          "sample_rate": 48000,
+          "rms": 0.051080018281936646,
+          "planner_seconds": 6.496,
+          "render_seconds": 0.137
+        },
+        "renderer": "coresome-foley-qwen3-v1",
+        "elapsed": 8.932,
+        "sha256": "06f95eda7be4ac512804a1c46b8eaadf1f86da7bb88ba2d6d679c54bd6077095",
+        "measured_ready_job_seconds": 8.932
+      },
+      {
+        "kind": "music",
+        "state": "completed",
+        "created_at": 1798480649.5398083,
+        "started_at": 1798480649.5572371,
+        "finished_at": 1798480680.9406416,
+        "operation": null,
+        "error": null,
+        "settings": {
+          "prompt": "Original cinematic island sunrise, soft piano and warm sustained strings, gentle uplifting instrumental progression, no vocals",
+          "seed": 614280,
+          "renderer": "ace-step-1.5-turbo",
+          "fps": null,
+          "length": null,
+          "seconds": 30,
+          "aspect": null,
+          "steps": null,
+          "width": null,
+          "height": null
+        },
+        "continued": false,
+        "runtime": {
+          "model_load_seconds": 3.554,
+          "render_seconds": 13.462,
+          "sample_rate": 48000,
+          "samples": 1440000,
+          "rms": 0.12752394378185272,
+          "peak_cuda_allocated_bytes": 12152267776
+        },
+        "renderer": "ace-step-1.5-turbo",
+        "elapsed": 31.383,
+        "sha256": "20cc953cdd8e4ee0fcaf6745380d77597ee7a756f8d546dbe6c66030775cea06",
+        "measured_ready_job_seconds": 31.383
+      },
+      {
+        "kind": "music",
+        "state": "completed",
+        "created_at": 1798480681.356774,
+        "started_at": 1798480681.3716698,
+        "finished_at": 1798480707.6797795,
+        "operation": null,
+        "error": null,
+        "settings": {
+          "prompt": "Original cinematic island sunrise, soft piano and warm sustained strings, gentle uplifting instrumental progression, no vocals",
+          "seed": 614281,
+          "renderer": "ace-step-1.5-turbo",
+          "fps": null,
+          "length": null,
+          "seconds": 10,
+          "aspect": null,
+          "steps": null,
+          "width": null,
+          "height": null
+        },
+        "continued": false,
+        "runtime": {
+          "model_load_seconds": 2.619,
+          "render_seconds": 9.949,
+          "sample_rate": 48000,
+          "samples": 480000,
+          "rms": 0.07608100771903992,
+          "peak_cuda_allocated_bytes": 10801474560
+        },
+        "renderer": "ace-step-1.5-turbo",
+        "elapsed": 26.308,
+        "sha256": "0d1f4aa3ee1f0cd43ffa54abafa757a85bfbe6ae97cf1f030f8973b1309e001c",
+        "measured_ready_job_seconds": 26.308
+      },
+      {
+        "kind": "music",
+        "state": "generating",
+        "created_at": 1798480708.9876065,
+        "started_at": 1798480709.0158722,
+        "finished_at": null,
+        "operation": "Decoding stereo audio",
+        "error": null,
+        "settings": {
+          "prompt": "Original cinematic island sunrise, soft piano and warm sustained strings, gentle uplifting instrumental progression, no vocals",
+          "seed": 614282,
+          "renderer": "ace-step-1.5-turbo",
+          "fps": null,
+          "length": null,
+          "seconds": 60,
+          "aspect": null,
+          "steps": null,
+          "width": null,
+          "height": null
+        },
+        "continued": false,
+        "renderer": "ace-step-1.5-turbo",
+        "sha256": "1dca10ba8ed5306a1682441c87e33d2d9e905b4f4d81badea6639778e30c3ddc",
+        "measured_ready_job_seconds": null
+      }
+    ]
+  },
+  "source": "Read-only recovery from the dedicated qualification queue. No host sample series recovered."
+}

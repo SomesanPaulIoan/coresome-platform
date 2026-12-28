@@ -1,0 +1,26 @@
+{
+  "effect.wav": {
+    "seconds": 12.0,
+    "peak": 0.53497314453125,
+    "rms": 0.052515070885419846,
+    "distinct_channels": true
+  },
+  "take-0.mp4": {
+    "frames": 49,
+    "fps": 24.0,
+    "width": 832,
+    "height": 468,
+    "mean_change": 2.657008223235607,
+    "min_change": 0.5224102139472961,
+    "max_change": 4.46141242980957
+  },
+  "take-1.mp4": {
+    "frames": 49,
+    "fps": 24.0,
+    "width": 832,
+    "height": 468,
+    "mean_change": 3.0132930676142373,
+    "min_change": 1.231680989265442,
+    "max_change": 5.694400787353516
+  }
+}

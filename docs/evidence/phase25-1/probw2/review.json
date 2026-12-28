@@ -1,0 +1,26 @@
+{
+  "effect.wav": {
+    "seconds": 12.0,
+    "peak": 0.514984130859375,
+    "rms": 0.07730156183242798,
+    "distinct_channels": true
+  },
+  "music10.wav": {
+    "seconds": 10.0,
+    "peak": 0.929962158203125,
+    "rms": 0.1278149038553238,
+    "distinct_channels": true
+  },
+  "music30.wav": {
+    "seconds": 30.0,
+    "peak": 0.929962158203125,
+    "rms": 0.126919224858284,
+    "distinct_channels": true
+  },
+  "music60.wav": {
+    "seconds": 60.0,
+    "peak": 0.929962158203125,
+    "rms": 0.10072013735771179,
+    "distinct_channels": true
+  }
+}

@@ -44,6 +44,34 @@ class Workspace(unittest.TestCase):
             self.assertIsNone(caps.catalog_workspace(*args, {}, True))
             self.assertIsNone(caps.catalog_workspace("wrong", *args[1:], dict(scope.caches), True))
 
+    def test_signed_acceptance_is_scoped_to_account_hardware_cache_and_release(self):
+        for scope, digest in caps.AUDIO_IMAGES.items():
+            contract = dict(template_id="comfyui-video", signature_required=True, sbom_required=True,
+                            driver_min="580.178.04", driver_max_exclusive="581.0.0",
+                            gpu_model="NVIDIA GeForce " + scope.gpu, registry_digest=digest,
+                            image_digest=digest if scope == caps.ESSENTIAL_4090 else scope.image_id,
+                            gpu_count=scope.count, cache_revisions=dict(scope.caches))
+            profile = dict(host=scope.host, model=scope.model_id, gpu_count=scope.count)
+            config = dict(creator_editor=dict(release=caps.EDITOR_RELEASE, acceptance=True,
+                          allow_account_ids=["qa"], profiles=[profile]))
+            args = (scope.host, scope.model_id, scope.count, contract)
+            self.assertIs(caps.editor_contract(config, "other", *args), contract)
+            grant = caps.editor_contract(config, "qa", *args)
+            spec = dict(model_id=scope.model_id, vcpus=scope.vcpus, memory_mb=scope.memory_mb,
+                        image_id=contract["image_digest"], gpu_uuids=list(range(scope.count)),
+                        model_cache_mounts=[dict(cache_id=n, revision=v) for n,v in grant["cache_revisions"].items()],
+                        template_qualification=grant)
+            app = caps.runtime_config(scope.host, spec)
+            self.assertIn("creator_effects", app)
+            self.assertIn("creator_music", app)
+            self.assertEqual(len(caps.workspace_models(scope.renderer, app)), 3 if scope in caps.PRO_WORKSPACES else 1)
+            self.assertEqual(caps.workspace_models(scope.renderer, {**app, "creator_editor": None}), (scope.renderer,))
+            spec["model_cache_mounts"] = spec["model_cache_mounts"][:len(scope.caches)]
+            degraded = caps.runtime_config(scope.host, spec)
+            self.assertNotIn("creator_effects", degraded)
+            self.assertNotIn("creator_music", degraded)
+            self.assertEqual(caps.workspace_models(scope.renderer, degraded), (scope.renderer,))
+
     def test_no_self_grants(self):
         self.assertEqual(caps.workspace_models(caps.WAN, {"creator_models": [caps.WAN,caps.A14B]}), (caps.WAN,))
         with self.assertRaises(ValueError):

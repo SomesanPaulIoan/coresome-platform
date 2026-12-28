@@ -1,0 +1,400 @@
+{
+  "suite": "phase251-high",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 8,
+    "memory_mb": 20480,
+    "storage_gb": 120
+  },
+  "model_id": "comfyui-video-wan22-ti2v-5b",
+  "model_cache_ids": [
+    "wan2.2-ti2v-5b",
+    "qwen3-0.6b",
+    "ace-step-1.5-turbo"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:dda9932d1ccb2484f9803c1ea324a9c1e13152dea348cc9bad153ec0f86b9278",
+  "image_id": "sha256:dda9932d1ccb2484f9803c1ea324a9c1e13152dea348cc9bad153ec0f86b9278",
+  "provisioning_seconds": 92.354,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "workload": {
+    "runs": [
+      {
+        "renderer": "wan22-ti2v-5b",
+        "before_mib": [
+          396
+        ],
+        "states": [
+          "generating",
+          "encoding",
+          "completed"
+        ],
+        "phases": [
+          [
+            "generating",
+            0.072
+          ],
+          [
+            "encoding",
+            31.807
+          ],
+          [
+            "completed",
+            33.472
+          ]
+        ],
+        "prompt": "Photorealistic aerial travel cinematography. One smooth unbroken forward glide above a crystal clear turquoise lagoon toward the tip of a lush tropical island at sunrise. On the right, a crescent of pristine white sand curves into the distance below dense green coconut palms. On the left, tiny ripples in the transparent water catch warm gold reflections. Fine white surf washes gently ashore. Low peach sunlight from the right grazes the palm canopy. Stable level horizon in the upper third, constant speed, natural parallax, fine realistic ocean textures, subtle film color.",
+        "seed": 614275,
+        "frames": 49,
+        "fps": 24,
+        "conditioned": false,
+        "sha256": "90201912f57c5f3da173423e010e7cf6333c64f107ac75ecd30ca21a94205912",
+        "validated": true,
+        "after_mib": [
+          15708
+        ],
+        "peak_mib_c_w": [
+          [
+            23164.0,
+            59.0,
+            328.1
+          ]
+        ],
+        "elapsed": 33.615
+      },
+      {
+        "renderer": "wan22-ti2v-5b",
+        "before_mib": [
+          15708
+        ],
+        "states": [
+          "preparing",
+          "generating",
+          "encoding",
+          "completed"
+        ],
+        "phases": [
+          [
+            "Preparing model",
+            0.087
+          ],
+          [
+            "generating",
+            0.921
+          ],
+          [
+            "encoding",
+            24.342
+          ],
+          [
+            "completed",
+            26.006
+          ]
+        ],
+        "prompt": "Continue gliding forward along this same tropical coast towards clear turquoise water. Stable horizon, matching golden light and camera speed.",
+        "seed": 614276,
+        "frames": 49,
+        "fps": 24,
+        "conditioned": true,
+        "sha256": "229d8e14e8250b1a2e0aaa7f925ba0b303f788d6ac03850ade6dac401c122bba",
+        "validated": true,
+        "after_mib": [
+          16540
+        ],
+        "peak_mib_c_w": [
+          [
+            23036.0,
+            63.0,
+            326.73
+          ]
+        ],
+        "elapsed": 26.129
+      },
+      {
+        "renderer": "effect",
+        "before_mib": [
+          16540
+        ],
+        "states": [
+          "preparing",
+          "generating",
+          "completed"
+        ],
+        "phases": [
+          [
+            "Releasing resources",
+            0.072
+          ],
+          [
+            "Preparing model",
+            0.905
+          ],
+          [
+            "Loading weights",
+            1.739
+          ],
+          [
+            "Synthesizing sound",
+            8.41
+          ],
+          [
+            "completed",
+            9.244
+          ]
+        ],
+        "prompt": "Gentle ocean surf rolling onto warm sand",
+        "seed": 614277,
+        "runtime": {
+          "layers": {
+            "ocean surf": 1.0
+          },
+          "samples": 576000,
+          "sample_rate": 48000,
+          "rms": 0.08158775418996811,
+          "tone": 0.9437,
+          "pace": 0.8988,
+          "planner_seconds": 6.71,
+          "render_seconds": 0.214
+        },
+        "sha256": "9b5b316fe4c3125bd9c9ef9762e68f9d60516a83253247fa00194e5639c69c7f",
+        "validated": true,
+        "after_mib": [
+          572
+        ],
+        "peak_mib_c_w": [
+          [
+            16540.0,
+            43.0,
+            75.44
+          ]
+        ],
+        "elapsed": 9.3
+      },
+      {
+        "renderer": "music30",
+        "before_mib": [
+          572
+        ],
+        "states": [
+          "generating",
+          "completed"
+        ],
+        "phases": [
+          [
+            "Preparing model",
+            0.07
+          ],
+          [
+            "Verifying weights",
+            1.736
+          ],
+          [
+            "Loading weights",
+            14.243
+          ],
+          [
+            "Encoding prompt and references",
+            18.411
+          ],
+          [
+            "Generating music",
+            24.255
+          ],
+          [
+            "Decoding stereo audio",
+            25.088
+          ],
+          [
+            "completed",
+            26.755
+          ]
+        ],
+        "prompt": "Original cinematic island sunrise, soft piano and warm sustained strings, gentle uplifting instrumental progression, no vocals",
+        "seed": 614278,
+        "runtime": {
+          "model_load_seconds": 3.771,
+          "render_seconds": 11.102,
+          "sample_rate": 48000,
+          "samples": 1440000,
+          "rms": 0.0874158963561058,
+          "peak_cuda_allocated_bytes": 12150825984
+        },
+        "sha256": "d7911a785a72fada7da9ec4d54a75376023d9d3d3a57cab68a1faa8bd4ff5da1",
+        "validated": true,
+        "after_mib": [
+          572
+        ],
+        "peak_mib_c_w": [
+          [
+            14167.0,
+            44.0,
+            145.0
+          ]
+        ],
+        "elapsed": 26.847
+      },
+      {
+        "renderer": "music10",
+        "before_mib": [
+          572
+        ],
+        "states": [
+          "generating",
+          "completed"
+        ],
+        "phases": [
+          [
+            "Preparing model",
+            0.072
+          ],
+          [
+            "Verifying weights",
+            1.742
+          ],
+          [
+            "Loading weights",
+            14.248
+          ],
+          [
+            "Encoding prompt and references",
+            17.592
+          ],
+          [
+            "Generating music",
+            20.095
+          ],
+          [
+            "Decoding stereo audio",
+            21.762
+          ],
+          [
+            "completed",
+            23.427
+          ]
+        ],
+        "prompt": "Original cinematic island sunrise, soft piano and warm sustained strings, gentle uplifting instrumental progression, no vocals",
+        "seed": 614279,
+        "runtime": {
+          "model_load_seconds": 3.148,
+          "render_seconds": 7.384,
+          "sample_rate": 48000,
+          "samples": 480000,
+          "rms": 0.08707105368375778,
+          "peak_cuda_allocated_bytes": 10798935040
+        },
+        "sha256": "3a8b9c59450e0bd83f6018a6f7edba64705fd48d28a52c9909ef934e77d254a1",
+        "validated": true,
+        "after_mib": [
+          572
+        ],
+        "peak_mib_c_w": [
+          [
+            11839.0,
+            40.0,
+            100.7
+          ]
+        ],
+        "elapsed": 23.478
+      },
+      {
+        "renderer": "music60",
+        "before_mib": [
+          572
+        ],
+        "states": [
+          "generating",
+          "completed"
+        ],
+        "phases": [
+          [
+            "Preparing model",
+            0.069
+          ],
+          [
+            "Verifying weights",
+            1.736
+          ],
+          [
+            "Loading weights",
+            14.254
+          ],
+          [
+            "Encoding prompt and references",
+            17.586
+          ],
+          [
+            "Generating music",
+            27.606
+          ],
+          [
+            "Decoding stereo audio",
+            28.452
+          ],
+          [
+            "completed",
+            30.118
+          ]
+        ],
+        "prompt": "Original cinematic island sunrise, soft piano and warm sustained strings, gentle uplifting instrumental progression, no vocals",
+        "seed": 614280,
+        "runtime": {
+          "model_load_seconds": 3.155,
+          "render_seconds": 14.861,
+          "sample_rate": 48000,
+          "samples": 2880000,
+          "rms": 0.12563224136829376,
+          "peak_cuda_allocated_bytes": 14180768768
+        },
+        "sha256": "6b27688aa0831ff104c89410b58149d921192407ffc654d452cfe9051ef1e07e",
+        "validated": true,
+        "after_mib": [
+          572
+        ],
+        "peak_mib_c_w": [
+          [
+            17525.0,
+            49.0,
+            182.03
+          ]
+        ],
+        "elapsed": 30.212
+      }
+    ],
+    "peak_bytes": 8453029888,
+    "helpers": {
+      "creator_storyboard.py": "1078609425226e552c5dd67f70b1decbe2cb9c3a9938464ad98b50ea548c042c",
+      "creator_wan_i2v.py": "c72b577dcf357ffac96319a522f03c03739d82462d408d64bc694663da808eb6",
+      "creator_media.py": "26d28881d8880ce54f400f48fc609e7298a09dbd6e53cfea26cbe9cd50b541ee",
+      "creator_timeline.py": "975f8530efd287baf81dc89f682f3048ede30d8d8d07e83a70b8aa648ec637b7",
+      "creator_qwen_image.py": "897ee22934a79593711bb7be7c50f0c02fefbe4aea594d6e8320cf581235462f",
+      "creator_storyboard_cpu.py": "83be3b3bb742ec10e2976388594c3c7b6f138f06c6dbb1d1f4970bb59ae45d5d",
+      "creator_narration.py": "0f12def56d802473f88fb413dc518a0325dfce739642e0dc87afbaad18747213",
+      "creator_portability.py": "f0955a48f348aad580ec7e102fe4306d07cf56e53ce70cd934ea42cd203fbf9e",
+      "creator_queue.py": "d52bdf28448f114d25653bff22dcf28e7f3066eb9d8b84f7f8a2fe5e02b7ee2a",
+      "creator_a14b.py": "ab091963199e6de2814843ad0a5f039a7babee98877b4e61e67f8ae18260199c",
+      "creator_capabilities.py": "70b3a0f34292b2e3d6f7865d8f92689c00af878e5d9e4e6676cd470613d016ef",
+      "creator_effects.py": "375643fc92b376d139408c975853c2b66d2a71ba4bef1153b4fce54f81db6f9e",
+      "creator_music.py": "4bd7a38534c1fad1a219f86bc9a6fb0101ea5a6e56c754114c68a1ffa5641b5b",
+      "application_server.py": "7400f1fae82e9e77b7de436918c7615c8a931a6163416abde6e3c5bb00c9dd42"
+    }
+  },
+  "terminated": true,
+  "cache_revisions": {
+    "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76"
+  },
+  "ready_seconds": 170.49657034873962,
+  "rate_usd": 0.35,
+  "equivalent_usd": 0.016576,
+  "customer_charge_usd": 0,
+  "exact_gpu_scope": true,
+  "closed_intervals": 1
+}

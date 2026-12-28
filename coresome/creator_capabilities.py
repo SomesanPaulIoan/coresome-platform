@@ -340,10 +340,18 @@ def model_controls(primary, model):
 
 # Additional renderer grants are made only on a specific verified StudioScope.
 # A matching GPU count or the mere presence of weights never grants access.
-SWITCHING_RELEASES: dict[StudioScope, tuple[str, ...]] = {}
-MUSIC_RELEASES: dict[StudioScope, tuple[str, str, str]] = {}
-MUSIC_SECONDS: dict[str, tuple[int, ...]] = {}
-EFFECT_RELEASES: dict[StudioScope, tuple[str, str, str]] = {}
+# Only an operator-approved, signed acceptance contract can unlock these profiles.
+# The same GPU count on another host, an older deployment or the six-card offer cannot.
+PRO_WORKSPACES = tuple(s for s in VIDEO_SCOPES if (s.host, s.renderer, s.count) in (
+    ("rig2", A14B, 4), ("rig3", A14B_BLACKWELL[5], 5)))
+SWITCHING_RELEASES = {s: (creator_wan_i2v.MODEL, WAN) for s in PRO_WORKSPACES}
+ESSENTIAL_4090 = next(s for s in VIDEO_SCOPES if s.renderer == WAN and s.host == "rig2")
+AUDIO_IMAGES = {**{s: s.registry_digest for s in PRO_WORKSPACES}, ESSENTIAL_4090: VOICE_IMAGE}
+MUSIC_RELEASES = {s: ("ace-step-1.5-turbo", "371bb1680f8c88d8c1083f6ffb6330d3d55bff76", image)
+                  for s, image in AUDIO_IMAGES.items()}
+MUSIC_SECONDS = {s.renderer: (10, 30, 60) for s in AUDIO_IMAGES}
+EFFECT_RELEASES = {s: ("qwen3-0.6b", "c1899de289a04d12100db370d81485cdf75e47ca", image)
+                   for s, image in AUDIO_IMAGES.items()}
 CACHE_BYTES = {WAN_CACHE[0]: 18144966705, A14B_CACHE: 28841662582, I2V_WEIGHTS[0]: 35579207879}
 
 
@@ -352,7 +360,7 @@ def workspace_models(primary, config):
     if scope is None:
         raise ValueError("This Studio runtime has no qualified video profile.")
     extra = SWITCHING_RELEASES.get(scope, ())
-    if config.get("creator_models") != list((primary, *extra)):
+    if config.get("creator_editor") != EDITOR_RELEASE or config.get("creator_models") != list((primary, *extra)):
         return (primary,)
     return (primary, *extra)
 

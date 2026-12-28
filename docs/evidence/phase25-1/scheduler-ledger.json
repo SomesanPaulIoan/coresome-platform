@@ -1,0 +1,98 @@
+{
+  "samples": [
+    {
+      "label": "probw",
+      "gpu": "RTX 5080",
+      "count": 5,
+      "rate_usd": 1.35,
+      "ready_seconds": 114.33193039894104,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.042874
+    },
+    {
+      "label": "high",
+      "gpu": "RTX 4090",
+      "count": 1,
+      "rate_usd": 0.35,
+      "ready_seconds": 170.49657034873962,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.016576
+    },
+    {
+      "label": "bw",
+      "gpu": "RTX 5080",
+      "count": 1,
+      "rate_usd": 0.27,
+      "ready_seconds": 185.0814561843872,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.013881
+    },
+    {
+      "label": "super",
+      "gpu": "RTX 4080 SUPER",
+      "count": 1,
+      "rate_usd": 0.2,
+      "ready_seconds": 139.1484317779541,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.00773
+    },
+    {
+      "label": "proada",
+      "gpu": "RTX 4090",
+      "count": 4,
+      "rate_usd": 1.4,
+      "ready_seconds": 651.3085300922394,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.253287
+    },
+    {
+      "label": "super",
+      "gpu": "RTX 4080 SUPER",
+      "count": 1,
+      "rate_usd": 0.2,
+      "ready_seconds": 23.67867088317871,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.001315
+    },
+    {
+      "label": "probw",
+      "gpu": "RTX 5080",
+      "count": 5,
+      "rate_usd": 1.35,
+      "ready_seconds": 786.504065990448,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.294939
+    },
+    {
+      "label": "ada",
+      "gpu": "RTX 4080",
+      "count": 1,
+      "rate_usd": 0.18,
+      "ready_seconds": 105.78727555274963,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.005289
+    },
+    {
+      "label": "super",
+      "gpu": "RTX 4080 SUPER",
+      "count": 1,
+      "rate_usd": 0.2,
+      "ready_seconds": 96.36064791679382,
+      "closed": true,
+      "terminated": true,
+      "equivalent_usd": 0.005353
+    }
+  ],
+  "total_ready_seconds": 2272.6975791454315,
+  "equivalent_usd": 0.641246,
+  "actual_customer_spending_usd": 0,
+  "scope": "Dedicated internal scheduler trials. Browser credit reconciled separately."
+}

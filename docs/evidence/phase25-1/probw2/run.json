@@ -1,0 +1,420 @@
+{
+  "suite": "phase251-probw",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 5,
+  "requested_resources": {
+    "vcpus": 35,
+    "memory_mb": 81920,
+    "storage_gb": 880
+  },
+  "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+  "model_cache_ids": [
+    "wan2.2-ti2v-5b",
+    "wan2.2-t2v-a14b-fp8",
+    "wan2.2-i2v-a14b-fp8",
+    "qwen3-0.6b",
+    "ace-step-1.5-turbo"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+  "provisioning_seconds": 116.659,
+  "unrelated_miners_verified": 1,
+  "power_limits_unchanged": true,
+  "workload": {
+    "runs": [
+      {
+        "renderer": "effect",
+        "before_mib": [
+          272,
+          272,
+          272,
+          272,
+          272
+        ],
+        "states": [
+          "generating",
+          "completed"
+        ],
+        "phases": [
+          [
+            "Preparing model",
+            0.162
+          ],
+          [
+            "Loading weights",
+            1.9
+          ],
+          [
+            "Synthesizing sound",
+            7.18
+          ],
+          [
+            "completed",
+            8.934
+          ]
+        ],
+        "prompt": "Gentle ocean surf rolling onto warm sand",
+        "seed": 614275,
+        "runtime": {
+          "layers": {
+            "ocean surf": 1.0
+          },
+          "samples": 576000,
+          "sample_rate": 48000,
+          "rms": 0.07731485366821289,
+          "tone": 0.9437,
+          "pace": 0.8988,
+          "planner_seconds": 6.649,
+          "render_seconds": 0.216
+        },
+        "sha256": "ea44539b28ddee209365175ede3c433df293f16f05be836bcde14ef94fb74822",
+        "validated": true,
+        "after_mib": [
+          272,
+          272,
+          272,
+          272,
+          272
+        ],
+        "peak_mib_c_w": [
+          [
+            272.0,
+            44.0,
+            39.81
+          ],
+          [
+            272.0,
+            42.0,
+            43.0
+          ],
+          [
+            272.0,
+            41.0,
+            39.32
+          ],
+          [
+            272.0,
+            41.0,
+            43.3
+          ],
+          [
+            272.0,
+            46.0,
+            36.38
+          ]
+        ],
+        "elapsed": 9.034
+      },
+      {
+        "renderer": "music30",
+        "before_mib": [
+          272,
+          272,
+          272,
+          272,
+          272
+        ],
+        "states": [
+          "generating",
+          "completed"
+        ],
+        "phases": [
+          [
+            "Preparing model",
+            0.178
+          ],
+          [
+            "Verifying weights",
+            1.935
+          ],
+          [
+            "Loading weights",
+            14.275
+          ],
+          [
+            "Encoding prompt and references",
+            16.255
+          ],
+          [
+            "Generating music",
+            23.448
+          ],
+          [
+            "Decoding stereo audio",
+            25.425
+          ],
+          [
+            "completed",
+            29.243
+          ]
+        ],
+        "prompt": "Original cinematic island sunrise, soft piano and warm sustained strings, gentle uplifting instrumental progression, no vocals",
+        "seed": 614276,
+        "runtime": {
+          "model_load_seconds": 2.425,
+          "render_seconds": 12.219,
+          "sample_rate": 48000,
+          "samples": 1440000,
+          "rms": 0.12693141400814056,
+          "peak_cuda_allocated_bytes": 12152267776
+        },
+        "sha256": "c360e0b0910b7473d0675d51c73ad3cd6580669c8f57b4b3b54b41e214fce550",
+        "validated": true,
+        "after_mib": [
+          272,
+          272,
+          272,
+          272,
+          272
+        ],
+        "peak_mib_c_w": [
+          [
+            13927.0,
+            51.0,
+            98.2
+          ],
+          [
+            272.0,
+            41.0,
+            35.92
+          ],
+          [
+            272.0,
+            41.0,
+            35.31
+          ],
+          [
+            272.0,
+            40.0,
+            42.89
+          ],
+          [
+            272.0,
+            44.0,
+            35.49
+          ]
+        ],
+        "elapsed": 29.558
+      },
+      {
+        "renderer": "music10",
+        "before_mib": [
+          272,
+          272,
+          272,
+          272,
+          272
+        ],
+        "states": [
+          "generating",
+          "completed"
+        ],
+        "phases": [
+          [
+            "Preparing model",
+            0.489
+          ],
+          [
+            "Verifying weights",
+            1.582
+          ],
+          [
+            "Loading weights",
+            14.6
+          ],
+          [
+            "Encoding prompt and references",
+            17.552
+          ],
+          [
+            "Generating music",
+            20.526
+          ],
+          [
+            "Decoding stereo audio",
+            23.896
+          ],
+          [
+            "completed",
+            25.729
+          ]
+        ],
+        "prompt": "Original cinematic island sunrise, soft piano and warm sustained strings, gentle uplifting instrumental progression, no vocals",
+        "seed": 614277,
+        "runtime": {
+          "model_load_seconds": 2.425,
+          "render_seconds": 9.056,
+          "sample_rate": 48000,
+          "samples": 480000,
+          "rms": 0.12782783806324005,
+          "peak_cuda_allocated_bytes": 10801474560
+        },
+        "sha256": "72572e4e19cd602bba3d8fdc2b7bf68a251193f8cbb3955a4609ada030fdce26",
+        "validated": true,
+        "after_mib": [
+          272,
+          272,
+          272,
+          272,
+          272
+        ],
+        "peak_mib_c_w": [
+          [
+            11355.0,
+            49.0,
+            77.96
+          ],
+          [
+            272.0,
+            41.0,
+            17.42
+          ],
+          [
+            272.0,
+            39.0,
+            11.26
+          ],
+          [
+            272.0,
+            38.0,
+            15.3
+          ],
+          [
+            272.0,
+            42.0,
+            15.21
+          ]
+        ],
+        "elapsed": 25.87
+      },
+      {
+        "renderer": "music60",
+        "before_mib": [
+          272,
+          272,
+          272,
+          272,
+          272
+        ],
+        "states": [
+          "generating",
+          "completed"
+        ],
+        "phases": [
+          [
+            "Preparing model",
+            0.362
+          ],
+          [
+            "Verifying weights",
+            1.347
+          ],
+          [
+            "Loading weights",
+            14.673
+          ],
+          [
+            "Encoding prompt and references",
+            17.63
+          ],
+          [
+            "Generating music",
+            28.729
+          ],
+          [
+            "Decoding stereo audio",
+            32.856
+          ],
+          [
+            "completed",
+            36.68
+          ]
+        ],
+        "prompt": "Original cinematic island sunrise, soft piano and warm sustained strings, gentle uplifting instrumental progression, no vocals",
+        "seed": 614278,
+        "runtime": {
+          "model_load_seconds": 2.425,
+          "render_seconds": 20.075,
+          "sample_rate": 48000,
+          "samples": 2880000,
+          "rms": 0.10073185712099075,
+          "peak_cuda_allocated_bytes": 13411177984
+        },
+        "sha256": "ec34490f20895211fa19ff41fe187fe6b2d55a2e43aad10bbf791a9bc9854540",
+        "validated": true,
+        "after_mib": [
+          272,
+          272,
+          272,
+          272,
+          272
+        ],
+        "peak_mib_c_w": [
+          [
+            14371.0,
+            59.0,
+            116.37
+          ],
+          [
+            272.0,
+            41.0,
+            17.43
+          ],
+          [
+            272.0,
+            39.0,
+            11.41
+          ],
+          [
+            272.0,
+            38.0,
+            16.62
+          ],
+          [
+            272.0,
+            43.0,
+            15.47
+          ]
+        ],
+        "elapsed": 36.834
+      }
+    ],
+    "peak_bytes": 11695894528,
+    "helpers": {
+      "creator_storyboard.py": "1078609425226e552c5dd67f70b1decbe2cb9c3a9938464ad98b50ea548c042c",
+      "creator_wan_i2v.py": "c72b577dcf357ffac96319a522f03c03739d82462d408d64bc694663da808eb6",
+      "creator_media.py": "26d28881d8880ce54f400f48fc609e7298a09dbd6e53cfea26cbe9cd50b541ee",
+      "creator_timeline.py": "975f8530efd287baf81dc89f682f3048ede30d8d8d07e83a70b8aa648ec637b7",
+      "creator_qwen_image.py": "897ee22934a79593711bb7be7c50f0c02fefbe4aea594d6e8320cf581235462f",
+      "creator_storyboard_cpu.py": "83be3b3bb742ec10e2976388594c3c7b6f138f06c6dbb1d1f4970bb59ae45d5d",
+      "creator_narration.py": "0f12def56d802473f88fb413dc518a0325dfce739642e0dc87afbaad18747213",
+      "creator_portability.py": "f0955a48f348aad580ec7e102fe4306d07cf56e53ce70cd934ea42cd203fbf9e",
+      "creator_queue.py": "d52bdf28448f114d25653bff22dcf28e7f3066eb9d8b84f7f8a2fe5e02b7ee2a",
+      "creator_a14b.py": "ab091963199e6de2814843ad0a5f039a7babee98877b4e61e67f8ae18260199c",
+      "creator_capabilities.py": "70b3a0f34292b2e3d6f7865d8f92689c00af878e5d9e4e6676cd470613d016ef",
+      "creator_effects.py": "375643fc92b376d139408c975853c2b66d2a71ba4bef1153b4fce54f81db6f9e",
+      "creator_music.py": "4bd7a38534c1fad1a219f86bc9a6fb0101ea5a6e56c754114c68a1ffa5641b5b",
+      "application_server.py": "7400f1fae82e9e77b7de436918c7615c8a931a6163416abde6e3c5bb00c9dd42"
+    }
+  },
+  "terminated": true,
+  "cache_revisions": {
+    "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76"
+  },
+  "ready_seconds": 114.33193039894104,
+  "rate_usd": 1.35,
+  "equivalent_usd": 0.042874,
+  "customer_charge_usd": 0,
+  "exact_gpu_scope": true,
+  "closed_intervals": 1
+}

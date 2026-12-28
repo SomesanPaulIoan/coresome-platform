@@ -28,7 +28,7 @@ PROFILES = {
 }
 
 PROGRAM = CHECK.split('assert meta()')[0] + '''
-import wave, traceback
+import wave
 with tempfile.TemporaryDirectory(dir="/workspace", prefix="verify-") as work:
     root = Path(work)
     for name, code in helpers.items():
@@ -182,10 +182,12 @@ def run(label, output, audio_only=False):
         with tempfile.TemporaryDirectory() as work:
             key=Path(work)/"key"
             subprocess.run(["ssh-keygen","-q","-t","ed25519","-N","","-f",str(key)],check=True)
+            repo,digest=(("activation/creator-narration",caps.VOICE_IMAGE) if label=="high" else
+                         ("phase20/comfyui-remediated",caps.WAN_IMAGE))
             result=qualify_case(bridge,Path.home()/".ssh/pcg-rig-audit-ed25519",key,key.with_suffix(".pub").read_text().strip(),
-              image_ref="100.106.202.56:9500/phase20/comfyui-remediated@"+caps.WAN_IMAGE,
-              image_id=caps.CLASSIC_CREATIVE_IMAGE if rig=="rig3" else caps.WAN_IMAGE,
-              registry_digest=caps.WAN_IMAGE,template_id="comfyui-video",template_version="phase5s",cuda_version="12.8",
+              image_ref=f"100.106.202.56:9500/{repo}@{digest}",
+              image_id=caps.CLASSIC_CREATIVE_IMAGE if rig=="rig3" else digest,
+              registry_digest=digest,template_id="comfyui-video",template_version="phase5s",cuda_version="12.8",
               suite="phase251-"+label,rig=rig,gpu_models=["NVIDIA GeForce "+gpu],gpu_count=count,
               model_id=caps.WAN_SCOPE if count==1 else caps.A14B_SCOPE,model_cache_ids=list(pins),model_cache_revisions=pins,
               custom_script=script,workload_timeout_s=timeout)
