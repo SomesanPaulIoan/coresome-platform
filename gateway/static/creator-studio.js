@@ -511,6 +511,18 @@
       return { set, get: () => stored, fit: () => fit.value, busy: () => busy };
     }
 
+    function importedDelivery(job) {
+      // Older project summaries omit "imported" but retain the null completion
+      // time. An imported MP4 has no local sequence of clips to extend.
+      return job.kind === "assembly" && (job.imported || job.finished_at === null);
+    }
+
+    function deliveryLabel(job) {
+      if (importedDelivery(job)) return "Imported MP4";
+      if (job.imported) return "Imported clip";
+      return new Date(job.finished_at * 1000).toLocaleString();
+    }
+
     function preview(job) {
       if (!job?.output || job.id === selectedPreview) return;
       selectedPreview = job.id;
@@ -536,7 +548,7 @@
           (settings.width !== output.width || settings.height !== output.height ? ` · Crop ${output.width} × ${output.height}` : "") :
           `${job.kind === "ambient" ? "Looped output" : "Output"} · ${output.width} × ${output.height}`), node("span", clipSeconds(output.frames, output.fps)),
         node("span", `${output.frames} frames · ${output.fps} fps`), node("span", bytes(output.bytes)),
-        node("span", job.imported ? "Imported clip" : new Date(job.finished_at * 1000).toLocaleString()),
+        node("span", deliveryLabel(job)),
       );
       const download = node("a", "Download MP4");
       download.href = media(output.url, true);
@@ -555,7 +567,7 @@
           actions.push(link);
         }
       }
-      if (caps.video_extension && (job.kind === "video" || (job.kind === "assembly" && !job.imported))) {
+      if (caps.video_extension && (job.kind === "video" || (job.kind === "assembly" && !importedDelivery(job)))) {
         actions.push(button("Extend video", (event) => void action(event.currentTarget, () => openExtension(job, false)), "primary"));
         if (settings.extension_sequence) {
           actions.push(button("Regenerate extension", (event) => void action(event.currentTarget, () => openExtension(job, true))));
@@ -1070,7 +1082,7 @@
       const exportList = $("creator-exports");
       const exportId = exportList.value;
       exportList.replaceChildren(option("", "Choose a video to preview"), ...exports.map((job) =>
-        option(job.id, new Date(job.finished_at * 1000).toLocaleString())));
+        option(job.id, deliveryLabel(job))));
       if (exports.some((job) => job.id === exportId)) exportList.value = exportId;
       show($("creator-exports-wrap"), Boolean(exports.length));
       $("creator-regenerate-scene").textContent = shot.job?.output ? "Regenerate scene" : "Generate selected scene";

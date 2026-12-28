@@ -19,7 +19,7 @@ for(const width of [390,1440]){
  await page.route("**/*",route=>{
   const req=route.request(),u=new URL(req.url()),p=u.pathname.slice(base.length+1),send=json=>route.fulfill({json});
   if(u.origin!=="http://localhost")return route.abort();
-  if(p.endsWith("/meta"))return send({kind:"comfyui",name:"Creator Studio",profile:"video",creator_studio:{...options,project_portability:true},
+  if(p.endsWith("/meta"))return send({kind:"comfyui",name:"Creator Studio",profile:"video",creator_studio:{...options,project_portability:true,video_extension:true},
    selected_model_id:"wan22-t2v-a14b-fp8",upstream_healthy:true,workflows:["text_to_video"],models:[{id:"wan22-t2v-a14b-fp8",name:options.name,state:"ready",workflows:["text_to_video"]}]});
   if(p.endsWith("/queue"))return send({jobs:[],projects:[]});
   if(p.endsWith("/storyboard/validate")){
@@ -33,7 +33,10 @@ validate(json.load(sys.stdin),8,[3.0625])`],{input:JSON.stringify(data)});
    project={...req.postDataJSON(),id:"first-light",version:1};return send(project);
   }
   if(p.endsWith("/projects/first-light"))return send(project);
-  if(p.endsWith("/projects/copy"))return send({...project,id:"copy"});
+  if(p.endsWith("/projects/copy"))return send({...project,id:"copy",exports:[
+    {id:"imported",kind:"assembly",finished_at:null,settings:{title:"Prior delivery"},
+     output:{width:832,height:468,frames:49,fps:16,bytes:1024,url:"api/creator/media/imported/video",filename:"delivery.mp4"}}
+   ]});
   if(p.endsWith("/uploads/init"))return send({offset:0});
   if(p.includes("/uploads/") && req.method()==="PUT")return send({offset:72,finalized:true,entry:{name:"scene.csproject"}});
   if(p.includes("/portable/")){
@@ -74,6 +77,11 @@ validate(json.load(sys.stdin),8,[3.0625])`],{input:JSON.stringify(data)});
  assert.deepEqual(calls,["prepare","export","inspect"]);
  await $("transfer-confirm").click();
  await expect.poll(()=>calls.join("/")).toBe("prepare/export/inspect/import");
+ await expect($("exports").locator('option[value="imported"]')).toHaveText("Imported MP4");
+ await page.locator("#audio-tool").click();
+ await $("exports").selectOption("imported");
+ await expect($("preview-details")).toContainText("Imported MP4");
+ await expect($("preview-actions").getByRole("button",{name:"Extend video"})).toHaveCount(0);
  assert.deepEqual(problems,[]);
  await page.close();
  console.log(width,"px, eight storyboard shots and explicit import confirmation passed");
