@@ -20,6 +20,12 @@ Open Creator Studio on the ready instance. Use **Projects** to find a saved proj
 4. Choose **Generate next scene** in the monitor, a clip's inspector or its media card. Check the suggested compatible model, handoff image and duration. Describe the next action. Use continuous movement to preserve a shot, a new angle for a cut, or story continuation to keep the setting. Independent scene starts without the reference. Review the join for motion and identity changes.
 5. For a sequence, use **Storyboard** to draft a plan with the included CPU. Edit the prompts and durations. Review the generation estimate before approving scenes. A multi-scene plan combines separate takes.
 
+## Continue a shot
+
+Select the last clip in the preview, inspector or Media and choose **Generate next scene**. For continuous movement, choose an image-conditioned model, check the last-frame thumbnail and describe how the camera and subject should move. The first frame can serve as an alternate reference. The reference comes from the source take. Trimming a clip changes the edit, so check the thumbnail before spending generation time.
+
+On a workspace that lists all three models, start with Wan T2V-A14B, continue with I2V-A14B and choose TI2V 5B for a later shot. The engines work one at a time. Monitor **Queue** for preparation, weight loading, denoising and encoding. Cancel there if needed. Keep the tab open for preview or return to the same project later. Source clips remain available in **Media**. Each scene is a separate generation. A long edit may contain many short scenes.
+
 ## Edit, mix and deliver
 
 Drag a video onto the timeline or select **Add to timeline**. Click the ruler to seek. Drag clip edges to trim. Drag the middle to move a clip. Hold Alt to bypass snapping. Use the inspector for exact start, duration and source offset. Set a cross dissolve on the incoming clip for a gradual blend. With no overlap, the cut is immediate. Ripple delete closes space on the affected track. Removing a timeline item keeps the source.
@@ -36,6 +42,10 @@ Drag a video onto the timeline or select **Add to timeline**. Click the ruler to
 Import authorized files through **Media** or browse workspace inputs. MP4 import reads the video track. Add sound separately. Use **Add logo** on a transparent PNG, then set the position, scale and opacity. Check the **Safe area** guide. Add a title or a caption and adjust timing, size, color, position and fades.
 
 In **Audio**, select an available narration voice and language, preview the voice, enter the narration and request captions if needed. If **Generate soundtrack** is available, describe an original instrumental, choose mood, genre, energy and length, and optionally set a seed. Find the generated WAV in **Media**. Matching a shorter selection trims the available track. It does not extend it. Otherwise import a licensed recording. Use separate tracks for music, narration, ambience and effects. Adjust gain, trim, fades, solo and mute. Enable looping only when repetition is intended. Listen to the finished mix as well as the preview.
+
+For a separate effect, open **Audio** and choose **Generate sound effect** where offered. Describe the sound, set intensity and choose 1 to 60 seconds. Try “gentle ocean surf rolling onto warm sand.” The local language model directs a synthesizer with the sound families listed in the panel. It cannot reproduce arbitrary recordings. Preview the WAV in **Media**. Choose **Add as ambience** for a continuous bed or **Add audio** for a spot effect. Generate another take with a different seed to compare alternatives.
+
+To crossfade, overlap two audio clips and set a fade-out on the earlier clip and a matching fade-in on the later one. Set **Clip gain** before increasing the whole track. Use the waveform to find the start of speech. Leave headroom for peaks when mixing several sources. For video, select the incoming clip and enter the cross dissolve length in timeline frames. Zero gives a cut.
 
 Choose **Export MP4**. Name the file, choose the aspect, output size, quality, frame rate and caption burn-in. Larger output dimensions resize the source. Increasing playback fps adds no generated action. Queue the export and check the completed MP4 and any separate SRT or VTT files. Check the start, every join, the final words and the last frame before delivery.
 

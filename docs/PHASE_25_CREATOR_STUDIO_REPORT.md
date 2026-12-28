@@ -1,5 +1,11 @@
 # Creator Studio release report
 
+## December 28 production follow-up
+
+See the [current release decision and requirements matrix](PHASE_25_1_ACCEPTANCE.md). The follow-up started from `fac52679a9fc93a9278cdc10e930fb2a5cc5149e`. Production browser acceptance created a complete 32.33-second film in one signed Pro rental. [First Light provenance](evidence/phase25-1/first-light.json) records the prompts, eight conditioned handoffs, original audio, inputs, output hash and metered time. Read the [customer guide](CREATOR_STUDIO_EDITOR.md) for the controls available on an eligible rental.
+
+## Original Phase 25 release record
+
 28 December 2026 · Founding Beta · **Partial release**
 
 The [two-product deployment page](https://coresome.eu/apps/video) and applicable public guides are live. The authenticated Essential lifecycle passed on the installed Studio version. The multitrack editor, commercial metadata changes, cross-model queue and music integration are source candidates. They have not replaced the production workspace runtime. The mandatory all-in-one customer film and its full production screen recording remain outstanding.

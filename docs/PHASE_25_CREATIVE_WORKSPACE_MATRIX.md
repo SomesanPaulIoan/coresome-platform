@@ -1,5 +1,26 @@
 # Creator Studio hardware and model matrix
 
+## December 28, 2026 verification update
+
+This update covers the signed, account-restricted acceptance deployment. Earlier measurements and release decisions below remain a record of the preceding build. See the [current requirements and release decision](PHASE_25_1_ACCEPTANCE.md).
+
+All measurements in this table are seconds from the physical qualification queue. T2V and I2V refer to the 14B FP8 renderers. The two TI2V values are successive runs of 5B. Each video has 49 native 832×480 frames. The 16:9 media files contain 832×468 pixels. Frame rates are 16 for 14B and 24 for 5B. ACE times correspond to 10, 30 and 60 seconds in that order. Effects use a separate CPU-directed synthesis path.
+
+| Physical allocation | USD/h | T2V | I2V | TI2V | ACE | Effect |
+|---|---:|---:|---:|---:|---:|---:|
+| [1 × 4080](evidence/phase25-1/ada1/run.json) | 0.18 | — | — | 43.120 / 34.860 | — | Earlier planner only |
+| [1 × 4080 SUPER](evidence/phase25-1/super1/run.json) | 0.20 | — | — | 41.494 / 34.012 | [36.34 / 40.64 / 44.70](evidence/phase25-1/super3/run.json) | 7.53 |
+| [1 × 5080](evidence/phase25-1/bw1/run.json) | 0.27 | — | — | 42.89 / 33.72 | 23.54 / 27.79 / 31.99 | 9.35 |
+| [1 × 4090](evidence/phase25-1/high1/run.json) | 0.35 | — | — | 33.615 / 26.129 | 23.478 / 26.847 / 30.212 | 9.30 |
+| [4 × 4090](evidence/phase25-1/proada1/run.json) | 1.40 | 237.747 | 231.660 | 31.731 / 29.990 | 24.657 / 34.286 / 32.540 | 9.831 |
+| [5 × 5080](evidence/phase25-1/probw1/journal-report.json) | 1.35 | 290.709 | 293.493 | 38.133 / 30.670 | [25.870 / 29.558 / 36.834](evidence/phase25-1/probw2/run.json) | 9.034 |
+
+A lost parent connection interrupted collection on the first five-device run. The recovered job journal and decoded files establish the video timings. The original 60-second music file was present but its completion timestamp was missing. A fresh five-device test measured all three tracks and the corrected surf effect. The time figures include model preparation, generation and encoding. They do not establish percentile performance.
+
+The 16 GiB single-device tests succeeded with seven vCPUs and 16 GiB host RAM. This removes the need to reserve two GPUs just to fit the tested short clip. The existing public model contract still requires a 24 GiB device for TI2V. No lower-memory offer is implied by these results. The legacy six-card configuration keeps its original renderer and qualification.
+
+## Previous release record
+
 Measured or observed on 28 December 2026. A row is a package on one eligible host. A GPU count, a nominal VRAM total or a compatible family elsewhere in the fleet gives no entitlement. See the [deployed selector](https://coresome.eu/apps/video) and [coverage report](PHASE_25_CREATOR_STUDIO_REPORT.md).
 
 | Product | Candidate | Nominal GiB per GPU / total | USD per hour | Customer access and evidence |
@@ -33,3 +54,16 @@ These are the existing [renderer contracts](../coresome/creator_capabilities.py)
 The selector groups equivalent model, location, hardware, entitlement, limit and price combinations. It prefers an available offer with measured value evidence. Lowest hourly price is sorted within the selected workload. Value and speed chips require backend comparison flags. Absent a comparable sample, the UI omits the corresponding claim. The canaries used different continuation models and do not establish comparative ranks. GPU Cloud keeps its infrastructure controls.
 
 The new runs are exploratory. Each winning sequence ran once. Cold and warm distributions, PCIe transfer volume, isolated host RAM, failure rates, cancellation during distributed initialization, Stop/Start with the candidate editor, physical devices, cache failure and repeated full project delivery remain open. No result from another model substitutes for a missing measurement. Neither Pro choice has passed the complete library requirement.
+
+## Customer-path timing comparison
+
+These are worker times from [signed browser deployments](evidence/phase25-1/production-browser.json), separate from the direct qualification queue. All sources used 49 native 832 × 480 frames. The samples are insufficient to predict tail latency.
+
+| Package | First T2V | Conditioned I2V | First 5B | Second 5B |
+|---|---:|---:|---:|---:|
+| Essential, one 4090, successful restart | — | — | 32.088 s | 24.274 s |
+| Pro, four 4090s, founder project | 227.582 s | 233.582 s | 30.515 s | 29.771 s |
+| Pro, five 5080s, initial attempt | 294.538 s | 293.790 s | 38.852 s | — |
+| Pro, five 5080s, successful restart | 291.681 s | 296.924 s | 37.356 s | — |
+
+The four-card rate exceeds the five-card rate by $0.05/h. At the observed first-shot times the equivalent compute cost was about $0.089 on the four-card run and $0.109 on the five-card rerun. These are job-only equivalents at the signed rates. The customer pays for the actual READY intervals under the quoted policy. The selector makes a comparison only for a matching workload.

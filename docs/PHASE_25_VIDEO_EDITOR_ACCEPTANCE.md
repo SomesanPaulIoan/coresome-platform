@@ -1,5 +1,19 @@
 # Video editor acceptance
 
+## December 28 production follow-up
+
+The [new acceptance matrix](PHASE_25_1_ACCEPTANCE.md) supersedes the earlier limits below. A verified QA customer used the [production browser journey](../web/e2e/phase251-production.mjs) and [visible editor controls](../web/e2e/phase251-workflow.mjs) to produce First Light. The 15 source videos, 60-second music take, 34-second surf effect and [1080p result](evidence/phase25-1/first-light.json) were downloaded from the same signed Pro workspace. The test read the saved edit and verified the retained MP4 after restart in a [fresh owner session](../web/e2e/phase251-recovery.mjs). No external media assembly was used.
+
+| Current interface | Evidence |
+|---|---|
+| Signed-in offers | [Desktop](evidence/phase25-1/browser/studio-1440-5.png) · [Phone width](evidence/phase25-1/browser/studio-390-4.png) |
+| Production editor | [Next scene](evidence/phase25-1/browser/next-1.png) · [Composition](evidence/phase25-1/browser/composition.png) · [Voice and captions](evidence/phase25-1/browser/voice.png) · [Export](evidence/phase25-1/browser/delivery.png) · [Recovery](evidence/phase25-1/browser/restored.png) |
+| Local viewport regression | [Desktop](evidence/phase25-1/browser/editor-1440.png) · [Laptop](evidence/phase25-1/browser/editor-1280.png) · [Tablet](evidence/phase25-1/browser/editor-820.png) · [Phone](evidence/phase25-1/browser/editor-390.png) |
+
+The two-product page keeps disabled setups visible. Only a signed-in, eligible customer sees the additional models for that configuration. The [approved account](evidence/phase25-1/quotes-approved.json) and [public](evidence/phase25-1/quotes-guest.json) tests reviewed all five packages at both widths. Browser viewport emulation does not establish physical touch support.
+
+## Original Phase 25 release record
+
 **The founder workflow remains open.** No production session has generated, edited, scored, exported and restored the whole film on a single Pro rental. The two browser tests below use the real local composition and encoding path with existing test media. They cannot establish production activation or demonstrate the generation controls end to end.
 
 ## Interface evidence

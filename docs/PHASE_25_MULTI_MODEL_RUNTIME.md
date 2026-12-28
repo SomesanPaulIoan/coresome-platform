@@ -1,5 +1,17 @@
 # Same-rental execution and release boundary
 
+## December 28, 2026 verification update
+
+This update covers the signed, account-restricted acceptance deployment. Earlier measurements and release decisions below remain a record of the preceding build. See the [current requirements and release decision](PHASE_25_1_ACCEPTANCE.md).
+
+The agent derives grants from the exact host, distinct GPU count, signed local and registry image identities, driver interval, CPU, memory, operator release, approved account and matching pinned read-only mounts. Missing evidence removes the additional renderer or sound tool. Six-card and legacy launches keep their earlier behavior. The queue releases ComfyUI weights before a conflicting job, waits for memory recovery and reuses a warm worker for consecutive compatible requests. The FP8 processes exit after decoding. No model selection invokes the scheduler or opens a new billing interval.
+
+For four 4090s the first and second denoisers occupied devices 0 and 1, the text encoder 2 and the VAE 3. T2V loaded in 20.105 s, I2V in 12.354 s. Peak device memory observed by the sampler was 18,743 / 18,763 / 7,965 / 5,349 MiB for T2V and 18,783 / 18,781 / 7,965 / 5,503 MiB for I2V. Both returned to 396 MiB on each device. On five 5080s each denoiser spanned a different pair. Text and decode used device 4. Model loads were 9.652 s and 10.878 s. The T2V allocator peaked at 10,117,920,256 / 9,840,521,728 / 10,123,291,136 / 9,840,521,728 / 10,300,749,312 bytes. Parameter placement and elapsed load time are separate from sustained utilization and full switch latency. No PCIe throughput claim follows from these numbers.
+
+See the [four-board recording](evidence/phase25-1/proada1/run.json), [five-board job journal](evidence/phase25-1/probw1/journal-report.json) and [exact policy](../coresome/creator_capabilities.py).
+
+## Previous release record
+
 The signed deployment fixes the eligible host, GPU family, count and distinct assigned UUIDs, resources, approved image pair and cache revisions. The existing scheduler controls reservations. [Capabilities](../coresome/creator_capabilities.py) map a validated deployment into the models that its [application server](../coresome/application_server.py) can use. The browser receives model names, input modes, weights, memory and cache state, frame choices, sizes and cadence. A renderer in a saved project cannot expand that list. The public catalog projection depends on the matched backend offer. No model selection endpoint buys compute, edits a quote or reserves another device.
 
 The release maps for switching and music remain empty. A proof from the private queue alone cannot authorize a production workspace. For promotion, verify the host-specific helper package against the installed archive, retain host-specific native limits and extensions, check the exact signed image, cache and SBOM, install through the idle-host updater, and qualify a newly authorized browser workspace before exposing additional choices. The two targets have different installed application helpers. Replacing the complete agent from the repository would also change unrelated code.
@@ -30,3 +42,7 @@ The workers logged parameter placement and nonzero allocations on each distribut
 One earlier run ended before READY. Another was stopped by a test comparing fractional 24 fps media timestamps to a floating-point quotient. The corrected test checks the exact timestamp multiplied by the frame rate against the integer index. Both attempts are accounted for in the [qualification ledger](evidence/phase25/ledger.json) and fleet counts.
 
 [Four-card frame review](evidence/phase25/wan-4090-frames.jpg) and [five-card frame review](evidence/phase25/wan-5080-frames.jpg) show a continuous horizon and similar sunrise lighting at the conditioned join. The camera approaches trees more than the requested descent over water. Water detail softens and speed drifts. No obvious fully frozen output was seen. The third take is independent. Review samples cannot establish a general failure rate or perfect camera control.
+
+## Measurement notes for the production browser runs
+
+The [founder job sequence](evidence/phase25-1/first-light.json) records worker timestamps and the first browser observation of each phase. On the first change from T2V to I2V the browser observed preparation at 0.745 s, loading at 6.651 s, distributed initialization at 9.682 s, prompt and reference encoding at 22.217 s and motion generation at 25.363 s after submission. On the next switch, TI2V reported generating at 0.552 s and completed the entire take in 30.515 s. Its generating state includes preparation. No standalone model-unload duration is inferred from it. The [five-second GPU samples](evidence/phase25-1/live-telemetry.json) cover the model windows on both Pro configurations, including the adjacent mining devices. The first 4090 window begins after the job starts.
