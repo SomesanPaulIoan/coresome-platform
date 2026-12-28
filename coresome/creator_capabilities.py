@@ -105,6 +105,12 @@ def runtime_config(host, spec):
     if scope is None:
         return {}
     config = {"creator_studio": True}
+    # A saved deployment opt-in cannot extend eligibility to a different
+    # signed image, host, cache, renderer, or number of distinct GPUs.
+    contract = spec["template_qualification"]
+    if (scope in VIDEO_SCOPES and contract.get("creator_portability") is True
+            and contract.get("gpu_count") == scope.count):
+        config["creator_portability"] = True
     if scope.renderer != STUDIO_MODELS.get(scope.model_id, scope.renderer):
         config["creator_model"] = scope.renderer
     return config

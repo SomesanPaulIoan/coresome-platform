@@ -225,7 +225,9 @@ class PortableTest(unittest.TestCase):
         session=dict(id="workspace", user_id="one",workspace_path_id="w",application_kind="comfyui")
         keyfile=self.root/"scope"
         keyfile.write_bytes(self.key)
-        h=SimpleNamespace(config={"creator_transfer_key_file":str(keyfile)},command="POST",
+        keyfile.chmod(0o600)
+        gate = {"enabled": True, "allow_account_ids": ["one"]}
+        h=SimpleNamespace(config={"creator_transfer_key_file":str(keyfile),"creator_portability":gate},command="POST",
             headers={"X-Project-Receipt":"untrusted"},
             runtime=SimpleNamespace(authorize=lambda session, force: {"active":force}))
         digest=hashlib.sha256(b"owned manifest").hexdigest()
@@ -238,6 +240,26 @@ class PortableTest(unittest.TestCase):
         self.assertNotIn(project_receipt(self.key,"two",digest).encode(),raw)
         self.assertNotIn(b"untrusted",raw)
         self.assertNotIn(self.key,raw)
+        for invalid in (None, {}, {"enabled": True}, {"allow_account_ids": ["one"]},
+                        {**gate, "allow_account_ids": "one"}, {**gate, "allow_account_ids": ["two"]}):
+            h.config["creator_portability"] = invalid
+            with self.assertRaises(ServiceClientError):
+                request()
+        h.config["creator_portability"] = gate
+        for suffix in ("import?x=1", "extra/import", "%69mport", "import/"):
+            with self.assertRaises(ServiceClientError):
+                Handler._application_request_bytes(h,session,urlsplit("/workspace/w/proxy/api/creator/portable/"+suffix),
+                                                    upgrade=False,body=body)
+        keyfile.chmod(0o644)
+        with self.assertRaises(ServiceClientError):
+            request()
+        keyfile.chmod(0o600)
+        alias = self.root / "key-alias"
+        alias.symlink_to(keyfile)
+        h.config["creator_transfer_key_file"] = str(alias)
+        with self.assertRaises(ServiceClientError):
+            request()
+        h.config["creator_transfer_key_file"] = str(keyfile)
         h.runtime.authorize=lambda session,force:{"active":False}
         with self.assertRaises(ServiceClientError):
             request()

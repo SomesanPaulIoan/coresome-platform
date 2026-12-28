@@ -102,3 +102,43 @@ class TransferWorkflow(unittest.TestCase):
                                  seed=184,clip_sha=checksum(clip.read_bytes()),delivery_sha=checksum(original),
                                  subtitle_sha=[checksum(caption)]*2))
             self.assertTrue(exercise(portable.IMPORT)["duplicate_reused"])
+
+
+class TransferDeploymentTest(unittest.TestCase):
+    def test_only_a_named_signed_video_scope_gets_the_transfer_controls(self):
+        from coresome import creator_capabilities as caps
+        from commercial.service import _portable_project_contract
+
+        for scope in (*caps.VIDEO_SCOPES, caps.IMAGE_SCOPE):
+            with self.subTest(model=scope.renderer):
+                video = scope in caps.VIDEO_SCOPES
+                contract = dict(template_id="comfyui-video" if video else "comfyui-image",
+                                registry_digest=scope.registry_digest, gpu_count=scope.count,
+                                gpu_model="NVIDIA GeForce " + scope.gpu, signature_required=True,
+                                sbom_required=True, driver_min="580.178.04", driver_max_exclusive="581.0.0")
+                spec = dict(template_qualification=contract, model_id=scope.model_id,
+                            gpu_uuids=[str(i) for i in range(scope.count)], vcpus=scope.vcpus,
+                            memory_mb=scope.memory_mb, image_id=scope.image_id,
+                            model_cache_mounts=[dict(cache_id=k, revision=v) for k,v in scope.caches])
+                selection = dict(host=scope.host, model=scope.model_id, gpu_count=scope.count)
+                gate = dict(enabled=True, allow_account_ids=["owner"], profiles=[selection])
+
+                def mark(settings, user="owner", scope_contract=contract):
+                    return _portable_project_contract({"creator_portability":settings}, user,
+                        scope.host, scope.model_id, scope.count, scope_contract)
+
+                self.assertNotIn("creator_portability", caps.runtime_config(scope.host, spec))
+                for invalid in [None, {}, {**gate, "enabled": False}, {**gate, "allow_account_ids": "owner"},
+                                {**gate, "profiles": [{**selection, "host": "unknown"}]},
+                                {**gate, "profiles": [{**selection, "gpu_count": 0}]}]:
+                    self.assertIs(mark(invalid), contract)
+                self.assertIs(mark(gate, "other"), contract)
+                self.assertNotIn("creator_portability", mark(gate, scope_contract={**contract, "sbom_required":False}))
+                spec["template_qualification"] = mark(gate)
+                self.assertNotIn("creator_portability", contract)
+                self.assertEqual(caps.runtime_config(scope.host, spec).get("creator_portability", False), video)
+                spec["template_qualification"] = {**contract, "creator_portability":True}
+                if not video:
+                    self.assertNotIn("creator_portability", caps.runtime_config(scope.host, spec))
+                for drift in [dict(image_id="wrong"), dict(model_cache_mounts=[]), dict(gpu_uuids=[])]:
+                    self.assertEqual(caps.runtime_config(scope.host, {**spec, **drift}), {})

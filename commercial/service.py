@@ -157,6 +157,24 @@ MODEL_BENCHMARKS = {
 }
 
 
+def _portable_project_contract(config, user_id, host_id, model_id, gpu_count, contract):
+    """Only mark new deployments explicitly selected by the operator."""
+    settings = config.get("creator_portability")
+    if not isinstance(settings, dict) or settings.get("enabled") is not True:
+        return contract
+    accounts = settings.get("allow_account_ids")
+    profiles = settings.get("profiles")
+    selected = {"host": host_id, "model": model_id, "gpu_count": gpu_count}
+    if (not user_id or not isinstance(accounts, list) or user_id not in accounts
+            or not model_id or not isinstance(profiles, list) or selected not in profiles
+            or contract.get("template_id") != "comfyui-video"
+            or contract.get("gpu_count") != gpu_count
+            or contract.get("signature_required") is not True
+            or contract.get("sbom_required") is not True):
+        return contract
+    return {**contract, "creator_portability": True}
+
+
 class ServiceError(RuntimeError):
     def __init__(
         self,
@@ -12264,6 +12282,10 @@ class CommercialService:
                             "Managed inference uses the qualified runtime environment. Remove custom deployment variables.",
                         )
                     qualification_contract = {**qualification_contract, "managed_inference": True}
+                if template_id == "comfyui-video":
+                    qualification_contract = _portable_project_contract(
+                        self.config, user["id"], offer["host_id"], model_id, gpu_count, qualification_contract,
+                    )
                 connection.execute(
                     """
                     INSERT INTO deployments(

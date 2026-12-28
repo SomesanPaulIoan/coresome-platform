@@ -15,6 +15,7 @@ import selectors
 import signal
 import socket
 import ssl
+import stat
 import struct
 import subprocess
 import termios
@@ -163,6 +164,21 @@ def _zip_end_record(count: int, size: int, offset: int) -> bytes:
     return ZIP_END_RECORD.pack(
         0x06054B50, 0, 0, count, count, size, offset, 0
     )
+
+
+def _project_receipt_key(path: str) -> bytes:
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        info = os.fstat(fd)
+        if (not stat.S_ISREG(info.st_mode) or info.st_mode & 0o077
+                or info.st_uid not in (0, os.geteuid()) or info.st_size != 32):
+            raise ValueError("Invalid project transfer key")
+        key = os.read(fd, 33)
+        if len(key) != 32:
+            raise ValueError("Invalid project transfer key")
+        return key
+    finally:
+        os.close(fd)
 
 
 def project_receipt(key: bytes, owner: str, digest: str) -> str:
@@ -2390,6 +2406,8 @@ class Handler(BaseHTTPRequestHandler):
                 if session.get("application_kind") != "training":
                     raise ServiceClientError(404, "Training is unavailable in this workspace")
                 body = self._read_body(min(maximum, 16384))
+            elif parsed.path.startswith(prefix + "api/creator/portable/"):
+                body = self._read_body(min(maximum, 4096))
             else:
                 body = self._read_body(maximum)
         lease = self.leases.acquire(
@@ -2971,19 +2989,27 @@ class Handler(BaseHTTPRequestHandler):
             if lower.startswith("x-coresome-") or lower == "x-project-receipt" or lower in hop_by_hop:
                 continue
             lines.append(f"{name}: {value}")
-        if target_path.startswith("/api/creator/portable/"):
-            operation = target_path.split("/")[-1]
+        if decoded.startswith("/api/creator/portable/"):
+            operation = target_path.removeprefix("/api/creator/portable/")
             key_file = self.config.get("creator_transfer_key_file")
-            if (not key_file or not session.get("user_id") or session.get("application_kind") != "comfyui"
+            settings = self.config.get("creator_portability")
+            accounts = settings.get("allow_account_ids") if isinstance(settings, dict) else None
+            if (not isinstance(accounts, list) or settings.get("enabled") is not True
+                    or not session.get("user_id") or session["user_id"] not in accounts
+                    or not key_file or session.get("application_kind") != "comfyui"
                     or operation not in {"prepare", "export", "inspect", "import"} or upgrade
-                    or self.command != "POST" or len(body) > 4096 or parsed.query):
+                    or self.command != "POST" or len(body) > 4096 or parsed.query or parsed.fragment):
                 raise ServiceClientError(404, "Project transfer unavailable")
             if not self.runtime.authorize(session, force=True)["active"]:
                 raise ServiceClientError(403, "Workspace access ended")
+            try:
+                key = _project_receipt_key(key_file)
+            except (OSError, TypeError, ValueError) as error:
+                raise ServiceClientError(503, "Project transfer unavailable") from error
             if operation != "prepare":
                 try:
                     digest = json.loads(body)["digest"]
-                    receipt = project_receipt(Path(key_file).read_bytes(), session["user_id"], digest)
+                    receipt = project_receipt(key, session["user_id"], digest)
                 except (KeyError, TypeError, OSError, ValueError) as error:
                     raise ServiceClientError(400, "Unable to verify this project") from error
                 lines.append("X-Project-Receipt: " + receipt)
