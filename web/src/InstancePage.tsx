@@ -108,6 +108,21 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
   const filesDockRef = useRef<HTMLDivElement>(null);
 
   const currentStatus = detail.data?.status ?? "REQUESTING";
+  // A dropped status GET clears the detail and disables lifecycle events.
+  // Recover that read without ever replaying a start, stop or other action.
+  const reconnects = useRef(0);
+  useEffect(() => { reconnects.current = 0; }, [deploymentId]);
+  useEffect(() => {
+    if (detail.data) reconnects.current = 0;
+    if (detail.loading || detail.error?.code !== "NETWORK_ERROR") return;
+    const delay = [1500, 4000, 10000][reconnects.current];
+    if (delay === undefined) return;
+    const timer = window.setTimeout(() => {
+      reconnects.current += 1;
+      detail.reload();
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [deploymentId, detail.data, detail.error, detail.loading, detail.reload]);
   // Lifecycle SSE carries state transitions, not resource samples.
   useEffect(() => {
     if (currentStatus !== "READY" || metrics.loading) return;

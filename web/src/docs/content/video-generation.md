@@ -14,7 +14,7 @@ The **9:16 Compact** preset, where offered, fits a longer native clip by using a
 
 The **16:9 HD** preset uses a native 1280 × 720 canvas. Its measured 49-frame render and verification took 770 seconds and produced about 3.06 seconds at 16 fps. Resizing a lower-resolution export is a separate processing option.
 
-Studio can assemble separately prompted T2V-A14B scenes into an MP4. Choose an image-to-video profile to start from a reference or continue from the last frame. To switch profiles, review and deploy a separate instance from Apps. Before running a long project, use the hourly rate in your quote and allow time for loading, sampling and encoding. The [measured T2V-A14B render](/docs/compute-benchmarks#guided-video-generation) took roughly four minutes including application processing.
+Studio can assemble separately prompted T2V-A14B scenes into an MP4. Choose an image-to-video profile to start from a reference or continue from the last frame. When the signed-in offer lists multiple models, change **Generation model** inside the same project. Choose **Generate next scene** on a selected clip to use a supported reference frame. Only models listed for your rental can run there. Before running a long project, use the hourly rate in your quote and allow time for loading, sampling and encoding. The [measured T2V-A14B render](/docs/compute-benchmarks#guided-video-generation) took roughly four minutes including application processing.
 
 ## Animate a reference with Wan 2.2 I2V-A14B
 
@@ -25,7 +25,7 @@ In Studio, select an image for the first scene and choose **Continue from previo
 ## Generate your first MP4
 
 1. Set up Wan 2.2 TI2V 5B from [Video Generation](/apps). Review the GPU and included resources, then deploy. Select **Open Creator Studio** when the instance is ready.
-2. In **Simple** mode, describe the subject, environment and motion. For example, “A slow glide over a teal river toward layered alpine mountains at amber sunrise.”
+2. In **Generate** or the earlier **Simple** view, describe the subject, environment and motion. For example, “A slow glide over a teal river toward layered alpine mountains at amber sunrise.”
 3. Choose an aspect ratio and a duration. Select **Generate clip**. You can add another request while the first one runs.
 4. In the queue, select **Preview** or download the MP4. The preview shows the clip’s dimensions, frame count, frame rate, duration, size, date and settings. The MP4 uses silent H.264 at 24 fps.
 

@@ -6,9 +6,23 @@ Select a configuration, review its signed quote, then launch the workspace. An o
 
 The signed quote fixes the selected hardware and hourly rate. The meter runs for all READY time, including editing and idle time. Check the stop and storage terms before confirming. The available models and native durations depend on the exact workspace. Existing single-model rentals retain that model. Opening the editor or another project does not start a rental.
 
+## Work in the multitrack editor
+
+Sign in before choosing hardware. Look for **Multitrack editor** on the configuration. The new tools are available on selected Founding Beta accounts and new rentals. If your workspace has the earlier controls, use the scene instructions below. Existing rentals keep their quoted software and model choices.
+
+1. Choose **Projects**, start or open a project, and give it a name. Wait for **Saved**. In **Generate**, choose a model, enter your prompt, and check the native size and duration. Choose whether to insert the result or keep an alternative in **Media**. Use **Storyboard** to plan a sequence before approving generation.
+2. Select a clip in the monitor, timeline or **Media** and choose **Generate next scene**. Check the first or last reference frame, describe what changes and choose a duration. The handoff uses the source take. Check the thumbnail after a trim. For an independent shot, choose a text model. For an image animation, select **Use as reference** on an image.
+3. If the Pro offer lists all three Wan models, start with T2V-A14B, continue with I2V-A14B and choose TI2V 5B for a later take. These models load one at a time in the same rental. **Queue** shows the current operation and lets you cancel. The 49-frame landscape continuation takes about 3.06 seconds to play with I2V and 2.04 seconds with TI2V. Generation takes longer. An unavailable model cannot be added by changing a prompt.
+4. Drag media to the timeline. Drag the middle of a clip to move it or the edges to trim. Use the ruler to seek, the arrows to step one frame and **S** to split. Choose **Undo** to reverse an edit. On an incoming clip, set **Cross dissolve** in frames. Leave it at zero for a cut. Source media stay in the library.
+5. On **Audio**, select an available voice, preview it and generate narration with captions. For music, describe an original instrumental and choose **Generate soundtrack**. Available lengths are 10, 30 and 60 seconds. Matching a shorter project or clip trims the take. For **Generate sound effect**, describe a supported sound such as surf, wind, rain, birds or footsteps. Choose a length from 1 to 60 seconds and an intensity. The local language model directs a synthesizer.
+6. Listen in **Media**. Use **Regenerate** for another take. **Add audio** places a clip on the music or effects track. Use **Add as ambience** for a background effect. Set gain and fades in the inspector. Overlap the end of one sound and the start of the next with opposite fades to crossfade. Use mute and solo to check the mix.
+7. Add a title or a caption and set its position, size, timing and opacity. Import an authorized transparent PNG and use **Add logo**. Preview the full sequence with **Space**. Choose **Export MP4**, set the output name, aspect, resolution, frame rate and captions, then **Queue MP4**. Exporting a smaller source at 1080p enlarges it. Download the finished video from **Queue**.
+
+Return to **Projects** after a refresh or Stop/Start. A stopped workspace may still incur storage charges. Permanent termination deletes workspace files. Download the finished video and any sources you want to keep. Use the account-bound transfer option where offered.
+
 ## Compare qualified Creator Studio video configurations
 
-All five configurations share the project editor, included CPU storyboard and voice-over, timeline, audio and caption editing, synchronized MP4 export and long-form loop assembly. The native video settings and available image conditioning depend on the configuration.
+The table lists the starting video model on each configuration. Signed-in offers list any additional models and audio tools. For same-rental switching on four 4090s or five 5080s, look for the Pro choice listing T2V, I2V and TI2V together. An individual model listing offers only that model.
 
 | Model | GPU configuration | Native generation | Final-frame continuation | Hourly rate |
 | --- | --- | --- | --- | ---: |
@@ -59,7 +73,7 @@ On new **Wan 2.2 TI2V 5B** workspaces, choose **One clip** or a target under **A
 
 Studio can trim a matching frame at a join. It keeps the original and writes a separate MP4. **Regenerate extension** replaces the last extension in a new export. Each generation uses time on the running instance. Review the clip count, expected playback and instance rate before starting. Check the first short extension for changes in speed, lighting and subject detail.
 
-The available choices depend on the native length, timeline space and workspace version. If you have already applied final edits, extend a source clip first. The five-RTX 5080 I2V model offers one continuation at a time. Text-only T2V needs a separate compatible image-to-video workspace. Studio never starts that rental for you.
+The available choices depend on the native length, timeline space and workspace version. If you have already applied final edits, extend a source clip first. The five-RTX 5080 I2V model offers one continuation at a time. On a single-model T2V rental, image-conditioned generation requires another compatible workspace. Studio never starts that rental for you.
 
 ## Find media and measure a project
 
