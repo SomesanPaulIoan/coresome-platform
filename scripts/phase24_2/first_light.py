@@ -180,7 +180,7 @@ def run(scope, script, label, timeout, output, *, workload_runner=None):
                   closed_intervals=len(own), exact_gpu_scope=True)
     for name, (digest, encoded) in work.pop("artifacts").items():
         data = base64.b64decode(encoded, validate=True)
-        if name not in ("sample.mp4", "last.png", "master.mp4") or hashlib.sha256(data).hexdigest() != digest:
+        if name not in ("sample.mp4", "last.png", "master.mp4", "extension-5.mp4", "extension-10.mp4") or hashlib.sha256(data).hexdigest() != digest:
             raise RuntimeError("Unexpected media or checksum.")
         (output / name).write_bytes(data)
         work.setdefault("sha256", {})[name] = digest

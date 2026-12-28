@@ -1,0 +1,1328 @@
+{
+  "suite": "phase242-target-extension",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 8,
+    "memory_mb": 20480,
+    "storage_gb": 129
+  },
+  "model_id": "comfyui-video-wan22-ti2v-5b",
+  "model_cache_ids": [
+    "wan2.2-ti2v-5b",
+    "qwen3-0.6b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "registry_digest": "sha256:dda9932d1ccb2484f9803c1ea324a9c1e13152dea348cc9bad153ec0f86b9278",
+  "image_id": "sha256:dda9932d1ccb2484f9803c1ea324a9c1e13152dea348cc9bad153ec0f86b9278",
+  "provisioning_seconds": 83.244,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "workload": {
+    "driver_peak_mib_c_w": [
+      [
+        23388.0,
+        66.0,
+        334.13
+      ]
+    ],
+    "jobs": [
+      {
+        "role": "initial",
+        "stages": [
+          [
+            "preparing",
+            null
+          ],
+          [
+            "generating",
+            null
+          ],
+          [
+            "generating",
+            2
+          ],
+          [
+            "generating",
+            3
+          ],
+          [
+            "generating",
+            4
+          ],
+          [
+            "generating",
+            5
+          ],
+          [
+            "generating",
+            6
+          ],
+          [
+            "generating",
+            7
+          ],
+          [
+            "generating",
+            8
+          ],
+          [
+            "generating",
+            9
+          ],
+          [
+            "generating",
+            10
+          ],
+          [
+            "generating",
+            11
+          ],
+          [
+            "generating",
+            13
+          ],
+          [
+            "generating",
+            14
+          ],
+          [
+            "generating",
+            15
+          ],
+          [
+            "generating",
+            16
+          ],
+          [
+            "encoding",
+            null
+          ],
+          [
+            "completed",
+            null
+          ]
+        ],
+        "frames": 49,
+        "job_seconds": 29.464
+      },
+      {
+        "role": "5s clip 1",
+        "stages": [
+          [
+            "preparing",
+            null
+          ],
+          [
+            "generating",
+            1
+          ],
+          [
+            "generating",
+            2
+          ],
+          [
+            "generating",
+            3
+          ],
+          [
+            "generating",
+            4
+          ],
+          [
+            "generating",
+            5
+          ],
+          [
+            "generating",
+            6
+          ],
+          [
+            "generating",
+            7
+          ],
+          [
+            "generating",
+            8
+          ],
+          [
+            "generating",
+            10
+          ],
+          [
+            "generating",
+            11
+          ],
+          [
+            "generating",
+            12
+          ],
+          [
+            "generating",
+            13
+          ],
+          [
+            "generating",
+            14
+          ],
+          [
+            "generating",
+            15
+          ],
+          [
+            "generating",
+            16
+          ],
+          [
+            "encoding",
+            null
+          ],
+          [
+            "completed",
+            null
+          ]
+        ],
+        "frames": 49,
+        "job_seconds": 25.678
+      },
+      {
+        "role": "5s clip 2",
+        "stages": [
+          [
+            "generating",
+            null
+          ],
+          [
+            "generating",
+            1
+          ],
+          [
+            "generating",
+            2
+          ],
+          [
+            "generating",
+            3
+          ],
+          [
+            "generating",
+            5
+          ],
+          [
+            "generating",
+            6
+          ],
+          [
+            "generating",
+            7
+          ],
+          [
+            "generating",
+            8
+          ],
+          [
+            "generating",
+            9
+          ],
+          [
+            "generating",
+            10
+          ],
+          [
+            "generating",
+            11
+          ],
+          [
+            "generating",
+            12
+          ],
+          [
+            "generating",
+            13
+          ],
+          [
+            "generating",
+            14
+          ],
+          [
+            "generating",
+            15
+          ],
+          [
+            "generating",
+            16
+          ],
+          [
+            "encoding",
+            null
+          ],
+          [
+            "completed",
+            null
+          ]
+        ],
+        "frames": 49,
+        "job_seconds": 24.852
+      },
+      {
+        "role": "5s assembly",
+        "stages": [
+          [
+            "encoding",
+            null
+          ],
+          [
+            "completed",
+            null
+          ]
+        ],
+        "frames": 147,
+        "job_seconds": 2.26
+      },
+      {
+        "role": "10s clip 1",
+        "stages": [
+          [
+            "preparing",
+            null
+          ],
+          [
+            "generating",
+            1
+          ],
+          [
+            "generating",
+            2
+          ],
+          [
+            "generating",
+            3
+          ],
+          [
+            "generating",
+            4
+          ],
+          [
+            "generating",
+            5
+          ],
+          [
+            "generating",
+            6
+          ],
+          [
+            "generating",
+            7
+          ],
+          [
+            "generating",
+            8
+          ],
+          [
+            "generating",
+            10
+          ],
+          [
+            "generating",
+            11
+          ],
+          [
+            "generating",
+            12
+          ],
+          [
+            "generating",
+            13
+          ],
+          [
+            "generating",
+            14
+          ],
+          [
+            "generating",
+            15
+          ],
+          [
+            "generating",
+            16
+          ],
+          [
+            "encoding",
+            null
+          ],
+          [
+            "completed",
+            null
+          ]
+        ],
+        "frames": 49,
+        "job_seconds": 25.588
+      },
+      {
+        "role": "10s clip 2",
+        "stages": [
+          [
+            "generating",
+            null
+          ],
+          [
+            "generating",
+            1
+          ],
+          [
+            "generating",
+            3
+          ],
+          [
+            "generating",
+            4
+          ],
+          [
+            "generating",
+            5
+          ],
+          [
+            "generating",
+            6
+          ],
+          [
+            "generating",
+            7
+          ],
+          [
+            "generating",
+            8
+          ],
+          [
+            "generating",
+            9
+          ],
+          [
+            "generating",
+            10
+          ],
+          [
+            "generating",
+            11
+          ],
+          [
+            "generating",
+            12
+          ],
+          [
+            "generating",
+            13
+          ],
+          [
+            "generating",
+            14
+          ],
+          [
+            "generating",
+            15
+          ],
+          [
+            "generating",
+            16
+          ],
+          [
+            "encoding",
+            null
+          ],
+          [
+            "completed",
+            null
+          ]
+        ],
+        "frames": 49,
+        "job_seconds": 24.024
+      },
+      {
+        "role": "10s clip 3",
+        "stages": [
+          [
+            "generating",
+            null
+          ],
+          [
+            "generating",
+            1
+          ],
+          [
+            "generating",
+            2
+          ],
+          [
+            "generating",
+            4
+          ],
+          [
+            "generating",
+            5
+          ],
+          [
+            "generating",
+            6
+          ],
+          [
+            "generating",
+            7
+          ],
+          [
+            "generating",
+            8
+          ],
+          [
+            "generating",
+            9
+          ],
+          [
+            "generating",
+            10
+          ],
+          [
+            "generating",
+            11
+          ],
+          [
+            "generating",
+            12
+          ],
+          [
+            "generating",
+            13
+          ],
+          [
+            "generating",
+            14
+          ],
+          [
+            "generating",
+            15
+          ],
+          [
+            "generating",
+            16
+          ],
+          [
+            "encoding",
+            null
+          ],
+          [
+            "completed",
+            null
+          ]
+        ],
+        "frames": 49,
+        "job_seconds": 23.134
+      },
+      {
+        "role": "10s clip 4",
+        "stages": [
+          [
+            "generating",
+            null
+          ],
+          [
+            "generating",
+            1
+          ],
+          [
+            "generating",
+            2
+          ],
+          [
+            "generating",
+            3
+          ],
+          [
+            "generating",
+            4
+          ],
+          [
+            "generating",
+            6
+          ],
+          [
+            "generating",
+            7
+          ],
+          [
+            "generating",
+            8
+          ],
+          [
+            "generating",
+            9
+          ],
+          [
+            "generating",
+            10
+          ],
+          [
+            "generating",
+            11
+          ],
+          [
+            "generating",
+            12
+          ],
+          [
+            "generating",
+            13
+          ],
+          [
+            "generating",
+            14
+          ],
+          [
+            "generating",
+            15
+          ],
+          [
+            "generating",
+            16
+          ],
+          [
+            "encoding",
+            null
+          ],
+          [
+            "completed",
+            null
+          ]
+        ],
+        "frames": 49,
+        "job_seconds": 23.112
+      },
+      {
+        "role": "10s clip 5",
+        "stages": [
+          [
+            "generating",
+            1
+          ],
+          [
+            "generating",
+            2
+          ],
+          [
+            "generating",
+            3
+          ],
+          [
+            "generating",
+            4
+          ],
+          [
+            "generating",
+            5
+          ],
+          [
+            "generating",
+            6
+          ],
+          [
+            "generating",
+            7
+          ],
+          [
+            "generating",
+            9
+          ],
+          [
+            "generating",
+            10
+          ],
+          [
+            "generating",
+            11
+          ],
+          [
+            "generating",
+            12
+          ],
+          [
+            "generating",
+            13
+          ],
+          [
+            "generating",
+            14
+          ],
+          [
+            "generating",
+            15
+          ],
+          [
+            "generating",
+            16
+          ],
+          [
+            "encoding",
+            null
+          ],
+          [
+            "completed",
+            null
+          ]
+        ],
+        "frames": 49,
+        "job_seconds": 22.909
+      },
+      {
+        "role": "10s assembly",
+        "stages": [
+          [
+            "encoding",
+            null
+          ],
+          [
+            "completed",
+            null
+          ]
+        ],
+        "frames": 292,
+        "job_seconds": 3.721
+      },
+      {
+        "role": "15s clip 1",
+        "stages": [
+          [
+            "preparing",
+            null
+          ],
+          [
+            "generating",
+            1
+          ],
+          [
+            "generating",
+            2
+          ],
+          [
+            "generating",
+            3
+          ],
+          [
+            "generating",
+            4
+          ],
+          [
+            "generating",
+            5
+          ],
+          [
+            "generating",
+            6
+          ],
+          [
+            "generating",
+            7
+          ],
+          [
+            "generating",
+            8
+          ],
+          [
+            "generating",
+            10
+          ],
+          [
+            "generating",
+            11
+          ],
+          [
+            "generating",
+            12
+          ],
+          [
+            "generating",
+            13
+          ],
+          [
+            "generating",
+            14
+          ],
+          [
+            "generating",
+            15
+          ],
+          [
+            "generating",
+            16
+          ],
+          [
+            "encoding",
+            null
+          ],
+          [
+            "completed",
+            null
+          ]
+        ],
+        "frames": 49,
+        "job_seconds": 25.603
+      },
+      {
+        "role": "15s clip 2",
+        "stages": [
+          [
+            "generating",
+            null
+          ],
+          [
+            "generating",
+            1
+          ],
+          [
+            "generating",
+            3
+          ],
+          [
+            "generating",
+            4
+          ],
+          [
+            "generating",
+            5
+          ],
+          [
+            "generating",
+            6
+          ],
+          [
+            "generating",
+            7
+          ],
+          [
+            "generating",
+            8
+          ],
+          [
+            "generating",
+            9
+          ],
+          [
+            "generating",
+            10
+          ],
+          [
+            "generating",
+            11
+          ],
+          [
+            "generating",
+            12
+          ],
+          [
+            "generating",
+            13
+          ],
+          [
+            "generating",
+            14
+          ],
+          [
+            "generating",
+            15
+          ],
+          [
+            "generating",
+            16
+          ],
+          [
+            "encoding",
+            null
+          ],
+          [
+            "completed",
+            null
+          ]
+        ],
+        "frames": 49,
+        "job_seconds": 25.525
+      },
+      {
+        "role": "15s clip 3",
+        "stages": [
+          [
+            "generating",
+            1
+          ],
+          [
+            "generating",
+            2
+          ],
+          [
+            "generating",
+            3
+          ],
+          [
+            "generating",
+            4
+          ],
+          [
+            "generating",
+            5
+          ],
+          [
+            "generating",
+            6
+          ],
+          [
+            "generating",
+            7
+          ],
+          [
+            "generating",
+            8
+          ],
+          [
+            "generating",
+            10
+          ],
+          [
+            "generating",
+            11
+          ],
+          [
+            "generating",
+            12
+          ],
+          [
+            "generating",
+            13
+          ],
+          [
+            "generating",
+            14
+          ],
+          [
+            "generating",
+            15
+          ],
+          [
+            "generating",
+            16
+          ],
+          [
+            "encoding",
+            null
+          ],
+          [
+            "completed",
+            null
+          ]
+        ],
+        "frames": 49,
+        "job_seconds": 24.07
+      },
+      {
+        "role": "15s clip 4",
+        "stages": [
+          [
+            "generating",
+            1
+          ],
+          [
+            "generating",
+            2
+          ],
+          [
+            "generating",
+            3
+          ],
+          [
+            "generating",
+            4
+          ],
+          [
+            "generating",
+            5
+          ],
+          [
+            "generating",
+            6
+          ],
+          [
+            "generating",
+            7
+          ],
+          [
+            "generating",
+            8
+          ],
+          [
+            "generating",
+            9
+          ],
+          [
+            "generating",
+            11
+          ],
+          [
+            "generating",
+            12
+          ],
+          [
+            "generating",
+            13
+          ],
+          [
+            "generating",
+            14
+          ],
+          [
+            "generating",
+            15
+          ],
+          [
+            "generating",
+            16
+          ],
+          [
+            "encoding",
+            null
+          ],
+          [
+            "completed",
+            null
+          ]
+        ],
+        "frames": 49,
+        "job_seconds": 23.867
+      },
+      {
+        "role": "15s clip 5",
+        "stages": [
+          [
+            "generating",
+            1
+          ],
+          [
+            "generating",
+            2
+          ],
+          [
+            "generating",
+            3
+          ],
+          [
+            "generating",
+            4
+          ],
+          [
+            "generating",
+            5
+          ],
+          [
+            "generating",
+            6
+          ],
+          [
+            "generating",
+            7
+          ],
+          [
+            "generating",
+            8
+          ],
+          [
+            "generating",
+            10
+          ],
+          [
+            "generating",
+            11
+          ],
+          [
+            "generating",
+            12
+          ],
+          [
+            "generating",
+            13
+          ],
+          [
+            "generating",
+            14
+          ],
+          [
+            "generating",
+            15
+          ],
+          [
+            "generating",
+            16
+          ],
+          [
+            "encoding",
+            null
+          ],
+          [
+            "completed",
+            null
+          ]
+        ],
+        "frames": 49,
+        "job_seconds": 23.947
+      },
+      {
+        "role": "15s clip 6",
+        "stages": [
+          [
+            "generating",
+            1
+          ],
+          [
+            "generating",
+            2
+          ],
+          [
+            "generating",
+            3
+          ],
+          [
+            "generating",
+            4
+          ],
+          [
+            "generating",
+            5
+          ],
+          [
+            "generating",
+            6
+          ],
+          [
+            "generating",
+            7
+          ],
+          [
+            "generating",
+            8
+          ],
+          [
+            "generating",
+            10
+          ],
+          [
+            "generating",
+            11
+          ],
+          [
+            "generating",
+            12
+          ],
+          [
+            "generating",
+            13
+          ],
+          [
+            "generating",
+            14
+          ],
+          [
+            "generating",
+            15
+          ],
+          [
+            "generating",
+            16
+          ],
+          [
+            "encoding",
+            null
+          ],
+          [
+            "completed",
+            null
+          ]
+        ],
+        "frames": 49,
+        "job_seconds": 23.511
+      },
+      {
+        "role": "15s clip 7",
+        "stages": [
+          [
+            "generating",
+            null
+          ],
+          [
+            "generating",
+            1
+          ],
+          [
+            "generating",
+            3
+          ],
+          [
+            "generating",
+            4
+          ],
+          [
+            "generating",
+            5
+          ],
+          [
+            "generating",
+            6
+          ],
+          [
+            "generating",
+            7
+          ],
+          [
+            "generating",
+            8
+          ],
+          [
+            "generating",
+            9
+          ],
+          [
+            "generating",
+            10
+          ],
+          [
+            "generating",
+            11
+          ],
+          [
+            "generating",
+            12
+          ],
+          [
+            "generating",
+            13
+          ],
+          [
+            "generating",
+            14
+          ],
+          [
+            "generating",
+            15
+          ],
+          [
+            "generating",
+            16
+          ],
+          [
+            "encoding",
+            null
+          ],
+          [
+            "completed",
+            null
+          ]
+        ],
+        "frames": 49,
+        "job_seconds": 22.451
+      },
+      {
+        "role": "15s assembly",
+        "stages": [
+          [
+            "encoding",
+            null
+          ],
+          [
+            "completed",
+            null
+          ]
+        ],
+        "frames": 390,
+        "job_seconds": 5.281
+      }
+    ],
+    "container_peak_bytes": 2844446720,
+    "handed_off_exact_native_pixels": 14,
+    "original_preserved": true,
+    "cancelled_queued_sequence": true,
+    "replacement_queued_and_cancelled": true,
+    "outputs": [
+      {
+        "target": 5,
+        "count": 2,
+        "frames": 147,
+        "additional_seconds": 4.083333333333333,
+        "qualified_frames_per_clip": 49,
+        "seeds": [
+          521,
+          2049460872
+        ],
+        "sha256": "51c8533430555373c2e2c33c9fb2bf61dce275619c3a63f9a8049eb1b1ebae3f"
+      },
+      {
+        "target": 10,
+        "count": 5,
+        "frames": 292,
+        "additional_seconds": 10.125,
+        "qualified_frames_per_clip": 49,
+        "seeds": [
+          521,
+          2316156979,
+          4047153472,
+          4227572129,
+          2507735247
+        ],
+        "sha256": "6d16102921133ce3f294a132bf0c51761021e00c4cbf6544ccb305a919f4806d"
+      },
+      {
+        "target": 15,
+        "count": 7,
+        "frames": 390,
+        "additional_seconds": 14.208333333333334,
+        "qualified_frames_per_clip": 49,
+        "seeds": [
+          521,
+          3087613543,
+          659712663,
+          2467330391,
+          549895042,
+          2805719489,
+          1480792752
+        ],
+        "sha256": "81ec2418b8f8f387e5e6b41a5e74d1de55b4a4ab07ec8d5508648c9d3d5ad4d5"
+      }
+    ],
+    "prompt": "Smooth steady forward aerial glide over the same turquoise lagoon at golden sunrise. The same curved beach and palms remain on the right. Hold course, focal length, pace and horizon.",
+    "negative_prompt": "aircraft, quadcopters, drones, propellers, wings, camera equipment, shadows of equipment, people, boats, buildings, letters, text, watermarks, logos, jitter, cuts, roll, time lapse, underwater, flicker, morphing coastline, oversaturated colors, illustration",
+    "queue_sha256_before_test_path_isolation": "ddad864ef57ec24f6f23c24a8aae6d6a8d9c655dba3959450f514cd867aec6e4",
+    "idempotent": true,
+    "fps": 24,
+    "frames": 390,
+    "native": [
+      832,
+      480
+    ],
+    "encoded": [
+      832,
+      468
+    ],
+    "sha256": {
+      "extension-5.mp4": "51c8533430555373c2e2c33c9fb2bf61dce275619c3a63f9a8049eb1b1ebae3f",
+      "extension-10.mp4": "6d16102921133ce3f294a132bf0c51761021e00c4cbf6544ccb305a919f4806d",
+      "sample.mp4": "81ec2418b8f8f387e5e6b41a5e74d1de55b4a4ab07ec8d5508648c9d3d5ad4d5"
+    }
+  },
+  "terminated": true,
+  "cache_revisions": {
+    "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca"
+  },
+  "ready_seconds": 397.3509557247162,
+  "rate_usd": 0.35,
+  "equivalent_usd": 0.038631,
+  "customer_charge_usd": 0,
+  "closed_intervals": 1,
+  "exact_gpu_scope": true
+}

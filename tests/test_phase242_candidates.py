@@ -127,3 +127,33 @@ class FilmPlanTests(unittest.TestCase):
         self.assertEqual([i for i,s in enumerate(scenes) if "reference" in s],[0,4,7])
         self.assertTrue(all((s["reference_strategy"]=="upload")==("reference" in s) for s in scenes))
         self.assertEqual(sum(s["length"] for s in scenes),490)
+
+
+class ManagedProbeTests(unittest.TestCase):
+    def test_scoped_manifests_and_loopback(self):
+        from scripts.phase24_2 import managed_5080 as managed
+
+        for count in (5,6):
+            script=ast.parse(managed.candidate(count))
+            constants={node.targets[0].id:ast.literal_eval(node.value) for node in script.body
+                       if isinstance(node,ast.Assign)}
+            self.assertEqual(constants["COUNT"],count)
+            self.assertEqual(constants["RENDERER"],caps.A14B_BLACKWELL[count])
+            self.assertEqual(constants["AFTER"],(managed.AFTER if count==5 else managed.BOTH).encode())
+            self.assertIn(f"A14B_BLACKWELL[{count}]",constants["SERVER"])
+            self.assertNotIn("_application_config =",constants["SERVER"])
+            self.assertIn("127.0.0.1:8901/",constants["CHECK"])
+            self.assertNotIn("127.0.0.1:8899/",constants["CHECK"])
+            self.assertIn("standard_121_rejected",constants["CHECK"])
+            self.assertIn("hd_121_rejected",constants["CHECK"])
+        for count in (1,4,7):
+            with self.assertRaises(ValueError):
+                managed.candidate(count)
+
+    def test_isolated_queue_method_range(self):
+        from scripts.phase24_2 import extension_targets
+        methods=extension_targets.extension_methods().decode()
+        source=ast.parse("class Candidate:\n"+methods).body[0]
+        self.assertEqual([node.name for node in source.body],
+                         ["_extension_plan","_extension_count","estimate_extension","extend"])
+        self.assertNotIn("self.private =",methods)
