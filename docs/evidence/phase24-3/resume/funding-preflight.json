@@ -1,0 +1,29 @@
+{
+  "checked": "2026-12-28T13:45:14.943230+00:00",
+  "customers": [
+    {
+      "account": "A",
+      "verified_approved_unique": true,
+      "balance_units": 0,
+      "ledger_entries": 0,
+      "promotional_entries": 0,
+      "adjustment_events": 0,
+      "exact_authorized_receipts": 0,
+      "audit_matches": false,
+      "receipt_at": null,
+      "receipt_sha256": null
+    },
+    {
+      "account": "B",
+      "verified_approved_unique": true,
+      "balance_units": 0,
+      "ledger_entries": 0,
+      "promotional_entries": 0,
+      "adjustment_events": 0,
+      "exact_authorized_receipts": 0,
+      "audit_matches": false,
+      "receipt_at": null,
+      "receipt_sha256": null
+    }
+  ]
+}
