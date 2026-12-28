@@ -1,0 +1,146 @@
+"""Reproduce the installed per-rig package, apply the narrow patch, fence and verify."""
+
+import argparse
+import json
+from pathlib import Path
+import shlex
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from scripts.phase25_1.release_power import wan, rollout, package, exact_replace, audit
+from tools.live_qualification import HOSTS, ssh_base, ControlBridge
+
+BASE = "9296d3a7762498c3a34bf604b8cc5ff1fb986bb9"
+
+
+def prepare(directory, rig, remote, commit):
+    proof = "phase25-1/release-rig4.json" if rig == "rig4" else f"phase25-2/port-live-{rig}.json"
+    evidence = json.loads((ROOT / "docs/evidence" / proof).read_bytes())
+    release = evidence["release"]
+    version = "0.4.57-thermal-" + rig
+    rollout.verify_remote(remote, release, {})
+    fetch = [
+        "sudo",
+        "-n",
+        "tar",
+        "-cf",
+        "-",
+        "-C",
+        "/opt/coresome/releases/" + release,
+        "coresome",
+        "agent-entrypoint.py",
+    ]
+    data = subprocess.check_output(remote + [shlex.join(fetch)] if remote else fetch, timeout=45)
+    source = directory / "source"
+    source.mkdir(mode=0o700)
+    subprocess.run(["tar", "-xf", "-", "-C", str(source)], input=data, check=True)
+    (source / "packaging").mkdir()
+    (source / "agent-entrypoint.py").rename(source / "packaging/agent-entrypoint.py")
+    if wan.digest(package(source, directory, release)) != evidence["archive_sha256"]:
+        raise RuntimeError("Installed archive differs from the verified release.")
+    files = [
+        "coresome/__init__.py",
+        "coresome/agent.py",
+        "coresome/workloads.py",
+        "coresome/power_profiles.py",
+    ]
+    before = {n: wan.digest(source / n) for n in files}
+    patch = subprocess.check_output(
+        ["git", "diff", "--no-ext-diff", BASE, commit, "--", *files[1:]], cwd=ROOT
+    )
+    if not patch or b"thermal_host" not in patch:
+        raise RuntimeError("Missing policy changes.")
+    subprocess.run(["git", "apply", "--check", "-"], cwd=source, input=patch, check=True)
+    subprocess.run(["git", "apply", "-"], cwd=source, input=patch, check=True)
+    exact_replace(source / files[0], release, version)
+    for name in ("thermal_policy", "thermal_host", "thermal_sensors"):
+        files.append("coresome/" + name + ".py")
+        with (source / files[-1]).open("xb") as f:
+            f.write(rollout.git_file(commit, files[-1]))
+    for name in files:
+        compile((source / name).read_bytes(), name, "exec")
+    subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            "-c",
+            "from coresome import agent, power_profiles, workloads, thermal_host",
+        ],
+        cwd=source,
+        check=True,
+    )
+    return (
+        package(source, directory, version),
+        release,
+        version,
+        before,
+        {n: wan.digest(source / n) for n in files},
+    )
+
+
+def execute(rig, commit, expected):
+    key = Path.home() / ".ssh/pcg-hostinger-edge-ed25519"
+    auditor = Path.home() / ".ssh/pcg-rig-audit-ed25519"
+    remote = [] if rig == "rig2" else ssh_base(auditor, *HOSTS[rig])
+    with tempfile.TemporaryDirectory(prefix="coresome-thermal-") as name:
+        archive, previous, version, before, after = prepare(Path(name), rig, remote, commit)
+        record = dict(
+            rig=rig,
+            source=commit,
+            release=version,
+            baseline=previous,
+            archive_sha256=wan.digest(archive),
+            changed_sha256=after,
+            activated=False,
+        )
+        if expected:
+            if expected != record["archive_sha256"]:
+                raise RuntimeError("The reviewed candidate changed.")
+            controller = ssh_base(key, "root", wan.CONTROLLER)
+            record["backup"] = rollout.verify_agent_backup(controller)
+            bridge = ControlBridge(key, wan.CONTROLLER)
+            try:
+                host, busy = rollout.status(bridge, rig)
+                boards = audit(rig)[1]["boards"]
+                if (
+                    host["storage"]["cache_outstanding_bytes"]
+                    or busy
+                    or not boards
+                    or not all(
+                        0 < row["current_w"] <= row["mining_w"] <= 320 and row["rental_w"] <= 320
+                        for row in boards
+                    )
+                ):
+                    raise RuntimeError("Pending work or power outside the approved profile.")
+                record.update(
+                    rollout.activate(
+                        bridge,
+                        remote,
+                        controller,
+                        auditor,
+                        archive,
+                        before,
+                        after,
+                        rig=rig,
+                        baseline=previous,
+                        version=version,
+                        miner_count=len(boards),
+                        feature="thermal protection",
+                    )
+                )
+                record["activated"] = True
+            finally:
+                bridge.close()
+        return record
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("rig", choices=HOSTS)
+    parser.add_argument("commit")
+    parser.add_argument("--activate-reviewed-sha256")
+    args = parser.parse_args()
+    print(json.dumps(execute(args.rig, args.commit, args.activate_reviewed_sha256), indent=2))
