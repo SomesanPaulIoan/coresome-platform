@@ -1,0 +1,46 @@
+[
+  {
+    "mode": "normal",
+    "origin": "https://coresome.eu",
+    "width": 1440,
+    "review": {
+      "selected": "4 × RTX 4090",
+      "price": "$1.40/hr",
+      "signInRequired": true
+    },
+    "clips": [
+      "/docs/benchmarks/first-light.mp4",
+      "/docs/benchmarks/wan-ti2v-vertical.mp4"
+    ]
+  },
+  {
+    "mode": "reduced",
+    "origin": "https://coresome.eu",
+    "width": 1440,
+    "clips": [
+      "/docs/benchmarks/first-light.mp4"
+    ]
+  },
+  {
+    "mode": "saveData",
+    "origin": "https://coresome.eu",
+    "width": 390,
+    "review": {
+      "selected": "4 × RTX 4090",
+      "price": "$1.40/hr",
+      "signInRequired": true
+    },
+    "clips": [
+      "/docs/benchmarks/first-light.mp4",
+      "/docs/benchmarks/wan-ti2v-vertical.mp4"
+    ]
+  },
+  {
+    "mode": "failed",
+    "origin": "https://coresome.eu",
+    "width": 1440,
+    "clips": [
+      "/docs/benchmarks/first-light.mp4"
+    ]
+  }
+]

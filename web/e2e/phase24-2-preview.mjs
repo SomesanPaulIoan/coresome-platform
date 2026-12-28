@@ -15,6 +15,9 @@ try {
   const page=await browser.newPage({viewport:{width:mobile?390:1440,height:mobile?844:920},hasTouch:mobile,
     reducedMotion:mode==="reduced"?"reduce":"no-preference",colorScheme:mobile?"dark":"light"});
   const errors=[], clips=[];
+  let review;
+  const capture = production && process.env.PUBLIC_SCREENSHOTS && (mobile || mode==="normal");
+  if(capture) await page.addInitScript(theme=>localStorage.setItem("coresome-theme-preference",theme),mobile?"dark":"light");
   page.on("pageerror",e=>errors.push(e.message));
   if(mobile) await page.addInitScript(()=>Object.defineProperty(navigator.connection,"saveData",{value:true}));
   await page.route("**/*",route=>{
@@ -25,7 +28,8 @@ try {
       if(mode==="failed") return route.fulfill({status:404});
     }
     if(path.startsWith("/api/")){
-      if(!["/api/v1/auth/session","/api/v1/public/models","/api/v1/public/apps"].includes(path))return route.abort();
+      if(!["/api/v1/auth/session","/api/v1/public/models","/api/v1/public/apps"].includes(path)
+         && !(production && path==="/api/v1/public/pricing/quote"))return route.abort();
       if(!production) return route.fulfill({json:path.endsWith("session")?{authenticated:false}:
         JSON.parse(readFileSync(resolve(process.env.PUBLIC_CACHE,encodeURIComponent(path))))});
     }
@@ -51,8 +55,13 @@ try {
     for(const [key,value] of Object.entries({muted:true,loop:true,playsInline:true,controls:false,paused:false}))
       await expect(player).toHaveJSProperty(key,value);
     await expect.poll(()=>player.evaluate(v=>v.currentTime)).toBeGreaterThan(.1);
+    if(capture) {
+      await expect(hero).not.toContainText("Checking live offers",{timeout:15000});
+      await page.screenshot({path:resolve(process.env.PUBLIC_SCREENSHOTS,`apps-${page.viewportSize().width}.jpg`),quality:92});
+    }
     await page.evaluate(()=>{ document.body.style.paddingBottom="2400px";window.scrollTo(0,document.body.scrollHeight); });
     await expect(player).toHaveJSProperty("paused",true);
+    await page.evaluate(()=>document.body.style.removeProperty("padding-bottom"));
     await hero.scrollIntoViewIfNeeded();
     if(mode==="normal"){
       await expect(button).toHaveAccessibleName("Pause video preview");
@@ -79,13 +88,38 @@ try {
     await expect(first).toHaveJSProperty("paused",false);
     await expect(first).toHaveJSProperty("muted",true);
     await expect(samples.nth(1)).toHaveJSProperty("paused",true);
+    if(capture) {
+      await expect.poll(()=>first.evaluate(v=>v.currentTime)).toBeGreaterThan(.1);
+      await page.screenshot({path:resolve(process.env.PUBLIC_SCREENSHOTS,`models-${page.viewportSize().width}.jpg`),quality:92});
+    }
     if(mode==="normal"){
       await page.mouse.move(0,0);
       await expect(first).toHaveJSProperty("paused",true);
     }
+    if(production && (mobile || mode==="normal")) {
+      const model=page.locator('a[href="/apps/video/comfyui-video-wan22-t2v-a14b-fp8"]').first();
+      await model.click();
+      const setup=page.locator(".compare-row").filter({hasText:"4 × RTX 4090"});
+      const radio=setup.getByRole("radio");
+      await expect(radio).toBeVisible();
+      if(await radio.isEnabled()){
+        await radio.check();
+        await expect(radio).toBeChecked();
+        if(capture) await page.screenshot({path:resolve(process.env.PUBLIC_SCREENSHOTS,`hardware-${page.viewportSize().width}.jpg`),quality:92,fullPage:true});
+        await page.getByRole("link",{name:/Continue to deployment/}).click();
+        await expect(page.locator(".review-summary h3")).toHaveText("4 × RTX 4090");
+        await expect(page.getByRole("link",{name:/Sign in to deploy/})).toBeVisible({timeout:15000});
+        const price=await page.locator(".apps-review-price strong").innerText();
+        expect(price).toMatch(/1\.40+\/hr/);
+        if(capture) await page.screenshot({path:resolve(process.env.PUBLIC_SCREENSHOTS,`review-${page.viewportSize().width}.jpg`),quality:92,fullPage:true});
+        review={selected:"4 × RTX 4090",price,signInRequired:true};
+      } else {
+        review={available:false};
+      }
+    }
   }
   expect(errors).toEqual([]);
-  results.push({mode,origin,width:page.viewportSize().width,clips:[...new Set(clips)]});
+  results.push({mode,origin,width:page.viewportSize().width,review,clips:[...new Set(clips)]});
   await page.close();
  }
 } finally { await browser.close();server?.httpServer.close(); }
