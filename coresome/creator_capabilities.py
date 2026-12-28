@@ -111,14 +111,23 @@ def runtime_config(host, spec):
     if (scope in VIDEO_SCOPES and contract.get("creator_portability") is True
             and contract.get("gpu_count") == scope.count):
         config["creator_portability"] = True
-    if scope in SWITCHING_RELEASES and contract.get("gpu_count") == scope.count:
-        config["creator_models"] = [scope.renderer, *SWITCHING_RELEASES[scope]]
-    if scope in MUSIC_RELEASES and contract.get("gpu_count") == scope.count:
-        cache_id, revision, digest = MUSIC_RELEASES[scope]
-        if (contract.get("registry_digest") == digest and any(
-                mount.get("cache_id") == cache_id and mount.get("revision") == revision
-                for mount in spec.get("model_cache_mounts", ()))):
-            config["creator_music"] = revision
+    if (scope in VIDEO_SCOPES and contract.get("creator_editor") == EDITOR_RELEASE
+            and contract.get("gpu_count") == scope.count):
+        config["creator_editor"] = EDITOR_RELEASE
+        mounts = {m["cache_id"]: m.get("revision") for m in spec.get("model_cache_mounts", ()) if m.get("cache_id")}
+        pins = contract.get("cache_revisions") or {}
+        def authorized(key, revision):
+            return mounts.get(key) == pins.get(key) == revision
+        if scope in SWITCHING_RELEASES:
+            extra = SWITCHING_RELEASES[scope]
+            required = [I2V_WEIGHTS if renderer == creator_wan_i2v.MODEL else WAN_CACHE for renderer in extra]
+            if all(authorized(*item) for item in required):
+                config["creator_models"] = [scope.renderer, *extra]
+        for grants, key in ((MUSIC_RELEASES, "creator_music"), (EFFECT_RELEASES, "creator_effects")):
+            if scope in grants:
+                cache_id, revision, digest = grants[scope]
+                if contract.get("registry_digest") == digest and authorized(cache_id, revision):
+                    config[key] = revision
     if scope.renderer != STUDIO_MODELS.get(scope.model_id, scope.renderer):
         config["creator_model"] = scope.renderer
     return config
@@ -281,10 +290,60 @@ def studio_resolution(body, model=WAN):
             "output_width": output[0], "output_height": output[1], "fps": profile["fps"]}
 
 
+EDITOR_RELEASE = "studio-25.1"
+
+
+def editor_contract(config, user_id, host, model_id, count, contract):
+    """New rentals only. Operator-approved accounts, signed immutable images and reviewed profiles."""
+    policy = config.get("creator_editor")
+    if (not user_id or not isinstance(policy, dict) or policy.get("release") != EDITOR_RELEASE
+            or not isinstance(policy.get("allow_account_ids"), list) or user_id not in policy["allow_account_ids"]
+            or not isinstance(policy.get("profiles"), list)
+            or {"host": host, "model": model_id, "gpu_count": count} not in policy["profiles"]
+            or contract.get("template_id") != "comfyui-video" or contract.get("gpu_count") != count
+            or not _signed_creative_runtime(contract)):
+        return contract
+    scope = next((s for s in VIDEO_SCOPES if (s.host, s.model_id, s.count) == (host, model_id, count)
+                  and (contract.get("image_digest"), contract.get("registry_digest")) in s.runtime_images
+                  and contract.get("gpu_model") == "NVIDIA GeForce " + s.gpu), None)
+    pins = contract.get("cache_revisions")
+    if not scope or not isinstance(pins, dict) or not all(pins.get(k) == v for k,v in scope.caches):
+        return contract
+    # Private acceptance may add only reviewed, public, read-only media weights
+    # to the same allocation. Never override an accepted revision or image.
+    additional = {}
+    if policy.get("acceptance") is True:
+        for renderer in SWITCHING_RELEASES.get(scope, ()):
+            if renderer == WAN:
+                additional.update([WAN_CACHE])
+            elif renderer == creator_wan_i2v.MODEL:
+                additional.update([I2V_WEIGHTS])
+        for releases in (MUSIC_RELEASES, EFFECT_RELEASES):
+            if scope in releases and releases[scope][2] == contract["registry_digest"]:
+                key, revision, _ = releases[scope]
+                additional[key] = revision
+    if any(key in pins and pins[key] != revision for key, revision in additional.items()):
+        return contract
+    return {**contract, "creator_editor": EDITOR_RELEASE, "cache_revisions": {**pins, **additional}}
+
+
+def model_controls(primary, model):
+    controls = capability(model, studio=True)
+    if primary != model:
+        # Additional renderers have a separate, smaller evidence set than standalone offers.
+        controls["presets"] = [p for p in controls["presets"] if p["id"] == "16:9"]
+        controls["native_sizes"] = [{"size": (832, 480), "frames": (49,)}]
+        controls["frames"] = (49,)
+        controls["default_frames"] = 49
+    return controls
+
+
 # Additional renderer grants are made only on a specific verified StudioScope.
 # A matching GPU count or the mere presence of weights never grants access.
 SWITCHING_RELEASES: dict[StudioScope, tuple[str, ...]] = {}
 MUSIC_RELEASES: dict[StudioScope, tuple[str, str, str]] = {}
+MUSIC_SECONDS: dict[str, tuple[int, ...]] = {}
+EFFECT_RELEASES: dict[StudioScope, tuple[str, str, str]] = {}
 CACHE_BYTES = {WAN_CACHE[0]: 18144966705, A14B_CACHE: 28841662582, I2V_WEIGHTS[0]: 35579207879}
 
 
@@ -302,7 +361,7 @@ def model_registry(primary, models, ready):
     scope = next(s for s in VIDEO_SCOPES if s.renderer == primary)
     rows = []
     for model in models:
-        controls = capability(model, studio=True)
+        controls = model_controls(primary, model)
         weights = (WAN_CACHE,) if model == WAN else (I2V_WEIGHTS,) if model == creator_wan_i2v.MODEL else scope.caches
         rows.append({
             **controls, "id": model, "version": "2.2", "license": "Apache-2.0",
@@ -325,7 +384,9 @@ def catalog_workspace(host, gpu_model, count, model_id, revisions, cache_ready):
             continue
         if not all(revisions.get(k) == v for k, v in scope.caches):
             return None
-        models = (scope.renderer, *SWITCHING_RELEASES.get(scope, ()))
+        extra = SWITCHING_RELEASES.get(scope, ())
+        required = [I2V_WEIGHTS if renderer == creator_wan_i2v.MODEL else WAN_CACHE for renderer in extra]
+        models = (scope.renderer, *extra) if all(revisions.get(k) == v for k, v in required) else (scope.renderer,)
         return {"tier": "Essential" if scope.renderer == WAN else "Pro",
                 "models": model_registry(scope.renderer, models, lambda _: cache_ready)}
     return None

@@ -19,10 +19,11 @@ from fractions import Fraction
 from pathlib import Path
 
 if __package__:
-    from . import creator_music, creator_timeline as timeline, creator_capabilities as caps, creator_media as media, creator_storyboard, creator_storyboard_cpu, creator_wan_i2v
+    from . import creator_effects, creator_music, creator_timeline as timeline, creator_capabilities as caps, creator_media as media, creator_storyboard, creator_storyboard_cpu, creator_wan_i2v
 else:
     import creator_timeline as timeline
     import creator_music
+    import creator_effects
     import creator_capabilities as caps
     import creator_media as media
     import creator_storyboard
@@ -87,7 +88,8 @@ def safe_name(name):
 
 
 class CreatorQueue:
-    def __init__(self, base: Path, upstream, workflow, *, model=caps.WAN, models=None, music_enabled=False, progress_port=None, start=True):
+    def __init__(self, base: Path, upstream, workflow, *, model=caps.WAN, models=None, music_enabled=False,
+                 music_seconds=(30,), effects_enabled=False, progress_port=None, start=True):
         self.base = base
         self.workspace = base.parent
         self.private = self.workspace / ".coresome-creator"
@@ -102,6 +104,8 @@ class CreatorQueue:
         if self.models[0] != model or not set(self.models) <= {s.renderer for s in caps.VIDEO_SCOPES}:
             raise ValueError("Unsupported workspace renderer.")
         self.music_enabled = music_enabled
+        self.music_seconds = tuple(music_seconds)
+        self.effects_enabled = effects_enabled
         self.previous_renderer = None
         self.capabilities = caps.capability(model, studio=True)
         self.image_conditioning = self.capabilities["image_conditioning"]
@@ -293,7 +297,7 @@ class CreatorQueue:
             output = job.get("output")
             if job["state"] != "completed" or not output:
                 raise FileNotFoundError("Video output not found.")
-            if kind == "video" and job["kind"] != "music":
+            if kind == "video" and job["kind"] not in ("music", "effect"):
                 filename = safe_name(output["filename"])
                 return media.open_owned(self.outputs, filename), filename
             if kind in ("srt", "vtt") and output.get(f"{kind}_url"):
@@ -347,8 +351,11 @@ class CreatorQueue:
         model = body.get("renderer", self.model)
         if model not in self.models:
             raise ValueError("Choose a model qualified for this workspace.")
-        profile = caps.capability(model, studio=True)
+        profile = caps.model_controls(self.model, model)
         result = caps.studio_resolution(body, model)
+        if not any((result["width"], result["height"]) == tuple(item["size"])
+                   and result["length"] in item["frames"] for item in profile["native_sizes"]):
+            raise ValueError("Select a duration and size qualified for this workspace model.")
         result["renderer"] = model
         result["prompt"] = text(body.get("prompt", ""), 2000, "Prompt", required=True)
         result["negative_prompt"] = text(body.get("negative_prompt", ""), 2000, "Negative prompt")
@@ -824,7 +831,8 @@ class CreatorQueue:
     def _asset_summary(job):
         return {**{k: job.get(k) for k in ("id", "kind", "state", "output", "started_at", "finished_at")},
                 "settings": {key: job["settings"].get(key) for key in
-                             ("title", "prompt", "seed", "renderer", "aspect", "width", "height", "length", "steps", "project_id")}}
+                             ("title", "prompt", "seed", "renderer", "aspect", "width", "height", "length", "steps", "project_id",
+                              "seconds", "intensity", "revision")}}
 
     def audio_waveform(self, name):
         if not self.waveform_slot.acquire(blocking=False):
@@ -836,32 +844,41 @@ class CreatorQueue:
         finally:
             self.waveform_slot.release()
 
-    def soundtrack(self, body):
+    def _audio_engine(self, effect, settings):
+        engine = creator_effects if effect else creator_music
+        allowed = self.effects_enabled if effect else self.music_enabled and settings["seconds"] in self.music_seconds
+        if not (allowed and engine.ready() and settings["revision"] == engine.REVISION
+                and settings["renderer"] == engine.MODEL):
+            raise Conflict("This audio profile is unavailable in this workspace.")
+        return engine
+
+    def sound_effect(self, body):
+        return self.soundtrack(body, effect=True)
+
+    def soundtrack(self, body, *, effect=False):
         with self.transaction():
-            key, digest, saved = self._existing("soundtrack", body)
+            key, digest, saved = self._existing("sound-effect" if effect else "soundtrack", body)
             if saved:
                 return self._get(saved["id"])
             project = self._editable_project(body)
-            settings = creator_music.settings(body)
-            if not self.music_enabled or not creator_music.ready() or settings["seconds"] != 30:
-                raise Conflict("This soundtrack profile is unavailable in this workspace.")
+            settings = (creator_effects if effect else creator_music).settings(body)
+            self._audio_engine(effect, settings)
             self._outstanding(1)
-            settings.update(project_id=project["id"], title="Soundtrack · " + settings["prompt"][:58])
-            job = self._enqueue("music", settings)
+            label = "Effect" if effect else "Soundtrack"
+            settings.update(project_id=project["id"], title=label + " · " + settings["prompt"][:58])
+            job = self._enqueue("effect" if effect else "music", settings)
             self._remember(key, digest, {"id": job["id"]})
         self.wake.set()
         return job
 
-    def _render_music(self, job_id, settings, stage):
-        if (not self.music_enabled or not creator_music.ready() or settings.get("revision") != creator_music.REVISION
-                or settings.get("renderer") != creator_music.MODEL or settings.get("seconds") != 30):
-            raise Conflict("This music model is no longer available on the workspace.")
-        self._switch(job_id, creator_music.MODEL)
+    def _render_music(self, job_id, settings, stage, *, effect=False):
+        engine = self._audio_engine(effect, settings)
+        self._switch(job_id, engine.MODEL)
         track = stage / "track.wav"
         try:
-            self._generate_managed(job_id, settings, stage, "creator_music.py")
+            self._generate_managed(job_id, settings, stage, "creator_effects.py" if effect else "creator_music.py")
             self._state(job_id, "encoding")
-            name = "Soundtrack-" + job_id + ".wav"
+            name = ("Effect-" if effect else "Soundtrack-") + job_id + ".wav"
             with self.transaction():
                 job = self._get(job_id)
                 if job["cancel_requested"] or self.closed.is_set():
@@ -1472,14 +1489,16 @@ class CreatorQueue:
 
     def _generate_managed(self, job_id, settings, stage, filename):
         self._state(job_id, "generating")
+        self._operation(job_id, "Preparing model")
         self._check(job_id, space=True)
         worker = Path(__file__).with_name(filename)
         deadline = time.monotonic() + 1800
         command = [sys.executable, "-I", "-B", str(worker), str(stage)]
         if filename == "creator_a14b.py":
             command.append(settings.get("renderer", self.model))
-        with subprocess.Popen(
-            command, stdin=subprocess.PIPE,
+        with self._signals(job_id) as (writer, observe), subprocess.Popen(
+            command, stdin=subprocess.PIPE, pass_fds=(writer,),
+            env={**os.environ, "CREATOR_PROGRESS_FD": str(writer)},
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         ) as process:
             try:
@@ -1487,12 +1506,15 @@ class CreatorQueue:
                     process.stdin.write(json_value(settings).encode())
                     process.stdin.flush()
                 while process.poll() is None:
+                    observe()
                     self._check(job_id, space=True)
                     if time.monotonic() > deadline:
                         raise RuntimeError("The clip took too long to render. Retry the job.")
                     self.closed.wait(1)
                 self._check(job_id)
                 if process.returncode:
+                    if filename == "creator_effects.py":
+                        raise RuntimeError("Sound synthesis failed. Check available memory and retry.")
                     if filename == "creator_music.py":
                         raise RuntimeError("Music generation failed. Check available memory and retry.")
                     raise RuntimeError("Wan could not render this clip. Check capacity and retry the job.")
@@ -1504,15 +1526,45 @@ class CreatorQueue:
                     except subprocess.TimeoutExpired:
                         process.kill()
                         process.wait()
-        if filename == "creator_music.py":
+        if filename in ("creator_music.py", "creator_effects.py"):
             return
         return stage / "native.mkv", (settings["width"], settings["height"]), settings["length"], settings["fps"]
+
+    @contextmanager
+    def _signals(self, job_id):
+        # Only known stage bytes cross this pipe. Never forward process logs to the browser.
+        stages = {b"L": "Loading weights", b"D": "Initializing distributed execution",
+                  b"P": "Encoding prompt and references", b"H": "Generating motion",
+                  b"F": "Refining detail", b"V": "Decoding frames", b"M": "Generating music",
+                  b"S": "Synthesizing sound", b"A": "Decoding stereo audio", b"C": "Verifying weights"}
+        reader, writer = os.pipe2(os.O_NONBLOCK | os.O_CLOEXEC)
+        def observe():
+            try:
+                code = os.read(reader, 64)[-1:]
+            except BlockingIOError:
+                return
+            if code in stages:
+                self._operation(job_id, stages[code])
+        try:
+            yield writer, observe
+        finally:
+            os.close(reader)
+            os.close(writer)
+
+    def _encoded(self, job_id, count, total):
+        with self.transaction():
+            job = self._get(job_id)
+            if job["cancel_requested"]:
+                raise Cancelled
+            job["progress"] = {"step": count, "steps": total, "unit": "frames"}
+            self._put(job)
 
     def _operation(self, job_id, label):
         with self.transaction():
             job = self._get(job_id)
             if job["cancel_requested"]:
                 raise Cancelled
+            job.pop("progress", None)
             job.update(operation=label, operation_at=time.time())
             self._put(job)
 
@@ -1556,8 +1608,8 @@ class CreatorQueue:
         continuity = opening = None
         try:
             self._check(job_id, space=True)
-            if job["kind"] == "music":
-                return self._render_music(job_id, settings, stage)
+            if job["kind"] in ("music", "effect"):
+                return self._render_music(job_id, settings, stage, effect=job["kind"] == "effect")
             if job["kind"] == "video":
                 sources = [self._generate(job, stage)]
                 continuity = stage / "last-frame.png"
@@ -1584,7 +1636,9 @@ class CreatorQueue:
                 try:
                     output = media.encode_mp4([], scratch, (settings["output_width"], settings["output_height"]),
                         settings["fps"], check, edit=edit, audio_root=self.base,
-                        composition=(settings["length"], frames), operation=lambda label: self._operation(job_id, label))
+                        composition=(settings["length"], frames),
+                        progress=lambda n, total: self._encoded(job_id, n, total),
+                        operation=lambda label: self._operation(job_id, label))
                 finally:
                     frames.close()
             elif job["kind"] == "ambient":

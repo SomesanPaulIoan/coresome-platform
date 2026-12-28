@@ -683,14 +683,14 @@
         const dimensions = job.settings.output_width ? `${job.settings.output_width} × ${job.settings.output_height}` : "";
         identity.append(node("strong", job.settings.title || "Video"),
           node("span", (job.kind === "ambient" ? "Long-form loop · " : job.kind === "assembly" ? "Final assembly · " : "") + dimensions + seconds, "note"));
-        if (job.progress && job.state === "generating" && !job.cancel_requested) {
-          identity.append(node("span", `Denoising step ${job.progress.step} of ${job.progress.steps}`, "note"));
+        if (job.progress && ["generating","encoding"].includes(job.state) && !job.cancel_requested) {
+          identity.append(node("span", `${job.progress.unit === "frames" ? "Encoded frame" : "Denoising step"} ${job.progress.step} of ${job.progress.steps}`, "note"));
         }
         if (job === primary) {
           const settings = job.settings;
-          const name = job.kind === "music" ? "Instrumental soundtrack" : job.kind === "assembly" ? "Assembling MP4" : job.kind === "ambient" ? "Exporting loop" :
+          const name = job.kind === "effect" ? "Sound effect" : job.kind === "music" ? "Instrumental soundtrack" : job.kind === "assembly" ? "Assembling MP4" : job.kind === "ambient" ? "Exporting loop" :
             settings.continue_from || settings.extend_source ? "Continuing scene" : "Video";
-          const steps = job.state === "generating" && !job.cancel_requested ? job.progress : null;
+          const steps = ["generating","encoding"].includes(job.state) && !job.cancel_requested ? job.progress : null;
           const encoding = job.state === "encoding" && !job.cancel_requested;
           const effects = encoding && settings.edit ? [
             settings.edit.resolution > Math.min(settings.width,settings.height) && "upscaling",
@@ -698,7 +698,7 @@
             settings.edit.audio?.length && "audio mix",
           ].filter(Boolean).join(", ") : "";
           const title = [settings.title, job.kind === "timeline" ? "Timeline export" : name, job.operation || queueStatus(job), effects].filter(Boolean).join(" · ");
-          const activeWork = activity(title, {started:job.started_at || job.created_at, done:steps?.step, total:steps?.steps, unit:"denoising steps"});
+          const activeWork = activity(title, {started:job.started_at || job.created_at, done:steps?.step, total:steps?.steps, unit:steps?.unit || "denoising steps"});
           if (job.started_at && job.estimated_seconds > 0 && !job.cancel_requested && job.state !== "queued") {
             const remaining = node("small");
             remaining.dataset.eta = String(job.started_at + job.estimated_seconds);
@@ -733,7 +733,7 @@
           addAction("Retry", async () => { await post("jobs/" + job.id + "/retry", {}); await poll(); });
         }
         if (job.kind === "video" && !editor) addAction("Duplicate settings", () => duplicate(job));
-        if (job.kind === "music" && job.output) {
+        if (["music","effect"].includes(job.kind) && job.output) {
           addAction("Open audio", () => editor?.pane("Media"));
           const link = node("a", "WAV");
           link.href = fileDownloadUrl(roots.input + "/" + job.output.file, false);
@@ -750,7 +750,7 @@
       }
       queue.replaceChildren(...cards);
       if (active) [...queue.querySelectorAll("button")].find((item) => item.dataset.queueAction === active)?.focus({ preventScroll: true });
-      const newest = jobs.find((job) => job.state === "completed" && job.kind !== "music");
+      const newest = jobs.find((job) => job.state === "completed" && !["music","effect"].includes(job.kind));
       const completedExport = jobs.find((job) => job.id === followExport && !working.has(job.state));
       if (completedExport) {
         followExport = null;

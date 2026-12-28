@@ -17,7 +17,7 @@
   function mount({ base, caps, shell, post, get, media, node, button, label, option, action, announce,
     project, save, load, changed, poll, preview, inspect, referencePicker, uploadFile, fileDownloadUrl, fileRequest, roots, isDirty }) {
     const models = caps.models.filter(m => m.cache_ready);
-    const assets = new Map(), peaks = new Map(), undo = [], redo = [];
+    const assets = new Map(), peaks = new Map(), pendingInserts = new Set(), undo = [], redo = [];
     let selected, clipboard, tick = 0, zoom = 64, playing = false, startTime, projectKey, draft,
       continuation, lastMark, currentPane, model, openAsset, queue, currentSearch = "", filter = "";
     const doc = () => project()?.timeline || draft;
@@ -151,7 +151,15 @@
     const notices = make("div",room,"cut-notices");
     notices.append($("creator-activity"),$("creator-planning"),$("message"));
     const tabs = new Map();
+    const mobilePane=choices(nav,"Editing tool",["Generate","Media","Storyboard","Audio","Queue","Source","Projects","Workspace files"].map(k=>[k,k]));
+    mobilePane.parentElement.classList.add("cut-mobile-tool");
+    mobilePane.onchange=()=>{
+      const tab=tabs.get(mobilePane.value);
+      if(tab)tab[1].click();
+      else {$("creator-files-toggle").click();mobilePane.value=currentPane;}
+    };
     function pane(key) {
+      mobilePane.value=key;
       currentPane = key;
       desk.classList.remove("show-inspector");
       inspectorButton.setAttribute("aria-pressed","false");
@@ -213,12 +221,13 @@
     make("summary",advanced,"","Advanced settings");
     const seed = field(advanced,"Seed (optional)","number");
     const negative = field(advanced,"Avoid");
+    seed.min=0;seed.max=4294967295;
     negative.maxLength = 1600;
     const steps = field(advanced,"Denoising steps","number");
     const placement = choices(generator,"When complete",[["insert","Insert on main track"],["library","Save as an alternative"]]);
     const generate = command(generator,"Generate clip",()=>run(generate,submit),"primary");
     const genNote = make("small",generator,"","Uses the current paid workspace. Camera instructions guide the model and can drift.");
-    const insertAfter = () => continuation?.anchor || (active()?.track === "video" ? selected : null);
+    const insertAfter = () => type.value==="next" && continuation?.anchor || (active()?.track === "video" ? selected : null);
     function lengths(preferred) {
       const preset = model.presets.find(p=>p.id === aspect.value);
       const row = model.native_sizes.find(r=>r.size.join() === preset.native.join());
@@ -304,7 +313,8 @@
       }
       await save();
       const p = project();
-      await post("jobs",{...settings,project_id:p.id,version:p.version});
+      const accepted=await post("jobs",{...settings,project_id:p.id,version:p.version});
+      if(settings.place==="insert")pendingInserts.add(accepted.id);
       announce("Queued on this workspace. Review progress in Queue.");
       await poll();
     }
@@ -352,8 +362,21 @@
       const preset = caps.presets.find(row=>row.id === p.canvas.aspect) || caps.presets[0];
       const width = p.canvas.output_width || preset.output[0], height = p.canvas.output_height || preset.output[1];
       canvas.width = width; canvas.height = height;
+      const arrived=doc().clips.find(c=>pendingInserts.has(c.asset));
+      if(arrived) {
+        pendingInserts.delete(arrived.asset);
+        selected=arrived.id;
+        tick=arrived.at;
+        continuation=null;
+        if(type.value==="next")chooseModel(undefined,aspect.value,Number(duration.value));
+        announce("New take added. Preview it or generate the next scene.");
+      }
       if (!active()) selected = doc().clips[0]?.id;
       paint();
+      if(arrived) {
+        const x=arrived.at*zoom/fps();
+        if(x<scroll.scrollLeft || x>scroll.scrollLeft+scroll.clientWidth-140)scroll.scrollLeft=Math.max(0,x-45);
+      }
     }
     function edit(fn) {
       if (!doc() || project().archived_at) return announce("Open an editable project first.",true);
@@ -602,7 +625,7 @@
         mute.title= (settings.muted?"Enable ":"Mute or hide ")+tracks[k];
         if(sound(k)) {
           const solo=command(buttons,"S",()=>toggleTrack("solo",!settings.solo));
-          solo.title="Solo "+tracks[k]; solo.setAttribute("aria-pressed",String(!!settings.solo));
+          solo.title="Solo "+tracks[k]; solo.setAttribute("aria-label",solo.title); solo.setAttribute("aria-pressed",String(!!settings.solo));
           const gain=field(buttons,tracks[k]+" gain","range",settings.gain??1);
           Object.assign(gain,{min:0,max:2,step:.05}); gain.onchange=()=>toggleTrack("gain",gain.valueAsNumber);
         }
@@ -610,7 +633,10 @@
         lane.ondrop=e=>{
           e.preventDefault();
           const job=assets.get(e.dataTransfer.getData("application/x-creator-asset"));
-          if(job&&k==="video") add(job,fromClient(e.clientX));
+          const file=e.dataTransfer.getData("application/x-creator-audio");
+          const at=fromClient(e.clientX);
+          if(file&&files.has(file)&&fileAudio.test(file)&&sound(k))addAudio(file,k,at);
+          else if(job?.output?.url&&k==="video")add(job,at);
         };
         lane.onpointerdown=e=>{if(e.target===lane) seek(fromClient(e.clientX));};
         for(const clip of doc().clips.filter(c=>c.track===k && px(end(c))>=floor && px(c.at)<=ceiling)) {
@@ -814,11 +840,11 @@
       announce("Checking and importing the video track. Add audio separately.");
       await poll();
     }
-    function addAudio(file,lane="music") {
+    function addAudio(file,lane="music",dropAt) {
       const insertAudio=data=>{
         peaks.set(file,data);
         const fit=file.startsWith("Soundtrack-") ? musicFit : "full";
-        const at=fit==="project"?0:fit==="clip"&&active()?active().at:tick;
+        const at=dropAt??(fit==="project"?0:fit==="clip"&&active()?active().at:tick);
         const span=fit==="project"?max():fit==="clip"?active()?.duration:0;
         insert({id:uid(),file,track:lane,at,offset:0,duration:Math.min(span||Infinity,Math.max(1,Math.round(data.seconds*fps()))),gain:.7});
       };
@@ -865,9 +891,20 @@
         const box=card(file.name,audio?"audio":video?"video":"image",video?"":inputUrl(file.name),fileDownloadUrl(file.path,false));
         if(!box)continue;
         if(audio) {
-          const job=[...assets.values()].find(j=>j.kind==="music"&&j.output.file===file.name);
+          box.draggable=true;
+          box.ondragstart=e=>e.dataTransfer.setData("application/x-creator-audio",file.name);
+          const job=[...assets.values()].find(j=>["music","effect"].includes(j.kind)&&j.output?.file===file.name);
           if(job)make("small",box,"",job.settings.prompt+" · Seed "+job.settings.seed);
-          command(box,"Add audio",()=>addAudio(file.name));
+          const effect=job?.kind==="effect";
+          command(box,"Add audio",()=>addAudio(file.name,effect?"effects":"music"));
+          if(effect)command(box,"Add as ambience",()=>addAudio(file.name,"ambience"));
+          if(job && (effect?caps.effects:caps.music))command(box,"Regenerate",e=>run(e.currentTarget,async()=>{
+            const {prompt,seconds,intensity}=job.settings;
+            if(!seconds)throw new Error("Open Audio and choose a duration for this older take.");
+            await save();
+            await post(effect?"projects/effect":"projects/soundtrack",{id:project().id,version:project().version,prompt,seconds,intensity});
+            pane("Queue");await poll();
+          }));
         }
         else if(video)command(box,"Import video track",e=>run(e.currentTarget,()=>importVideo(file.name)));
         else {
@@ -899,6 +936,24 @@
         }
       });
     }
+    if(caps.effects) {
+      const tools=make("section",audio,"cut-fields");
+      audio.prepend(tools);
+      make("strong",tools,"","Generate sound effect");
+      make("small",tools,"","AI-directed synthesis · "+caps.effects.layers.join(", ")+". Uses this paid workspace.");
+      const idea=field(tools,"Sound description","textarea");idea.maxLength=360;
+      const seconds=field(tools,"Effect duration (seconds)","number");
+      seconds.min=1;seconds.max=caps.effects.max_seconds;seconds.value=12;
+      const intensity=field(tools,"Intensity","range");intensity.min=1;intensity.max=100;intensity.value=50;
+      const seed=field(tools,"Effect seed (optional)","number");
+      const create=command(tools,"Generate sound effect",()=>run(create,async()=>{
+        if(!idea.value.trim()||!seconds.value||!seconds.checkValidity())throw new Error("Describe the sound and choose 1–60 whole seconds.");
+        await save();
+        await post("projects/effect",{id:project().id,version:project().version,prompt:idea.value.trim(),seconds:Number(seconds.value),
+          intensity:Number(intensity.value),seed:seed.value?Number(seed.value):null});
+        pane("Queue");await poll();
+      }),"primary");
+    }
     if(caps.music) {
       const tools=make("section",audio,"cut-fields");
       audio.prepend(tools);
@@ -919,7 +974,16 @@
           seed:musicSeed.value?Number(musicSeed.value):null});
         pane("Queue");await poll();
       }),"primary");
-      tools.addEventListener("change",()=>{musicFit=match.value;});
+      seconds.value=caps.music.seconds.includes(30)?"30":seconds.value;
+      match.onchange=()=>{
+        musicFit=match.value;
+        const target=musicFit==="project"?max():musicFit==="clip"?active()?.duration:0;
+        if(target) {
+          const fits=[...caps.music.seconds].sort((a,b)=>a-b);
+          seconds.value=String(fits.find(n=>n*fps()>=target)??fits.at(-1));
+          if(Number(seconds.value)*fps()<target)announce("The longest qualified track is shorter than this selection. Add another take to cover it.");
+        }
+      };
       make("small",tools,"","Find completed WAVs in Media. Matching trims available music without repeating it.");
     }
     let musicFit="full";
@@ -980,6 +1044,7 @@
       queue=snapshot;
       if(refresh&&currentPane==="Projects")recentProjects();
       snapshot.jobs.slice().reverse().forEach(remember);
+      for(const item of snapshot.jobs)if(item.error||item.state==="cancelled"||item.placement_notice)pendingInserts.delete(item.id);
       if (currentPane==="Media" && !(grid.contains(document.activeElement)||[...grid.querySelectorAll("audio")].some(a=>!a.paused))) list();
       const last=snapshot.jobs.find(j=>j.placement_notice||j.error);
       if(last&&last.id!==lastMark) {lastMark=last.id;detail.textContent=last.placement_notice||last.error;}

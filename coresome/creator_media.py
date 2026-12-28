@@ -239,7 +239,7 @@ def _mix_audio(root, tracks, seconds, check):
 
 
 def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=None, edit=None, audio_root=None,
-               trim_boundaries=False, composition=None, operation=None):
+               trim_boundaries=False, composition=None, operation=None, progress=None):
     """Encode and validate the full export and save the selected native frames."""
     import av
 
@@ -318,6 +318,8 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
                 operation("Rendering video and transitions")
             for frame in composition[1]:
                 encode_video(frame)
+                if progress and (count % fps == 0 or count == composition[0]):
+                    progress(count, composition[0])
                 if count % fps == 0 and target.stat().st_size > MAX_MEDIA_BYTES:
                     raise ValueError("The export exceeds 128 MiB. Shorten it or choose compact quality.")
             if count != composition[0]:

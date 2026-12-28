@@ -14,6 +14,11 @@ SIZE = 10025478736
 WEIGHTS = Path("/opt/coresome/models") / MODEL / "checkpoints/ace_step_1.5_turbo_aio.safetensors"
 
 
+def _stage(code):
+    if "CREATOR_PROGRESS_FD" in os.environ:
+        os.write(int(os.environ["CREATOR_PROGRESS_FD"]), code)
+
+
 def ready():
     try:
         return bool(WEIGHTS.is_file() and WEIGHTS.stat().st_size == SIZE and os.statvfs(WEIGHTS).f_flag & os.ST_RDONLY)
@@ -36,6 +41,7 @@ def settings(body):
 
 def render(values, target, weights=WEIGHTS):
     from pathlib import Path
+    _stage(b"C")
     with Path(weights).open("rb") as stream:
         if os.fstat(stream.fileno()).st_size != SIZE or hashlib.file_digest(stream, "sha256").hexdigest() != SHA256:
             raise ValueError("The soundtrack checkpoint failed verification.")
@@ -52,15 +58,19 @@ def render(values, target, weights=WEIGHTS):
 
     seed, seconds = values["seed"], values["seconds"]
     with torch.inference_mode():
+        _stage(b"L")
         start = time.monotonic()
         model, clip, vae = comfy.sd.load_checkpoint_guess_config(str(weights), output_vae=True, output_clip=True)[:3]
         model = ModelSamplingAuraFlow().patch_aura(model, 3.0)[0]
         loaded = time.monotonic()
+        _stage(b"P")
         positive = TextEncodeAceStepAudio15.execute(clip, "original instrumental, no vocals, " + values["prompt"],
             "[Instrumental]", seed, 88, seconds, "4", "unknown", "C major", True, 2., .85, .9, 0, 0.).result[0]
         negative = nodes.ConditioningZeroOut().zero_out(positive)[0]
         latent = EmptyAceStep15LatentAudio.execute(seconds, 1).result[0]
+        _stage(b"M")
         sampled = nodes.KSampler().sample(model, seed, 8, 1., "euler", "simple", positive, negative, latent)[0]
+        _stage(b"A")
         result = VAEDecodeAudio.execute(vae, sampled).result[0]
         samples = result["waveform"][0].detach().float().cpu().numpy()
         rate = result["sample_rate"]

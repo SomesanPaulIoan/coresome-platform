@@ -38,7 +38,7 @@ from typing import Any
 if __package__:
     from . import creator_a14b, creator_capabilities, creator_media, creator_qwen_image, creator_storyboard, creator_storyboard_cpu, creator_wan_i2v
     from .creator_queue import Conflict as CreatorConflict, CreatorQueue
-    from . import creator_narration, creator_portability, creator_music
+    from . import creator_narration, creator_portability, creator_music, creator_effects
 else:
     # The supervisor uses -I. Only import siblings from the verified,
     # read-only runtime helper directory.
@@ -49,6 +49,7 @@ else:
         import creator_media
         import creator_narration
         import creator_music
+        import creator_effects
         import creator_portability
         import creator_qwen_image
         import creator_storyboard
@@ -688,6 +689,13 @@ def _music_enabled(model):
             and creator_music.ready())
 
 
+def _effects_enabled(model):
+    return (_application_config().get("creator_effects") == creator_effects.REVISION
+            and any(s.renderer == model and grant[:2] == (creator_effects.PLANNER, creator_effects.REVISION)
+                    for s, grant in creator_capabilities.EFFECT_RELEASES.items())
+            and creator_effects.ready())
+
+
 def _creator_controls(model):
     controls = creator_capabilities.studio_controls(
         model, storyboard=creator_storyboard_cpu.available(), voices=creator_narration.public_voices(),
@@ -700,10 +708,15 @@ def _creator_controls(model):
         return creator_a14b.cache_ready(renderer)
 
     models = creator_capabilities.workspace_models(model, _application_config())
-    controls["timeline_schema"] = 1
+    if _application_config().get("creator_editor") == creator_capabilities.EDITOR_RELEASE:
+        controls["timeline_schema"] = 1
     if _music_enabled(model):
         controls["music"] = {"id": creator_music.MODEL, "revision": creator_music.REVISION,
-                             "name": "ACE-Step 1.5 Turbo", "seconds": [30], "instrumental": True}
+                             "name": "ACE-Step 1.5 Turbo", "seconds": list(creator_capabilities.MUSIC_SECONDS.get(model, (30,))),
+                             "instrumental": True}
+    if _effects_enabled(model):
+        controls["effects"] = {"id": creator_effects.MODEL, "revision": creator_effects.REVISION,
+                               "layers": creator_effects.LAYERS, "max_seconds": 60}
     controls["models"] = creator_capabilities.model_registry(model, models, ready)
     if _application_config().get("creator_portability") is True:
         controls["project_portability"] = True
@@ -719,7 +732,8 @@ def _creator() -> CreatorQueue:
             CREATOR = CreatorQueue(
                 COMFY_BASE, _upstream_json, lambda body: _comfy_workflow(body, studio=True),
                 model=_creator_model(), models=creator_capabilities.workspace_models(_creator_model(), _application_config()),
-                music_enabled=_music_enabled(_creator_model()), progress_port=_upstream_port(),
+                music_enabled=_music_enabled(_creator_model()), effects_enabled=_effects_enabled(_creator_model()),
+                music_seconds=creator_capabilities.MUSIC_SECONDS.get(_creator_model(), (30,)), progress_port=_upstream_port(),
             )
         return CREATOR
 
@@ -2354,6 +2368,7 @@ class Handler(BaseHTTPRequestHandler):
             "projects/generate": (queue.generate_project, 202),
             "projects/assemble": (queue.assemble, 202),
             "projects/soundtrack": (queue.soundtrack, 202),
+            "projects/effect": (queue.sound_effect, 202),
             "projects/import-video": (queue.import_video, 202),
             "projects/export-timeline": (queue.export_timeline, 202),
             "extensions/estimate": (queue.estimate_extension, 200),

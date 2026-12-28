@@ -25,6 +25,11 @@ LOW = CANDIDATE / "diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetens
 VAE = CANDIDATE / "vae/wan_2.1_vae.safetensors"
 
 
+def _stage(code):
+    if "CREATOR_PROGRESS_FD" in os.environ:
+        os.write(int(os.environ["CREATOR_PROGRESS_FD"]), code)
+
+
 def text_encoder(profile):
     if profile in caps.A14B_BLACKWELL.values():
         return MODEL_ROOT / I2V_CACHE / "text_encoders" / TEXT_ENCODER.name
@@ -68,6 +73,7 @@ def run(settings, native_output, profile=caps.A14B):
     else:
         high, high_tail, low, low_tail, text = devices[:5]
         decode = devices[-1]
+    _stage(b"L")
     started = time.monotonic()
     for index in range(expected_count):
         torch.cuda.reset_peak_memory_stats(index)
@@ -95,6 +101,7 @@ def run(settings, native_output, profile=caps.A14B):
         with torch.cuda.device(decode):
             state, metadata = comfy.utils.load_torch_file(str(VAE), return_metadata=True)
             vae = comfy.sd.VAE(sd=state, device=decode, metadata=metadata)
+        _stage(b"D")
         patchers = (clip.patcher, vae.patcher)
         if high_tail is None:
             patchers = (early, late, *patchers)
@@ -131,6 +138,7 @@ def run(settings, native_output, profile=caps.A14B):
             placement[checkpoint] = measured
 
         verify_placement("loaded")
+        _stage(b"P")
         loaded = time.monotonic()
         with torch.cuda.device(text):
             encoder = nodes.CLIPTextEncode()
@@ -140,6 +148,7 @@ def run(settings, native_output, profile=caps.A14B):
         verify_placement("text_encoded")
         text_encoded = time.monotonic()
         seed = settings["seed"] if settings["seed"] is not None else secrets.randbits(32)
+        _stage(b"H")
         sampler = nodes.KSamplerAdvanced()
         with torch.cuda.device(high):
             latent = {"samples": torch.zeros((1, 16, (frames - 1) // 4 + 1, height // 8, width // 8), device=high)}
@@ -149,6 +158,7 @@ def run(settings, native_output, profile=caps.A14B):
             )[0]
             torch.cuda.synchronize(high)
         verify_placement("high_noise_sampled")
+        _stage(b"F")
         with torch.cuda.device(low):
             refined = sampler.sample(
                 late, "disable", seed, 20, 3.5, "euler", "simple",
@@ -156,6 +166,7 @@ def run(settings, native_output, profile=caps.A14B):
             )[0]
             torch.cuda.synchronize(low)
         verify_placement("low_noise_sampled")
+        _stage(b"V")
         sampled = time.monotonic()
         with torch.cuda.device(decode):
             decoded = vae.decode(refined["samples"].to(decode)).cpu().reshape(-1, height, width, 3)

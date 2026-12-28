@@ -25,7 +25,7 @@ from coresome.alerting import (
     validate_settings,
 )
 from coresome.common import utc_iso
-from coresome.creator_capabilities import catalog_workspace
+from coresome.creator_capabilities import catalog_workspace, editor_contract
 from coresome.inference_profiles import inference_enabled_for, matched_profile
 from coresome.database import Database
 from coresome.included_resources import (
@@ -12304,6 +12304,18 @@ class CommercialService:
                     qualification_contract = _portable_project_contract(
                         self.config, user["id"], offer["host_id"], model_id, gpu_count, qualification_contract,
                     )
+                    qualification_contract = editor_contract(
+                        self.config, user["id"], offer["host_id"], model_id, gpu_count, qualification_contract,
+                    )
+                    if qualification_contract.get("creator_editor"):
+                        pinned = qualification_contract["cache_revisions"]
+                        extras = [key for key in pinned if key not in model_cache_ids]
+                        if extras:
+                            model_cache_ids = [*model_cache_ids, *extras]
+                            self._require_model_cache(overview, offer["host_id"], model_cache_ids, pinned)
+                            model_snapshot["configuration"] = {
+                                **model_snapshot["configuration"], "cache_ids": model_cache_ids,
+                            }
                 connection.execute(
                     """
                     INSERT INTO deployments(

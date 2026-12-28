@@ -1,4 +1,4 @@
-"""Five-GPU Wan 2.2 image-to-video worker for the measured component layout."""
+"""Wan 2.2 image-to-video worker with explicit whole or split transformer placement."""
 
 import collections
 import json
@@ -16,6 +16,11 @@ REVISION = "5df3a4a3ed0628002308022198249dbbbd045d09"
 FRAMES = 49
 FPS = 16
 STEPS = 20
+
+
+def _stage(code):
+    if "CREATOR_PROGRESS_FD" in os.environ:
+        os.write(int(os.environ["CREATOR_PROGRESS_FD"]), code)
 
 
 def cache_ready():
@@ -50,8 +55,8 @@ def render(settings, stage):
     from comfy_extras.nodes_wan import WanImageToVideo
 
     with torch.inference_mode():
-        if torch.cuda.device_count() != 5 or not cache_ready():
-            raise RuntimeError("The five-device image-to-video runtime or its read-only cache is unavailable.")
+        if torch.cuda.device_count() not in (4, 5) or not cache_ready():
+            raise RuntimeError("The image-to-video runtime or its read-only cache is unavailable.")
         with Image.open(stage / "reference.png") as reference:
             image = reference.convert("RGB")
         return _render(torch, av, numpy, comfy, management, nodes, ModelSamplingSD3, WanImageToVideo,
@@ -102,9 +107,13 @@ def write_native(av, torch, decoded, target, width, height):
 
 
 def _render(torch, av, numpy, comfy, management, nodes, ModelSamplingSD3, WanImageToVideo, settings, image, output):
-    devices = [torch.device("cuda", index) for index in range(5)]
-    high, high_tail, low, low_tail, text = devices
-    decode = text
+    devices = [torch.device("cuda", index) for index in range(torch.cuda.device_count())]
+    if len(devices) == 4:
+        high, low, text, decode = devices
+        high_tail = low_tail = None
+    else:
+        high, high_tail, low, low_tail, text = devices
+        decode = text
     for device in devices:
         torch.cuda.reset_peak_memory_stats(device)
     def unet(stage, device, tail):
@@ -119,6 +128,7 @@ def _render(torch, av, numpy, comfy, management, nodes, ModelSamplingSD3, WanIma
                 place_blocks(torch, candidate.model.diffusion_model, device, tail)
             return ModelSamplingSD3().patch(candidate, 8.0)[0]
 
+    _stage(b"L")
     started = time.monotonic()
     early, late = unet("high", high, high_tail), unet("low", low, low_tail)
     with torch.cuda.device(text):
@@ -130,7 +140,8 @@ def _render(torch, av, numpy, comfy, management, nodes, ModelSamplingSD3, WanIma
     with torch.cuda.device(decode):
         weights, metadata = comfy.utils.load_torch_file(str(ROOT / "vae/wan_2.1_vae.safetensors"), return_metadata=True)
         vae = comfy.sd.VAE(sd=weights, device=decode, metadata=metadata)
-    patchers = (clip.patcher, vae.patcher)
+    _stage(b"D")
+    patchers = (clip.patcher, vae.patcher) if high_tail else (early, late, clip.patcher, vae.patcher)
     for patcher in patchers:
         with torch.cuda.device(patcher.load_device):
             management.load_models_gpu([patcher], force_full_load=True)
@@ -154,6 +165,7 @@ def _render(torch, av, numpy, comfy, management, nodes, ModelSamplingSD3, WanIma
             observation[name] = sizes
         placement[checkpoint] = observation
 
+    _stage(b"P")
     snapshot("loaded")
     if high_tail:
         original_loader = management.load_models_gpu
@@ -179,16 +191,19 @@ def _render(torch, av, numpy, comfy, management, nodes, ModelSamplingSD3, WanIma
         torch.cuda.synchronize(decode)
     sampler = nodes.KSamplerAdvanced()
     sampling_started = time.monotonic()
+    _stage(b"H")
     with torch.cuda.device(high):
         rough = sampler.sample(early, "enable", settings["seed"], STEPS, 3.5, "euler", "simple",
                                positive, negative, latent, 0, STEPS // 2, "enable")[0]
         torch.cuda.synchronize(high)
     snapshot("high_noise")
+    _stage(b"F")
     with torch.cuda.device(low):
         refined = sampler.sample(late, "disable", settings["seed"], STEPS, 3.5, "euler", "simple", positive, negative,
                                  {"samples": rough["samples"].to(low)}, STEPS // 2, STEPS, "disable")[0]
         torch.cuda.synchronize(low)
     sampled = time.monotonic()
+    _stage(b"V")
     snapshot("low_noise")
     with torch.cuda.device(decode):
         decoded = vae.decode(refined["samples"].to(decode)).cpu().reshape(-1, height, width, 3)
@@ -199,8 +214,8 @@ def _render(torch, av, numpy, comfy, management, nodes, ModelSamplingSD3, WanIma
         "generation_seconds": round(sampled - sampling_started, 3),
         "elapsed_seconds": round(time.monotonic() - started, 3),
         "parameter_placement": placement,
-        "peak_cuda_reserved_bytes": [torch.cuda.max_memory_reserved(index) for index in range(5)],
-        "peak_cuda_allocated_bytes": [torch.cuda.max_memory_allocated(index) for index in range(5)],
+        "peak_cuda_reserved_bytes": [torch.cuda.max_memory_reserved(index) for index in range(torch.cuda.device_count())],
+        "peak_cuda_allocated_bytes": [torch.cuda.max_memory_allocated(index) for index in range(torch.cuda.device_count())],
     }
 
 
