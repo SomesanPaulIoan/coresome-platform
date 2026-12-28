@@ -28,8 +28,29 @@ RESUME_SCOPES = {
 }
 
 
-def prepare(directory, remote, rig, commit, *, resume_guard=False):
-    record, version, _, _ = (RESUME_SCOPES if resume_guard else SCOPES)[rig]
+HISTORY_SCOPES = {
+    "rig4": ("phase24-3/paid/roll-rig4", "0.4.52-playground-blackwell", 5, "play"),
+}
+
+
+def history_overlay(path):
+    # This host predates even the single-conversation API. Use the already
+    # tested Ollama code without importing unrelated Studio dependencies.
+    if wan.digest(path) != "4684d9707016f1a7c88828c776b907d99d03f87970bd9f9b2d89b7073984ddff":
+        raise RuntimeError("Unexpected Playground helper baseline.")
+    reviewed = rollout.git_file("bc67525", "coresome/application_server.py").decode()
+    old = path.read_text()
+    for start, end in (("CHAT_DEADLINE = ", "TRAINING = None"),
+                       ("def _playground_payload(", "def _stop_playground(")):
+        old = old[:old.index(start)] + reviewed[reviewed.index(start):reviewed.index(end)] + old[old.index(end):]
+    old = replace_functions(old, reviewed, ("do_GET", "do_POST", "_stream_playground"), class_name="Handler")
+    old = replace_functions(old, reviewed, ("_meta",))
+    compile(old, str(path), "exec")
+    path.write_text(old)
+
+
+def prepare(directory, remote, rig, commit, *, resume_guard=False, history=False):
+    record, version, _, _ = (HISTORY_SCOPES if history else RESUME_SCOPES if resume_guard else SCOPES)[rig]
     baseline = json.loads((EVIDENCE / (record + ".json")).read_bytes())
     previous = baseline["release"]
     rollout.verify_remote(remote, previous, {})
@@ -43,6 +64,14 @@ def prepare(directory, remote, rig, commit, *, resume_guard=False):
     (source / "agent-entrypoint.py").rename(source / "packaging/agent-entrypoint.py")
     if wan.digest(package(source, directory, previous)) != baseline["archive_sha256"]:
         raise RuntimeError("The installed agent package drifted.")
+    if history:
+        files = ("coresome/__init__.py", "coresome/application_server.py")
+        before = {name: wan.digest(source / name) for name in files}
+        history_overlay(source / files[1])
+        exact_replace(source / files[0], previous, version)
+        verify_mounted_imports(directory, source / "coresome")
+        after = {name: wan.digest(source / name) for name in files}
+        return package(source, directory, version), previous, before, after
     if resume_guard:
         files = ("coresome/__init__.py", "coresome/training_studio.py")
         before = {name: wan.digest(source / name) for name in files}
@@ -93,18 +122,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rig", choices=SCOPES)
     parser.add_argument("--activate", action="store_true")
-    parser.add_argument("--resume-guard", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--resume-guard", action="store_true")
+    mode.add_argument("--history", action="store_true", help="Deploy the tested named Playground on Rig 4.")
+    parser.add_argument("--reviewed-sha256")
     args = parser.parse_args()
     rig = args.rig
     if args.resume_guard and rig not in RESUME_SCOPES:
         parser.error("The resume guard is for the two guided Training Studio hosts.")
-    _, version, miners, test = (RESUME_SCOPES if args.resume_guard else SCOPES)[rig]
+    if args.history and rig not in HISTORY_SCOPES:
+        parser.error("The history migration is specific to Rig 4.")
+    _, version, miners, test = (HISTORY_SCOPES if args.history else RESUME_SCOPES if args.resume_guard else SCOPES)[rig]
     audit = Path.home() / ".ssh/pcg-rig-audit-ed25519"
     key = Path.home() / ".ssh/pcg-hostinger-edge-ed25519"
     remote = ssh_base(audit, *HOSTS[rig])
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     with tempfile.TemporaryDirectory(prefix="coresome-helpers-") as directory:
-        archive, previous, before, after = prepare(Path(directory), remote, rig, commit, resume_guard=args.resume_guard)
+        archive, previous, before, after = prepare(Path(directory), remote, rig, commit, resume_guard=args.resume_guard, history=args.history)
         evidence = dict(source_commit=commit, baseline=previous, release=version, activated=False,
                         archive_sha256=wan.digest(archive), changed_sha256=after)
         if args.activate:
@@ -112,7 +146,9 @@ def main():
             if not (job["terminated"] and job["power_limits_unchanged"] and job["gpu_count"] == 1
                     and job["unrelated_miners_verified"] == miners - 1 and job["rig"] == rig):
                 raise RuntimeError("Missing physical acceptance for this host.")
-            if rig == "rig3":
+            if args.history and args.reviewed_sha256 != evidence["archive_sha256"]:
+                raise RuntimeError("Verify the exact candidate before activating history.")
+            if rig == "rig3" or args.history:
                 if not job["workload"]["named_create_rename_switch_delete"]:
                     raise RuntimeError("Missing history qualification.")
             elif not (job["workload"]["guided_routes"] and job["workload"]["final_step"] == 20
