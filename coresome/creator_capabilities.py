@@ -71,6 +71,12 @@ class StudioScope:
 WAN_CACHE = ("wan2.2-ti2v-5b", WAN_REVISION)
 A14B_WEIGHTS = (A14B_CACHE, WAN_REVISION)
 I2V_WEIGHTS = (creator_wan_i2v.CACHE, creator_wan_i2v.REVISION)
+# Distinct host image IDs and resource contracts. These are candidate scopes,
+# never catalog entries by themselves. Do not infer access from VRAM or PCI family.
+ESSENTIAL_16 = (
+    StudioScope("rig1", "RTX 4080 SUPER", 1, WAN_SCOPE, WAN, 7, 16384, (WAN_CACHE,), WAN_IMAGE),
+    StudioScope("rig3", "RTX 5080", 1, WAN_SCOPE, WAN, 7, 16384, (WAN_CACHE,), CLASSIC_CREATIVE_IMAGE),
+)
 VIDEO_SCOPES = (
     StudioScope("rig2", "RTX 4090", 1, WAN_SCOPE, WAN, 8, 20480, (WAN_CACHE,), WAN_IMAGE),
     StudioScope("rig2", "RTX 4090", 4, A14B_SCOPE, A14B, 32, 81920, (WAN_CACHE, A14B_WEIGHTS), WAN_IMAGE),
@@ -79,6 +85,7 @@ VIDEO_SCOPES = (
       for count, renderer in A14B_BLACKWELL.items()),
     StudioScope("rig3", "RTX 5080", 5, creator_wan_i2v.SCOPE, creator_wan_i2v.MODEL, 35, 81920,
                 (I2V_WEIGHTS,), CLASSIC_CREATIVE_IMAGE),
+    *ESSENTIAL_16,
 )
 STUDIO_MODELS = {scope.model_id: scope.renderer for scope in reversed(VIDEO_SCOPES)}
 IMAGE_SCOPE = StudioScope("rig4", "RTX 5080", 4, creator_qwen_image.SCOPE, creator_qwen_image.MODEL, 32, 65536,
@@ -105,6 +112,9 @@ def runtime_config(host, spec):
     if scope is None:
         return {}
     config = {"creator_studio": True}
+    if scope in ESSENTIAL_16:
+        # A browser cannot change this read-only, host-issued rendering profile.
+        config["creator_device"] = scope.gpu
     # A saved deployment opt-in cannot extend eligibility to a different
     # signed image, host, cache, renderer, or number of distinct GPUs.
     contract = spec["template_qualification"]
@@ -133,8 +143,8 @@ def runtime_config(host, spec):
     return config
 
 
-def studio_controls(model, *, storyboard, voices):
-    native = capability(model, studio=True)
+def studio_controls(model, *, storyboard, voices, device=None):
+    native = capability(model, studio=True, device=device)
     return {
         **native,
         **UNIVERSAL_VIDEO_FEATURES,
@@ -179,7 +189,21 @@ def _preset(ratio, name, native, output):
             "processing": "native" if native == output else "center_crop"}
 
 
-def capability(model, *, studio=False):
+def video_scope(model, device=None):
+    for scope in VIDEO_SCOPES:
+        if scope.renderer == model and (not device or device == scope.gpu):
+            return scope
+    raise ValueError("This device has no approved generation profile.")
+
+
+# Separate from the 24 GiB matrix. Additional canvases need paired physical runs.
+COMPACT_NATIVE = {
+    "RTX 4080 SUPER": {(832, 480): (49,), (480, 832): (49,)},
+    "RTX 5080": {(832, 480): (49, 81), (480, 832): (49, 81)},
+}
+
+
+def capability(model, *, studio=False, device=None):
     if model == creator_wan_i2v.MODEL:
         return {
             "alignment": 32, "default": (832, 480), "fps": 16, "default_frames": 49,
@@ -208,11 +232,13 @@ def capability(model, *, studio=False):
             "name": "Wan 2.2 T2V-A14B FP8", "image_conditioning": False, "fixed_steps": 20,
         }
     if model == WAN and studio:
+        native = COMPACT_NATIVE[device] if video_scope(model, device) in ESSENTIAL_16 else WAN_NATIVE
         return {
+            **({"fixed_steps": 20} if device == "RTX 4080 SUPER" else {}),
             "alignment": 32, "default": (832, 480), "fps": 24, "default_frames": 49,
             "name": "Wan 2.2 TI2V 5B", "image_conditioning": True,
-            "native_sizes": [{"size": size, "frames": frames} for size, frames in WAN_NATIVE.items()],
-            "presets": [_preset(*preset) for preset in WAN_ASPECTS if preset[2] in WAN_NATIVE],
+            "native_sizes": [{"size": size, "frames": frames} for size, frames in native.items()],
+            "presets": [_preset(*preset) for preset in WAN_ASPECTS if preset[2] in native],
         }
     if model == WAN:
         # Keep the existing guided API compatible on older or generic deployments.
@@ -241,8 +267,8 @@ def integer(value, label):
     return value
 
 
-def dimensions(model, body, *, studio=False):
-    caps = capability(model, studio=studio)
+def dimensions(model, body, *, studio=False, device=None):
+    caps = capability(model, studio=studio, device=device)
     width = integer(body.get("width", caps["default"][0]), "Width")
     height = integer(body.get("height", caps["default"][1]), "Height")
     if studio or model in (A14B, creator_wan_i2v.MODEL, *A14B_BLACKWELL.values()):
@@ -271,11 +297,11 @@ def dimensions(model, body, *, studio=False):
     return width, height, length
 
 
-def studio_resolution(body, model=WAN):
-    profile = capability(model, studio=True)
+def studio_resolution(body, model=WAN, *, device=None):
+    profile = capability(model, studio=True, device=device)
     preset_id = body.get("aspect", "16:9")
     if preset_id == "custom":
-        width, height, length = dimensions(model, body, studio=True)
+        width, height, length = dimensions(model, body, studio=True, device=device)
         output = (width, height)
     else:
         preset = next((p for p in profile["presets"] if p["id"] == preset_id), None)
@@ -283,7 +309,7 @@ def studio_resolution(body, model=WAN):
             raise ValueError("Choose an available aspect ratio.")
         native = preset["native"]
         width, height, length = dimensions(
-            model, {**body, "width": native[0], "height": native[1]}, studio=True,
+            model, {**body, "width": native[0], "height": native[1]}, studio=True, device=device,
         )
         output = preset["output"]
     return {"aspect": preset_id, "width": width, "height": height, "length": length,
@@ -293,13 +319,28 @@ def studio_resolution(body, model=WAN):
 EDITOR_RELEASE = "studio-25.1"
 
 
+def profile_enabled(policy, user_id, host, model_id, count):
+    """Canaries are an intersection with existing membership, never an alternate entitlement."""
+    if (not user_id or not isinstance(policy, dict) or not isinstance(policy.get("allow_account_ids"), list)
+            or user_id not in policy["allow_account_ids"] or not isinstance(policy.get("profiles"), list)):
+        return False
+    target = {"host": host, "model": model_id, "gpu_count": count}
+    if target in policy["profiles"]:
+        return True
+    pilot = policy.get("canary")
+    return (isinstance(pilot, dict) and isinstance(pilot.get("profiles"), list)
+            and isinstance(pilot.get("allow_account_ids"), list)
+            and user_id in pilot["allow_account_ids"] and target in pilot["profiles"])
+
+
+def compact_workspace(host, model_id, count):
+    return any((host, model_id, count) == (s.host, s.model_id, s.count) for s in ESSENTIAL_16)
+
+
 def editor_contract(config, user_id, host, model_id, count, contract):
     """New rentals only. Operator-approved accounts, signed immutable images and reviewed profiles."""
     policy = config.get("creator_editor")
-    if (not user_id or not isinstance(policy, dict) or policy.get("release") != EDITOR_RELEASE
-            or not isinstance(policy.get("allow_account_ids"), list) or user_id not in policy["allow_account_ids"]
-            or not isinstance(policy.get("profiles"), list)
-            or {"host": host, "model": model_id, "gpu_count": count} not in policy["profiles"]
+    if (not profile_enabled(policy, user_id, host, model_id, count) or policy.get("release") != EDITOR_RELEASE
             or contract.get("template_id") != "comfyui-video" or contract.get("gpu_count") != count
             or not _signed_creative_runtime(contract)):
         return contract
@@ -327,8 +368,8 @@ def editor_contract(config, user_id, host, model_id, count, contract):
     return {**contract, "creator_editor": EDITOR_RELEASE, "cache_revisions": {**pins, **additional}}
 
 
-def model_controls(primary, model):
-    controls = capability(model, studio=True)
+def model_controls(primary, model, *, device=None):
+    controls = capability(model, studio=True, device=device if primary == model else None)
     if primary != model:
         # Additional renderers have a separate, smaller evidence set than standalone offers.
         controls["presets"] = [p for p in controls["presets"] if p["id"] == "16:9"]
@@ -346,7 +387,7 @@ PRO_WORKSPACES = tuple(s for s in VIDEO_SCOPES if (s.host, s.renderer, s.count) 
     ("rig2", A14B, 4), ("rig3", A14B_BLACKWELL[5], 5)))
 SWITCHING_RELEASES = {s: (creator_wan_i2v.MODEL, WAN) for s in PRO_WORKSPACES}
 ESSENTIAL_4090 = next(s for s in VIDEO_SCOPES if s.renderer == WAN and s.host == "rig2")
-AUDIO_IMAGES = {**{s: s.registry_digest for s in PRO_WORKSPACES}, ESSENTIAL_4090: VOICE_IMAGE}
+AUDIO_IMAGES = {**{s: s.registry_digest for s in (*PRO_WORKSPACES, *ESSENTIAL_16)}, ESSENTIAL_4090: VOICE_IMAGE}
 MUSIC_RELEASES = {s: ("ace-step-1.5-turbo", "371bb1680f8c88d8c1083f6ffb6330d3d55bff76", image)
                   for s, image in AUDIO_IMAGES.items()}
 MUSIC_SECONDS = {s.renderer: (10, 30, 60) for s in AUDIO_IMAGES}
@@ -365,11 +406,11 @@ def workspace_models(primary, config):
     return (primary, *extra)
 
 
-def model_registry(primary, models, ready):
-    scope = next(s for s in VIDEO_SCOPES if s.renderer == primary)
+def model_registry(primary, models, ready, *, device=None):
+    scope = video_scope(primary, device)
     rows = []
     for model in models:
-        controls = model_controls(primary, model)
+        controls = model_controls(primary, model, device=device)
         weights = (WAN_CACHE,) if model == WAN else (I2V_WEIGHTS,) if model == creator_wan_i2v.MODEL else scope.caches
         rows.append({
             **controls, "id": model, "version": "2.2", "license": "Apache-2.0",
@@ -399,7 +440,7 @@ def catalog_workspace(host, gpu_model, count, model_id, revisions, cache_ready, 
         required = [I2V_WEIGHTS if renderer == creator_wan_i2v.MODEL else WAN_CACHE for renderer in extra]
         models = (scope.renderer, *extra) if all(revisions.get(k) == v for k, v in required) else (scope.renderer,)
         result = {"tier": "Essential" if scope.renderer == WAN else "Pro",
-                  "models": model_registry(scope.renderer, models, lambda _: cache_ready)}
+                  "models": model_registry(scope.renderer, models, lambda _: cache_ready, device=scope.gpu)}
         if enabled:
             result["editor"] = EDITOR_RELEASE
             for grants, key in ((MUSIC_RELEASES, "music"), (EFFECT_RELEASES, "effects")):

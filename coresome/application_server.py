@@ -697,8 +697,9 @@ def _effects_enabled(model):
 
 
 def _creator_controls(model):
+    device = _application_config().get("creator_device")
     controls = creator_capabilities.studio_controls(
-        model, storyboard=creator_storyboard_cpu.available(), voices=creator_narration.public_voices(),
+        model, storyboard=creator_storyboard_cpu.available(), voices=creator_narration.public_voices(), device=device,
     )
     def ready(renderer):
         if renderer == creator_capabilities.WAN:
@@ -717,7 +718,7 @@ def _creator_controls(model):
     if _effects_enabled(model):
         controls["effects"] = {"id": creator_effects.MODEL, "revision": creator_effects.REVISION,
                                "layers": creator_effects.LAYERS, "max_seconds": 60}
-    controls["models"] = creator_capabilities.model_registry(model, models, ready)
+    controls["models"] = creator_capabilities.model_registry(model, models, ready, device=device)
     if _application_config().get("creator_portability") is True:
         controls["project_portability"] = True
     return controls
@@ -732,6 +733,7 @@ def _creator() -> CreatorQueue:
             CREATOR = CreatorQueue(
                 COMFY_BASE, _upstream_json, lambda body: _comfy_workflow(body, studio=True),
                 model=_creator_model(), models=creator_capabilities.workspace_models(_creator_model(), _application_config()),
+                device=_application_config().get("creator_device"),
                 music_enabled=_music_enabled(_creator_model()), effects_enabled=_effects_enabled(_creator_model()),
                 music_seconds=creator_capabilities.MUSIC_SECONDS.get(_creator_model(), (30,)), progress_port=_upstream_port(),
             )
@@ -1467,7 +1469,9 @@ def _comfy_workflow(body: dict[str, Any], *, studio: bool = False) -> tuple[str,
         raise ValueError("prompt must be between 1 and 2000 characters")
     if workflow in {"text_to_video", "image_to_video"}:
         if model_id == "wan22-ti2v-5b":
-            width, height, length = creator_capabilities.dimensions(model_id, body, studio=studio)
+            width, height, length = creator_capabilities.dimensions(
+                model_id, body, studio=studio, device=_application_config().get("creator_device"),
+            )
             steps = max(4, min(40, int(body.get("steps") or 20)))
             cfg = max(1.0, min(12.0, float(body.get("cfg") or 5.0)))
             graph: dict[str, Any] = {
@@ -2032,7 +2036,7 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path.startswith("/api/creator/"):
                 self._post_creator(parsed.path)
                 return
-            if _creator_selected() and _creator_model() != creator_capabilities.WAN and parsed.path in {
+            if _creator_selected() and (_creator_model() != creator_capabilities.WAN or _application_config().get("creator_device")) and parsed.path in {
                 "/api/upload", "/api/models/download", "/api/generate",
             }:
                 raise ValueError("Use Creator Studio to queue a clip for the selected model.")
@@ -2340,7 +2344,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(503, {"error": str(error)})
             return
         if route == "storyboard/validate":
-            canvas = creator_capabilities.studio_resolution(body.get("canvas") or {}, queue.model)
+            canvas = creator_capabilities.studio_resolution(body.get("canvas") or {}, queue.model, device=queue.device)
             lengths = next(item["frames"] for item in queue.capabilities["native_sizes"]
                            if tuple(item["size"]) == (canvas["width"], canvas["height"]))
             plan = body.get("plan")

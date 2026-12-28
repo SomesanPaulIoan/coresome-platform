@@ -89,7 +89,7 @@ def safe_name(name):
 
 class CreatorQueue:
     def __init__(self, base: Path, upstream, workflow, *, model=caps.WAN, models=None, music_enabled=False,
-                 music_seconds=(30,), effects_enabled=False, progress_port=None, start=True):
+                 music_seconds=(30,), effects_enabled=False, progress_port=None, start=True, device=None):
         self.base = base
         self.workspace = base.parent
         self.private = self.workspace / ".coresome-creator"
@@ -107,7 +107,8 @@ class CreatorQueue:
         self.music_seconds = tuple(music_seconds)
         self.effects_enabled = effects_enabled
         self.previous_renderer = None
-        self.capabilities = caps.capability(model, studio=True)
+        self.device = device
+        self.capabilities = caps.capability(model, studio=True, device=device)
         self.image_conditioning = self.capabilities["image_conditioning"]
         self.image_required = self.capabilities.get("image_required", False)
         self.benchmarks = {
@@ -121,6 +122,8 @@ class CreatorQueue:
             },
             creator_wan_i2v.MODEL: {(832, 480, 49, 20, True): 282, (480, 832, 49, 20, True): 282},
         }.get(model, {})
+        if device in caps.COMPACT_NATIVE:
+            self.benchmarks = {}  # Only this workspace's timings inform future job estimates.
         self.progress_port = progress_port
         self.lock = threading.RLock()
         self.execution_slot = threading.Lock()
@@ -351,8 +354,8 @@ class CreatorQueue:
         model = body.get("renderer", self.model)
         if model not in self.models:
             raise ValueError("Choose a model qualified for this workspace.")
-        profile = caps.model_controls(self.model, model)
-        result = caps.studio_resolution(body, model)
+        profile = caps.model_controls(self.model, model, device=self.device)
+        result = caps.studio_resolution(body, model, device=self.device)
         if not any((result["width"], result["height"]) == tuple(item["size"])
                    and result["length"] in item["frames"] for item in profile["native_sizes"]):
             raise ValueError("Select a duration and size qualified for this workspace model.")
@@ -385,13 +388,13 @@ class CreatorQueue:
         if not creator_storyboard_cpu.available():
             raise FileNotFoundError("The local storyboard model is unavailable for this instance.")
         prompt = text(body.get("prompt"), 2000, "Story idea", required=True)
-        canvas = caps.studio_resolution(body.get("canvas") or {}, self.model)
+        canvas = caps.studio_resolution(body.get("canvas") or {}, self.model, device=self.device)
         lengths = body.get("lengths")
         if not isinstance(lengths, list) or not 1 <= len(lengths) <= 3:
             raise ValueError("Plan one to three scenes at a time.")
         durations = []
         for length in lengths:
-            caps.dimensions(self.model, {**canvas, "length": length}, studio=True)
+            caps.dimensions(self.model, {**canvas, "length": length}, studio=True, device=self.device)
             durations.append(round(length / canvas["fps"], 4))
         if not self.execution_slot.acquire(blocking=False):
             raise Conflict("Wait for the current video or storyboard generation to finish.")
@@ -589,7 +592,7 @@ class CreatorQueue:
                 if self.db.execute("SELECT count(*) FROM projects").fetchone()[0] >= MAX_PROJECTS:
                     raise ValueError("This workspace reached the video project limit.")
                 project = {"id": str(uuid.uuid4()), "version": 0, "scenes": []}
-            canvas = caps.studio_resolution(body.get("canvas") or {}, self.model)
+            canvas = caps.studio_resolution(body.get("canvas") or {}, self.model, device=self.device)
             previous = {scene["id"]: scene for scene in project["scenes"]}
             incoming = body.get("scenes")
             if not isinstance(incoming, list) or not 1 <= len(incoming) <= MAX_SCENES:
@@ -612,7 +615,7 @@ class CreatorQueue:
                 scene = {name: text(entry.get(name, ""), limit, name.replace("_", " ").capitalize())
                          for name, limit in creator_storyboard.SCENE_FIELDS.items()}
                 length = entry.get("length", canvas["length"])
-                caps.dimensions(self.model, {**canvas, "length": length}, studio=True)
+                caps.dimensions(self.model, {**canvas, "length": length}, studio=True, device=self.device)
                 reference = entry.get("reference") if strategy == "upload" else None
                 if reference is not None:
                     self._asset(reference)

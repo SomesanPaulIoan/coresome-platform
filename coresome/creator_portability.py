@@ -139,7 +139,7 @@ def _records(q, body):
             project["delivery"] = job_files(assembly, "export")
         elif assembly["state"] not in ("cancelled","failed"):
             raise ValueError("Wait for the current export to finish.")
-    profile = next(item for item in caps.VIDEO_SCOPES if item.renderer == q.model)
+    profile = caps.video_scope(q.model, q.device)
     if len(assets) > 130:
         raise ValueError("A portable project can include up to 130 media files.")
     manifest = json_value({"version": 2 if "composition" in project else 1, "model": q.model, "project": project, "files": assets,
@@ -241,7 +241,9 @@ def _read(stream, body):
             or ("composition" in manifest["project"]) != (manifest["version"] == 2)
             or set(manifest["project"]) - set(FIELDS) - {"delivery", "composition"}):
         raise ValueError("Unsupported portable project schema.")
-    scope = next(item for item in caps.VIDEO_SCOPES if item.renderer == manifest["model"])
+    if not isinstance(manifest["profile"], dict):
+        raise ValueError("Invalid source generation profile.")
+    scope = caps.video_scope(manifest["model"], manifest["profile"].get("gpu"))
     if manifest["profile"] != dict(gpu=scope.gpu, count=scope.count, weights=dict(scope.caches)):
         raise ValueError("The source generation profile requires a migration review.")
     total = 0
@@ -331,15 +333,15 @@ def _restore(q, source, body, manifest, total, inspect):
     if not isinstance(scenes, list) or not 1 <= len(scenes) <= 30 or not all(isinstance(s, dict) for s in scenes):
         raise ValueError("Invalid scene list.")
     canvas = project.get("canvas")
-    if not isinstance(canvas, dict) or caps.studio_resolution(canvas, manifest["model"]) != canvas:
+    if not isinstance(canvas, dict) or caps.studio_resolution(canvas, manifest["model"], device=manifest["profile"]["gpu"]) != canvas:
         raise ValueError("Native canvas or frame rate differs. Keep the original and choose a matching workspace.")
     notices = []
     # The editor's default for *new* scenes is independent of every saved take.
     # Compare both renderers' complete canvas contracts except for that preference.
-    destination = caps.studio_resolution({k:v for k,v in canvas.items() if k != "length"}, q.model)
+    destination = caps.studio_resolution({k:v for k,v in canvas.items() if k != "length"}, q.model, device=q.device)
     if {**canvas, "length":destination["length"]} != destination:
         raise ValueError("Native canvas or frame rate differs. Keep the original and choose a matching workspace.")
-    allowed = next(item["frames"] for item in caps.capability(q.model, studio=True)["native_sizes"]
+    allowed = next(item["frames"] for item in q.capabilities["native_sizes"]
                    if tuple(item["size"]) == (canvas["width"], canvas["height"]))
     if canvas["length"] not in allowed:
         notices.append(f"New scenes default to {destination['length']} frames here instead of {canvas['length']}. "
@@ -369,7 +371,7 @@ def _restore(q, source, body, manifest, total, inspect):
         identifier(scene.get("id"))
         if type(scene.get("length")) is not int:
             raise ValueError("Every scene requires a native frame count.")
-        caps.dimensions(q.model, {**canvas,"length":scene["length"]}, studio=True)
+        caps.dimensions(q.model, {**canvas,"length":scene["length"]}, studio=True, device=q.device)
         if scene.get("reference") or scene.get("job_id"):
             raise ValueError("External references are not allowed.")
         if "media" in scene:

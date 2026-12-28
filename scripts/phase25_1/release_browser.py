@@ -51,7 +51,7 @@ def qa_policy():
     if not ids or len(ids)!=2 or len(set(ids))!=2:
         raise RuntimeError("Verify the designated QA identities.")
     profiles=[dict(host=s.host,model=s.model_id,gpu_count=s.count) for s in caps.VIDEO_SCOPES
-              if s.host in ("rig2","rig3") and (s in caps.SWITCHING_RELEASES or s.model_id==caps.WAN_SCOPE)]
+              if s in (*caps.PRO_WORKSPACES, caps.ESSENTIAL_4090)]
     return dict(release=caps.EDITOR_RELEASE,acceptance=True,allow_account_ids=ids,profiles=profiles)
 
 
