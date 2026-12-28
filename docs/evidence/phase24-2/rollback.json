@@ -1,0 +1,34 @@
+{
+  "isolated_symlinks_only": true,
+  "live_service_switched": false,
+  "checks": {
+    "gateway": [
+      {
+        "release": "phase242-workspace-afac0ebb43a8",
+        "entry_sha256": "698a14d7f5ea1084e4f1305f47d747828dc666001d5401fd88695ad09f36f7a9"
+      },
+      {
+        "release": "phase242-workspace-d3eb880118ba",
+        "entry_sha256": "dd8ef140b6eb2ad1c680d94973249319779197ecfeef95664542c61535bddcc0"
+      },
+      {
+        "release": "phase242-workspace-afac0ebb43a8",
+        "entry_sha256": "698a14d7f5ea1084e4f1305f47d747828dc666001d5401fd88695ad09f36f7a9"
+      }
+    ],
+    "commercial": [
+      {
+        "release": "phase242-web-afac0ebb43a8",
+        "entry_sha256": "eeb3b56e23974577702ee3b4a1ae64230865331f2d7682f587fa730b6683dd58"
+      },
+      {
+        "release": "phase241-web-ed85d498fcec",
+        "entry_sha256": "8580c3f10ef19820f55d84fa43412ca39c334baa352ef7b8a4233ec9f3fbeda7"
+      },
+      {
+        "release": "phase242-web-afac0ebb43a8",
+        "entry_sha256": "eeb3b56e23974577702ee3b4a1ae64230865331f2d7682f587fa730b6683dd58"
+      }
+    ]
+  }
+}

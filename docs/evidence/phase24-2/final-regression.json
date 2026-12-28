@@ -1,0 +1,54 @@
+{
+  "postgresql_server_version": 170012,
+  "least_privilege_passed": true,
+  "backend_accepted_tests": 621,
+  "backend_seconds": 280.211,
+  "focused_tests": 37,
+  "public_articles": 41,
+  "validated_code_blocks": 59,
+  "browser_scopes_at_two_widths": 10,
+  "custom_canvas_checks": 24,
+  "intercepted_duration_submissions": 44,
+  "browser_guides_checked": [
+    "creator-studio-projects",
+    "compute-benchmarks",
+    "video-generation"
+  ],
+  "release_scans": {
+    "rig2_manifest": {
+      "sha256": "d9789d9e5a295e522551c9bfd9264583062896de0d21354e342ddb4d6e274352",
+      "scanner": "Trivy 0.77.0",
+      "time": "2026-12-28T10:04:04.551472446Z",
+      "scope": "Filesystem scan for secrets and HIGH or CRITICAL vulnerabilities. No package inventory detected in this bundle.",
+      "findings": 0
+    },
+    "rig2_extension": {
+      "sha256": "830cf87ea5522f81d51bdaa49ebd5ac0ebe2c3a0dc320ed514b93077852e4396",
+      "scanner": "Trivy 0.77.0",
+      "time": "2026-12-28T11:15:57.785278766Z",
+      "scope": "Filesystem scan for secrets and HIGH or CRITICAL vulnerabilities. No package inventory detected in this bundle.",
+      "findings": 0
+    },
+    "rig3_manifest": {
+      "sha256": "93c010b8c7b26975aec45965344693fb9debc953457c35448e1ed537413455b5",
+      "scanner": "Trivy 0.77.0",
+      "time": "2026-12-28T11:25:19.451027891Z",
+      "scope": "Filesystem scan for secrets and HIGH or CRITICAL vulnerabilities. No package inventory detected in this bundle.",
+      "findings": 0
+    },
+    "documentation": {
+      "sha256": "d5987d1e4c1200e3d3de7acd49ef58bca82340bb466ff6d946d0aaf411cc4998",
+      "scanner": "Trivy 0.77.0",
+      "time": "2026-12-28T11:27:01.455535263Z",
+      "scope": "Filesystem scan for secrets and HIGH or CRITICAL vulnerabilities. No package inventory detected in this bundle.",
+      "findings": 0
+    },
+    "marketplace": {
+      "sha256": "b0a88058a84a2cc6d5351da5f039bd2c52f68843a02751db361b3a36be07e74c",
+      "scanner": "Trivy 0.77.0",
+      "time": "2026-12-28T10:10:30.048361656Z",
+      "scope": "Filesystem scan for secrets and HIGH or CRITICAL vulnerabilities. No package inventory detected in this bundle.",
+      "findings": 0
+    }
+  }
+}

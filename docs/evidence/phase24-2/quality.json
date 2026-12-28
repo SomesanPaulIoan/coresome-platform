@@ -1,0 +1,769 @@
+{
+  "host_ram_method": "MemTotal minus MemAvailable at intervals of 2 s on 4090, 4 s on 5080, including provisioning and cleanup. Host totals include unrelated system use. Cgroups include charged cache. Host baseline for the opening sample was unavailable.",
+  "samples": {
+    "first": {
+      "suite": "phase242-opening",
+      "gpu_count": 5,
+      "native": [
+        832,
+        480
+      ],
+      "steps": 20,
+      "seed": 614275,
+      "sha256": "cdf1bfcb0dfa2d08f4ce31afa01e876f8dd1ea4a397c19703404c1613b0af375",
+      "stream": {
+        "decoded": 49,
+        "rate": 16,
+        "size": [
+          832,
+          468
+        ],
+        "timestamps_exact": true,
+        "adjacent_mean_absolute_luma_difference": {
+          "median": 1.1880000000000002,
+          "maximum": 1.328,
+          "maximum_at_frame": 24,
+          "at_joins": {}
+        }
+      },
+      "host_ram_sampled_peak_bytes": null,
+      "container_memory_peak_bytes": 2969473024
+    },
+    "long": {
+      "suite": "phase242-opening",
+      "gpu_count": 4,
+      "native": [
+        832,
+        480
+      ],
+      "steps": 20,
+      "seed": 614275,
+      "sha256": "b3ac92e0016f1616f9d9ac6929f6485777ea3c9032fbe7526fb157245929d989",
+      "stream": {
+        "decoded": 121,
+        "rate": 16,
+        "size": [
+          832,
+          468
+        ],
+        "timestamps_exact": true,
+        "adjacent_mean_absolute_luma_difference": {
+          "median": 0.509,
+          "maximum": 8.259,
+          "maximum_at_frame": 1,
+          "at_joins": {}
+        }
+      },
+      "host_ram_sampled_peak_bytes": 11838017536,
+      "container_memory_peak_bytes": 3087388672,
+      "samples": 466
+    },
+    "standard81": {
+      "suite": "phase242-native81",
+      "gpu_count": 4,
+      "native": [
+        832,
+        480
+      ],
+      "steps": 20,
+      "seed": 614275,
+      "sha256": "9d6cca4e26418624abd6feff112dd44fd2ccdb8b897a04afeb8650ef86ff4ad9",
+      "stream": {
+        "decoded": 81,
+        "rate": 16,
+        "size": [
+          832,
+          468
+        ],
+        "timestamps_exact": true,
+        "adjacent_mean_absolute_luma_difference": {
+          "median": 1.6025,
+          "maximum": 1.8,
+          "maximum_at_frame": 6,
+          "at_joins": {}
+        }
+      },
+      "host_ram_sampled_peak_bytes": 12037242880,
+      "container_memory_peak_bytes": 3133853696,
+      "samples": 280
+    },
+    "managed81": {
+      "suite": "phase242-managed81",
+      "gpu_count": 4,
+      "native": [
+        832,
+        480
+      ],
+      "steps": 20,
+      "seed": 614275,
+      "sha256": "9d6cca4e26418624abd6feff112dd44fd2ccdb8b897a04afeb8650ef86ff4ad9",
+      "stream": {
+        "decoded": 81,
+        "rate": 16,
+        "size": [
+          832,
+          468
+        ],
+        "timestamps_exact": true,
+        "adjacent_mean_absolute_luma_difference": {
+          "median": 1.6025,
+          "maximum": 1.8,
+          "maximum_at_frame": 6,
+          "at_joins": {}
+        }
+      },
+      "host_ram_sampled_peak_bytes": 11336011776,
+      "container_memory_peak_bytes": 2884349952,
+      "samples": 278
+    },
+    "continue": {
+      "suite": "phase242-continue",
+      "gpu_count": 1,
+      "native": [
+        832,
+        480
+      ],
+      "steps": null,
+      "seed": null,
+      "sha256": "afe3c1cd37b7ac914fc8936e4141a78896caf66cdae358422637928698812408",
+      "stream": {
+        "decoded": 147,
+        "rate": 24,
+        "size": [
+          832,
+          468
+        ],
+        "timestamps_exact": true,
+        "adjacent_mean_absolute_luma_difference": {
+          "median": 0.6924999999999999,
+          "maximum": 2.688,
+          "maximum_at_frame": 5,
+          "at_joins": {
+            "49": 1.844,
+            "98": 1.798
+          }
+        }
+      },
+      "host_ram_sampled_peak_bytes": 12816646144,
+      "container_memory_peak_bytes": 15840985088,
+      "samples": 136,
+      "transitions": [
+        {
+          "start": 48,
+          "end": 49,
+          "matched": 19,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 97,
+          "end": 98,
+          "matched": 17,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        }
+      ]
+    },
+    "landscape": {
+      "suite": "phase242-hd-horizontal",
+      "gpu_count": 4,
+      "native": [
+        1920,
+        1088
+      ],
+      "steps": 20,
+      "seed": 614275,
+      "sha256": "5a6093863023f2f9859dc2fd54c60653e1d634b53acda0401c5a18017e878b6c",
+      "stream": {
+        "decoded": 9,
+        "rate": 16,
+        "size": [
+          1920,
+          1080
+        ],
+        "timestamps_exact": true,
+        "adjacent_mean_absolute_luma_difference": {
+          "median": 1.159,
+          "maximum": 3.918,
+          "maximum_at_frame": 2,
+          "at_joins": {}
+        }
+      },
+      "host_ram_sampled_peak_bytes": 10893152256,
+      "container_memory_peak_bytes": 3158188032,
+      "samples": 208
+    },
+    "smooth": {
+      "suite": "phase242-film-smooth",
+      "gpu_count": 1,
+      "native": [
+        832,
+        480
+      ],
+      "steps": 16,
+      "seed": null,
+      "sha256": "099185514417c9508919bdff02c01ccca4ef25075f072d195e1926c280faa730",
+      "stream": {
+        "decoded": 490,
+        "rate": 24,
+        "size": [
+          1920,
+          1080
+        ],
+        "timestamps_exact": true,
+        "adjacent_mean_absolute_luma_difference": {
+          "median": 0.394,
+          "maximum": 2.809,
+          "maximum_at_frame": 435,
+          "at_joins": {
+            "49": 1.499,
+            "98": 1.84,
+            "147": 1.623,
+            "196": 1.522,
+            "245": 1.553,
+            "294": 1.57,
+            "343": 1.565,
+            "392": 1.427,
+            "441": 1.417
+          }
+        },
+        "audio": {
+          "codec": "aac",
+          "hz": 48000,
+          "peak": 0.10282496362924576,
+          "rms": 0.02589578926563263,
+          "end_delta_s": 0.0
+        }
+      },
+      "host_ram_sampled_peak_bytes": 11654541312,
+      "container_memory_peak_bytes": 6375567360,
+      "samples": 215,
+      "transitions": [
+        {
+          "start": 48,
+          "end": 49,
+          "matched": 27,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 97,
+          "end": 98,
+          "matched": 28,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 146,
+          "end": 147,
+          "matched": 26,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 195,
+          "end": 196,
+          "matched": 28,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 244,
+          "end": 245,
+          "matched": 24,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 293,
+          "end": 294,
+          "matched": 28,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 342,
+          "end": 343,
+          "matched": 31,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 391,
+          "end": 392,
+          "matched": 28,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 440,
+          "end": 441,
+          "matched": 19,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        }
+      ]
+    },
+    "i2v": {
+      "suite": "phase242-film-i2v-sample",
+      "gpu_count": 5,
+      "native": [
+        832,
+        480
+      ],
+      "steps": 20,
+      "seed": null,
+      "sha256": "07c4e30719604afe86de6c91eb317028c9a0068e103e068b7abf957b6a34a91c",
+      "stream": {
+        "decoded": 98,
+        "rate": 16,
+        "size": [
+          1920,
+          1080
+        ],
+        "timestamps_exact": true,
+        "adjacent_mean_absolute_luma_difference": {
+          "median": 1.151,
+          "maximum": 3.431,
+          "maximum_at_frame": 49,
+          "at_joins": {
+            "49": 3.431
+          }
+        },
+        "audio": {
+          "codec": "aac",
+          "hz": 48000,
+          "peak": 0.0894603356719017,
+          "first_100ms_rms": 0.0007588699227198958,
+          "last_100ms_rms": 0.0006432104855775833,
+          "rms": 0.02185968868434429,
+          "end_delta_s": 0.0
+        }
+      },
+      "host_ram_sampled_peak_bytes": 10286546944,
+      "container_memory_peak_bytes": 3068096512,
+      "samples": 370,
+      "transitions": [
+        {
+          "start": 48,
+          "end": 49,
+          "matched": 24,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        }
+      ]
+    },
+    "edit": {
+      "suite": "phase242-film-edit",
+      "gpu_count": 1,
+      "native": [
+        832,
+        480
+      ],
+      "steps": 16,
+      "seed": null,
+      "sha256": "bcc53bd7cd4be780b8ce0b6fe5e48557d23443430f211ef99b882ea41927a3e9",
+      "stream": {
+        "decoded": 490,
+        "rate": 24,
+        "size": [
+          1920,
+          1080
+        ],
+        "timestamps_exact": true,
+        "adjacent_mean_absolute_luma_difference": {
+          "median": 0.706,
+          "maximum": 35.898,
+          "maximum_at_frame": 196,
+          "at_joins": {
+            "49": 1.499,
+            "98": 1.84,
+            "147": 1.623,
+            "196": 35.898,
+            "245": 1.654,
+            "294": 1.778,
+            "343": 27.63,
+            "392": 1.772,
+            "441": 1.656
+          }
+        },
+        "audio": {
+          "codec": "aac",
+          "hz": 48000,
+          "peak": 0.10282496362924576,
+          "first_100ms_rms": 0.0007588699227198958,
+          "last_100ms_rms": 0.0014664556365460157,
+          "rms": 0.02589578926563263,
+          "end_delta_s": 0.0
+        }
+      },
+      "host_ram_sampled_peak_bytes": 11785379840,
+      "container_memory_peak_bytes": 2819149824,
+      "samples": 231,
+      "transitions": [
+        {
+          "start": 48,
+          "end": 49,
+          "matched": 27,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 97,
+          "end": 98,
+          "matched": 28,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 146,
+          "end": 147,
+          "matched": 26,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 195,
+          "end": 196,
+          "matched": 0
+        },
+        {
+          "start": 244,
+          "end": 245,
+          "matched": 48,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 293,
+          "end": 294,
+          "matched": 41,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 342,
+          "end": 343,
+          "matched": 0
+        },
+        {
+          "start": 391,
+          "end": 392,
+          "matched": 14,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 440,
+          "end": 441,
+          "matched": 16,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        }
+      ]
+    },
+    "master": {
+      "suite": "phase242-film-master",
+      "gpu_count": 1,
+      "native": [
+        832,
+        480
+      ],
+      "steps": 16,
+      "seed": null,
+      "sha256": "e7c2872b2fcb2688ce200885bd8bdaaa2a0328c24e69c14bc03765e94a6948bc",
+      "stream": {
+        "decoded": 490,
+        "rate": 24,
+        "size": [
+          1920,
+          1080
+        ],
+        "timestamps_exact": true,
+        "adjacent_mean_absolute_luma_difference": {
+          "median": 0.688,
+          "maximum": 35.898,
+          "maximum_at_frame": 196,
+          "at_joins": {
+            "49": 1.499,
+            "98": 1.84,
+            "147": 1.623,
+            "196": 35.898,
+            "245": 1.654,
+            "294": 1.778,
+            "343": 27.623,
+            "392": 1.729,
+            "441": 1.76
+          }
+        },
+        "audio": {
+          "codec": "aac",
+          "hz": 48000,
+          "peak": 0.10282496362924576,
+          "first_100ms_rms": 0.0007588699227198958,
+          "last_100ms_rms": 0.0014664556365460157,
+          "rms": 0.02589578926563263,
+          "end_delta_s": 0.0
+        }
+      },
+      "host_ram_sampled_peak_bytes": 11850289152,
+      "container_memory_peak_bytes": 2828120064,
+      "samples": 234,
+      "transitions": [
+        {
+          "start": 48,
+          "end": 49,
+          "matched": 27,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 97,
+          "end": 98,
+          "matched": 28,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 146,
+          "end": 147,
+          "matched": 26,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 195,
+          "end": 196,
+          "matched": 0
+        },
+        {
+          "start": 244,
+          "end": 245,
+          "matched": 48,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 293,
+          "end": 294,
+          "matched": 41,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 342,
+          "end": 343,
+          "matched": 0
+        },
+        {
+          "start": 391,
+          "end": 392,
+          "matched": 18,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        },
+        {
+          "start": 440,
+          "end": 441,
+          "matched": 17,
+          "median_xy_px": [
+            0.0,
+            0.0
+          ],
+          "median_distance_px": 0.0
+        }
+      ]
+    },
+    "bw81": {
+      "suite": "phase242-native81",
+      "gpu_count": 5,
+      "native": [
+        832,
+        480
+      ],
+      "steps": 20,
+      "seed": 614275,
+      "sha256": "35e67f9bd602a46e1b1958f1107cc2a2560b10f019f556f49b4220dded2f01b9",
+      "stream": {
+        "decoded": 81,
+        "rate": 16,
+        "size": [
+          832,
+          468
+        ],
+        "timestamps_exact": true,
+        "adjacent_mean_absolute_luma_difference": {
+          "median": 1.617,
+          "maximum": 1.793,
+          "maximum_at_frame": 72,
+          "at_joins": {}
+        }
+      },
+      "host_ram_sampled_peak_bytes": 9998622720,
+      "container_memory_peak_bytes": 3234291712,
+      "samples": 184
+    },
+    "managedbw": {
+      "suite": "phase242-managed-bw81",
+      "gpu_count": 5,
+      "native": [
+        832,
+        480
+      ],
+      "steps": 20,
+      "seed": 614275,
+      "sha256": "35e67f9bd602a46e1b1958f1107cc2a2560b10f019f556f49b4220dded2f01b9",
+      "stream": {
+        "decoded": 81,
+        "rate": 16,
+        "size": [
+          832,
+          468
+        ],
+        "timestamps_exact": true,
+        "adjacent_mean_absolute_luma_difference": {
+          "median": 1.617,
+          "maximum": 1.793,
+          "maximum_at_frame": 72,
+          "at_joins": {}
+        }
+      },
+      "host_ram_sampled_peak_bytes": 10585309184,
+      "container_memory_peak_bytes": 3249750016,
+      "samples": 186
+    },
+    "targets": {
+      "suite": "phase242-target-extension",
+      "gpu_count": 1,
+      "native": [
+        832,
+        480
+      ],
+      "steps": null,
+      "seed": null,
+      "sha256": "81ec2418b8f8f387e5e6b41a5e74d1de55b4a4ab07ec8d5508648c9d3d5ad4d5",
+      "stream": {
+        "decoded": 390,
+        "rate": 24,
+        "size": [
+          832,
+          468
+        ],
+        "timestamps_exact": true,
+        "adjacent_mean_absolute_luma_difference": {
+          "median": 0.497,
+          "maximum": 7.969,
+          "maximum_at_frame": 144,
+          "at_joins": {}
+        }
+      },
+      "host_ram_sampled_peak_bytes": 11810045952,
+      "container_memory_peak_bytes": 2844446720,
+      "samples": 244
+    },
+    "six81": {
+      "suite": "phase242-managed-six81",
+      "gpu_count": 6,
+      "native": [
+        832,
+        480
+      ],
+      "steps": 20,
+      "seed": 614275,
+      "sha256": "35e67f9bd602a46e1b1958f1107cc2a2560b10f019f556f49b4220dded2f01b9",
+      "stream": {
+        "decoded": 81,
+        "rate": 16,
+        "size": [
+          832,
+          468
+        ],
+        "timestamps_exact": true,
+        "adjacent_mean_absolute_luma_difference": {
+          "median": 1.617,
+          "maximum": 1.793,
+          "maximum_at_frame": 72,
+          "at_joins": {}
+        }
+      },
+      "host_ram_sampled_peak_bytes": 10081353728,
+      "container_memory_peak_bytes": 3349524480,
+      "samples": 183
+    }
+  }
+}

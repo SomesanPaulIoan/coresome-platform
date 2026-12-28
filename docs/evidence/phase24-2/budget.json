@@ -1,0 +1,156 @@
+{
+  "scope": "Internal scheduler qualification only",
+  "closed_intervals": [
+    {
+      "suite": "phase242-opening",
+      "gpu": "RTX 5080",
+      "count": 5,
+      "rate_usd": 1.35,
+      "evidence_retained": true,
+      "ready_seconds": 302.7359035015106,
+      "equivalent_usd": 0.113526
+    },
+    {
+      "suite": "phase242-opening",
+      "gpu": "RTX 4090",
+      "count": 4,
+      "rate_usd": 1.4,
+      "evidence_retained": true,
+      "ready_seconds": 836.4145934581757,
+      "equivalent_usd": 0.325272
+    },
+    {
+      "suite": "phase242-film",
+      "gpu": "RTX 5080",
+      "count": 5,
+      "rate_usd": 1.35,
+      "evidence_retained": false,
+      "ready_seconds": 2126.4981875419617,
+      "equivalent_usd": 0.797437
+    },
+    {
+      "suite": "phase242-native81",
+      "gpu": "RTX 4090",
+      "count": 4,
+      "rate_usd": 1.4,
+      "evidence_retained": true,
+      "ready_seconds": 465.8719780445099,
+      "equivalent_usd": 0.181172
+    },
+    {
+      "suite": "phase242-managed81",
+      "gpu": "RTX 4090",
+      "count": 4,
+      "rate_usd": 1.4,
+      "evidence_retained": true,
+      "ready_seconds": 462.4235315322876,
+      "equivalent_usd": 0.179831
+    },
+    {
+      "suite": "phase242-continue",
+      "gpu": "RTX 4090",
+      "count": 1,
+      "rate_usd": 0.35,
+      "evidence_retained": true,
+      "ready_seconds": 179.030038356781,
+      "equivalent_usd": 0.017406
+    },
+    {
+      "suite": "phase242-hd-vertical",
+      "gpu": "RTX 5080",
+      "count": 6,
+      "rate_usd": 1.62,
+      "evidence_retained": false,
+      "ready_seconds": 402.4062774181366,
+      "equivalent_usd": 0.181083
+    },
+    {
+      "suite": "phase242-hd-horizontal",
+      "gpu": "RTX 4090",
+      "count": 4,
+      "rate_usd": 1.4,
+      "evidence_retained": true,
+      "ready_seconds": 315.42011857032776,
+      "equivalent_usd": 0.122663
+    },
+    {
+      "suite": "phase242-film-i2v-sample",
+      "gpu": "RTX 5080",
+      "count": 5,
+      "rate_usd": 1.35,
+      "evidence_retained": true,
+      "ready_seconds": 613.6529760360718,
+      "equivalent_usd": 0.23012
+    },
+    {
+      "suite": "phase242-film-smooth",
+      "gpu": "RTX 4090",
+      "count": 1,
+      "rate_usd": 0.35,
+      "evidence_retained": true,
+      "ready_seconds": 337.82825803756714,
+      "equivalent_usd": 0.032844
+    },
+    {
+      "suite": "phase242-film-edit",
+      "gpu": "RTX 4090",
+      "count": 1,
+      "rate_usd": 0.35,
+      "evidence_retained": true,
+      "ready_seconds": 371.2756416797638,
+      "equivalent_usd": 0.036096
+    },
+    {
+      "suite": "phase242-film-master",
+      "gpu": "RTX 4090",
+      "count": 1,
+      "rate_usd": 0.35,
+      "evidence_retained": true,
+      "ready_seconds": 375.38907408714294,
+      "equivalent_usd": 0.036496
+    },
+    {
+      "suite": "phase242-native81",
+      "gpu": "RTX 5080",
+      "count": 5,
+      "rate_usd": 1.35,
+      "evidence_retained": true,
+      "ready_seconds": 596.8005902767181,
+      "equivalent_usd": 0.2238
+    },
+    {
+      "suite": "phase242-managed-bw81",
+      "gpu": "RTX 5080",
+      "count": 5,
+      "rate_usd": 1.35,
+      "evidence_retained": true,
+      "ready_seconds": 605.0372080802917,
+      "equivalent_usd": 0.226889
+    },
+    {
+      "suite": "phase242-target-extension",
+      "gpu": "RTX 4090",
+      "count": 1,
+      "rate_usd": 0.35,
+      "evidence_retained": true,
+      "ready_seconds": 397.3509557247162,
+      "equivalent_usd": 0.038631
+    },
+    {
+      "suite": "phase242-managed-six81",
+      "gpu": "RTX 5080",
+      "count": 6,
+      "rate_usd": 1.62,
+      "evidence_retained": true,
+      "ready_seconds": 602.9227063655853,
+      "equivalent_usd": 0.271315
+    }
+  ],
+  "total_ready_seconds": 8991.058039,
+  "total_usd": 3.014583,
+  "unconsumed_usd": 21.985417,
+  "ceiling_usd": 25,
+  "customer_charges_usd": 0,
+  "payments_initiated": 0,
+  "internal_funding_adjustments": 0
+}

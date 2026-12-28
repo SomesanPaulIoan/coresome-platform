@@ -4,6 +4,7 @@ Start with the [current model and rate matrix](CURRENT_MODEL_CAPABILITIES.md), [
 
 ## Engineering evidence
 
+- [Current qualification results and remaining acceptance checks](PHASE_24_2_FINAL_PRODUCT_QUALIFICATION_REPORT.md)
 - [Studio configurations and voices](PHASE_22_3_CREATOR_STUDIO_PARITY.md), [production acceptance](PHASE_22_23_PRODUCTION_ACCEPTANCE.md), [requirements](PHASE_22_23_COMPLETE_REQUIREMENTS_MATRIX.md) and [commercial readiness](PHASE_22_23_FINAL_COMMERCIAL_READINESS.md)
 - [Studio pipeline](PHASE_22_CREATOR_STUDIO_PRO_REPORT.md), [training and inference](PHASE_23_ADVANCED_AI_TRAINING_REPORT.md) and [managed inference status](PHASE_23_2_FINAL_INFERENCE_AND_TRAINING_CLOSURE.md)
 - [Original interface review](PHASE_24_PREMIUM_PRODUCT_EXPERIENCE_REPORT.md) and [marketplace and Studio review](PHASE_24_1_NEXT_LEVEL_PRODUCT_EXPERIENCE_REPORT.md)
