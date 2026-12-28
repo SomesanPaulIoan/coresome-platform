@@ -1,6 +1,8 @@
 # vLLM inference
 
-Coresome's vLLM environment provides a pinned inference server for the models and GPU configurations listed in the live model catalog. The server is a terminal tool inside the instance: it binds to loopback with authentication and is reached from the same workload, not from an arbitrary public port.
+Before running a terminal command, check the instance page. If you have **API Access**, the managed engine starts on your instance. Use the [instance key and streaming examples](/docs/api-authentication) to connect over HTTPS. Starting a second copy can exhaust GPU memory.
+
+The steps below are for a private terminal server. It binds to loopback with authentication. Run the client inside the same instance and keep the runtime port private.
 
 ## Objective
 

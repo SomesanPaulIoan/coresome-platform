@@ -1,12 +1,17 @@
-# Instance inference API release candidate
+# Instance inference API
 
-This guide describes the checked-in managed API candidate. Customer activation requires the production gateway, the matching host agent, authorized Founding Beta acceptance, and the published runtime qualification for the deployment. The existing terminal vLLM guide covers live manual serving.
+The managed Inference API is active for the approved Founding Beta cohort on new deployments of these exact configurations. Access is explicitly granted to each account. A running private server or an Ollama Playground does not issue a managed key.
 
-The gateway and commercial service each check the approved accounts and model profiles. A vLLM terminal alone does not provide API Access. Only use the endpoint shown by the selected deployment. [Production acceptance status](CORESOME_SECURITY_AND_PRODUCTION_ACCEPTANCE.md)
+| Served model | Configuration | USD per READY hour |
+|---|---|---:|
+| `deepseek-r1-distill-qwen-7b` | 1 × RTX 4090 | 0.35 |
+| `qwen3-32b-awq` | 2 × RTX 4080 SUPER, tensor parallel | 0.40 |
+| `qwen3-14b-awq` | 2 × RTX 5080, Năsăud, tensor parallel | 0.54 |
+| `qwen2.5-72b-instruct-awq` | 4 × RTX 4090, tensor parallel | 1.40 |
 
 ## Start with an Apps configuration
 
-After customer activation, open Apps and choose an eligible signed configuration. The candidate uses the exact assigned GPUs, pinned model cache and signed vLLM image from the accepted offer. The managed engine listens on loopback inside the deployment. Your instance pays the accepted GPU-hour rate and API usage is informational. [Eligible profiles and release status](PHASE_23_2_FINAL_INFERENCE_AND_TRAINING_CLOSURE.md#physical-managed-runtime-acceptance)
+Choose **Apps → LLM Inference**, select the model, compare hardware and review the signed rate and resources. Launch the matching configuration. On a managed deployment the engine starts privately. Use the same instance for every key and request. Running a second server can exhaust its GPU memory. Your accepted rental rate covers inference. There is no separate per-token fee. The instance continues to accrue READY time between requests.
 
 Once a managed deployment is READY, open **API Access**, enable the endpoint, then create a named key. Choose an expiration when possible. Copy the full key at creation and store it in your server’s secret store. The panel retains the identifying prefix, timestamps and expiration. It also shows the instance’s versioned base URL and exact model identifier. One credential works with one deployment. To rotate it, create a replacement, update your application and revoke the old key.
 
@@ -21,11 +26,13 @@ The base URL is `https://<gateway-origin>/inference/<deployment-id>/v1`. Send `A
 
 The accepted roles are `system`, `user` and `assistant`. End the conversation with a user message. The history limit is 64 messages. The qualified engine enforces the full prompt plus output context shown in **API Access** for the selected instance. The output cap is 1,024 tokens and the default is 128. Temperature ranges from zero to two. Use `top_p` greater than zero and at most one. Seeds range from zero to 2³¹ − 1. The endpoint rejects files, images, tools, structured outputs, completions, embeddings and Responses API requests. Use the Chat Completions client method.
 
+Use the base URL and model identifier displayed on the instance. The examples below use the 14B model. Set `CORESOME_BASE_URL` and `CORESOME_API_KEY` in your server environment through a secret manager. Disable command tracing and keep keys out of history and logs. The Python and JavaScript examples use the OpenAI SDK configured with the Coresome URL.
+
 ### curl
 
 ~~~bash
-curl --fail-with-body --no-buffer "$CORESOME_BASE_URL/chat/completions" \
-  -H "Authorization: Bearer $CORESOME_API_KEY" \
+printf 'Authorization: Bearer %s\n' "$CORESOME_API_KEY" |
+  curl --disable --fail-with-body --no-buffer "$CORESOME_BASE_URL/chat/completions" -H @- \
   -H 'Content-Type: application/json' \
   -d '{"model":"qwen3-14b-awq","messages":[{"role":"user","content":"Explain tensor parallelism."}],"stream":true,"max_tokens":128}'
 ~~~
@@ -74,7 +81,7 @@ console.log(result.choices[0].message.content);
 
 ## Limits, lifecycle and errors
 
-The candidate uses two concurrent requests and two concurrent streams per instance and 30 requests per minute per instance. The shared gateway adds an account concurrency cap and a global resource cap. Operators can tune limits within implementation ceilings. Streams have a 45-second default idle limit and requests have a 120-second default inference deadline. Cancel a stream by closing the response or aborting the client. A stream ends successfully on `[DONE]`. Treat an error event or a connection that ends before `[DONE]` as incomplete.
+The service allows two concurrent requests and two concurrent streams per instance and 30 requests per minute per instance. The shared gateway adds an account concurrency cap and a global resource cap. Operators can tune limits within implementation ceilings. Streams have a 45-second default idle limit and requests have a 120-second default inference deadline. Cancel a stream by closing the response or aborting the client. A stream ends successfully on `[DONE]`. Treat an error event or a connection that ends before `[DONE]` as incomplete.
 
 Provisioning, starting, stopping, stopped and failed instances deny new work. A ready instance can still be loading the model. Stop and Start keep workspace data and unrevoked, unexpired credentials for the same deployment. Termination permanently invalidates access. A request never starts or deploys a rental. Disable access to suspend all keys for an instance. Revocation applies to new requests immediately. Active connections recheck authorization periodically and close on denial or authorization-service failure.
 
@@ -93,10 +100,6 @@ Provisioning, starting, stopping, stopped and failed instances deny new work. A 
 
 The dashboard reports admitted requests and recent latency. It shows input and output totals only for requests where the runtime returned usage. Time to first token is measured at the gateway’s first generated content event. Counts can have gaps when the information service is unavailable. The platform excludes prompts, outputs and raw keys from inference metrics. Send bearer keys from your backend, protect them with your regular secret rotation policy, and keep streaming clients configured for deliberate retries.
 
-## Release gate
+## Production acceptance
 
-Confirm the private agent route, scoped SSH host-key verification, signed digest and SBOM, and the existing GPU and billing fences. During production acceptance, the commercial configuration can limit new managed rentals, key management and bearer authorization to an explicit account allowlist. Keep the rollout restricted until the two authorized accounts complete the authenticated production acceptance cases in the Phase 23.2 report. Publish this guide to the customer documentation site after the corresponding endpoint passes that gate.
-
-### Production acceptance record
-
-The Phase 24.3 [client exercise](evidence/phase24-3/clients.json) verifies the examples against an isolated upstream. Two verified customers reached signed production reviews. [Financial MFA and instance acceptance](CORESOME_SECURITY_AND_PRODUCTION_ACCEPTANCE.md) remain pending. The posted examples do not grant an endpoint. With the two assigned test identities, check the exact HTTPS origin, one-time key presentation, hash-only database representation and absence of raw keys from logs, storage and downloaded evidence. Use each key with its own deployment and confirm denial at the other test deployment. Confirm model discovery, streaming cancellation, concurrency and rate-limit responses, a near-limit request and an oversized context rejection. Revoke a key and immediately retry a new request. Check dashboard session expiry separately from API key expiry. Repeat availability checks through Stop, Start and termination, then compare usage with the accepted rental terms. Record only outcomes and redacted identifiers.
+[Two-account acceptance](CORESOME_SECURITY_AND_PRODUCTION_ACCEPTANCE.md) covers HTTPS, lifecycle, denial and usage checks. [Activation evidence](evidence/phase24-3/paid/beta-api.json) records the approved scope. Existing instances keep their original runtime. If API Access is absent, check the exact configuration and account eligibility before ordering anything else. Contact support if an eligible new instance lacks the panel.

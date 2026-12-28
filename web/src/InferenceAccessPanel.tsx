@@ -102,9 +102,12 @@ export function InferenceAccessPanel({ deploymentId, status }: { deploymentId: s
   const ended = ["TERMINATED", "TERMINATING", "FAILED"].includes(status);
   const endpoint = JSON.stringify(detail.base_url);
   const model = JSON.stringify(detail.model);
+  // Read the header on stdin so a process listing never contains the expanded key.
+  const curl = `printf 'Authorization: Bearer %s\\n' "$CORESOME_API_KEY" |
+  curl --disable --fail-with-body -H @-`;
   const examples = {
-    Discovery: `curl --fail-with-body "${detail.base_url}/models" \\\n  -H "Authorization: Bearer $CORESOME_API_KEY"`,
-    curl: `curl --fail-with-body --no-buffer ${endpoint}/chat/completions \\\n  -H "Authorization: Bearer $CORESOME_API_KEY" \\\n  -H 'Content-Type: application/json' \\\n  -d '${JSON.stringify({ model: detail.model, messages: [{ role: "user", content: "Explain tensor parallelism." }], max_tokens: 128, stream: true })}'`,
+    Discovery: `${curl} "${detail.base_url}/models"`,
+    curl: `${curl} --no-buffer "${detail.base_url}/chat/completions" \\\n  -H 'Content-Type: application/json' \\\n  -d '${JSON.stringify({ model: detail.model, messages: [{ role: "user", content: "Explain tensor parallelism." }], max_tokens: 128, stream: true })}'`,
     Python: `import os
 from openai import OpenAI
 

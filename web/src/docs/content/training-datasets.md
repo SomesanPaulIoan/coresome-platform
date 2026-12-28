@@ -29,7 +29,7 @@ The upload meter counts transferred bytes. Validation follows the upload. Check 
 
 ## Review and reuse outputs
 
-The training view shows completed steps and observed loss. **Checkpoint and stop** requests a save after a training step. **Resume from checkpoint** uses the same workspace and data. A new dataset, tokenizer choice or adapter configuration belongs in a separate run.
+The training view shows completed steps and observed loss. **Checkpoint and stop** requests a save after a training step. **Resume from checkpoint** uses the same workspace and data. For an interrupted run, keep the original step target or increase it. After completion, choose a new total above the last checkpoint. A 40-step run needs at least 41 steps to continue. At the 200-step limit, start a new run. A new dataset, tokenizer choice or adapter configuration belongs in a separate run.
 
 Download the safetensors weights and adapter configuration together. Keep the recorded base-model revision with them. Load the adapter in a compatible runtime and compare it with the base on identical held-out prompts. Look at outputs and task-specific errors alongside loss. See [fine-tuning with LoRA and QLoRA](/docs/fine-tuning) for the developer workflow.
 

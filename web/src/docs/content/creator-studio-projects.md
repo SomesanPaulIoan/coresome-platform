@@ -81,7 +81,16 @@ The long-form export limit is three hours and 4 GiB, subject to your workspace q
 
 ## Keep your work when changing instances
 
-Project archives are still undergoing cross-instance verification. Keep the source workspace until you have saved your clips, final frames, generation summary, captions and original sound files. Use the signed-in File Manager to download files you own. Upload the last frame to a compatible image-to-video workspace to continue a shot. The summary records settings and timings and cannot restore a timeline.
+When **Transfer project** appears in Studio, you can move a saved project between eligible workspaces on your own account. The Founding Beta route uses Wan 2.2 T2V-A14B FP8 on four RTX 4090s and Wan 2.2 I2V-A14B FP8 on five RTX 5080s. Check both workspaces before relying on this route. An older instance may lack the transfer controls.
+
+1. Save your project. Under **Transfer project**, choose **Prepare project download** and download the `.csproject` file. Keep this private file safe. It contains prompts, settings and media.
+2. Open the destination workspace yourself. The transfer never rents hardware. Both running workspaces accrue their own READY time. Stopped storage can still incur charges.
+3. Choose **Import from this account**, select the file and review the notices. Choose **Import reviewed project**. A repeat import opens the existing copy. After an interrupted upload, retry with the intact original.
+4. Check your timeline, references, narration, captions and the latest saved MP4 in export history. Only the current timeline and latest delivery travel with the project. Save other variants separately. Keep the original until you verify the copy.
+
+A 49-frame 832 × 480 landscape scene fits both profiles. The new-scene default can change during import. Existing clips keep their lengths. If a canvas or scene length is incompatible, use a matching workspace. For another take on I2V, supply a reference or use **Extend video** on the imported clip. The model uses the final frame as an image condition. Motion continuity can vary.
+
+Allow space for the uploaded archive in Inputs and the extracted files. Archives support up to 512 MiB of media, subject to your workspace quota. If the controls are unavailable, use the signed-in File Manager to download your own clips, final frames, generation summary, captions and sound files. A generation summary alone cannot restore the timeline.
 
 If the queue loses its connection, wait for the current jobs to reappear before submitting another take. If workspace access has expired, reopen the instance from the dashboard. Closing a tab leaves the instance running.
 
