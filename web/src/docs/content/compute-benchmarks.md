@@ -8,10 +8,13 @@ These December 28 runs used Wan 2.2 T2V-A14B FP8, 20 steps, 832 × 480 native, 8
 
 | Configuration | Native playback | Generation | Ready time and cost |
 | --- | --- | ---: | --- |
+| 4 × RTX 4090 | 81 frames · 5.0625 s | 443.03 s | 462.42 s · $0.1798 |
 | 4 × RTX 4090 | 121 frames · 7.5625 s | 814.51 s | 836.41 s · $0.3253 |
 | 5 × RTX 5080 | 49 frames · 3.0625 s | 289.57 s | 302.74 s · $0.1135 |
+| 5 × RTX 5080 | 81 frames · 5.0625 s | 580.95 s | 605.04 s · $0.2269 |
+| 6 × RTX 5080 | 81 frames · 5.0625 s | 581.88 s | 602.92 s · $0.2713 |
 
-The hourly rates were $1.40 for four RTX 4090s and $1.35 for five RTX 5080s. These were internal tests. The Ready interval includes checking the results. A customer pays for the actual time an instance remains Ready at the rate in its quote.
+The hourly rates were $1.40 for four RTX 4090s, $1.35 for five RTX 5080s and $1.62 for six RTX 5080s. These were internal tests. At 81 frames the four-4090 job finished about 138 seconds sooner than the five-5080 job and cost about $0.047 less in Ready time. Timing depends on the selected workload. The Ready interval includes checking the results. A customer pays for the actual time an instance remains Ready at the rate in its quote.
 
 ## Large language model inference
 

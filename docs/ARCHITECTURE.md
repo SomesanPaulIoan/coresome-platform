@@ -4,7 +4,7 @@ This is the engineering reference for the production Coresome platform. It super
 
 ## Creator Studio generation and transfer
 
-The exact model and GPU scope select an instance-local renderer. The native canvas selects a list of qualified frame counts. The browser derives its choices and selected duration from that list. Backend validation independently checks the same pair before queuing work. The native worker writes one result, then the delivery encoder handles aspect crop, upscaling or supported frame conversion. Final-frame continuation is available only on conditioned renderers. The [model matrix](CURRENT_MODEL_CAPABILITIES.md) separates native production from delivery formats.
+The exact model and GPU scope select an instance-local renderer. The native canvas selects a list of qualified frame counts. The browser derives its choices and selected duration from that list. Backend validation independently checks the same pair before queuing work. The native worker writes one result, then the delivery encoder handles aspect crop, upscaling or supported frame conversion. Final-frame continuation is available only on conditioned renderers. Only the new TI2V service advertises target durations. It appends whole qualified clips, with a dependency on each preceding native frame. The existing I2V service supports one additional clip per request. The [model matrix](CURRENT_MODEL_CAPABILITIES.md) separates native production from delivery formats.
 
 Persistent queue and project records remain inside the encrypted workspace. After a temporary connection loss Studio reports unknown status until it receives a fresh queue snapshot. Portable export and import remain gated. See the [transfer design and limits](PRODUCT_QUALIFICATION.md#portability-boundaries).
 

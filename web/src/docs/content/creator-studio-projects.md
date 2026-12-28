@@ -10,8 +10,8 @@ All five configurations share the project editor, included CPU storyboard and vo
 | --- | --- | --- | --- | ---: |
 | Wan 2.2 TI2V 5B | 1 × RTX 4090 | 24 fps and 49–81 frames on qualified canvases | Available | $0.35 |
 | Wan 2.2 T2V-A14B FP8 | 4 × RTX 4090 | 16 fps and 49–321 frames on qualified canvases | Text prompts | $1.40 |
-| Wan 2.2 T2V-A14B FP8 | 5 × RTX 5080 | 832 × 480, 49 frames at 16 fps | Text prompts | $1.35 |
-| Wan 2.2 T2V-A14B FP8 | 6 × RTX 5080 | 832 × 480, 49 frames at 16 fps | Text prompts | $1.62 |
+| Wan 2.2 T2V-A14B FP8 | 5 × RTX 5080 | 832 × 480, 49 or 81 frames at 16 fps | Text prompts | $1.35 |
+| Wan 2.2 T2V-A14B FP8 | 6 × RTX 5080 | 832 × 480, 49 or 81 frames at 16 fps | Text prompts | $1.62 |
 | Wan 2.2 I2V-A14B FP8 | 5 × RTX 5080 | 832 × 480 or 480 × 832, 49 frames at 16 fps | Available, first clip needs an image | $1.35 |
 
 The signed quote confirms the current rate and included resources. Storyboard and voice-over use the existing rental. No additional Ollama workspace or GPU rental is needed.
@@ -22,7 +22,7 @@ Choose **Continuous shot** for one native generation. Select a camera path or de
 
 Choose the aspect before setting **Clip duration**. On four RTX 4090s, T2V-A14B offers 49, 81 and 121 frames at 832 × 480. They play for 3.06, 5.06 and 7.56 seconds at 16 fps. The 16:9 output is center-cropped to 832 × 468. The native 1280 × 720 landscape profile supports 49 frames (3.06 seconds). The longer 161–321 frame options require smaller vertical canvases. The controls show only tested durations for the current model, hardware and canvas.
 
-An existing workspace may still show an earlier runtime. Save your work before updating it. For a 7.56-second aerial shot, select **16:9 Landscape** and choose **121 frames** under **Clip duration**. Confirm that the selected time has changed before generating. Choosing **16:9 HD** switches to 49 frames. Five- and six-RTX 5080 text-to-video workspaces offer 49 frames on the standard canvas. A different export resolution leaves that time unchanged.
+An existing workspace may still show an earlier runtime. Save your work before updating it. For a 7.56-second aerial shot, select **16:9 Landscape** and choose **121 frames** under **Clip duration**. Confirm that the selected time has changed before generating. Choosing **16:9 HD** switches to 49 frames. On five or six RTX 5080s the standard text-to-video canvas offers 49 or 81 frames. A different export resolution leaves that time unchanged.
 
 Each submission queues one clip. Extending an existing clip starts a separate generation from its final frame on compatible image-conditioned models. A frame can guide composition but cannot preserve camera velocity or guarantee matching geometry. Looping repeats existing content. Interpolation adds intermediate frames within the existing playback time.
 
@@ -45,7 +45,17 @@ On the four-RTX 4090 Wan T2V-A14B profile, **Vertical Compact** includes a 193-f
 
 On a workspace that shows **Extend video**, open a completed video and select a qualified continuation length. Leave the prompt blank for automatic continuation, or describe the next action. Follow the same camera direction and apparent speed if the clip should feel like one shot. Review the estimate and choose **Extend and append**.
 
-Choose **Extend video**, describe the next movement and choose whether to carry the visual direction forward. Review the additional native duration before submitting. The continuation is generated on the running image-to-video instance. The preview and separate MP4 keep the original sequence available. Use **Regenerate extension** where offered to replace the last take in another export. Detail and motion can shift at the cut even when the first-frame handoff is exact. A text-only configuration needs a separate image-to-video selection through Apps before this option is available.
+On new **Wan 2.2 TI2V 5B** workspaces, choose **One clip** or a target under **Additional duration**. Each new clip starts from the previous native final frame. The closest whole number of qualified clips determines the actual duration. For a 49-frame landscape clip at 24 fps, these are the measured results.
+
+| Additional duration target | New clips | Before joins | Added in the test |
+| --- | ---: | ---: | ---: |
+| About 5 s | 2 | 4.08 s | 4.08 s |
+| About 10 s | 5 | 10.21 s | 10.13 s |
+| About 15 s | 7 | 14.29 s | 14.21 s |
+
+Studio can trim a matching frame at a join. It keeps the original and writes a separate MP4. **Regenerate extension** replaces the last extension in a new export. Each generation uses time on the running instance. Review the clip count, expected playback and instance rate before starting. Check the first short extension for changes in speed, lighting and subject detail.
+
+The available choices depend on the native length, timeline space and workspace version. If you have already applied final edits, extend a source clip first. The five-RTX 5080 I2V model offers one continuation at a time. Text-only T2V needs a separate compatible image-to-video workspace. Studio never starts that rental for you.
 
 ## Find media and measure a project
 

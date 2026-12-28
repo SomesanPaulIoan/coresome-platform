@@ -8,7 +8,7 @@ Select **Wan 2.2 T2V-A14B FP8** in Video Generation. Compare the available four-
 
 On the four-RTX 4090 profile, choose **Vertical** for the measured 81-frame preset. It generates natively at 480 × 832 and exports at 468 × 832 for exact 9:16. At 16 fps it plays for about 5.06 seconds. One measured render took 446 seconds including model load and output verification. The same profile offers **Landscape** choices of 49, 81 or 121 frames. These play for 3.06, 5.06 and 7.56 seconds. All three use 832 × 480 native frames and an exact 832 × 468 export. The measured 121-frame job took 823 seconds.
 
-For one long take, open **Continuous shot** and choose the canvas first. The selected duration appears above the native choices. On four RTX 4090s, choose **16:9 Landscape** for 7.56 seconds or **16:9 HD** for 3.06 seconds at native 720p. Look for the frame count before you start. With five or six RTX 5080s, the text model offers a single 49-frame landscape take.
+For one long take, open **Continuous shot** and choose the canvas first. The selected duration appears above the native choices. On four RTX 4090s, choose **16:9 Landscape** for 7.56 seconds or **16:9 HD** for 3.06 seconds at native 720p. Look for the frame count before you start. With five or six RTX 5080s, the text model offers 49 or 81 landscape frames. The I2V model on five RTX 5080s remains at 49 frames per take.
 
 The **9:16 Compact** preset, where offered, fits a longer native clip by using a smaller canvas. It produces 161 native frames at 384 × 672 and exports at 378 × 672. At 16 fps the clip plays for about 10.06 seconds. The measured render and verification took 631 seconds.
 
