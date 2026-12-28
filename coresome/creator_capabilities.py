@@ -129,7 +129,7 @@ WAN_NATIVE = {
 # Four RTX 4090s, pinned FP8 worker and signed ComfyUI image. Each pair
 # records a fully decoded physical run of the exact native canvas.
 A14B_NATIVE = {
-    (832, 480): (49, 121), (480, 832): (81,), (384, 672): (161, 193),
+    (832, 480): (49, 81, 121), (480, 832): (81,), (384, 672): (161, 193),
     (288, 512): (241, 321), (1280, 720): (49,),
 }
 WAN_ASPECTS = (

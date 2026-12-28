@@ -21,7 +21,7 @@ class DurationTests(unittest.TestCase):
                             actual = caps.studio_resolution(body, scope.renderer)
                             self.assertEqual((actual["width"], actual["height"], actual["length"]), (*size, frames))
             if scope.model_id == caps.A14B_SCOPE:
-                self.assertEqual(manifest[(832, 480)], (49, 121) if scope.count == 4 else (49,))
+                self.assertEqual(manifest[(832, 480)], (49, 81, 121) if scope.count == 4 else (49,))
                 self.assertEqual(manifest.get((1280, 720)), (49,) if scope.count == 4 else None)
                 with self.assertRaises(ValueError):
                     caps.studio_resolution({"aspect": "16:9 HD", "length": 121}, scope.renderer)
