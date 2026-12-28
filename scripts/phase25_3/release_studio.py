@@ -37,10 +37,17 @@ BASE = {
 }
 
 
+def verified_health():
+    # The edge and workspace proxies use socket activation and can exit cleanly
+    # after idle time. Exercise HTTPS before requiring every serving unit active.
+    commercial.run(["systemctl", "start", "coresome-public-monitor.service"], timeout=45)
+    return health()
+
+
 def check_live():
     for attempt in range(3):
         try:
-            status = health()
+            status = verified_health()
             for route in ("admin/thermal", "workspace/models?view=studio"):
                 if site.docs.fetch("https://coresome.eu/api/v1/" + route)[0] != 401:
                     raise RuntimeError("Review private API protection")
@@ -87,7 +94,7 @@ def deploy(revision, activate, uid):
         activated=False,
         sha256={k: digest(ROOT / k) for k in [*BASE, "web/dist/index.html"]},
         approved_owner_packages=inspect_catalog(settings, uid),
-        **health(),
+        **verified_health(),
     )
     if not activate:
         return report
