@@ -1,0 +1,28 @@
+{
+  "previous": "phase254-workspace-fc9403e470b4",
+  "sha256": "fc37568ba130be89c28636580fbe080b25e7d2d799913ce7e472802ce762367c",
+  "work": {
+    "gpu_claims": 0,
+    "active_instances": 0
+  },
+  "backup": {
+    "verified_at": "2026-12-29T21:41:18Z",
+    "backup_sha256": "1bf17c99a525f252efaa8e947b556c7d99fdc71c3e6afd031340c2d75269a27b",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "activated": "studio-playback-bd2bc0f148e8",
+  "services": {
+    "coresome-control-plane": "active",
+    "coresome-commercial": "active",
+    "coresome-gateway": "active",
+    "coresome-public-ssh": "active",
+    "coresome-public-proxyd@commercial": "active",
+    "coresome-public-proxyd@jupyter": "active",
+    "coresome-public-proxyd@public-edge-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v6": "active"
+  },
+  "private_status": 401,
+  "protected_state_preserved": true
+}
