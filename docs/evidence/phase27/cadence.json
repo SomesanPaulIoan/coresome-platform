@@ -1,0 +1,38 @@
+{
+  "16-30": {
+    "decoded": 30,
+    "seconds": 1,
+    "intermediates": 27,
+    "max_error_px": 1.167
+  },
+  "16-60": {
+    "decoded": 60,
+    "seconds": 1,
+    "intermediates": 53,
+    "max_error_px": 1.417
+  },
+  "24-60": {
+    "decoded": 60,
+    "seconds": 1,
+    "intermediates": 46,
+    "max_error_px": 0.564
+  },
+  "25-60": {
+    "decoded": 60,
+    "seconds": 1,
+    "intermediates": 53,
+    "max_error_px": 0.665
+  },
+  "24-25": {
+    "decoded": 25,
+    "seconds": 1,
+    "intermediates": 23,
+    "max_error_px": 1.0
+  },
+  "30-50": {
+    "decoded": 50,
+    "seconds": 1,
+    "intermediates": 39,
+    "max_error_px": 0.5
+  }
+}
