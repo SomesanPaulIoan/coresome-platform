@@ -1,4 +1,4 @@
-"""Patch only the two reviewed workspace helpers on a fenced, idle Studio host."""
+"""Upgrade the measured, read-only media helpers on an idle, fenced Studio host."""
 import argparse
 import json
 from pathlib import Path
@@ -15,7 +15,7 @@ FILES = ("coresome/creator_queue.py", "coresome/creator_timeline.py")
 
 
 def prepare(directory, rig, remote, commit):
-    proof = json.loads((ROOT / f"docs/evidence/phase25-3/recovery/beat-{rig}-release.json").read_bytes())
+    proof = json.loads((ROOT / f"docs/evidence/phase25-4/{rig}-continuation.json").read_bytes())
     base = proof["release"]
     agent.rollout.verify_remote(remote, base, {})
     fetch = ["sudo", "-n", "tar", "-cf", "-", "-C", "/opt/coresome/releases/" + base,
@@ -31,9 +31,9 @@ def prepare(directory, rig, remote, commit):
         raise RuntimeError("Host archive differs from the accepted release")
     names = (*FILES, "coresome/__init__.py")
     before = {n: digest(source / n) for n in names}
-    version = "0.4.63-continuation-" + rig
+    version = "0.4.64-media-" + rig
     for name in FILES:
-        if (source / name).read_bytes() != agent.rollout.git_file("029eda1a6f6878fc2843411c915f847587c4f532", name):
+        if (source / name).read_bytes() != agent.rollout.git_file(proof["source"], name):
             raise RuntimeError("Unexpected baseline for " + name)
         (source / name).write_bytes(agent.rollout.git_file(commit, name))
     agent.exact_replace(source / names[-1], base, version)

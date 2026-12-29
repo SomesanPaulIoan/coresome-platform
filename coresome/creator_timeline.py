@@ -363,9 +363,11 @@ def import_video(base, name, target, stage, check):
         with av.open(file, format="mov", options={"protocol_whitelist": "pipe", "enable_drefs": "0"}) as container:
             video, = container.streams.video
             video.codec_context.thread_count = 1
-            rate = video.average_rate
+            # Deployed PyAV exposes AVRational. Match exactly before doing
+            # arithmetic so fractional rates can never be silently rounded.
+            rate = next((n for n in (16, 24, 25, 30) if video.average_rate == n), None)
             size = video.width, video.height
-            if (video.codec_context.name != "h264" or rate not in (16, 24, 25, 30)
+            if (video.codec_context.name != "h264" or rate is None
                     or min(size) < 64 or max(size) > 1920 or any(n % 2 for n in size)
                     or not 1 <= video.frames <= 120 * rate):
                 raise ValueError("Choose constant 16, 24, 25 or 30 fps H.264 video up to 1920 px and two minutes.")
@@ -380,4 +382,4 @@ def import_video(base, name, target, stage, check):
                     if index == video.frames-1:
                         frame.to_image().save(stage / "last-frame.png")
                     yield frame.reformat(format="yuv420p")
-            return media.encode_mp4([], target, size, int(rate), check, composition=(video.frames, frames()))
+            return media.encode_mp4([], target, size, rate, check, composition=(video.frames, frames()))
