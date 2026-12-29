@@ -967,6 +967,9 @@
     let scrollPaint;
     scroll.onscroll=()=>{cancelAnimationFrame(scrollPaint);scrollPaint=requestAnimationFrame(drawTracks);};
     ruler.onpointerdown=e=>{
+      // Selecting a time label starts a native text drag on the next scrub,
+      // which cancels pointer capture before the playhead reaches the target.
+      e.preventDefault();
       ruler.setPointerCapture(e.pointerId);
       seek(fromClient(e.clientX));
       ruler.onpointermove=event=>{if(event.buttons)seek(fromClient(event.clientX));};

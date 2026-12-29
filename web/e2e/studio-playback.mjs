@@ -11,6 +11,51 @@ const browser=engine==="chrome"?await chromium.launch({channel:"chrome",args:["-
   await ({firefox,webkit})[engine].launch({executablePath:process.env.STUDIO_BROWSER_PATH});
 const results={browser:browser.version(), cases:{}};
 
+// Exercise the live ruler repeatedly and collect weak references only between
+// passes. Forcing GC inside playback would change the timing under test.
+async function stress(page,play,clips) {
+  const cdp=await page.context().newCDPSession(page);
+  const metrics=[];
+  const measure=async(label,expectedTick)=>{
+    await expect.poll(()=>page.locator(".cut-head").evaluate(e=>(parseFloat(e.style.left)-100)/4)).toBe(expectedTick);
+    await expect(page.locator(".cut-buffer")).toBeHidden();
+    await page.waitForTimeout(150);
+    await cdp.send("HeapProfiler.collectGarbage");
+    const counts=await page.evaluate(()=>({
+      videoPlayers:window.media().filter(el=>el.tagName==="VIDEO").length,
+      audioPlayers:window.media().filter(el=>el.tagName==="AUDIO").length,
+      retainedMedia:window.retainedMedia()
+    }));
+    const heap=await cdp.send("Runtime.getHeapUsage");
+    metrics.push({label,tick:expectedTick,...counts,heapUsedBytes:heap.usedSize});
+    assert(counts.videoPlayers<=3&&counts.audioPlayers===1&&counts.retainedMedia<=4);
+  };
+  await measure("initial",0);
+  const ruler=page.locator(".cut-ruler");
+  for(let block=0;block<5;block++){
+    const box=await ruler.boundingBox();
+    await page.mouse.move(box.x+116,box.y+10);
+    await page.mouse.down();
+    let tick;
+    for(let i=0;i<60;i++){
+      tick=clips[(i*17+block*13)%clips.length].at+3;
+      await page.mouse.move(box.x+100+4*tick,box.y+10);
+    }
+    // Let the browser dispatch the last coalesced pointermove before release.
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await page.mouse.up();
+    await measure("seek-"+(block+1)*60,tick);
+  }
+  await ruler.click({position:{x:100,y:10}});
+  await expect(page.locator(".cut-buffer")).toBeHidden();
+  for(let run=1;run<=2;run++){
+    await play.click();
+    await expect(play).toBeVisible({timeout:30000});
+    await measure("replay-"+run,clips.at(-1).at+clips.at(-1).duration);
+  }
+  return metrics;
+}
+
 async function controls(page, play) {
   const pause=page.locator(".cut-transport").getByRole("button",{name:"Pause",exact:true});
   const ruler=page.locator(".cut-ruler"), box=await ruler.boundingBox();
@@ -49,10 +94,11 @@ async function controls(page, play) {
 }
 
 async function exercise(name) {
-  const page=await browser.newPage({viewport:{width:1440,height:960}});
+  const page=await browser.newPage({viewport:{width:name==="stress"?1920:1440,height:960}});
   const errors=[];
   page.on("pageerror",e=>errors.push(e.message));
-  const id=["baseline","controls","slow","stall","bandwidth"].includes(name)?projects.two:projects[name];
+  const id=name==="stress"?projects.thirty:
+    ["baseline","controls","slow","stall","bandwidth"].includes(name)?projects.two:projects[name];
   assert(id,"Unknown playback case");
   const {timeline}=await (await page.request.get(origin+"proxy/api/creator/projects/"+id)).json();
   const clips=timeline.clips.filter(c=>c.track==="video");
@@ -72,6 +118,7 @@ async function exercise(name) {
     sessionStorage.setItem("creator:/app:project",id);
     const create=document.createElement.bind(document);
     const refs=[];
+    window.retainedMedia=()=>refs.filter(r=>r.deref()?.dataset.url).length;
     window.media=()=>refs.map(r=>r.deref()).filter(p=>p?.dataset.url&&p.hasAttribute("src"));
     document.createElement=function(...args){
       const element=create(...args);
@@ -89,6 +136,13 @@ async function exercise(name) {
     console.error(await page.evaluate(()=>window.media().map(p=>[p.tagName,p.readyState,p.networkState,p.error?.code,p.error?.message,p.canPlayType("video/mp4")])));
     throw error;
   });
+  if(name==="stress"){
+    const metrics=await stress(page,play,clips);
+    await page.close();
+    assert.deepEqual(errors,[]);
+    writeFileSync(join(out,"stress.json"),JSON.stringify({engine,browser:browser.version(),metrics},null,2)+"\n");
+    return;
+  }
   if(name==="controls"){
     try { await controls(page,play); }
     catch(error) {

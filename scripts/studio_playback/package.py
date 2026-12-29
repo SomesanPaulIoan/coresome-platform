@@ -12,6 +12,7 @@ from scripts.studio_playback.release import EDITOR, PINNED, hashes, digest
 
 PRODUCTION = "fc9403e470b4f977898e35f59bf37719ae49122d"
 BEFORE = "38386061a343a472ae85d8965fd47851dc52a389"
+PLAYBACK = "bd2bc0f148e80f9feb45c411f50caf0e149be256"
 
 
 def git(*args):
@@ -28,9 +29,12 @@ def package(destination, revision):
         target = tree / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(git("show", PRODUCTION + ":" + name))
+    # Reconstruct the deployed backport before applying the ruler correction.
+    backport = git("diff", BEFORE, PLAYBACK, "--", EDITOR)
+    subprocess.run(["git", "apply", "--whitespace=error"], input=backport, cwd=tree, check=True)
     if hashes(tree) != PINNED:
         raise ValueError("The live baseline does not match the reviewed client.")
-    patch = git("diff", BEFORE, commit, "--", EDITOR)
+    patch = git("diff", PLAYBACK, commit, "--", EDITOR)
     subprocess.run(["git", "apply", "--whitespace=error"], input=patch, cwd=tree, check=True)
     subprocess.run(["node", "--check", str(tree / EDITOR)], check=True)
     # Include the imported release guards only. The gateway copies just EDITOR.

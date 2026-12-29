@@ -200,7 +200,7 @@ def run(args):
                                     str(args.output.resolve()), json.dumps(ids), args.cases], check=True, cwd=ROOT)
                 finally:
                     server.shutdown()
-            if args.cases != "controls":
+            if not args.cases or set(args.cases.split(",")) - {"controls", "stress"}:
                 verify_recordings(args.output, music)
         finally:
             queue.close()

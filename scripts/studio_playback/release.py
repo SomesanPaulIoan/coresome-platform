@@ -11,10 +11,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from scripts.phase25_4.release_browser import EDGE, PATHS, activate, check_live, digest, idle, site, workspace
 
-BASE = "phase254-workspace-fc9403e470b4"
+BASE = "studio-playback-bd2bc0f148e8"
 EDITOR = "gateway/static/creator-editor.js"
 PINNED = {
-    EDITOR: "8a0cdb18c7c21256b8de7ccce2100f584381e0913abc285d48869baf3aa75c48",
+    EDITOR: "fc37568ba130be89c28636580fbe080b25e7d2d799913ce7e472802ce762367c",
     "gateway/static/creator-studio.js": "a879e49bfa8195962301fafa044cf82d135fb73bf5c89be897767ca7138ac307",
     "gateway/static/application.html": "5102191817c227b64fe2ac16993eb5f4a8847574144b3b6656bc4c0a788ff0aa",
     "gateway/static/application.js": "d7df1b95b50cfb7185f278268cb4f65b4d34c6dcc9a0c60c04ca5716c6562983",
