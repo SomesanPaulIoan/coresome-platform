@@ -80,6 +80,35 @@ class Delivery(unittest.TestCase):
             self.assertEqual(enhancement.admitted(scope,caps.AUDIO_IMAGES[scope]),self.profile)
             self.assertIsNone(enhancement.runtime(self.profile.key,self.profile.renderer))
 
+    def test_enhancement_grant_is_atomic_with_cache_contract(self):
+        scope = next(iter(caps.AUDIO_IMAGES))
+        image = next(image for image, registry in scope.runtime_images if registry == self.profile.image)
+        config = dict(creator_editor=dict(release=caps.EDITOR_RELEASE, allow_account_ids=["owner"],
+            profiles=[dict(host=scope.host,model=scope.model_id,gpu_count=scope.count)],
+            enhancement_profiles=[self.profile.key]))
+        contract = dict(template_id="comfyui-video", gpu_count=scope.count, driver_min="580.178.04",
+                        driver_max_exclusive="581.0.0", signature_required=True, sbom_required=True,
+                        image_digest=image, registry_digest=self.profile.image,
+                        gpu_model="NVIDIA GeForce "+scope.gpu, cache_revisions=dict(scope.caches))
+        def grant(account, data):
+            return caps.editor_contract(config,account,scope.host,scope.model_id,scope.count,data)
+        self.assertNotIn("creator_enhancement", grant("owner",contract))
+        with patch.object(enhancement, "QUALIFIED", {self.profile}):
+            self.assertIs(grant("other",contract), contract)
+            enabled = grant("owner",contract)
+            self.assertEqual(enabled["creator_enhancement"], self.profile.key)
+            self.assertNotIn("creator_enhancement", contract)
+            for name,pin in enhancement.PINS.items():
+                self.assertEqual(enabled["cache_revisions"][name],pin[1])
+                wrong = dict(contract,cache_revisions={**dict(scope.caches),name:"unexpected"})
+                self.assertIs(grant("owner",wrong), wrong)
+            mounts = [dict(cache_id=k,revision=v) for k,v in enabled["cache_revisions"].items()]
+            spec = dict(template_qualification=enabled,model_id=scope.model_id,image_id=image,
+                        gpu_uuids=list(range(scope.count)),memory_mb=scope.memory_mb,vcpus=scope.vcpus,
+                        model_cache_mounts=mounts)
+            self.assertEqual(caps.runtime_config(scope.host,spec)["creator_enhancement"], self.profile.key)
+            self.assertNotIn("creator_enhancement",caps.runtime_config(scope.host,dict(spec,model_cache_mounts=mounts[:-1])))
+
     def test_profile_recipe_changes_invalidate_dispatch_and_reuse(self):
         for bad in (dict(lanes=9),dict(tile=1024),dict(max_seconds=31),dict(rates=(120,)),dict(precision="invalid"),
                     dict(presets=("unknown",)),dict(inputs=(29.97,)),dict(edges=(4320,))):

@@ -379,15 +379,16 @@ def editor_contract(config, user_id, host, model_id, count, contract):
             if scope in releases and releases[scope][2] == contract["registry_digest"]:
                 key, revision, _ = releases[scope]
                 additional[key] = revision
+    grant = {}
     if isinstance(policy.get("enhancement_profiles"), list) and policy["enhancement_profiles"]:
         enhancement = _enhancement()
         profile = enhancement.admitted(scope, contract["registry_digest"])
         if profile and profile.key in policy.get("enhancement_profiles", []):
             additional.update({k: pin[1] for k, pin in enhancement.PINS.items()})
-            contract = dict(contract, creator_enhancement=profile.key)
+            grant["creator_enhancement"] = profile.key
     if any(key in pins and pins[key] != revision for key, revision in additional.items()):
         return contract
-    return {**contract, "creator_editor": EDITOR_RELEASE, "cache_revisions": {**pins, **additional}}
+    return {**contract, **grant, "creator_editor": EDITOR_RELEASE, "cache_revisions": {**pins, **additional}}
 
 
 def model_controls(primary, model, *, device=None):
