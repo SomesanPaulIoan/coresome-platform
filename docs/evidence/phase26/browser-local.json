@@ -1,0 +1,156 @@
+{
+  "target": "http://127.0.0.1:4173",
+  "browsers": [
+    {
+      "engine": "chrome",
+      "version": "158.0.8127.107",
+      "matrix": [
+        "chrome-dark-1920",
+        "chrome-dark-1440",
+        "chrome-dark-1280",
+        "chrome-dark-1024",
+        "chrome-dark-768",
+        "chrome-dark-430",
+        "chrome-dark-390",
+        "chrome-dark-360",
+        "chrome-light-1920",
+        "chrome-light-1440",
+        "chrome-light-1280",
+        "chrome-light-1024",
+        "chrome-light-768",
+        "chrome-light-430",
+        "chrome-light-390",
+        "chrome-light-360"
+      ],
+      "playback": [
+        {
+          "duration": 18.258,
+          "muted": true,
+          "controls": true,
+          "source": "/home/ridge.webm"
+        },
+        {
+          "duration": 24,
+          "muted": true,
+          "controls": true,
+          "source": "/home/workflow.webm"
+        },
+        {
+          "duration": 6.376,
+          "muted": true,
+          "controls": true,
+          "source": "/home/coast.webm"
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "version": "141.0",
+      "matrix": [
+        "firefox-dark-1440",
+        "firefox-dark-768",
+        "firefox-dark-390",
+        "firefox-light-1440",
+        "firefox-light-768",
+        "firefox-light-390"
+      ],
+      "playback": [
+        {
+          "duration": 18.258,
+          "muted": true,
+          "controls": true,
+          "source": "/home/ridge.webm"
+        },
+        {
+          "duration": 24,
+          "muted": true,
+          "controls": true,
+          "source": "/home/workflow.webm"
+        },
+        {
+          "duration": 6.376,
+          "muted": true,
+          "controls": true,
+          "source": "/home/coast.webm"
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "26.0",
+      "matrix": [
+        "webkit-dark-1440",
+        "webkit-dark-768",
+        "webkit-dark-390",
+        "webkit-light-1440",
+        "webkit-light-768",
+        "webkit-light-390"
+      ],
+      "playback": [
+        {
+          "duration": 18.258,
+          "muted": true,
+          "controls": true,
+          "source": "/home/ridge.webm"
+        },
+        {
+          "duration": 24,
+          "muted": true,
+          "controls": true,
+          "source": "/home/workflow.webm"
+        },
+        {
+          "duration": 6.376,
+          "muted": true,
+          "controls": true,
+          "source": "/home/coast.webm"
+        }
+      ]
+    }
+  ],
+  "routes": [],
+  "scans": [
+    {
+      "label": "chrome-dark-1440",
+      "passes": 40,
+      "violations": [],
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "chrome-dark-390",
+      "passes": 40,
+      "violations": [],
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "chrome-light-1440",
+      "passes": 40,
+      "violations": [],
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "chrome-light-390",
+      "passes": 40,
+      "violations": [],
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "film-dialog",
+      "passes": 20,
+      "violations": [],
+      "review": [
+        "color-contrast"
+      ]
+    }
+  ],
+  "mp4Fallback": true,
+  "localPriceChangesAndOutage": true
+}

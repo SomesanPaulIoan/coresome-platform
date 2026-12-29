@@ -1,0 +1,119 @@
+{
+  "coast-480.webp": {
+    "bytes": 13660,
+    "sha256": "b1427707654b4a63e1f47703a7c2b7a22cb779e418d70cdaae77a883cce11df8",
+    "pixels": [
+      480,
+      270
+    ]
+  },
+  "coast-832.webp": {
+    "bytes": 36566,
+    "sha256": "41289298fec3cc2006f9c2b1f4e3b1cc7a8a94d3fa05dce5be1bef0dc172533c",
+    "pixels": [
+      832,
+      468
+    ]
+  },
+  "coast.webm": {
+    "bytes": 506711,
+    "sha256": "1121f987846b42bfe32f90772286b271261e9ce74b83c877cadbec8f8b0dc748",
+    "fullDecode": true
+  },
+  "observatory-480.webp": {
+    "bytes": 40568,
+    "sha256": "7527ab745fc27567a1a57b8b506f936b6077f2369aff3d4ee9e6189d1865900f",
+    "pixels": [
+      480,
+      480
+    ]
+  },
+  "observatory-832.webp": {
+    "bytes": 88336,
+    "sha256": "3f7c672266ed9856ad534408aedac6c75b8693536c9bb30b5d74d58e3d13f7ad",
+    "pixels": [
+      832,
+      832
+    ]
+  },
+  "ridge-1120.webp": {
+    "bytes": 32630,
+    "sha256": "cd141c7e1a510e508d766fde9a2bee7deffb60e650c68318ec5d9d669de9c839",
+    "pixels": [
+      1120,
+      630
+    ]
+  },
+  "ridge-1920.webp": {
+    "bytes": 63362,
+    "sha256": "ddbc176925fad4c8904b5c66f7b6834d7e796670f7acf3462046e7c9a5c26e28",
+    "pixels": [
+      1920,
+      1080
+    ]
+  },
+  "ridge-640.webp": {
+    "bytes": 17884,
+    "sha256": "65afdf34ee16ce128e2dd837f1800a92140299e985dd7f61d8644d3d3c2b3a1d",
+    "pixels": [
+      640,
+      360
+    ]
+  },
+  "ridge.mp4": {
+    "bytes": 2874318,
+    "sha256": "ce8a6f453243ae31747e0ea7a53e06713a8641325f275e82febe268d61fe0bb9",
+    "fullDecode": true
+  },
+  "ridge.vtt": {
+    "bytes": 130,
+    "sha256": "f6cc5a9bbc3b72d46bb7832d18e4a8498dc0d240e3b53ca28267d4e303cdc71c"
+  },
+  "ridge.webm": {
+    "bytes": 1442377,
+    "sha256": "f99028a9b41a8923b0467a03f5bc98b4893fe5a8213a89423b196c3191d03634",
+    "fullDecode": true
+  },
+  "studio-1440.webp": {
+    "bytes": 87612,
+    "sha256": "cd3aef9c1cf34493f6d88542502fed3ee420c0c90420318e8bb37addc6d34b1f",
+    "pixels": [
+      1440,
+      904
+    ]
+  },
+  "studio-720.webp": {
+    "bytes": 34542,
+    "sha256": "1f0c21f16fbd86aa491fc9762a25defdd83c1c61fd1e77fe7bbf0a76e9e09c32",
+    "pixels": [
+      720,
+      452
+    ]
+  },
+  "tram-480.webp": {
+    "bytes": 22694,
+    "sha256": "45f45bd4cc1b6cf5893fcee365ac24f8a146552cc88061acea38c386b2cac8aa",
+    "pixels": [
+      480,
+      276
+    ]
+  },
+  "tram-832.webp": {
+    "bytes": 41912,
+    "sha256": "7c283fde0587d6ffa42c51be711c2b8eb00c5b59029e20cfc548ebc0400401b7",
+    "pixels": [
+      832,
+      480
+    ]
+  },
+  "workflow.mp4": {
+    "bytes": 1778426,
+    "sha256": "4ff1885b7adead038d3d46e91dca02aa7ba6385d594ec40876c9c220cbaf029f",
+    "fullDecode": true
+  },
+  "workflow.webm": {
+    "bytes": 1012483,
+    "sha256": "f20c26ba8c4554ab55d355f7df460ffd5d3cd4142a71098206bc95d541fbb8f6",
+    "fullDecode": true
+  }
+}

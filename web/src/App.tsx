@@ -3,6 +3,7 @@ import { Operations } from "./Activity";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { AdminMfaStepUpDialog } from "./AdminMfaStepUpDialog";
+import { LandingPage } from "./home/LandingPage";
 import { AppShell } from "./AppShell";
 const AppDeployPage = React.lazy(async () => ({default: (await import("./AppsPages")).AppDeployPage}));
 const AppsCatalogPage = React.lazy(async () => ({default: (await import("./AppsPages")).AppsCatalogPage}));
@@ -21,7 +22,6 @@ import {
   ContactPage,
   FaqPage,
   GpuCloudPage,
-  LandingPage,
   NotFoundPage,
   PricingPage,
   StatusPage,

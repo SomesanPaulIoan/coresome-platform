@@ -4,9 +4,7 @@ import {
   AppWindow,
   BookOpen,
   CheckCircle2,
-  CircuitBoard,
   Cpu,
-  FolderOpen,
   Gauge,
   HardDrive,
   LifeBuoy,
@@ -17,7 +15,6 @@ import {
   Server,
   Send,
   ShieldCheck,
-  SquareTerminal,
 } from "lucide-react";
 import {
   Badge,
@@ -63,109 +60,6 @@ function Capacity({ offer }: { offer: Offer }) {
         ? "Fully reserved"
         : "Unavailable"}
     </>
-  );
-}
-
-const studies = [
-  { title: "FLUX.2 Klein 4B", kind: "Image generation", image: "flux-klein-observatory", alt: "An alpine observatory at sunset", path: "image/comfyui-image-flux2-klein-4b" },
-  { title: "Wan 2.2 TI2V 5B", kind: "Video frame", image: "wan-tram-frame", alt: "A tram reflected on rain-soaked cobbles", path: "video/comfyui-video-wan22-ti2v-5b" },
-  { title: "Qwen Image 2512", kind: "Image generation", image: "qwen-2512-blue-hour", alt: "A cobalt perfume bottle in a studio", path: "image/comfyui-image-qwen-image-2512-fp8" },
-];
-
-export function LandingPage() {
-  const inventory = useApi<OffersResponse>("/api/v1/public/offers");
-  const offers = inventory.data?.offers ?? [];
-  const rates = offers.filter(o => o.deployable).map(o => o.price.gpu_hour_usd);
-  const [index, setIndex] = useState(0);
-  const study = studies[index];
-  return (
-    <main className="front">
-      <section className="container front-hero">
-        <div>
-          <p className="eyebrow">European GPU cloud</p>
-          <h1>Dedicated GPUs<br />for <span>AI workloads.</span></h1>
-          <p className="front-lead">Generate video, fine-tune models or build in CUDA. Rent one or more NVIDIA GPUs on servers we own and operate in Romania.</p>
-          <div className="front-price">
-            {rates.length ? <>From <strong>{formatUsd(Math.min(...rates))}</strong> / GPU-hour</> : <Link to="/pricing">View hourly pricing</Link>}
-            <span>CPU, RAM and encrypted SSD included</span>
-          </div>
-          <div className="front-actions">
-            <LinkButton to="/apps">Explore AI apps <ArrowRight size={16} /></LinkButton>
-            <LinkButton to="/gpus" variant="secondary"><CircuitBoard size={17} /> Compare GPUs</LinkButton>
-          </div>
-          <Link className="beta-invite" to="/register">Founding Beta · Join with an invitation <ArrowRight size={14} /></Link>
-        </div>
-        <figure className="study">
-          <div className="study-frame">
-            <img width="640" height="440" src={`/docs/benchmarks/${study.image}.jpg`} alt={study.alt} />
-            <span>Benchmark output / 0{index+1}</span>
-          </div>
-          <figcaption>
-            <Link to={`/apps/${study.path}`} aria-live="polite">
-              <small>{study.kind}</small><strong>{study.title} <ArrowRight size={14} /></strong>
-            </Link>
-            <div role="group" aria-label="Benchmark samples">
-              {studies.map((item, i) => <button key={item.image} aria-label={`Show ${item.title}`} aria-pressed={i===index} onClick={()=>setIndex(i)}>
-                <img width="48" height="38" alt="" src={`/docs/benchmarks/${item.image}.jpg`} />
-              </button>)}
-            </div>
-          </figcaption>
-        </figure>
-      </section>
-      <section className="inventory">
-        <div className="container">
-          <div className="section-title">
-            <h2>GPU availability</h2>
-            <Link to="/gpus">
-              Compare GPUs <ArrowRight size={16} />
-            </Link>
-          </div>
-          {inventory.loading && <LoadingBlock />}
-          {inventory.error && (
-            <ErrorState
-              title={apiErrorTitle(inventory.error, "Live capacity unavailable")}
-              message={inventory.error.message}
-              retry={inventory.reload}
-            />
-          )}
-          {inventory.data && !offers.length && (
-            <p>No offers listed right now.</p>
-          )}
-          {offers.map((o) => (
-            <Link
-              key={o.id}
-              to={o.deployable ? offerUrl(o) : "/gpus"}
-              className="stock-row"
-            >
-              <strong>
-                <CircuitBoard size={19} />
-                {modelName(o.model)}
-              </strong>
-              <span>
-                {o.vram_per_gpu_gb} GB VRAM{" "}
-                <small className="site-mobile">
-                  · {o.location.split(" · ").pop()}
-                </small>
-              </span>
-              <span>{o.location}</span>
-              <span>
-                <Capacity offer={o} />
-              </span>
-              <strong>
-                {o.pricing_mode === "mixed_rates" ? "From " : ""}
-                {formatUsd(o.price.gpu_hour_usd)} <small>/ GPU-h</small>
-              </strong>
-              <ArrowRight size={16} />
-            </Link>
-          ))}
-        </div>
-      </section>
-      <section className="container front-paths" aria-label="Explore Coresome">
-        <Link to="/docs/compute-benchmarks"><Gauge /><h2>Compare measured results</h2><p>See generation times, inference throughput and sample output on our hardware.</p><span>Compute benchmarks <ArrowRight size={15}/></span></Link>
-        <Link to="/docs/browser-workspace"><FolderOpen /><h2>Keep your workspace</h2><p>Stop releases compute and retains files. Current included packages cost $0 while stopped, subject to retention and your quote.</p><span>Workspace guide <ArrowRight size={15}/></span></Link>
-        <Link to="/docs/quickstart"><SquareTerminal /><h2>Start in your browser</h2><p>Connect from anywhere with a verified invitation account. Use Terminal, Files or a ready-to-run app.</p><span>Quickstart <ArrowRight size={15}/></span></Link>
-      </section>
-    </main>
   );
 }
 

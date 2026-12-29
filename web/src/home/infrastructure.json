@@ -1,0 +1,32 @@
+{
+  "country": "Romania",
+  "nodes": [
+    {
+      "gpus": [
+        { "model": "RTX 4080", "count": 1, "vramGiB": 16 },
+        { "model": "RTX 4080 SUPER", "count": 3, "vramGiB": 16 }
+      ],
+      "cpu": "Intel Core i9-10980XE", "cores": 18, "threads": 36,
+      "ramGiB": 128, "nvmeBytes": 2000398934016,
+      "workload": "Image generation"
+    },
+    {
+      "gpus": [{ "model": "RTX 4090", "count": 5, "vramGiB": 24 }],
+      "cpu": "AMD EPYC 7402P", "cores": 24, "threads": 48,
+      "ramGiB": 128, "nvmeBytes": 2000398934016,
+      "workload": "Creator Studio Pro"
+    },
+    {
+      "gpus": [{ "model": "RTX 5080", "count": 6, "vramGiB": 16 }],
+      "cpu": "AMD EPYC 7402", "cores": 24, "threads": 48,
+      "ramGiB": 128, "nvmeBytes": 2048408248320,
+      "workload": "Video generation"
+    },
+    {
+      "gpus": [{ "model": "RTX 5080", "count": 5, "vramGiB": 16 }],
+      "cpu": "AMD EPYC 7402", "cores": 24, "threads": 48,
+      "ramGiB": 128, "nvmeBytes": 2048408248320,
+      "workload": "CUDA development"
+    }
+  ]
+}

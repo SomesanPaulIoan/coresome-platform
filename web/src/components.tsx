@@ -491,8 +491,9 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
     document.addEventListener("keydown", close);
     return () => document.removeEventListener("keydown", close);
   }, [mobileOpen]);
+  const home = pathname === "/";
   const primary = [
-    ["/apps", "Apps"],
+    ["/apps", home ? "AI Apps" : "Apps"],
     ["/gpus", "GPU Cloud"],
     ["/pricing", "Pricing"],
     ["/docs/compute-benchmarks", "Benchmarks"],
@@ -500,10 +501,11 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
     ["/status", "Status"]
   ];
   return (
-    <header className="site-header">
+    <header className={home ? "site-header home-header" : "site-header"}>
       <div className="container header-inner">
         <Logo />
         <nav className="desktop-nav" aria-label="Primary navigation">
+          {home && <a href="#infrastructure" onClick={() => setMobileOpen(false)}>Infrastructure</a>}
           {primary.map(([to, label]) => (
             <Link key={to} to={to} aria-current={pathname === to ? "page" : undefined} className={pathname === to || pathname.startsWith(to + "/") ? "active" : ""}>
               {label}
@@ -538,6 +540,7 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
       </div>
       {mobileOpen && (
         <nav className="mobile-nav" aria-label="Mobile navigation">
+          {home && <a href="#infrastructure" onClick={() => setMobileOpen(false)}>Infrastructure</a>}
           {primary.map(([to, label]) => (
             <Link key={to} to={to}>
               {label}

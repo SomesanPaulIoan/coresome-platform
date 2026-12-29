@@ -5,6 +5,7 @@ import { applyTheme, initializeThemeSync, preferredTheme } from "./theme";
 import "./styles.css";
 import "./tokens.css";
 import "./product.css";
+import "./home/home.css";
 
 applyTheme(preferredTheme());
 initializeThemeSync();
