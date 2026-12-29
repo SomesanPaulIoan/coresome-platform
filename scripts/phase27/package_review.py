@@ -35,7 +35,7 @@ def include(root):
     for name in ("Local-Studio-review.webm", "excerpt.mp4"):
         yield root / "browser" / name
     for name in ("acceptance", "cadence", "coast", "held-motion", "orders", "physical-playback",
-                 "playback", "processing", "qualification", "roundtrip", "texture", "verified-review"):
+                 "playback", "processing", "qualification", "regression", "roundtrip", "texture", "verified-review"):
         yield root / "evidence" / (name + ".json")
     for name in ("HARDWARE", "REVIEW", "MODELS", "STUDIO", "HANDOFF"):
         yield root / "docs" / f"PHASE_27_{name}.md"

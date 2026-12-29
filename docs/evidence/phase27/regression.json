@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-29",
+  "production_enhancement": false,
+  "baseline": "96f610f",
+  "tested_source": "98ae78a",
+  "tests": 749,
+  "elapsed_seconds": 319.869,
+  "database": "isolated PostgreSQL",
+  "result": "OK",
+  "focused_subset": 35,
+  "validated_articles": 41,
+  "web_build": true,
+  "brand_themes": true,
+  "utc_parsing": true,
+  "approved_grants_restored": true,
+  "temporary_grants": 0,
+  "grant_expiry_timer": "inactive",
+  "grant_closed_utc": "2026-12-29T15:36:02Z",
+  "backup_verified_utc": "2026-12-29T14:37:03Z",
+  "restore_verified": true,
+  "replica_verified": true,
+  "serving_units_active": 9,
+  "public_checks": {
+    "https://coresome.eu/": 200,
+    "https://coresome.eu/apps/video": 200,
+    "https://coresome.eu/early-access": 200,
+    "https://coresome.eu/gpu-cloud": 200,
+    "https://coresome.eu/showcase": 200,
+    "https://coresome.eu/api/v1/admin/thermal": 401,
+    "https://coresome.eu/api/v1/workspace/models?view=studio": 401,
+    "https://zecelaexamene.ro/": 200
+  },
+  "kernel_window_utc": [
+    "2026-12-29T14:57:00Z",
+    "2026-12-29T15:36:03Z"
+  ],
+  "kernel_matches": {
+    "rig1": {
+      "lines": 257,
+      "xid": 0,
+      "device_lost": 0,
+      "uncorrected_error": 0
+    },
+    "rig2": {
+      "lines": 449,
+      "xid": 0,
+      "device_lost": 0,
+      "uncorrected_error": 0
+    },
+    "rig3": {
+      "lines": 175,
+      "xid": 0,
+      "device_lost": 0,
+      "uncorrected_error": 0
+    },
+    "rig4": {
+      "lines": 0,
+      "xid": 0,
+      "device_lost": 0,
+      "uncorrected_error": 0
+    }
+  },
+  "miners_unchanged_after_cleanup": 20,
+  "claims_after_cleanup": 0,
+  "orphan_claims": 0,
+  "eligible_at_second_check": 18
+}
