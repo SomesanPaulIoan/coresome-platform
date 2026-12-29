@@ -1,0 +1,233 @@
+{
+  "client_sha256": "fc37568ba130be89c28636580fbe080b25e7d2d799913ce7e472802ce762367c",
+  "production_session": false,
+  "baseline": {
+    "samples": 181,
+    "ms": 3000,
+    "black": 59,
+    "blackMs": 966,
+    "bufferingMs": 0,
+    "maxVideos": 1,
+    "recorded_frames": 180,
+    "recorded_black": 59
+  },
+  "preview": {
+    "browser": "158.0.8127.107",
+    "cases": {
+      "uhd": {
+        "placements": 4,
+        "changes": 154,
+        "maxHoldMsAtNormalSpeed": 64,
+        "maxAudioSkewMs": 9,
+        "samples": 331,
+        "ms": 8000,
+        "black": 0,
+        "blackMs": 0,
+        "bufferingMs": 0,
+        "maxVideos": 3,
+        "recorded_frames": 299,
+        "recorded_black": 0,
+        "min_audio_correlation": 0.9647,
+        "audio_offset_variation_ms": 0.021
+      },
+      "two": {
+        "placements": 2,
+        "changes": 48,
+        "maxHoldMsAtNormalSpeed": 64,
+        "maxAudioSkewMs": 13,
+        "samples": 181,
+        "ms": 3007,
+        "black": 0,
+        "blackMs": 0,
+        "bufferingMs": 0,
+        "maxVideos": 2,
+        "recorded_frames": 180,
+        "recorded_black": 0,
+        "min_audio_correlation": 0.9648,
+        "audio_offset_variation_ms": 0.0
+      },
+      "thirty": {
+        "placements": 30,
+        "changes": 360,
+        "maxHoldMsAtNormalSpeed": 80,
+        "maxAudioSkewMs": 8,
+        "samples": 1350,
+        "ms": 22508,
+        "black": 0,
+        "blackMs": 0,
+        "bufferingMs": 0,
+        "maxVideos": 3,
+        "recorded_frames": 1349,
+        "recorded_black": 0,
+        "min_audio_correlation": 0.9655,
+        "audio_offset_variation_ms": 0.021
+      },
+      "five": {
+        "placements": 5,
+        "changes": 120,
+        "maxHoldMsAtNormalSpeed": 80,
+        "maxAudioSkewMs": 7,
+        "samples": 451,
+        "ms": 7508,
+        "black": 0,
+        "blackMs": 0,
+        "bufferingMs": 0,
+        "maxVideos": 3,
+        "recorded_frames": 450,
+        "recorded_black": 0,
+        "min_audio_correlation": 0.9647,
+        "audio_offset_variation_ms": 0.021
+      },
+      "ten": {
+        "placements": 10,
+        "changes": 213,
+        "maxHoldMsAtNormalSpeed": 83,
+        "maxAudioSkewMs": 11,
+        "samples": 601,
+        "ms": 10007,
+        "black": 0,
+        "blackMs": 0,
+        "bufferingMs": 0,
+        "maxVideos": 3,
+        "recorded_frames": 601,
+        "recorded_black": 0,
+        "min_audio_correlation": 0.9642,
+        "audio_offset_variation_ms": 0.021
+      },
+      "edit": {
+        "placements": 5,
+        "changes": 104,
+        "maxHoldMsAtNormalSpeed": 64,
+        "maxAudioSkewMs": 10,
+        "samples": 369,
+        "ms": 6138,
+        "black": 0,
+        "blackMs": 0,
+        "bufferingMs": 0,
+        "maxVideos": 4,
+        "recorded_frames": 368,
+        "recorded_black": 30,
+        "min_audio_correlation": 0.9646,
+        "audio_offset_variation_ms": 0.0
+      },
+      "codecs": {
+        "placements": 3,
+        "changes": 98,
+        "maxHoldMsAtNormalSpeed": 64,
+        "maxAudioSkewMs": 10,
+        "samples": 300,
+        "ms": 5006,
+        "black": 0,
+        "blackMs": 0,
+        "bufferingMs": 0,
+        "maxVideos": 3,
+        "recorded_frames": 283,
+        "recorded_black": 0,
+        "min_audio_correlation": 0.9642,
+        "audio_offset_variation_ms": 0.0
+      },
+      "slow": {
+        "placements": 2,
+        "changes": 48,
+        "maxHoldMsAtNormalSpeed": 63,
+        "maxAudioSkewMs": 7,
+        "samples": 181,
+        "ms": 3005,
+        "black": 0,
+        "blackMs": 0,
+        "bufferingMs": 0,
+        "maxVideos": 2,
+        "recorded_frames": 180,
+        "recorded_black": 0,
+        "min_audio_correlation": 0.9632,
+        "audio_offset_variation_ms": 0.0
+      },
+      "stall": {
+        "placements": 2,
+        "changes": 48,
+        "maxHoldMsAtNormalSpeed": 63,
+        "maxAudioSkewMs": null,
+        "samples": 227,
+        "ms": 3773,
+        "black": 0,
+        "blackMs": 0,
+        "bufferingMs": 732,
+        "maxVideos": 2,
+        "recorded_frames": 181,
+        "recorded_black": 0
+      },
+      "bandwidth": {
+        "placements": 2,
+        "changes": 48,
+        "maxHoldMsAtNormalSpeed": 65,
+        "maxAudioSkewMs": 6,
+        "samples": 181,
+        "ms": 3005,
+        "black": 0,
+        "blackMs": 0,
+        "bufferingMs": 0,
+        "maxVideos": 2,
+        "recorded_frames": 180,
+        "recorded_black": 0,
+        "min_audio_correlation": 0.9642,
+        "audio_offset_variation_ms": 0.0
+      }
+    }
+  },
+  "transport": [
+    {
+      "engine": "firefox",
+      "browser": "141.0",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "browser": "26.0",
+      "passed": true
+    }
+  ],
+  "exports": {
+    "two": {
+      "frames": 48,
+      "clock": 16,
+      "intentional_black": 0,
+      "audio_correlation": 0.99978,
+      "audio_end_ms": 8.0
+    },
+    "five": {
+      "frames": 120,
+      "clock": 16,
+      "intentional_black": 0,
+      "audio_correlation": 0.99888,
+      "audio_end_ms": 9.33
+    },
+    "ten": {
+      "frames": 160,
+      "clock": 16,
+      "intentional_black": 0,
+      "audio_correlation": 0.99943,
+      "audio_end_ms": 5.33
+    },
+    "thirty": {
+      "frames": 360,
+      "clock": 16,
+      "intentional_black": 0,
+      "audio_correlation": 0.99989,
+      "audio_end_ms": 6.67
+    },
+    "edit": {
+      "frames": 98,
+      "clock": 16,
+      "intentional_black": 8,
+      "audio_correlation": 0.99549,
+      "audio_end_ms": 19.0
+    },
+    "uhd": {
+      "frames": 128,
+      "clock": 16,
+      "intentional_black": 0,
+      "audio_correlation": 0.99913,
+      "audio_end_ms": 0.0
+    }
+  }
+}

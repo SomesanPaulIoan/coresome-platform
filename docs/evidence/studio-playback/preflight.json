@@ -1,0 +1,15 @@
+{
+  "previous": "phase254-workspace-fc9403e470b4",
+  "sha256": "fc37568ba130be89c28636580fbe080b25e7d2d799913ce7e472802ce762367c",
+  "work": {
+    "gpu_claims": 4,
+    "active_instances": 1
+  },
+  "backup": {
+    "verified_at": "2026-12-29T21:17:38Z",
+    "backup_sha256": "20867f26e72bf64e3d7ccefa396734f3016b5e169f8781c06d1573655ed4f4da",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "activated": false
+}
