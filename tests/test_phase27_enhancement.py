@@ -1,5 +1,6 @@
 """Media and admission regressions. Real checkpoint runs live in scripts/phase27/."""
 from contextlib import contextmanager
+from dataclasses import replace
 from fractions import Fraction
 import json
 from pathlib import Path
@@ -78,6 +79,22 @@ class Delivery(unittest.TestCase):
             self.assertIsNone(enhancement.admitted(scope, "wrong"))
             self.assertEqual(enhancement.admitted(scope,caps.AUDIO_IMAGES[scope]),self.profile)
             self.assertIsNone(enhancement.runtime(self.profile.key,self.profile.renderer))
+
+    def test_profile_recipe_changes_invalidate_dispatch_and_reuse(self):
+        for bad in (dict(tile=1024),dict(max_seconds=31),dict(rates=(120,)),dict(precision="invalid"),
+                    dict(presets=("unknown",)),dict(inputs=(29.97,)),dict(edges=(4320,))):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                replace(self.profile, **bad)
+        job = self.load()
+        saved = self.settings(job)
+        enhancement.check_dispatch(saved,self.q.get_job,self.profile)
+        for different in (replace(self.profile,tile=128),replace(self.profile,image="different")):
+            self.assertNotEqual(different.key,self.profile.key)
+            with self.assertRaises(ValueError):
+                enhancement.check_dispatch(saved,self.q.get_job,different)
+        saved["edit"]["max_mbps"] = 1024
+        with self.assertRaises(ValueError):
+            enhancement.check_dispatch(saved,self.q.get_job,self.profile)
 
     def test_integrity_and_workspace_boundary(self):
         for key,pin in enhancement.PINS.items():

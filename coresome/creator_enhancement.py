@@ -44,9 +44,28 @@ class Profile:
     presets: tuple = ("balanced",)
     modes: tuple = ("spatial", "motion", "combined")
 
+    def __post_init__(self):
+        # Even operator profiles may only narrow the bounds exercised by this implementation.
+        def subset(values, accepted):
+            return isinstance(values, tuple) and bool(values) and set(values) <= set(accepted)
+        if (self.precision not in ("float32", "float16") or self.tile not in (128, 192, 256, 320)
+                or not 1 <= self.max_seconds <= 30 or not 4096 <= self.max_pixels <= 1280*720
+                or not 1024 <= self.min_free_mib <= self.memory_mib <= 24576
+                or not subset(self.inputs, (16,24,25,30)) or not subset(self.edges, EDGES)
+                or not subset(self.rates, RATES) or not subset(self.presets, PRESETS)
+                or not subset(self.modes, ("spatial","motion","combined"))):
+            raise ValueError("Invalid Studio enhancement profile.")
+
+    @property
+    def fingerprint(self):
+        # A queued or previously cached job must never silently pick up a new
+        # model, encoding recipe, hardware policy or image under the same name.
+        data = json.dumps([RELEASE, vars(self), PINS, PRESETS], sort_keys=True, separators=(",",":"))
+        return hashlib.sha256(data.encode()).hexdigest()
+
     @property
     def key(self):
-        return f"{RELEASE}/{self.host}/{self.renderer}/{self.count}"
+        return f"{RELEASE}/{self.host}/{self.renderer}/{self.count}/{self.fingerprint[:16]}"
 
     def public(self):
         return dict(id=self.key, modes=self.modes, resolutions=self.edges, rates=self.rates,
@@ -161,7 +180,18 @@ def check_dispatch(settings, resolve, profile):
     d = settings["enhancement"]
     if not profile or profile.key != d["profile"] or d["mode"] not in profile.modes or d["quality"] not in profile.presets:
         raise ValueError("Enhancement qualification changed. Reopen Export.")
-    if (settings["length"] > profile.max_seconds*settings["fps"] or settings["fps"] != d["fps"]
+    raw = settings.get("request", {})
+    if (raw.get("profile") != profile.key or raw.get("mode") != d["mode"]
+            or raw.get("quality") != d["quality"] or d.get("tile") != profile.tile
+            or d.get("precision") != profile.precision
+            or (d["crf"], d["max_mbps"]) != PRESETS[d["quality"]]
+            or (settings["edit"]["crf"], settings["edit"]["max_mbps"]) != PRESETS[d["quality"]]
+            or raw.get("resolution") not in (0, *profile.edges)
+            or raw.get("fps") not in (0, *profile.rates)
+            or d.get("preview") != raw.get("preview", False)
+            or bool(d.get("original")) != ("asset" in raw) or d.get("original") != raw.get("asset")):
+        raise ValueError("The saved enhancement profile changed. Reopen Export.")
+    if (not 1 <= settings["length"] <= (2 if d["preview"] else profile.max_seconds)*settings["fps"] or settings["fps"] != d["fps"]
             or (settings["output_width"], settings["output_height"]) != (d["width"], d["height"])
             or max(d["width"], d["height"]) > 3840 or d["width"]*d["height"] > 3840*2160
             or d["fps"] not in (*profile.inputs, *profile.rates)):
@@ -169,7 +199,10 @@ def check_dispatch(settings, resolve, profile):
     for key, source in settings["sources"].items():
         job = resolve(key)
         if (job["state"] != "completed" or job["kind"] not in ("video", "import")
-                or job["output"].get("enhancement") or source["width"]*source["height"] > profile.max_pixels
+                or job["output"].get("enhancement") or min(source["width"],source["height"]) < 64
+                or max(source["width"],source["height"]) > 1920
+                or not 1 <= source["frames"] <= source["fps"]*120
+                or source["width"]*source["height"] > profile.max_pixels
                 or source["fps"] not in profile.inputs or any(job["output"].get(k) != v for k,v in source.items())):
             raise ValueError("The original media changed. Reopen Export.")
 
