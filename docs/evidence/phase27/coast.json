@@ -1,0 +1,105 @@
+{
+  "baseline": {
+    "bytes": 1210534,
+    "codec": "h264",
+    "cuts": [
+      12,
+      24,
+      36,
+      48
+    ],
+    "duration_seconds": 2.5,
+    "encode_seconds": 3.969,
+    "fps": 24,
+    "frames": 60,
+    "height": 720,
+    "mean_noncut": 2.825746212121212,
+    "width": 1280
+  },
+  "combined": {
+    "bytes": 1052704,
+    "codec": "h264",
+    "cuts": [
+      30,
+      60,
+      90,
+      120
+    ],
+    "duration_seconds": 2.5,
+    "encode_seconds": 298.235,
+    "fps": 60,
+    "frames": 150,
+    "height": 720,
+    "mean_noncut": 1.1111786398467434,
+    "metrics": {
+      "cut_holds": 0,
+      "intermediate_frames": 110,
+      "load_seconds": 0.169,
+      "upscaled_frames": 145
+    },
+    "width": 1280
+  },
+  "motion": {
+    "bytes": 697813,
+    "codec": "h264",
+    "cuts": [
+      30,
+      60,
+      90,
+      120
+    ],
+    "duration_seconds": 2.5,
+    "encode_seconds": 42.706,
+    "fps": 60,
+    "frames": 150,
+    "height": 468,
+    "mean_noncut": 1.1389535440613028,
+    "metrics": {
+      "cut_holds": 0,
+      "intermediate_frames": 110,
+      "load_seconds": 0.224,
+      "upscaled_frames": 0
+    },
+    "width": 832
+  },
+  "original": {
+    "bytes": 701689,
+    "codec": "h264",
+    "cuts": [
+      12,
+      24,
+      36,
+      48
+    ],
+    "duration_seconds": 2.5,
+    "encode_seconds": 1.833,
+    "fps": 24,
+    "frames": 60,
+    "height": 468,
+    "mean_noncut": 2.8290707070707075,
+    "width": 832
+  },
+  "spatial": {
+    "bytes": 1104923,
+    "codec": "h264",
+    "cuts": [
+      12,
+      24,
+      36,
+      48
+    ],
+    "duration_seconds": 2.5,
+    "encode_seconds": 110.365,
+    "fps": 24,
+    "frames": 60,
+    "height": 720,
+    "mean_noncut": 2.755867424242424,
+    "metrics": {
+      "cut_holds": 0,
+      "intermediate_frames": 0,
+      "load_seconds": 0.017,
+      "upscaled_frames": 60
+    },
+    "width": 1280
+  }
+}
