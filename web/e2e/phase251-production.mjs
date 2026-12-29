@@ -14,6 +14,10 @@ mkdirSync(out,{mode:0o700});
 const campaign=process.argv.find(v=>v.startsWith("--film="))?.slice(7);
 const film=campaigns[campaign];
 const thermalProbe=process.argv.includes("--thermal-probe");
+const research=process.argv.includes("--native-720");
+const restoreOnly=process.argv.includes("--verify-restored-clip");
+if(restoreOnly)assert(campaign==="arc"&&!research&&!thermalProbe&&process.env.CORESOME_QA_TRANSFER);
+if(research)assert(["snow","cross"].includes(campaign)&&!thermalProbe);
 if(thermalProbe)assert(!film&&!process.argv.includes("--verify-5080")&&!process.argv.includes("--verify-recovery"));
 if(campaign)assert(Object.hasOwn(campaigns,campaign));
 const origin="https://coresome.eu", title=film?.title??(process.argv.length===4?"FIRST LIGHT — CREATOR STUDIO PHASE 25":"Studio acceptance");
@@ -28,7 +32,7 @@ const auth=await browser.newContext();
 const signIn=await auth.newPage();
 await customer(signIn,film?.qa??(mode==="blackwell"?"a":"b"));
 const context=await browser.newContext({storageState:await auth.storageState(),viewport:{width:1440,height:1000},
-    recordVideo:{dir:join(out,"private-capture"),size:{width:1440,height:1000}},acceptDownloads:true});
+    recordVideo:research||restoreOnly?undefined:{dir:join(out,"private-capture"),size:{width:1440,height:1000}},acceptDownloads:true});
 await auth.close();
 const page=await context.newPage();
 page.setDefaultTimeout(30000);
@@ -39,7 +43,16 @@ function record(label){
   console.log(new Date().toISOString(),stage);
   writeFileSync(join(out,"receipt.json"),JSON.stringify(report,null,2));
 }
-const instances=async()=> (await get(page,"instances")).instances;
+// Retry idempotent reads only. A transient dashboard failure must not
+// replay a launch or abandon reconciliation of a known QA deployment.
+const instances=async()=>{
+  for(let n=0;;n++){
+    const response=await page.request.get(origin+"/api/v1/instances",{maxRedirects:0,timeout:40000});
+    if(response.ok())return (await response.json()).instances;
+    if(n===4||![502,503,504].includes(response.status()))throw new Error("Instance status unavailable");
+    await wait(6000*(n+1));
+  }
+};
 const summary=async()=> get(page,"billing/summary");
 const clock=()=>Math.round(Date.now()/1000);
 async function mine(){
@@ -149,76 +162,112 @@ try{
   record("open Studio");
   studio=await openStudio();
   studio.setDefaultTimeout(16000);
-  const tools={studio,out,report,title,record,wait,pending:{},film};
-  const workflow=pathToFileURL(resolve("web/e2e/phase251-workflow.mjs"));
-  for(let trial=0;trial<5;trial++){
-    try {
-      await (await import(workflow+"?attempt="+trial)).create(tools);
-      if(film&&!report.archive&&await studio.locator("#creator-transfer:not(.hidden)").count())
-        await pack(studio,out,report,record);
-      break;
-    } catch(error) {
-      const line=error.stack?.split("\n").find(x=>x.includes("phase251-workflow.mjs"))?.split(":").slice(-2).join(":");
-      report.errors.push({stage,line,kind:error.name});
-      await studio.screenshot({path:join(out,"check-"+trial+".png")}).catch(()=>{});
-      if(thermalProbe)throw error;
-      record("workflow requires review "+trial);
-      const resume=join(out,"proceed-"+trial);
-      for(let t=0;t<66&&!existsSync(resume);t++)await wait(3000);
-      if(!existsSync(resume)||trial===4)throw error;
-    }
-  }
-  if(thermalProbe){
-    assert.equal(report.jobs.length,1);
-    assert.equal(report.jobs[0].output_frames,49);
-  }else assert(report.final_export);
-  await studio.close();
-  await studio.video().saveAs(join(out,"studio.webm"));
-  record("stop");
-  await dashboardAction(page.getByRole("button",{name:"Stop",exact:true}).first());
-  await page.getByRole("button",{name:"Stop",exact:true}).first().click();
-  await page.getByRole("button",{name:"Stop and keep files",exact:true}).click();
-  report.stop_wait_seconds=await status("STOPPED");
-  record("start");
-  await dashboardAction(page.getByRole("button",{name:"Start",exact:true}).first());
-  await page.getByRole("button",{name:"Start",exact:true}).first().click();
-  report.start_wait_seconds=await status("READY");
-  record("reopen");
-  studio=await openStudio();
-  await studio.waitForTimeout(3000);
-  const titleField=studio.getByLabel("Project name",{exact:true});
-  if(await titleField.inputValue()!==title) {
-    await studio.locator(".cut-nav").getByRole("button",{name:"Projects",exact:true}).click();
-    await studio.locator(".cut-left").getByRole("button",{name:title,exact:true}).click();
-  }
-  await expect(titleField).toHaveValue(title,{timeout:35000});
-  await expect(studio.locator('[data-track="video"] [data-clip]').first()).toBeVisible();
-  if(!thermalProbe){
-    await studio.locator(".cut-nav").getByRole("button",{name:"Queue",exact:true}).click();
-    const link=studio.locator(".creator-job").getByRole("link",{name:"MP4",exact:true}).first();
-    await expect(link).toBeAttached({timeout:30000});
-    const retained=await studio.request.get(await link.evaluate(l=>l.href),{maxRedirects:0});
-    assert(retained.ok() && (await retained.body()).equals(readFileSync(join(out,film?"Film.mp4":"First-Light.mp4"))));
-  }
-  report.project_and_media_restored=true;
-  await studio.screenshot({path:join(out,"reopened.png")});
-  if(film&&process.env.CORESOME_QA_FOREIGN)
-    await transfer(studio,out,report,record,process.env.CORESOME_QA_FOREIGN,true);
-  if(film&&process.env.CORESOME_QA_TRANSFER)
+  if(restoreOnly){
+    report.mode="verify-restored-clip";
+    if(process.env.CORESOME_QA_FOREIGN)
+      await transfer(studio,out,report,record,process.env.CORESOME_QA_FOREIGN,true);
     await transfer(studio,out,report,record,process.env.CORESOME_QA_TRANSFER);
-  if(film&&process.env.CORESOME_QA_ADDITIONAL){
-    const extra={}, folder=join(out,"additional");
-    mkdirSync(folder,{recursive:true});
-    await transfer(studio,folder,extra,record,process.env.CORESOME_QA_ADDITIONAL);
-    report.additional_transfer=extra.transfer;
+    const clips=studio.locator('[data-track="video"] [data-clip]');
+    await expect(clips).toHaveCount(7);
+    await clips.first().click();
+    await studio.locator(".cut-monitor").getByRole("button",{name:"Continue this shot",exact:true}).click();
+    const left=studio.locator(".cut-left");
+    await expect(left.locator(".cut-source small")).toContainText("Frame 18 ·",{timeout:30000});
+    await expect(left.getByRole("combobox",{name:"Generation model",exact:true})).toHaveValue("wan22-i2v-a14b-fp8");
+    await expect(left.locator(".cut-adapt")).toBeHidden();
+    await studio.screenshot({path:join(out,"restored-clip.png")});
+    await left.getByRole("button",{name:"Preview reference frame"}).click();
+    await expect(studio.getByRole("dialog")).toContainText("Frame 18 of 49");
+    await studio.screenshot({path:join(out,"restored-preview.png")});
+    await studio.keyboard.press("Escape");
+    await left.getByRole("combobox",{name:"Reference frame",exact:true}).selectOption("replace");
+    await studio.locator(".grip-left").press("Home");
+    await expect(left.getByRole("button",{name:"Upload image"})).toBeVisible();
+    await studio.screenshot({path:join(out,"restored-uploader.png")});
+    report.restored_trim=true;
+    await studio.close();
+    record("verified restored reference without a generation");
+  }else if(research){
+    const {technicalProbe}=await import("./phase254-probe.mjs");
+    report.mode="native-research";
+    await technicalProbe({page,studio,report,record,out,instance:r,wait,mine});
+    await studio.close();
+    record("end isolated research");
+  }else{
+    await exerciseStudio();
   }
-  await studio.close();
-  await studio.video().saveAs(join(out,"recovery.webm"));
-  record("customer acceptance passed");
+  async function exerciseStudio(){
+    const tools={studio,out,report,title,record,wait,pending:{},film};
+    const workflow=pathToFileURL(resolve("web/e2e/phase251-workflow.mjs"));
+    for(let trial=0;trial<5;trial++){
+      try {
+        await (await import(workflow+"?attempt="+trial)).create(tools);
+        if(film&&!report.archive&&await studio.locator("#creator-transfer:not(.hidden)").count())
+          await pack(studio,out,report,record);
+        break;
+      } catch(error) {
+        const line=error.stack?.split("\n").find(x=>x.includes("phase251-workflow.mjs"))?.split(":").slice(-2).join(":");
+        report.errors.push({stage,line,kind:error.name});
+        await studio.screenshot({path:join(out,"check-"+trial+".png")}).catch(()=>{});
+        if(thermalProbe)throw error;
+        record("workflow requires review "+trial);
+        const resume=join(out,"proceed-"+trial);
+        for(let t=0;t<66&&!existsSync(resume);t++)await wait(3000);
+        if(!existsSync(resume)||trial===4)throw error;
+      }
+    }
+    if(thermalProbe){
+      assert.equal(report.jobs.length,1);
+      assert.equal(report.jobs[0].output_frames,49);
+    }else assert(report.final_export);
+    await studio.close();
+    await studio.video().saveAs(join(out,"studio.webm"));
+    record("stop");
+    await dashboardAction(page.getByRole("button",{name:"Stop",exact:true}).first());
+    await page.getByRole("button",{name:"Stop",exact:true}).first().click();
+    await page.getByRole("button",{name:"Stop and keep files",exact:true}).click();
+    report.stop_wait_seconds=await status("STOPPED");
+    record("start");
+    await dashboardAction(page.getByRole("button",{name:"Start",exact:true}).first());
+    await page.getByRole("button",{name:"Start",exact:true}).first().click();
+    report.start_wait_seconds=await status("READY");
+    record("reopen");
+    studio=await openStudio();
+    await studio.waitForTimeout(3000);
+    const titleField=studio.getByLabel("Project name",{exact:true});
+    if(await titleField.inputValue()!==title) {
+      await studio.locator(".cut-nav").getByRole("button",{name:"Projects",exact:true}).click();
+      await studio.locator(".cut-left").getByRole("button",{name:title,exact:true}).click();
+    }
+    await expect(titleField).toHaveValue(title,{timeout:35000});
+    await expect(studio.locator('[data-track="video"] [data-clip]').first()).toBeVisible();
+    if(!thermalProbe){
+      await studio.locator(".cut-nav").getByRole("button",{name:"Queue",exact:true}).click();
+      const link=studio.locator(".creator-job").getByRole("link",{name:"MP4",exact:true}).first();
+      await expect(link).toBeAttached({timeout:30000});
+      const retained=await studio.request.get(await link.evaluate(l=>l.href),{maxRedirects:0});
+      assert(retained.ok() && (await retained.body()).equals(readFileSync(join(out,film?"Film.mp4":"First-Light.mp4"))));
+    }
+    report.project_and_media_restored=true;
+    await studio.screenshot({path:join(out,"reopened.png")});
+    if(film&&process.env.CORESOME_QA_FOREIGN)
+      await transfer(studio,out,report,record,process.env.CORESOME_QA_FOREIGN,true);
+    if(film&&process.env.CORESOME_QA_TRANSFER)
+      await transfer(studio,out,report,record,process.env.CORESOME_QA_TRANSFER);
+    if(film&&process.env.CORESOME_QA_ADDITIONAL){
+      const extra={}, folder=join(out,"additional");
+      mkdirSync(folder,{recursive:true});
+      await transfer(studio,folder,extra,record,process.env.CORESOME_QA_ADDITIONAL);
+      report.additional_transfer=extra.transfer;
+    }
+    await studio.close();
+    await studio.video().saveAs(join(out,"recovery.webm"));
+    record("customer acceptance passed");
+  }
 }catch(e){
   report.failed_stage=stage;
   await studio?.screenshot({path:join(out,"studio-failure.png")}).catch(()=>{});
-  await page.screenshot({path:join(out,"account-failure.png")}).catch(()=>{});
+  if(!research)await page.screenshot({path:join(out,"account-failure.png")}).catch(()=>{});
   console.error(stage,e.name,e.stack.split("\n").filter(l=>l.includes("phase251-production.mjs:")).map(l=>l.slice(-10)));
   process.exitCode=1;
 }finally{
@@ -249,7 +298,7 @@ try{
   try {await logout(page);report.logout=true;}catch{report.logout=false;process.exitCode=1;}
   await page.close().catch(()=>{});
   await context.close();
-  await page.video().saveAs(join(out,"deployment.webm"));
+  if(!research&&!restoreOnly)await page.video().saveAs(join(out,"deployment.webm"));
   await browser.close();
   record("closed admission");
   console.log(JSON.stringify(report,null,2));
