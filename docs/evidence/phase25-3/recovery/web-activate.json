@@ -1,0 +1,104 @@
+{
+  "previous": "studio-availability-e2b9dff5c7ca",
+  "backup": {
+    "verified_at": "2026-12-29T08:45:06Z",
+    "backup_sha256": "c72af05508b1c3ae88d0cae5bdcfed97cc437cfe86c0b59eaa869ea5f2c63474",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "activated": true,
+  "sha256": {
+    "commercial/service.py": "3ce8d0478a21e71294a582815192b4b5b9b1daf976e82fe61102fea2b38e728d",
+    "web/dist/index.html": "c0bcfdb3c7293f31d490cd94eaed7d612fbc376114df4da7377df7171b4b3b4e"
+  },
+  "owner_catalog": [
+    {
+      "tier": "Essential",
+      "gpu": "RTX 4080 SUPER",
+      "count": 1,
+      "rate": 0.2,
+      "models": [
+        "Wan 2.2 TI2V 5B"
+      ],
+      "available": true,
+      "editor": "studio-25.1",
+      "music": true,
+      "effects": true,
+      "runtime": "ComfyUI \u00b7 PyTorch 2.10 \u00b7 CUDA 12.8"
+    },
+    {
+      "tier": "Essential",
+      "gpu": "RTX 4090",
+      "count": 1,
+      "rate": 0.35,
+      "models": [
+        "Wan 2.2 TI2V 5B"
+      ],
+      "available": true,
+      "editor": "studio-25.1",
+      "music": true,
+      "effects": true,
+      "runtime": "ComfyUI \u00b7 PyTorch 2.10 \u00b7 CUDA 12.8"
+    },
+    {
+      "tier": "Essential",
+      "gpu": "RTX 5080",
+      "count": 1,
+      "rate": 0.27,
+      "models": [
+        "Wan 2.2 TI2V 5B"
+      ],
+      "available": true,
+      "editor": "studio-25.1",
+      "music": true,
+      "effects": true,
+      "runtime": "ComfyUI \u00b7 PyTorch 2.10 \u00b7 CUDA 12.8"
+    },
+    {
+      "tier": "Pro",
+      "gpu": "RTX 4090",
+      "count": 4,
+      "rate": 1.4,
+      "models": [
+        "Wan 2.2 T2V-A14B FP8",
+        "Wan 2.2 I2V-A14B FP8",
+        "Wan 2.2 TI2V 5B"
+      ],
+      "available": true,
+      "editor": "studio-25.1",
+      "music": true,
+      "effects": true,
+      "runtime": "ComfyUI \u00b7 CUDA 12.8"
+    },
+    {
+      "tier": "Pro",
+      "gpu": "RTX 5080",
+      "count": 5,
+      "rate": 1.35,
+      "models": [
+        "Wan 2.2 T2V-A14B FP8",
+        "Wan 2.2 I2V-A14B FP8",
+        "Wan 2.2 TI2V 5B"
+      ],
+      "available": true,
+      "editor": "studio-25.1",
+      "music": true,
+      "effects": true,
+      "runtime": "ComfyUI \u00b7 CUDA 12.8 \u00b7 GPU layer placement"
+    }
+  ],
+  "services": {
+    "coresome-control-plane": "active",
+    "coresome-commercial": "active",
+    "coresome-gateway": "active",
+    "coresome-public-ssh": "active",
+    "coresome-public-proxyd@commercial": "active",
+    "coresome-public-proxyd@jupyter": "active",
+    "coresome-public-proxyd@public-edge-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v6": "active"
+  },
+  "private_status": 401,
+  "release": "studio-availability-4306d9c35fe4",
+  "protected_state_preserved": true
+}

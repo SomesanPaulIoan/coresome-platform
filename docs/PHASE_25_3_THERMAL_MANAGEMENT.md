@@ -2,6 +2,8 @@
 
 28 December 2026 · [Operations evidence](evidence/phase25-3/operations-thermal-1440.png) · [Per-board CSV](evidence/phase25-3/fleet.csv) · [Release and Studio correction](PHASE_25_STUDIO_DEPLOYMENT_CORRECTION.md)
 
+**29 December update.** [The recovery release](PHASE_25_3_THERMAL_RECOVERY.md) supersedes the repeated-event inspection rule below. Temporary safety holds now clear after a measured recovery window. Critical inspection holds remain in force.
+
 ## Operational result
 
 All four hosts run the independent thermal service and guard timer. The release covered 20 physical GPUs with UUID-specific state. All 20 kept their existing individual miner identities during controller activation. The subsequent signed lifecycle probes intentionally released four Rig 2 miners for compute. The fifth miner stayed up. The last [post-release reconciliation](evidence/phase25-3/after-studio-fleet.json) found 20 current mining sessions with accepted shares, four online agents, zero GPU claims, zero orphan claims, no retained test storage, no open test intervals and no new Xid events. [Service health](evidence/phase25-3/closing-health.json) includes a verified restore and encrypted replica.

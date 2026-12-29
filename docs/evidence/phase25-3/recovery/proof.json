@@ -1,0 +1,190 @@
+[
+  {
+    "gpu_count": 4,
+    "studio": "studio-25.1",
+    "rate": 1.4,
+    "seconds": 324.3384168148044,
+    "charge_qa": 0.12613161,
+    "signed": true,
+    "state": "TERMINATED",
+    "project_reopened": true,
+    "video": {
+      "frames": 49,
+      "fps": "16",
+      "width": 832,
+      "height": 468,
+      "sha256": "4b41da6e69a7516eb2843bb03dd10611ba478c4718369d9a3b5be517e37e34dc",
+      "elapsed_seconds": 250.76807928085327,
+      "renderer": "wan22-t2v-a14b-fp8"
+    },
+    "intervals": [
+      {
+        "release_transition_samples": 1,
+        "start": "2026-12-29T08:55:54+00:00",
+        "stop": "2026-12-29T09:00:45+00:00",
+        "seconds": 291.29365491867065,
+        "independent_mining_containers_unchanged": 1,
+        "devices": [
+          {
+            "board": "95cc03f1ddc9",
+            "before_w": 260.0,
+            "start_w": 260.0,
+            "min_w": 260.0,
+            "max_w": 260.0,
+            "peak_draw": 223.96,
+            "peak_core": 50.0,
+            "lowest_margin": 34.0,
+            "samples": 57
+          },
+          {
+            "board": "74d03a90e62a",
+            "before_w": 240.0,
+            "start_w": 240.0,
+            "min_w": 240.0,
+            "max_w": 240.0,
+            "peak_draw": 240.4,
+            "peak_core": 65.0,
+            "lowest_margin": 19.0,
+            "samples": 57
+          },
+          {
+            "board": "ec074a8c3c5a",
+            "before_w": 230.0,
+            "start_w": 230.0,
+            "min_w": 230.0,
+            "max_w": 230.0,
+            "peak_draw": 121.21,
+            "peak_core": 53.0,
+            "lowest_margin": 31.0,
+            "samples": 57
+          },
+          {
+            "board": "408ba247e05d",
+            "before_w": 295.0,
+            "start_w": 295.0,
+            "min_w": 295.0,
+            "max_w": 305.0,
+            "peak_draw": 305.0,
+            "peak_core": 68.0,
+            "lowest_margin": 15.0,
+            "samples": 57
+          }
+        ]
+      },
+      {
+        "release_transition_samples": 0,
+        "start": "2026-12-29T09:02:16+00:00",
+        "stop": "2026-12-29T09:02:49+00:00",
+        "seconds": 33.04476189613342,
+        "independent_mining_containers_unchanged": 1,
+        "devices": [
+          {
+            "board": "95cc03f1ddc9",
+            "before_w": 260.0,
+            "start_w": 260.0,
+            "min_w": 260.0,
+            "max_w": 260.0,
+            "peak_draw": 68.63,
+            "peak_core": 41.0,
+            "lowest_margin": 43.0,
+            "samples": 4
+          },
+          {
+            "board": "74d03a90e62a",
+            "before_w": 240.0,
+            "start_w": 240.0,
+            "min_w": 240.0,
+            "max_w": 240.0,
+            "peak_draw": 61.06,
+            "peak_core": 45.0,
+            "lowest_margin": 39.0,
+            "samples": 4
+          },
+          {
+            "board": "408ba247e05d",
+            "before_w": 305.0,
+            "start_w": 305.0,
+            "min_w": 305.0,
+            "max_w": 305.0,
+            "peak_draw": 71.58,
+            "peak_core": 46.0,
+            "lowest_margin": 37.0,
+            "samples": 4
+          },
+          {
+            "board": "eb204fe27ab5",
+            "before_w": 320.0,
+            "start_w": 320.0,
+            "min_w": 320.0,
+            "max_w": 320.0,
+            "peak_draw": 62.24,
+            "peak_core": 43.0,
+            "lowest_margin": 41.0,
+            "samples": 4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "gpu_count": 1,
+    "studio": "studio-25.1",
+    "rate": 0.35,
+    "seconds": 113.7959065437317,
+    "charge_qa": 0.01106349,
+    "signed": true,
+    "state": "TERMINATED",
+    "project_reopened": true,
+    "video": {
+      "frames": 49,
+      "fps": "24",
+      "width": 832,
+      "height": 468,
+      "sha256": "90201912f57c5f3da173423e010e7cf6333c64f107ac75ecd30ca21a94205912",
+      "elapsed_seconds": 37.76547622680664,
+      "renderer": "wan22-ti2v-5b"
+    },
+    "intervals": [
+      {
+        "release_transition_samples": 1,
+        "start": "2026-12-29T09:06:08+00:00",
+        "stop": "2026-12-29T09:07:17+00:00",
+        "seconds": 69.48144960403442,
+        "independent_mining_containers_unchanged": 4,
+        "devices": [
+          {
+            "board": "95cc03f1ddc9",
+            "before_w": 260.0,
+            "start_w": 260.0,
+            "min_w": 260.0,
+            "max_w": 260.0,
+            "peak_draw": 259.59,
+            "peak_core": 58.0,
+            "lowest_margin": 25.0,
+            "samples": 13
+          }
+        ]
+      },
+      {
+        "release_transition_samples": 0,
+        "start": "2026-12-29T09:08:41+00:00",
+        "stop": "2026-12-29T09:09:25+00:00",
+        "seconds": 44.314456939697266,
+        "independent_mining_containers_unchanged": 4,
+        "devices": [
+          {
+            "board": "74d03a90e62a",
+            "before_w": 240.0,
+            "start_w": 240.0,
+            "min_w": 240.0,
+            "max_w": 240.0,
+            "peak_draw": 61.88,
+            "peak_core": 47.0,
+            "lowest_margin": 37.0,
+            "samples": 6
+          }
+        ]
+      }
+    ]
+  }
+]

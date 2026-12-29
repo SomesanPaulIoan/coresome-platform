@@ -1,0 +1,78 @@
+{
+  "candidate_bundle": false,
+  "production_backend": true,
+  "authenticated": true,
+  "submitted": 0,
+  "results": [
+    {
+      "width": 1440,
+      "tier": 0,
+      "hardware": "1 × RTX 4080 SUPER",
+      "rate": 0.2,
+      "restricted": true
+    },
+    {
+      "width": 1440,
+      "tier": 0,
+      "hardware": "1 × RTX 5080",
+      "rate": 0.27,
+      "restricted": true
+    },
+    {
+      "width": 1440,
+      "tier": 0,
+      "hardware": "1 × RTX 4090",
+      "rate": 0.35,
+      "restricted": true
+    },
+    {
+      "width": 1440,
+      "tier": 1,
+      "hardware": "5 × RTX 5080",
+      "rate": 1.35,
+      "restricted": true
+    },
+    {
+      "width": 1440,
+      "tier": 1,
+      "hardware": "4 × RTX 4090",
+      "rate": 1.4,
+      "restricted": true
+    },
+    {
+      "width": 390,
+      "tier": 0,
+      "hardware": "1 × RTX 4080 SUPER",
+      "rate": 0.2,
+      "restricted": true
+    },
+    {
+      "width": 390,
+      "tier": 0,
+      "hardware": "1 × RTX 5080",
+      "rate": 0.27,
+      "restricted": true
+    },
+    {
+      "width": 390,
+      "tier": 0,
+      "hardware": "1 × RTX 4090",
+      "rate": 0.35,
+      "restricted": true
+    },
+    {
+      "width": 390,
+      "tier": 1,
+      "hardware": "5 × RTX 5080",
+      "rate": 1.35,
+      "restricted": true
+    },
+    {
+      "width": 390,
+      "tier": 1,
+      "hardware": "4 × RTX 4090",
+      "rate": 1.4,
+      "restricted": true
+    }
+  ]
+}
