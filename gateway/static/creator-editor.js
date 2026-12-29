@@ -277,6 +277,13 @@
     const selector = choices(generator,"Generation model",[]);
     const handoff = make("section",generator,"cut-handoff");
     const sourceRow = make("div",handoff,"cut-source");
+    const frameDialog=make("dialog",room,"cut-frame-preview");
+    const largeFrame=make("img",frameDialog);
+    const frameLabel=make("p",frameDialog);
+    frameLabel.id="cut-frame-label";
+    frameDialog.setAttribute("aria-labelledby",frameLabel.id);
+    command(frameDialog,"Close preview",()=>frameDialog.close());
+    frameDialog.onclose=()=>largeFrame.removeAttribute("src");
     const endpoint = choices(handoff,"Reference frame",[]);
     const refHost = make("div",generator,"cut-ref");
     const ref = referencePicker(refHost,()=>{picked=null;generationType();});
@@ -317,7 +324,7 @@
     const qualified = (m,mode) => mode==="next" ? m.image_conditioning && m.continuation && m.reference_frames?.includes("last") :
       mode==="image" ? m.image_conditioning : m.text_to_video;
     const dims = size=>size.join(" × ");
-    const nativeSize = job=>[job.settings.width ?? job.output.width,job.settings.height ?? job.output.height];
+    const nativeSize = job=>job.native_canvas??[job.settings.width ?? job.output.width,job.settings.height ?? job.output.height];
     const visibleSize = job=>[job.output.width,job.output.height];
     const matches = (job,p)=>nativeSize(job).join()===p.native.join() && visibleSize(job).join()===p.output.join();
     const profiles = m=>m.presets.filter(p=>m.native_sizes.some(r=>r.frames.length && r.size.join()===p.native.join()));
@@ -366,7 +373,16 @@
       sourceRow.replaceChildren();
       if(!frame){make("small",sourceRow,"","Move the playhead inside this shot and select the frame again.");return;}
       const {job,index}=frame;
-      const image=make("img",sourceRow);
+      const expand=command(sourceRow,"",()=>{
+        frameLabel.textContent=(job.settings.title||"Selected shot")+" · Frame "+(index+1)+" of "+job.output.frames;
+        largeFrame.src=image.src;
+        largeFrame.alt="Reference frame "+(index+1);
+        frameDialog.showModal();
+      },"cut-expand-frame");
+      expand.title="Preview reference frame";
+      expand.setAttribute("aria-label",expand.title);
+      expand.disabled=true;
+      const image=make("img",expand);
       image.alt="Selected reference frame";
       const info=make("div",sourceRow);
       make("strong",info,"",job.settings.title||"Selected shot");
@@ -374,7 +390,7 @@
       status.setAttribute("role","status");
       image.onload=()=>{
         if(frameToken!==token)return;
-        frameReady=true;
+        frameReady=true;expand.disabled=false;
         status.textContent="Frame "+(index+1)+" · "+visibleSize(job).join("×");
       };
       image.onerror=()=>{
@@ -419,7 +435,8 @@
       if(!adaptation.hidden){
         const {job}=frame;
         const alternate=models.find(m=>m!==model&&qualified(m,"next")&&profiles(m).some(p=>matches(job,p)));
-        explanation.textContent="Source "+dims(visibleSize(job))+" · "+dims(nativeSize(job))+" native. "+
+        const origin=job.native_canvas||job.kind==="video"&&job.settings.width?"Native "+dims(nativeSize(job)):"Imported video";
+        explanation.textContent=origin+" · "+dims(visibleSize(job))+" media. "+
           "Fit a copy to "+dims(preset.output)+" with padding if needed. Detail may change. The original stays intact."+
           (alternate?" Select "+alternate.name+" to keep the original size.":"");
       }
@@ -454,6 +471,7 @@
       chooseModel("next",null,job.settings.length,candidate.id);
       prompt.value="";seed.value="";negative.value=job.settings.negative_prompt||"";
       pane("Generate");prompt.focus({preventScroll:true});
+      if(prompt.getBoundingClientRect().top>=dock.getBoundingClientRect().top)prompt.scrollIntoView({block:"center"});
     }
     async function submit() {
       if(!prompt.value.trim()||!model)throw new Error("Describe the shot to generate.");
@@ -465,6 +483,7 @@
         after:connected?continuation.clip?.id||null:active()?.track==="video"?selected:null};
       if(type.value==="motion")settings.prompt="Single unbroken shot. "+(camera.selectedIndex<8?camera.value+". ":"")+settings.prompt;
       if(connected||type.value==="image"){
+        settings.conditioning_required=true;
         if(!qualified(model,type.value))throw new Error("Select an image-conditioned model first.");
         if(frame){
           if(!frameReady)throw new Error("Wait for the frame preview or retry extraction.");
@@ -750,7 +769,7 @@
       if (job) {
         if(job.output.last_frame_url)command(selection,"Continue this shot",()=>next(job,c),"primary");
         make("strong",selection,"",job.settings.title);
-        make("small",selection,"",(job.kind==="video"?"Native "+dims(nativeSize(job))+" · ":"")+"Media "+dims(visibleSize(job))+" · Project "+canvas.width+" × "+canvas.height);
+        make("small",selection,"",(job.native_canvas||job.kind==="video"?"Native "+dims(nativeSize(job))+" · ":"")+"Media "+dims(visibleSize(job))+" · Project "+canvas.width+" × "+canvas.height);
         make("small",selection,"",[job.settings.renderer,job.output.width+" × "+job.output.height,job.output.fps+" fps",
           job.settings.seed != null ? "Seed "+job.settings.seed : ""].filter(Boolean).join(" · "));
         if (job.settings.prompt) {
@@ -844,7 +863,7 @@
           else if(job?.output?.url&&k==="video")add(job,at);
         };
         lane.onpointerdown=e=>{if(e.target===lane) seek(fromClient(e.clientX));};
-        for(const clip of doc().clips.filter(c=>c.track===k && px(end(c))>=floor && px(c.at)<=ceiling)) {
+        for(const clip of doc().clips.filter(c=>c.track===k && px(end(c))>=floor && px(c.at)<=ceiling).sort((a,b)=>a.at-b.at)) {
           const job=assets.get(clip.asset);
           const title=job?.settings.title || clip.text || takeLabel(audioTakes.get(clip.file)) || clip.file || tracks[k];
           const box=command(lane,"",e=>{if(e.detail===0) select(clip.id);},"cut-clip");
@@ -1051,7 +1070,7 @@
     async function importVideo(file) {
       await save();
       await post("projects/import-video",{id:project().id,version:project().version,file});
-      announce("Checking and importing the video track. Add audio separately.");
+      announce("");
       await poll();
     }
     function addAudio(file,lane="music",dropAt) {

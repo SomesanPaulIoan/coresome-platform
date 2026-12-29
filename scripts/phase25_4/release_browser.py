@@ -13,11 +13,11 @@ from scripts.phase25_1.release_browser import EDGE, commercial, digest, idle, qa
 from scripts.phase25_2.qa_scope import PATHS, install
 from scripts.phase25_3.release_studio import check_live
 
-BASE = "phase252-workspace-485340185bf0"
+BASE = "phase254-workspace-b4cbad6c58c5"
 FILES = {
-    "gateway/static/application.html": "4ae6cfbbeb00fc44890d9c4cb5702edc59914a79fee613a34f8fe23d052258a5",
-    "gateway/static/creator-studio.js": "e8b687fb7be5d951d1442e564ab99a7801510fdb8b587839c46f436af7270b98",
-    "gateway/static/creator-editor.js": "e14d88015c574fb13c4fe5e1c8c8b32d88f69b8471824bd3e7997666e133c00b",
+    "gateway/static/application.html": "1077c4ca24d20fe49b502f0741ac3f08580c4bcadd7bbddaf46a597b5a7ad152",
+    "gateway/static/creator-studio.js": "a879e49bfa8195962301fafa044cf82d135fb73bf5c89be897767ca7138ac307",
+    "gateway/static/creator-editor.js": "dded89a579d13dc34a668f598e746ed6b83ba704db60f161b139099410d83e75"
 }
 
 
@@ -70,8 +70,6 @@ def review(rev, action):
     if len(protected[0]) < 4:
         raise RuntimeError("Review protected services.")
     before = {k: path.read_bytes() for k,path in PATHS.items()}
-    ids = qa_policy()["allow_account_ids"]
-    target = scoped(before, ids)
     result = dict(backup=site.verify_backup(), previous=previous.name, sha256=hashes(ROOT), **check_live())
     if action in ("check","deploy"):
         if previous.name != BASE or hashes(previous) != FILES:
@@ -94,6 +92,7 @@ def review(rev, action):
             raise
     if previous.name!=release or hashes(previous)!=hashes(ROOT) or ROOT.parent!=Path("/root"):
         raise RuntimeError("Verify release and staging path first.")
+    target = scoped(before, qa_policy()["allow_account_ids"])
     snapshot.mkdir(mode=0o700)
     for k,raw in before.items():
         (snapshot/k).write_bytes(raw)

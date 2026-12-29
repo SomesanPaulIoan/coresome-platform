@@ -50,7 +50,12 @@ try {
     await expect(select("Generation model")).toHaveValue("wan22-i2v-a14b-fp8");
     assert(!(await select("Generation model").innerText()).includes("T2V-A14B"));
     await expect(left.locator(".cut-source small")).toContainText("Frame 49");
-    await expect(left.locator(".cut-adapt")).toContainText("1"+"280 × 720");
+    await expect(left.locator(".cut-adapt")).toContainText("1280 × 720");
+    const expand=button(left,"Preview reference frame");
+    await expand.click();
+    await expect(page.getByRole("dialog")).toContainText("Frame 49 of 49");
+    await page.keyboard.press("Escape");
+    await expect(expand).toBeFocused();
     await left.getByLabel("Prompt",{exact:true}).fill("Continue smoothly over the ridge.");
     const confirm=left.getByLabel("Fit entire frame");
     await confirm.scrollIntoViewIfNeeded();
@@ -71,7 +76,7 @@ try {
     assert(answer.ok(),await answer.text());
     const job=await answer.json();
     assert.equal(job.settings.handoff.index,48);
-    assert(job.settings.handoff.converted&&job.settings.continue_from&&job.settings.after);
+    assert(job.settings.conditioning_required&&job.settings.handoff.converted&&job.settings.continue_from&&job.settings.after);
     assert.equal(requests,1);
     console.log(JSON.stringify({engine,version:browser.version(),handoff:job.settings.handoff,renderer:job.settings.renderer,errors:failures}));
   }

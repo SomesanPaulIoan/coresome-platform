@@ -621,7 +621,12 @@
     .cut-adapt input {flex-shrink:0}
     .cut-source {display:flex;align-items:center;gap:10px;min-width:0}
     .cut-source>div {min-width:0}
-    .cut-source img {width:36%;height:58px;object-fit:contain;background:#090e18;border-radius:5px}
+    .cut-source .cut-expand-frame {flex:0 0 36%;padding:0;cursor:zoom-in;overflow:hidden}
+    .cut-source img {display:block;width:100%;height:58px;object-fit:contain;background:#090e18;border-radius:5px}
+    .cut-room .cut-frame-preview {width:min(90vw,1024px);max-width:95vw;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:14px}
+    .cut-frame-preview::backdrop {background:rgb(0 0 0/.76)}
+    .cut-frame-preview img {display:block;max-height:70dvh;width:100%;object-fit:contain;background:#090e18}
+    .cut-frame-preview p {overflow-wrap:anywhere;line-height:1.5}
     .cut-source strong {display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;line-height:1.35;font-size:12px}
     .cut-source small {display:block;margin-top:3px;font-size:11px}
     .cut-submit {position:sticky;bottom:0;background:var(--surface);padding:10px 0;border-top:1px solid var(--border);z-index:1}
