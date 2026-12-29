@@ -1,0 +1,66 @@
+{
+  "start_utc_epoch": 1798535490,
+  "end_utc_epoch_exclusive": 1798536180,
+  "boards": {
+    "95cc03f1ddc9": {
+      "thermal_samples": 23,
+      "limit_min_w": 260.0,
+      "limit_max_w": 275.0,
+      "mean_board_w": 266.94,
+      "peak_core_c": 64.0,
+      "minimum_margin_c": 6.0,
+      "progress_samples": 66,
+      "mean_t_per_s": 267.72,
+      "accepted": 8,
+      "rejected": 0
+    },
+    "74d03a90e62a": {
+      "thermal_samples": 23,
+      "limit_min_w": 240.0,
+      "limit_max_w": 250.0,
+      "mean_board_w": 245.41,
+      "peak_core_c": 70.0,
+      "minimum_margin_c": 6.0,
+      "progress_samples": 65,
+      "mean_t_per_s": 246.88,
+      "accepted": 2,
+      "rejected": 0
+    },
+    "ec074a8c3c5a": {
+      "thermal_samples": 23,
+      "limit_min_w": 200.0,
+      "limit_max_w": 210.0,
+      "mean_board_w": 204.0,
+      "peak_core_c": 61.0,
+      "minimum_margin_c": 15.0,
+      "progress_samples": 65,
+      "mean_t_per_s": 202.08,
+      "accepted": 2,
+      "rejected": 0
+    },
+    "408ba247e05d": {
+      "thermal_samples": 23,
+      "limit_min_w": 290.0,
+      "limit_max_w": 290.0,
+      "mean_board_w": 289.86,
+      "peak_core_c": 74.0,
+      "minimum_margin_c": 9.0,
+      "progress_samples": 64,
+      "mean_t_per_s": 288.97,
+      "accepted": 5,
+      "rejected": 0
+    },
+    "eb204fe27ab5": {
+      "thermal_samples": 23,
+      "limit_min_w": 320.0,
+      "limit_max_w": 320.0,
+      "mean_board_w": 319.69,
+      "peak_core_c": 64.0,
+      "minimum_margin_c": 20.0,
+      "progress_samples": 67,
+      "mean_t_per_s": 311.47,
+      "accepted": 14,
+      "rejected": 0
+    }
+  }
+}
