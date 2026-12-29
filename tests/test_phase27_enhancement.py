@@ -306,3 +306,22 @@ class Delivery(unittest.TestCase):
                 self.assertNotIn("output",result)
                 self.assertFalse((self.q.staging/job["id"]/"encoding.mp4").exists())
                 self.assertEqual(len(list(self.q.outputs.iterdir())),1)
+
+
+class QualificationBilling(unittest.TestCase):
+    def test_require_closed_usage_or_a_proven_zero_charge_failure(self):
+        from scripts.phase27.reconcile import closed
+        trial = dict(trial=1,qa="a",model="RTX 4080 Series",gpu_count=1,status="TERMINATED",
+                     open_intervals=0,ready_intervals=1,ready_seconds=10,internal_credit_usd=.01,
+                     intervals=[dict(stop=10,billed=1)])
+        failed = dict(trial,trial=2,status="FAILED",ready_intervals=0,ready_seconds=0,
+                      internal_credit_usd=0,intervals=[])
+        self.assertEqual(closed([trial,failed])[0], [trial])
+        for invalid in (dict(trial,open_intervals=1),dict(trial,intervals=[dict(stop=None,billed=1)]),
+                        dict(trial,intervals=[dict(stop=10,billed=0)]),dict(trial,status="READY")):
+            with self.subTest(row=invalid), self.assertRaises(AssertionError):
+                closed([invalid])
+        for invalid in (dict(failed,internal_credit_usd=.01),dict(failed,ready_intervals=1),
+                        dict(failed,trial=1),dict(failed,intervals=trial["intervals"])):
+            with self.subTest(row=invalid), self.assertRaises(AssertionError):
+                closed([trial, invalid])

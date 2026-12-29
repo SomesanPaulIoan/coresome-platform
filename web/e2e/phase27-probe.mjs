@@ -13,7 +13,7 @@ export function kit(){
   return {file,digest};
 }
 
-export async function probe({page,studio,report,record,out,instance,wait,mine,campaign}){
+export async function probe({page,studio,report,record,out,instance,wait,mine,campaign,endurance}){
   assert(instance?.workspace?.tools?.terminal&&instance.status==="READY");
   assert(report.signed&&report.launches===1&&!page.video()&&!studio.video());
   assert(["tide","glass","ember","snow","arc"].includes(campaign));
@@ -39,11 +39,13 @@ export async function probe({page,studio,report,record,out,instance,wait,mine,ca
   await expect(frame.getByText("Secure shell connected",{exact:false}).first()).toBeVisible({timeout:50000});
   await page.goto("https://coresome.eu/docs/creator-studio-projects",{waitUntil:"domcontentloaded"});
   const path="/workspace/ComfyUI/input/phase27.zip";
-  const command="echo '"+digest+"  "+path+"' | sha256sum --check --status && timeout 540 /usr/bin/python3 -I -B "+path+" "+campaign;
+  const limit=endurance?900:540;
+  const command="echo '"+digest+"  "+path+"' | sha256sum --check --status && timeout "+limit+" /usr/bin/python3 -I -B "+path+" "+campaign+
+    (endurance?" --parallel-30":"");
   await frame.locator(".xterm-helper-textarea").focus();
   await frame.keyboard.insertText(command);
   await frame.keyboard.press("Enter");
-  for(let i=0;i<115;i++){
+  for(let i=0;i<limit/5+7;i++){
     await wait(5000);
     if(i%12===0)assert.equal((await mine())?.status,"READY");
     const result=await download("result.json");
@@ -63,6 +65,16 @@ export async function probe({page,studio,report,record,out,instance,wait,mine,ca
     }else if(!report.load&&i%2===0){
       const loaded=await download("loaded.json");
       if(loaded){report.load=JSON.parse(loaded);record("processing Ridge on allocated CUDA hardware")}
+    }
+    if(report.load&&i%6===0){
+      const step=[300,900,1095].find(n=>!report.progress?.[n]);
+      if(step){
+        const checkpoint=await download("at-"+step+".json");
+        if(checkpoint){
+          (report.progress??={})[step]=JSON.parse(checkpoint).timings[step];
+          record("completed "+step+" output frames");
+        }
+      }
     }
     if(await frame.locator(".connection-state.disconnected").isVisible())throw new Error("Disconnected");
   }

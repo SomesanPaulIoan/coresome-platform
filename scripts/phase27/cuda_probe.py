@@ -105,18 +105,39 @@ def experiment(work, report, stop):
             report["parallel_seconds"] = time.monotonic()-started
     report.update(state="encode",timings={})
     publish(work,"loaded.json",report)
-    engine.metrics.update(intermediate_frames=0, upscaled_frames=0, cut_holds=0)
+    stress = sys.argv[2:] == ["--parallel-30"]
+    assert not sys.argv[2:] or (stress and count in (4,5))
+    workers = engines if stress else [engine]
+    for device,worker in enumerate(workers):
+        worker.metrics.update(intermediate_frames=0, upscaled_frames=0, cut_holds=0)
+        def check(i=device):
+            if torch.cuda.max_memory_reserved(i) > 10240*2**20:
+                raise RuntimeError("Device memory budget")
+        worker.check = check
+    if stress:
+        # Video-only tail for a bounded endurance run. Never use as a founder delivery.
+        import uuid
+        extra = []
+        for clip in settings["layers"]:
+            if clip["at"] < 188:
+                extra.append(dict(clip,id=str(uuid.uuid4()),at=clip["at"]+292,
+                                  duration=min(188-clip["at"],clip["duration"])))
+        settings["layers"].extend(extra)
+        settings["length"] = 1800
+    report["lanes"] = len(workers)
     started = time.monotonic()
     def progress(n,total):
-        if n in (300,900,total):
+        if n in (300,900,1095,total):
             report["timings"][str(n)] = time.monotonic()-started
             publish(work,f"at-{n}.json",report)
     # This is the verified edit. Retain the last transition, timing and both original stems.
-    settings["edit"].update(max_mbps=32, provenance=json.dumps(dict(research=True, tier=sys.argv[1],
+    settings["edit"].update(max_mbps=32, provenance=json.dumps(dict(research=True, tier=sys.argv[1], endurance=stress,
         models=[inference.RIFE[1],inference.SPAN[1]], source="832x468@16", crf=19)))
-    frames = timeline.composite(settings,work,work,guard,engine=engine)
+    frames = timeline.ordered_frames(settings,work,work,guard,workers)
     result = media.encode_mp4([],work/"review.mp4",(3840,2160),60,guard,edit=settings["edit"],
-        audio_root=work,composition=(1095,frames),progress=progress)
+        audio_root=work,composition=(settings["length"],frames),progress=progress)
+    for name in ("intermediate_frames","upscaled_frames","cut_holds"):
+        engine.metrics[name] = sum(worker.metrics[name] for worker in workers)
     report.update(output=result,metrics=engine.metrics,seconds=time.monotonic()-started,
                   peak_reserved_mib=[torch.cuda.max_memory_reserved(i)/2**20 for i in range(count)],
                   peak_rss_mib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,

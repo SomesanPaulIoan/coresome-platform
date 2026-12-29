@@ -15,6 +15,8 @@ const campaign=process.argv.find(v=>v.startsWith("--film="))?.slice(7);
 const film=campaigns[campaign];
 const thermalProbe=process.argv.includes("--thermal-probe");
 const enhancement=process.argv.includes("--enhancement-probe");
+const endurance=process.argv.includes("--parallel-30");
+if(endurance)assert(enhancement&&["snow","arc"].includes(campaign));
 const research=enhancement||process.argv.includes("--native-720");
 if(enhancement){
   assert(["tide","glass","ember","snow","arc"].includes(campaign)&&!thermalProbe&&!process.argv.includes("--native-720"));
@@ -195,7 +197,7 @@ try{
   }else if(enhancement){
     const {probe}=await import("./phase27-probe.mjs");
     report.mode="enhancement-research";
-    await probe({page,studio,report,record,out,instance:r,wait,mine,campaign});
+    await probe({page,studio,report,record,out,instance:r,wait,mine,campaign,endurance});
     await studio.close();
     record("end isolated enhancement research");
   }else if(research){
