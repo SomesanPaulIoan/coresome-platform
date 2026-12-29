@@ -97,7 +97,7 @@
     const scale=choices(transport,"Preview scale",[[1,"Fit"],[1.25,"125%"],[1.5,"150%"],[2,"200%"]]);
     scale.onchange=()=>{canvas.style.transform="scale("+scale.value+")";};
     const monitorClip=()=>active()?.asset?active():doc()?.clips.find(c=>c.track==="video"&&tick>=c.at&&tick<end(c));
-    const nextBtn = command(monitor,"Generate next scene",()=>{
+    const nextBtn = command(monitor,"Continue this shot",()=>{
       const c=monitorClip();next(assets.get(c?.asset),c);
     },"primary");
     const right = make("aside",desk,"cut-inspector");
@@ -272,116 +272,224 @@
     command(recents,"Manage current project",()=>pane("Storyboard"));
     tabs.set("Projects",[recents,command(nav,"Projects",()=>{pane("Projects");recentProjects();findProject.focus();})]);
     pane("Generate");
-    const selector = choices(generator,"Generation model",models.map(m=>[m.id,m.name]));
+    generator.classList.add("cut-generate");
     const type = choices(generator,"Creation",[]);
+    const selector = choices(generator,"Generation model",[]);
+    const handoff = make("section",generator,"cut-handoff");
+    const sourceRow = make("div",handoff,"cut-source");
+    const endpoint = choices(handoff,"Reference frame",[]);
     const refHost = make("div",generator,"cut-ref");
-    const ref = referencePicker(refHost,()=>{});
-    const handoff = make("div",generator,"cut-handoff");
-    const continuity = choices(generator,"Continuity",[
-      ["continuous","Continuous movement"],["angle","New cinematic shot"],["story","Story continuation"],["independent","Independent scene"]]);
-    const endpoint = choices(generator,"Reference frame",[["last","Last frame"],["first","First frame"]]);
+    const ref = referencePicker(refHost,()=>{picked=null;generationType();});
+    const fromTimeline = make("div",refHost,"cut-actions");
+    command(fromTimeline,"Use playhead",()=>useTimeline("playhead"));
+    command(fromTimeline,"Use clip end",()=>useTimeline("last"));
+    const resetFrame=command(fromTimeline,"Choose image",()=>{picked=null;generationType();});
     const prompt = field(generator,"Prompt","textarea");
-    prompt.placeholder = "Describe the setting, subject, light and motion…"; prompt.maxLength = 1800;
+    prompt.maxLength = 1750;
+    const motion = choices(generator,"Camera motion",["Continue existing motion","Move forward","Move backward","Move left","Move right",
+      "Ascend","Descend","Slowly turn","Static camera","New cinematic angle","Follow the action"].map(v=>[v,v]));
     const camera = choices(generator,"Camera direction",["Forward glide","Backward glide","Lateral movement","Orbit","Reveal",
       "Slow push-in","Pullback","Static shot","Custom instructions in prompt"].map(v=>[v,v]));
-    const aspect = choices(generator,"Aspect & native resolution",[]);
     const duration = choices(generator,"Native duration",[]);
+    const aspect = choices(generator,"Aspect & native resolution",[]);
+    const adaptation = make("section",generator,"cut-adapt");
+    adaptation.setAttribute("aria-live","polite");
+    const explanation = make("p",adaptation);
+    const consent = field(adaptation,"Fit entire frame","checkbox");
+    handoff.after(adaptation);
     const advanced = make("details",generator,"cut-fields");
     make("summary",advanced,"","Advanced settings");
     const seed = field(advanced,"Seed (optional)","number");
-    const negative = field(advanced,"Avoid");
+    const negative = field(advanced,"Avoid","textarea");
     seed.min=0;seed.max=4294967295;
     negative.maxLength = 1600;
     const steps = field(advanced,"Denoising steps","number");
+    steps.min=4;steps.max=40;
     const placement = choices(generator,"When complete",[["insert","Insert on main track"],["library","Save as an alternative"]]);
-    const generate = command(generator,"Generate clip",()=>run(generate,submit),"primary");
-    const genNote = make("small",generator,"","Uses the current paid workspace. Camera instructions guide the model and can drift.");
-    const insertAfter = () => type.value==="next" && continuation?.anchor || (active()?.track === "video" ? selected : null);
+    const genNote = make("small",generator);
+    const dock = make("div",generator,"cut-submit");
+    const generate = command(dock,"Generate clip",()=>run(generate,async()=>{
+      const title=generate.textContent;
+      generate.textContent="Submitting…";
+      try { await submit(); }
+      finally { if(generate.textContent==="Submitting…")generate.textContent=title; }
+    }),"primary");
+    const qualified = (m,mode) => mode==="next" ? m.image_conditioning && m.continuation && m.reference_frames?.includes("last") :
+      mode==="image" ? m.image_conditioning : m.text_to_video;
+    const dims = size=>size.join(" × ");
+    const nativeSize = job=>[job.settings.width ?? job.output.width,job.settings.height ?? job.output.height];
+    const visibleSize = job=>[job.output.width,job.output.height];
+    const matches = (job,p)=>nativeSize(job).join()===p.native.join() && visibleSize(job).join()===p.output.join();
+    const profiles = m=>m.presets.filter(p=>m.native_sizes.some(r=>r.frames.length && r.size.join()===p.native.join()));
+    const currentProfile = ()=>model && profiles(model).find(p=>p.id===aspect.value);
+    const fitted = (m,job)=>profiles(m).sort((a,b)=>score(job,a)-score(job,b))[0];
+    function score(job,p) {
+      if(matches(job,p))return -2;
+      const [w,h]=visibleSize(job);
+      return Math.abs(Math.log((w/h)/(p.output[0]/p.output[1]))) + (p.native.join()===nativeSize(job).join()?0:1);
+    }
     function lengths(preferred) {
-      const preset = model.presets.find(p=>p.id === aspect.value);
-      const row = model.native_sizes.find(r=>r.size.join() === preset.native.join());
-      duration.replaceChildren(...row.frames.map(n=>option(n, (n/model.fps).toFixed(3) + " s · " + n + " frames at " + model.fps + " fps")));
-      if (row.frames.includes(preferred)) duration.value = preferred;
+      const preset = currentProfile();
+      const row = model?.native_sizes.find(r=>r.size.join() === preset?.native.join());
+      duration.replaceChildren(...(row?.frames||[]).map(n=>option(n, (n/model.fps).toFixed(3) + " s · " + n + " frames at " + model.fps + " fps")));
+      if (row?.frames.includes(preferred)) duration.value = preferred;
+    }
+    function chooseModel(preferType, preset, frames, preferredId=selector.value) {
+      const actions=[["text","New shot from text"],["motion","Continuous shot"],["image","Animate image"]];
+      if(continuation)actions.unshift(["next","Continue this shot"]);
+      type.replaceChildren(...actions.filter(([key])=>models.some(m=>qualified(m,key))).map(a=>option(...a)));
+      if([...type.options].some(o=>o.value===preferType))type.value=preferType;
+      const available=models.filter(m=>qualified(m,type.value)&&profiles(m).length);
+      model=available.find(m=>m.id===preferredId)||available[0];
+      selector.replaceChildren(...available.map(m=>option(m.id,m.name)));
+      if(!model){generate.disabled=true;genNote.textContent="No compatible model is ready. Check the workspace status.";return;}
+      selector.value=model.id;
+      const valid=profiles(model);
+      aspect.replaceChildren(...valid.map(p=>option(p.id,p.id+" · "+dims(p.native))));
+      if(type.value==="next")aspect.value=fitted(model,continuation.job).id;
+      else if(valid.some(p=>p.id===preset))aspect.value=preset;
+      steps.value=model.fixed_steps||"";steps.readOnly=!!model.fixed_steps;
+      lengths(frames);generationType();
+    }
+    let frameToken=0, frameReady=false, picked=null;
+    function frameOf(job,clip,point) {
+      const local=point==="playhead"?tick-clip.at:point==="first"?0:clip?clip.duration-1:0;
+      if(clip && (local<0||local>=clip.duration))return null;
+      const index=clip?Math.floor((clip.offset||0)+local*job.output.fps*(clip.speed??1)/fps()):
+        point==="first"?0:job.output.frames-1;
+      if(index<0||index>=job.output.frames)return null;
+      return {job,clip,point,local,index};
+    }
+    function showFrame(frame) {
+      const token=++frameToken;
+      frameReady=false;
+      sourceRow.replaceChildren();
+      if(!frame){make("small",sourceRow,"","Move the playhead inside this shot and select the frame again.");return;}
+      const {job,index}=frame;
+      const image=make("img",sourceRow);
+      image.alt="Selected reference frame";
+      const info=make("div",sourceRow);
+      make("strong",info,"",job.settings.title||"Selected shot");
+      const status=make("small",info,"","Extracting frame…");
+      status.setAttribute("role","status");
+      image.onload=()=>{
+        if(frameToken!==token)return;
+        frameReady=true;
+        status.textContent="Frame "+(index+1)+" · "+visibleSize(job).join("×");
+      };
+      image.onerror=()=>{
+        if(frameToken!==token)return;
+        status.textContent="Frame unavailable.";
+        command(info,"Retry",()=>showFrame(frame));
+      };
+      image.src=media("api/creator/media/"+job.id+"/frame-"+index);
+    }
+    function useTimeline(point) {
+      const clip=point==="playhead"?doc().clips.find(c=>c.track==="video"&&tick>=c.at&&tick<end(c)):monitorClip();
+      const job=assets.get(clip?.asset);
+      if(!job||!queue?.timeline_reference)return announce("Select a main video clip in an updated workspace first.",true);
+      picked=frameOf(job,clone(clip),point);
+      ref.set(null);generationType();
     }
     function generationType() {
-      const connected = type.value === "next";
-      const guided = connected && continuity.value !== "independent";
-      refHost.hidden = type.value !== "image";
-      camera.parentElement.hidden = type.value !== "motion";
-      continuity.parentElement.hidden = !connected;
-      endpoint.parentElement.hidden = !guided;
-      handoff.hidden = !guided;
-      if (guided && continuation) {
-        const image = node("img");
-        image.src = media(continuation.job.output[endpoint.value === "first" ? "start_frame_url":"last_frame_url"]);
-        image.alt = "Selected handoff frame";
-        handoff.replaceChildren(image,node("small",continuation.job.settings.title));
+      const connected=type.value==="next";
+      const animate=type.value==="image";
+      const replacement=connected&&endpoint.value==="replace";
+      const frame=connected&&!replacement?continuation.frame:animate?picked:null;
+      if(animate&&frame)refHost.querySelector(".creator-reference").hidden=true;
+      else refHost.querySelector(".creator-reference").hidden=false;
+      prompt.placeholder=connected?"Describe what happens next…":"Describe the setting, subject, light and motion…";
+      handoff.hidden=!connected&&!frame;
+      endpoint.parentElement.hidden=!connected;
+      refHost.hidden=!animate&&!replacement;
+      fromTimeline.hidden=!animate||!queue?.timeline_reference;
+      resetFrame.hidden=!picked;
+      for(const control of fromTimeline.children)if(control!==resetFrame)control.hidden=!monitorClip()?.asset;
+      motion.parentElement.hidden=!connected;
+      camera.parentElement.hidden=type.value!=="motion";
+      placement.parentElement.hidden=connected;
+      consent.checked=false;
+      if(frame||connected&&!replacement)showFrame(frame);
+      else {
+        frameToken++;sourceRow.replaceChildren();
+        if(replacement)make("strong",sourceRow,"",continuation.job.settings.title||"Selected shot");
       }
-      generate.textContent = connected ? "Generate next scene" : type.value === "motion" ? "Generate continuous shot" :
-        type.value === "image" ? "Animate image" : "Generate clip";
+      const preset=currentProfile();
+      adaptation.hidden=!frame||matches(frame.job,preset);
+      if(!adaptation.hidden){
+        const {job}=frame;
+        const alternate=models.find(m=>m!==model&&qualified(m,"next")&&profiles(m).some(p=>matches(job,p)));
+        explanation.textContent="Source "+dims(visibleSize(job))+" · "+dims(nativeSize(job))+" native. "+
+          "Fit a copy to "+dims(preset.output)+" with padding if needed. Detail may change. The original stays intact."+
+          (alternate?" Select "+alternate.name+" to keep the original size.":"");
+      }
+      generate.disabled=false;
+      generate.textContent=connected?"Generate continuation":type.value==="motion"?"Generate continuous shot":animate?"Animate image":"Generate clip";
+      genNote.textContent=(connected?"Inserts after this shot and shifts later video. Motion is guided by the prompt and can drift. ":
+        type.value==="motion"?"Camera direction is a suggestion. ":"")+"Uses paid workspace time.";
     }
-    function chooseModel(preferType, preset, frames) {
-      model = models.find(m=>m.id === selector.value);
-      if (!model) { generate.disabled = true; genNote.textContent = "No verified model cache is ready. Reopen after preparation."; return; }
-      const actions = [];
-      if (model.text_to_video) actions.push(["text","New shot from text"],["motion","Continuous shot"]);
-      if (model.image_conditioning) actions.push(["image","Animate image"]);
-      if (continuation && (model.image_conditioning || model.text_to_video)) actions.push(["next","Generate next scene"]);
-      type.replaceChildren(...actions.map(a=>option(...a)));
-      if (actions.some(a=>a[0]===preferType)) type.value = preferType;
-      for (const item of continuity.options) item.disabled = item.value === "independent" ? !model.text_to_video : !model.image_conditioning;
-      if (!model.image_conditioning) continuity.value = "independent";
-      else if (!model.text_to_video && continuity.value === "independent") continuity.value = "continuous";
-      aspect.replaceChildren(...model.presets.map(p=>option(p.id,p.id+" · "+p.native.join(" × "))));
-      if (model.presets.some(p=>p.id===preset)) aspect.value = preset;
-      steps.value = model.fixed_steps || ""; steps.readOnly = !!model.fixed_steps;
-      lengths(frames); generationType();
-    }
-    selector.onchange = () => chooseModel(type.value,aspect.value,Number(duration.value));
-    type.onchange = continuity.onchange = endpoint.onchange = generationType;
-    aspect.onchange = () => lengths(Number(duration.value));
+    selector.onchange=()=>chooseModel(type.value,aspect.value,Number(duration.value));
+    type.onchange=()=>chooseModel(type.value,aspect.value,Number(duration.value),type.value==="next"?null:selector.value);
+    endpoint.onchange=()=>{
+      continuation.frame=endpoint.value==="replace"?null:frameOf(continuation.job,continuation.clip,endpoint.value);
+      generationType();
+    };
+    aspect.onchange=()=>{lengths(Number(duration.value));generationType();};
     chooseModel();
     function next(job,anchor) {
-      if (!job) return;
-      const matching = models.find(m=>m.image_conditioning && job.output.last_frame_url &&
-        (job.kind==="import" || m.native_sizes.some(r=>r.size[0] === job.settings.width && r.size[1] === job.settings.height)));
-      const candidate = matching || models.find(m=>m.text_to_video);
-      if (!candidate) return announce("No qualified model can continue this canvas.",true);
-      continuation = {job,anchor:anchor?.track === "video" ? anchor.id : null};
-      selector.value = candidate.id;
-      endpoint.value = "last";
-      continuity.value = matching ? "continuous" : "independent";
-      chooseModel("next", job.settings.aspect || (job.output.width>=job.output.height?"16:9":"9:16"), job.settings.length);
-      prompt.value = "";
-      pane("Generate"); prompt.focus();
-      genNote.textContent = matching ? "The reference guides appearance. Motion and identity can drift. Uses paid READY time." :
-        "Independent shot only. This workspace has no matching image-conditioned model for this clip.";
+      if(!job?.output)return;
+      if(type.value==="next" && continuation?.job.id===job.id && JSON.stringify(continuation.clip)===JSON.stringify(anchor?.track==="video"?anchor:null)){
+        pane("Generate");prompt.focus({preventScroll:true});return;
+      }
+      if(!queue?.timeline_reference)return announce("This workspace needs the updated frame tools. Save your project before a scheduled workspace update.",true);
+      const clip=anchor?.track==="video"?clone(anchor):null;
+      const eligible=models.filter(m=>qualified(m,"next")&&profiles(m).length);
+      const rank=m=>score(job,fitted(m,job))+(m.fps===job.output.fps?0:.1);
+      const candidate=eligible.sort((a,b)=>rank(a)-rank(b))[0];
+      if(!candidate)return announce("No image-conditioned model is ready here. Keep this clip and retry after model preparation.",true);
+      continuation={job,clip,frame:frameOf(job,clip,"last")};
+      endpoint.replaceChildren(option("last","Last visible frame"),option("first","First visible frame"),
+        ...(clip?[option("playhead","Frame at playhead")]:[]),option("replace","Replace with an image"));
+      ref.set(null);motion.selectedIndex=0;
+      chooseModel("next",null,job.settings.length,candidate.id);
+      prompt.value="";seed.value="";negative.value=job.settings.negative_prompt||"";
+      pane("Generate");prompt.focus({preventScroll:true});
     }
     async function submit() {
-      if (!prompt.value.trim() || !model) throw new Error("Describe the shot to generate.");
-      if (ref.busy()) throw new Error("Wait for the reference image to finish uploading.");
-      const settings = {renderer:model.id, prompt:prompt.value.trim(), aspect:aspect.value,length:Number(duration.value),
-        negative_prompt:negative.value, place:placement.value, after:insertAfter()};
-      if (type.value === "motion") settings.prompt = "Single unbroken shot. " +
-        (camera.selectedIndex < 8 ? camera.value + ". " : "") + settings.prompt;
-      if (type.value === "image") {
-        if (!ref.get()?.id) throw new Error("Choose an image first.");
-        settings.reference = ref.get().id; settings.fit = ref.fit();
+      if(!prompt.value.trim()||!model)throw new Error("Describe the shot to generate.");
+      if(ref.busy())throw new Error("Wait for the reference image to finish uploading.");
+      const connected=type.value==="next";
+      const frame=connected?continuation.frame:type.value==="image"?picked:null;
+      const settings={renderer:model.id,prompt:prompt.value.trim(),aspect:aspect.value,length:Number(duration.value),
+        negative_prompt:negative.value,place:connected?"insert":placement.value,framing:"contain",
+        after:connected?continuation.clip?.id||null:active()?.track==="video"?selected:null};
+      if(type.value==="motion")settings.prompt="Single unbroken shot. "+(camera.selectedIndex<8?camera.value+". ":"")+settings.prompt;
+      if(connected||type.value==="image"){
+        if(!qualified(model,type.value))throw new Error("Select an image-conditioned model first.");
+        if(frame){
+          if(!frameReady)throw new Error("Wait for the frame preview or retry extraction.");
+          if(!adaptation.hidden&&!consent.checked){
+            consent.focus();throw new Error("Confirm Fit entire frame to use this resolution.");
+          }
+          settings.continue_from=frame.job.id;
+          settings.endpoint=frame.point==="first"?"first":"last";
+          settings.handoff={point:connected?frame.point:"playhead",index:frame.index,local:frame.local,convert:consent.checked};
+          if(!connected)settings.after=frame.clip.id;
+        }else{
+          if(connected&&endpoint.value!=="replace"||!ref.get()?.id)throw new Error("Choose a visible frame or reference image first.");
+          settings.reference=ref.get().id;settings.fit=ref.fit();
+        }
+        if(connected){
+          settings.title=settings.prompt.slice(0,70);
+          settings.prompt=(motion.selectedIndex?motion.value:"Continue at the same speed and heading")+
+            ". Preserve scene geometry, horizon, lighting and color. "+settings.prompt;
+        }
       }
-      if (type.value === "next" && continuity.value !== "independent") {
-        const directions = {continuous:"Continue at the same speed and heading. Preserve horizon, light and color.",
-          angle:"New cinematic angle on the same environment.",story:"Preserve characters, visual style and setting as the story progresses."};
-        settings.prompt = directions[continuity.value] + " " + settings.prompt;
-        settings.continue_from = continuation.job.id;
-        settings.endpoint = endpoint.value;
-      }
-      if (seed.value) settings.seed = Number(seed.value);
-      if (steps.value) settings.steps = Number(steps.value);
-      if (settings.place==="insert" && !project().timeline && doc().clips.length) {
-        project().timeline=clone(doc()); changed();
-      }
+      if(seed.value)settings.seed=Number(seed.value);
+      if(steps.value)settings.steps=Number(steps.value);
+      if(settings.place==="insert"&&!project().timeline&&doc().clips.length){project().timeline=clone(doc());changed();}
       await save();
-      const p = project();
+      const p=project();
       const accepted=await post("jobs",{...settings,project_id:p.id,version:p.version});
       if(settings.place==="insert")pendingInserts.add(accepted.id);
       announce("Queued on this workspace. Review progress in Queue.");
@@ -401,7 +509,7 @@
     function reference(image) {
       const candidate = models.find(m=>m.image_conditioning);
       if (!candidate) return announce("Image conditioning is unavailable on this configuration.",true);
-      selector.value = candidate.id; chooseModel("image"); ref.set(image); pane("Generate");
+      selector.value = candidate.id; chooseModel("image"); picked=null;ref.set(image); generationType(); pane("Generate");
     }
     function legacy(p) {
       const fps = p.canvas.fps || caps.fps;
@@ -430,7 +538,7 @@
       if (projectKey !== key) {
         if (!(typeof projectKey === "object" && projectKey?.id === p.id && p.id)) {
           undo.length = redo.length = 0; selected = continuation = clipboard = null; tick = 0; pause();
-          scroll.scrollLeft = 0;
+          picked=null;ref.set(null);prompt.value="";scroll.scrollLeft = 0;
           chooseModel(undefined,p.canvas.aspect);
         }
         projectKey = key;
@@ -524,7 +632,7 @@
     function add(job, at) {
       remember(job);
       const duration = Math.max(1, Math.round(job.output.frames*fps()/job.output.fps));
-      insert({id:uid(),asset:job.id,track:"video",at:at??Math.max(0,...doc().clips.filter(c=>c.track==="video").map(end)),duration});
+      insert({id:uid(),asset:job.id,track:"video",framing:"contain",at:at??Math.max(0,...doc().clips.filter(c=>c.track==="video").map(end)),duration});
     }
     function addText(track) {
       insert({id:uid(),track,text:track==="title"?"Your title":"Caption",at:tick,duration:fps()*2,y:track==="title"?50:85});
@@ -640,7 +748,9 @@
       number(fades,"Fade in · frames","fadeIn",c.fadeIn||0,0,c.duration);
       number(fades,"Fade out · frames","fadeOut",c.fadeOut||0,0,c.duration);
       if (job) {
+        if(job.output.last_frame_url)command(selection,"Continue this shot",()=>next(job,c),"primary");
         make("strong",selection,"",job.settings.title);
+        make("small",selection,"",(job.kind==="video"?"Native "+dims(nativeSize(job))+" · ":"")+"Media "+dims(visibleSize(job))+" · Project "+canvas.width+" × "+canvas.height);
         make("small",selection,"",[job.settings.renderer,job.output.width+" × "+job.output.height,job.output.fps+" fps",
           job.settings.seed != null ? "Seed "+job.settings.seed : ""].filter(Boolean).join(" · "));
         if (job.settings.prompt) {
@@ -650,7 +760,7 @@
             chooseModel("text",job.settings.aspect,job.settings.length); prompt.value=job.settings.prompt; pane("Generate");
           });
         }
-        if (job.output.last_frame_url) command(selection,"Generate next scene",()=>next(job,c));
+
       } else if (c.file) make("small",selection,"",c.file);
     }
     const px = t => t*zoom/fps();
@@ -840,6 +950,7 @@
       playhead.style.left=100+px(tick)+"px";
       empty.hidden=!!max();
       nextBtn.hidden=!assets.get(monitorClip()?.asset)?.output.last_frame_url;
+      if(!fromTimeline.hidden)for(const control of fromTimeline.children)if(control!==resetFrame)control.hidden=nextBtn.hidden;
       const now=Math.min(tick,Math.max(0,max()-1));
       const W=canvas.width,H=canvas.height;
       ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
@@ -886,7 +997,7 @@
         const w=p.videoWidth||p.naturalWidth,h=p.videoHeight||p.naturalHeight;
         if(!w||!h) continue;
         const scale=(c.scale??100)/100;
-        const factor=job?Math.max(W/w,H/h)*scale:Math.min(1,W*scale/w,H/h);
+        const factor=job?(c.framing==="contain"?Math.min:Math.max)(W/w,H/h)*scale:Math.min(1,W*scale/w,H/h);
         ctx.save();
         if(job){ctx.beginPath();ctx.rect(x-W*scale/2,y-H*scale/2,W*scale,H*scale);ctx.clip();}
         ctx.drawImage(p,x-w*factor/2,y-h*factor/2,w*factor,h*factor);ctx.restore();
@@ -986,7 +1097,7 @@
         if(active()?.asset)command(box,"Replace selected",()=>edit((d,c)=>{
           c.asset=job.id;c.speed=1;c.offset=0;c.duration=Math.min(c.duration,Math.round(o.frames*fps()/o.fps));
         }));
-        if(o.last_frame_url)command(box,"Generate next scene",()=>next(job));
+        if(o.last_frame_url)command(box,"Continue this shot",()=>next(job));
       }
       for(const file of files.values()) {
         const audio=fileAudio.test(file.name),video=fileVideo.test(file.name);

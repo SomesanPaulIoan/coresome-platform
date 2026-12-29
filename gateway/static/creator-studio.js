@@ -182,7 +182,7 @@
 
     const get = (path) => request(prefix + path);
     const safeMedia = (path) => typeof path === "string" &&
-      /^api\/creator\/media\/[a-f0-9-]{36}\/(video|start-frame|last-frame|reference|prepared|srt|vtt)$/.test(path);
+      /^api\/creator\/media\/[a-f0-9-]{36}\/(video|start-frame|last-frame|frame-[0-9]{1,9}|reference|prepared|srt|vtt)$/.test(path);
 
     function media(path, download) {
       return safeMedia(path) ? base + "/proxy/" + path + (download ? "?download=1" : "") : "";
@@ -376,7 +376,10 @@
       const summary = node("figcaption", "Drop a PNG, JPEG or WebP here.", "note");
       const figure = node("figure");
       figure.append(image, summary);
-      const note = node("p", "To use a generated image from another instance, download it from its Outputs and choose it here.", "note creator-reference-note");
+      const note = node("p", "", "note creator-reference-note");
+      const compact = root.classList.contains("cut-ref");
+      input.hidden = true;
+      input.setAttribute("aria-label","Choose or replace image");
       const progress = node("progress");
       progress.max = 100;
       progress.setAttribute("aria-label", "Reference upload progress");
@@ -387,8 +390,10 @@
         set(null);
         change(null, fit.value);
       });
-      const choose = label("Choose or replace image", input);
-      drop.append(figure, choose, progress, note, fitLabel, remove);
+      const choose = button("Upload image",()=>input.click());
+      const actions = node("div",undefined,"cut-actions");
+      actions.append(choose,remove);
+      drop.append(figure,input,actions,progress,fitLabel,note);
       const category = node("select");
       for (const [value, name] of [["general", "General reference"], ["character", "Character"], ["product", "Product"],
         ["environment", "Environment"], ["style", "Visual style"], ["frame", "Generated frame"]]) {
@@ -397,7 +402,7 @@
       const library = node("select");
       library.append(option("", "Choose a saved reference"));
       const libraryLabel = label("Workspace references", library);
-      const refresh = button("Load references", async () => {
+      const refresh = button(compact?"Saved images":"Load references", async () => {
         try {
           const result = await get("references");
           library.replaceChildren(option("", "Choose a saved reference"),
@@ -421,14 +426,18 @@
       });
       if (managedProjects) {
         show(libraryLabel, false);
-        drop.append(label("New reference category", category), refresh, libraryLabel);
+        if(compact)actions.insertBefore(refresh,remove);
+        else drop.append(label("New reference category", category),refresh);
+        drop.append(libraryLabel);
       }
       root.append(drop);
       let stored = null;
       let objectUrl = "";
       let busy = false;
 
-      function set(ref, framing = "crop") {
+      function set(ref, framing = compact ? "fit" : "crop") {
+        choose.textContent=ref?"Replace":"Upload image";
+        drop.classList.toggle("has-image",Boolean(ref));
         stored = ref;
         fit.value = framing;
         if (objectUrl) URL.revokeObjectURL(objectUrl);
@@ -445,9 +454,8 @@
         show(fitLabel, Boolean(ref));
         show(remove, Boolean(ref));
         show(progress, false);
-        note.textContent = ref
-          ? "Framing matches the native canvas. The aspect preset may crop the exported video separately."
-          : "To use a FLUX image from another instance, download it from its Outputs and choose it here.";
+        note.textContent=ref&&fit.value==="crop"?"Crop to fill can remove the edges of your image.":"";
+        show(note,Boolean(note.textContent));
       }
 
       async function fromFile(file) {
@@ -460,7 +468,7 @@
         const previousFit = fit.value;
         busy = true;
         remove.disabled = true;
-        input.disabled = true;
+        input.disabled = choose.disabled = library.disabled = refresh.disabled = true;
         if (objectUrl) URL.revokeObjectURL(objectUrl);
         objectUrl = URL.createObjectURL(file);
         image.src = objectUrl;
@@ -489,14 +497,17 @@
         } finally {
           busy = false;
           remove.disabled = false;
-          input.disabled = false;
+          input.disabled = choose.disabled = library.disabled = refresh.disabled = false;
           image.onload = null;
         }
       }
 
       set(null);
       input.addEventListener("change", () => void fromFile(input.files[0]));
-      fit.addEventListener("change", () => change(stored, fit.value));
+      fit.addEventListener("change", () => {
+        set(stored,fit.value);
+        change(stored,fit.value);
+      });
       for (const event of ["dragenter", "dragover"]) drop.addEventListener(event, (e) => {
         e.preventDefault();
         drop.classList.add("dragging");
@@ -557,7 +568,7 @@
       download.download = output.filename;
       const actions = [download];
       if (editor && job.kind === "video") {
-        actions.push(button("Add to timeline", () => editor.add(job)), button("Generate next scene", () => editor.next(job)));
+        actions.push(button("Add to timeline", () => editor.add(job)), button("Continue this shot", () => editor.next(job)));
       }
       if (!editor && !imageConditioning && job.kind === "video") {
         const help = node("details", undefined, "creator-continuity");

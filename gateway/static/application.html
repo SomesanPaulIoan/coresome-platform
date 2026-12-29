@@ -600,7 +600,39 @@
       .cut-room .cut-inspector .cut-fields {gap:7px}
     }
     @media(prefers-reduced-motion:reduce) {.cut * {transition:none!important;animation:none!important}}
-  </style>
+      /* Frame and image tools are sized to the panel, including keyboard resizing. */
+    .creator-reference {grid-template-columns:minmax(0,1fr);gap:8px;align-items:stretch}
+    .creator-reference :is(input,select,button,figure),.cut-room :is(input,select,textarea,label,details,figure) {min-width:0;max-width:100%}
+    .creator-reference figure {justify-content:center;text-align:center;padding:6px 0}
+    .creator-reference.has-image figure {flex-direction:column;gap:6px;padding:0}
+    .creator-reference.has-image img {max-width:100%;height:100px;border-radius:6px}
+    .creator-reference figure figcaption {overflow-wrap:break-word;line-height:1.45}
+    .creator-reference .note {margin:0;font-size:12px}
+    .cut-actions {display:flex;flex-wrap:wrap;gap:6px}
+    .cut-actions button {flex:1 1 88px;padding:6px 8px;line-height:1.25}
+    .cut-ref>.cut-actions {margin-top:7px}
+    .cut-generate {gap:10px;padding-bottom:0}
+    .cut-room .cut-left .cut-generate button {overflow-wrap:normal}
+    .cut-generate :is(select,input,textarea) {width:100%;text-overflow:ellipsis}
+    .cut-generate label {gap:4px}
+    .cut-handoff,.cut-adapt {display:grid;gap:9px;padding:10px;background:var(--soft);border:1px solid var(--border);border-radius:9px}
+    .cut-adapt {border-left:3px solid var(--blue);font-size:12px;line-height:1.5}
+    .cut-adapt p {margin:0}
+    .cut-adapt input {flex-shrink:0}
+    .cut-source {display:flex;align-items:center;gap:10px;min-width:0}
+    .cut-source>div {min-width:0}
+    .cut-source img {width:36%;height:58px;object-fit:contain;background:#090e18;border-radius:5px}
+    .cut-source strong {display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;line-height:1.35;font-size:12px}
+    .cut-source small {display:block;margin-top:3px;font-size:11px}
+    .cut-submit {position:sticky;bottom:0;background:var(--surface);padding:10px 0;border-top:1px solid var(--border);z-index:1}
+    .cut-submit button {width:100%;min-height:36px}
+    .cut-left {scroll-padding-bottom:62px}
+    .cut-room .cut-generate textarea {min-height:78px}
+    .cut-room :is(.cut-inspector,.cut-left) :is(input,select,textarea,button,summary):focus-visible {outline:2px solid var(--blue);outline-offset:2px}
+    .cut-room .cut-fields small {line-height:1.45}
+    .cut-room .cut-inspector :is(p,strong,small) {overflow-wrap:anywhere}
+    @media(pointer:coarse){.cut-actions button,.cut-submit button {min-height:44px}}
+</style>
 </head>
 <body>
   <header>

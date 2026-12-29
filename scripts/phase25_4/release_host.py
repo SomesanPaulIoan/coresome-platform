@@ -31,7 +31,7 @@ def prepare(directory, rig, remote, commit):
         raise RuntimeError("Host archive differs from the accepted release")
     names = (*FILES, "coresome/__init__.py")
     before = {n: digest(source / n) for n in names}
-    version = "0.4.61-continuation-" + rig
+    version = "0.4.63-continuation-" + rig
     for name in FILES:
         if (source / name).read_bytes() != agent.rollout.git_file("029eda1a6f6878fc2843411c915f847587c4f532", name):
             raise RuntimeError("Unexpected baseline for " + name)
