@@ -572,6 +572,8 @@
       if (projectKey !== key) {
         if (!(typeof projectKey === "object" && projectKey?.id === p.id && p.id)) {
           undo.length = redo.length = 0; selected = continuation = clipboard = null; tick = 0; pause();
+          for(const id of players.keys())release(id);
+          ctx.clearRect(0,0,canvas.width,canvas.height);
           picked=null;ref.set(null);prompt.value="";scroll.scrollLeft = 0;
           chooseModel(undefined,p.canvas.aspect);
         }
@@ -582,13 +584,14 @@
       draft = p.timeline || legacy(p);
       const preset = caps.presets.find(row=>row.id === p.canvas.aspect) || caps.presets[0];
       const width = p.canvas.output_width || preset.output[0], height = p.canvas.output_height || preset.output[1];
-      canvas.width = width; canvas.height = height;
+      if(canvas.width!==width)canvas.width=width;
+      if(canvas.height!==height)canvas.height=height;
       const arrived=doc().clips.find(c=>pendingInserts.has(c.asset));
       if(arrived) {
         const submitted=pendingInserts.get(arrived.asset);
         pendingInserts.delete(arrived.asset);
         selected=arrived.id;
-        tick=arrived.at;
+        pause();tick=arrived.at;
         // Stay in conditioned mode after success. Never steal focus, submit
         // another job or overwrite a draft started during a long generation.
         if(type.value==="next" && submitted?.source===continuation && submitted?.revision===formRevision)
@@ -625,7 +628,7 @@
     }
     function history(from,to) {
       if (!from.length || project().archived_at) return;
-      to.push(clone(doc())); apply(from.pop());
+      pause();to.push(clone(doc())); apply(from.pop());
     }
     function apply(next) {
       project().timeline = draft = next;
@@ -968,42 +971,187 @@
       seek(fromClient(e.clientX));
       ruler.onpointermove=event=>{if(event.buttons)seek(fromClient(event.clientX));};
     };
-    const players=new Map();
+    // Keep an independent decoder for each placement, including two trims of
+    // the same take. Only the active layers and a bounded lookahead own media.
+    const players=new Map(),presented=new WeakMap();
+    const buffer=make("div",previewFrame,"cut-empty cut-buffer");
+    buffer.setAttribute("role","status");
+    Object.assign(buffer.style,{background:"#101621ed",color:"white",borderRadius:"8px",pointerEvents:"none"});
+    buffer.hidden=true;
+    let animation;
+    function status(message="") {
+      if(buffer.textContent!==message)buffer.textContent=message;
+      buffer.hidden=!message;
+    }
+    function release(id) {
+      const p=players.get(id);
+      players.delete(id);
+      const frame=presented.get(p);
+      if(frame)p.cancelVideoFrameCallback(frame.callback);
+      p.onloadedmetadata=p.onloadeddata=p.oncanplay=p.onseeked=p.onload=p.onerror=null;
+      p.pause?.();
+      p.removeAttribute("src");
+      // Abort outstanding transfers. An idle, detached video has no listeners
+      // or owners left. Forcing load() on it synchronously tears down the old
+      // decoder on the media thread that needs to present the incoming frame.
+      if(!playing||!p.videoWidth||p.networkState===p.NETWORK_LOADING)p.load?.();
+    }
     function pause() {
-      playing=false; playBtn.textContent="Play";
+      cancelAnimationFrame(animation);
+      playing=false;
+      startTime=undefined;
+      playBtn.textContent="Play";
       for(const p of players.values()) p.pause?.();
+      status();
     }
     function seek(frame) { pause();tick=clamp(Math.round(frame),0,max());draw(); }
     function toggle() {
       if(playing) return pause();
       if(!max()) return;
       if(tick>=max()) tick=0;
-      startTime=performance.now()-1000*tick/fps();
+      cancelAnimationFrame(animation);
+      for(const [id,p] of players)if(p.error||p.dataset.failed)release(id);
       playing=true;playBtn.textContent="Pause";loop();
     }
     function loop() {
-      if(!playing) return;
-      tick=Math.min(max(),Math.floor((performance.now()-startTime)*fps()/1000));
+      if(!playing)return;
+      if(startTime!==undefined)tick=Math.min(max(),Math.floor((performance.now()-startTime)*fps()/1000));
+      if(tick>=max()){pause();positionHead();return;}
       draw();
-      if(tick>=max()) return pause();
-      requestAnimationFrame(loop);
+      if(playing)animation=requestAnimationFrame(loop);
+    }
+    function refreshStill() {
+      if(playing)return;
+      cancelAnimationFrame(animation);
+      animation=requestAnimationFrame(()=>{if(!playing)draw();});
+    }
+    function player(c) {
+      const job=assets.get(c.asset);
+      const url=c.asset?job&&media(job.output.url):inputUrl(c.file);
+      let p=players.get(c.id);
+      if(p&&p.dataset.url!==url){release(c.id);p=null;}
+      if(p||!url)return p;
+      p=node(job?"video":sound(c.track)?"audio":"img");
+      p.dataset.url=url;p.muted=!!job;p.playsInline=true;p.preload="auto";
+      p.onloadedmetadata=p.onloadeddata=p.oncanplay=p.onseeked=p.onload=refreshStill;
+      p.onerror=()=>{p.dataset.failed="true";refreshStill();};
+      players.set(c.id,p);
+      p.src=url;
+      if(job&&p.requestVideoFrameCallback) {
+        const frame={};
+        presented.set(p,frame);
+        const mark=(_,data)=>{
+          if(players.get(c.id)!==p)return;
+          frame.time=data.mediaTime;
+          frame.callback=p.requestVideoFrameCallback(mark);
+        };
+        frame.callback=p.requestVideoFrameCallback(mark);
+      }
+      return p;
+    }
+    // A native decoder can advance just before the next animation callback.
+    // Once the last allowed sample has been presented, stop only that muted
+    // decoder. The project clock still owns the cut, the other layers and audio.
+    function atTrim(c,p,frame) {
+      if(!playing||!c.asset||frame!==end(c)-1||c.speed===0)return false;
+      const {fps:rate,frames}=assets.get(c.asset).output;
+      const out=Math.min(frames,Math.ceil((c.offset||0)+c.duration*(c.speed??1)*rate/fps()));
+      return Math.round(presented.get(p)?.time*rate)===out-1;
+    }
+    function prepare(c,p,frame,upcoming=false) {
+      if(!p.play)return p.complete&&p.naturalWidth>0;
+      if(p.readyState<1||p.seeking)return false;
+      if(!upcoming&&p.readyState>=2&&atTrim(c,p,frame)) {
+        if(!p.paused)p.pause();
+        return true;
+      }
+      const rate=assets.get(c.asset)?.output.fps||fps();
+      let target=timeOf(c,frame,fps(),rate);
+      const offset=(c.offset||0)/rate;
+      if(c.loop&&p.duration>offset)target=offset+(target-offset)%(p.duration-offset);
+      // The audio file may be shorter than its non-looping timeline region.
+      if(sound(c.track)&&target>=p.duration){p.pause();return true;}
+      // A paused or cued shot must have completed the exact source seek.
+      // Running clocks can differ by one timeline tick plus a display refresh.
+      const tolerance=upcoming||p.paused||p.playbackRate===0 ? .002 : (1/fps()+.035)*(c.speed||1);
+      if(Math.abs(p.currentTime-target)>tolerance && target<p.duration) {
+        const sample=presented.get(p);
+        if(sample)sample.time=undefined;
+        p.currentTime=target;
+        return false;
+      }
+      if(c.asset&&(!p.videoWidth||!p.videoHeight))return false;
+      if(p.readyState<2)return false;
+      if(!playing||c.speed===0||p.readyState>=3||p.duration-target<=1/rate)return true;
+      // WebKit can stay at HAVE_CURRENT_DATA after a paused seek until play().
+      // A decoded frame and buffered continuation are sufficient to resume.
+      const ranges=p.buffered;
+      for(let i=0;i<ranges.length;i++)
+        if(ranges.start(i)<=target&&ranges.end(i)>=target+1/rate)return true;
+      return false;
+    }
+    function cue(c,warm) {
+      const p=player(c);
+      if(!p||p.error||p.dataset.failed||!prepare(c,p,c.at,true))return;
+      if(!warm||!c.asset||c.speed===0||!p.paused||p.dataset.cold)return;
+      // Prime the muted playback pipeline at the trim without advancing it.
+      // Engines without zero-rate playback keep the decoded, paused frame.
+      try {
+        p.playbackRate=0;
+        if(p.playbackRate===0)void p.play().catch(()=>{p.dataset.cold="true";});
+        else p.dataset.cold="true";
+      } catch {p.dataset.cold="true";}
+    }
+    function schedule(now) {
+      const solo=Object.entries(doc().tracks).some(([k,p])=>sound(k)&&p.solo);
+      const eligible=doc().clips.filter(c=>now<end(c)&&!doc().tracks[c.track]?.muted&&
+        (!sound(c.track)||!solo||doc().tracks[c.track]?.solo));
+      const visible=eligible.filter(c=>c.at<=now).sort((a,b)=>
+        Object.keys(tracks).indexOf(a.track)-Object.keys(tracks).indexOf(b.track)||a.at-b.at);
+      const future=eligible.filter(c=>c.at>now&&!c.text).sort((a,b)=>a.at-b.at);
+      const next=[...future.filter(c=>c.track==="video").slice(0,2),
+        ...future.filter(c=>c.track==="overlay").slice(0,1),...future.filter(c=>sound(c.track)).slice(0,2)];
+      const keep=new Set([...visible,...next].map(c=>c.id));
+      for(const id of players.keys())if(!keep.has(id))release(id);
+      let ready=true,failed=false;
+      for(const c of visible) {
+        if(c.text)continue;
+        const p=player(c);
+        if(!p||p.error||p.dataset.failed)failed=true;
+        else if(!prepare(c,p,now)&&(playing||!sound(c.track)))ready=false;
+      }
+      for(const c of next)cue(c,playing&&ready&&!failed);
+      if(failed) {
+        pause();
+        status("Preview unavailable. Check the media in this workspace and press Play to retry.");
+        return;
+      }
+      if(!ready) {
+        // Freeze transport at the pending edit before touching the canvas.
+        for(const p of players.values())if(p.paused===false)p.pause();
+        startTime=undefined;
+        status("Buffering preview…");
+        return;
+      }
+      if(!buffer.hidden)status();
+      return visible;
+    }
+    function positionHead() {
+      timecode.textContent=clock(tick/fps())+" / "+clock(max()/fps());
+      playhead.style.left=100+px(tick)+"px";
     }
     function draw() {
       if(!doc()) return;
-      timecode.textContent=clock(tick/fps())+" / "+clock(max()/fps());
-      playhead.style.left=100+px(tick)+"px";
+      positionHead();
       empty.hidden=!!max();
       nextBtn.hidden=!assets.get(monitorClip()?.asset)?.output.last_frame_url;
       if(!fromTimeline.hidden)for(const control of fromTimeline.children)if(control!==resetFrame)control.hidden=nextBtn.hidden;
       const now=Math.min(tick,Math.max(0,max()-1));
+      const visible=schedule(now);
+      if(!visible)return;
+      if(playing&&startTime===undefined)startTime=performance.now()-1000*tick/fps();
       const W=canvas.width,H=canvas.height;
       ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
-      const solo=Object.entries(doc().tracks).some(([k,p])=>sound(k)&&p.solo);
-      const visible=doc().clips.filter(c=>now>=c.at&&now<end(c)&&!doc().tracks[c.track]?.muted&&
-        (!sound(c.track)||!solo||doc().tracks[c.track]?.solo)).sort((a,b)=>Object.keys(tracks).indexOf(a.track)-Object.keys(tracks).indexOf(b.track)||a.at-b.at);
-      for(const [id,p] of players) if(!visible.some(c=>c.id===id)) {
-        p.pause?.();p.onloadeddata=p.onseeked=p.onload=null;p.removeAttribute("src");p.load?.();players.delete(id);
-      }
       for(const c of visible) {
         let opacity=c.opacity??1;
         for(const [fade,position] of [[c.fadeIn,now-c.at],[c.fadeOut,end(c)-now],[c.dissolve,now-c.at]]) if(fade) opacity*=Math.min(1,position/fade);
@@ -1017,29 +1165,20 @@
           lines.forEach((text,i)=>{const y0=y+(i-(lines.length-1)/2)*(size+4);ctx.strokeText(text,x,y0);ctx.fillText(text,x,y0);});
           continue;
         }
-        const job=assets.get(c.asset);
-        if(c.asset&&!job) continue;
-        const url=job?media(job.output.url):inputUrl(c.file);
-        let p=players.get(c.id);
-        if(!p||p.dataset.url!==url) {
-          p?.pause?.();p=node(job?"video":sound(c.track)?"audio":"img");
-          p.dataset.url=url;p.muted=!!job;p.playsInline=true;p.preload="auto";
-          p.onloadeddata=p.onseeked=p.onload=()=>{if(!playing)draw();};
-          p.onerror=()=>{detail.textContent="Preview unavailable. Check the original media in this workspace.";};
-          p.src=url;players.set(c.id,p);
-        }
+        const job=assets.get(c.asset),p=players.get(c.id);
         if(p.play) {
-          let target=timeOf(c,now,fps(),job?.output.fps||fps());
-          if(c.loop && p.duration && p.duration>c.offset/fps()) target=c.offset/fps()+(target-c.offset/fps())%(p.duration-c.offset/fps());
-          if(p.readyState>=1 && !p.seeking && target<p.duration && Math.abs(p.currentTime-target)>(playing?.12:.002)) p.currentTime=target;
+          // Promote only after all layers are ready, in the same paint as the cut.
+          if(p.playbackRate!==(c.speed||1))p.playbackRate=c.speed||1;
           if(sound(c.track)) p.volume=Math.min(1,(c.gain??1)*(doc().tracks[c.track]?.gain??1)*opacity);
-          p.playbackRate=c.speed||1;
-          if(playing&&p.paused&&c.speed!==0&&(!p.ended||c.loop)) void p.play().catch(()=>{});
-          if(!playing||c.speed===0) p.pause();
-          if(!job||p.readyState<2) continue;
+          if(playing&&p.paused&&c.speed!==0&&!atTrim(c,p,now)&&(!p.ended||c.loop)&&
+              (job||c.loop||timeOf(c,now,fps(),fps())<p.duration)) {
+            void p.play().catch(error=>{
+              if(players.get(c.id)===p&&error.name!=="AbortError"){p.dataset.failed="true";refreshStill();}
+            });
+          }
+          if(!job)continue;
         }
         const w=p.videoWidth||p.naturalWidth,h=p.videoHeight||p.naturalHeight;
-        if(!w||!h) continue;
         const scale=(c.scale??100)/100;
         const factor=job?(c.framing==="contain"?Math.min:Math.max)(W/w,H/h)*scale:Math.min(1,W*scale/w,H/h);
         ctx.save();
