@@ -24,3 +24,14 @@ The author repositories' LFS metadata matched both downloaded files and full loc
 ## Dependency and distribution boundary
 
 Use the existing signed workspace libraries. The CPU lab used a separate private environment. No fleet package or lockfile changed. [PyTorch](https://github.com/pytorch/pytorch/blob/main/LICENSE) includes BSD-style terms and bundled third-party notices. [Safetensors](https://github.com/huggingface/safetensors/blob/main/LICENSE) uses Apache 2.0, [NumPy](https://github.com/numpy/numpy/blob/main/LICENSE.txt) uses BSD terms, [Pillow](https://github.com/python-pillow/Pillow/blob/main/LICENSE) uses HPND-style terms and [PyAV](https://github.com/PyAV-Org/PyAV/blob/master/LICENSE.txt) uses BSD terms. Retain the applicable notices on redistribution. [FFmpeg](https://ffmpeg.org/legal.html) licensing depends on build options. The existing libx264-enabled path needs GPL or applicable commercial terms reviewed on the exact build, along with H.264 and AAC patent obligations. No codec or CUDA binaries are repackaged here. Before commercial activation reconcile the actual image SBOM, CUDA and driver terms, codec build, attribution delivery and upstream data review. No claim of independent legal clearance is made.
+
+## Additional controlled comparisons
+
+Philip Hofmann's [4× SPAN pretrains](https://huggingface.co/Phips/4xSPAN_pretrains/blob/e831aeca4b8baa5de427616c74c3f562a420c8cf/README.md) identify both weights as [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The same author credit, source, license and modification notice apply. The card identifies NomosUni as training data. No independent dataset clearance is implied. Both were used unmodified with the local FP32 inference implementation. The author safetensors files match LFS sizes and SHA-256 at revision `e831aeca4b8baa5de427616c74c3f562a420c8cf`.
+
+| CPU experiment only | Bytes | SHA-256 |
+| --- | ---: | --- |
+| 4xpix_span_pretrain.safetensors | 8,965,812 | 5b654da0254c5e28196de2c660460a5b167d48aa5289e47345e209f6f8a8333c |
+| 4xmssim_span_pretrain.safetensors | 8,965,812 | e0468355ee34977c73394d3068a98703aa9601e51f2ded6569f371b17d64fe68 |
+
+An initial experiment reused the NomosUni input normalization and returned grossly inaccurate samples. Inspection of the tensors and the [reference implementation](https://github.com/neosr-project/neosr/blob/master/neosr/archs/span_arch.py) identified the explicit `no_norm` marker on both pretrains. The corrected test requires that marker and uses the original 0–1 pixels. Neither pretrain is enrolled for runtime use. The [corrected results](evidence/phase27/texture.json) do not justify substituting one into the release. No third-party training package was installed.

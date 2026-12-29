@@ -1,0 +1,204 @@
+{
+  "frames_per_shot": 8,
+  "start_frame": 8,
+  "shots": {
+    "ridge_1": {
+      "lanczos": {
+        "psnr_db": 34.3132,
+        "delta_mae": 0.9017
+      },
+      "span": {
+        "psnr_db": 32.7121,
+        "delta_mae": 1.1594
+      },
+      "pixel": {
+        "psnr_db": 33.028,
+        "delta_mae": 1.0186
+      },
+      "mssim": {
+        "psnr_db": 31.1435,
+        "delta_mae": 1.1757
+      }
+    },
+    "ridge_2": {
+      "lanczos": {
+        "psnr_db": 33.7829,
+        "delta_mae": 1.9113
+      },
+      "span": {
+        "psnr_db": 32.1292,
+        "delta_mae": 2.1324
+      },
+      "pixel": {
+        "psnr_db": 32.0275,
+        "delta_mae": 2.2206
+      },
+      "mssim": {
+        "psnr_db": 30.57,
+        "delta_mae": 2.4485
+      }
+    },
+    "ridge_3": {
+      "lanczos": {
+        "psnr_db": 36.1805,
+        "delta_mae": 1.7047
+      },
+      "span": {
+        "psnr_db": 33.7169,
+        "delta_mae": 2.0499
+      },
+      "pixel": {
+        "psnr_db": 34.4731,
+        "delta_mae": 1.9221
+      },
+      "mssim": {
+        "psnr_db": 32.533,
+        "delta_mae": 2.0951
+      }
+    },
+    "ridge_4": {
+      "lanczos": {
+        "psnr_db": 36.6329,
+        "delta_mae": 1.2677
+      },
+      "span": {
+        "psnr_db": 33.7841,
+        "delta_mae": 1.5631
+      },
+      "pixel": {
+        "psnr_db": 34.6857,
+        "delta_mae": 1.4111
+      },
+      "mssim": {
+        "psnr_db": 32.8204,
+        "delta_mae": 1.5013
+      }
+    },
+    "ridge_5": {
+      "lanczos": {
+        "psnr_db": 35.7417,
+        "delta_mae": 1.8374
+      },
+      "span": {
+        "psnr_db": 33.2169,
+        "delta_mae": 2.0967
+      },
+      "pixel": {
+        "psnr_db": 33.9586,
+        "delta_mae": 1.9785
+      },
+      "mssim": {
+        "psnr_db": 32.4243,
+        "delta_mae": 2.1404
+      }
+    },
+    "ridge_6": {
+      "lanczos": {
+        "psnr_db": 35.5236,
+        "delta_mae": 1.5919
+      },
+      "span": {
+        "psnr_db": 33.2135,
+        "delta_mae": 1.9034
+      },
+      "pixel": {
+        "psnr_db": 33.8226,
+        "delta_mae": 1.7367
+      },
+      "mssim": {
+        "psnr_db": 32.3311,
+        "delta_mae": 1.8717
+      }
+    },
+    "coast_1": {
+      "lanczos": {
+        "psnr_db": 28.5831,
+        "delta_mae": 0.6407
+      },
+      "span": {
+        "psnr_db": 27.4621,
+        "delta_mae": 0.8955
+      },
+      "pixel": {
+        "psnr_db": 27.7748,
+        "delta_mae": 0.7267
+      },
+      "mssim": {
+        "psnr_db": 27.0026,
+        "delta_mae": 0.8188
+      }
+    },
+    "coast_3": {
+      "lanczos": {
+        "psnr_db": 35.3541,
+        "delta_mae": 1.7415
+      },
+      "span": {
+        "psnr_db": 30.9162,
+        "delta_mae": 2.3903
+      },
+      "pixel": {
+        "psnr_db": 30.9989,
+        "delta_mae": 2.4387
+      },
+      "mssim": {
+        "psnr_db": 30.1748,
+        "delta_mae": 2.3226
+      }
+    },
+    "coast_5": {
+      "lanczos": {
+        "psnr_db": 30.3236,
+        "delta_mae": 3.7809
+      },
+      "span": {
+        "psnr_db": 28.859,
+        "delta_mae": 3.9111
+      },
+      "pixel": {
+        "psnr_db": 28.9789,
+        "delta_mae": 4.184
+      },
+      "mssim": {
+        "psnr_db": 28.2009,
+        "delta_mae": 4.4022
+      }
+    },
+    "coast_7": {
+      "lanczos": {
+        "psnr_db": 31.0969,
+        "delta_mae": 3.5573
+      },
+      "span": {
+        "psnr_db": 30.5216,
+        "delta_mae": 4.2361
+      },
+      "pixel": {
+        "psnr_db": 30.7758,
+        "delta_mae": 3.9206
+      },
+      "mssim": {
+        "psnr_db": 30.5124,
+        "delta_mae": 4.1114
+      }
+    },
+    "coast_9": {
+      "lanczos": {
+        "psnr_db": 25.38,
+        "delta_mae": 6.8033
+      },
+      "span": {
+        "psnr_db": 24.5798,
+        "delta_mae": 6.994
+      },
+      "pixel": {
+        "psnr_db": 25.2787,
+        "delta_mae": 6.8606
+      },
+      "mssim": {
+        "psnr_db": 24.9555,
+        "delta_mae": 6.9477
+      }
+    }
+  }
+}

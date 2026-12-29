@@ -49,12 +49,12 @@ def fuse_span(state):
     return result
 
 
-def span4(x, weights):
+def span4(x, weights, *, normalize=True):
     import torch
     from torch.nn import functional as f
     def conv(tensor, name, pad=1):
         return f.conv2d(tensor, weights[name+".weight"], weights[name+".bias"], padding=pad)
-    centered = (x - x.new_tensor([.4488, .4371, .4040]).view(1, 3, 1, 1)) * 255
+    centered = (x - x.new_tensor([.4488, .4371, .4040]).view(1, 3, 1, 1)) * 255 if normalize else x
     stem = current = conv(centered, "conv_1")
     for block in range(1, 7):
         name = f"block_{block}.c"

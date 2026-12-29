@@ -32,3 +32,16 @@ At one second, magnified views show a cleaner snow crest and more distinct ridge
 The [held-out test](evidence/phase27/orders.json) predicted frames 1, 19 and 37 of the first take from neighboring frames. At native size, RIFE improved PSNR by 6.742, 7.585 and 4.706 dB over holding the preceding frame. On inputs reduced to 208 × 117, scaling both inputs before interpolating improved PSNR by 0.214, 0.124 and 0.875 dB over motion first. It took 0.435–0.530 s per pair versus 0.100–0.149 s, without reuse. Motion first is the lower-work candidate. Both learned orders beat a held Lanczos frame on only one of three samples. There is insufficient evidence of consistent spatial superiority. The tiled CPU output matched untiled SPAN pixel for pixel on one native frame. Fast, Balanced and High Quality produced 135,707, 308,871 and 427,413 bytes with mean 39.27, 42.42 and 43.28 dB on the same 49-frame native encoding check.
 
 Five additional original Salt and Sun shots include coastal buildings, foliage, stonework, water and a boat. The [2.5-second hard-cut experiment](evidence/phase27/coast.json) preserves all four strongest frame changes at 12, 24, 36 and 48 at 24 fps and 30, 60, 90 and 120 at 60 fps. Both motion runs generated 110 actual intermediate frames. [Six motion calibration clips](evidence/phase27/cadence.json) verify specific non-integer ratios, one-second durations, exact PTS, monotonic movement and less than 1.5 px maximum centre error on a translating target. These tests are complementary to visual review.
+
+## Additional texture and motion review
+
+The [4× reconstruction check](evidence/phase27/texture.json) uses eight consecutive decoded frames per shot from all six Ridge takes and five Salt and Sun takes. It compares 208 × 117 Lanczos-downsampled inputs reconstructed to 832 × 468 with the original 88 pictures. The second statistic is the average absolute first difference of the RGB reconstruction error between adjacent frames in 8-bit levels. It measures how the error changes over time and includes motion. It cannot isolate flicker. The synthetic downsampling kernel favors the matched baseline. These measurements do not rank all possible sources or establish perceived quality at UHD.
+
+| Reconstruction | Mean PSNR, dB ↑ | Mean change in error ↓ |
+| --- | ---: | ---: |
+| Lanczos | 32.992 | 2.340 |
+| NomosUni SPAN multi-JPEG | 31.010 | 2.667 |
+| SPAN pixel-loss pretrain | 31.437 | 2.583 |
+| SPAN multi-scale SSIM pretrain | 30.243 | 2.712 |
+
+Each learned candidate trailed the baseline on both measures on all eleven shots. In paired coastal playback and samples at 0.25, 0.75, 1.25, 1.75 and 2.25 seconds, the rooflines, leaf contours and boat shape remained distinct. Fine seawall markings, boat wear, stone texture and sunset ripples visibly softened or changed. The 2.5-second combined coastal clip reported one dropped frame in a simultaneous two-stream Chrome run and the baseline reported zero. The file-level cadence checks passed. Keep the comparison private. Revisit temporal video models and more difficult motion and skin-tone footage before any promotion.
