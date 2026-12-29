@@ -1,0 +1,182 @@
+[
+  {
+    "trial": 1,
+    "host": "rig2",
+    "ready_interval": 1,
+    "start": 1798539608.4954917,
+    "end": 1798541363.9980795,
+    "boards": 5,
+    "continuous": [
+      {
+        "board": "74d03a90e62a",
+        "first_progress": 1798539311.782504,
+        "last_progress": 1798541451.387583,
+        "in_interval_readings": 191,
+        "in_interval_accepted": 9,
+        "maximum_gap_seconds": 11.23715591430664
+      }
+    ]
+  },
+  {
+    "trial": 1,
+    "host": "rig2",
+    "ready_interval": 2,
+    "start": 1798541784.8170872,
+    "end": 1798542583.8515768,
+    "boards": 5,
+    "continuous": [
+      {
+        "board": "95cc03f1ddc9",
+        "first_progress": 1798541492.186274,
+        "last_progress": 1798542670.312731,
+        "in_interval_readings": 87,
+        "in_interval_accepted": 9,
+        "maximum_gap_seconds": 11.326543092727661
+      }
+    ]
+  },
+  {
+    "trial": 2,
+    "host": "rig3",
+    "ready_interval": 1,
+    "start": 1798539807.6751618,
+    "end": 1798540176.3042264,
+    "boards": 6,
+    "continuous": [
+      {
+        "board": "d6ade9ff3bed",
+        "first_progress": 1798539509.743655,
+        "last_progress": 1798540256.242735,
+        "in_interval_readings": 41,
+        "in_interval_accepted": 3,
+        "maximum_gap_seconds": 11.064821004867554
+      }
+    ]
+  },
+  {
+    "trial": 3,
+    "host": "rig3",
+    "ready_interval": 1,
+    "start": 1798540429.3333652,
+    "end": 1798540942.7983565,
+    "boards": 6,
+    "continuous": [
+      {
+        "board": "d6ade9ff3bed",
+        "first_progress": 1798540131.020715,
+        "last_progress": 1798540988.161769,
+        "in_interval_readings": 57,
+        "in_interval_accepted": 1,
+        "maximum_gap_seconds": 11.164525985717773
+      }
+    ]
+  },
+  {
+    "trial": 3,
+    "host": "rig3",
+    "ready_interval": 2,
+    "start": 1798541048.82729,
+    "end": 1798541087.2268152,
+    "boards": 6,
+    "continuous": [
+      {
+        "board": "cec39a988eba",
+        "first_progress": 1798540937.204606,
+        "last_progress": 1798541154.615658,
+        "in_interval_readings": 5,
+        "in_interval_accepted": 0,
+        "maximum_gap_seconds": 11.00214695930481
+      }
+    ]
+  },
+  {
+    "trial": 4,
+    "host": "rig3",
+    "ready_interval": 1,
+    "start": 1798541246.1662478,
+    "end": 1798541834.994014,
+    "boards": 6,
+    "continuous": [
+      {
+        "board": "d6ade9ff3bed",
+        "first_progress": 1798541082.822944,
+        "last_progress": 1798541918.19027,
+        "in_interval_readings": 65,
+        "in_interval_accepted": 6,
+        "maximum_gap_seconds": 11.15995192527771
+      }
+    ]
+  },
+  {
+    "trial": 5,
+    "host": "rig3",
+    "ready_interval": 1,
+    "start": 1798542851.8315897,
+    "end": 1798543953.5717247,
+    "boards": 6,
+    "continuous": [
+      {
+        "board": "a1b3d11aacd7",
+        "first_progress": 1798542553.70422,
+        "last_progress": 1798544038.897209,
+        "in_interval_readings": 121,
+        "in_interval_accepted": 11,
+        "maximum_gap_seconds": 11.398767948150635
+      }
+    ]
+  },
+  {
+    "trial": 6,
+    "host": "rig2",
+    "ready_interval": 1,
+    "start": 1798543154.1074362,
+    "end": 1798544063.8255315,
+    "boards": 5,
+    "continuous": [
+      {
+        "board": "eb204fe27ab5",
+        "first_progress": 1798542859.03906,
+        "last_progress": 1798544088.287323,
+        "in_interval_readings": 101,
+        "in_interval_accepted": 12,
+        "maximum_gap_seconds": 11.200978994369507
+      }
+    ]
+  },
+  {
+    "trial": 7,
+    "host": "rig3",
+    "ready_interval": 1,
+    "start": 1798544241.986338,
+    "end": 1798544318.262734,
+    "boards": 6,
+    "continuous": [
+      {
+        "board": "d6ade9ff3bed",
+        "first_progress": 1798543948.752972,
+        "last_progress": 1798544400.127621,
+        "in_interval_readings": 9,
+        "in_interval_accepted": 1,
+        "maximum_gap_seconds": 11.15325403213501
+      }
+    ]
+  },
+  {
+    "trial": 8,
+    "host": "rig3",
+    "ready_interval": 1,
+    "start": 1798544452.494085,
+    "end": 1798544522.6088588,
+    "boards": 6,
+    "continuous": [
+      {
+        "board": "d6ade9ff3bed",
+        "first_progress": 1798544158.288295,
+        "last_progress": 1798544547.257938,
+        "in_interval_readings": 7,
+        "in_interval_accepted": 1,
+        "maximum_gap_seconds": 11.160752058029175
+      }
+    ]
+  }
+]

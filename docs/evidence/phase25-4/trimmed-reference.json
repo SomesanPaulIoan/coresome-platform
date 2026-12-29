@@ -1,0 +1,58 @@
+{
+  "width": 1920,
+  "height": 1080,
+  "fps": 24.0,
+  "frames": 189,
+  "seconds": 7.875,
+  "mean_luma_change": 1.1543842346335698,
+  "identical_pairs": 0,
+  "trailing_black_frames": 0,
+  "audio_seconds": 7.8933333333333335,
+  "decoded_end_delta_ms": 18.333333333333535,
+  "peak": 0.5928913950920105,
+  "rms": 0.06719125062227249,
+  "stereo": true,
+  "actual_source_frame": 44,
+  "full_file_frames": 49,
+  "conversion_matches": true,
+  "steps": [
+    {
+      "renderer": "wan22-i2v-a14b-fp8",
+      "elapsed_seconds": 294.9250121116638,
+      "sha256": "e84e3192548d9fd17bc314f45cf26e816e99dea373cd7da810a73d538e2e5e86",
+      "conditioned": true,
+      "output_frames": 49,
+      "output_fps": 16
+    },
+    {
+      "renderer": "wan22-ti2v-5b",
+      "elapsed_seconds": 38.09584856033325,
+      "sha256": "26f146bad70fa50b995a000c1159055b844caeb1d4d3e26f4f47d54768d57116",
+      "conditioned": true,
+      "output_frames": 49,
+      "output_fps": 24
+    },
+    {
+      "renderer": "ace-step-1.5-turbo",
+      "elapsed_seconds": 27.095359325408936,
+      "sha256": "18a64ca8c5eb31a0f0820276b08573023dafe47baf651050ce3613c733db1607",
+      "conditioned": false
+    },
+    {
+      "renderer": "coresome-foley-qwen3-v1",
+      "elapsed_seconds": 9.102267742156982,
+      "sha256": "120dbaf607f1ad48c8d0fd752a493f015a3d2a95885ce326b337a43936436a89",
+      "conditioned": false
+    },
+    {
+      "elapsed_seconds": 21.60338807106018,
+      "sha256": "d3d136793cf9d0a95ad149ea98609796c0d57c96a75c3238f7b0eff808706d95",
+      "conditioned": false,
+      "output_frames": 189,
+      "output_fps": 24
+    }
+  ],
+  "source_sha256": "8837abead5e93d025de5b5e3bd24ab29bf945e4e70b5d08407ab48405c4bad39",
+  "prepared_sha256": "32a7edc96b2dd6b94e0e6cc231f72d5767245df731898bae150ae6fd9674baba",
+  "restored": true
+}

@@ -1,0 +1,113 @@
+{
+  "release": "creator-training-docs-6f1ba06cf539",
+  "rollback_release": "studio-availability-4306d9c35fe4",
+  "sites_and_financial_state_preserved": true,
+  "service_restarts": [],
+  "backup": {
+    "verified_at": "2026-12-29T10:53:03Z",
+    "backup_sha256": "47153d8f0af134eb621fe5c3bdc286baaff8c00a3f4ffe3f873653ca4ac07f66",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "public_checks": {
+    "https://coresome.eu/": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/admin": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/docs": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/docs/quickstart": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/docs/security-model": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/legal-center": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/docs/pricing-calculator": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/docs/model-catalog": {
+      "http_status": 200,
+      "bytes": 2487,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/sitemap.xml": {
+      "http_status": 200,
+      "bytes": 9237,
+      "content_type": "application/xml"
+    },
+    "https://coresome.eu/robots.txt": {
+      "http_status": 200,
+      "bytes": 64,
+      "content_type": "text/plain"
+    },
+    "https://coresome.eu/api/v1/public/status": {
+      "http_status": 200,
+      "bytes": 1704,
+      "content_type": "application/json; charset=utf-8"
+    },
+    "https://coresome.eu/api/v1/public/pricing": {
+      "http_status": 200,
+      "bytes": 6955,
+      "content_type": "application/json; charset=utf-8"
+    },
+    "https://coresome.eu/api/v1/public/models": {
+      "http_status": 200,
+      "bytes": 147752,
+      "content_type": "application/json; charset=utf-8"
+    },
+    "https://coresome.eu/internal/v1/workspace/authorize": {
+      "http_status": 404,
+      "bytes": 9,
+      "content_type": "text/plain; charset=utf-8"
+    },
+    "https://zecelaexamene.ro/": {
+      "http_status": 200,
+      "bytes": 81871,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://zecelainfo.ro/": {
+      "http_status": 200,
+      "bytes": 126661,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "https://coresome.eu/api/v1/admin/overview": {
+      "http_status": 401,
+      "authentication_required": true
+    },
+    "https://coresome.eu/api/v1/admin/financial/overview": {
+      "http_status": 401,
+      "authentication_required": true
+    },
+    "frontend_entry_asset": {
+      "path": "/assets/index-PwQHcjit.js",
+      "sha256": "8e196982092cf47c04212cf991296a41f55cd318727af5e58cfdc491c159fea9",
+      "matches_build": true
+    },
+    "/docs/creator-studio-projects": {
+      "http_status": 200
+    },
+    "/docs/training-datasets": {
+      "http_status": 200
+    }
+  }
+}

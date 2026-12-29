@@ -1,0 +1,343 @@
+{
+  "trials": [
+    {
+      "trial": 1,
+      "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+      "model": "NVIDIA GeForce RTX 4090",
+      "gpu_count": 4,
+      "status": "TERMINATED",
+      "editor": "studio-25.1",
+      "revisions": {
+        "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "ready_intervals": 2,
+      "open_intervals": 0,
+      "ready_seconds": 2554.537077426913,
+      "internal_credit_usd": 0.99343108,
+      "intervals": [
+        {
+          "kind": "COMPUTE_RUNNING",
+          "start": 1798539608.4954917,
+          "stop": 1798541363.9980795,
+          "seconds": 1755.5025877952576,
+          "cost_usd": 0.68269545,
+          "billed": 1
+        },
+        {
+          "kind": "STORAGE",
+          "start": 1798539608.4954917,
+          "stop": 1798541363.9980795,
+          "seconds": 1755.5025877952576,
+          "cost_usd": 0.0,
+          "billed": 1
+        },
+        {
+          "kind": "COMPUTE_RUNNING",
+          "start": 1798541784.8170872,
+          "stop": 1798542583.8515768,
+          "seconds": 799.0344896316528,
+          "cost_usd": 0.31073563,
+          "billed": 1
+        },
+        {
+          "kind": "STORAGE",
+          "start": 1798541784.8170872,
+          "stop": 1798542583.8515768,
+          "seconds": 799.0344896316528,
+          "cost_usd": 0.0,
+          "billed": 1
+        }
+      ],
+      "test": "mountain production film"
+    },
+    {
+      "trial": 2,
+      "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+      "model": "NVIDIA GeForce RTX 5080",
+      "gpu_count": 5,
+      "status": "TERMINATED",
+      "editor": "studio-25.1",
+      "revisions": {
+        "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "ready_intervals": 1,
+      "open_intervals": 0,
+      "ready_seconds": 368.629064559937,
+      "internal_credit_usd": 0.1382359,
+      "intervals": [
+        {
+          "kind": "COMPUTE_RUNNING",
+          "start": 1798539807.6751618,
+          "stop": 1798540176.3042264,
+          "seconds": 368.6290645599365,
+          "cost_usd": 0.1382359,
+          "billed": 1
+        },
+        {
+          "kind": "STORAGE",
+          "start": 1798539807.6751618,
+          "stop": 1798540176.3042264,
+          "seconds": 368.6290645599365,
+          "cost_usd": 0.0,
+          "billed": 1
+        }
+      ],
+      "test": "import failure"
+    },
+    {
+      "trial": 3,
+      "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+      "model": "NVIDIA GeForce RTX 5080",
+      "gpu_count": 5,
+      "status": "TERMINATED",
+      "editor": "studio-25.1",
+      "revisions": {
+        "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "ready_intervals": 2,
+      "open_intervals": 0,
+      "ready_seconds": 551.8645164966579,
+      "internal_credit_usd": 0.20694919,
+      "intervals": [
+        {
+          "kind": "COMPUTE_RUNNING",
+          "start": 1798540429.3333652,
+          "stop": 1798540942.7983565,
+          "seconds": 513.4649913311005,
+          "cost_usd": 0.19254937,
+          "billed": 1
+        },
+        {
+          "kind": "STORAGE",
+          "start": 1798540429.3333652,
+          "stop": 1798540942.7983565,
+          "seconds": 513.4649913311005,
+          "cost_usd": 0.0,
+          "billed": 1
+        },
+        {
+          "kind": "COMPUTE_RUNNING",
+          "start": 1798541048.82729,
+          "stop": 1798541087.2268152,
+          "seconds": 38.39952516555786,
+          "cost_usd": 0.01439982,
+          "billed": 1
+        },
+        {
+          "kind": "STORAGE",
+          "start": 1798541048.82729,
+          "stop": 1798541087.2268152,
+          "seconds": 38.39952516555786,
+          "cost_usd": 0.0,
+          "billed": 1
+        }
+      ],
+      "test": "trimmed 720p conversion and TI2V"
+    },
+    {
+      "trial": 4,
+      "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+      "model": "NVIDIA GeForce RTX 5080",
+      "gpu_count": 5,
+      "status": "TERMINATED",
+      "editor": "studio-25.1",
+      "revisions": {
+        "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "ready_intervals": 1,
+      "open_intervals": 0,
+      "ready_seconds": 588.827766180038,
+      "internal_credit_usd": 0.22081041,
+      "intervals": [
+        {
+          "kind": "COMPUTE_RUNNING",
+          "start": 1798541246.1662478,
+          "stop": 1798541834.994014,
+          "seconds": 588.8277661800385,
+          "cost_usd": 0.22081041,
+          "billed": 1
+        },
+        {
+          "kind": "STORAGE",
+          "start": 1798541246.1662478,
+          "stop": 1798541834.994014,
+          "seconds": 588.8277661800385,
+          "cost_usd": 0.0,
+          "billed": 1
+        }
+      ],
+      "test": "interrupted native trial"
+    },
+    {
+      "trial": 5,
+      "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+      "model": "NVIDIA GeForce RTX 5080",
+      "gpu_count": 5,
+      "status": "TERMINATED",
+      "editor": "studio-25.1",
+      "revisions": {
+        "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "ready_intervals": 1,
+      "open_intervals": 0,
+      "ready_seconds": 1101.74013495445,
+      "internal_credit_usd": 0.41315255,
+      "intervals": [
+        {
+          "kind": "COMPUTE_RUNNING",
+          "start": 1798542851.8315897,
+          "stop": 1798543953.5717247,
+          "seconds": 1101.7401349544525,
+          "cost_usd": 0.41315255,
+          "billed": 1
+        },
+        {
+          "kind": "STORAGE",
+          "start": 1798542851.8315897,
+          "stop": 1798543953.5717247,
+          "seconds": 1101.7401349544525,
+          "cost_usd": 0.0,
+          "billed": 1
+        }
+      ],
+      "test": "native 720p on 5080"
+    },
+    {
+      "trial": 6,
+      "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+      "model": "NVIDIA GeForce RTX 4090",
+      "gpu_count": 4,
+      "status": "TERMINATED",
+      "editor": "studio-25.1",
+      "revisions": {
+        "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "ready_intervals": 1,
+      "open_intervals": 0,
+      "ready_seconds": 909.718095302582,
+      "internal_credit_usd": 0.35377926,
+      "intervals": [
+        {
+          "kind": "COMPUTE_RUNNING",
+          "start": 1798543154.1074362,
+          "stop": 1798544063.8255315,
+          "seconds": 909.7180953025818,
+          "cost_usd": 0.35377926,
+          "billed": 1
+        },
+        {
+          "kind": "STORAGE",
+          "start": 1798543154.1074362,
+          "stop": 1798544063.8255315,
+          "seconds": 909.7180953025818,
+          "cost_usd": 0.0,
+          "billed": 1
+        }
+      ],
+      "test": "native 720p on 4090"
+    },
+    {
+      "trial": 7,
+      "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+      "model": "NVIDIA GeForce RTX 5080",
+      "gpu_count": 5,
+      "status": "TERMINATED",
+      "editor": "studio-25.1",
+      "revisions": {
+        "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "ready_intervals": 1,
+      "open_intervals": 0,
+      "ready_seconds": 76.2763960361481,
+      "internal_credit_usd": 0.02860365,
+      "intervals": [
+        {
+          "kind": "COMPUTE_RUNNING",
+          "start": 1798544241.986338,
+          "stop": 1798544318.262734,
+          "seconds": 76.27639603614807,
+          "cost_usd": 0.02860365,
+          "billed": 1
+        },
+        {
+          "kind": "STORAGE",
+          "start": 1798544241.986338,
+          "stop": 1798544318.262734,
+          "seconds": 76.27639603614807,
+          "cost_usd": 0.0,
+          "billed": 1
+        }
+      ],
+      "test": "transfer and selector assertion"
+    },
+    {
+      "trial": 8,
+      "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+      "model": "NVIDIA GeForce RTX 5080",
+      "gpu_count": 5,
+      "status": "TERMINATED",
+      "editor": "studio-25.1",
+      "revisions": {
+        "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+        "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "ready_intervals": 1,
+      "open_intervals": 0,
+      "ready_seconds": 70.1147737503052,
+      "internal_credit_usd": 0.02629304,
+      "intervals": [
+        {
+          "kind": "COMPUTE_RUNNING",
+          "start": 1798544452.494085,
+          "stop": 1798544522.6088588,
+          "seconds": 70.11477375030518,
+          "cost_usd": 0.02629304,
+          "billed": 1
+        },
+        {
+          "kind": "STORAGE",
+          "start": 1798544452.494085,
+          "stop": 1798544522.6088588,
+          "seconds": 70.11477375030518,
+          "cost_usd": 0.0,
+          "billed": 1
+        }
+      ],
+      "test": "transfer and restored trim"
+    }
+  ],
+  "internal_credit_used_usd": "2.38125508",
+  "reconciled": true,
+  "open_intervals": 0
+}

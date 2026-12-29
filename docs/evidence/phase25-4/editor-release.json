@@ -1,0 +1,28 @@
+{
+  "backup": {
+    "verified_at": "2026-12-29T11:33:55Z",
+    "backup_sha256": "36abc9dec5f67bef9600c8d5735a06f47404d055c926f77b684494d3aa72d891",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "previous": "phase254-workspace-500991cbad34",
+  "sha256": {
+    "gateway/static/application.html": "5102191817c227b64fe2ac16993eb5f4a8847574144b3b6656bc4c0a788ff0aa",
+    "gateway/static/creator-studio.js": "a879e49bfa8195962301fafa044cf82d135fb73bf5c89be897767ca7138ac307",
+    "gateway/static/creator-editor.js": "8a0cdb18c7c21256b8de7ccce2100f584381e0913abc285d48869baf3aa75c48"
+  },
+  "services": {
+    "coresome-control-plane": "active",
+    "coresome-commercial": "active",
+    "coresome-gateway": "active",
+    "coresome-public-ssh": "active",
+    "coresome-public-proxyd@commercial": "active",
+    "coresome-public-proxyd@jupyter": "active",
+    "coresome-public-proxyd@public-edge-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v4": "active",
+    "coresome-public-proxyd@public-jupyter-v6": "active"
+  },
+  "private_status": 401,
+  "activated": "phase254-workspace-fc9403e470b4",
+  "protected_state_preserved": true
+}

@@ -1,0 +1,276 @@
+{
+  "regressions": [
+    "phase24-2-duration passed",
+    "phase24-1-timeline passed",
+    "phase24-1-director passed",
+    "chrome passed",
+    "firefox passed",
+    "webkit passed"
+  ],
+  "continuation": [
+    {
+      "engine": "chrome",
+      "version": "158.0.8127.107",
+      "handoff": {
+        "converted": true,
+        "index": 48,
+        "point": "last",
+        "source_fps": 16,
+        "source_media": [
+          1280,
+          720
+        ],
+        "source_native": [
+          1280,
+          720
+        ],
+        "target_media": [
+          832,
+          468
+        ],
+        "target_native": [
+          832,
+          480
+        ]
+      },
+      "renderer": "wan22-i2v-a14b-fp8",
+      "replay": true,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "version": "141.0",
+      "handoff": {
+        "converted": true,
+        "index": 48,
+        "point": "last",
+        "source_fps": 16,
+        "source_media": [
+          1280,
+          720
+        ],
+        "source_native": [
+          1280,
+          720
+        ],
+        "target_media": [
+          832,
+          468
+        ],
+        "target_native": [
+          832,
+          480
+        ]
+      },
+      "renderer": "wan22-i2v-a14b-fp8",
+      "replay": true,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "version": "26.0",
+      "handoff": {
+        "converted": true,
+        "index": 48,
+        "point": "last",
+        "source_fps": 16,
+        "source_media": [
+          1280,
+          720
+        ],
+        "source_native": [
+          1280,
+          720
+        ],
+        "target_media": [
+          832,
+          468
+        ],
+        "target_native": [
+          832,
+          480
+        ]
+      },
+      "renderer": "wan22-i2v-a14b-fp8",
+      "replay": true,
+      "errors": []
+    }
+  ],
+  "fixture": "Actual Studio HTTP queue, existing MP4 for completion, GPU inference disabled",
+  "editor": {
+    "chrome": [
+      {
+        "browser": "158.0.8127.107",
+        "engine": "chrome",
+        "width": 1440,
+        "height": 1000,
+        "theme": "dark",
+        "visible": 66,
+        "reduced": true,
+        "animations": 0,
+        "unnamed": []
+      },
+      {
+        "browser": "158.0.8127.107",
+        "engine": "chrome",
+        "width": 1280,
+        "height": 800,
+        "theme": "light",
+        "visible": 66,
+        "reduced": true,
+        "animations": 0,
+        "unnamed": []
+      },
+      {
+        "browser": "158.0.8127.107",
+        "engine": "chrome",
+        "width": 820,
+        "height": 1040,
+        "theme": "light",
+        "visible": 56,
+        "reduced": true,
+        "animations": 0,
+        "unnamed": []
+      },
+      {
+        "browser": "158.0.8127.107",
+        "engine": "chrome",
+        "width": 390,
+        "height": 844,
+        "theme": "dark",
+        "visible": 49,
+        "reduced": true,
+        "animations": 0,
+        "unnamed": []
+      },
+      {
+        "frames": 187,
+        "fps": 24,
+        "width": 1920,
+        "height": 1080,
+        "errors": []
+      },
+      {
+        "audio_seconds": 7.808,
+        "video_seconds": 7.791666666666667,
+        "peak": 0.5771200060844421
+      }
+    ],
+    "firefox": [
+      {
+        "browser": "141.0",
+        "engine": "firefox",
+        "width": 1440,
+        "height": 1000,
+        "theme": "dark",
+        "visible": 66,
+        "reduced": true,
+        "animations": 0,
+        "unnamed": []
+      },
+      {
+        "browser": "141.0",
+        "engine": "firefox",
+        "width": 1280,
+        "height": 800,
+        "theme": "light",
+        "visible": 66,
+        "reduced": true,
+        "animations": 0,
+        "unnamed": []
+      },
+      {
+        "browser": "141.0",
+        "engine": "firefox",
+        "width": 820,
+        "height": 1040,
+        "theme": "light",
+        "visible": 56,
+        "reduced": true,
+        "animations": 0,
+        "unnamed": []
+      },
+      {
+        "browser": "141.0",
+        "engine": "firefox",
+        "width": 390,
+        "height": 844,
+        "theme": "dark",
+        "visible": 49,
+        "reduced": true,
+        "animations": 0,
+        "unnamed": []
+      },
+      {
+        "frames": 187,
+        "fps": 24,
+        "width": 1920,
+        "height": 1080,
+        "errors": []
+      },
+      {
+        "audio_seconds": 7.808,
+        "video_seconds": 7.791666666666667,
+        "peak": 0.5771200060844421
+      }
+    ],
+    "webkit": [
+      {
+        "browser": "26.0",
+        "engine": "webkit",
+        "width": 1440,
+        "height": 1000,
+        "theme": "dark",
+        "visible": 66,
+        "reduced": true,
+        "animations": 0,
+        "unnamed": []
+      },
+      {
+        "browser": "26.0",
+        "engine": "webkit",
+        "width": 1280,
+        "height": 800,
+        "theme": "light",
+        "visible": 66,
+        "reduced": true,
+        "animations": 0,
+        "unnamed": []
+      },
+      {
+        "browser": "26.0",
+        "engine": "webkit",
+        "width": 820,
+        "height": 1040,
+        "theme": "light",
+        "visible": 56,
+        "reduced": true,
+        "animations": 0,
+        "unnamed": []
+      },
+      {
+        "browser": "26.0",
+        "engine": "webkit",
+        "width": 390,
+        "height": 844,
+        "theme": "dark",
+        "visible": 49,
+        "reduced": true,
+        "animations": 0,
+        "unnamed": []
+      },
+      {
+        "frames": 187,
+        "fps": 24,
+        "width": 1920,
+        "height": 1080,
+        "errors": []
+      },
+      {
+        "audio_seconds": 7.808,
+        "video_seconds": 7.791666666666667,
+        "peak": 0.5771200060844421
+      }
+    ]
+  }
+}

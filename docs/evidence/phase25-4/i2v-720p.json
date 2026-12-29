@@ -1,0 +1,192 @@
+[
+  {
+    "configuration": "5 × RTX 5080",
+    "request": {
+      "prompt": "Continue the same slow camera movement with stable light and a steady horizon. Natural colors, detailed cinematic landscape.",
+      "negative_prompt": "cuts, text, watermarks, shake, artifacts",
+      "seed": 325410
+    },
+    "width": 1280,
+    "height": 720,
+    "fps": 16,
+    "frames": 49,
+    "commercial": false,
+    "state": "decoded",
+    "metrics": {
+      "model_load_seconds": 9.992,
+      "generation_seconds": 995.615,
+      "elapsed_seconds": 1026.02,
+      "parameter_placement": {
+        "loaded": {
+          "high_noise": {
+            "cuda:0": 14523515008,
+            "cuda:1": 14055772160
+          },
+          "low_noise": {
+            "cuda:2": 14523515008,
+            "cuda:3": 14055772160
+          },
+          "text_encoder": {
+            "cuda:4": 11361820676
+          },
+          "vae": {
+            "cuda:4": 253785062
+          }
+        },
+        "high_noise": {
+          "high_noise": {
+            "cuda:0": 14523515008,
+            "cuda:1": 14055772160
+          },
+          "low_noise": {
+            "cuda:2": 14523515008,
+            "cuda:3": 14055772160
+          },
+          "text_encoder": {
+            "cuda:4": 11361820676
+          },
+          "vae": {
+            "cuda:4": 253785062
+          }
+        },
+        "low_noise": {
+          "high_noise": {
+            "cuda:0": 14523515008,
+            "cuda:1": 14055772160
+          },
+          "low_noise": {
+            "cuda:2": 14523515008,
+            "cuda:3": 14055772160
+          },
+          "text_encoder": {
+            "cuda:4": 11361820676
+          },
+          "vae": {
+            "cuda:4": 253785062
+          }
+        },
+        "decoded": {
+          "high_noise": {
+            "cuda:0": 14523515008,
+            "cuda:1": 14055772160
+          },
+          "low_noise": {
+            "cuda:2": 14523515008,
+            "cuda:3": 14055772160
+          },
+          "text_encoder": {
+            "cuda:4": 11361820676
+          },
+          "vae": {
+            "cuda:4": 253785062
+          }
+        }
+      },
+      "peak_cuda_reserved_bytes": [
+        15627976704,
+        15976103936,
+        15640559616,
+        15976103936,
+        15745417216
+      ],
+      "peak_cuda_allocated_bytes": [
+        13619495424,
+        13250847232,
+        13631541760,
+        13250847232,
+        14446411264
+      ]
+    },
+    "wall_seconds": 1036.006
+  },
+  {
+    "configuration": "4 × RTX 4090",
+    "request": {
+      "prompt": "Continue the same slow camera movement with stable light and a steady horizon. Natural colors, detailed cinematic landscape.",
+      "negative_prompt": "cuts, text, watermarks, shake, artifacts",
+      "seed": 325410
+    },
+    "width": 1280,
+    "height": 720,
+    "fps": 16,
+    "frames": 49,
+    "commercial": false,
+    "state": "decoded",
+    "metrics": {
+      "model_load_seconds": 9.79,
+      "generation_seconds": 806.829,
+      "elapsed_seconds": 828.812,
+      "parameter_placement": {
+        "loaded": {
+          "high_noise": {
+            "cuda:0": 28579287168
+          },
+          "low_noise": {
+            "cuda:1": 28579287168
+          },
+          "text_encoder": {
+            "cuda:2": 11361820676
+          },
+          "vae": {
+            "cuda:3": 253785062
+          }
+        },
+        "high_noise": {
+          "high_noise": {
+            "cuda:0": 28579287168
+          },
+          "low_noise": {
+            "cuda:1": 28579287168
+          },
+          "text_encoder": {
+            "cuda:2": 11361820676
+          },
+          "vae": {
+            "cuda:3": 253785062
+          }
+        },
+        "low_noise": {
+          "high_noise": {
+            "cuda:0": 28579287168
+          },
+          "low_noise": {
+            "cuda:1": 28579287168
+          },
+          "text_encoder": {
+            "cuda:2": 11361820676
+          },
+          "vae": {
+            "cuda:3": 253785062
+          }
+        },
+        "decoded": {
+          "high_noise": {
+            "cuda:0": 28579287168
+          },
+          "low_noise": {
+            "cuda:1": 28579287168
+          },
+          "text_encoder": {
+            "cuda:2": 11361820676
+          },
+          "vae": {
+            "cuda:3": 253785062
+          }
+        }
+      },
+      "peak_cuda_reserved_bytes": [
+        24140316672,
+        24152899584,
+        7451181056,
+        10817110016
+      ],
+      "peak_cuda_allocated_bytes": [
+        20840694272,
+        20852740608,
+        7299859456,
+        7866881024
+      ]
+    },
+    "wall_seconds": 837.195
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "rig": "rig1",
+  "source": "b7d183126c63404685abd2fad7ecb771c2ef4344",
+  "release": "0.4.66-media-rig1",
+  "baseline": "0.4.64-media-rig1",
+  "archive_sha256": "b3f0c4ed3fc3089a99cf121fc0ec601879a840bf32f1274d1623c8c904bdfcfc",
+  "changed_sha256": {
+    "coresome/creator_queue.py": "8963ea002524f0a254d88ae8fae8b3f1645e3a86f059b9b04a81f6e66665db9e",
+    "coresome/creator_timeline.py": "7c08fd5ff925ac575a7a4c58ff4df0ab85dcc598f46bb5377d3772888ce757c7",
+    "coresome/__init__.py": "6c15a1c87917eae73f086b0b76927c8783f56933cafd1aff83d0e5a7742dda2f"
+  },
+  "activated": true,
+  "backup": {
+    "verified_at": "2026-12-29T10:53:03Z",
+    "backup_sha256": "47153d8f0af134eb621fe5c3bdc286baaff8c00a3f4ffe3f873653ca4ac07f66",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "agent_online": true,
+  "uninterrupted_miners": 4,
+  "power_limits_unchanged": true
+}
