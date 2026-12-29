@@ -17,7 +17,7 @@ Open **Export MP4** in the project editor. Compare the source readout with the d
 
 Use **Enhance clip** on a selected timeline video or library original. The derivative covers the whole take. For long clips, inspect the first two seconds before committing to the full run. Both preview and full processing use READY rental time. No additional rental or independent enhancement fee is created.
 
-**Compare** shows the actual source and processed video. Play them together, scrub, advance by output frame and inspect the same area at 2× or 4×. The clips play muted for inspection. You can download the derivative or add it as media. With the original selected, use **Use enhanced clip** to swap that reference. **Restore original**, Undo and Redo preserve the underlying media. Restore original takes before enhancing an entire edit to avoid reprocessing a compressed derivative. A preview is for inspection.
+**Compare** shows the actual source and processed video. Play them together, scrub or advance by output frame. Choose side by side or split screen. Move the divider, zoom to 2× or 4× and point at a detail to move both views together. The clips play muted for inspection. You can download the derivative or add it as media. With the original selected, use **Use enhanced clip** to swap that reference. **Restore original**, Undo and Redo preserve the underlying media. Restore original takes before enhancing an entire edit to avoid reprocessing a compressed derivative. A preview is for inspection.
 
 ## Limits, costs and recovery
 

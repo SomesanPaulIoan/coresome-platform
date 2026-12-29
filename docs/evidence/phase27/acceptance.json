@@ -28,10 +28,10 @@
   ],
   "output": {
     "burned_captions": true,
-    "bytes": 370874,
+    "bytes": 370891,
     "codec": "h264",
     "duration_seconds": 0.31666666666666665,
-    "encode_seconds": 35.773,
+    "encode_seconds": 34.947,
     "enhancement": {
       "clock": 16,
       "crf": 19,
@@ -42,7 +42,7 @@
       "metrics": {
         "cut_holds": 0,
         "intermediate_frames": 14,
-        "load_seconds": 0.247,
+        "load_seconds": 0.245,
         "upscaled_frames": 16
       },
       "mode": "combined",
@@ -60,8 +60,8 @@
       ],
       "precision": "float32",
       "preview": false,
-      "processing_seconds": 37.307,
-      "profile": "studio-enhance-27.1/offline/wan22-ti2v-5b/0",
+      "processing_seconds": 36.522,
+      "profile": "studio-enhance-27.1/offline/wan22-ti2v-5b/0/6e58d69eab56f61d",
       "quality": "balanced",
       "sources": [
         {
@@ -82,7 +82,7 @@
     "height": 2160,
     "interpolated": true,
     "scaled": true,
-    "sha256": "714c087f3700b7cb6724c3b9c1e6e17116f9e625e3bed3a918c7e40c691e148c",
+    "sha256": "4af83f59c3ce8ac70209eb1436449fbd9c8f35cfd4c9c10544b7c77c815e55ff",
     "width": 3840
   },
   "refresh": true,

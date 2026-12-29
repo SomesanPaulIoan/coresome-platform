@@ -1454,8 +1454,35 @@
       },"primary");
       command(tools,"Previous frame",()=>seekBoth((Number(slider.value)-1)/out.fps));
       command(tools,"Next frame",()=>seekBoth((Number(slider.value)+1)/out.fps));
+      const layout=choices(tools,"View",[["pair","Side by side"],["split","Split screen"]]);
       const zoom=choices(tools,"Detail",[[1,"Fit"],[2,"2×"],[4,"4×"]]);
-      zoom.onchange=()=>{for(const video of [left,right])video.style.transform="scale("+zoom.value+")";};
+      const divider=field(modal,"Split position","range",50);
+      Object.assign(divider,{min:0,max:100,step:1});
+      divider.parentElement.hidden=true;
+      const split=()=>pair.style.setProperty("--split",divider.value+"%");
+      divider.oninput=split;
+      layout.onchange=()=>{
+        pair.classList.toggle("compare-split",layout.value==="split");
+        divider.parentElement.hidden=layout.value!=="split";
+        split();
+      };
+      zoom.onchange=()=>{
+        pair.classList.toggle("magnified",zoom.value!=="1");
+        for(const video of [left,right]){
+          video.style.transform="scale("+zoom.value+")";
+          video.style.transformOrigin="50% 50%";
+        }
+      };
+      // Point anywhere on either pane to move both inspection areas together.
+      for(const viewport of pair.querySelectorAll(".compare-viewport")){
+        viewport.onpointermove=viewport.onpointerdown=e=>{
+          if(zoom.value==="1")return;
+          const box=viewport.getBoundingClientRect();
+          const x=clamp((e.clientX-box.left)/box.width,0,1)*100;
+          const y=clamp((e.clientY-box.top)/box.height,0,1)*100;
+          left.style.transformOrigin=right.style.transformOrigin=x+"% "+y+"%";
+        };
+      }
       const slider=field(modal,"Output frame","range",0);
       Object.assign(slider,{min:0,max:out.frames-1,step:1});slider.oninput=()=>seekBoth(+slider.value/out.fps);
       const feedback=make("p",modal,"note",data.models.map(m=>m.name).join(" + ")+" · "+data.quality+
