@@ -85,7 +85,7 @@ For an approved shared model cache import, fence scheduling on the target host a
 
 ## Infrastructure incidents
 
-For a GPU temperature trip, use the [thermal recovery decision table and supervised verification procedure](THERMAL_RECOVERY.md).
+For a GPU temperature trip, use the [thermal recovery decision table and supervised verification procedure](THERMAL_RECOVERY.md). See the [29 December fleet requalification and active limits](FLEET_REQUALIFICATION_2026-12-29.md).
 
 Follow [INCIDENT_RESPONSE_RUNBOOK.md](../INCIDENT_RESPONSE_RUNBOOK.md).
 

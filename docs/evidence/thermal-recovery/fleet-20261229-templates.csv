@@ -1,0 +1,83 @@
+checked_utc,rig,template,gpu_count,qualified_models,same_numa_required,live_decision,publicly_listed_available,reason
+2026-12-29T19:14:11+00:00,rig1,audio-transcribe,1,RTX 4080 / RTX 4080 SUPER,False,False,False,"Included 7 vCPU, needs 8"
+2026-12-29T19:14:11+00:00,rig1,comfyui-image,1,RTX 4080 / RTX 4080 SUPER,False,False,False,"Included 7 vCPU, needs 8"
+2026-12-29T19:14:11+00:00,rig1,comfyui-video,1,RTX 4080 / RTX 4080 SUPER,False,False,False,"Included 7 vCPU, needs 8"
+2026-12-29T19:14:11+00:00,rig1,jupyterlab,1,RTX 4080 / RTX 4080 SUPER,False,False,False,"Included 7 vCPU, needs 8"
+2026-12-29T19:14:11+00:00,rig1,jupyterlab,2,RTX 4080 SUPER,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig1,jupyterlab,3,RTX 4080 SUPER,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig1,ollama,1,RTX 4080 / RTX 4080 SUPER,False,False,False,"Included 7 vCPU, needs 8"
+2026-12-29T19:14:11+00:00,rig1,pytorch-cuda,1,RTX 4080 / RTX 4080 SUPER,False,False,False,"Included 7 vCPU, needs 8"
+2026-12-29T19:14:11+00:00,rig1,pytorch-cuda,2,RTX 4080 SUPER,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig1,pytorch-cuda,3,RTX 4080 SUPER,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig1,pytorch-finetune,1,RTX 4080 SUPER,False,False,False,"Included 7 vCPU, needs 8"
+2026-12-29T19:14:11+00:00,rig1,ubuntu-cuda,1,RTX 4080 / RTX 4080 SUPER / mixed,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig1,ubuntu-cuda,2,RTX 4080 SUPER / mixed,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig1,ubuntu-cuda,3,RTX 4080 SUPER / mixed,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig1,ubuntu-cuda,4,mixed,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig1,vllm-cuda,1,RTX 4080 / RTX 4080 SUPER,False,False,False,"Included 7 vCPU, needs 8"
+2026-12-29T19:14:11+00:00,rig1,vllm-cuda,2,RTX 4080 SUPER,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig1,vllm-dp-cuda,2,RTX 4080 SUPER,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig1,vllm-dp-cuda,3,RTX 4080 SUPER,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig2,audio-transcribe,1,RTX 4090,False,False,False,"Included 20480 MiB RAM, needs 24576"
+2026-12-29T19:14:11+00:00,rig2,comfyui-image,1,RTX 4090,False,False,False,"Included 20480 MiB RAM, needs 24576"
+2026-12-29T19:14:11+00:00,rig2,comfyui-video,1,RTX 4090,False,False,False,"Included 20480 MiB RAM, needs 24576"
+2026-12-29T19:14:11+00:00,rig2,jupyterlab,1,RTX 4090,False,False,False,"Included 20480 MiB RAM, needs 24576"
+2026-12-29T19:14:11+00:00,rig2,jupyterlab,2,RTX 4090,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig2,jupyterlab,3,RTX 4090,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig2,jupyterlab,4,RTX 4090,False,False,False,Catalog count limit 3
+2026-12-29T19:14:11+00:00,rig2,ollama,1,RTX 4090,False,False,False,"Included 20480 MiB RAM, needs 24576"
+2026-12-29T19:14:11+00:00,rig2,pytorch-cuda,1,RTX 4090,False,False,False,"Included 20480 MiB RAM, needs 24576"
+2026-12-29T19:14:11+00:00,rig2,pytorch-cuda,2,RTX 4090,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig2,pytorch-cuda,3,RTX 4090,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig2,pytorch-cuda,4,RTX 4090,False,False,False,Catalog count limit 3
+2026-12-29T19:14:11+00:00,rig2,ubuntu-cuda,1,RTX 4090,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig2,ubuntu-cuda,2,RTX 4090,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig2,ubuntu-cuda,3,RTX 4090,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig2,ubuntu-cuda,4,RTX 4090,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig2,ubuntu-cuda,5,RTX 4090,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig2,vllm-cuda,1,RTX 4090,False,False,False,"Included 20480 MiB RAM, needs 24576"
+2026-12-29T19:14:11+00:00,rig2,vllm-cuda,2,RTX 4090,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig2,vllm-dp-cuda,3,RTX 4090,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig2,vllm-dp-cuda,5,RTX 4090,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig2,vllm-multigpu-cuda,4,RTX 4090,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig3,audio-transcribe,1,RTX 5080,False,False,False,"Included 7 vCPU, needs 8"
+2026-12-29T19:14:11+00:00,rig3,comfyui-image,1,RTX 5080,True,False,False,"Included 7 vCPU, needs 8"
+2026-12-29T19:14:11+00:00,rig3,comfyui-video,1,RTX 5080,True,False,False,"Included 7 vCPU, needs 8"
+2026-12-29T19:14:11+00:00,rig3,jupyterlab,1,RTX 5080,True,False,False,"Included 7 vCPU, needs 8"
+2026-12-29T19:14:11+00:00,rig3,jupyterlab,2,RTX 5080,True,True,True,Available
+2026-12-29T19:14:11+00:00,rig3,jupyterlab,3,RTX 5080,True,True,True,Available
+2026-12-29T19:14:11+00:00,rig3,ollama,1,RTX 5080,True,False,False,"Included 7 vCPU, needs 8"
+2026-12-29T19:14:11+00:00,rig3,pytorch-cuda,1,RTX 5080,True,False,False,"Included 7 vCPU, needs 8"
+2026-12-29T19:14:11+00:00,rig3,pytorch-cuda,2,RTX 5080,True,True,True,Available
+2026-12-29T19:14:11+00:00,rig3,pytorch-cuda,3,RTX 5080,True,True,True,Available
+2026-12-29T19:14:11+00:00,rig3,ubuntu-cuda,1,RTX 5080,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig3,ubuntu-cuda,2,RTX 5080,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig3,ubuntu-cuda,3,RTX 5080,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig3,ubuntu-cuda,4,RTX 5080,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig3,ubuntu-cuda,5,RTX 5080,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig3,ubuntu-cuda,6,RTX 5080,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig3,vllm-cuda,1,RTX 5080,True,False,False,"Included 7 vCPU, needs 8"
+2026-12-29T19:14:11+00:00,rig3,vllm-cuda,2,RTX 5080,True,True,True,Available
+2026-12-29T19:14:11+00:00,rig3,vllm-dp-cuda,2,RTX 5080,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig3,vllm-dp-cuda,3,RTX 5080,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig3,vllm-dp-cuda,4,RTX 5080,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig3,vllm-dp-cuda,5,RTX 5080,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig3,vllm-dp-cuda,6,RTX 5080,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig4,audio-transcribe,1,RTX 5080,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig4,comfyui-image,1,RTX 5080,True,True,True,Available
+2026-12-29T19:14:11+00:00,rig4,comfyui-video,1,RTX 5080,True,True,True,Available
+2026-12-29T19:14:11+00:00,rig4,jupyter-finetune,1,RTX 5080,True,True,True,Available
+2026-12-29T19:14:11+00:00,rig4,jupyterlab,1,RTX 5080,True,True,True,Available
+2026-12-29T19:14:11+00:00,rig4,jupyterlab,2,RTX 5080,True,False,False,GPU_TOPOLOGY_UNQUALIFIED
+2026-12-29T19:14:11+00:00,rig4,ollama,1,RTX 5080,True,True,True,Available
+2026-12-29T19:14:11+00:00,rig4,pytorch-cuda,1,RTX 5080,True,True,True,Available
+2026-12-29T19:14:11+00:00,rig4,pytorch-cuda,2,RTX 5080,True,False,False,GPU_TOPOLOGY_UNQUALIFIED
+2026-12-29T19:14:11+00:00,rig4,pytorch-finetune,1,RTX 5080,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig4,ubuntu-cuda,1,RTX 5080,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig4,ubuntu-cuda,2,RTX 5080,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig4,ubuntu-cuda,3,RTX 5080,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig4,ubuntu-cuda,4,RTX 5080,False,True,True,Available
+2026-12-29T19:14:11+00:00,rig4,ubuntu-cuda,5,RTX 5080,False,False,False,OFFER_CHANGED
+2026-12-29T19:14:11+00:00,rig4,vllm-cuda,1,RTX 5080,True,True,True,Available
+2026-12-29T19:14:11+00:00,rig4,vllm-cuda,2,RTX 5080,True,False,False,GPU_TOPOLOGY_UNQUALIFIED
+2026-12-29T19:14:11+00:00,rig4,vllm-dp-cuda,5,RTX 5080,False,False,False,OFFER_CHANGED

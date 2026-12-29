@@ -1,0 +1,896 @@
+{
+  "focused_regression_tests_passed": 61,
+  "scheduler_utc": "2026-12-29T19:21:39+00:00",
+  "close_utc": "2026-12-29T19:21:46.556790+00:00",
+  "eligible": 19,
+  "miners": 19,
+  "unchanged_containers": 18,
+  "open_usage": 0,
+  "gpu_claims": 0,
+  "orphan_claims": 0,
+  "owner_authorization_record": "FLEET-20261229-1900",
+  "inspection_acknowledged_by_operator": false,
+  "rig4": {
+    "inspection": {
+      "utc": 1798571273.0215042,
+      "board": "2f87dc3562e0",
+      "ticket_entries_matching_unit": 0,
+      "physical_ack_count": 0,
+      "miner_starts": 0,
+      "miner": "inactive",
+      "controller_permits": false,
+      "new_ai": false,
+      "latest_critical_at": [
+        1798566565.679283
+      ],
+      "thermal_durable_inspection": true,
+      "xids": 0
+    },
+    "passive": {
+      "samples": 61,
+      "start": "2026-12-29T19:12:15.292+00:00",
+      "end": "2026-12-29T19:13:15.293+00:00",
+      "temp_c": [
+        29.0,
+        29.0
+      ],
+      "fan_channels": [
+        {
+          "channel": 0,
+          "policy": 0,
+          "pct": 0,
+          "target_pct": 30,
+          "rpm": 0
+        },
+        {
+          "channel": 1,
+          "policy": 0,
+          "pct": 0,
+          "target_pct": 30,
+          "rpm": 0
+        }
+      ],
+      "draw_w": [
+        18.45,
+        19.18
+      ]
+    },
+    "load_attempted": false
+  },
+  "rig2": {
+    "step": [
+      {
+        "utc": 1798570958.0449452,
+        "board": "95cc03f1ddc9",
+        "before": {
+          "core": 62.0,
+          "margin": 5.0,
+          "draw": 289.47,
+          "fan": 61.0,
+          "requested": 290.0,
+          "enforced": 290.0,
+          "hw_us": 8768811.0,
+          "sw_us": 1516092943.0,
+          "brake_us": 0.0,
+          "status": "protecting",
+          "blocked": true,
+          "reason": "Verifying sustained thermal recovery",
+          "cap": 290,
+          "role": "mining"
+        },
+        "driver": {
+          "core": 62.0,
+          "margin": 7.0,
+          "draw": 289.38,
+          "fan": 61.0,
+          "requested": 290.0,
+          "enforced": 290.0,
+          "hw_us": 8768811.0,
+          "sw_us": 1516092943.0,
+          "brake_us": 0.0,
+          "status": null,
+          "blocked": null,
+          "reason": null,
+          "cap": null,
+          "role": null
+        },
+        "requested_step_w": 260
+      },
+      {
+        "utc": 1798570958.3179984,
+        "board": "95cc03f1ddc9",
+        "applied": {
+          "core": 61.0,
+          "margin": 10.0,
+          "draw": 265.82,
+          "fan": 61.0,
+          "requested": 260.0,
+          "enforced": 260.0,
+          "hw_us": 8768811.0,
+          "sw_us": 1516092943.0,
+          "brake_us": 0.0,
+          "status": null,
+          "blocked": null,
+          "reason": null,
+          "cap": null,
+          "role": null
+        }
+      },
+      {
+        "utc": 1798570965.3198762,
+        "after": {
+          "core": 60.0,
+          "margin": 13.0,
+          "draw": 260.07,
+          "fan": 61.0,
+          "requested": 260.0,
+          "enforced": 260.0,
+          "hw_us": 8768811.0,
+          "sw_us": 1516092943.0,
+          "brake_us": 0.0,
+          "status": "protecting",
+          "blocked": true,
+          "reason": "Verifying sustained thermal recovery",
+          "cap": 260,
+          "role": "mining"
+        },
+        "identity": true
+      }
+    ],
+    "scheduler_readmission": {
+      "host_id": "rig2",
+      "pci_bus_id": "0000:c1:00.0",
+      "health_status": "ok",
+      "state": "MINING",
+      "commercial_qualified": true,
+      "operator_quarantine": false,
+      "orphaned_local_claim": false,
+      "sanitization_status": "qualified_unsanitized",
+      "mining_enabled": null,
+      "accepted_shares": 8716,
+      "hashrate_hs": 261779999999999.97,
+      "temperature_c": 62.0,
+      "claimed": false,
+      "thermal": {
+        "blocked": false,
+        "status": "recovering",
+        "core": 62.0,
+        "requested": 270.0,
+        "enforced": 270.0,
+        "sample_at": 1798571260.063373,
+        "margin": 10.0
+      }
+    },
+    "case": {
+      "registry_digest": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+      "image_id": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+      "provisioning_seconds": 76.686,
+      "unrelated_miners_verified": 4,
+      "workload": {
+        "conv_seconds_total": 0.717844,
+        "convolution_iterations": 2494,
+        "cuda_version": "12.8",
+        "device_count": 1,
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "duration_seconds": 66.849,
+        "first_vram_round_trip_bytes": 19159669800,
+        "guard_n": 109,
+        "iterations": 14966,
+        "limit_range": [
+          270.0,
+          270.0
+        ],
+        "matmul_seconds_total": 62.225483,
+        "matmul_tflops_measured": 111.563,
+        "max_draw": 273.36,
+        "min_fan": 0.0,
+        "min_margin": 19.0,
+        "ok": true,
+        "peak_allocated_bytes": 19583598592,
+        "peak_c": 60.0,
+        "peak_gap_s": 0.6733419895172119,
+        "peak_reserved_bytes": 19715325952,
+        "reference_checks_passed": true,
+        "second_vram_round_trip_bytes": 19288896307,
+        "torch_version": "2.10.0+cu128",
+        "total_wall_seconds": 68.882,
+        "vram_total_bytes": 25250627584
+      },
+      "terminated": true,
+      "deployment_fingerprint": "9d839300b99f",
+      "utc": 1798571444.7372482,
+      "board": "95cc03f1ddc9"
+    },
+    "interval": {
+      "utc": 1798572107.5552404,
+      "id": "9d839300b99f",
+      "scope": true,
+      "status": "TERMINATED",
+      "usage": [
+        {
+          "started_at": 1798571348.2746522,
+          "stopped_at": 1798571440.2300088,
+          "billable_seconds": 91.95535659790039
+        }
+      ],
+      "all_open_usage": 0
+    },
+    "post_handoff": {
+      "start": "2026-12-29T19:10:31.169+00:00",
+      "end": "2026-12-29T19:21:38.028+00:00",
+      "n": 668,
+      "peak_c": 64.0,
+      "margin_c": [
+        4.0,
+        12.0
+      ],
+      "fan_pct": [
+        30.0,
+        63.0
+      ],
+      "watts": [
+        266.2,
+        290.45
+      ],
+      "driver_limit": [
+        270.0,
+        290.0
+      ],
+      "thermal_slowdown_delta_us": [
+        0.0,
+        0.0
+      ],
+      "electrical_brake_delta_us": 0.0
+    },
+    "post_by_limit": {
+      "270.0": {
+        "start": "2026-12-29T19:10:31.169+00:00",
+        "end": "2026-12-29T19:15:30.171+00:00",
+        "n": 300,
+        "peak_c": 63.0,
+        "margin_c": [
+          7.0,
+          12.0
+        ],
+        "fan_pct": [
+          30.0,
+          47.0
+        ],
+        "watts": [
+          266.2,
+          270.3
+        ],
+        "driver_limit": [
+          270.0,
+          270.0
+        ],
+        "thermal_slowdown_delta_us": [
+          0.0,
+          0.0
+        ],
+        "electrical_brake_delta_us": 0.0
+      },
+      "280.0": {
+        "start": "2026-12-29T19:15:31.172+00:00",
+        "end": "2026-12-29T19:16:30.170+00:00",
+        "n": 60,
+        "peak_c": 64.0,
+        "margin_c": [
+          6.0,
+          7.0
+        ],
+        "fan_pct": [
+          46.0,
+          53.0
+        ],
+        "watts": [
+          278.57,
+          280.3
+        ],
+        "driver_limit": [
+          280.0,
+          280.0
+        ],
+        "thermal_slowdown_delta_us": [
+          0.0,
+          0.0
+        ],
+        "electrical_brake_delta_us": 0.0
+      },
+      "290.0": {
+        "start": "2026-12-29T19:16:31.170+00:00",
+        "end": "2026-12-29T19:21:38.028+00:00",
+        "n": 308,
+        "peak_c": 64.0,
+        "margin_c": [
+          4.0,
+          8.0
+        ],
+        "fan_pct": [
+          53.0,
+          63.0
+        ],
+        "watts": [
+          284.64,
+          290.45
+        ],
+        "driver_limit": [
+          290.0,
+          290.0
+        ],
+        "thermal_slowdown_delta_us": [
+          0.0,
+          0.0
+        ],
+        "electrical_brake_delta_us": 0.0
+      }
+    },
+    "max_host_sample_gap_s": 1.2594
+  },
+  "signed_checks": {
+    "rig2": {
+      "pytorch-cuda": {
+        "local_id": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+        "digest": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+        "required": true,
+        "signature_verified": true,
+        "sbom_verified": true
+      },
+      "ubuntu-cuda": {
+        "local_id": "sha256:4eec69c82c87a59616ad8868d12c6438eae76fb4d37512091654e0d4e537cdf2",
+        "digest": "sha256:4eec69c82c87a59616ad8868d12c6438eae76fb4d37512091654e0d4e537cdf2",
+        "required": true,
+        "signature_verified": true,
+        "sbom_verified": true
+      }
+    },
+    "rig4": {
+      "pytorch-cuda": {
+        "local_id": "sha256:5b5225f8f40838b253edf3bb50c0b7d04f8343da3e890ac135459a5846d04d8d",
+        "digest": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+        "required": true,
+        "signature_verified": true,
+        "sbom_verified": true
+      },
+      "ubuntu-cuda": {
+        "local_id": "sha256:8ee60ffda89874f8688b0100a99e49ebdbf81a44896dae46c383da89e28057c2",
+        "digest": "sha256:4eec69c82c87a59616ad8868d12c6438eae76fb4d37512091654e0d4e537cdf2",
+        "required": true,
+        "signature_verified": true,
+        "sbom_verified": true
+      }
+    }
+  },
+  "boards": {
+    "6625af26edad": {
+      "boot_unchanged": true,
+      "cooling_protection": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hardware": {
+        "Replays Since Reset": "0",
+        "Replay Number Rollovers": "0",
+        "Remapped Rows": "N/A"
+      },
+      "miner_unit_starts": 0,
+      "miner_unit_stops": 0,
+      "last_accepted_after_ai": false,
+      "controller_samples": 233,
+      "status": "protecting",
+      "approved_profile": {
+        "mining": 320,
+        "ai": 320
+      }
+    },
+    "cf1e9164e91a": {
+      "boot_unchanged": true,
+      "cooling_protection": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hardware": {
+        "Replays Since Reset": "0",
+        "Replay Number Rollovers": "0",
+        "Remapped Rows": "N/A"
+      },
+      "miner_unit_starts": 0,
+      "miner_unit_stops": 0,
+      "last_accepted_after_ai": false,
+      "controller_samples": 233,
+      "status": "healthy",
+      "approved_profile": {
+        "mining": 320,
+        "ai": 320
+      }
+    },
+    "cbfb8f72f494": {
+      "boot_unchanged": true,
+      "cooling_protection": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hardware": {
+        "Replays Since Reset": "0",
+        "Replay Number Rollovers": "0",
+        "Remapped Rows": "N/A"
+      },
+      "miner_unit_starts": 0,
+      "miner_unit_stops": 0,
+      "last_accepted_after_ai": false,
+      "controller_samples": 233,
+      "status": "healthy",
+      "approved_profile": {
+        "mining": 320,
+        "ai": 320
+      }
+    },
+    "b00c679f97ad": {
+      "boot_unchanged": true,
+      "cooling_protection": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hardware": {
+        "Replays Since Reset": "0",
+        "Replay Number Rollovers": "0",
+        "Remapped Rows": "N/A"
+      },
+      "miner_unit_starts": 0,
+      "miner_unit_stops": 0,
+      "last_accepted_after_ai": false,
+      "controller_samples": 233,
+      "status": "protecting",
+      "approved_profile": {
+        "mining": 320,
+        "ai": 320
+      }
+    },
+    "74d03a90e62a": {
+      "boot_unchanged": true,
+      "cooling_protection": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hardware": {
+        "Replays Since Reset": "0",
+        "Replay Number Rollovers": "0",
+        "Correctable Error": "0",
+        "Uncorrectable Error": "0",
+        "Remapping Failure Occurred": "No"
+      },
+      "miner_unit_starts": 0,
+      "miner_unit_stops": 0,
+      "last_accepted_after_ai": false,
+      "controller_samples": 234,
+      "status": "protecting",
+      "approved_profile": {
+        "mining": 320,
+        "ai": 320
+      }
+    },
+    "408ba247e05d": {
+      "boot_unchanged": true,
+      "cooling_protection": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hardware": {
+        "Replays Since Reset": "0",
+        "Replay Number Rollovers": "0",
+        "Correctable Error": "0",
+        "Uncorrectable Error": "2",
+        "Remapping Failure Occurred": "No"
+      },
+      "miner_unit_starts": 0,
+      "miner_unit_stops": 0,
+      "last_accepted_after_ai": false,
+      "controller_samples": 234,
+      "status": "protecting",
+      "approved_profile": {
+        "mining": 320,
+        "ai": 320
+      }
+    },
+    "ec074a8c3c5a": {
+      "boot_unchanged": true,
+      "cooling_protection": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hardware": {
+        "Replays Since Reset": "0",
+        "Replay Number Rollovers": "0",
+        "Correctable Error": "0",
+        "Uncorrectable Error": "0",
+        "Remapping Failure Occurred": "No"
+      },
+      "miner_unit_starts": 0,
+      "miner_unit_stops": 0,
+      "last_accepted_after_ai": false,
+      "controller_samples": 234,
+      "status": "protecting",
+      "approved_profile": {
+        "mining": 320,
+        "ai": 320
+      }
+    },
+    "95cc03f1ddc9": {
+      "boot_unchanged": true,
+      "cooling_protection": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hardware": {
+        "Replays Since Reset": "0",
+        "Replay Number Rollovers": "0",
+        "Correctable Error": "0",
+        "Uncorrectable Error": "0",
+        "Remapping Failure Occurred": "No"
+      },
+      "miner_unit_starts": 1,
+      "miner_unit_stops": 1,
+      "last_accepted_after_ai": true,
+      "controller_samples": 234,
+      "status": "protecting",
+      "approved_profile": {
+        "mining": 320,
+        "ai": 320
+      }
+    },
+    "eb204fe27ab5": {
+      "boot_unchanged": true,
+      "cooling_protection": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hardware": {
+        "Replays Since Reset": "0",
+        "Replay Number Rollovers": "0",
+        "Correctable Error": "0",
+        "Uncorrectable Error": "0",
+        "Remapping Failure Occurred": "No"
+      },
+      "miner_unit_starts": 0,
+      "miner_unit_stops": 0,
+      "last_accepted_after_ai": false,
+      "controller_samples": 234,
+      "status": "healthy",
+      "approved_profile": {
+        "mining": 320,
+        "ai": 320
+      }
+    },
+    "cec39a988eba": {
+      "boot_unchanged": true,
+      "cooling_protection": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hardware": {
+        "Replays Since Reset": "0",
+        "Replay Number Rollovers": "0",
+        "Remapped Rows": "N/A"
+      },
+      "miner_unit_starts": 0,
+      "miner_unit_stops": 0,
+      "last_accepted_after_ai": false,
+      "controller_samples": 234,
+      "status": "protecting",
+      "approved_profile": {
+        "mining": 320,
+        "ai": 320
+      }
+    },
+    "b3bdfdbcfb11": {
+      "boot_unchanged": true,
+      "cooling_protection": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hardware": {
+        "Replays Since Reset": "0",
+        "Replay Number Rollovers": "0",
+        "Remapped Rows": "N/A"
+      },
+      "miner_unit_starts": 0,
+      "miner_unit_stops": 0,
+      "last_accepted_after_ai": false,
+      "controller_samples": 234,
+      "status": "protecting",
+      "approved_profile": {
+        "mining": 320,
+        "ai": 320
+      }
+    },
+    "f3e32df89faa": {
+      "boot_unchanged": true,
+      "cooling_protection": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hardware": {
+        "Replays Since Reset": "0",
+        "Replay Number Rollovers": "0",
+        "Remapped Rows": "N/A"
+      },
+      "miner_unit_starts": 0,
+      "miner_unit_stops": 0,
+      "last_accepted_after_ai": false,
+      "controller_samples": 234,
+      "status": "healthy",
+      "approved_profile": {
+        "mining": 320,
+        "ai": 320
+      }
+    },
+    "8ed215b8c659": {
+      "boot_unchanged": true,
+      "cooling_protection": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hardware": {
+        "Replays Since Reset": "0",
+        "Replay Number Rollovers": "0",
+        "Remapped Rows": "N/A"
+      },
+      "miner_unit_starts": 0,
+      "miner_unit_stops": 0,
+      "last_accepted_after_ai": false,
+      "controller_samples": 234,
+      "status": "healthy",
+      "approved_profile": {
+        "mining": 320,
+        "ai": 320
+      }
+    },
+    "a1b3d11aacd7": {
+      "boot_unchanged": true,
+      "cooling_protection": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hardware": {
+        "Replays Since Reset": "0",
+        "Replay Number Rollovers": "0",
+        "Remapped Rows": "N/A"
+      },
+      "miner_unit_starts": 0,
+      "miner_unit_stops": 0,
+      "last_accepted_after_ai": false,
+      "controller_samples": 234,
+      "status": "protecting",
+      "approved_profile": {
+        "mining": 320,
+        "ai": 320
+      }
+    },
+    "d6ade9ff3bed": {
+      "boot_unchanged": true,
+      "cooling_protection": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hardware": {
+        "Replays Since Reset": "0",
+        "Replay Number Rollovers": "0",
+        "Remapped Rows": "N/A"
+      },
+      "miner_unit_starts": 0,
+      "miner_unit_stops": 0,
+      "last_accepted_after_ai": false,
+      "controller_samples": 234,
+      "status": "protecting",
+      "approved_profile": {
+        "mining": 320,
+        "ai": 320
+      }
+    },
+    "b43690be9202": {
+      "boot_unchanged": true,
+      "cooling_protection": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hardware": {
+        "Replays Since Reset": "0",
+        "Replay Number Rollovers": "0",
+        "Remapped Rows": "N/A"
+      },
+      "miner_unit_starts": 0,
+      "miner_unit_stops": 0,
+      "last_accepted_after_ai": false,
+      "controller_samples": 234,
+      "status": "healthy",
+      "approved_profile": {
+        "mining": 320,
+        "ai": 320
+      }
+    },
+    "cf8d9f4cb6d7": {
+      "boot_unchanged": true,
+      "cooling_protection": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hardware": {
+        "Replays Since Reset": "0",
+        "Replay Number Rollovers": "0",
+        "Remapped Rows": "N/A"
+      },
+      "miner_unit_starts": 0,
+      "miner_unit_stops": 0,
+      "last_accepted_after_ai": false,
+      "controller_samples": 234,
+      "status": "healthy",
+      "approved_profile": {
+        "mining": 320,
+        "ai": 320
+      }
+    },
+    "2f87dc3562e0": {
+      "boot_unchanged": true,
+      "cooling_protection": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hardware": {
+        "Replays Since Reset": "0",
+        "Replay Number Rollovers": "0",
+        "Remapped Rows": "N/A"
+      },
+      "miner_unit_starts": 0,
+      "miner_unit_stops": 0,
+      "last_accepted_after_ai": false,
+      "controller_samples": 234,
+      "status": "inspection",
+      "approved_profile": {
+        "mining": 250,
+        "ai": 250
+      }
+    },
+    "5f49bb856eaa": {
+      "boot_unchanged": true,
+      "cooling_protection": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hardware": {
+        "Replays Since Reset": "0",
+        "Replay Number Rollovers": "0",
+        "Remapped Rows": "N/A"
+      },
+      "miner_unit_starts": 0,
+      "miner_unit_stops": 0,
+      "last_accepted_after_ai": false,
+      "controller_samples": 234,
+      "status": "healthy",
+      "approved_profile": {
+        "mining": 320,
+        "ai": 320
+      }
+    },
+    "1dbdbf32aa01": {
+      "boot_unchanged": true,
+      "cooling_protection": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hardware": {
+        "Replays Since Reset": "0",
+        "Replay Number Rollovers": "0",
+        "Remapped Rows": "N/A"
+      },
+      "miner_unit_starts": 0,
+      "miner_unit_stops": 0,
+      "last_accepted_after_ai": false,
+      "controller_samples": 234,
+      "status": "healthy",
+      "approved_profile": {
+        "mining": 320,
+        "ai": 320
+      }
+    }
+  }
+}
