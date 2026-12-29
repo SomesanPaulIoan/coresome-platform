@@ -45,3 +45,16 @@ The [4× reconstruction check](evidence/phase27/texture.json) uses eight consecu
 | SPAN multi-scale SSIM pretrain | 30.243 | 2.712 |
 
 Each learned candidate trailed the baseline on both measures on all eleven shots. In paired coastal playback and samples at 0.25, 0.75, 1.25, 1.75 and 2.25 seconds, the rooflines, leaf contours and boat shape remained distinct. Fine seawall markings, boat wear, stone texture and sunset ripples visibly softened or changed. The 2.5-second combined coastal clip reported one dropped frame in a simultaneous two-stream Chrome run and the baseline reported zero. The file-level cadence checks passed. Keep the comparison private. Revisit temporal video models and more difficult motion and skin-tone footage before any promotion.
+
+## Withheld motion across eleven shots
+
+[The 99-picture motion experiment](evidence/phase27/held-motion.json) used the same six Ridge and five coastal video sources. For each shot, frames 8, 24 and 36 started separate four-frame intervals. Only their two endpoints went into RIFE. At one quarter, half and three quarters of each interval we compared the estimated RGB picture to the corresponding withheld original. No pair tripped the cut guard. This intentionally tests longer gaps than the normal adjacent-frame path. It supplements the [real cadence conversions](evidence/phase27/cadence.json).
+
+| Method | Mean PSNR, dB | Frames where RIFE scored higher |
+| --- | ---: | ---: |
+| Hold prior picture | 27.160 | 97 of 99 |
+| Nearest picture | 29.465 | 92 of 99 |
+| Linear blend | 30.915 | 84 of 99 |
+| RIFE 4.26 | 34.040 | — |
+
+RIFE improved on nearest-frame sampling in all 54 mountain comparisons. It lost seven comparisons on coastal footage. The largest loss against nearest was 3.46 dB on the lemon close-up. The average improvement over linear blending was only 0.04 dB on the sunset sea shot. These are reasons for further review of fine motion and occlusion. There is no claim of improvement in every frame.
