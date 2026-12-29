@@ -183,6 +183,21 @@ class Agent:
             )
 
     def heartbeat_loop(self) -> None:
+        # Lifecycle operations hold the per-host mutation lock for tens of
+        # seconds. Keep sampling independently. Never replay a previous sample
+        # or extend the scheduler freshness deadline to cover provisioning.
+        while not self.stop_event.is_set():
+            started = time.monotonic()
+            try:
+                self.heartbeat_once()
+            except Exception as error:
+                LOG.warning("heartbeat failed: %s", redact(str(error), 500))
+            with self.config_lock:
+                interval = self.heartbeat_interval
+            elapsed = time.monotonic() - started
+            self.stop_event.wait(max(min(interval, 1.0), interval - elapsed))
+
+    def maintenance_loop(self) -> None:
         while not self.stop_event.is_set():
             try:
                 # Enforcement is local and idempotent: a manually restarted
@@ -194,10 +209,6 @@ class Agent:
                     "claimed-GPU mining enforcement failed: %s",
                     redact(str(error), 500),
                 )
-            try:
-                self.heartbeat_once()
-            except Exception as error:
-                LOG.warning("heartbeat failed: %s", redact(str(error), 500))
             try:
                 # Customer reconciliation is deliberately local. A control-plane
                 # outage must not prevent an already-reserved workload from
@@ -503,9 +514,19 @@ class Agent:
             name="coresome-agent-heartbeat",
             daemon=True,
         )
+        maintenance = threading.Thread(
+            target=self.maintenance_loop,
+            name="coresome-agent-reconciliation",
+            daemon=True,
+        )
         heartbeat.start()
-        self.command_loop()
-        heartbeat.join(timeout=5)
+        maintenance.start()
+        try:
+            self.command_loop()
+        finally:
+            self.stop_event.set()
+            heartbeat.join(timeout=5)
+            maintenance.join(timeout=5)
 
     def stop(self) -> None:
         self.stop_event.set()

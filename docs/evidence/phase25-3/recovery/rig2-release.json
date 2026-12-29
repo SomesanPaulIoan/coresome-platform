@@ -1,0 +1,23 @@
+{
+  "rig": "rig2",
+  "source": "165d7a7480e9f6970ace88c93c61fb6fc96fbe41",
+  "release": "0.4.59-recovery-rig2",
+  "baseline": "0.4.58-thermal-rig2",
+  "archive_sha256": "584e51589d85d3537ac466882f959bf3626f3601c6fc4d045b0a44f95a5d9d51",
+  "changed_sha256": {
+    "coresome/__init__.py": "3dbfc33cc41796bb1c8aa87b05fc77bb00a7c8a49eecf09cccbcc5712e2098d5",
+    "coresome/thermal_policy.py": "3fd6dfea07e7ae2e1adb4cf08f220f40248ea564d91ec5456ab3698bf6892bf1",
+    "coresome/thermal_host.py": "5baa90c47c521a200581415b6e76de4c47a2aa42e25fe51a5dc377c42e0bae61",
+    "coresome/thermal_sensors.py": "ee35378c69ca00d4a492aec30b40ada525a982888eea8f8b5d3b4d0b7dead7e2"
+  },
+  "activated": true,
+  "backup": {
+    "verified_at": "2026-12-29T08:45:06Z",
+    "backup_sha256": "c72af05508b1c3ae88d0cae5bdcfed97cc437cfe86c0b59eaa869ea5f2c63474",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "agent_online": true,
+  "uninterrupted_miners": 5,
+  "power_limits_unchanged": true
+}

@@ -1858,7 +1858,9 @@ class StaticIndependenceTests(unittest.TestCase):
             raise RuntimeError("control plane unavailable")
 
         agent.heartbeat_once = fail_heartbeat  # type: ignore[method-assign]
-        agent.heartbeat_loop()
+        agent.workloads.reconcile_local = lambda: {}
+        agent.command_loop = lambda: self.assertTrue(agent.stop_event.wait(3))
+        agent.run()
         self.assertEqual(agent.workloads.calls, 1)
         self.assertEqual(agent.workloads.mining_enforcement_calls, 1)
 

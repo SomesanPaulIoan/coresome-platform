@@ -16,15 +16,19 @@ from tools.live_qualification import HOSTS, ssh_base, ControlBridge
 BASE = "9296d3a7762498c3a34bf604b8cc5ff1fb986bb9"
 
 
-def prepare(directory, rig, remote, commit, *, recovery=False):
+def prepare(directory, rig, remote, commit, *, recovery=False, heartbeat=False):
     proof = "phase25-1/release-rig4.json" if rig == "rig4" else f"phase25-2/port-live-{rig}.json"
     if rig == "rig2":
         proof = "phase25-3/rig2-first-agent.json"
     if recovery:
         proof = f"phase25-3/active-{rig}.json"
+    if heartbeat:
+        proof = f"phase25-3/recovery/{rig}-release.json"
     evidence = json.loads((ROOT / "docs/evidence" / proof).read_bytes())
     release = evidence["release"]
     version = ("0.4.59-recovery-" if recovery else "0.4.58-thermal-") + rig
+    if heartbeat:
+        version = "0.4.60-heartbeat-" + rig
     rollout.verify_remote(remote, release, {})
     fetch = [
         "sudo",
@@ -56,7 +60,9 @@ def prepare(directory, rig, remote, commit, *, recovery=False):
     ]
     if recovery:
         files = files[:1]
-    updated = recovery or rig == "rig2"
+    if heartbeat:
+        files = files[:2]
+    updated = heartbeat or recovery or rig == "rig2"
     if updated:
         files.extend(helpers)
     before = {n: wan.digest(source / n) for n in files}
@@ -72,8 +78,11 @@ def prepare(directory, rig, remote, commit, *, recovery=False):
         ],
         cwd=ROOT,
     )
-    if not patch or b"thermal_host" not in patch:
-        raise RuntimeError("Missing policy changes")
+    marker = b"maintenance_loop" if heartbeat else b"thermal_host"
+    if not patch or marker not in patch:
+        raise RuntimeError("Missing expected host changes")
+    if heartbeat and patch.count(b"diff --git ") != 1:
+        raise RuntimeError("Heartbeat patch must affect only the host agent")
     subprocess.run(["git", "apply", "--check", "-"], cwd=source, input=patch, check=True)
     subprocess.run(["git", "apply", "-"], cwd=source, input=patch, check=True)
     exact_replace(source / files[0], release, version)
@@ -133,13 +142,13 @@ subprocess.run(["systemctl","is-active","--quiet","coresome-thermal-guard.timer"
     rollout.sudo_run(remote, ["python3", "-IB", "-c", verify, version], timeout=20)
 
 
-def execute(rig, commit, expected, *, recovery=False):
+def execute(rig, commit, expected, *, recovery=False, heartbeat=False):
     key = Path.home() / ".ssh/pcg-hostinger-edge-ed25519"
     auditor = Path.home() / ".ssh/pcg-rig-audit-ed25519"
     remote = [] if rig == "rig2" else ssh_base(auditor, *HOSTS[rig])
     with tempfile.TemporaryDirectory(prefix="coresome-thermal-") as name:
         archive, previous, version, before, after = prepare(
-            Path(name), rig, remote, commit, recovery=recovery
+            Path(name), rig, remote, commit, recovery=recovery, heartbeat=heartbeat
         )
         record = dict(
             rig=rig,
@@ -182,7 +191,11 @@ def execute(rig, commit, expected, *, recovery=False):
                         baseline=previous,
                         version=version,
                         miner_count=len(boards),
-                        feature="thermal recovery" if recovery else "thermal protection",
+                        feature="thermal heartbeat"
+                        if heartbeat
+                        else "thermal recovery"
+                        if recovery
+                        else "thermal protection",
                         on_switch=restart_controller if recovery else None,
                     )
                 )
@@ -197,11 +210,19 @@ if __name__ == "__main__":
     parser.add_argument("rig", choices=HOSTS)
     parser.add_argument("commit")
     parser.add_argument("--activate-reviewed-sha256")
-    parser.add_argument("--recovery", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--recovery", action="store_true")
+    mode.add_argument("--heartbeat", action="store_true")
     args = parser.parse_args()
     print(
         json.dumps(
-            execute(args.rig, args.commit, args.activate_reviewed_sha256, recovery=args.recovery),
+            execute(
+                args.rig,
+                args.commit,
+                args.activate_reviewed_sha256,
+                recovery=args.recovery,
+                heartbeat=args.heartbeat,
+            ),
             indent=2,
         )
     )

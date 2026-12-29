@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import tempfile
 import time
+import threading
 from unittest import mock
 from coresome import thermal_host as host
 from coresome.alerting_store import build_fleet_observations
@@ -523,3 +524,42 @@ class Escalation(unittest.TestCase):
         api.admin_tighten_thermal_policy(admin, "board", dict(confirm_gpu_uuid="board", **update))
         api.infra.thermal_policy.assert_called_once_with("board", update)
         api._audit.assert_called_once()
+
+
+class HeartbeatDuringProvisioning(unittest.TestCase):
+    def test_locked_lifecycle_does_not_stop_fresh_heartbeat(self):
+        from coresome.agent import Agent
+
+        agent = object.__new__(Agent)
+        agent.stop_event = threading.Event()
+        agent.config_lock = threading.Lock()
+        agent.heartbeat_interval = 0.01
+        blocked, release, sent = (threading.Event() for _ in range(3))
+        samples = []
+
+        def hold():
+            blocked.set()
+            release.wait(3)
+
+        def sample_host():
+            if blocked.is_set() and not release.is_set():
+                samples.append(time.monotonic())
+                if len(samples) >= 3:
+                    sent.set()
+
+        def run_commands():
+            try:
+                self.assertTrue(sent.wait(2))
+                self.assertGreater(samples[-1], samples[0])
+            finally:
+                release.set()
+
+        agent.heartbeat_once = sample_host
+        agent.command_loop = run_commands
+        agent.workloads = mock.Mock()
+        agent.workloads.reconcile_local.return_value = {}
+        agent.workloads.ensure_miners_disabled_for_claims.side_effect = hold
+        agent.workloads.reconcile_running_containers.return_value = {"restarted": [], "errors": []}
+        agent.run()
+        agent.workloads.prune_expired_access_keys.assert_called_once()
+        agent.workloads.reconcile_running_containers.assert_called_once()
