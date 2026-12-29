@@ -356,6 +356,35 @@ def composite(settings, base, outputs, check, *, engine=None, indices=None):
             reader.stack.close()
 
 
+def ordered_frames(settings, base, outputs, check, engines):
+    """One bounded reader per lane. Only stateless, pairwise inference can use this schedule."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    count = min(settings["length"], len(engines))
+    if not 1 <= count <= 5:
+        raise ValueError("Invalid number of video workers.")
+    if count == 1:
+        yield from composite(settings, base, outputs, check, engine=engines[0])
+        return
+    # Each lane traverses the same edit with monotonic source timestamps.
+    # No per-segment clock rebasing, out-of-order muxing or cross-cut pair.
+    streams = [composite(settings, base, outputs, check, engine=engines[i],
+                         indices=range(i, settings["length"], count)) for i in range(count)]
+    try:
+        with ThreadPoolExecutor(max_workers=count, thread_name_prefix="studio-frame") as pool:
+            pending = [pool.submit(next, stream) for stream in streams]
+            for index in range(settings["length"]):
+                check()
+                lane = index % count
+                frame = pending[lane].result()
+                if index + count < settings["length"]:
+                    pending[lane] = pool.submit(next, streams[lane])
+                yield frame
+    finally:
+        for stream in streams:
+            stream.close()
+
+
 def waveform(root, name):
     """Fixed-resolution mono display envelope. Each decoded block is discarded immediately."""
     import av

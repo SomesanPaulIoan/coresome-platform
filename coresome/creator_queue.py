@@ -1831,7 +1831,8 @@ class CreatorQueue:
                         if enhancement.content_hash(self.outputs, source["filename"], check) != settings["source_digest"]:
                             raise ValueError("The original clip changed. Reopen Enhance clip.")
                 with (self._enhancement_worker(job_id, settings, check) if details else nullcontext()) as engine:
-                    frames = timeline.composite(settings, self.base, self.outputs, check, engine=engine)
+                    frames = timeline.ordered_frames(settings, self.base, self.outputs, check,
+                                                     [engine, *getattr(engine, "additional_lanes", ())])
                     def operation(label):
                         if details and label == "Rendering video and transitions":
                             label = {"combined": "Interpolating motion, upscaling and composing",

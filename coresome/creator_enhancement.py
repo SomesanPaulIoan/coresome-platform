@@ -36,6 +36,7 @@ class Profile:
     memory_mib: int = 10240
     precision: str = "float32"
     tile: int = 320
+    lanes: int = 1
     max_seconds: int = 30
     max_pixels: int = 1280 * 720
     inputs: tuple = (16, 24, 25, 30)
@@ -48,7 +49,8 @@ class Profile:
         # Even operator profiles may only narrow the bounds exercised by this implementation.
         def subset(values, accepted):
             return isinstance(values, tuple) and bool(values) and set(values) <= set(accepted)
-        if (self.precision not in ("float32", "float16") or self.tile not in (128, 192, 256, 320)
+        if (type(self.lanes) is not int or not 1 <= self.lanes <= min(5, max(1, self.count))
+                or self.precision not in ("float32", "float16") or self.tile not in (128, 192, 256, 320)
                 or not 1 <= self.max_seconds <= 30 or not 4096 <= self.max_pixels <= 1280*720
                 or not 1024 <= self.min_free_mib <= self.memory_mib <= 24576
                 or not subset(self.inputs, (16,24,25,30)) or not subset(self.edges, EDGES)
@@ -168,7 +170,7 @@ def plan(project, resolve, title, raw, profile, native):
                            for key, pin, enabled in (("motion", inference.RIFE, motion),
                                                     ("spatial", inference.SPAN, spatial)) if enabled],
                    sources=originals, width=w, height=h, fps=rate, clock=settings["clock"],
-                   precision=profile.precision, tile=profile.tile, crf=crf, max_mbps=limit)
+                   precision=profile.precision, tile=profile.tile, lanes=profile.lanes, crf=crf, max_mbps=limit)
     settings["edit"].update(crf=crf, max_mbps=limit, provenance=json.dumps(details, separators=(",", ":")))
     if asset:
         details["original"] = asset
@@ -183,7 +185,7 @@ def check_dispatch(settings, resolve, profile):
     raw = settings.get("request", {})
     if (raw.get("profile") != profile.key or raw.get("mode") != d["mode"]
             or raw.get("quality") != d["quality"] or d.get("tile") != profile.tile
-            or d.get("precision") != profile.precision
+            or d.get("precision") != profile.precision or d.get("lanes") != profile.lanes
             or (d["crf"], d["max_mbps"]) != PRESETS[d["quality"]]
             or (settings["edit"]["crf"], settings["edit"]["max_mbps"]) != PRESETS[d["quality"]]
             or raw.get("resolution") not in (0, *profile.edges)
@@ -229,29 +231,39 @@ def validate_device(profile, names, free_mib):
 
 @contextmanager
 def worker(profile, mode, check):
-    """Only allocation-local CUDA ordinal zero. The queue owns the execution slot."""
+    """Keep the queue execution slot until every allocation-local lane is drained."""
     import torch
     names = [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]
-    validate_device(profile, names, torch.cuda.mem_get_info(0)[0]//2**20 if names else 0)
+    validate_device(profile, names, min((torch.cuda.mem_get_info(i)[0]//2**20
+                    for i in range(min(profile.lanes, len(names)))), default=0))
     pins = {pin:CACHE/key for key,pin in PINS.items()
             if mode == "combined" or pin == (inference.SPAN if mode == "spatial" else inference.RIFE)}
-    torch.cuda.reset_peak_memory_stats(0)
-    def bounded():
+    engines = []
+    def bounded(device):
         check()
-        if torch.cuda.max_memory_reserved(0) > profile.memory_mib*2**20:
+        if torch.cuda.max_memory_reserved(device) > profile.memory_mib*2**20:
             raise ValueError("GPU memory budget reached. Choose a smaller source.")
-    engine = None
     try:
         try:
-            engine = inference.Engine(pins, device="cuda:0", tile=profile.tile, check=bounded, precision=profile.precision)
+            for i in range(profile.lanes):
+                torch.cuda.reset_peak_memory_stats(i)
+                engines.append(inference.Engine(pins, device=f"cuda:{i}", tile=profile.tile,
+                               check=lambda device=i: bounded(device), precision=profile.precision))
+        except torch.cuda.OutOfMemoryError:
+            raise
         except (OSError, ImportError, RuntimeError, KeyError) as error:
             raise ValueError("Enhancement model loading failed. Check the workspace cache and GPU memory.") from error
-        yield engine
-        bounded()
-        engine.metrics["peak_reserved_bytes"] = torch.cuda.max_memory_reserved(0)
+        primary = engines[0]
+        primary.additional_lanes = engines[1:]
+        yield primary
+        for i in range(profile.lanes):
+            bounded(i)
+        for key in ("intermediate_frames","upscaled_frames","cut_holds","load_seconds"):
+            primary.metrics[key] = sum(engine.metrics[key] for engine in engines)
+        primary.metrics["peak_reserved_bytes"] = max(torch.cuda.max_memory_reserved(i) for i in range(profile.lanes))
     except torch.cuda.OutOfMemoryError as error:
         raise ValueError("GPU memory exhausted. Choose a smaller source or retry after other tasks finish.") from error
     finally:
-        if engine is not None:
+        for engine in engines:
             engine.models.clear()
         torch.cuda.empty_cache()

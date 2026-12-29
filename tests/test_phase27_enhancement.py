@@ -81,7 +81,7 @@ class Delivery(unittest.TestCase):
             self.assertIsNone(enhancement.runtime(self.profile.key,self.profile.renderer))
 
     def test_profile_recipe_changes_invalidate_dispatch_and_reuse(self):
-        for bad in (dict(tile=1024),dict(max_seconds=31),dict(rates=(120,)),dict(precision="invalid"),
+        for bad in (dict(lanes=9),dict(tile=1024),dict(max_seconds=31),dict(rates=(120,)),dict(precision="invalid"),
                     dict(presets=("unknown",)),dict(inputs=(29.97,)),dict(edges=(4320,))):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 replace(self.profile, **bad)
@@ -212,6 +212,26 @@ class Delivery(unittest.TestCase):
                     self.assertEqual(frame.pts*frame.time_base,Fraction(i,fps))
                     self.assertEqual((frame.width,frame.height),size)
                     self.assertGreater(frame.to_image().crop((0,size[1]*.6,size[0],size[1])).getextrema()[0][1],200)
+
+    def test_bounded_parallel_order_and_drain(self):
+        import hashlib
+        import threading
+        job = self.load()
+        s = self.settings(job)
+        s.update(output_width=128,output_height=72)
+        def run(count):
+            frames = timeline.ordered_frames(s,self.q.base,self.q.outputs,lambda:None,[None]*count)
+            return [hashlib.sha256(frame.to_ndarray().tobytes()).digest() for frame in frames]
+        serial = run(1)
+        self.assertEqual(len(serial), 30)
+        self.assertEqual(serial, run(4))
+        self.assertEqual(serial, run(5))
+        stream = timeline.ordered_frames(s,self.q.base,self.q.outputs,lambda:None,[None]*4)
+        next(stream)
+        stream.close()
+        self.assertFalse(any(t.name.startswith("studio-frame") for t in threading.enumerate()))
+        with self.assertRaises(ValueError):
+            run(6)
 
     def test_queued_cancel_duplicate_and_recovery(self):
         source=self.load()
