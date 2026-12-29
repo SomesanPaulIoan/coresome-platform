@@ -83,7 +83,7 @@ export async function create({studio:s,out,report,title,record,wait,pending,film
     assert.equal(job.state,"completed");
     const {renderer,seed,steps,prompt,width,height,length,fps,seconds,revision,intensity,negative_prompt}=job.settings;
     const asset={file,renderer,seed,steps,prompt,width,height,length,fps,seconds,revision,intensity,negative_prompt,
-      conditioned:!!job.settings.continue_from,phases,created:job.created_at,started:job.started_at,finished:job.finished_at,
+      conditioned:!!job.settings.continue_from,handoff:job.settings.handoff,duplicate:job.settings.duplicate_boundary,phases,created:job.created_at,started:job.started_at,finished:job.finished_at,
       elapsed_seconds:job.finished_at-job.started_at,output_frames:job.output.frames,output_fps:job.output.fps,
       output_width:job.output.width,output_height:job.output.height};
     if(job.output.url)asset.sha256=await saveMedia(base+"/proxy/"+job.output.url+"?download=1",file);
@@ -108,6 +108,87 @@ export async function create({studio:s,out,report,title,record,wait,pending,film
     report.named=true;
   }
   const clips=room.locator('[data-track="video"] [data-clip]');
+  if(film?.cross){
+    // Use the existing signed-run native 720p source. Deliberately shorten it
+    // before sampling so the raw file's last frame cannot pass this check.
+    if(!report.uploader){
+      record("upload, replace, remove and recall a reference");
+      await click("Generate",nav);
+      await select("Creation").selectOption("image");
+      await select("Generation model").selectOption(reference);
+      const left=room.locator(".cut-left"),image=left.locator(".cut-ref .creator-reference");
+      await room.locator(".grip-left").press("Home");
+      await s.screenshot({path:join(out,"uploader.png")});
+      const pick=async file=>{
+        const [response]=await Promise.all([
+          s.waitForResponse(r=>r.request().method()==="POST"&&new URL(r.url()).pathname.endsWith("/creator/references/import")),
+          image.locator('input[type="file"]').setInputFiles(resolve("web/public/brand/"+file))
+        ]);
+        assert(response.ok());const result=await response.json();
+        await expect(image.locator("figcaption")).toContainText(result.width+" × "+result.height);
+        return result;
+      };
+      if(!await button("Replace",image).isVisible())await pick("coresome-horizontal-dark.png");
+      await expect(button("Replace",image)).toBeVisible();
+      const last=await pick("coresome-horizontal-light.png");
+      await s.screenshot({path:join(out,"uploader-filled.png")});
+      await click("Remove image",image);
+      await click("Saved images",image);
+      await select("Workspace references").selectOption(last.id);
+      await expect(button("Remove image",image)).toBeVisible();
+      await room.locator(".grip-left").press("Enter");
+      report.uploader=true;
+    }
+    if(!report.imported){
+      record("import qualified 720p source");
+      await click("Media",nav);
+      const source=resolve("docs/evidence/phase22/wan-native/1280x720-49/sample.mp4");
+      await field("Import media").setInputFiles(source);
+      await expect(button("Add to timeline")).toBeVisible({timeout:60000});
+      await click("Add to timeline");
+      await expect(clips).toHaveCount(1);
+      await set("Length (frames)",44);
+      await expect(s.locator("#creator-save-state")).toHaveText("Saved",{timeout:20000});
+      report.imported=true;
+    }
+    if(!report.jobs.some(j=>j.file==="scene-02.mp4")){
+      record("confirm conversion at trimmed frame 44");
+      await clips.first().click();
+      await click("Continue this shot",room.locator(".cut-monitor"));
+      await expect(select("Generation model")).toHaveValue(reference);
+      await expect(room.locator(".cut-source small")).toContainText("Frame 44");
+      await field("Prompt").fill(film.shots[0]);
+      const confirm=field("Fit entire frame");
+      await expect(confirm).not.toBeChecked();
+      await expect(room.locator(".cut-adapt")).toContainText("1280 × 720");
+      await confirm.check();
+      await s.screenshot({path:join(out,"converted.png")});
+      const result=await submit("jobs",()=>click("Generate continuation",room.locator(".cut-left")),"scene-02.mp4");
+      assert(result.settings.handoff.converted&&result.settings.handoff.index===43&&result.settings.continue_from);
+      const parent=await read("jobs/"+result.settings.continue_from);
+      assert.equal(parent.output.width,1280);
+      assert.equal(parent.output.frames,49);
+      await saveMedia(base+"/proxy/"+parent.output.url,"imported.mp4");
+      await saveMedia(base+"/proxy/api/creator/media/"+result.id+"/prepared","prepared.png");
+      await saveMedia(base+"/proxy/api/creator/media/"+parent.id+"/frame-43","visible.png");
+      await expect(clips).toHaveCount(2,{timeout:25000});
+      report.converted=true;
+    }
+    if(!report.jobs.some(j=>j.file==="scene-03.mp4")){
+      record("continue through TI2V on the same timeline");
+      await clips.nth(1).click();
+      await click("Continue this shot",room.locator(".cut-monitor"));
+      await select("Generation model").selectOption(compact);
+      await expect(room.locator(".cut-source small")).toContainText("Frame 49");
+      await field("Prompt").fill(film.shots[1]);
+      const result=await submit("jobs",()=>click("Generate continuation",room.locator(".cut-left")),"scene-03.mp4");
+      assert(result.settings.handoff&&!result.settings.handoff.converted&&result.settings.continue_from);
+      await expect(clips).toHaveCount(3,{timeout:25000});
+      report.switched=true;
+    }
+    shots.length=0;
+    report.edited=true;
+  }
   if(report.mode==="recovery"&&!report.cancelled) {
     record("verify cancellation and memory recovery");
     await click("Generate",nav);
@@ -166,11 +247,17 @@ export async function create({studio:s,out,report,title,record,wait,pending,film
     }
     record("compose "+file);
     await click("Generate",nav);
-    if(follow)await click("Generate next scene",room.locator(".cut-monitor"));
-    report.models=await room.locator(".cut-left select:visible").first().locator("option").evaluateAll(items=>items.map(item=>item.value));
-    await select("Generation model").selectOption(model);
-    await select("Creation").selectOption(follow?"next":"text");
-    if(follow)await select("Continuity").selectOption("continuous");
+    if(follow){
+      await clips.nth(n-1).click();
+      await click("Continue this shot",room.locator(".cut-monitor"));
+      await expect(select("Creation")).toHaveValue("next");
+      await expect(select("Reference frame")).toHaveValue("last");
+      await expect(room.locator(".cut-source small")).toContainText("Frame ");
+      if(film?.chain)await expect(select("Generation model")).toHaveValue(reference);
+      await s.screenshot({path:join(out,"reference-"+n+".png")});
+    }else await select("Creation").selectOption("text");
+    report.models=[...new Set([...(report.models||[]),...await select("Generation model").locator("option").evaluateAll(items=>items.map(item=>item.value))])];
+    if(await select("Generation model").inputValue()!==model)await select("Generation model").selectOption(model);
     await field("Prompt").fill(prompt);
     await select("Aspect & native resolution").selectOption("16:9");
     await select("Native duration").selectOption("49");
@@ -178,10 +265,21 @@ export async function create({studio:s,out,report,title,record,wait,pending,film
     if(!await field("Seed (optional)").isVisible())await advanced.locator("summary").click();
     await field("Seed (optional)").fill(String((film?.seed??614275)+n));
     await field("Avoid").fill(film?"watermarks, people, letters, text, aircraft, propellers, drones, wings, camera shadows, handheld shake, cuts, flicker, artifacts, morphing, low quality, oversaturated, illustration":avoid);
-    await select("When complete").selectOption("insert");
+    if(!follow)await select("When complete").selectOption("insert");
+    else await expect(room.locator(".cut-source small")).toContainText("Frame ");
     await s.screenshot({path:join(out,"prompt-"+n+".png")});
-    const result=await submit("jobs",()=>click(follow?"Generate next scene":"Generate clip",room.locator(".cut-left")),file);
+    const result=await submit("jobs",()=>click(follow?"Generate continuation":"Generate clip",room.locator(".cut-left")),file);
     assert.equal(result.settings.renderer,model);
+    if(follow){
+      assert(result.settings.continue_from&&result.settings.handoff.point==="last");
+      const parent=await read("jobs/"+result.settings.continue_from);
+      assert.equal(parent.settings.seed,(film?.seed??614275)+n-1);
+      assert.equal(result.settings.handoff.index,parent.output.frames-1);
+      assert.equal(result.settings.handoff.converted,false);
+      const prepared=await saveMedia(base+"/proxy/api/creator/media/"+result.id+"/prepared","condition-"+n+".png");
+      const source=await saveMedia(base+"/proxy/"+parent.output.last_frame_url,"end-"+n+".png");
+      Object.assign(report.jobs.at(-1),{prepared,source,source_seed:parent.settings.seed});
+    }
     await expect(clips.first()).toBeVisible({timeout:20000});
     await expect(room.locator(".cut-detail")).toContainText("/ "+(n+1)+" clips",{timeout:25000});
     if(n===0)await clips.first().click();
@@ -206,6 +304,26 @@ export async function create({studio:s,out,report,title,record,wait,pending,film
     await click("Duplicate");await expect(clips).toHaveCount(3);
     await click("Ripple delete");await expect(clips).toHaveCount(2);
     report.mediaDrop=true;
+  }
+  if(film?.chain&&!report.edited){
+    record("trim and split on timeline");
+    await clips.first().click();
+    await s.locator("body").click({position:{x:6,y:6}});
+    for(let i=0;i<18;i++)await s.keyboard.press("ArrowRight");
+    await click("Split");await expect(clips).toHaveCount(shots.length+1);
+    await click("Undo");await expect(clips).toHaveCount(shots.length);
+    await click("Redo");await expect(clips).toHaveCount(shots.length+1);
+    // A split creates a new clip. Verify the last clip by time before
+    // applying a closing fade, regardless of insertion order or focus.
+    const lastId=await clips.evaluateAll(list=>list.sort((a,b)=>parseFloat(b.style.left)-parseFloat(a.style.left))[0].dataset.clip);
+    await room.locator('[data-clip="'+lastId+'"]').click();
+    await expect(inspect.getByLabel("Start frame").first()).toHaveValue(String((shots.length-1)*49));
+    const length=inspect.getByLabel("Length (frames)");
+    await set("Length (frames)",Number(await length.inputValue())-2);
+    await set("Fade out",9);
+    await expect(s.locator("#creator-save-state")).toHaveText("Saved",{timeout:20000});
+    report.edited=true;
+    await s.screenshot({path:join(out,"trim.png")});
   }
   if(quick&&!report.edited) {
     await clips.first().click();
@@ -241,7 +359,7 @@ export async function create({studio:s,out,report,title,record,wait,pending,film
     await field("Music prompt").fill(film?.music??"Original instrumental score for sunrise over a tropical island. Airy resonant piano, warm analogue pads, soft strings building to an expansive gentle swell, no vocals.");
     await field("Mood").fill("peaceful, hopeful");await field("Genre").fill(film?.genre??"cinematic ambient");
     await select("When adding to timeline").selectOption("project");
-    await select("Music duration").selectOption(quick?"10":report.mode==="tide"?"30":"60");
+    await select("Music duration").selectOption(film?.chain?"30":quick?"10":report.mode==="tide"?"30":"60");
     await field("Music seed (optional)").fill(String(film?film.seed+200:618401));
     await submit("projects/soundtrack",()=>click("Generate soundtrack"),"score.wav");
   }
@@ -256,14 +374,14 @@ export async function create({studio:s,out,report,title,record,wait,pending,film
   if(!report.jobs.some(j=>j.file==="surf.wav")){
     record("generate ambience");
     await click("Audio",nav);await field("Sound description").fill(film?.effect??"Gentle ocean surf rolling onto warm sand");
-    await field("Effect duration (seconds)").fill(quick?"10":report.mode==="tide"?"25":"34");await field("Effect seed (optional)").fill(String(film?film.seed+400:614279));
+    await field("Effect duration (seconds)").fill(film?.chain?"20":quick?"10":report.mode==="tide"?"25":"34");await field("Effect seed (optional)").fill(String(film?film.seed+400:614279));
     await submit("projects/effect",()=>click("Generate sound effect"),"surf.wav");
   }
   if(!report.ambience){
     await click("Media",nav);
     await click("Add as ambience",room.locator(".cut-asset").filter({hasText:/Effect(?:-| · )/}).first());
     await expect(room.locator('[data-track="ambience"] .cut-wave')).toBeAttached({timeout:25000});
-    await set("Start frame",0);await set("Clip gain",.3);await set("Length (frames)",quick?(film?.count===1?90:76):report.mode==="tide"?570:510);
+    await set("Start frame",0);await set("Clip gain",.3);await set("Length (frames)",film?.chain?285:quick?(film?.count===1?90:76):report.mode==="tide"?570:510);
     await set("Fade in",22);await set("Fade out",44);report.ambience=true;
   }
   if(["essential","glass"].includes(report.mode)){
@@ -280,7 +398,7 @@ export async function create({studio:s,out,report,title,record,wait,pending,film
       await expect(room.locator(".cut-asset").filter({hasText:new RegExp(kind+"(?:-| · )")})).toHaveCount(2,{timeout:25000});
     }
   }
-  if((report.mode==="essential"||film)&&!report.voice&&!report.previewed_languages) {
+  if(!film?.chain&&!film?.cross&&(report.mode==="essential"||film)&&!report.voice&&!report.previewed_languages) {
     await click("Audio",nav);
     const voices=s.locator("#creator-narration-voice");
     const available=await voices.locator("option").evaluateAll(options=>options.map(o=>o.value));
@@ -342,7 +460,7 @@ export async function create({studio:s,out,report,title,record,wait,pending,film
   if(!report.previewed){
     record("preview complete timeline");
     await click("Generate",nav);
-    await clips.first().click();await click("Play");await wait(quick?11000:34200);
+    await clips.first().click();await click("Play");await wait(film?.chain?19800:quick?11000:34200);
     await s.screenshot({path:join(out,"composition.png")});
     report.previewed=true;
   }
@@ -355,7 +473,7 @@ export async function create({studio:s,out,report,title,record,wait,pending,film
     await field("Output name",dialog).fill(film?.title??"First Light");
     const result=await submit("projects/export-timeline",()=>click("Queue MP4",dialog),film?"Film.mp4":"First-Light.mp4");
     assert(result.output.width===1920&&result.output.height===1080&&result.output.exported_audio);
-    assert(result.output.frames/result.output.fps>=(quick?3:report.mode==="tide"?20:30)&&result.output.frames/result.output.fps<=60);
+    assert(result.output.frames/result.output.fps>=(film?.chain?15:quick?3:report.mode==="tide"?20:30)&&result.output.frames/result.output.fps<=(film?.chain?25:60));
     report.final_export=true;
     await wait(5000);
     await s.screenshot({path:join(out,"delivery.png")});

@@ -1,0 +1,298 @@
+Configuration,Source,Conditioned target,Queue acceptance
+1 × RTX 4090,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Same canvas
+1 × RTX 4090,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 3:4 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Same canvas
+1 × RTX 4090,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Same canvas
+1 × RTX 4090,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 3:4 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Same canvas
+1 × RTX 4090,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Same canvas
+1 × RTX 4090,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 3:4 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 3:4 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 3:4 / 49f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 3:4 / 49f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 3:4 / 49f @ 24,wan22-ti2v-5b / 3:4 / 49f @ 24,Same canvas
+1 × RTX 4090,wan22-ti2v-5b / 3:4 / 49f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 3:4 / 49f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 3:4 / 49f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 3:4 / 49f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 3:4 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 3:4 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Same canvas
+1 × RTX 4090,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 3:4 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Same canvas
+1 × RTX 4090,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Same canvas
+1 × RTX 4090,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 3:4 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Same canvas
+1 × RTX 4090,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Same canvas
+1 × RTX 4090,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 3:4 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Same canvas
+1 × RTX 4090,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 3:4 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 4090,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Same canvas
+4 × RTX 4090,wan22-t2v-a14b-fp8 / 16:9 / 49f @ 16,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,Same canvas
+4 × RTX 4090,wan22-t2v-a14b-fp8 / 16:9 / 49f @ 16,wan22-ti2v-5b / 16:9 / 49f @ 24,Same canvas
+4 × RTX 4090,wan22-t2v-a14b-fp8 / 16:9 / 81f @ 16,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,Same canvas
+4 × RTX 4090,wan22-t2v-a14b-fp8 / 16:9 / 81f @ 16,wan22-ti2v-5b / 16:9 / 49f @ 24,Same canvas
+4 × RTX 4090,wan22-t2v-a14b-fp8 / 16:9 / 121f @ 16,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,Same canvas
+4 × RTX 4090,wan22-t2v-a14b-fp8 / 16:9 / 121f @ 16,wan22-ti2v-5b / 16:9 / 49f @ 24,Same canvas
+4 × RTX 4090,wan22-t2v-a14b-fp8 / 9:16 / 81f @ 16,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,Fit after confirmation
+4 × RTX 4090,wan22-t2v-a14b-fp8 / 9:16 / 81f @ 16,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+4 × RTX 4090,wan22-t2v-a14b-fp8 / 9:16 Compact / 161f @ 16,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,Fit after confirmation
+4 × RTX 4090,wan22-t2v-a14b-fp8 / 9:16 Compact / 161f @ 16,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+4 × RTX 4090,wan22-t2v-a14b-fp8 / 9:16 Compact / 193f @ 16,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,Fit after confirmation
+4 × RTX 4090,wan22-t2v-a14b-fp8 / 9:16 Compact / 193f @ 16,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+4 × RTX 4090,wan22-t2v-a14b-fp8 / 9:16 Long / 241f @ 16,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,Fit after confirmation
+4 × RTX 4090,wan22-t2v-a14b-fp8 / 9:16 Long / 241f @ 16,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+4 × RTX 4090,wan22-t2v-a14b-fp8 / 9:16 Long / 321f @ 16,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,Fit after confirmation
+4 × RTX 4090,wan22-t2v-a14b-fp8 / 9:16 Long / 321f @ 16,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+4 × RTX 4090,wan22-t2v-a14b-fp8 / 16:9 HD / 49f @ 16,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,Fit after confirmation
+4 × RTX 4090,wan22-t2v-a14b-fp8 / 16:9 HD / 49f @ 16,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+4 × RTX 4090,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,Same canvas
+4 × RTX 4090,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,wan22-ti2v-5b / 16:9 / 49f @ 24,Same canvas
+4 × RTX 4090,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,Same canvas
+4 × RTX 4090,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Same canvas
+5 × RTX 5080,wan22-t2v-a14b-fp8-5gpu / 16:9 / 49f @ 16,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,Same canvas
+5 × RTX 5080,wan22-t2v-a14b-fp8-5gpu / 16:9 / 49f @ 16,wan22-ti2v-5b / 16:9 / 49f @ 24,Same canvas
+5 × RTX 5080,wan22-t2v-a14b-fp8-5gpu / 16:9 / 81f @ 16,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,Same canvas
+5 × RTX 5080,wan22-t2v-a14b-fp8-5gpu / 16:9 / 81f @ 16,wan22-ti2v-5b / 16:9 / 49f @ 24,Same canvas
+5 × RTX 5080,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,Same canvas
+5 × RTX 5080,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,wan22-ti2v-5b / 16:9 / 49f @ 24,Same canvas
+5 × RTX 5080,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,Same canvas
+5 × RTX 5080,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Same canvas
+6 × RTX 5080 (standalone),wan22-t2v-a14b-fp8-6gpu / 16:9 / 49f @ 16,,No conditioned model
+6 × RTX 5080 (standalone),wan22-t2v-a14b-fp8-6gpu / 16:9 / 81f @ 16,,No conditioned model
+5 × RTX 5080 (standalone),wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,Same canvas
+5 × RTX 5080 (standalone),wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,wan22-i2v-a14b-fp8 / 9:16 / 49f @ 16,Fit after confirmation
+5 × RTX 5080 (standalone),wan22-i2v-a14b-fp8 / 9:16 / 49f @ 16,wan22-i2v-a14b-fp8 / 16:9 / 49f @ 16,Fit after confirmation
+5 × RTX 5080 (standalone),wan22-i2v-a14b-fp8 / 9:16 / 49f @ 16,wan22-i2v-a14b-fp8 / 9:16 / 49f @ 16,Same canvas
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Same canvas
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Same canvas
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Same canvas
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Same canvas
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Same canvas
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 4080 SUPER,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 16:9 / 81f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 1:1 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 4:3 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 81f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 81f @ 24,wan22-ti2v-5b / 16:9 / 81f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 81f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 81f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 81f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 81f @ 24,wan22-ti2v-5b / 1:1 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 81f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 81f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 81f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 81f @ 24,wan22-ti2v-5b / 4:3 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 81f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 16:9 / 81f @ 24,wan22-ti2v-5b / 2.39:1 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 16:9 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 1:1 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 4:3 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 16:9 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 1:1 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 4:3 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 9:16 / 81f @ 24,wan22-ti2v-5b / 2.39:1 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 16:9 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 1:1 / 81f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 4:3 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 81f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 81f @ 24,wan22-ti2v-5b / 16:9 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 81f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 81f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 81f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 81f @ 24,wan22-ti2v-5b / 1:1 / 81f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 81f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 81f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 81f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 81f @ 24,wan22-ti2v-5b / 4:3 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 81f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 1:1 / 81f @ 24,wan22-ti2v-5b / 2.39:1 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 16:9 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 1:1 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 4:3 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 16:9 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 1:1 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 4:3 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:5 / 81f @ 24,wan22-ti2v-5b / 2.39:1 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 16:9 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 1:1 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 4:3 / 81f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 81f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 81f @ 24,wan22-ti2v-5b / 16:9 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 81f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 81f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 81f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 81f @ 24,wan22-ti2v-5b / 1:1 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 81f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 81f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 81f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 81f @ 24,wan22-ti2v-5b / 4:3 / 81f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 81f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 4:3 / 81f @ 24,wan22-ti2v-5b / 2.39:1 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 16:9 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 1:1 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 4:3 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 49f @ 24,wan22-ti2v-5b / 2.39:1 / 81f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 81f @ 24,wan22-ti2v-5b / 16:9 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 81f @ 24,wan22-ti2v-5b / 16:9 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 81f @ 24,wan22-ti2v-5b / 9:16 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 81f @ 24,wan22-ti2v-5b / 9:16 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 81f @ 24,wan22-ti2v-5b / 1:1 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 81f @ 24,wan22-ti2v-5b / 1:1 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 81f @ 24,wan22-ti2v-5b / 4:5 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 81f @ 24,wan22-ti2v-5b / 4:5 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 81f @ 24,wan22-ti2v-5b / 4:3 / 49f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 81f @ 24,wan22-ti2v-5b / 4:3 / 81f @ 24,Fit after confirmation
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 81f @ 24,wan22-ti2v-5b / 2.39:1 / 49f @ 24,Same canvas
+1 × RTX 5080,wan22-ti2v-5b / 2.39:1 / 81f @ 24,wan22-ti2v-5b / 2.39:1 / 81f @ 24,Same canvas

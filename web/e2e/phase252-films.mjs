@@ -38,6 +38,22 @@ const shore=[
   "Pull back slowly from the same distant white sail, dark blue sea fills most of the picture, apricot light shimmers at the horizon."
 ];
 export const campaigns={
+  cross:{title:"AMBER LIGHT",gpu:"RTX 5080",count:5,rate:1.35,qa:"a",cross:true,seed:925401,
+    shots:["Drift forwards over the teal water toward the amber glass lighthouse, gentle waves in the foreground.",
+      "Continue gliding forward as the warm amber light glints off the soft ripples below the basalt island."],
+    music:"Original short instrumental felt piano theme for a miniature seaside diorama, delicate sustained bells, quiet atmospheric ending.",
+    genre:"ambient",effect:"Gentle shoreline water lapping against dark rocks"},
+  snow:{title:"LIGHT OVER THE RIDGE",gpu:"RTX 4090",count:4,rate:1.40,qa:"b",chain:true,seed:825407,
+    shots:[
+      "A quiet aerial landscape at sunrise high in the Alps. The camera glides steadily forward just above the crest of a rugged snow-covered ridge, heading towards a sunlit pyramid peak in the distance. Blue shadowed rocks and white snow pass gently below the lower edge. The summit catches pale rose sunlight from the right, with a soft peach horizon above a sea of clouds. Full frame pristine mountain panorama, steady level horizon, constant gentle speed, no equipment in view.",
+      "Glide continuously forward along the same snowy ridge. The close blue rock and powder snow flow beneath the lower edge. Keep the distant pink summit steady as more of the valley opens at the right.",
+      "Carry on straight forward above this ridge at a steady altitude. The next snow cornice slides by beneath the camera. The distant mountain peak remains centered in the warm sunrise, long cool shadows on the snow.",
+      "The same gentle forward glide clears the crest. A faint thread of cloud hugs the lower slopes while the glowing summit grows slightly larger. Constant camera speed, clear air and detailed snow.",
+      "Continue the smooth forward movement along the same alpine skyline. The foreground ridge falls away slowly to reveal the cloud-filled valley, warm pink light on the distant summit.",
+      "Glide farther towards the luminous snow-covered mountain ahead. Cool blue rock passes below, with the same soft dawn sky and motionless distant peaks. Hold the horizon level to the end."
+    ],music:"Original instrumental alpine sunrise film score. Sparse felt piano with spacious pauses over soft warm sustained chamber strings and delicate high harmonics. A gentle swell into a peaceful resolution, meditative and luminous, no vocals or drums.",
+    genre:"cinematic ambient",effect:"Soft continuous mountain wind across a wide open snowy ridge, smooth distant breeze"},
+
   summit:{title:"ABOVE THE CLOUDS",gpu:"RTX 4090",count:4,rate:1.40,qa:"b",shots:alps,seed:802375,
     music:"An original emotional orchestral score for a mountain film. A low cello pulse and a lyrical felt piano open into a widescreen crescendo of soaring warm strings. Spacious, uplifting and restrained, instrumental.",
     genre:"cinematic orchestral",effect:"Gentle mountain wind blowing through a high alpine valley",voice:"Above the clouds."},
@@ -52,8 +68,8 @@ export const campaigns={
     music:"Original melodic electronic instrumental, soft analog arpeggio with a rounded bass pulse and tight rim percussion, building steadily.",genre:"electronic",effect:"Sweeping cinematic whoosh"},
 };
 export const takes=film=>film.shots.map((line,i)=>[
-  film.count===1 || i>1?wan:i?still:wide+(film.count===5?"-5gpu":""),
-  film.count===1?i%2===1:i===1||i%2===0&&i!==0,
+  film.chain&&i?still:film.count===1 || i>1?wan:i?still:wide+(film.count===5?"-5gpu":""),
+  film.chain?i>0:film.count===1?i%2===1:i===1||i%2===0&&i!==0,
   line+" Photorealistic location cinematography, smooth stabilized camera, natural detail and delicate color grading."
 ]);
 

@@ -1,0 +1,902 @@
+{
+  "project": "LIGHT OVER THE RIDGE",
+  "measured": {
+    "scene-01.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 16.0,
+      "frames": 49,
+      "seconds": 3.0625,
+      "mean_luma_change": 0.718849826388889,
+      "identical_pairs": 0,
+      "trailing_black_frames": 0
+    },
+    "scene-02.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 16.0,
+      "frames": 49,
+      "seconds": 3.0625,
+      "mean_luma_change": 1.5019704861111112,
+      "identical_pairs": 0,
+      "trailing_black_frames": 0,
+      "reference_matches_native": true,
+      "handoff_mean_luma_delta": 3.500763888888889
+    },
+    "scene-03.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 16.0,
+      "frames": 49,
+      "seconds": 3.0625,
+      "mean_luma_change": 1.020640914351852,
+      "identical_pairs": 0,
+      "trailing_black_frames": 0,
+      "reference_matches_native": true,
+      "handoff_mean_luma_delta": 2.7688194444444445
+    },
+    "scene-04.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 16.0,
+      "frames": 49,
+      "seconds": 3.0625,
+      "mean_luma_change": 0.6470659722222223,
+      "identical_pairs": 0,
+      "trailing_black_frames": 0,
+      "reference_matches_native": true,
+      "handoff_mean_luma_delta": 1.7226388888888888
+    },
+    "scene-05.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 16.0,
+      "frames": 49,
+      "seconds": 3.0625,
+      "mean_luma_change": 0.9613686342592591,
+      "identical_pairs": 0,
+      "trailing_black_frames": 0,
+      "reference_matches_native": true,
+      "handoff_mean_luma_delta": 2.910902777777778
+    },
+    "scene-06.mp4": {
+      "width": 832,
+      "height": 468,
+      "fps": 16.0,
+      "frames": 49,
+      "seconds": 3.0625,
+      "mean_luma_change": 0.8042881944444445,
+      "identical_pairs": 0,
+      "trailing_black_frames": 0,
+      "reference_matches_native": true,
+      "handoff_mean_luma_delta": 2.777013888888889
+    },
+    "score.wav": {
+      "seconds": 30.0,
+      "rms": 0.08778553026048876
+    },
+    "surf.wav": {
+      "seconds": 20.0,
+      "rms": 0.05753779812612579
+    },
+    "Film.mp4": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 24.0,
+      "frames": 438,
+      "seconds": 18.25,
+      "mean_luma_change": 0.8076180714467327,
+      "identical_pairs": 0,
+      "trailing_black_frames": 0,
+      "audio_seconds": 18.261333333333333,
+      "decoded_end_delta_ms": 11.333333333332973,
+      "peak": 0.6007080078125,
+      "rms": 0.0672028586268425,
+      "stereo": true,
+      "interior_black_frames": 0
+    }
+  },
+  "archive": {
+    "bytes": 23726008,
+    "sha256": "b6634a76329dab340c54f552956bbb7d449c0e1ad6ae80d27f1d76f3c3fd31d2",
+    "files": 21,
+    "audio_recipes": 2,
+    "delivery": "c066614ef8198177139c1316ada4f2476f7cff028ba67a487902406768fadb88",
+    "items": 9
+  },
+  "edit": [
+    {
+      "at": 0,
+      "dissolve": 0,
+      "duration": 18,
+      "fadeIn": 0,
+      "fadeOut": 0,
+      "framing": "contain",
+      "media_index": 0,
+      "offset": 0,
+      "opacity": 1,
+      "scale": 100,
+      "speed": 1,
+      "track": "video",
+      "x": 50,
+      "y": 50
+    },
+    {
+      "at": 18,
+      "dissolve": 0,
+      "duration": 31,
+      "fadeIn": 0,
+      "fadeOut": 0,
+      "framing": "contain",
+      "media_index": 0,
+      "offset": 18,
+      "opacity": 1,
+      "scale": 100,
+      "speed": 1,
+      "track": "video",
+      "x": 50,
+      "y": 50
+    },
+    {
+      "at": 49,
+      "dissolve": 0,
+      "duration": 49,
+      "fadeIn": 0,
+      "fadeOut": 0,
+      "framing": "contain",
+      "media_index": 3,
+      "offset": 0,
+      "opacity": 1,
+      "scale": 100,
+      "speed": 1,
+      "track": "video",
+      "x": 50,
+      "y": 50
+    },
+    {
+      "at": 98,
+      "dissolve": 0,
+      "duration": 49,
+      "fadeIn": 0,
+      "fadeOut": 0,
+      "framing": "contain",
+      "media_index": 6,
+      "offset": 0,
+      "opacity": 1,
+      "scale": 100,
+      "speed": 1,
+      "track": "video",
+      "x": 50,
+      "y": 50
+    },
+    {
+      "at": 147,
+      "dissolve": 0,
+      "duration": 49,
+      "fadeIn": 0,
+      "fadeOut": 0,
+      "framing": "contain",
+      "media_index": 9,
+      "offset": 0,
+      "opacity": 1,
+      "scale": 100,
+      "speed": 1,
+      "track": "video",
+      "x": 50,
+      "y": 50
+    },
+    {
+      "at": 196,
+      "dissolve": 0,
+      "duration": 49,
+      "fadeIn": 0,
+      "fadeOut": 0,
+      "framing": "contain",
+      "media_index": 12,
+      "offset": 0,
+      "opacity": 1,
+      "scale": 100,
+      "speed": 1,
+      "track": "video",
+      "x": 50,
+      "y": 50
+    },
+    {
+      "at": 245,
+      "dissolve": 0,
+      "duration": 47,
+      "fadeIn": 0,
+      "fadeOut": 9,
+      "framing": "contain",
+      "media_index": 15,
+      "offset": 0,
+      "opacity": 1,
+      "scale": 100,
+      "speed": 1,
+      "track": "video",
+      "x": 50,
+      "y": 50
+    },
+    {
+      "at": 0,
+      "duration": 292,
+      "fadeIn": 18,
+      "fadeOut": 44,
+      "gain": 0.65,
+      "input_index": 18,
+      "loop": false,
+      "normalize": false,
+      "offset": 48,
+      "track": "music"
+    },
+    {
+      "at": 0,
+      "duration": 285,
+      "fadeIn": 22,
+      "fadeOut": 44,
+      "gain": 0.3,
+      "input_index": 19,
+      "loop": false,
+      "normalize": false,
+      "offset": 0,
+      "track": "ambience"
+    }
+  ],
+  "jobs": [
+    {
+      "file": "scene-01.mp4",
+      "renderer": "wan22-t2v-a14b-fp8",
+      "seed": 825407,
+      "steps": 20,
+      "prompt": "A quiet aerial landscape at sunrise high in the Alps. The camera glides steadily forward just above the crest of a rugged snow-covered ridge, heading towards a sunlit pyramid peak in the distance. Blue shadowed rocks and white snow pass gently below the lower edge. The summit catches pale rose sunlight from the right, with a soft peach horizon above a sea of clouds. Full frame pristine mountain panorama, steady level horizon, constant gentle speed, no equipment in view. Photorealistic location cinematography, smooth stabilized camera, natural detail and delicate color grading.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 16,
+      "negative_prompt": "watermarks, people, letters, text, aircraft, propellers, drones, wings, camera shadows, handheld shake, cuts, flicker, artifacts, morphing, low quality, oversaturated, illustration",
+      "conditioned": false,
+      "phases": [
+        {
+          "name": "Preparing model",
+          "observed_s": 0.716
+        },
+        {
+          "name": "Loading weights",
+          "observed_s": 6.796
+        },
+        {
+          "name": "Initializing distributed execution",
+          "observed_s": 9.76
+        },
+        {
+          "name": "Encoding prompt and references",
+          "observed_s": 15.809
+        },
+        {
+          "name": "Generating motion",
+          "observed_s": 18.799
+        },
+        {
+          "name": "Refining detail",
+          "observed_s": 121.918
+        },
+        {
+          "name": "Decoding frames",
+          "observed_s": 235.626
+        },
+        {
+          "name": "encoding",
+          "observed_s": 241.542
+        },
+        {
+          "name": "completed",
+          "observed_s": 244.493
+        }
+      ],
+      "created": 1798539634.4143674,
+      "started": 1798539634.484945,
+      "finished": 1798539876.8294535,
+      "elapsed_seconds": 242.34450840950012,
+      "output_frames": 49,
+      "output_fps": 16,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "c03a3d779c56d4fbbf7764c174f5da448f3d51e1efe9ca1460ee3cf9baf7572c"
+    },
+    {
+      "file": "scene-02.mp4",
+      "renderer": "wan22-i2v-a14b-fp8",
+      "seed": 825408,
+      "steps": 20,
+      "prompt": "Continue at the same speed and heading. Preserve scene geometry, horizon, lighting and color. Glide continuously forward along the same snowy ridge. The close blue rock and powder snow flow beneath the lower edge. Keep the distant pink summit steady as more of the valley opens at the right. Photorealistic location cinematography, smooth stabilized camera, natural detail and delicate color grading.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 16,
+      "negative_prompt": "watermarks, people, letters, text, aircraft, propellers, drones, wings, camera shadows, handheld shake, cuts, flicker, artifacts, morphing, low quality, oversaturated, illustration",
+      "conditioned": true,
+      "handoff": {
+        "converted": false,
+        "index": 48,
+        "point": "last",
+        "source_fps": 16,
+        "source_media": [
+          832,
+          468
+        ],
+        "source_native": [
+          832,
+          480
+        ],
+        "target_media": [
+          832,
+          468
+        ],
+        "target_native": [
+          832,
+          480
+        ]
+      },
+      "phases": [
+        {
+          "name": "Preparing model",
+          "observed_s": 0.608
+        },
+        {
+          "name": "Loading weights",
+          "observed_s": 6.624
+        },
+        {
+          "name": "Initializing distributed execution",
+          "observed_s": 12.558
+        },
+        {
+          "name": "Encoding prompt and references",
+          "observed_s": 24.852
+        },
+        {
+          "name": "Generating motion",
+          "observed_s": 28.241
+        },
+        {
+          "name": "Refining detail",
+          "observed_s": 129.428
+        },
+        {
+          "name": "Decoding frames",
+          "observed_s": 237.393
+        },
+        {
+          "name": "encoding",
+          "observed_s": 243.326
+        },
+        {
+          "name": "completed",
+          "observed_s": 246.288
+        }
+      ],
+      "created": 1798539882.7928057,
+      "started": 1798539882.8138475,
+      "finished": 1798540126.2709324,
+      "elapsed_seconds": 243.4570848941803,
+      "output_frames": 49,
+      "output_fps": 16,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "5de2ece976dc1ed771d26ef91c19bad99a83050eb7c88ae71aeddbf773c36d1f",
+      "prepared": "c91adf0a88d6f7b7fd95091cd73a919987767570ba9b4e7c0ea05b5744984c47",
+      "source": "c91adf0a88d6f7b7fd95091cd73a919987767570ba9b4e7c0ea05b5744984c47",
+      "source_seed": 825407
+    },
+    {
+      "file": "scene-03.mp4",
+      "renderer": "wan22-i2v-a14b-fp8",
+      "seed": 825409,
+      "steps": 20,
+      "prompt": "Continue at the same speed and heading. Preserve scene geometry, horizon, lighting and color. Carry on straight forward above this ridge at a steady altitude. The next snow cornice slides by beneath the camera. The distant mountain peak remains centered in the warm sunrise, long cool shadows on the snow. Photorealistic location cinematography, smooth stabilized camera, natural detail and delicate color grading.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 16,
+      "negative_prompt": "watermarks, people, letters, text, aircraft, propellers, drones, wings, camera shadows, handheld shake, cuts, flicker, artifacts, morphing, low quality, oversaturated, illustration",
+      "conditioned": true,
+      "handoff": {
+        "converted": false,
+        "index": 48,
+        "point": "last",
+        "source_fps": 16,
+        "source_media": [
+          832,
+          468
+        ],
+        "source_native": [
+          832,
+          480
+        ],
+        "target_media": [
+          832,
+          468
+        ],
+        "target_native": [
+          832,
+          480
+        ]
+      },
+      "phases": [
+        {
+          "name": "Preparing model",
+          "observed_s": 0.613
+        },
+        {
+          "name": "Loading weights",
+          "observed_s": 6.613
+        },
+        {
+          "name": "Initializing distributed execution",
+          "observed_s": 12.882
+        },
+        {
+          "name": "Encoding prompt and references",
+          "observed_s": 18.851
+        },
+        {
+          "name": "Generating motion",
+          "observed_s": 21.8
+        },
+        {
+          "name": "Refining detail",
+          "observed_s": 124.01
+        },
+        {
+          "name": "Decoding frames",
+          "observed_s": 235.181
+        },
+        {
+          "name": "completed",
+          "observed_s": 241.162
+        }
+      ],
+      "created": 1798540136.3109324,
+      "started": 1798540136.3137302,
+      "finished": 1798540376.5485616,
+      "elapsed_seconds": 240.2348313331604,
+      "output_frames": 49,
+      "output_fps": 16,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "85afcb9c5e234a36bef0af1293bdce668bd07b84394840b67d653f0cd933a68f",
+      "prepared": "4e28e45c0ec954665e0a337beaa406deb1abec0194ce29291173383961b6d287",
+      "source": "4e28e45c0ec954665e0a337beaa406deb1abec0194ce29291173383961b6d287",
+      "source_seed": 825408
+    },
+    {
+      "file": "scene-04.mp4",
+      "renderer": "wan22-i2v-a14b-fp8",
+      "seed": 825410,
+      "steps": 20,
+      "prompt": "Continue at the same speed and heading. Preserve scene geometry, horizon, lighting and color. The same gentle forward glide clears the crest. A faint thread of cloud hugs the lower slopes while the glowing summit grows slightly larger. Constant camera speed, clear air and detailed snow. Photorealistic location cinematography, smooth stabilized camera, natural detail and delicate color grading.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 16,
+      "negative_prompt": "watermarks, people, letters, text, aircraft, propellers, drones, wings, camera shadows, handheld shake, cuts, flicker, artifacts, morphing, low quality, oversaturated, illustration",
+      "conditioned": true,
+      "handoff": {
+        "converted": false,
+        "index": 48,
+        "point": "last",
+        "source_fps": 16,
+        "source_media": [
+          832,
+          468
+        ],
+        "source_native": [
+          832,
+          480
+        ],
+        "target_media": [
+          832,
+          468
+        ],
+        "target_native": [
+          832,
+          480
+        ]
+      },
+      "phases": [
+        {
+          "name": "Preparing model",
+          "observed_s": 0.632
+        },
+        {
+          "name": "Loading weights",
+          "observed_s": 6.543
+        },
+        {
+          "name": "Initializing distributed execution",
+          "observed_s": 9.521
+        },
+        {
+          "name": "Generating motion",
+          "observed_s": 18.447
+        },
+        {
+          "name": "Refining detail",
+          "observed_s": 122.227
+        },
+        {
+          "name": "Decoding frames",
+          "observed_s": 227.132
+        },
+        {
+          "name": "completed",
+          "observed_s": 233.232
+        }
+      ],
+      "created": 1798540384.3108397,
+      "started": 1798540384.313734,
+      "finished": 1798540616.5575397,
+      "elapsed_seconds": 232.24380564689636,
+      "output_frames": 49,
+      "output_fps": 16,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "633e1134d3384c4fe163d984fdf4635631ef100801c59ff07241c41dea07db73",
+      "prepared": "a291c53950423924616ce75fb0b2f1ddd3b9e7df10489d52dfb55d53b8613536",
+      "source": "a291c53950423924616ce75fb0b2f1ddd3b9e7df10489d52dfb55d53b8613536",
+      "source_seed": 825409
+    },
+    {
+      "file": "scene-05.mp4",
+      "renderer": "wan22-i2v-a14b-fp8",
+      "seed": 825411,
+      "steps": 20,
+      "prompt": "Continue at the same speed and heading. Preserve scene geometry, horizon, lighting and color. Continue the smooth forward movement along the same alpine skyline. The foreground ridge falls away slowly to reveal the cloud-filled valley, warm pink light on the distant summit. Photorealistic location cinematography, smooth stabilized camera, natural detail and delicate color grading.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 16,
+      "negative_prompt": "watermarks, people, letters, text, aircraft, propellers, drones, wings, camera shadows, handheld shake, cuts, flicker, artifacts, morphing, low quality, oversaturated, illustration",
+      "conditioned": true,
+      "handoff": {
+        "converted": false,
+        "index": 48,
+        "point": "last",
+        "source_fps": 16,
+        "source_media": [
+          832,
+          468
+        ],
+        "source_native": [
+          832,
+          480
+        ],
+        "target_media": [
+          832,
+          468
+        ],
+        "target_native": [
+          832,
+          480
+        ]
+      },
+      "phases": [
+        {
+          "name": "Preparing model",
+          "observed_s": 1.03
+        },
+        {
+          "name": "Loading weights",
+          "observed_s": 7.103
+        },
+        {
+          "name": "Initializing distributed execution",
+          "observed_s": 10.221
+        },
+        {
+          "name": "Generating motion",
+          "observed_s": 19.114
+        },
+        {
+          "name": "Refining detail",
+          "observed_s": 122.034
+        },
+        {
+          "name": "Decoding frames",
+          "observed_s": 228.433
+        },
+        {
+          "name": "encoding",
+          "observed_s": 234.418
+        },
+        {
+          "name": "completed",
+          "observed_s": 237.83
+        }
+      ],
+      "created": 1798540624.658836,
+      "started": 1798540624.6623118,
+      "finished": 1798540860.0382745,
+      "elapsed_seconds": 235.3759627342224,
+      "output_frames": 49,
+      "output_fps": 16,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "dbcf85217ebfa396059ab7b94d9c77aae6637f63fbaacf00cb551feb05a39008",
+      "prepared": "016d94662aea223dd7b8b2b92cde6fc61c3e1ae894f1411f18adc9f1de91950e",
+      "source": "016d94662aea223dd7b8b2b92cde6fc61c3e1ae894f1411f18adc9f1de91950e",
+      "source_seed": 825410
+    },
+    {
+      "file": "scene-06.mp4",
+      "renderer": "wan22-i2v-a14b-fp8",
+      "seed": 825412,
+      "steps": 20,
+      "prompt": "Continue at the same speed and heading. Preserve scene geometry, horizon, lighting and color. Glide farther towards the luminous snow-covered mountain ahead. Cool blue rock passes below, with the same soft dawn sky and motionless distant peaks. Hold the horizon level to the end. Photorealistic location cinematography, smooth stabilized camera, natural detail and delicate color grading.",
+      "width": 832,
+      "height": 480,
+      "length": 49,
+      "fps": 16,
+      "negative_prompt": "watermarks, people, letters, text, aircraft, propellers, drones, wings, camera shadows, handheld shake, cuts, flicker, artifacts, morphing, low quality, oversaturated, illustration",
+      "conditioned": true,
+      "handoff": {
+        "converted": false,
+        "index": 48,
+        "point": "last",
+        "source_fps": 16,
+        "source_media": [
+          832,
+          468
+        ],
+        "source_native": [
+          832,
+          480
+        ],
+        "target_media": [
+          832,
+          468
+        ],
+        "target_native": [
+          832,
+          480
+        ]
+      },
+      "phases": [
+        {
+          "name": "Preparing model",
+          "observed_s": 0.603
+        },
+        {
+          "name": "Loading weights",
+          "observed_s": 6.571
+        },
+        {
+          "name": "Initializing distributed execution",
+          "observed_s": 9.596
+        },
+        {
+          "name": "Generating motion",
+          "observed_s": 18.496
+        },
+        {
+          "name": "Refining detail",
+          "observed_s": 121.803
+        },
+        {
+          "name": "Decoding frames",
+          "observed_s": 231.413
+        },
+        {
+          "name": "Checking the cut",
+          "observed_s": 235.514
+        },
+        {
+          "name": "completed",
+          "observed_s": 238.888
+        }
+      ],
+      "created": 1798540869.8385382,
+      "started": 1798540869.8417997,
+      "finished": 1798541104.9882653,
+      "elapsed_seconds": 235.14646553993225,
+      "output_frames": 49,
+      "output_fps": 16,
+      "output_width": 832,
+      "output_height": 468,
+      "sha256": "a4f4f487f9211133c8f5f7af222860552ba11cb700281097ad238b5d119049ac",
+      "prepared": "28b4cb481afe46a5e4ac82fcd5d3e2d4fd75dbf172521ecf7c2927f065776131",
+      "source": "28b4cb481afe46a5e4ac82fcd5d3e2d4fd75dbf172521ecf7c2927f065776131",
+      "source_seed": 825411
+    },
+    {
+      "file": "score.wav",
+      "renderer": "ace-step-1.5-turbo",
+      "seed": 825607,
+      "prompt": "Original instrumental alpine sunrise film score. Sparse felt piano with spacious pauses over soft warm sustained chamber strings and delicate high harmonics. A gentle swell into a peaceful resolution, meditative and luminous, no vocals or drums., peaceful, hopeful, cinematic ambient, Gentle energy",
+      "seconds": 30,
+      "revision": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+      "conditioned": false,
+      "phases": [
+        {
+          "name": "Preparing model",
+          "observed_s": 0.594
+        },
+        {
+          "name": "Verifying weights",
+          "observed_s": 3.665
+        },
+        {
+          "name": "Loading weights",
+          "observed_s": 16.559
+        },
+        {
+          "name": "Encoding prompt and references",
+          "observed_s": 19.516
+        },
+        {
+          "name": "Generating music",
+          "observed_s": 25.533
+        },
+        {
+          "name": "Decoding stereo audio",
+          "observed_s": 28.535
+        },
+        {
+          "name": "completed",
+          "observed_s": 31.519
+        }
+      ],
+      "created": 1798541120.043172,
+      "started": 1798541120.0472,
+      "finished": 1798541149.091507,
+      "elapsed_seconds": 29.044306993484497,
+      "sha256": "20f91992261d45d2b2f611adb66c4c638140cef53a37ed7c11af165177d0bd69"
+    },
+    {
+      "file": "surf.wav",
+      "renderer": "coresome-foley-qwen3-v1",
+      "seed": 825807,
+      "prompt": "Soft continuous mountain wind across a wide open snowy ridge, smooth distant breeze",
+      "seconds": 20,
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "intensity": 50,
+      "conditioned": false,
+      "phases": [
+        {
+          "name": "Preparing model",
+          "observed_s": 0.665
+        },
+        {
+          "name": "Loading weights",
+          "observed_s": 4.004
+        },
+        {
+          "name": "Synthesizing sound",
+          "observed_s": 8.59
+        },
+        {
+          "name": "completed",
+          "observed_s": 15.788
+        }
+      ],
+      "created": 1798541158.8106098,
+      "started": 1798541158.8132205,
+      "finished": 1798541167.8351462,
+      "elapsed_seconds": 9.021925687789917,
+      "sha256": "fb15334653d5ccda04830b4da1e87024ab65bb86331fdd66fde217a2e97c25d5"
+    },
+    {
+      "file": "Film.mp4",
+      "sha256": "c066614ef8198177139c1316ada4f2476f7cff028ba67a487902406768fadb88",
+      "created": 1798542477.5277095,
+      "started": 1798542477.5312104,
+      "finished": 1798542520.6488595,
+      "elapsed_seconds": 43.11764907836914,
+      "output_frames": 438,
+      "output_width": 1920,
+      "output_height": 1080,
+      "output_fps": 24
+    }
+  ],
+  "initial_export": {
+    "file": "Film.mp4",
+    "length": 441,
+    "fps": 24,
+    "conditioned": false,
+    "phases": [
+      {
+        "name": "Rendering video and transitions",
+        "observed_s": 0.618
+      },
+      {
+        "name": "Finalizing MP4",
+        "observed_s": 42.588
+      },
+      {
+        "name": "completed",
+        "observed_s": 45.637
+      }
+    ],
+    "created": 1798541209.3236024,
+    "started": 1798541209.3263927,
+    "finished": 1798541252.1164021,
+    "elapsed_seconds": 42.79000949859619,
+    "output_frames": 441,
+    "output_fps": 24,
+    "output_width": 1920,
+    "output_height": 1080,
+    "sha256": "4bc847d7dfd3c86c2f20d58f4b50caa8f4653c4261128e395a272816325bf400"
+  },
+  "rental": {
+    "model_id": "comfyui-video-wan22-t2v-a14b-fp8",
+    "model": "NVIDIA GeForce RTX 4090",
+    "gpu_count": 4,
+    "status": "TERMINATED",
+    "editor": "studio-25.1",
+    "revisions": {
+      "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+      "wan2.2-i2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "wan2.2-t2v-a14b-fp8": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "ready_intervals": 2,
+    "open_intervals": 0,
+    "ready_seconds": 2554.537077426913,
+    "internal_credit_usd": 0.99343108,
+    "intervals": [
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798539608.4954917,
+        "stop": 1798541363.9980795,
+        "seconds": 1755.5025877952576,
+        "cost_usd": 0.68269545,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798539608.4954917,
+        "stop": 1798541363.9980795,
+        "seconds": 1755.5025877952576,
+        "cost_usd": 0.0,
+        "billed": 1
+      },
+      {
+        "kind": "COMPUTE_RUNNING",
+        "start": 1798541784.8170872,
+        "stop": 1798542583.8515768,
+        "seconds": 799.0344896316528,
+        "cost_usd": 0.31073563,
+        "billed": 1
+      },
+      {
+        "kind": "STORAGE",
+        "start": 1798541784.8170872,
+        "stop": 1798542583.8515768,
+        "seconds": 799.0344896316528,
+        "cost_usd": 0.0,
+        "billed": 1
+      }
+    ],
+    "launches": 1,
+    "production": true,
+    "rate_usd_per_hour": 1.4,
+    "signed": true,
+    "compute_credit": "Internal QA",
+    "temporary_grant": true
+  },
+  "files": {
+    "Film.mp4": "Light-over-the-Ridge.mp4",
+    "Edit.csproject": "Light-over-the-Ridge.csproject",
+    "surf.wav": "mountain-wind.wav"
+  },
+  "delivery_notes": [
+    "The first six jobs were generated inside one Pro rental with one T2V to I2V model switch. All five PNG reference pairs matched byte for byte.",
+    "The 832 × 480 model canvas yields 832 × 468 media at 16 fps. The 1080p24 export scales and retimes this footage.",
+    "The final export follows the edit in the signed archive. The first export was reviewed, revised after Stop/Start and superseded.",
+    "The ambient stem is local Qwen3-directed procedural wind. The original automated download name was surf.wav.",
+    "The signed project is restricted to the issuing QA account. The separate source files are ordinary media.",
+    "Phases are sampled by the browser and give seconds since observation started. Job times come from persisted queue timestamps."
+  ],
+  "generation_seconds": 1428.8026585578918
+}
