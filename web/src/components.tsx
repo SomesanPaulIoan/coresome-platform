@@ -492,8 +492,11 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
     return () => document.removeEventListener("keydown", close);
   }, [mobileOpen]);
   const home = pathname === "/";
-  const primary = [
-    ["/apps", home ? "AI Apps" : "Apps"],
+  const marketing = home || ["/gpu-cloud","/early-access","/about","/showcase"].includes(pathname) || pathname.startsWith("/showcase/");
+  const primary = marketing ? [
+    ["/apps","AI Apps"], ["/gpu-cloud","GPU Cloud"], ["/pricing","Pricing"], ["/showcase","Showcase"], ["/docs","Docs"]
+  ] : [
+    ["/apps", "Apps"],
     ["/gpus", "GPU Cloud"],
     ["/pricing", "Pricing"],
     ["/docs/compute-benchmarks", "Benchmarks"],
@@ -501,11 +504,11 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
     ["/status", "Status"]
   ];
   return (
-    <header className={home ? "site-header home-header" : "site-header"}>
+    <header className={marketing ? "site-header home-header" : "site-header"}>
       <div className="container header-inner">
         <Logo />
         <nav className="desktop-nav" aria-label="Primary navigation">
-          {home && <a href="#infrastructure" onClick={() => setMobileOpen(false)}>Infrastructure</a>}
+          {marketing && <a href={home ? "#infrastructure" : "/#infrastructure"} onClick={() => setMobileOpen(false)}>Infrastructure</a>}
           {primary.map(([to, label]) => (
             <Link key={to} to={to} aria-current={pathname === to ? "page" : undefined} className={pathname === to || pathname.startsWith(to + "/") ? "active" : ""}>
               {label}
@@ -523,8 +526,8 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
               <Link className="header-login" to="/login">
                 Sign in
               </Link>
-              <LinkButton to="/register" size="sm">
-                Use invitation
+              <LinkButton to={marketing ? "/early-access" : "/register"} size="sm">
+                {marketing ? "Request Early Access" : "Use invitation"}
               </LinkButton>
             </>
           )}
@@ -540,12 +543,14 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
       </div>
       {mobileOpen && (
         <nav className="mobile-nav" aria-label="Mobile navigation">
-          {home && <a href="#infrastructure" onClick={() => setMobileOpen(false)}>Infrastructure</a>}
+          {marketing && <a href={home ? "#infrastructure" : "/#infrastructure"} onClick={() => setMobileOpen(false)}>Infrastructure</a>}
           {primary.map(([to, label]) => (
             <Link key={to} to={to}>
               {label}
             </Link>
           ))}
+          {marketing && <><Link to="/docs/compute-benchmarks">Benchmarks</Link><Link to="/status">Status</Link>
+            {!authenticated && <Link to="/register">Use invitation</Link>}</>}
           {!authenticated && <Link to="/login">Sign in</Link>}
           <Link to="/about">About</Link>
           <Link to="/faq">FAQ</Link>
@@ -570,21 +575,26 @@ export function SiteFooter() {
           </p>
         </div>
         <div>
-          <h3>Product</h3>
+          <h2>Product</h2>
           <Link to="/apps">Apps</Link>
-          <Link to="/gpus">GPU cloud</Link>
+          <Link to="/gpu-cloud">GPU Cloud</Link>
+          <Link to="/gpus">Configure GPUs</Link>
+          <Link to="/showcase">Showcase</Link>
+          <Link to="/docs/compute-benchmarks">Benchmarks</Link>
           <Link to="/pricing">Pricing</Link>
           <Link to="/docs">Documentation</Link>
           <Link to="/status">Service status</Link>
         </div>
         <div>
-          <h3>Company</h3>
+          <h2>Company</h2>
+          <Link to="/early-access">Request Early Access</Link>
+          <Link to="/register">Use invitation</Link>
           <Link to="/about">About</Link>
           <Link to="/faq">FAQ</Link>
           <Link to="/contact">Support</Link>
         </div>
         <div>
-          <h3>Legal</h3>
+          <h2>Legal</h2>
           <Link to="/legal-center">Legal Centre</Link>
           <Link to="/withdraw">Withdraw a contract</Link>
           <Link to="/legal/en/terms">Terms of Service</Link>

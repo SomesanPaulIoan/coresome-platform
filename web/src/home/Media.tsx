@@ -2,6 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { Play, X } from "lucide-react";
 
 const clips = {
+  reel: {
+    title: "Made on Coresome · Showreel",
+    mp4: "/home/reel.mp4",
+    description: "An edited montage of published Wan video, FLUX and Qwen image studies and a tram still. Cropped and scaled for the screen, with the original score and wind from Light over the Ridge.",
+  },
   ridge: {
     title: "Light over the Ridge",
     mp4: "/home/ridge.mp4",
@@ -51,7 +56,7 @@ export function Screening({ clip, onClose }: { clip: Clip; onClose: () => void }
             onError={event => { if (event.target === event.currentTarget) setFailed(true); }}>
             <source type="video/webm" src={`/home/${clip}.webm`} />
             <source type="video/mp4" src={mp4} onError={() => setFailed(true)} />
-            {clip === "ridge" && <track kind="captions" src="/home/ridge.vtt" srcLang="en" label="English" />}
+            {(clip === "ridge" || clip === "reel") && <track kind="captions" src={`/home/${clip}.vtt`} srcLang="en" label="English" />}
           </video>}
         <p id="film-description">{description}</p>
       </div>

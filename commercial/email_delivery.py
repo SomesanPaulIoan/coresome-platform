@@ -832,6 +832,12 @@ class TransactionalEmailService:
             transport = self._transport_override or SMTPTransport(smtp)
             try:
                 variables = json.loads(row["variables_json"] or "{}")
+                if str(row["template"]).startswith("early_"):
+                    links = self.early_links(row["template"], variables["request"])
+                    if not links:
+                        self._cancel_account(row["id"], now, "early_request_inactive")
+                        continue
+                    variables.update(links)
                 if str(row["template"]) == "invoice_delivery":
                     variables.setdefault(
                         "display_name",

@@ -271,6 +271,9 @@ class CommercialService:
         self.transactional_email = TransactionalEmailService(
             self.database, self.config
         )
+        from .discovery import Discovery
+        self.discovery = Discovery(self, signing_material)
+        self.transactional_email.early_links = self.discovery.links
         self.founder_notifications = FounderNotificationService(
             self.database,
             self.transactional_email,
@@ -16515,6 +16518,12 @@ class CommercialService:
                 # Founder event capture is durable and isolated from customer
                 # billing, scheduling and lifecycle authority.
                 pass
+            try:
+                self.discovery.cleanup()
+            except Exception:
+                # A deferred marketing purge must not block security or billing reconciliation.
+                import logging
+                logging.getLogger(__name__).warning("Early access retention will retry")
             try:
                 self.legal.run_configured_retention()
             except Exception:

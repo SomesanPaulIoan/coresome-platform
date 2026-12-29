@@ -1,12 +1,17 @@
 /// <reference types="vite/client" />
+import { Measurement } from "./home/Measurement";
 import { Operations } from "./Activity";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { AdminMfaStepUpDialog } from "./AdminMfaStepUpDialog";
+
 import { LandingPage } from "./home/LandingPage";
 import { AppShell } from "./AppShell";
 const AppDeployPage = React.lazy(async () => ({default: (await import("./AppsPages")).AppDeployPage}));
 const AppsCatalogPage = React.lazy(async () => ({default: (await import("./AppsPages")).AppsCatalogPage}));
+const EarlyAccess = React.lazy(() => import("./home/EarlyAccess"));
+const Gallery = React.lazy(() => import("./home/Gallery"));
+const ComputePage = React.lazy(async () => ({default:(await import("./home/Compute")).ComputePage}));
 const Showcase = React.lazy(() => import("./Showcase"));
 import {
   LoadingBlock,
@@ -83,6 +88,23 @@ export function App() {
 
 function AppFrame() {
   const { pathname, query, navigate } = useRouter();
+  useEffect(()=>{
+    const titles:Record<string,string> = {
+      "/":"European GPU Cloud & AI Applications","/gpu-cloud":"European GPU cloud for developers",
+      "/gpus":"Dedicated GPU rental in Europe","/early-access":"Request Early Access","/about":"About our European infrastructure",
+      "/apps":"AI applications","/apps/video":"Creator Studio · AI video generation","/showcase":"Made on Coresome",
+      "/pricing":"GPU Cloud pricing","/apps/llm":"LLM inference hosting","/apps/training":"AI training infrastructure",
+      "/apps/development":"PyTorch GPU cloud and CUDA development",
+    };
+    if (titles[pathname]) document.title = "Coresome — "+titles[pathname];
+    else if (!pathname.startsWith("/docs")) document.title = "Coresome";
+    if (titles[pathname] || pathname.startsWith("/showcase/")) {
+      document.querySelector('link[rel="canonical"]')?.setAttribute("href","https://coresome.eu"+pathname);
+    }
+    if ((pathname === "/" || pathname === "/about") && location.hash === "#infrastructure") {
+      document.getElementById("infrastructure")?.scrollIntoView();
+    }
+  },[pathname]);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const sessionUser = useRef<User | null>(null);
@@ -190,6 +212,12 @@ function AppFrame() {
     page = <AuthPage mode={mode} refreshSession={refreshSession} />;
   } else if (pathname === "/") {
     page = <LandingPage />;
+  } else if (pathname === "/early-access") {
+    page = <EarlyAccess />;
+  } else if (pathname === "/showcase" || pathname.startsWith("/showcase/")) {
+    page = <Gallery key={pathname} slug={pathname.slice(10)}/>;
+  } else if (pathname === "/gpu-cloud") {
+    page = <ComputePage/>;
   } else if (pathname === "/gpus") {
     page = <GpuCloudPage />;
   } else if (pathname === "/apps/deploy") {
@@ -275,6 +303,7 @@ function AppFrame() {
       ) : (
         <div id="main-content" className={showMarketingFooter ? "public-content" : undefined} tabIndex={-1}><React.Suspense fallback={<LoadingBlock />}>{page}</React.Suspense></div>
       )}
+      <Measurement />
       {showMarketingFooter && <SiteFooter />}
       {pathname === "/" && !authRoute && <SiteFooter />}
       <Operations />

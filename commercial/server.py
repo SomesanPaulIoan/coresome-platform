@@ -502,6 +502,17 @@ class Handler(BaseHTTPRequestHandler):
                     },
                 )
                 return
+            if path == "/api/v1/public/early-access":
+                self.send_json(200, self.service.discovery.challenge(self._client_ip_hash()))
+                return
+            if path == "/api/v1/public/showcase" or path.startswith("/api/v1/public/showcase/"):
+                from .gallery import public
+                self.send_json(200, public(self.service.discovery, path[len("/api/v1/public/showcase/"):]))
+                return
+            if path == "/api/v1/admin/showcase":
+                from .gallery import manage
+                self.send_json(200, manage(self.service.discovery, auth))
+                return
             if path == "/api/v1/public/status":
                 self.send_json(HTTPStatus.OK, self.service.public_status())
                 return
@@ -1073,6 +1084,20 @@ class Handler(BaseHTTPRequestHandler):
                 self.end_headers()
                 return
             self._check_origin()
+            if method == "POST" and path in (
+                "/api/v1/public/early-access", "/api/v1/public/early-access/confirm", "/api/v1/public/interaction"
+            ):
+                if not self.headers.get("Origin") or self.headers.get_content_type() != "application/json":
+                    raise ServiceError(403, "ORIGIN_REQUIRED", "Use the Coresome website.")
+                self._check_csrf(self._auth())
+                if not re.fullmatch(r"[0-9]{1,4}", self.headers.get("Content-Length", "")):
+                    raise ServiceError(413, "BODY_TOO_LARGE", "Shorten your request.")
+                discovery = self.service.discovery
+                action = {"/api/v1/public/early-access": discovery.submit,
+                          "/api/v1/public/early-access/confirm": discovery.process_link,
+                          "/api/v1/public/interaction": discovery.event}[path]
+                self.send_json(202, action(self.read_json(), self._client_ip_hash()))
+                return
             if path == "/api/v1/public/contact" and method == "POST":
                 body = self.read_json()
                 self.send_json(
@@ -1179,8 +1204,19 @@ class Handler(BaseHTTPRequestHandler):
                 admin_auth = self._require_admin_session(
                     auth, require_fresh=not step_up
                 )
+                # Searches may contain an email. Keep them out of query strings and logs.
+                if method == "POST" and path == "/api/v1/admin/early-access/search":
+                    self.send_json(200, self.service.discovery.overview(admin_auth, body))
+                    return
                 if not step_up:
                     self.service.enforce_admin_write_rate_limit(admin_auth)
+                if method == "POST" and path == "/api/v1/admin/early-access":
+                    self.send_json(200, self.service.discovery.review(admin_auth, body))
+                    return
+                if method == "POST" and path == "/api/v1/admin/showcase":
+                    from .gallery import manage
+                    self.send_json(200, manage(self.service.discovery, admin_auth, body))
+                    return
             workspace_session_match = re.fullmatch(
                 r"/api/v1/instances/([^/]+)/workspace/sessions", path
             )
@@ -2464,7 +2500,15 @@ class Handler(BaseHTTPRequestHandler):
             cache = "public, max-age=31536000, immutable"
         else:
             cache = "public, max-age=86400"
-        self.send_response(HTTPStatus.OK)
+        status = 200
+        if candidate.name == "index.html" or relative == "sitemap.xml":
+            from .gallery import PAGES, document
+            if decoded.rstrip('/') in PAGES or decoded == '/' or decoded.startswith('/showcase/') or relative == "sitemap.xml":
+                status, body = document(self.service.discovery, decoded, body)
+            cache = "no-store"
+        self.send_response(status)
+        if status == 404 or re.match(r"^/(?:admin|dashboard|deploy|register|login|reset-password|verify-email)(?:/|$)", decoded):
+            self.send_header("X-Robots-Tag", "noindex, nofollow")
         self._common_headers(content_type=content_type, cache=cache)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()

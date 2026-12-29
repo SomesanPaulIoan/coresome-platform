@@ -271,6 +271,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 expected.append("postgres:028_phase15_deployment_experience")
                 expected.append("postgres:029_model_runtime_qualification")
                 expected.append("postgres:030_inference_access")
+                expected.append("postgres:031_discovery")
             self.assertEqual(applied, expected)
             self.assertEqual(database.migrate(), [])
 
@@ -1360,6 +1361,55 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 connection.close()
         finally:
             service.database.close()
+
+    def test_owner_discovery_and_concurrent_public_requests(self) -> None:
+        from test_discovery import owner_fixture, campaign
+        from types import SimpleNamespace
+        from commercial.gallery import manage, public
+        from commercial.service import ServiceError
+        from unittest.mock import patch
+        config = {
+            "database": self.databases["commercial"],
+            "migrations_dir": str(ROOT / "commercial" / "migrations"),
+            "public_origin": "https://coresome.eu", "registration_mode": "invite",
+        }
+        service = CommercialService(config, infra=FakeInfra())
+        self._objects.append(service.database)
+        password = secrets.token_urlsafe(27)+"3aA!"
+        admin = service.create_user_direct(email="owner@example.test",display_name="Owner",password=password,
+            role="admin",status="APPROVED",email_verified=True)
+        auth = service.authenticate(service.login(dict(email=admin["email"],password=password))["session_token"])
+        fixture = SimpleNamespace(service=service,admin=admin,admin_auth=auth)
+        d = owner_fixture(fixture)
+        with patch.object(service,"_now",return_value=time.time()-5):
+            data = dict(name="Applicant",email="internal@example.test",purpose="development",**d.challenge("probe"))
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            outcomes = list(pool.map(lambda _:d.submit(data,"probe"),range(4)))
+        self.assertTrue(all(x["accepted"] for x in outcomes))
+        result = d.overview(auth,{})
+        self.assertEqual(result["count"],1)
+        rid = result["requests"][0]["id"]
+        self.assertEqual(result["requests"][0]["duplicate_count"],3)
+        self.assertEqual(result["totals"]["new"],1)
+        d.process_link(dict(action="verify",code=d.links("early_verify",rid)["verify"]),"probe")
+        for rev,action in [(2,"review"),(3,"approved")]:
+            d.review(auth,dict(id=rid,action=action,revision=rev))
+        body = dict(id=rid,action="invited",revision=4,campaign=campaign(fixture),authorize_campaign=True)
+        def issue(_):
+            try:
+                return d.review(auth,body)["success"]
+            except ServiceError as e:
+                self.assertEqual(e.code,"STALE")
+                return False
+        with concurrent.futures.ThreadPoolExecutor(2) as pool:
+            self.assertEqual(sum(pool.map(issue,range(2))),1)
+        self.assertEqual(d.overview(auth,{})["sources"][0]["invitations"],1)
+        self.assertEqual(service.transactional_email.process_due()["account_sent"],3)
+        d.review(auth,dict(id=rid,revision=5,action="withdrawn"))
+        d.cleanup()
+        self.assertEqual(d.overview(auth,{})["requests"][0]["state"],"withdrawn")
+        manage(d,auth,dict(action="unpublish",slug="first-light",revision=0))
+        self.assertNotIn("first-light", [p["slug"] for p in public(d)["projects"]])
 
     def test_commercial_service_and_revolut_financial_flow_on_postgresql(self) -> None:
         url = self.databases["commercial"]

@@ -49,7 +49,10 @@ import { AdminFinancialPanel } from "./AdminFinancialPanel";
 import { AdminPromotionsPanel } from "./AdminPromotionsPanel";
 import type { AdminOverview, User } from "./types";
 
+const Owner = React.lazy(() => import("./home/Owner"));
+const discoveryTabs = { "early-access":"Early Access", showcase:"Showcase", conversions:"Conversions" };
 type AdminTab =
+  | keyof typeof discoveryTabs
   | "fleet"
   | "models"
   | "accounts"
@@ -70,7 +73,7 @@ const ADMIN_TAB_IDS: AdminTab[] = [
   "pricing",
   "templates",
   "financial",
-  "promotions",
+  "promotions", "early-access", "showcase", "conversions",
   "events",
   "notifications",
   "support",
@@ -90,6 +93,7 @@ export function AdminPage({ user }: { user: User }) {
     requestedTab && ADMIN_TAB_IDS.includes(requestedTab)
       ? requestedTab
       : "fleet";
+  const discovery = discoveryTabs[tab as keyof typeof discoveryTabs];
   const supportView = tab === "support";
   const notificationsView = tab === "notifications";
   const financialView = tab === "financial";
@@ -332,7 +336,7 @@ export function AdminPage({ user }: { user: User }) {
       <div className="container">
         <PageHeader
           eyebrow="Coresome administration"
-          title={
+          title={discovery ?? (
             supportView
               ? "Support queue"
               : notificationsView
@@ -341,9 +345,9 @@ export function AdminPage({ user }: { user: User }) {
                   ? "Financial administration"
                 : promotionsView
                   ? "Invitations & promotions"
-                : "Operations"
+                : "Operations")
           }
-          description={
+          description={discovery ? "Owner review and publication. Changes require current administrator MFA." :
             supportView
               ? "Review, reply to, assign and close customer support tickets."
               : notificationsView
@@ -356,7 +360,7 @@ export function AdminPage({ user }: { user: User }) {
           }
           actions={
             <>
-              {!financialView && !promotionsView && (
+              {!discovery && !financialView && !promotionsView && (
                 <Button variant="quiet" onClick={overview.reload}>
                   <RefreshCw size={16} /> Refresh
                 </Button>
@@ -413,6 +417,7 @@ export function AdminPage({ user }: { user: User }) {
             { id: "templates", label: "Templates" },
             { id: "financial", label: "Financial" },
             { id: "promotions", label: "Invitations & promotions" },
+            ...Object.entries(discoveryTabs).map(([id,label])=>({id,label})),
             { id: "events", label: "Events" },
             { id: "notifications", label: "Security & alerts" },
             { id: "support", label: "Support", count: data.support.unread_tickets }
@@ -426,6 +431,7 @@ export function AdminPage({ user }: { user: User }) {
           }}
         />
 
+        {discovery && <React.Suspense fallback={<LoadingBlock/>}><Owner key={tab} tab={tab}/></React.Suspense>}
         {financialView && <AdminFinancialPanel />}
         {promotionsView && <AdminPromotionsPanel />}
 

@@ -471,6 +471,7 @@ class PromotionPlatform:
         payload: dict[str, Any],
         *,
         now: float,
+        delivery_code: str | None = None,
     ) -> dict[str, Any]:
         campaign_id = str(payload.get("campaign_id") or "").strip()
         campaign = connection.execute(
@@ -597,7 +598,11 @@ class PromotionPlatform:
         )
         issued: list[dict[str, Any]] = []
         for email in emails:
-            code = "cor_" + new_token(24)
+            # A server-derived, single-recipient code lets the mail worker regenerate
+            # the fragment without storing it. Never take a code from the request.
+            if delivery_code and (count != 1 or not email):
+                raise ValueError("Mail delivery requires a single bound address")
+            code = delivery_code or "cor_" + new_token(24)
             code_hash = token_hash(code)
             connection.execute(
                 """

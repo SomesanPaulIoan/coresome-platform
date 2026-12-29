@@ -6,6 +6,7 @@ import "./styles.css";
 import "./tokens.css";
 import "./product.css";
 import "./home/home.css";
+import "./home/discovery.css";
 
 applyTheme(preferredTheme());
 initializeThemeSync();

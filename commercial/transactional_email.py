@@ -172,6 +172,20 @@ def render_template(template: str, variables: dict[str, Any], *, base_url: str) 
                 html_body,
             ),
         )
+    if template in {"early_verify", "early_confirmed", "early_approved", "early_issued"}:
+        title, intro, label = {
+            "early_verify": ("Verify your early access request", "Confirm your address within 24 hours so we can review your request. If you did not request access, ignore this email.", "Verify email"),
+            "early_confirmed": ("Your request is confirmed", "Your email is verified. We’ll review your project for Founding Beta. This does not create an account, reserve hardware or start billing.", ""),
+            "early_approved": ("Your request has been approved", "We’ve approved your request for a Founding Beta invitation. The invitation will arrive separately. No account or credit has been created.", ""),
+            "early_issued": ("Your Coresome invitation", "Use this email address to register within seven days. The invitation works once. Account verification and Founding Beta terms apply.", "Use invitation"),
+        }[template]
+        origin = base_url.rstrip("/")
+        link = (origin + "/register#invite=" + variables.get("invite", "") if template == "early_issued"
+                else origin + "/early-access#verify=" + variables.get("verify", ""))
+        withdraw = origin + "/early-access#withdraw=" + variables.get("withdraw", "")
+        body = (_button(link, label) if label else "") + '<p><a href="' + html.escape(withdraw) + '">Withdraw this request</a></p>'
+        return RenderedEmail(title, intro + ("\n" + link if label else "") + "\nWithdraw this request\n" + withdraw,
+                             _brand_shell(title, intro, body))
     if template == "email_verification":
         token = str(variables.get("token") or "")
         link = f"{base_url.rstrip('/')}/verify-email?token={token}"

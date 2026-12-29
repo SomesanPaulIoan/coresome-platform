@@ -1,3 +1,6 @@
+import { Infrastructure } from "./home/Infrastructure";
+import { Journeys } from "./home/Compute";
+import { Why } from "./home/LandingPage";
 import { useState, type FormEvent } from "react";
 import {
   ArrowRight,
@@ -434,47 +437,16 @@ export function PricingPage() {
 }
 
 export function AboutPage() {
-  return (
-    <main className="page">
-      <div className="container narrow">
-        <PageHeader
-          eyebrow="About Coresome"
-          title="Our European GPU infrastructure"
-          description="We operate dedicated NVIDIA servers in Romania for developers, researchers and creators worldwide."
-        />
-        <div className="prose">
-          <p>Our facilities in Bistrița and Năsăud run on Coresome-owned hardware. Each instance gets dedicated GPUs on one physical server and an encrypted local workspace.</p>
-          <Link className="inline-link" to="/docs/platform-architecture">Explore the architecture <ArrowRight size={15}/></Link>
-        </div>
-        <div className="values-grid">
-          <Card>
-            <ShieldCheck />
-            <h3>Evidence over claims</h3>
-            <p>
-              Capabilities are exposed only after measured qualification. Known
-              blockers remain visible.
-            </p>
-          </Card>
-          <Card>
-            <Gauge />
-            <h3>Operational precision</h3>
-            <p>
-              Stable GPU UUIDs, atomic reservations, explicit limits, and
-              auditable lifecycle operations.
-            </p>
-          </Card>
-          <Card>
-            <LockKeyhole />
-            <h3>Security by architecture</h3>
-            <p>
-              Approved customers use the public browser workspace.
-              Infrastructure administration stays private.
-            </p>
-          </Card>
-        </div>
-      </div>
-    </main>
-  );
+  return <main className="home">
+    <section className="home-width home-section about-intro">
+      <p className="home-overline">About Coresome</p>
+      <h1>European GPU cloud.<br/>Built on our own hardware.</h1>
+      <p>Coresome is an independent AI infrastructure company in Romania. We operate the physical servers, qualify the software and build applications that run on them.</p>
+      <p>Owning the fleet lets us test a model on the exact hardware you rent. It also lets us follow a workflow from the first line of Python or the first frame of a film to a working result.</p>
+      <Link className="home-link" to="/docs/platform-architecture">Explore the architecture <ArrowRight/></Link>
+    </section>
+    <Infrastructure/><Journeys/><Why/>
+  </main>;
 }
 
 const FAQS = [
