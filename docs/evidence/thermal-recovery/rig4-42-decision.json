@@ -1,0 +1,198 @@
+{
+  "rig": "rig4",
+  "uuid_sha256_12": "2f87dc3562e0",
+  "bus": "00000000:42:00.0",
+  "decision": "Physical inspection required",
+  "load_started": false,
+  "changes_to_production": false,
+  "missing_trip_fields": [
+    "fan",
+    "requested",
+    "enforced",
+    "hw",
+    "sw",
+    "brake",
+    "hw_us",
+    "sw_us",
+    "brake_us"
+  ],
+  "original_core_c": 83.0,
+  "error_before_trip": [
+    [
+      "17:49:15.722",
+      "ValueError"
+    ]
+  ],
+  "scheduler": {
+    "host": "rig4",
+    "board": "2f87dc3562e0",
+    "model": "RTX 5080",
+    "sampled_utc": "2026-12-29T18:36:40+00:00",
+    "core_c": 29.0,
+    "headroom_c": 59.0,
+    "baseline_w": 320,
+    "effective_w": 250.0,
+    "draw_w": 18.74,
+    "fan_pct": 0.0,
+    "status": "inspection",
+    "cooling_advisory": false,
+    "workload": "idle",
+    "allocation": "Unclaimed",
+    "eligible": false,
+    "reason": "Physical inspection required",
+    "operator_quarantine": false,
+    "orphan": false,
+    "blocked": true
+  },
+  "held_before": {
+    "utc": "2026-12-29T18:33:26.809+00:00",
+    "alias": "2f87dc3562e0",
+    "policy": {
+      "mining": 320,
+      "ai": 320
+    },
+    "live": {
+      "bus": "00000000:42:00.0",
+      "model": "NVIDIA GeForce RTX 5080",
+      "core": 29.0,
+      "fan": 0.0,
+      "role": "idle",
+      "cool_seconds": 2620,
+      "status": "inspection",
+      "blocked": true,
+      "reason": "Physical inspection required",
+      "isolate": true,
+      "requested": 250.0,
+      "enforced": 250.0,
+      "cap": 250,
+      "baseline": 320,
+      "limits": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hw_us": 0.0,
+      "sw_us": 0.0,
+      "brake_us": 0.0,
+      "sample_at": 1798569205.678943
+    },
+    "review_id_present": false,
+    "matches": true,
+    "durable_inspection": true,
+    "runtime_inspection": true,
+    "controller_enabled": true,
+    "approval_events_since_trip": 0,
+    "latest_events": [
+      [
+        "2026-12-29T17:49:25.679+00:00",
+        "critical"
+      ],
+      [
+        "2026-12-29T17:49:30.678+00:00",
+        "inspection"
+      ],
+      [
+        "2026-12-29T18:04:30.679+00:00",
+        "maintenance"
+      ]
+    ],
+    "controller": "active",
+    "timer": "active",
+    "guard": "success",
+    "miner": "inactive",
+    "gate": true,
+    "allow_miner_exit": 1,
+    "permitted": false,
+    "ai_permitted": false,
+    "owner_present": false,
+    "peers_mining": 4
+  },
+  "held_after": {
+    "utc": "2026-12-29T18:34:27.036+00:00",
+    "alias": "2f87dc3562e0",
+    "policy": {
+      "mining": 320,
+      "ai": 320
+    },
+    "live": {
+      "bus": "00000000:42:00.0",
+      "model": "NVIDIA GeForce RTX 5080",
+      "core": 29.0,
+      "fan": 0.0,
+      "role": "idle",
+      "cool_seconds": 2680,
+      "status": "inspection",
+      "blocked": true,
+      "reason": "Physical inspection required",
+      "isolate": true,
+      "requested": 250.0,
+      "enforced": 250.0,
+      "cap": 250,
+      "baseline": 320,
+      "limits": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      },
+      "hw_us": 0.0,
+      "sw_us": 0.0,
+      "brake_us": 0.0,
+      "sample_at": 1798569265.6789913
+    },
+    "review_id_present": false,
+    "matches": true,
+    "durable_inspection": true,
+    "runtime_inspection": true,
+    "controller_enabled": true,
+    "approval_events_since_trip": 0,
+    "latest_events": [
+      [
+        "2026-12-29T17:49:25.679+00:00",
+        "critical"
+      ],
+      [
+        "2026-12-29T17:49:30.678+00:00",
+        "inspection"
+      ],
+      [
+        "2026-12-29T18:04:30.679+00:00",
+        "maintenance"
+      ]
+    ],
+    "controller": "active",
+    "timer": "active",
+    "guard": "success",
+    "miner": "inactive",
+    "gate": true,
+    "allow_miner_exit": 1,
+    "permitted": false,
+    "ai_permitted": false,
+    "owner_present": false,
+    "peers_mining": 4
+  },
+  "passive": {
+    "samples": 61,
+    "elapsed_seconds": 60.0,
+    "max_interval_seconds": 1.032,
+    "core_c": [
+      29.0,
+      29.0
+    ],
+    "draw_w": [
+      18.39,
+      19.04
+    ],
+    "fan_pct": [
+      0.0
+    ],
+    "requested_and_enforced_w": 250
+  }
+}

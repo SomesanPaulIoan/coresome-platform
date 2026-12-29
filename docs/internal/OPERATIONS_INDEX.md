@@ -19,7 +19,7 @@ This is the entry map for an engineer or on-call operator. Read the linked proce
 | Protected co-hosted services | Read-only health checks | Unchanged and healthy |
 | Fleet | Scheduler overview | Four hosts and 20 qualified GPUs; no unexplained offline or quarantine state |
 | Claims and instances | Authoritative database and scheduler | Only intentional allocations; no duplicate or uncertain release |
-| Idle GPUs | Per-UUID miner containers | Independent miner on every eligible unallocated GPU; 320 W limits |
+| Idle GPUs | Per-UUID miner containers | Independent miner on every eligible unallocated GPU within its approved adaptive limit |
 | PostgreSQL | Health, connections, disk and capacity | Within limits; no unresolved migration or readiness state |
 | Payments | Provider/order/ledger reconciliation | No unexplained pending or duplicate event; invalid signatures rejected |
 | Invoices and email | Queue and provider state | Original PDF and delivery tracked independently; no blind duplicate |
@@ -84,6 +84,8 @@ For an approved shared model cache import, fence scheduling on the target host a
 - **Storage:** [STORAGE_LIFECYCLE.md](../STORAGE_LIFECYCLE.md). Stop preserves files and storage billing. Terminate destroys only the selected workspace. Never delete an unknown path.
 
 ## Infrastructure incidents
+
+For a GPU temperature trip, use the [thermal recovery decision table and supervised verification procedure](THERMAL_RECOVERY.md).
 
 Follow [INCIDENT_RESPONSE_RUNBOOK.md](../INCIDENT_RESPONSE_RUNBOOK.md).
 

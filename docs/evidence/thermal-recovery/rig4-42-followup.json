@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-29T18:40:43+00:00",
+  "held": true,
+  "target_unclaimed": true,
+  "target": {
+    "core": 29.0,
+    "fan": 0.0,
+    "draw": 18.83,
+    "enforced": 250.0,
+    "requested": 250.0,
+    "blocked": true,
+    "reason": "Physical inspection required",
+    "isolate": true,
+    "role": "idle",
+    "limits": {
+      "critical": 83,
+      "hotspot": 95,
+      "margin": 3,
+      "memory": 95,
+      "recover": 72,
+      "target": 75,
+      "urgent": 80
+    }
+  },
+  "miner_active": "inactive",
+  "miner_started_since_trip": 0,
+  "xid_count_since_trip": 0,
+  "remapped_rows": [],
+  "thermal_services": {
+    "coresome-thermal.service": "active",
+    "coresome-thermal-guard.timer": "active"
+  },
+  "unchanged_peer_miner_ids": 4,
+  "compared_to_utc": "2026-12-29T18:18:54.831915+00:00"
+}

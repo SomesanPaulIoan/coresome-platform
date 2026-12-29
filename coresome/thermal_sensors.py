@@ -34,10 +34,13 @@ for key, name in (
     COLUMNS[key + "_us"] = "clocks_event_reasons_counters." + name
 
 
-def query(fields=COLUMNS):
+def query(fields=COLUMNS, *, uuid=None):
+    if uuid is not None and not UUID.fullmatch(uuid):
+        raise ValueError("Invalid sensor UUID")
     output = subprocess.check_output(
         [
             "/usr/bin/nvidia-smi",
+            *(["-i", uuid] if uuid is not None else []),
             "--query-gpu=" + ",".join(fields.values()),
             "--format=csv,noheader,nounits",
         ],

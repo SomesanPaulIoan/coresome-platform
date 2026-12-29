@@ -159,6 +159,8 @@ class Agent:
             timeout=20,
         )
         if response:
+            if thermal_host.ENABLED.exists():
+                thermal_host.review_permissions(response)
             if thermal_host.ENABLED.exists() and response.get("thermal_limits"):
                 thermal_host.settings(response["thermal_limits"])
             heartbeat = max(

@@ -9,12 +9,14 @@ import logging
 import os
 from pathlib import Path
 import re
+import secrets
 import socket
 import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+from . import thermal_review as review
 from .common import atomic_write_json, load_json
 from .power_profiles import UUID, policy
 from .thermal_policy import CEILING, STALE, STABLE_SECONDS, board_ceiling, decide, limits
@@ -46,6 +48,31 @@ def snapshot():
     if not 0 <= age < STALE or data.get("boot") != BOOT.read_text().strip():
         return {}
     return data.get("boards", {})
+
+
+def review_permissions(response):
+    """Cache only the latest authenticated controller decision, never across boots."""
+    path = RUNTIME / "review-permissions.json"
+    grants = response.get("thermal_review_ids") or {}
+    if not grants and not path.exists():
+        return
+    atomic_write_json(path, {
+        "boot": BOOT.read_text().strip(), "tick": time.monotonic(),
+        "server_time": response.get("server_time"), "grants": grants,
+    })
+
+
+def authorized(uuid, incident):
+    try:
+        data = load_json(RUNTIME / "review-permissions.json", {})
+        return bool(
+            incident and data.get("boot") == BOOT.read_text().strip()
+            and 0 <= time.monotonic() - data["tick"] < STALE
+            and -2 <= time.time() - data["server_time"] < STALE
+            and data["grants"].get(uuid) == incident
+        )
+    except (OSError, KeyError, ValueError, TypeError, AttributeError):
+        return False
 
 
 def settings(payload):
@@ -226,6 +253,24 @@ def stop(uuid, owner):
     return False
 
 
+def abort_miner(uuid, owner):
+    """Stop the one unit, shortening its normal grace only for a verified trial miner."""
+    if not UUID.fullmatch(uuid):
+        raise ValueError("Invalid trial device")
+    stop(uuid, {"role": "mining"})
+    ident = owner.get("container")
+    if owner.get("role") != "mining" or not re.fullmatch("[a-f0-9]{64}", ident or ""):
+        return
+    # Match both the immutable container and its managed single-board identity.
+    found = _run(
+        "/usr/bin/docker", "ps", "--no-trunc", "--filter", "id=" + ident,
+        "--filter", "label=coresome.managed=true",
+        "--filter", "label=coresome.gpu.uuid=" + uuid, "--format", "{{.ID}}",
+    ).strip()
+    if found == ident:
+        _run("/usr/bin/docker", "stop", "--time", "1", ident, timeout=4)
+
+
 def sensors(previous, wall):
     try:
         rows = json.loads(_run(sys.executable, "-B", "-m", "coresome.thermal_sensors", timeout=4))
@@ -280,6 +325,12 @@ def event(s, r, role, wall, kind, reason):
         cap=s.get("cap"),
         memory=r.get("memory"),
         xid=r.get("xid"),
+        fan=r.get("fan"),
+        graphics_mhz=r.get("graphics_mhz"),
+        memory_mhz=r.get("memory_mhz"),
+        hw_us=r.get("hw_us"),
+        sw_us=r.get("sw_us"),
+        brake_us=r.get("brake_us"),
     )
     s["events"] = (s.get("events", []) + [e])[-12:]
     return e
@@ -363,6 +414,16 @@ def tick(*, boot=False, watchdog=False):
                     isolate=True,
                     inspection=True,
                 )
+            # A first trip can be classified only from measurements taken at
+            # the event. A pre-existing physical hold has no new review path.
+            if changed_boot or not 0 < now - prior.get("at", -100) <= review.MAX_GAP:
+                s.pop("coverage_since", None)
+            if review.sound(r, config):
+                s.setdefault("coverage_since", now)
+            else:
+                s.pop("coverage_since", None)
+            if not changed_boot and review.isolated(prior, s, r, config, now):
+                s["review_id"] = secrets.token_hex(16)
             states[u] = s
             if (
                 r.get("requested") is not None
@@ -405,6 +466,7 @@ def tick(*, boot=False, watchdog=False):
             r = rows.get(u, {})
             owner = owners.get(u, {"role": "idle"})
             before = r.get("requested")
+            enforced_before = r.get("enforced")
             if u in actions:
                 chk = checked.get(u, {})
                 if (
@@ -424,12 +486,23 @@ def tick(*, boot=False, watchdog=False):
                         s.get("changes", []) + [{"from": before, "to": s["cap"], "at": wall}]
                     )[-8:]
                     r.update(requested=chk["requested"], enforced=chk["enforced"])
-            if s["isolate"] and not boot:
+            supervised = False
+            if prior.get("review_id"):
+                supervised = review.guard(
+                    s, r, limits(configured.get(u, {})), now,
+                    reset=changed_boot or u in actions, previous=prior,
+                    authorized=authorized(u, s["review_id"]) if s.get("trial") else False,
+                )
+            elif s.get("review_id") and (s["status"] != "critical" or
+                                         r.get("enforced") != r.get("minimum")):
+                review.fail(s, "Power verification failed. Physical inspection required")
+            if s["isolate"] and not boot and not supervised:
                 critical[u] = owner
             role = owner["role"]
-            changing = s["status"] != prior.get("status", "healthy")
+            invalidated = prior.get("review_id") and not s.get("review_id")
+            changing = bool(invalidated or s["status"] != prior.get("status", "healthy"))
             reason = s["reason"]
-            kind = s["status"]
+            kind = "review_aborted" if invalidated else s["status"]
             increased = any(
                 (r.get(k) or 0) > prior.get(k, r.get(k) or 0)
                 for k in ("hw_us", "sw_us", "brake_us")
@@ -482,6 +555,12 @@ def tick(*, boot=False, watchdog=False):
                 reason = "Retained lower board limit"
             if changing or u in actions:
                 e = event(s, r, role, wall, kind, reason or "Thermal status changed")
+                e.update(requested_before=before, enforced_before=enforced_before,
+                         requested_after=r.get("requested"), enforced_after=r.get("enforced"))
+                if invalidated:
+                    e.update(review_id=prior["review_id"], ticket=(prior.get("trial") or {}).get("ticket"))
+                elif s.get("review_id"):
+                    e["review_id"] = s["review_id"]
                 LOG.log(
                     logging.WARNING if changing else logging.INFO,
                     "GPU %s %s",
@@ -529,6 +608,8 @@ def tick(*, boot=False, watchdog=False):
                 ),
                 episodes=len(s.get("episodes", [])),
             )
+            if s.get("review_id"):
+                data.update(review_id=s["review_id"], supervising=supervised)
             view[u] = data
         current = dict(wall=wall, tick=now, boot=boot_id, boards=states)
         # Fence admission before stopping an affected unit. Never release an allocation here.
@@ -536,7 +617,10 @@ def tick(*, boot=False, watchdog=False):
         if critical:
             for uid, owner in critical.items():
                 try:
-                    if stop(uid, owner):
+                    old = previous.get("boards", {}).get(uid, {})
+                    if old.get("trial") and owner.get("role") == "mining":
+                        abort_miner(uid, owner)
+                    elif stop(uid, owner):
                         states[uid].update(
                             stopped_allocation=owner["allocation"],
                             stopped_instance=owner["instance"],
@@ -557,6 +641,7 @@ def tick(*, boot=False, watchdog=False):
                         "maintenance",
                         "urgent_latch",
                         "stopped_at",
+                        "review_id",
                     )
                 )
                 for u, s in states.items()
@@ -607,7 +692,13 @@ def main():
         raise SystemExit(1)
     args = sys.argv[1:]
     if args[:1] == ["allow-miner"] and len(args) == 2:
-        raise SystemExit(0 if UUID.fullmatch(args[1]) and allowed(args[1]) else 1)
+        if UUID.fullmatch(args[1]):
+            if allowed(args[1]):
+                return
+            from .thermal_supervisor import consume_start
+            if consume_start(args[1]):
+                return
+        raise SystemExit(1)
     if args[:1] == ["inspected"] and len(args) == 3 and UUID.fullmatch(args[1]):
         # A local operator can only acknowledge a physically inspected, cool, unloaded board.
         u = args[1]
@@ -625,6 +716,10 @@ def main():
             row = data["boards"][u]
             if not (row.get("inspection") or row.get("maintenance")):
                 raise SystemExit("No inspection pending")
+            if row.get("trial"):
+                raise SystemExit("Cannot acknowledge inspection during supervision")
+            row.pop("review_id", None)
+            row.pop("remote_passed_at", None)
             row.update(inspection=False, maintenance=False, episodes=[], urgent_latch=False)
             row.pop("cool", None)
             event(row, b, "idle", time.time(), "inspected", "Inspection " + args[2])

@@ -1108,6 +1108,37 @@ class Orchestrator:
                         now,
                     )
 
+                # A software thermal interlock is independent of operator quarantine.
+                # This permission never changes the scheduler's admission state.
+                review_ids = {}
+                configured = self.config.get("thermal_review_uuids_by_host") or {}
+                scope = configured.get(host_id) if isinstance(configured, dict) else None
+                if (
+                    isinstance(scope, list) and local_claims_present
+                    and host["operator_state"] == "NORMAL" and host["scheduling_enabled"]
+                ):
+                    for uid in observed_uuids.intersection(x for x in scope if isinstance(x, str)):
+                        if uid in quarantine:
+                            continue
+                        entry = connection.execute(
+                            """SELECT topology_json FROM gpus
+                               WHERE host_id = ? AND gpu_uuid = ? AND operator_quarantine = 0
+                               AND health_status = 'ok' AND mining_enabled = 1
+                               AND sanitization_status IN ('qualified_unsanitized', 'sanitization_verified')
+                               AND state IN ('MINING', 'AVAILABLE')
+                               AND NOT EXISTS (SELECT 1 FROM gpu_claims WHERE gpu_uuid = ?)
+                               AND NOT EXISTS (SELECT 1 FROM agent_local_claims WHERE gpu_uuid = ?)""",
+                            (host_id, uid, uid, uid),
+                        ).fetchone()
+                        if entry is None:
+                            continue
+                        info = json.loads(entry["topology_json"] or "{}").get("thermal") or {}
+                        incident = info.get("review_id")
+                        if (isinstance(incident, str) and re.fullmatch(r"[a-f0-9]{32}", incident)
+                                and info.get("status") == "inspection"
+                                and info.get("isolate") is True and info.get("blocked") is True):
+                            review_ids[uid] = incident
+
                 known_rows = connection.execute(
                     "SELECT gpu_uuid, state FROM gpus WHERE host_id = ?",
                     (host_id,),
@@ -1153,6 +1184,7 @@ class Orchestrator:
                 if workspace_sample_json and auto_cache_ids and model_cache.get("reservation_protocol") == 1:
                     self._schedule_approved_cache(connection, host_id, auto_cache_ids, now)
             return {
+                **({"thermal_review_ids": review_ids} if review_ids else {}),
                 "thermal_limits": {
                     uid:thermal.limits(thermal_limits.get("*",{}),thermal_limits.get(uid,{}))
                     for uid in observed_uuids
@@ -1465,8 +1497,8 @@ class Orchestrator:
                     continue
                 last_event = event["at"]
                 kind = str(event.get("kind") or "unknown")[:32]
-                severity = ("error" if kind in {"critical","inspection","unavailable","urgent","maintenance"}
-                            else "info" if kind in {"healthy","recovering","inspected"} else "warning")
+                severity = ("error" if kind in {"critical","inspection","unavailable","urgent","maintenance","review_aborted"}
+                            else "info" if kind in {"healthy","recovering","inspected","review_passed"} else "warning")
                 add_event(connection,"thermal_protection","GPU thermal state: "+kind,
                           severity=severity,host_id=host_id,gpu_uuid=gpu_uuid,detail=event)
             topology["thermal"] = dict(view,last_event_at=last_event)

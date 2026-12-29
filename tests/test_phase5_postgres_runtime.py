@@ -103,6 +103,44 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         self._objects.append(database)
         return database
 
+    def test_thermal_review_permission_cannot_release_or_outlive_local_claim(self) -> None:
+        db = self._db("control")
+        db.migrate()
+        fixture = CoreFixture()
+        self.addCleanup(fixture.close)
+        core = fixture.core = Orchestrator(db, fixture.config)
+        host = "thermal-test"
+        uid, peer = fixture.add_host(host, "cef00001", 2)
+        core.config["thermal_review_uuids_by_host"] = {host: [uid]}
+        incident = "a" * 32
+
+        def heartbeat(claims):
+            payload = {
+                "cpu_threads": 48, "memory_total_mb": 128000, "disk_free_gb": 1800,
+                "gpus": [
+                    {"uuid": uid, "model": "Test GPU", "health": {"status": "ok"},
+                     "mining_enabled": True, "mining_active": False,
+                     "thermal": {"review_id": incident, "sample_at": time.time(),
+                                 "blocked": True, "isolate": True, "status": "inspection"}},
+                    {"uuid": peer, "model": "Test GPU", "health": {"status": "ok"},
+                     "mining_enabled": True, "mining_active": True},
+                ],
+            }
+            if claims is not None:
+                payload["local_claims"] = claims
+            return core.heartbeat(host, payload).get("thermal_review_ids", {})
+
+        self.assertEqual(heartbeat(None), {})
+        self.assertEqual(heartbeat([]), {uid: incident})
+        boards = {g["uuid"]: g for g in core.overview()["gpus"]}
+        self.assertFalse(boards[uid]["commercial_qualified"])
+        self.assertTrue(boards[peer]["commercial_qualified"])
+        self.assertEqual(heartbeat([{"allocation_id": "unreconciled", "gpu_uuids": [uid]}]), {})
+        boards = {g["uuid"]: g for g in core.overview()["gpus"]}
+        self.assertTrue(boards[uid]["orphaned_local_claim"])
+        self.assertFalse(boards[uid]["commercial_qualified"])
+        self.assertTrue(boards[peer]["commercial_qualified"])
+
     def test_cache_storage_and_workspace_admission_share_one_postgres_transaction(self) -> None:
         database = self._db("control")
         database.migrate()
