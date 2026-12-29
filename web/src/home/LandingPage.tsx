@@ -4,11 +4,9 @@ import {
   Code2, GraduationCap, SlidersHorizontal,
 } from "lucide-react";
 import { formatUsd } from "../api";
-import { useApi } from "../hooks";
 import { Link } from "../router";
-import type { ModelCatalogResponse } from "../types";
 import { Infrastructure } from "./Infrastructure";
-import { Cloud, Journeys, useRates } from "./Compute";
+import { Cloud, Journeys, useRates, type Rates } from "./Compute";
 import { HeroMotion } from "./HeroMotion";
 import { type Clip, PlayIcon, Poster, Screening } from "./Media";
 
@@ -42,16 +40,10 @@ function Hero({ play, price, busy }: Play & {price?: number | null; busy: boolea
   );
 }
 
-function StudioRates() {
-  const { data, loading } = useApi<ModelCatalogResponse>("/api/v1/public/models?view=studio");
-  // As in the deployment picker, exclude standalone jobs and unqualified configurations.
-  // Temporary occupancy and anonymous launch privileges do not set a tier's starting rate.
-  const packages = data?.models?.filter(m => m.template_id === "comfyui-video" && m.compatibility_status !== "not_qualified")
-    .flatMap(m => m.configurations).filter(c => c.configuration_id && c.creative_workspace?.studio_package
-      && Number.isFinite(c.hourly_usd) && c.hourly_usd > 0) ?? [];
+function StudioRates({ packages, studioLoading: loading }: Rates) {
   return <div className="studio-options">
     {(["Essential", "Pro"] as const).map(tier => {
-      const rates = packages.filter(c => c.creative_workspace?.tier === tier).map(c => c.hourly_usd);
+      const rates = packages.filter(({config}) => config.creative_workspace?.tier === tier).map(({config}) => config.hourly_usd);
       return <Link key={tier} to="/apps/video" className="studio-option">
         <h3>{tier} <ArrowUpRight size={18}/></h3>
         <p>{tier === "Essential" ? "One GPU for short clips and image animation with compact models such as Wan 2.2 TI2V 5B." : "Multiple GPUs for Wan 2.2 A14B models and conditioned shot continuation on compatible configurations."}</p>
@@ -68,7 +60,7 @@ const chapters = [
   ["Score", "Generate a soundtrack, layer in environmental sounds and add multilingual narration or captions."],
   ["Export", "Balance dialogue, music and ambience against the picture, preview the cut and export your finished MP4."],
 ];
-function Studio({ play }: Play) {
+function Studio({ play, rates }: Play & { rates: Rates }) {
   const [chapter, choose] = useState(0);
   return (
     <section className="home-studio" aria-labelledby="studio-title">
@@ -94,7 +86,7 @@ function Studio({ play }: Play) {
             <button key={name} onClick={()=>choose(i)} aria-pressed={i===chapter}><span>0{i+1}</span> {name}</button>)}</div>
           <p aria-live="polite">{chapters[chapter][1]}</p>
         </div>
-        <StudioRates />
+        <StudioRates {...rates} />
         <p className="home-note">Both tiers include the full editor. Studio requires approval during Founding Beta. Your signed quote confirms hardware and price. <Link to="/docs/creator-studio-projects">Studio guide</Link></p>
       </div>
     </section>
@@ -114,9 +106,9 @@ function Films({ play }: Play) {
             <PlayIcon /><small>00:18</small>
           </button>
           <h3>Light over the Ridge</h3>
-          <p className="film-facts">18.25 seconds · 1080p export · 4 × RTX 4090</p>
-          <p className="film-cost"><strong>~$0.99</strong> measured rental-equivalent cost</p>
-          <p>Upscaled for delivery. This internal test includes generation, editing and review. Actual costs vary.</p>
+          <p className="film-facts">18.25 seconds · upscaled 1080p export · 4 × RTX 4090</p>
+          <p className="film-cost"><strong>≈ $0.99</strong> in measured compute rental cost</p>
+          <p>Internal qualification credit covered generation, editing and review. No customer paid for this demonstration. Actual costs vary.</p>
           <details>
             <summary>How we made it</summary>
             <p>One Wan 2.2 T2V-A14B FP8 shot and five conditioned continuations made six shots. ACE-Step 1.5 Turbo supplied the score over synthesized wind. Native generation used 832 × 480. The 832 × 468 picture was upscaled for the 18.25-second 1080p export. This preview is 720p.</p>
@@ -200,7 +192,7 @@ export function LandingPage() {
       <Infrastructure />
       <Journeys />
       <Cloud {...rates} />
-      <Studio play={setClip} />
+      <Studio play={setClip} rates={rates} />
       <Films play={setClip} />
       <Applications play={setClip} />
       <Why />

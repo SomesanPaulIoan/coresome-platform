@@ -5,12 +5,6 @@ export { fleet };
 const { nodes } = fleet;
 export const cores = nodes.reduce((sum,n) => sum+n.cores,0);
 export const threads = nodes.reduce((sum,n) => sum+n.threads,0);
-// Only add filename-matched, approved 3:2 derivatives after visual redaction review.
-const equipment = import.meta.glob<string>("./equipment/node-*.webp", {eager:true, import:"default",query:"?url"});
-function NodeArt({ number, count }: {number:number; count:number}) {
-  const src = equipment["./equipment/node-" + String(number).padStart(2,"0") + ".webp"];
-  return src ? <img className="node-boards node-photo" alt={"Compute Node "+number+" in Romania"} loading="lazy" src={src} width="900" height="600"/> : <Boards count={count}/>;
-}
 type Node = typeof nodes[number];
 const distributed = (node: Node) => node.gpus.reduce((sum, gpu) => sum + gpu.vramGiB * gpu.count, 0);
 const gpuCount = (node: Node) => node.gpus.reduce((sum, gpu) => sum + gpu.count, 0);
@@ -75,7 +69,7 @@ export function Infrastructure() {
         <div className="node-grid">
           {nodes.map((node, i) => <article key={i}>
             <h3>Compute Node {String(i + 1).padStart(2, "0")}</h3>
-            <NodeArt number={i+1} count={gpuCount(node)} />
+            <Boards count={gpuCount(node)} />
             <div className="node-gpus">
               {node.gpus.map(gpu => <strong key={gpu.model}>{gpu.count} × {gpu.model}</strong>)}
             </div>

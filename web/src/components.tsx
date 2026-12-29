@@ -1,3 +1,4 @@
+import { accessPath } from "./home/interest";
 import { Activity } from "./Activity";
 import React, { useEffect, useId, useRef } from "react";
 import {
@@ -493,6 +494,8 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
   }, [mobileOpen]);
   const home = pathname === "/";
   const marketing = home || ["/gpu-cloud","/early-access","/about","/showcase"].includes(pathname) || pathname.startsWith("/showcase/");
+  const requestAccess = (marketing && pathname !== "/early-access") || pathname === "/gpus"
+    || pathname === "/pricing" || pathname === "/apps" || pathname.startsWith("/apps/");
   const primary = marketing ? [
     ["/apps","AI Apps"], ["/gpu-cloud","GPU Cloud"], ["/pricing","Pricing"], ["/showcase","Showcase"], ["/docs","Docs"]
   ] : [
@@ -504,7 +507,7 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
     ["/status", "Status"]
   ];
   return (
-    <header className={marketing ? "site-header home-header" : "site-header"}>
+    <header className={marketing ? "site-header home-header" : requestAccess ? "site-header product-header" : "site-header"}>
       <div className="container header-inner">
         <Logo />
         <nav className="desktop-nav" aria-label="Primary navigation">
@@ -526,8 +529,8 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
               <Link className="header-login" to="/login">
                 Sign in
               </Link>
-              <LinkButton to={marketing ? "/early-access" : "/register"} size="sm">
-                {marketing ? "Request Early Access" : "Use invitation"}
+              <LinkButton to={requestAccess ? accessPath(pathname) : "/register"} size="sm">
+                {requestAccess ? "Request Early Access" : "Use invitation"}
               </LinkButton>
             </>
           )}
@@ -549,8 +552,8 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
               {label}
             </Link>
           ))}
-          {marketing && <><Link to="/docs/compute-benchmarks">Benchmarks</Link><Link to="/status">Status</Link>
-            {!authenticated && <Link to="/register">Use invitation</Link>}</>}
+          {marketing && <><Link to="/docs/compute-benchmarks">Benchmarks</Link><Link to="/status">Status</Link></>}
+          {!authenticated && requestAccess && <Link to="/register">Use invitation</Link>}
           {!authenticated && <Link to="/login">Sign in</Link>}
           <Link to="/about">About</Link>
           <Link to="/faq">FAQ</Link>
@@ -562,6 +565,7 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
 }
 
 export function SiteFooter() {
+  const { pathname } = useRouter();
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
@@ -587,7 +591,7 @@ export function SiteFooter() {
         </div>
         <div>
           <h2>Company</h2>
-          <Link to="/early-access">Request Early Access</Link>
+          <Link to={accessPath(pathname)}>Request Early Access</Link>
           <Link to="/register">Use invitation</Link>
           <Link to="/about">About</Link>
           <Link to="/faq">FAQ</Link>

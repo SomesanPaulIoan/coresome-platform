@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
-import { Link } from "../router";
+import { ArrowRight, CheckCircle2, ChevronDown } from "lucide-react";
+import { Link, useRouter } from "../router";
 import { api, ApiError } from "../api";
 import { useApi } from "../hooks";
 
@@ -16,6 +16,9 @@ const options = (values:Record<string,string>) => Object.entries(values).map(([v
 const endpoint = "/api/v1/public/early-access";
 
 export default function EarlyAccess() {
+  const interest = useRouter().query.get("use") ?? "";
+  const [purpose, setPurpose] = useState(() => Object.prototype.hasOwnProperty.call(purposes, interest) ? interest : "");
+  const technical = ["development", "training", "inference"].includes(purpose);
   const [link] = useState(()=>{
     const params = new URLSearchParams(location.hash.slice(1));
     const action = params.has("withdraw") ? "withdraw" : "verify";
@@ -49,7 +52,7 @@ export default function EarlyAccess() {
         <p className="home-overline">Founding Beta</p>
         <h1>{action}</h1>
         <p>{link ? link.action === "withdraw" ? "This removes your request details and cancels any unused invitation issued from this request. Existing accounts and projects are unaffected." : "Confirm your email to send your request to the Coresome team for review." :
-          "Tell us what you want to build. We review requests for dedicated GPU Cloud and AI applications individually."}</p>
+          "Tell us what you want to build, then verify your email. We review each request before sending an invitation."}</p>
         <p>Requesting access does not create an account, reserve hardware, grant credit or start a payment.</p>
         <div className="home-actions"><Link className="home-link" to="/register">Use invitation <ArrowRight/></Link><Link className="home-link" to="/login">Sign in</Link></div>
       </section>
@@ -62,12 +65,22 @@ export default function EarlyAccess() {
         {!link && <>
           <div className="form-two"><label>Name<input name="name" autoComplete="name" maxLength={80} minLength={2} required/></label>
           <label>Email address<input name="email" autoComplete="email" type="email" maxLength={254} required/></label></div>
-          <label>Primary use<select name="purpose" required defaultValue=""><option value="" disabled>Choose your workload</option>{options(purposes)}</select></label>
-          <div className="form-two"><label>Profile (optional)<select name="profile" defaultValue=""><option value="">Select a profile</option>{options(profiles)}</select></label>
-          <label>Company (optional)<input name="company" maxLength={100} autoComplete="organization"/></label></div>
-          <label>GPU requirements (optional)<input name="requirements" maxLength={180} placeholder="Approximate count, model or VRAM"/></label>
-          <label>Project (optional)<textarea name="project" rows={3} maxLength={600} placeholder="What are you planning to run? Omit links and sensitive information."/></label>
-          <label>How did you find us? (optional)<select name="source"><option value="">Select a source</option>{options(channels)}</select></label>
+          <label>Primary intended use<select name="purpose" required value={purpose} onChange={e=>setPurpose(e.target.value)}><option value="" disabled>Choose your workload</option>{options(purposes)}</select></label>
+          <details className="early-details">
+            <summary><span>Add {technical ? "GPU and project" : "project"} details <small>(optional)</small></span><ChevronDown size={18} aria-hidden="true"/></summary>
+            <div>
+              <div className="form-two">
+                <label>Company<input name="company" maxLength={100} autoComplete="organization"/></label>
+                <label>Professional profile<select name="profile" defaultValue=""><option value="">Select a profile</option>{options(profiles)}</select></label>
+              </div>
+              <label>GPU requirements<input name="requirements" maxLength={180}
+                placeholder={technical ? "GPU count, model or VRAM" : "Leave blank if unsure"}/></label>
+              <label>Project description<textarea name="project" rows={3} maxLength={600}
+                placeholder={technical ? "Which models or tools will you use?" : "What would you like to create?"}/>
+                <small>Leave out links and sensitive information.</small></label>
+              <label>How did you find us?<select name="source"><option value="">Select a source</option>{options(channels)}</select></label>
+            </div>
+          </details>
           <label hidden>Leave blank<input tabIndex={-1} autoComplete="off" name="website"/></label>
           <p>ZECE LA GRILE S.R.L. uses these details to verify, assess and respond to your request. No newsletter. Unverified requests expire after 24 hours. Verified requests are kept up to 90 days. Withdraw using your email link or <Link to="/contact">contact support</Link>. Separate security and invitation records follow the <Link to="/legal/en/privacy">Privacy Policy</Link>.</p>
         </>}

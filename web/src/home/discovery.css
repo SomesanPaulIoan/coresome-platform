@@ -39,8 +39,8 @@
 .project-view dl>div{display:grid;grid-template-columns:32% 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:.92rem}
 .project-view dt{color:var(--quiet)}
 .project-view dd{margin:0}
-.project-view .home-button{margin-top:22px}
-.home .project-view .home-actions{margin-top:14px}
+.project-view .home-button{padding:10px 16px}
+.home .project-view .home-actions{margin-top:18px;gap:6px 20px}
 @media(max-width:940px){
   .project-view,.early-layout{grid-template-columns:1fr;gap:35px}
   .early-layout section,.project-media{position:static}
@@ -70,3 +70,31 @@ fieldset.discovery-admin {margin:0;padding:0;border:0}
 .owner-preview .project-view{grid-template-columns:1fr;gap:20px}
 .owner-preview .project-media{position:static}
 @media(max-width:850px){.owner-columns{grid-template-columns:1fr}}
+
+.early-details { border-block:1px solid var(--line); }
+.early-details summary { display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; padding:15px 0; color:var(--signal); font-size:.94rem; font-weight:580; }
+.early-details summary::-webkit-details-marker { display:none; }
+.early-details small { color:var(--quiet); font-size:.83rem; font-weight:400; }
+.early-details summary svg { flex:none; }
+.early-details[open] summary svg { transform:rotate(180deg); }
+.early-details>div { display:grid; gap:17px; padding:5px 0 20px; }
+.early-card :is(input,textarea,select) { border-color:color-mix(in srgb,var(--quiet) 65%,var(--paper)); scroll-margin-block:96px; }
+@media(max-width:940px){
+  .home .early-layout { padding-top:38px; gap:22px; }
+  .early-layout section>p:not(.home-overline) { margin-top:12px; }
+  .early-layout .home-actions { margin-top:12px; }
+}
+
+.gallery .demo-controls span { font: .78rem var(--mono); color:var(--quiet); }
+.home .gallery-cost { color:var(--signal); font-weight:550; margin-top:5px; }
+.project-cost { margin-top:20px; background:var(--panel); border-left:3px solid var(--signal); padding:16px 18px; }
+.project-cost strong { font:620 1.55rem var(--display); color:var(--signal); }
+.home .project-cost p { margin-top:6px; font-size:.88rem; }
+.project-media img { aspect-ratio:auto 1; }
+.gallery .demo-controls button { min-height:44px; }
+@media(max-width:700px){
+  .gallery .demo-controls { margin-block:20px; gap:6px 16px; }
+  .gallery .demo-controls button { gap:5px; }
+  .project-view { gap:20px; }
+  .project-view dl>div { grid-template-columns:34% 1fr; font-size:.88rem; }
+}
