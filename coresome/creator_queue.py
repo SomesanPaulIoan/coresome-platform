@@ -12,6 +12,7 @@ import statistics
 import subprocess
 import sys
 import threading
+import tempfile
 import time
 import uuid
 from contextlib import contextmanager, nullcontext
@@ -126,6 +127,7 @@ class CreatorQueue:
             self.benchmarks = {}  # Only this workspace's timings inform future job estimates.
         self.progress_port = progress_port
         self.lock = threading.RLock()
+        self.frame_readers = threading.BoundedSemaphore(2)
         self.execution_slot = threading.Lock()
         self.waveform_slot = threading.Lock()
         self.wake = threading.Event()
@@ -291,6 +293,35 @@ class CreatorQueue:
             return {"references": [json.loads(row["data"]) for row in
                                    self.db.execute("SELECT data FROM references_owned ORDER BY rowid DESC LIMIT 1000")]}
 
+    def _visible_frame(self, source, index, check):
+        if source["kind"] not in ("video", "import") or source["state"] != "completed":
+            raise ValueError("Choose a completed video for the reference.")
+        out = source["output"]
+        if type(index) is not int or not 0 <= index < out["frames"]:
+            raise ValueError("Choose a frame inside the source clip.")
+        reader = timeline.Reader(self.outputs, out)
+        try:
+            return reader.frame(index, check)
+        finally:
+            reader.stack.close()
+
+    @contextmanager
+    def _frame_preview(self, source, index):
+        # Decode outside the project lock. Never persist scrubbing thumbnails.
+        if not self.frame_readers.acquire(blocking=False):
+            raise Conflict("Two frames are being prepared. Try again in a moment.")
+        deadline = time.monotonic() + 15
+        def check():
+            if self.closed.is_set() or time.monotonic() > deadline:
+                raise ValueError("Frame decoding took too long. Try a shorter source clip.")
+        try:
+            with tempfile.TemporaryFile(dir=self.staging) as out:
+                self._visible_frame(source, index, check).save(out, format="PNG")
+                out.seek(0)
+                yield out
+        finally:
+            self.frame_readers.release()
+
     def open_media(self, object_id, kind):
         with self.lock:
             if kind == "reference":
@@ -306,6 +337,9 @@ class CreatorQueue:
             if kind in ("srt", "vtt") and output.get(f"{kind}_url"):
                 name = safe_name(output["filename"].removesuffix(".mp4") + "." + kind)
                 return media.open_owned(self.outputs, name), name
+            frame = re.fullmatch(r"frame-([0-9]{1,5})", kind)
+            if frame and job["kind"] in ("video", "import"):
+                return self._frame_preview(job, int(frame[1])), "frame.png"
             frame_files = {"start-frame": "start-frame.png", "last-frame": "last-frame.png", "prepared": "reference.png"}
             if kind in frame_files and job["kind"] in ("video", "import"):
                 name = frame_files[kind]
@@ -437,6 +471,12 @@ class CreatorQueue:
                 return self._get(saved["id"])
             settings = self._settings(body)
             source_id = body.get("continue_from")
+            handoff = body.get("handoff")
+            if handoff is not None and (not isinstance(handoff, dict) or not source_id or settings["reference"]):
+                raise ValueError("A continuation needs one completed source clip and a conditioned model.")
+            if body.get("framing") == "contain":
+                settings["framing"] = "contain"
+            anchor_clip = None
             if body.get("project_id") is not None:
                 project = self._editable_project({"id": body["project_id"], "version": body.get("version")})
                 settings["project_id"] = project["id"]
@@ -447,11 +487,15 @@ class CreatorQueue:
                         if not any(c["id"] == anchor and c["track"] == "video"
                                    for c in project.get("timeline", {}).get("clips", [])):
                             raise Conflict("Select a clip on the main video track.")
+                        anchor_clip = next(c for c in project["timeline"]["clips"] if c["id"] == anchor)
                     settings.update(place="insert", after=anchor)
             if caps.capability(settings["renderer"], studio=True).get("image_required") and settings.get("reference") is None and source_id is None:
                 raise ValueError("Choose a reference image or a completed clip for image-to-video generation.")
             if source_id is not None and settings.get("reference") is None:
                 source = self._get(source_id)
+                if handoff is not None:
+                    self._handoff(source, settings, handoff, anchor_clip,
+                                  project["timeline"]["fps"] if anchor_clip else None)
                 self._check_dependency(source, settings)
                 settings["continue_from"] = source_id
                 endpoint = body.get("endpoint", "last")
@@ -465,11 +509,43 @@ class CreatorQueue:
         return job
 
     @staticmethod
+    def _handoff(source, settings, spec, anchor, clock):
+        if source["kind"] not in ("video", "import") or source["state"] != "completed":
+            raise Conflict("Wait for the source video to finish.")
+        output, original = source["output"], source["settings"]
+        index, point = spec.get("index"), spec.get("point")
+        if type(index) is not int or not 0 <= index < output["frames"] or point not in ("first", "last", "playhead"):
+            raise ValueError("Choose a visible frame from this clip.")
+        if anchor:
+            if anchor["asset"] != source["id"]:
+                raise Conflict("The selected take changed. Select it again to refresh the reference.")
+            local = spec.get("local") if point == "playhead" else (0 if point == "first" else anchor["duration"] - 1)
+            if type(local) is not int or not 0 <= local < anchor["duration"]:
+                raise ValueError("Move the playhead inside the selected shot.")
+            expected = math.floor(anchor["offset"] + local * output["fps"] * anchor["speed"] / clock)
+            if expected != index:
+                raise Conflict("The trim changed. Select the shot again to refresh its reference.")
+            settings["anchor_edit"] = {key: anchor[key] for key in ("asset", "offset", "duration", "speed")}
+        elif point != "playhead" and index != (0 if point == "first" else output["frames"] - 1):
+            raise Conflict("Select the timeline clip to use a trimmed reference.")
+        native = [original.get(k, output[k]) for k in ("width", "height")]
+        target = [settings["width"], settings["height"]]
+        visible = [output["width"], output["height"]]
+        destination = [settings["output_width"], settings["output_height"]]
+        convert = native != target or visible != destination
+        if convert and spec.get("convert") is not True:
+            raise Conflict("Confirm Fit entire frame to adapt a copy to the selected resolution. The original stays unchanged.")
+        settings.update(handoff=dict(index=index, point=point, source_native=native, source_media=visible,
+                                     source_fps=output["fps"], target_native=target, target_media=destination,
+                                     converted=convert), fit="fit", framing="contain")
+
+    @staticmethod
     def _check_dependency(source, settings):
         if source["kind"] not in ("video", "import") or source["state"] in ("failed", "cancelled"):
             raise Conflict("Choose a valid source clip for continuation.")
-        if source["kind"] != "import" and any(source["settings"][name] != settings[name] for name in ("width", "height")):
-            raise Conflict("Connected scenes must use the same native canvas.")
+        if source["kind"] != "import" and not settings.get("handoff") and any(
+                source["settings"][name] != settings[name] for name in ("width", "height")):
+            raise Conflict("Select Continue this shot and confirm Fit entire frame to use this size. The original stays unchanged.")
 
     def cancel(self, job_id):
         with self.transaction():
@@ -558,7 +634,7 @@ class CreatorQueue:
                     entry["thumbnail"] = (self._get(first).get("output") or {}).get("start_frame_url")
                 projects.append(entry)
             projects.sort(key=lambda project: project["updated_at"] or 0, reverse=True)
-            return {"paused": self._paused(), "jobs": jobs, "projects": projects}
+            return {"paused": self._paused(), "jobs": jobs, "projects": projects, "timeline_reference": 1}
 
     def _project(self, project_id):
         row = self.db.execute("SELECT data FROM projects WHERE id=?", (identifier(project_id),)).fetchone()
@@ -1448,6 +1524,21 @@ class CreatorQueue:
             if settings.get("reference"):
                 with media.open_owned(self.references, settings["reference"] + ".png") as source:
                     image = media.decode_reference(source)
+            elif settings.get("handoff"):
+                self._operation(job_id, "Extracting reference frame")
+                handoff = settings["handoff"]
+                source = self.get_job(settings["continue_from"])
+                index = handoff["index"]
+                if not handoff["converted"] and index in (0, source["output"]["frames"] - 1):
+                    # Retain the original native pixels, including the thin margins
+                    # outside the delivery crop, when both canvases match.
+                    name = "start-frame.png" if index == 0 else "last-frame.png"
+                    with media.open_owned(self.staging, source["id"], name) as stream:
+                        image = media.decode_reference(stream)
+                    if list(image.size) != handoff["target_native"]:
+                        image = self._visible_frame(source, index, lambda: self._check(job_id))
+                else:
+                    image = self._visible_frame(source, index, lambda: self._check(job_id))
             elif settings.get("continue_from"):
                 with media.open_owned(self.staging, settings["continue_from"],
                                       "start-frame.png" if settings.get("endpoint") == "first" else "last-frame.png") as source:
@@ -1455,7 +1546,7 @@ class CreatorQueue:
             else:
                 image = None
             if image is not None:
-                image = media.fit_reference(image, (settings["width"], settings["height"]), settings["fit"])
+                image = timeline.prepare_reference(image, settings)
                 with prepared.open("xb") as stream:
                     ready_input = True
                     image.save(stream, format="PNG")
@@ -1591,15 +1682,20 @@ class CreatorQueue:
             anchor = next((c for c in videos if c["id"] == settings["after"]), None)
             if not anchor:
                 raise Conflict("Insertion point changed.")
+            if any(anchor[k] != v for k, v in settings.get("anchor_edit", {}).items()):
+                raise Conflict("Insertion point changed.")
             at = anchor["at"] + anchor["duration"]
         else:
             at = max((c["at"] + c["duration"] for c in videos), default=0)
         output = job["output"]
-        length = max(1, math.floor(output["frames"] * document["fps"] / output["fps"] + .5))
+        offset = 1 if settings.get("duplicate_boundary") else 0
+        length = max(1, math.floor((output["frames"] - offset) * document["fps"] / output["fps"] + .5))
         for clip in videos:
-            if clip["at"] >= at:
+            # An incoming dissolve can start before the outgoing clip ends.
+            if clip["at"] >= at or (clip["at"] < at < clip["at"] + clip["duration"]):
                 clip["at"] += length
-        document["clips"].append(dict(id=str(uuid.uuid4()), asset=job["id"], track="video", at=at, duration=length))
+        document["clips"].append(dict(id=str(uuid.uuid4()), asset=job["id"], track="video", at=at,
+                                      duration=length, offset=offset, framing=settings.get("framing", "cover")))
         project["timeline"] = timeline.validate(document, self._get)
         self._save(project)
 
@@ -1656,6 +1752,16 @@ class CreatorQueue:
                                           opening=opening,
                                           edit=edit, audio_root=self.base,
                                           trim_boundaries=settings.get("extension_sequence", False) and not edit)
+            duplicate = False
+            if (settings.get("handoff", {}).get("point") == "last" and settings.get("anchor_edit")
+                    and not settings["handoff"]["converted"] and opening):
+                self._operation(job_id, "Checking the cut")
+                from PIL import ImageChops
+                with media.open_owned(stage, "reference.png") as original, media.open_owned(stage, "start-frame.png") as first:
+                    a, b = media.decode_reference(original), media.decode_reference(first)
+                    duplicate = a.size == b.size and ImageChops.difference(a, b).getbbox() is None
+            if settings.get("place") == "insert":
+                self._operation(job_id, "Adding take to timeline")
             filename = slug(settings["title"]) + "-" + job_id + ".mp4"
             subtitle_files = {}
             for kind in ("srt", "vtt") if edit and edit.get("captions") else ():
@@ -1688,6 +1794,8 @@ class CreatorQueue:
                     job["settings"].update(width=output["width"], height=output["height"],
                                            fps=output["fps"], length=output["frames"])
                 job["output"] = output
+                if duplicate:
+                    job["settings"]["duplicate_boundary"] = True
                 self._finish(job, "completed")
                 if settings.get("place") == "insert":
                     try:

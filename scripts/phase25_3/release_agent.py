@@ -142,12 +142,12 @@ subprocess.run(["systemctl","is-active","--quiet","coresome-thermal-guard.timer"
     rollout.sudo_run(remote, ["python3", "-IB", "-c", verify, version], timeout=20)
 
 
-def execute(rig, commit, expected, *, recovery=False, heartbeat=False):
+def execute(rig, commit, expected, *, recovery=False, heartbeat=False, workspace_prepare=None):
     key = Path.home() / ".ssh/pcg-hostinger-edge-ed25519"
     auditor = Path.home() / ".ssh/pcg-rig-audit-ed25519"
     remote = [] if rig == "rig2" else ssh_base(auditor, *HOSTS[rig])
     with tempfile.TemporaryDirectory(prefix="coresome-thermal-") as name:
-        archive, previous, version, before, after = prepare(
+        archive, previous, version, before, after = workspace_prepare(Path(name), rig, remote, commit) if workspace_prepare else prepare(
             Path(name), rig, remote, commit, recovery=recovery, heartbeat=heartbeat
         )
         record = dict(
@@ -191,7 +191,7 @@ def execute(rig, commit, expected, *, recovery=False, heartbeat=False):
                         baseline=previous,
                         version=version,
                         miner_count=len(boards),
-                        feature="thermal heartbeat"
+                        feature="Studio continuation" if workspace_prepare else "thermal heartbeat"
                         if heartbeat
                         else "thermal recovery"
                         if recovery

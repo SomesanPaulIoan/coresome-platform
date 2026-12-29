@@ -115,6 +115,8 @@ def validate(document, resolve):
                     offset = number(item.get("offset", 0), 0, output["frames"] - 1, integer=False)
                     if offset + (duration - 1) * speed * output["fps"] / fps >= output["frames"]:
                         raise ValueError("Trim the clip to fit its source media.")
+                    if "framing" in item:
+                        clip["framing"] = choice(item["framing"], ("contain", "cover"))
                     clip.update(asset=source["id"], offset=offset, speed=speed,
                                 dissolve=number(item.get("dissolve", 0), 0, min(duration, 3 * fps)))
         result["clips"].append(clip)
@@ -194,6 +196,25 @@ def render_settings(project, resolve, title, options):
                 burn=options["burn"], crf=19 if options["quality"] == "high" else 24))
 
 
+def prepare_reference(image, settings):
+    """Fit the entire picture inside the portion that survives the native-to-media crop."""
+    native = settings["width"], settings["height"]
+    if settings.get("framing") != "contain" or settings["fit"] != "fit":
+        return media.fit_reference(image, native, settings["fit"])
+    if settings.get("handoff") and not settings["handoff"]["converted"] and image.size == native:
+        return image
+    from PIL import Image
+    visible = settings["output_width"], settings["output_height"]
+    fitted = media.fit_reference(image, visible, "fit")
+    if visible == native:
+        return fitted
+    if any(v > n for v, n in zip(visible, native)):
+        raise ValueError("Choose a compatible reference size.")
+    canvas = Image.new("RGB", native)
+    canvas.paste(fitted, tuple((n - v) // 2 for n, v in zip(native, visible)))
+    return canvas
+
+
 class Reader:
     def __init__(self, path, source):
         import av
@@ -263,7 +284,8 @@ def composite(settings, base, outputs, check):
                         readers[uid] = Reader(outputs, source)
                     frame = math.floor(clip["offset"] + float(local) * source["fps"] * clip["speed"] / settings["clock"])
                     layer = readers[uid].frame(min(frame, source["frames"] - 1), check)
-                    layer = ImageOps.fit(layer, tuple(round(v * clip["scale"] / 100) for v in size))
+                    bounds = tuple(round(v * clip["scale"] / 100) for v in size)
+                    layer = (ImageOps.contain if clip.get("framing") == "contain" else ImageOps.fit)(layer, bounds)
                 elif uid in graphics:
                     layer = graphics[uid]
                 elif clip.get("file"):
