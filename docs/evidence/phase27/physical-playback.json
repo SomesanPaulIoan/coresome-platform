@@ -1,0 +1,9 @@
+{
+  "Ridge-4K60-RTX4080SUPER": {
+    "duration": 18.25,
+    "width": 3840,
+    "height": 2160,
+    "presentedAndDropped": 1100,
+    "dropped": 0
+  }
+}

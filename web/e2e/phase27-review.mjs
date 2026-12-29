@@ -10,7 +10,9 @@ const browser=await chromium.launch({channel:"chrome",args:["--disable-gpu"]});
 const results={};
 try{
   const page=await browser.newPage({viewport:{width:1280,height:720}});
-  for(const name of ["combined","baseline","spatial","motion","original"]){
+  const files=process.argv.includes("--physical") ? ["Ridge-4K60-RTX4080SUPER"] :
+    ["combined","baseline","spatial","motion","original"];
+  for(const name of files){
     await page.goto(pathToFileURL(join(root,name+".mp4")).href);
     const video=page.locator("video");
     await video.evaluate(async v=>{v.pause();v.currentTime=0;v.muted=true;await v.play()});
