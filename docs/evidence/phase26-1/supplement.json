@@ -1,0 +1,54 @@
+{
+  "hourly": {
+    "RTX 4080": "$0.18",
+    "RTX 4080 SUPER": "$0.20",
+    "RTX 5080": "$0.27",
+    "RTX 4090": "$0.35",
+    "Essential": 0.2,
+    "Pro": 1.35
+  },
+  "manifestRendered": true,
+  "explicitAudio": true,
+  "details": [
+    {
+      "slug": "light-over-the-ridge",
+      "copy": true,
+      "kind": "video"
+    },
+    {
+      "slug": "first-light",
+      "copy": true,
+      "kind": "video"
+    },
+    {
+      "slug": "blue-hour",
+      "copy": true,
+      "kind": "image"
+    },
+    {
+      "slug": "alpine-observatory",
+      "copy": true,
+      "kind": "image"
+    },
+    {
+      "slug": "lantern",
+      "copy": true,
+      "kind": "video"
+    },
+    {
+      "slug": "mountain-score",
+      "copy": true,
+      "kind": "audio"
+    }
+  ],
+  "noindex": true,
+  "social": true,
+  "isolatedPayloadGuards": [
+    403,
+    413,
+    403,
+    413,
+    403,
+    413
+  ]
+}

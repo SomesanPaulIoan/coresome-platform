@@ -1,0 +1,434 @@
+{
+  "baseline": {
+    "mobile": {
+      "lighthouse": "12.8.2",
+      "runs": [
+        {
+          "performance": 97,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 2116.0,
+          "fcp_ms": 1966.0,
+          "cls": 0,
+          "tbt_ms": 84,
+          "bytes": 318748,
+          "speed_index_ms": 1966.0
+        },
+        {
+          "performance": 97,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 2115.4,
+          "fcp_ms": 1965.4,
+          "cls": 0,
+          "tbt_ms": 83.0,
+          "bytes": 318730,
+          "speed_index_ms": 1965.4
+        },
+        {
+          "performance": 91,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 1681.6,
+          "fcp_ms": 1531.6,
+          "cls": 0,
+          "tbt_ms": 49,
+          "bytes": 318730,
+          "speed_index_ms": 8750.4
+        }
+      ],
+      "median": {
+        "performance": 97,
+        "accessibility": 100,
+        "seo": 100,
+        "best-practices": 100,
+        "lcp_ms": 2115.4,
+        "fcp_ms": 1965.4,
+        "cls": 0,
+        "tbt_ms": 83.0,
+        "bytes": 318730,
+        "speed_index_ms": 1966.0
+      }
+    },
+    "desktop": {
+      "lighthouse": "12.8.2",
+      "runs": [
+        {
+          "performance": 90,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 487.1,
+          "fcp_ms": 427.1,
+          "cls": 0.01479,
+          "tbt_ms": 0,
+          "bytes": 485804,
+          "speed_index_ms": 6659.7
+        },
+        {
+          "performance": 91,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 480.1,
+          "fcp_ms": 420.1,
+          "cls": 0.01479,
+          "tbt_ms": 0,
+          "bytes": 485781,
+          "speed_index_ms": 3713.0
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 467.0,
+          "fcp_ms": 427.0,
+          "cls": 0.01479,
+          "tbt_ms": 0,
+          "bytes": 485790,
+          "speed_index_ms": 523.1
+        }
+      ],
+      "median": {
+        "performance": 91,
+        "accessibility": 100,
+        "seo": 100,
+        "best-practices": 100,
+        "lcp_ms": 480.1,
+        "fcp_ms": 427.0,
+        "cls": 0.01479,
+        "tbt_ms": 0,
+        "bytes": 485790,
+        "speed_index_ms": 3713.0
+      }
+    }
+  },
+  "initial": {
+    "mobile": {
+      "lighthouse": "12.8.2",
+      "runs": [
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 1859.2,
+          "fcp_ms": 1559.2,
+          "cls": 0,
+          "tbt_ms": 89,
+          "bytes": 293379,
+          "speed_index_ms": 1559.2
+        },
+        {
+          "performance": 96,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 2335.9,
+          "fcp_ms": 1960.9,
+          "cls": 0,
+          "tbt_ms": 92,
+          "bytes": 293347,
+          "speed_index_ms": 1960.9
+        },
+        {
+          "performance": 92,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 2259.0,
+          "fcp_ms": 1959.0,
+          "cls": 0.13186,
+          "tbt_ms": 57,
+          "bytes": 293356,
+          "speed_index_ms": 1959.0
+        }
+      ],
+      "median": {
+        "performance": 96,
+        "accessibility": 100,
+        "seo": 100,
+        "best-practices": 100,
+        "lcp_ms": 2259.0,
+        "fcp_ms": 1959.0,
+        "cls": 0,
+        "tbt_ms": 89,
+        "bytes": 293356,
+        "speed_index_ms": 1959.0
+      }
+    },
+    "desktop": {
+      "lighthouse": "12.8.2",
+      "runs": [
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 516.1,
+          "fcp_ms": 456.1,
+          "cls": 0.02839,
+          "tbt_ms": 0,
+          "bytes": 327967,
+          "speed_index_ms": 574.5
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 548.0,
+          "fcp_ms": 486.5,
+          "cls": 0.05862,
+          "tbt_ms": 0,
+          "bytes": 327976,
+          "speed_index_ms": 570.6
+        },
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 513.8,
+          "fcp_ms": 451.8,
+          "cls": 0.06152,
+          "tbt_ms": 0,
+          "bytes": 327985,
+          "speed_index_ms": 566.6
+        }
+      ],
+      "median": {
+        "performance": 100,
+        "accessibility": 100,
+        "seo": 100,
+        "best-practices": 100,
+        "lcp_ms": 516.1,
+        "fcp_ms": 456.1,
+        "cls": 0.05862,
+        "tbt_ms": 0,
+        "bytes": 327976,
+        "speed_index_ms": 570.6
+      }
+    }
+  },
+  "stabilized": {
+    "mobile": {
+      "lighthouse": "12.8.2",
+      "runs": [
+        {
+          "performance": 96,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 2337.7,
+          "fcp_ms": 1962.7,
+          "cls": 0,
+          "tbt_ms": 85,
+          "bytes": 293529,
+          "speed_index_ms": 1962.7
+        },
+        {
+          "performance": 98,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 1839.7,
+          "fcp_ms": 1539.7,
+          "cls": 0,
+          "tbt_ms": 114,
+          "bytes": 293561,
+          "speed_index_ms": 1539.7
+        },
+        {
+          "performance": 96,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 2262.9,
+          "fcp_ms": 1962.9,
+          "cls": 0,
+          "tbt_ms": 93.5,
+          "bytes": 293547,
+          "speed_index_ms": 1962.9
+        }
+      ],
+      "median": {
+        "performance": 96,
+        "accessibility": 100,
+        "seo": 100,
+        "best-practices": 100,
+        "lcp_ms": 2262.9,
+        "fcp_ms": 1962.7,
+        "cls": 0,
+        "tbt_ms": 93.5,
+        "bytes": 293547,
+        "speed_index_ms": 1962.7
+      }
+    },
+    "desktop": {
+      "lighthouse": "12.8.2",
+      "runs": [
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 513.7,
+          "fcp_ms": 453.7,
+          "cls": 0.00687,
+          "tbt_ms": 0,
+          "bytes": 328167,
+          "speed_index_ms": 557.7
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 520.2,
+          "fcp_ms": 460.2,
+          "cls": 0.00797,
+          "tbt_ms": 0,
+          "bytes": 328176,
+          "speed_index_ms": 584.1
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 508.5,
+          "fcp_ms": 448.5,
+          "cls": 0.00797,
+          "tbt_ms": 0,
+          "bytes": 328144,
+          "speed_index_ms": 581.4
+        }
+      ],
+      "median": {
+        "performance": 100,
+        "accessibility": 100,
+        "seo": 100,
+        "best-practices": 100,
+        "lcp_ms": 513.7,
+        "fcp_ms": 453.7,
+        "cls": 0.00797,
+        "tbt_ms": 0,
+        "bytes": 328167,
+        "speed_index_ms": 581.4
+      }
+    }
+  },
+  "final": {
+    "mobile": {
+      "lighthouse": "12.8.2",
+      "runs": [
+        {
+          "performance": 97,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 2277.8,
+          "fcp_ms": 1977.8,
+          "cls": 0,
+          "tbt_ms": 49.5,
+          "bytes": 293576,
+          "speed_index_ms": 1977.8
+        },
+        {
+          "performance": 97,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 2260.7,
+          "fcp_ms": 1960.7,
+          "cls": 0.00595,
+          "tbt_ms": 87,
+          "bytes": 293567,
+          "speed_index_ms": 1960.7
+        },
+        {
+          "performance": 97,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 2261.6,
+          "fcp_ms": 1961.6,
+          "cls": 0.00752,
+          "tbt_ms": 53,
+          "bytes": 293558,
+          "speed_index_ms": 1961.6
+        }
+      ],
+      "median": {
+        "performance": 97,
+        "accessibility": 100,
+        "seo": 100,
+        "best-practices": 100,
+        "lcp_ms": 2261.6,
+        "fcp_ms": 1961.6,
+        "cls": 0.00595,
+        "tbt_ms": 53,
+        "bytes": 293567,
+        "speed_index_ms": 1961.6
+      }
+    },
+    "desktop": {
+      "lighthouse": "12.8.2",
+      "runs": [
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 489.0,
+          "fcp_ms": 449.0,
+          "cls": 0.00769,
+          "tbt_ms": 0,
+          "bytes": 328150,
+          "speed_index_ms": 553.3
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 491.8,
+          "fcp_ms": 471.8,
+          "cls": 0.00687,
+          "tbt_ms": 0,
+          "bytes": 328182,
+          "speed_index_ms": 603.7
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "seo": 100,
+          "best-practices": 100,
+          "lcp_ms": 516.8,
+          "fcp_ms": 456.8,
+          "cls": 0.00797,
+          "tbt_ms": 0,
+          "bytes": 328141,
+          "speed_index_ms": 549.4
+        }
+      ],
+      "median": {
+        "performance": 100,
+        "accessibility": 100,
+        "seo": 100,
+        "best-practices": 100,
+        "lcp_ms": 491.8,
+        "fcp_ms": 456.8,
+        "cls": 0.00769,
+        "tbt_ms": 0,
+        "bytes": 328150,
+        "speed_index_ms": 553.3
+      }
+    }
+  }
+}

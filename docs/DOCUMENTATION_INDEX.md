@@ -32,6 +32,8 @@ Read these first:
 
 ## Founding Beta releases
 
+- [GPU Cloud, showcase and early access](PHASE_26_1_RELEASE.md) covers the commercial release, signed-out and owner acceptance, remaining media approvals and recovery.
+
 - [Public homepage and installed fleet](PHASE_26_HOMEPAGE_RELEASE.md) covers the hardware audit, media provenance, browser checks, performance and static rollback.
 - [Creator Studio continuation and export](PHASE_25_4_CREATOR_STUDIO_REPORT.md) records measured production workflows and model boundaries.
 - [Commercial activation and limitations](PHASE_24_3_FINAL_COMMERCIAL_ACTIVATION_REPORT.md) records the approved customer scope and qualification results.

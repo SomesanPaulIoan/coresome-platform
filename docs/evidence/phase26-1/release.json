@@ -1,0 +1,24 @@
+{
+  "previous": "homepage-11cc5b9580f3",
+  "backup": {
+    "verified_at": "2026-12-29T13:50:02Z",
+    "backup_sha256": "fcb55c12a6362231dc71a2275d1f75e7efeacbeb50befc8dd69b301844402b7b",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "work": {
+    "gpu_claims": 0,
+    "active_instances": 0
+  },
+  "healthy_services": 9,
+  "migration": "applied",
+  "release": "discovery-0da87820c695",
+  "public": {
+    "pages": 5,
+    "projects": 6,
+    "assets": 8,
+    "protected_sites": 2,
+    "admin_denied": true
+  },
+  "protected_unchanged": true
+}

@@ -1,0 +1,91 @@
+{
+  "date_utc": "2026-12-29",
+  "fleet": [
+    {
+      "stage": "before",
+      "miners": 20,
+      "claims": 0,
+      "nominalGiB": 360,
+      "gpu_counts": [
+        4,
+        5,
+        6,
+        5
+      ]
+    },
+    {
+      "stage": "after",
+      "miners": 20,
+      "claims": 0,
+      "nominalGiB": 360,
+      "gpu_counts": [
+        4,
+        5,
+        6,
+        5
+      ]
+    },
+    {
+      "stage": "final",
+      "miners": 20,
+      "claims": 0,
+      "nominalGiB": 360,
+      "gpu_counts": [
+        4,
+        5,
+        6,
+        5
+      ]
+    }
+  ],
+  "same_mining_container_ids": true,
+  "price_usd_per_hour": {
+    "4080": 0.18,
+    "4080 SUPER": 0.2,
+    "5080": 0.27,
+    "4090": 0.35,
+    "Essential": 0.2,
+    "Pro": 1.35
+  },
+  "backend": {
+    "passed": 735,
+    "postgres": true,
+    "sqlite": true
+  },
+  "production": {
+    "private_admin": true,
+    "manual_mfa": true,
+    "public_submission": 202,
+    "verification_delivery": "outbox SENT to internal mailbox, receipt and click not claimed",
+    "search": 200,
+    "note_and_reload": 200,
+    "conversion_overview": 200,
+    "request_deleted_and_mail_recipient_redacted": true,
+    "first_light_draft_save_preview": 200,
+    "public_payload_unchanged": true,
+    "owner_id_column_protected": true,
+    "logout": true,
+    "session_anonymous_after_logout": true,
+    "admin_after_logout": 401,
+    "temporary_profile_removed": true,
+    "temporary_listeners_closed": true,
+    "customer_invitations_sent": 0,
+    "allocations_created": 0
+  },
+  "isolated": [
+    "verification fragment cleared and confirmed",
+    "deduplication and concurrent submission",
+    "spam, rate limiting, invalid input and mail outage",
+    "review, approval and campaign authorization",
+    "email binding, registration, reuse denial, withdrawal, deletion",
+    "approved media only, private draft, publish, unpublish and sitemap exclusion",
+    "second review with delayed owner search on final static release"
+  ],
+  "limitations": [
+    "no physical devices",
+    "no live invitation or redemption",
+    "no private media release",
+    "no paid GPU run",
+    "optional event collection disabled"
+  ]
+}
