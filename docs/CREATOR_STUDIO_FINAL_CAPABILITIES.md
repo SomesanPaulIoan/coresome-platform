@@ -33,7 +33,7 @@ READY includes editing, loading and idle time. Storage may remain billable after
 | Both Pro libraries, I2V-A14B FP8 | 832 × 480 | 49 at 16 fps, 3.06 s |
 | Both Pro libraries, TI2V 5B | 832 × 480 | 49 at 24 fps, 2.04 s |
 
-All Essential rows run Wan 2.2 TI2V 5B. Each Pro row starts with Wan 2.2 T2V-A14B FP8. **Generate next scene** can take a source frame into a compatible image engine. A reference guides composition. It cannot guarantee motion, identity or perfect joins. Use the preview to check the selected frame. Choosing a different timeline length cannot extend a model's native frame limit. A 16∶9 crop of 832 × 480 produces 832 × 468. Smaller footage exported at 1920 × 1080 is upscaled. Converting a 16 fps timeline to 24 fps does not establish a native 24 fps source.
+All Essential rows run Wan 2.2 TI2V 5B. Each Pro row starts with Wan 2.2 T2V-A14B FP8. **Continue this shot** uses an image-conditioned engine and the last visible frame of a selected main-track clip by default. A mismatched canvas requires explicit **Fit entire frame** consent. A reference guides composition. It cannot guarantee motion, identity or perfect joins. Use the preview to check the selected frame. Choosing a different timeline length cannot extend a model's native frame limit. A 16∶9 crop of 832 × 480 produces 832 × 468. Smaller footage exported at 1920 × 1080 is upscaled. Converting a 16 fps timeline to 24 fps does not establish a native 24 fps source.
 
 Standalone options include the previously qualified five-device image profile and six-device text profile. Neither is an additional tier. No paired 16 GiB selection is advertised for this workload.
 

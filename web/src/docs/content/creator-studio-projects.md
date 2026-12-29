@@ -11,7 +11,7 @@ The signed quote fixes the selected hardware and hourly rate. The meter runs for
 Sign in before choosing hardware. Look for **Multitrack editor** on the configuration. The new tools are available on selected Founding Beta accounts and new rentals. If your workspace has the earlier controls, use the scene instructions below. Existing rentals keep their quoted software and model choices.
 
 1. Choose **Projects**, start or open a project, and give it a name. Wait for **Saved**. In **Generate**, choose a model, enter your prompt, and check the native size and duration. Choose whether to insert the result or keep an alternative in **Media**. Use **Storyboard** to plan a sequence before approving generation.
-2. Select a clip in the monitor, timeline or **Media** and choose **Generate next scene**. Check the first or last reference frame, describe what changes and choose a duration. The handoff uses the source take. Check the thumbnail after a trim. For an independent shot, choose a text model. For an image animation, select **Use as reference** on an image.
+2. Select the main video clip on the timeline and choose **Continue this shot** below the preview. Check the last visible frame, describe what comes next, choose a native duration and select **Generate continuation**. Later video moves to make room. Audio and titles keep their positions. To start fresh, switch **Creation** to **New shot from text**.
 3. On either Pro configuration, start with T2V-A14B, continue with I2V-A14B and choose TI2V 5B for a later take. These models load one at a time in the same rental. **Queue** shows the current operation and lets you cancel. The 49-frame landscape continuation takes about 3.06 seconds to play with I2V and 2.04 seconds with TI2V. Generation takes longer. An unavailable model cannot be added by changing a prompt.
 4. Drag media to the timeline. Drag the middle of a clip to move it or the edges to trim. Use the ruler to seek, the arrows to step one frame and **S** to split. Choose **Undo** to reverse an edit. On an incoming clip, set **Cross dissolve** in frames. Leave it at zero for a cut. Source media stay in the library.
 5. On **Audio**, select an available voice, preview it and generate narration with captions. For music, describe an original instrumental and choose **Generate soundtrack**. Available lengths are 10, 30 and 60 seconds. Matching a shorter project or clip trims the take. For **Generate sound effect**, describe a supported sound such as surf, wind, rain, birds or footsteps. Choose a length from 1 to 60 seconds and an intensity. The local language model directs a synthesizer.
@@ -21,6 +21,14 @@ Sign in before choosing hardware. Look for **Multitrack editor** on the configur
 On larger screens, drag a divider to give the preview, inspector or timeline more space. Focus a divider and press an arrow key for a smaller adjustment. On narrow screens, open **Inspector** to edit the selected clip.
 
 Return to **Projects** after a refresh or Stop/Start. A stopped workspace may still incur storage charges. Permanent termination deletes workspace files. Download the finished video and any sources you want to keep. Use the account-bound transfer option where offered.
+
+### Continue a trimmed shot
+
+Set your trim and playback speed before choosing **Continue this shot**. The frame number shown is the position in the source clip. To use a different picture, choose the first visible frame, a frame at the playhead or **Replace with an image**. Starting from **Media** uses the entire source take. Use the timeline to respect a cut.
+
+The editor selects an available image-conditioned model. On Pro, a 49-frame Wan I2V continuation runs at 16 fps. If the original is 1280 × 720, **Fit entire frame** adapts a copy to the 832 × 468 picture inside an 832 × 480 native frame. The original stays at its original resolution. Different aspect ratios can add padding. Check the reference and confirm the change before generating. Exporting this sequence at 1080p enlarges the smaller clips.
+
+Choose a motion suggestion and describe a specific change in the scene. The model sees one still frame. Motion direction, timing and lighting can drift. Preview each join before continuing. If you change the source trim during generation, check **Media** for the finished take. If generation fails, check **Queue**, correct the problem and retry. A continuation always needs a reference.
 
 ## Compare qualified Creator Studio video configurations
 
