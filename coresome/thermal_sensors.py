@@ -6,6 +6,7 @@ import json
 import math
 import subprocess
 from .power_profiles import UUID
+from .thermal_policy import board_ceiling
 
 COLUMNS = dict(
     uuid="uuid",
@@ -92,8 +93,12 @@ def thresholds(records):
         lib.nvmlShutdown()
 
 
-def set_limit(uuid, watts):
-    if not UUID.fullmatch(uuid) or type(watts) is not int or not 1 <= watts <= 320:
+def set_limit(uuid, watts, *, host_id=None, model=None, role=None):
+    if (
+        not UUID.fullmatch(uuid)
+        or type(watts) is not int
+        or not 1 <= watts <= board_ceiling(host_id, uuid, model, role)
+    ):
         raise ValueError("Invalid power command")
     subprocess.run(
         ["/usr/bin/nvidia-smi", "-i", uuid, "-pl", str(watts)],

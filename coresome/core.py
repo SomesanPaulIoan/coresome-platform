@@ -1455,7 +1455,9 @@ class Orchestrator:
             reported = gpu.get("thermal")
             if not isinstance(reported,dict) or len(json.dumps(reported)) > 24576:
                 reported = {}
-            view = thermal.projection(reported,now)
+            view = thermal.projection(
+                reported, now, host_id=host_id, uuid=gpu_uuid, model=gpu.get("model")
+            )
             last_event = (previous or {}).get("last_event_at",0)
             for event in (view.get("events") or [])[-12:]:
                 if (not isinstance(event,dict) or not thermal.number(event.get("at"))
@@ -4846,7 +4848,10 @@ class Orchestrator:
                     "last_seen": utc_iso(row["last_seen"]),
                     "state": row["state"],
                     "commercial_qualified": bool(row["commercial_qualified"]) and thermal.admitted(topology,observed_at),
-                    "thermal": thermal.projection(topology["thermal"],observed_at) if "thermal" in topology else None,
+                    "thermal": thermal.projection(
+                        topology["thermal"], observed_at, host_id=row["host_id"],
+                        uuid=row["gpu_uuid"], model=row["model"],
+                    ) if "thermal" in topology else None,
                     "qualification_reason": row["qualification_reason"],
                     "operator_quarantine": bool(row["operator_quarantine"]),
                     "operator_quarantine_reason": row[

@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from .common import atomic_write_json, load_json
 from .power_profiles import UUID, policy
-from .thermal_policy import CEILING, STALE, STABLE_SECONDS, decide, limits
+from .thermal_policy import CEILING, STALE, STABLE_SECONDS, board_ceiling, decide, limits
 from .thermal_sensors import query, set_limit
 
 LOG = logging.getLogger("thermal")
@@ -100,6 +100,25 @@ def allowed(uuid, *, new=False):
     )
 
 
+def workload_limit(cfg, uuid, model, pair, role):
+    """Keep the original boot and non-controller profiles at their safe values."""
+    base = min(pair.get(role, min(pair.values())), CEILING)
+    if role == "idle":
+        return min(base, cfg.get("idle_power_limit_w_by_uuid", {}).get(uuid, base))
+    if base != CEILING:
+        return base
+    # A release alone cannot activate a trial. The local operator must also
+    # opt in this exact board and role. A mismatched or revoked stage falls
+    # back to the original limit, without rewriting the miner table.
+    options = cfg.get("thermal_stage_w_by_uuid")
+    entry = options.get(uuid) if isinstance(options, dict) else None
+    stage = entry.get(role) if isinstance(entry, dict) else None
+    if type(stage) is int and stage in (340, 360):
+        if stage <= board_ceiling(cfg.get("host_id"), uuid, model, role):
+            return stage
+    return base
+
+
 def transition(profiles, devices, role, verify_only):
     """Lifecycle may lower a cap. Only a fresh feedback decision may raise it."""
     with lock():
@@ -120,9 +139,16 @@ def transition(profiles, devices, role, verify_only):
             if role == "mining" and (not info or info["isolate"]):
                 continue  # Release of a stopped workload must never depend on starting a degraded miner.
             r = rows[u]
-            cap = min(CEILING, profiles[u][role], info["cap"], int(r["maximum"]))
+            cap = min(info["cap"], int(r["maximum"]))
+            context = {}
+            if cap > CEILING:
+                cfg = load_json(CONFIG, {})
+                context = dict(host_id=cfg.get("host_id"), model=r.get("model"), role=role)
+                cap = min(cap, workload_limit(cfg, u, r.get("model"), profiles[u], role))
+            else:
+                cap = min(cap, profiles[u][role])
             if r["requested"] > cap and not verify_only:
-                set_limit(u, cap)
+                set_limit(u, cap, **context)
                 r = query()[u]
             if not r["minimum"] <= r["requested"] <= cap or not 0 < r["enforced"] <= cap:
                 raise ValueError("Thermal cap mismatch")
@@ -306,16 +332,24 @@ def tick(*, boot=False, watchdog=False):
                     "failure": "GPU absent" if rows else "Sensor collection failed",
                 },
             )
-            baseline = min(pair.get(role, min(pair.values())), CEILING)
-            if role == "idle":
-                baseline = min(baseline, cfg.get("idle_power_limit_w_by_uuid", {}).get(u, baseline))
+            baseline = workload_limit(cfg, u, r.get("model"), pair, role)
             config = limits(configured.get(u, {}))
             # A different workload needs its own cool period before adding watts.
             # Keep the cap, urgent timers, and any inspection latch intact.
-            if prior.get("role") != role:
+            if prior.get("role") != role or prior.get("baseline") != baseline:
                 prior = dict(prior)
                 prior.pop("cool", None)
-            s = decide(prior, r, baseline, now, config, reset=changed_boot)
+            s = decide(
+                prior,
+                r,
+                baseline,
+                now,
+                config,
+                reset=changed_boot,
+                host_id=cfg.get("host_id"),
+                uuid=u,
+                role=role,
+            )
             s["role"] = role
             if changed_boot and prior.get("inspection"):
                 s.update(inspection=True, isolate=True, blocked=True)
@@ -344,7 +378,17 @@ def tick(*, boot=False, watchdog=False):
 
         def write(item):
             try:
-                set_limit(*item)
+                u, watts = item
+                if watts > CEILING:
+                    set_limit(
+                        u,
+                        watts,
+                        host_id=cfg.get("host_id"),
+                        model=rows[u].get("model"),
+                        role=states[u]["role"],
+                    )
+                else:
+                    set_limit(u, watts)
                 return True
             except Exception:
                 return False

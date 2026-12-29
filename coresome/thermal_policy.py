@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
 
 DEFAULTS = {
@@ -16,6 +17,30 @@ DEFAULTS = {
 STALE = 15
 CEILING = 320
 STABLE_SECONDS = 300
+
+# Release-controlled, keyed by (full SHA-256 of GPU UUID, workload). Each
+# entry is an ordered list of authorized stages, including the 320 W base.
+# No raised stages are authorized for the installed wiring yet. Neither a
+# heartbeat nor the threshold API can supply or extend this inventory.
+RIG2_4090_STAGES: dict[tuple[str, str], tuple[int, ...]] = {}
+
+
+def board_ceiling(host_id, uuid, model, role):
+    if (
+        host_id != "rig2"
+        or model != "NVIDIA GeForce RTX 4090"
+        or role not in ("mining", "ai")
+        or not isinstance(uuid, str)
+        or not uuid.startswith("GPU-")
+    ):
+        return CEILING
+    key = hashlib.sha256(uuid.encode()).hexdigest(), role
+    stages = RIG2_4090_STAGES.get(key)
+    if stages == (320, 340):
+        return 340
+    if stages == (320, 340, 360):
+        return 360
+    return CEILING
 
 
 def limits(*policies):
@@ -53,21 +78,38 @@ def eligible(row, now):
     )
 
 
-def decide(old, sensor, baseline, now, cfg=None, *, reset=False):
+def decide(
+    old, sensor, baseline, now, cfg=None, *, reset=False, host_id=None, uuid=None, role=None
+):
     """Return a new state. A recovery step must never compound a reduced baseline."""
     cfg = limits(cfg or {})
+    ceiling = board_ceiling(host_id, uuid, sensor.get("model"), role)
     s = dict(old)
     core = sensor.get("core")
     low, high, current = (sensor.get(k) for k in ("minimum", "maximum", "requested"))
     ok = all(number(v) and v > 0 for v in (low, high, current, sensor.get("enforced"), baseline))
     if ok:
         low = math.ceil(low)
-        high = math.floor(min(high, baseline, CEILING))
-        ok = low <= high and low <= current <= sensor["maximum"]
+        high = math.floor(min(high, baseline, ceiling))
+        ok = low <= min(high, CEILING) and low <= current <= sensor["maximum"]
     cap = min(high, math.floor(current), int(s.get("cap", high))) if ok else None
     if ok:
         cap = max(low, cap)
     gap = reset or not 0 < now - s.get("at", -100) <= 12
+    # Never bootstrap a new stage from a high driver default or stale state.
+    # Recovery above the fleet default has to earn a fresh cool window.
+    if (
+        ok
+        and high > CEILING
+        and (
+            gap
+            or not number(sensor.get("margin"))
+            or any(type(sensor.get(k)) is not bool for k in ("hw", "sw", "brake"))
+            or s.get("maintenance")
+        )
+    ):
+        high = CEILING
+        cap = min(cap, CEILING)
     if reset:
         s.pop("episodes", None)
         s.pop("lost_since", None)
@@ -295,7 +337,7 @@ def topology_only(topology):
     return {k: v for k, v in topology.items() if k != "thermal"}
 
 
-def projection(record, now):
+def projection(record, now, *, host_id=None, uuid=None, model=None):
     if not isinstance(record, dict) or not record:
         return {
             "blocked": True,
@@ -317,7 +359,11 @@ def projection(record, now):
         < record["minimum"]
         <= record["requested"]
         <= record["cap"]
-        <= min(record["maximum"], record["baseline"], CEILING)
+        <= min(
+            record["maximum"],
+            record["baseline"],
+            board_ceiling(host_id, uuid, model, record.get("role")),
+        )
         or not 0 < record["enforced"] <= record["cap"]
     ):
         return dict(record, blocked=True)
