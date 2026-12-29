@@ -47,7 +47,7 @@ export default function Gallery({slug}:{slug:string}) {
     {request.loading ? <p role="status">Loading projects…</p> : request.error || !request.data ?
       <p role="alert">This project or collection is unavailable. <button className="home-link" onClick={request.reload}>Retry</button></p> :
       slug ? <ProjectView p={request.data as Project}/> :
-        <><div className="demo-controls" aria-label="Filter projects">{filter.map(c=>
+        <><div className="demo-controls" role="group" aria-label="Filter projects">{filter.map(c=>
           <button key={c} aria-pressed={category===c} onClick={()=>select(c)}>{c}</button>)}</div>
           <div className="gallery-grid">{projects.filter(p=>category==="All"||category===p.category).map((p,i)=>
             <Link key={p.slug} to={"/showcase/"+p.slug}>

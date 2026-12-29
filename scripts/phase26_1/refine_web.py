@@ -19,6 +19,6 @@ if __name__ == "__main__":
         parser.error("Use a committed release and the authorized release operator.")
     with Path("/run/lock/coresome-commercial-deploy.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        if site.docs.CURRENT.resolve(strict=True).name != "discovery-0da87820c695":
+        if site.docs.CURRENT.resolve(strict=True).name != "discovery-web-a7037f4d4944":
             raise RuntimeError("Review any intervening changes before updating the UI")
         site.deploy(ROOT, "discovery-web-" + args.revision)

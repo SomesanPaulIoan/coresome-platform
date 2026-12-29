@@ -46,6 +46,7 @@ try{
       }
     }
     if(id==="gallery"){
+      await p.getByRole("group",{name:"Filter projects"}).waitFor();
       for(const category of ["Image","Audio","Video"]){
         await p.getByRole("button",{name:category,exact:true}).click();
         const labels=await p.locator(".gallery-grid small").allTextContents();
@@ -85,6 +86,7 @@ try{
   result.checks.push("unauthenticated owner actions denied, optional measurement off");
   const home=await browser.newPage({viewport:{width:1440,height:960}});
   await home.goto(base.href,{waitUntil:"domcontentloaded"});
+  await home.getByRole("group",{name:"Creator Studio workflow"}).waitFor({state:"attached"});
   await home.waitForFunction(()=>document.querySelector(".hero-motion video")?.currentTime>.2);
   assert.ok(await home.locator(".hero-motion video").evaluate(v=>v.muted&&!v.loop&&v.duration<8));
   await home.locator(".motion-toggle").click();

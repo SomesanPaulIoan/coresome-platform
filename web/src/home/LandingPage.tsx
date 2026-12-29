@@ -90,7 +90,7 @@ function Studio({ play }: Play) {
           </button>
         </div>
         <div className="studio-tour">
-          <div className="demo-controls" aria-label="Creator Studio workflow">{chapters.map(([name],i)=>
+          <div className="demo-controls" role="group" aria-label="Creator Studio workflow">{chapters.map(([name],i)=>
             <button key={name} onClick={()=>choose(i)} aria-pressed={i===chapter}><span>0{i+1}</span> {name}</button>)}</div>
           <p aria-live="polite">{chapters[chapter][1]}</p>
         </div>
