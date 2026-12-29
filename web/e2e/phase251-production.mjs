@@ -13,6 +13,8 @@ const out=resolve(process.argv[2]);
 mkdirSync(out,{mode:0o700});
 const campaign=process.argv.find(v=>v.startsWith("--film="))?.slice(7);
 const film=campaigns[campaign];
+const thermalProbe=process.argv.includes("--thermal-probe");
+if(thermalProbe)assert(!film&&!process.argv.includes("--verify-5080")&&!process.argv.includes("--verify-recovery"));
 if(campaign)assert(Object.hasOwn(campaigns,campaign));
 const origin="https://coresome.eu", title=film?.title??(process.argv.length===4?"FIRST LIGHT — CREATOR STUDIO PHASE 25":"Studio acceptance");
 const mode=film?campaign:process.argv.includes("--verify-5080")?"blackwell":process.argv.includes("--verify-essential")?"essential":
@@ -20,7 +22,7 @@ const mode=film?campaign:process.argv.includes("--verify-5080")?"blackwell":proc
 const essential=film?film.count===1:mode==="essential";
 const gpu=film?.gpu??(mode==="blackwell"?"RTX 5080":"RTX 4090"),count=film?.count??(essential?1:mode==="blackwell"?5:4);
 const tier=essential?"Essential":"Pro";
-const name=(film?"qa252-":"qa251-")+randomUUID().slice(0,12);
+const name=(thermalProbe?"qa253-":film?"qa252-":"qa251-")+randomUUID().slice(0,12);
 const browser=await chromium.launch({channel:"chrome",args:["--disable-gpu"]});
 const auth=await browser.newContext();
 const signIn=await auth.newPage();
@@ -31,7 +33,7 @@ await auth.close();
 const page=await context.newPage();
 page.setDefaultTimeout(30000);
 let stage="login",id,submitted=false,prior,credit,studio;
-const report={production:true,mode,gpu,count,launches:0,jobs:[],errors:[]};
+const report={production:true,mode,gpu,count,launches:0,jobs:[],errors:[],thermalProbe};
 function record(label){
   stage=label;
   console.log(new Date().toISOString(),stage);
@@ -106,7 +108,9 @@ try{
   const models=await input.getAttribute("data-models");
   assert(models.includes("TI2V"));
   if(!essential)assert(models.includes("I2V-A14B")&&models.includes("T2V-A14B"));
+  await expect(input).toBeEnabled();
   await input.check();
+  if(thermalProbe)await page.locator(".creator-tiers").screenshot({path:join(out,"selection.png")});
   await expect(card).toContainText("ACE-Step music");
   await expect(card).toContainText("Environmental sound synthesis");
   await page.waitForTimeout(1200);
@@ -116,7 +120,10 @@ try{
   assert(q.quote_signature&&q.signature_expires_at>Date.now()/1000+10&&q.gpu_model.endsWith(gpu));
   assert.equal(q.totals.per_hour_usd,film?.rate??(essential?.35:mode==="blackwell"?1.35:1.40));assert.equal(q.configuration.gpu_count,count);
   assert.equal(q.template_id,"comfyui-video");
-  await expect(page.locator(".review-summary h2")).toContainText(essential?"TI2V":"T2V-A14B");
+  await expect(page.locator(".review-summary h2")).toHaveText("Creator Studio "+tier);
+  await expect(page.locator(".review-summary h3")).toHaveText(count+" × "+gpu);
+  for(const model of models.split(" + "))await expect(page.locator(".review-summary")).toContainText(model);
+  if(thermalProbe)await page.locator(".review-summary").screenshot({path:join(out,"quote.png")});
   const start=page.getByRole("button",{name:/Confirm and launch/});
   await expect(start).toBeEnabled();
   await page.getByLabel("Instance name").fill(name);
@@ -154,13 +161,17 @@ try{
       const line=error.stack?.split("\n").find(x=>x.includes("phase251-workflow.mjs"))?.split(":").slice(-2).join(":");
       report.errors.push({stage,line,kind:error.name});
       await studio.screenshot({path:join(out,"check-"+trial+".png")}).catch(()=>{});
+      if(thermalProbe)throw error;
       record("workflow requires review "+trial);
       const resume=join(out,"proceed-"+trial);
       for(let t=0;t<66&&!existsSync(resume);t++)await wait(3000);
       if(!existsSync(resume)||trial===4)throw error;
     }
   }
-  assert(report.final_export);
+  if(thermalProbe){
+    assert.equal(report.jobs.length,1);
+    assert.equal(report.jobs[0].output_frames,49);
+  }else assert(report.final_export);
   await studio.close();
   await studio.video().saveAs(join(out,"studio.webm"));
   record("stop");
@@ -182,11 +193,13 @@ try{
   }
   await expect(titleField).toHaveValue(title,{timeout:35000});
   await expect(studio.locator('[data-track="video"] [data-clip]').first()).toBeVisible();
-  await studio.locator(".cut-nav").getByRole("button",{name:"Queue",exact:true}).click();
-  const link=studio.locator(".creator-job").getByRole("link",{name:"MP4",exact:true}).first();
-  await expect(link).toBeAttached({timeout:30000});
-  const retained=await studio.request.get(await link.evaluate(l=>l.href),{maxRedirects:0});
-  assert(retained.ok() && (await retained.body()).equals(readFileSync(join(out,film?"Film.mp4":"First-Light.mp4"))));
+  if(!thermalProbe){
+    await studio.locator(".cut-nav").getByRole("button",{name:"Queue",exact:true}).click();
+    const link=studio.locator(".creator-job").getByRole("link",{name:"MP4",exact:true}).first();
+    await expect(link).toBeAttached({timeout:30000});
+    const retained=await studio.request.get(await link.evaluate(l=>l.href),{maxRedirects:0});
+    assert(retained.ok() && (await retained.body()).equals(readFileSync(join(out,film?"Film.mp4":"First-Light.mp4"))));
+  }
   report.project_and_media_restored=true;
   await studio.screenshot({path:join(out,"reopened.png")});
   if(film&&process.env.CORESOME_QA_FOREIGN)

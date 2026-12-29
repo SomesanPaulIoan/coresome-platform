@@ -27,7 +27,7 @@ const coast=[
 ];
 export async function create({studio:s,out,report,title,record,wait,pending,film}){
   const quick=film?film.shots.length<10:["blackwell","essential","recovery"].includes(report.mode);
-  const shots=film?takes(film):report.mode==="blackwell"?[[large+"-5gpu",false,opening],...coast.slice(1,3)]:
+  const shots=report.thermalProbe?[[report.count===4?large:compact,false,opening]]:film?takes(film):report.mode==="blackwell"?[[large+"-5gpu",false,opening],...coast.slice(1,3)]:
     quick?coast.slice(3,5):coast;
   const room=s.locator(".cut"), inspect=room.locator(".cut-inspector");
   const button=(name,root=room)=>root.getByRole("button",{name,exact:true}).first();
@@ -69,7 +69,7 @@ export async function create({studio:s,out,report,title,record,wait,pending,film
     await click("Queue",nav);
     const {start,phases}=pending;
     let job=await read("jobs/"+pending.id);
-    while(Date.now()-start<1000000) {
+    while(Date.now()-start<(report.thermalProbe?360000:1000000)) {
       const phase=job.operation||job.state;
       if(phases.at(-1)?.name!==phase){
         phases.push({name:phase,observed_s:(Date.now()-start)/1000});
@@ -188,6 +188,7 @@ export async function create({studio:s,out,report,title,record,wait,pending,film
     await wait(800);
     if(n===1||n===8)await s.screenshot({path:join(out,"next-"+n+".png")});
   }
+  if(report.thermalProbe)return;
   if(report.mode==="recovery"&&!report.mediaDrop) {
     record("drag source, cut, paste and ripple delete");
     await click("Media",nav);
