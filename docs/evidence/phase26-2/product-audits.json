@@ -1,0 +1,82 @@
+{
+  "gpu-cloud": {
+    "mobile": {
+      "performance": 99,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "at": "2026-12-29T14:48:46.423Z",
+      "cls": 0.00473,
+      "lcp_ms": 1972
+    },
+    "desktop": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "at": "2026-12-29T14:49:01.606Z",
+      "cls": 0.00715,
+      "lcp_ms": 458
+    }
+  },
+  "early-access": {
+    "mobile": {
+      "performance": 99,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "at": "2026-12-29T14:43:54.476Z",
+      "cls": 0.00042,
+      "lcp_ms": 2126
+    },
+    "desktop": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "at": "2026-12-29T14:44:07.835Z",
+      "cls": 0.0369,
+      "lcp_ms": 452
+    }
+  },
+  "showcase": {
+    "mobile": {
+      "performance": 96,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "at": "2026-12-29T14:43:27.204Z",
+      "cls": 0.00063,
+      "lcp_ms": 2566
+    },
+    "desktop": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "at": "2026-12-29T14:43:40.930Z",
+      "cls": 0.00053,
+      "lcp_ms": 488
+    }
+  },
+  "gpu-cloud-before-font-fix": {
+    "mobile": {
+      "performance": 90,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "at": "2026-12-29T14:42:57.235Z",
+      "cls": 0.19216,
+      "lcp_ms": 1958
+    },
+    "desktop": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "at": "2026-12-29T14:43:12.614Z",
+      "cls": 0.03585,
+      "lcp_ms": 448
+    }
+  }
+}

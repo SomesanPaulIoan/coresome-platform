@@ -1,0 +1,248 @@
+{
+  "target": "https://coresome.eu",
+  "browsers": [
+    {
+      "engine": "chrome",
+      "version": "158.0.8127.107",
+      "matrix": [
+        "chrome-dark-1920",
+        "chrome-dark-1440",
+        "chrome-dark-1280",
+        "chrome-dark-1024",
+        "chrome-dark-768",
+        "chrome-dark-430",
+        "chrome-dark-390",
+        "chrome-dark-360",
+        "chrome-light-1920",
+        "chrome-light-1440",
+        "chrome-light-1280",
+        "chrome-light-1024",
+        "chrome-light-768",
+        "chrome-light-430",
+        "chrome-light-390",
+        "chrome-light-360"
+      ],
+      "playback": [
+        {
+          "duration": 18.258,
+          "muted": true,
+          "controls": true,
+          "source": "/home/ridge.webm"
+        },
+        {
+          "duration": 24,
+          "muted": true,
+          "controls": true,
+          "source": "/home/workflow.webm"
+        },
+        {
+          "duration": 6.376,
+          "muted": true,
+          "controls": true,
+          "source": "/home/coast.webm"
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "path": "/apps",
+      "title": "Explore AI applications"
+    },
+    {
+      "path": "/gpu-cloud",
+      "title": "Dedicated NVIDIA GPUs by the hour."
+    },
+    {
+      "path": "/pricing",
+      "title": "GPU rates"
+    },
+    {
+      "path": "/showcase",
+      "title": "Made on Coresome."
+    },
+    {
+      "path": "/docs",
+      "title": "Introduction to Coresome"
+    },
+    {
+      "path": "/login",
+      "title": "Sign in to Coresome"
+    },
+    {
+      "path": "/early-access",
+      "title": "Request Early Access"
+    },
+    {
+      "path": "/gpus",
+      "title": "GPU Cloud"
+    },
+    {
+      "path": "/docs/compute-benchmarks",
+      "title": "Coresome Compute Benchmarks"
+    },
+    {
+      "path": "/gpus?setup=four-4090",
+      "title": "GPU Cloud"
+    },
+    {
+      "path": "/gpus?setup=five-5080",
+      "title": "GPU Cloud"
+    },
+    {
+      "path": "/apps/video",
+      "title": "Video Generation"
+    },
+    {
+      "path": "/docs/jupyterlab",
+      "title": "JupyterLab"
+    },
+    {
+      "path": "/storage-retention-policy",
+      "title": "Storage, Retention and Data Deletion Policy"
+    },
+    {
+      "path": "/docs/creator-studio-projects",
+      "title": "Creator Studio projects and exports"
+    },
+    {
+      "path": "/showcase/light-over-the-ridge",
+      "title": "Light over the Ridge"
+    },
+    {
+      "path": "/showcase/first-light",
+      "title": "First Light"
+    },
+    {
+      "path": "/apps/image",
+      "title": "Image Generation"
+    },
+    {
+      "path": "/showcase/blue-hour",
+      "title": "Blue Hour"
+    },
+    {
+      "path": "/apps/llm",
+      "title": "LLM Inference"
+    },
+    {
+      "path": "/apps/training",
+      "title": "AI Fine-Tuning"
+    },
+    {
+      "path": "/apps/audio",
+      "title": "Audio & Transcription"
+    },
+    {
+      "path": "/apps/development",
+      "title": "AI Development"
+    },
+    {
+      "path": "/showcase/mountain-score",
+      "title": "The sound of the ridge"
+    },
+    {
+      "path": "/register",
+      "title": "Accept your invitation"
+    },
+    {
+      "path": "/status",
+      "title": "Live platform health."
+    },
+    {
+      "path": "/about",
+      "title": "European GPU cloud.\nBuilt on our own hardware."
+    },
+    {
+      "path": "/faq",
+      "title": "Frequently asked questions"
+    },
+    {
+      "path": "/contact",
+      "title": "Get help with your account or compute."
+    },
+    {
+      "path": "/legal-center",
+      "title": "Coresome legal framework"
+    },
+    {
+      "path": "/withdraw",
+      "title": "Withdraw from a Coresome contract"
+    },
+    {
+      "path": "/legal/en/terms",
+      "title": "Terms of Service"
+    },
+    {
+      "path": "/legal/en/privacy",
+      "title": "Privacy Policy"
+    },
+    {
+      "path": "/legal/en/payment-billing-credit-policy",
+      "title": "Payment, Billing and Credit Policy"
+    },
+    {
+      "path": "/legal/en/refund-service-compensation-policy",
+      "title": "Refund and Service Compensation Policy"
+    },
+    {
+      "path": "/legal/en/storage-retention-deletion-policy",
+      "title": "Storage, Retention and Data Deletion Policy"
+    },
+    {
+      "path": "/legal/en/shared-responsibility-security-policy",
+      "title": "Shared Responsibility and Security Policy"
+    },
+    {
+      "path": "/legal/en/legal-notice-consumer-information",
+      "title": "Legal Notice and Consumer Information"
+    },
+    {
+      "path": "/legal-center?lang=ro",
+      "title": "Cadrul juridic Coresome"
+    }
+  ],
+  "scans": [
+    {
+      "label": "chrome-dark-1440",
+      "passes": 44,
+      "violations": [],
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "chrome-dark-390",
+      "passes": 44,
+      "violations": [],
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "chrome-light-1440",
+      "passes": 44,
+      "violations": [],
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "chrome-light-390",
+      "passes": 44,
+      "violations": [],
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "film-dialog",
+      "passes": 21,
+      "violations": [],
+      "review": [
+        "color-contrast"
+      ]
+    }
+  ],
+  "unauthenticatedDeployRedirect": true
+}

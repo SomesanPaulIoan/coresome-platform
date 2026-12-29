@@ -1,0 +1,65 @@
+{
+  "date_utc": "2026-12-29",
+  "deployed_revision": "92f1ee3f008ce94ce9007e535aa40de5a440e47a",
+  "production_release": "refinement-web-92f1ee3f008c",
+  "backend": [
+    {
+      "passed": 735,
+      "elapsed_seconds": 326.4,
+      "scope": "Full unittest discovery with disposable PostgreSQL enabled"
+    },
+    {
+      "passed": 11,
+      "elapsed_seconds": 16.157,
+      "scope": "Discovery plus owner discovery and concurrent PostgreSQL requests"
+    },
+    {
+      "passed": 48,
+      "elapsed_seconds": 18.607,
+      "scope": "Combined tree f3585d3. Discovery, Phase 27 offline fixtures, gateway workspace and workspace bridge"
+    },
+    {
+      "passed": 48,
+      "elapsed_seconds": 18.957,
+      "scope": "Combined tree 6964041. Same four suites, including updated Phase 27 code"
+    }
+  ],
+  "browsers": {
+    "public_home_layouts": 16,
+    "public_discovery_layouts": 80,
+    "public_home_routes": 39,
+    "public_axe_scans": 30,
+    "automated_violations": 0,
+    "contrast_manual_review_needed": true,
+    "documentation_checks": 15,
+    "legal_routes": 30,
+    "physical_mobile_tested": false
+  },
+  "production": {
+    "owner_authenticated_mfa": true,
+    "admin_showcase_http": 200,
+    "admin_request_search_http": 200,
+    "optional_measurement_enabled": false,
+    "owner_session_explicit_logout_verified": false,
+    "temporary_profile_and_listeners_removed": true,
+    "live_inbox_verification_confirmed": false,
+    "live_invitation_issued_by_operator": false,
+    "live_redemption_tested": false,
+    "live_withdrawal_tested": false,
+    "live_deletion_tested_this_release": false,
+    "live_gallery_mutation": false
+  },
+  "isolated": {
+    "browser_owner_replay": "PASS",
+    "mail": "capture only",
+    "backend_email_bound_redemption": "PASS",
+    "browser_draft_and_publication_controls": "PASS",
+    "mobile_minimal_submission_http": 202
+  },
+  "limits": {
+    "independent_security_review": false,
+    "hardware_experiments": false,
+    "live_rollback_tested": false,
+    "field_metrics": false
+  }
+}

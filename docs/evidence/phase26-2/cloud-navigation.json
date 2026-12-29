@@ -1,0 +1,57 @@
+{
+  "links": [
+    {
+      "link": "PyTorch",
+      "path": "/docs/jupyterlab",
+      "heading": "JupyterLab"
+    },
+    {
+      "link": "Terminal",
+      "path": "/docs/public-ssh",
+      "heading": "Public SSH access"
+    },
+    {
+      "link": "Inference",
+      "path": "/apps/llm",
+      "heading": "LLM Inference"
+    },
+    {
+      "link": "Training",
+      "path": "/docs/training-datasets",
+      "heading": "Preparing fine-tuning datasets"
+    },
+    {
+      "link": "Deployment",
+      "path": "/docs/instance-lifecycle",
+      "heading": "Instance lifecycle and billing states"
+    },
+    {
+      "link": "01\nChoose your GPUs",
+      "path": "/gpus",
+      "heading": "GPU Cloud"
+    },
+    {
+      "link": "02\nLaunch a workspace",
+      "path": "/docs/first-instance",
+      "heading": "Launch your first GPU instance"
+    },
+    {
+      "link": "03\nConnect by browser or SSH",
+      "path": "/docs/browser-workspace",
+      "heading": "Browser workspace"
+    },
+    {
+      "link": "04\nRun your workload",
+      "path": "/docs/pytorch-cuda",
+      "heading": "PyTorch and CUDA"
+    },
+    {
+      "link": "05\nStop when finished",
+      "path": "/docs/instance-lifecycle",
+      "heading": "Instance lifecycle and billing states"
+    }
+  ],
+  "robots": 200,
+  "width": 768,
+  "tabletScreens": 8
+}
