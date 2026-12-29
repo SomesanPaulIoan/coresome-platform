@@ -130,7 +130,7 @@ async function priceCases(page) {
     models: [{ model: "NVIDIA GeForce RTX 4090", gpu_hour_usd: 2.71 }]
   } }));
   await page.route("**/public/models?view=studio", route => route.fulfill({ json: { models: [
-    { template_id: "comfyui-video", configurations: [false, true].map((studio_package, i) => ({
+    { template_id: "comfyui-video", qualification_state: "qualified", configurations: [false, true].map((studio_package, i) => ({
       configuration_id: "fixture" + i, creative_workspace: { studio_package, tier: "Pro", hardware_available: false },
       hourly_usd: i ? 3.14 : .01, available_count: 0,
     })) },

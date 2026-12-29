@@ -17,9 +17,15 @@ const shot=async n=>{await p.waitForTimeout(500);await p.evaluate(()=>scrollTo({
 const wait=async s=>{stage=s;await p.getByText(s,{exact:true}).first().waitFor();console.log(s)};
 async function apply(invalid){
 await p.goto(base+'/early-access',{waitUntil:'networkidle'});
-await p.locator('[name=name]').fill('Internal QA');
-await p.locator('[name=email]').fill('qa-owner@example.test');
+const optional=p.locator('.early-details summary');
+assert.equal(await p.locator('form :is(input,textarea,select):visible').count(),3);
+await p.waitForTimeout(1000);
+await p.locator('[name=name]').pressSequentially('Internal QA',{delay:65});
+await p.locator('[name=email]').pressSequentially('qa-owner@example.test',{delay:48});
 await p.locator('[name=purpose]').selectOption('development');
+await p.waitForTimeout(650);
+await optional.focus();await p.keyboard.press('Enter');
+await p.waitForTimeout(750);
 await p.locator('[name=profile]').selectOption('startup');
 await p.locator('[name=source]').selectOption('linkedin');
 await p.locator('[name=requirements]').fill('Four RTX 4090 GPUs');

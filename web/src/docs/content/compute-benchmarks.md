@@ -1,20 +1,6 @@
 # Coresome Compute Benchmarks
 
-These measurements come from physical Coresome hosts on 25–28 December 2026. Compare rows within the same workload before choosing a GPU count. Availability and your signed quote are shown in the live model catalog.
-
-## First Light landscape measurements
-
-These December 28 runs used Wan 2.2 T2V-A14B FP8, 20 steps, 832 × 480 native, 832 × 468 cropped output and 16 fps. The times include different amounts of generated footage. Compare identical workloads before choosing hardware on cost.
-
-| Configuration | Native playback | Generation | Ready time and cost |
-| --- | --- | ---: | --- |
-| 4 × RTX 4090 | 81 frames · 5.0625 s | 443.03 s | 462.42 s · $0.1798 |
-| 4 × RTX 4090 | 121 frames · 7.5625 s | 814.51 s | 836.41 s · $0.3253 |
-| 5 × RTX 5080 | 49 frames · 3.0625 s | 289.57 s | 302.74 s · $0.1135 |
-| 5 × RTX 5080 | 81 frames · 5.0625 s | 580.95 s | 605.04 s · $0.2269 |
-| 6 × RTX 5080 | 81 frames · 5.0625 s | 581.88 s | 602.92 s · $0.2713 |
-
-The hourly rates were $1.40 for four RTX 4090s, $1.35 for five RTX 5080s and $1.62 for six RTX 5080s. These were internal tests. At 81 frames the four-4090 job finished about 138 seconds sooner than the five-5080 job and cost about $0.047 less in Ready time. Timing depends on the selected workload. The Ready interval includes checking the results. A customer pays for the actual time an instance remains Ready at the rate in its quote.
+These measurements come from physical Coresome hosts on 25–28 December 2026. Compare GPU counts only when the model, precision, runtime, prompt, context and batch settings match. Availability and your signed quote are shown in the live model catalog.
 
 ## Large language model inference
 
@@ -29,7 +15,7 @@ Qwen revision `698703eae6604af048a3d2f509995dc302088217`. Both runs used vLLM 0.
 
 The streaming probe used a 66-token prompt and generated 192 tokens in the four-GPU run. A separate long-prompt probe reached 3,855 tokens on both configurations. The table shows wall-clock generation rates for the streaming and concurrent probes. Both servers rejected unauthenticated API requests.
 
-At the measured rate of **$0.35 per GPU-hour**, the single-request rate corresponds to about **$18.53** per million output tokens on four GPUs and **$25.81** on five. These estimates use the measured throughput under continuous generation. Startup, idle time, different prompts and current tariffs affect actual spend. Four GPUs were faster and lower-cost for this run. The five-stage configuration was an internal benchmark.
+At the measured rate of **$0.35 per GPU-hour**, the single-request rate corresponds to about **$18.53** per million output tokens on four GPUs and **$25.81** on five. Each estimate divides the hourly GPU total by the single streaming request’s output tokens per second, then multiplies by 1,000,000 / 3,600. The rate counts generated tokens across the complete timed request, including the wait for the first token. It excludes input tokens from the count and assumes continuous use without gaps. Startup, idle time, different prompts and current tariffs affect actual spend. Four GPUs were faster and lower-cost for this run. The five-stage configuration was an internal benchmark.
 
 On 26 December, a separate internal run used four RTX 4090s and a 16,384-token configured context with the same model revision, AWQ weights and pipeline layout. The authenticated request reached **16,153 prompt tokens** and took **6.83 seconds to first token**. The highest device sample was **18,994 MiB**. This measures a long-context request. Check the live catalog for the context available on a customer deployment.
 
@@ -43,9 +29,17 @@ For a matching setup, follow the [vLLM guide](/docs/vllm). Choose an available c
 
 ### Qwen3 32B AWQ tensor parallelism
 
-The approved vLLM 0.36.0 runtime served Qwen3 32B AWQ on **two same-NUMA RTX 4080 SUPER GPUs** at **$0.40/hour**. One request generated **15.647 output tokens/s** and received its first token at **81.921 ms**. Eight concurrent requests reached **116.921 output tokens/s**. The FP16 runtime used a 4,096-token context, accepted a 3,524-token prompt, and reached **13,560 MiB** on each GPU. The terminal environment uses an authenticated loopback API.
+The approved vLLM 0.36.0 runtime served Qwen3 32B AWQ on **two same-NUMA RTX 4080 SUPER GPUs** at **$0.40/hour**. The streaming test sent 25 prompt tokens and received 64 output tokens. First content arrived after **81.921 ms**. The remaining 63 tokens divided by the time from first content to stream completion gave **15.647 decoded tokens/s**. A separate batch of eight concurrent requests reached **116.921 output tokens/s in aggregate**, counting all completions over the wall time of the batch. The FP16 runtime used a 4,096-token context, accepted a 3,524-token prompt, and reached **13,560 MiB** on each GPU. The terminal environment uses an authenticated loopback API.
 
 The same runtime served Qwen3 14B AWQ across **two same-NUMA RTX 5080 GPUs** at **$0.54/hour**. One request reached **25.285 output tokens/s** with its first token at **53.079 ms**. Eight requests reached **190.06 output tokens/s**. The FP16 runtime used a 2,048-token context, accepted a 1,778-token prompt and peaked at **13,620 MiB** on each GPU.
+
+An earlier **vLLM 0.33.0** test of Qwen3 32B AWQ on two RTX 4080 SUPERs measured 3.215 seconds to first token with 3,834 prompt tokens. Dividing the input count by the unrounded wait gives **1,192.69 prompt tokens/s**. This includes request overhead and first-token generation. It is a historical prompt measurement, separate from the current runtime’s decode result.
+
+## Adapter fine-tuning
+
+A guided Qwen3 0.6B LoRA run on **one RTX 5080** reached **61.37 training tokens/s** after resuming from checkpoint 3. It ran through step 20 and exported the adapter. The dataset had 26 training and six validation examples. The run used revision `c1899de289a04d12100db370d81485cdf75e47ca`, FP16, 128-token sequences at most, microbatch 1 and two gradient accumulation steps.
+
+A separate command-line QLoRA test used **one RTX 4080 SUPER**, NF4 weights and FP16 execution. It resumed from step 3 through step 12 at **46.86 training tokens/s**. These small runs used different training methods and datasets. They verify checkpoint recovery and training progress. They cannot establish a hardware ranking or predict model quality on your data. [Prepare a training dataset](/docs/training-datasets).
 
 ## Guided image generation
 
@@ -101,6 +95,24 @@ A commercial-resource retest used the signed ComfyUI runtime and verified files 
 ComfyUI configured CPU as the offload destination for the text encoder and VAE. The run did not quantify transferred weights or activations. See the [FLUX.2 image guide](/docs/comfyui) and [Wan video guide](/docs/video-generation) for the corresponding presets.
 
 The five-RTX 5080 Creator Studio demonstration produced nine sequential I2V clips with verified final-frame handoffs. Each clip used 49 native frames at 832 × 480 and 16 fps. Creator Studio exported a **27.5625-second 1080p** MP4 at 16 fps and verified both the video and original surf audio tracks. At **$1.35/hour**, the generation jobs across the T2V reference and I2V project corresponded to **$1.0957**. The equivalent for both full READY intervals was **$1.1525**. The demonstration used internal qualification with no customer charge.
+
+## First Light landscape measurements
+
+These December 28 runs used Wan 2.2 T2V-A14B FP8, 20 steps, 832 × 480 native, 832 × 468 cropped output and 16 fps. The times include different amounts of generated footage. Compare identical workloads before choosing hardware on cost.
+
+| Configuration | Native playback | Generation | Ready time and cost |
+| --- | --- | ---: | --- |
+| 4 × RTX 4090 | 81 frames · 5.0625 s | 443.03 s | 462.42 s · $0.1798 |
+| 4 × RTX 4090 | 121 frames · 7.5625 s | 814.51 s | 836.41 s · $0.3253 |
+| 5 × RTX 5080 | 49 frames · 3.0625 s | 289.57 s | 302.74 s · $0.1135 |
+| 5 × RTX 5080 | 81 frames · 5.0625 s | 580.95 s | 605.04 s · $0.2269 |
+| 6 × RTX 5080 | 81 frames · 5.0625 s | 581.88 s | 602.92 s · $0.2713 |
+
+The hourly rates were $1.40 for four RTX 4090s, $1.35 for five RTX 5080s and $1.62 for six RTX 5080s. These were internal tests. At 81 frames the four-4090 job finished about 138 seconds sooner than the five-5080 job and cost about $0.047 less in Ready time. Timing depends on the selected workload. The Ready interval includes checking the results. A customer pays for the actual time an instance remains Ready at the rate in its quote.
+
+## What a finished project cost
+
+**Light over the Ridge** used four RTX 4090s at $1.40 per hour. The six video jobs took **1,428.803 seconds**. At that rate the generation time alone corresponds to **about $0.56**. Across two full READY intervals, including editing, review and re-export, the workspace ran for **2,554.537 seconds**. The recorded rental equivalent was **$0.9934**. Both figures describe the same project and should not be added together. Internal qualification credit covered the demonstration. No customer paid for it.
 
 ## Multi-GPU communication
 

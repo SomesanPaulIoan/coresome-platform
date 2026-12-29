@@ -32,7 +32,8 @@ import {
 import { api, ApiError, apiErrorTitle, formatDate, formatBytes, formatUsd } from "./api";
 
 import { useApi, useOfferTemplates } from "./hooks";
-import { Link } from "./router";
+import { Link, useRouter } from "./router";
+import { examples } from "./home/configurations";
 
 import type {
   ApplicationCatalogResponse,
@@ -182,8 +183,12 @@ function MarketplaceRow({
 }
 
 export function GpuCloudPage() {
-  const [expanded, setExpanded] = useState(false);
-  const [params, set] = useState(defaults);
+  const { query } = useRouter();
+  const setup = examples.find(example => example.key === query.get("setup"));
+  const [expanded, setExpanded] = useState(!!setup);
+  const [params, set] = useState(() => setup
+    ? { ...defaults, model: "NVIDIA GeForce " + setup.model, count: String(setup.count) }
+    : defaults);
   const offers = useApi<OffersResponse>(
     "/api/v1/public/offers?sort=" + params.sort,
   );
