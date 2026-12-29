@@ -125,6 +125,14 @@ def _records(q, body):
                 job = q._get(old)
                 record = job_files(job, "export")
                 record["title"] = job["settings"].get("title", "Imported media")[:90]
+                name = job["output"].get("audio_file")
+                if name:
+                    name = timeline.filename(name, (".wav",))
+                    if name not in audio:
+                        audio[name] = add("audio", lambda n=name: media.open_owned(q.base,"input",n), extension=".wav")
+                    record["sound_index"] = audio[name]
+                if job["output"].get("source_info"):
+                    record["source_info"] = job["output"]["source_info"]
                 data = record.get("enhancement", {})
                 if data.get("original"):
                     if parent:
@@ -398,7 +406,7 @@ def _restore(q, source, body, manifest, total, inspect):
         if "enhancement" in item:
             data = item["enhancement"]
             if (not isinstance(data, dict) or "original" in data or len(json_value(data)) > 16384
-                    or data.get("mode") not in ("motion","spatial","combined")
+                    or data.get("mode") not in ("motion","spatial","combined","restore")
                     or not isinstance(data.get("models"), list) or not all(isinstance(m, dict) for m in data["models"])
                     or not isinstance(data.get("sources"), list) or not all(isinstance(s, dict) for s in data["sources"])
                     or any(data.get(k) != item.get("output", {}).get(k) for k in ("width","height","fps"))
@@ -455,7 +463,17 @@ def _restore(q, source, body, manifest, total, inspect):
         for record in composition["videos"]:
             if not isinstance(record,dict) or not isinstance(record.get("title"), str) or len(record["title"]) > 90:
                 raise ValueError("Invalid source description.")
-            referenced({k:v for k,v in record.items() if k not in ("title","first","last")}, "export")
+            referenced({k:v for k,v in record.items() if k not in ("title","first","last","sound_index","source_info")}, "export")
+            if "sound_index" in record and asset(record["sound_index"],"audio")["extension"]!=".wav":
+                raise ValueError("Invalid source sound.")
+            if "source_info" in record:
+                info = record["source_info"]
+                if (not isinstance(info,dict) or info.get("codec") not in ("vp8","vp9","h264")
+                        or info.get("container") not in ("mov","mp4","webm") or len(json_value(info))>512
+                        or type(info.get("audio")) is not bool or info["audio"] != ("sound_index" in record)
+                        or (info["audio"] and info.get("audio_codec") not in ("aac","opus","vorbis","pcm_s16le"))
+                        or not all(type(v) in (str,int,bool) for v in info.values())):
+                    raise ValueError("Invalid source video details.")
             for part in ("first","last"):
                 if part in record:
                     asset(record[part],part)
@@ -667,6 +685,10 @@ def _restore(q, source, body, manifest, total, inspect):
                                  length=spec_media["frames"], fps=spec_media["fps"]), delivery=True)
                     output = dict(spec_media, filename=name, url=f"api/creator/media/{new}/video",
                                   duration_seconds=spec_media["frames"]/spec_media["fps"], bytes=files[record["file"]]["size"])
+                    if "sound_index" in record:
+                        output.update(audio_file=copied[record["sound_index"]], exported_audio=True)
+                    if "source_info" in record:
+                        output["source_info"] = record["source_info"]
                     if "first" in record or "last" in record:
                         os.mkdir(new, 0o700, dir_fd=staging)
                         rollback.callback(os.rmdir, new, dir_fd=staging)

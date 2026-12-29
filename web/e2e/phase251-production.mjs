@@ -15,6 +15,8 @@ const campaign=process.argv.find(v=>v.startsWith("--film="))?.slice(7);
 const film=campaigns[campaign];
 const thermalProbe=process.argv.includes("--thermal-probe");
 const enhancement=process.argv.includes("--enhancement-probe");
+const hardware=process.argv.includes("--signed-hardware")||process.argv.includes("--signed-wan-hardware");
+if(hardware)assert(enhancement&&["snow","ember","arc","glass","tide"].includes(campaign)&&!process.argv.includes("--parallel-30"));
 const endurance=process.argv.includes("--parallel-30");
 if(endurance)assert(enhancement&&["snow","arc"].includes(campaign));
 const research=enhancement||process.argv.includes("--native-720");
@@ -37,7 +39,7 @@ const name=(thermalProbe?"qa253-":film?"qa252-":"qa251-")+randomUUID().slice(0,1
 const browser=await chromium.launch({channel:"chrome",args:["--disable-gpu"]});
 const auth=await browser.newContext();
 const signIn=await auth.newPage();
-await customer(signIn,film?.qa??(mode==="blackwell"?"a":"b"));
+await customer(signIn,hardware&&campaign==="glass"?"b":film?.qa??(mode==="blackwell"?"a":"b"));
 const context=await browser.newContext({storageState:await auth.storageState(),viewport:{width:1440,height:1000},
     recordVideo:research||restoreOnly?undefined:{dir:join(out,"private-capture"),size:{width:1440,height:1000}},acceptDownloads:true});
 await auth.close();
@@ -97,15 +99,26 @@ async function dashboardAction(action){
   await expect(action).toBeEnabled({timeout:30000});
 }
 async function openStudio(){
-  const action=page.locator(".workspace-action-primary").filter({hasText:/Creator Studio/}).first();
+  const action=page.locator(".workspace-action-primary").filter({hasText:hardware?/Creator Studio|ComfyUI|Video Generation|Image Generation/i:/Creator Studio/}).first();
   await dashboardAction(action);
   await expect(action).toBeEnabled({timeout:50000});
   const ready=context.waitForEvent("page");
   await action.click();
   const studio=await ready;
-  try {await studio.locator(".cut-nav").waitFor({timeout:60000});}
+  try {
+    if(hardware){
+      await studio.locator("#app-tabs").waitFor({state:"attached",timeout:60000});
+      const files=studio.locator("#creator-files-toggle");
+      await studio.locator("#app-tabs:visible,#creator-files-toggle:visible,.cut-nav:visible").first().waitFor({timeout:40000});
+      if(!await studio.locator("#app-tabs").isVisible()){
+        if(await files.isVisible())await files.click();
+        else await studio.locator(".cut-nav").getByRole("button",{name:"Workspace files",exact:true}).click();
+      }
+      await expect(studio.locator("#app-tabs")).toBeVisible({timeout:15000});
+    }else await studio.locator(".cut-nav").waitFor({timeout:60000});
+  }
   catch (error) {
-    await studio.screenshot({path:join(out,"open-failure.png")}).catch(()=>{});
+    if(!research)await studio.screenshot({path:join(out,"open-failure.png")}).catch(()=>{});
     throw error;
   }
   assert.equal(new URL(studio.url()).origin,"https://jupyter.coresome.eu");
@@ -118,6 +131,16 @@ try{
   assert(list.every(r=>["FAILED","TERMINATED"].includes(r.status)));
   const funds=await summary();credit=Number(funds.balance_usd);
   assert(credit>1&&Number(funds.available_after_open_usage_usd)>1&&Number(funds.open_usage_usd)===0);
+  let start,q;
+  if(hardware){
+    record("review signed hardware workspace");
+    const {review}=await import("./phase271-quote.mjs");
+    q=await review(page,gpu,count,film.rate);
+    report.hardware_wizard=true;
+    start=page.getByRole("button",{name:"Deploy instance",exact:true});
+    await page.locator("#deployment-name").fill(name);
+    await expect(start).toBeEnabled();
+  }else{
   record("select "+tier);
   const cards=page.locator(".creator-tiers article");
   await expect(cards).toHaveCount(2);
@@ -136,7 +159,7 @@ try{
   await page.waitForTimeout(1200);
   const signed=page.waitForResponse(r=>r.url().includes("/api/v1/public/pricing/quote?")&&r.request().method()==="GET");
   await card.getByRole("link",{name:/Launch Creator Studio/}).click();
-  const q=await (await signed).json();
+  q=await (await signed).json();
   assert(q.quote_signature&&q.signature_expires_at>Date.now()/1000+10&&q.gpu_model.endsWith(gpu));
   assert.equal(q.totals.per_hour_usd,film?.rate??(essential?.35:mode==="blackwell"?1.35:1.40));assert.equal(q.configuration.gpu_count,count);
   assert.equal(q.template_id,"comfyui-video");
@@ -144,9 +167,11 @@ try{
   await expect(page.locator(".review-summary h3")).toHaveText(count+" × "+gpu);
   for(const model of models.split(" + "))await expect(page.locator(".review-summary")).toContainText(model);
   if(thermalProbe)await page.locator(".review-summary").screenshot({path:join(out,"quote.png")});
-  const start=page.getByRole("button",{name:/Confirm and launch/});
+  start=page.getByRole("button",{name:/Confirm and launch/});
   await expect(start).toBeEnabled();
   await page.getByLabel("Instance name").fill(name);
+  }
+  assert(q.signature_expires_at>Date.now()/1000+5);
   record("launch");
   const deployed=page.waitForResponse(r=>r.url()===origin+"/api/v1/instances"&&r.request().method()==="POST");
   submitted=true;
@@ -154,7 +179,8 @@ try{
   const response=await deployed;
   const body=response.request().postDataJSON();
   assert(body.expected_quote_signature===q.quote_signature&&body.name===name);
-  assert.equal(body.model_id,essential?"comfyui-video-wan22-ti2v-5b":"comfyui-video-wan22-t2v-a14b-fp8");
+  if(hardware)assert.equal(body.model_id,q.reviewedModel);
+  else assert.equal(body.model_id,essential?"comfyui-video-wan22-ti2v-5b":"comfyui-video-wan22-t2v-a14b-fp8");
   if(!response.ok()){
     report.decision=response.status();
     throw new Error("No launch confirmation");
@@ -287,7 +313,12 @@ try{
   try {
     if(submitted){
       for(let i=0;i<60;i++){
-        const row=await mine();
+        let row;
+        try {row=await mine();}
+        catch(e){
+          if(!hardware||!id||i>=5)throw e;
+          await wait(3000);continue;
+        }
         if(!row){if(i>=3)break;await wait(3000);continue;}
         if(["TERMINATED","FAILED"].includes(row.status)){report.final_state=row.status;break;}
         if(!["TERMINATING","STOPPING","STARTING"].includes(row.status)){

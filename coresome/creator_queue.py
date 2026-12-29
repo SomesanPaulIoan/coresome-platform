@@ -165,11 +165,14 @@ class CreatorQueue:
         with self.transaction():
             for row in self.db.execute("SELECT data FROM jobs WHERE state IN ('preparing','generating','encoding')").fetchall():
                 job = json.loads(row["data"])
-                if job["settings"].get("enhancement"):
+                if job["settings"].get("enhancement") or job["kind"]=="import":
                     # Only the partial scratch file belonging to this interrupted job.
                     try:
                         fd = os.open(self.staging / identifier(job["id"]), os.O_DIRECTORY | os.O_NOFOLLOW)
                         try:
+                            if job["kind"]=="import":
+                                self._rollback_import(job, self.staging / job["id"])
+                                self._remove_import_scratch(self.staging / job["id"])
                             os.unlink("encoding.mp4", dir_fd=fd)
                         finally:
                             os.close(fd)
@@ -1023,7 +1026,7 @@ class CreatorQueue:
             if saved:
                 return self._get(saved["id"])
             project = self._editable_project(body)
-            filename = timeline.filename(body.get("file"), (".mp4",))
+            filename = timeline.filename(body.get("file"), tuple(timeline.IMPORT_FORMATS))
             self._outstanding(1)
             job = self._enqueue("import", dict(project_id=project["id"], title=filename, file=filename))
             self._remember(key, digest, {"id": job["id"]})
@@ -1038,7 +1041,7 @@ class CreatorQueue:
         enhancement.check_dispatch(settings, self.get_job, profile)
         self._switch(job_id, "enhancement")
         self._operation(job_id, "Verifying and loading enhancement models")
-        return enhancement.worker(profile, settings["enhancement"]["mode"], check)
+        return enhancement.worker(profile, settings["enhancement"]["mode"], check, restore=settings["enhancement"]["restore"])
 
     def export_timeline(self, body):
         with self.transaction():
@@ -1058,9 +1061,11 @@ class CreatorQueue:
                     # Reuse only an intact, completed derivative of the same bytes and recipe.
                     source = settings["sources"][original]["filename"]
                     settings["source_digest"] = enhancement.content_hash(self.outputs, source, lambda: None)
+                    settings["sound_digest"] = self._clip_sound_digest(settings, lambda: None)
                     for previous in self._project_outputs(project["id"]):
                         old = previous["settings"]
-                        if (old.get("source_digest") == settings["source_digest"] and old.get("request") == raw
+                        if (old.get("source_digest") == settings["source_digest"]
+                                and old.get("sound_digest") == settings["sound_digest"] and old.get("request") == raw
                                 and old.get("title") == title and old.get("enhancement") == settings["enhancement"]):
                             try:
                                 out = previous["output"]
@@ -1742,6 +1747,10 @@ class CreatorQueue:
             if job["settings"].get("enhancement") and elapsed > 0:
                 job["progress"].update(throughput=round(count/elapsed, 2),
                                        seconds=round(count/job["settings"]["fps"], 2))
+                # Give the first shot time to settle. This only estimates the
+                # remaining frame pass. Muxing, validation and publication follow.
+                if elapsed >= 5 and 30 <= count < total:
+                    job["progress"]["frames_remaining_s"] = math.ceil((total-count)*elapsed/count)
             self._put(job)
 
     def _operation(self, job_id, label):
@@ -1790,6 +1799,50 @@ class CreatorQueue:
         project["timeline"] = timeline.validate(document, self._get)
         self._save(project)
 
+    def _clip_sound_digest(self, settings, check):
+        # The imported PCM stem can change independently of the preview MP4.
+        tracks = settings["edit"].get("audio", ())
+        if tracks:
+            return enhancement.content_hash(self.base / "input", tracks[0]["file"], check, sound=True)
+
+    def _rollback_import(self, job, stage):
+        # A failed second publication or database commit must leave neither
+        # linked file behind. Never delete a replacement or a pre-existing file.
+        uid = identifier(job["id"])
+        name = slug(job["settings"]["title"]) + "-" + uid + ".mp4"
+        for source, parent, target in (
+            (stage / "input" / "source.wav", self.base / "input", "Imported-" + uid + ".wav"),
+            (stage / "encoding.mp4", self.outputs, name),
+        ):
+            try:
+                original = os.stat(source, follow_symlinks=False)
+                fd = os.open(parent, os.O_DIRECTORY | os.O_NOFOLLOW)
+                try:
+                    current = os.stat(target, dir_fd=fd, follow_symlinks=False)
+                    if os.path.samestat(original, current):
+                        os.unlink(target, dir_fd=fd)
+                finally:
+                    os.close(fd)
+            except FileNotFoundError:
+                pass
+        for frame in ("start-frame.png", "last-frame.png"):
+            (stage / frame).unlink(missing_ok=True)
+
+    @staticmethod
+    def _remove_import_scratch(stage):
+        try:
+            fd = os.open(stage/"input", os.O_DIRECTORY|os.O_NOFOLLOW)
+            try:
+                try:
+                    os.unlink("source.wav", dir_fd=fd)
+                except FileNotFoundError:
+                    pass
+            finally:
+                os.close(fd)
+            os.rmdir(stage/"input")
+        except FileNotFoundError:
+            pass
+
     def _process(self, job):
         job_id, settings = job["id"], job["settings"]
         stage = self.staging / job_id
@@ -1816,8 +1869,11 @@ class CreatorQueue:
             self._state(job_id, "encoding")
             edit = settings.get("edit")
             if job["kind"] == "import":
+                self._operation(job_id, "Checking video and audio")
+                self._workspace_space(WORKING_BYTES)
                 output = timeline.import_video(self.base, settings["file"], scratch, stage,
-                                              lambda: self._check(job_id, space=True))
+                                              lambda: self._check(job_id, space=True),
+                                              lambda n,total: self._encoded(job_id,n,total))
                 continuity = stage / "last-frame.png"
             elif job["kind"] == "timeline":
                 check = lambda: self._check(job_id, space=True)
@@ -1828,7 +1884,8 @@ class CreatorQueue:
                     self._workspace_space(WORKING_BYTES)
                     if details.get("original"):
                         source = settings["sources"][details["original"]]
-                        if enhancement.content_hash(self.outputs, source["filename"], check) != settings["source_digest"]:
+                        if (enhancement.content_hash(self.outputs, source["filename"], check) != settings["source_digest"]
+                                or self._clip_sound_digest(settings, check) != settings.get("sound_digest")):
                             raise ValueError("The original clip changed. Reopen Enhance clip.")
                 with (self._enhancement_worker(job_id, settings, check) if details else nullcontext()) as engine:
                     frames = timeline.ordered_frames(settings, self.base, self.outputs, check,
@@ -1837,7 +1894,10 @@ class CreatorQueue:
                         if details and label == "Rendering video and transitions":
                             label = {"combined": "Interpolating motion, upscaling and composing",
                                      "motion": "Interpolating motion and composing",
-                                     "spatial": "Upscaling and composing"}[details["mode"]]
+                                     "spatial": "Upscaling and composing",
+                                     "restore": "Reducing noise and composing"}[details["mode"]]
+                            if details["restore"] and details["mode"] != "restore":
+                                label = "Reducing noise · " + label
                         self._operation(job_id, label)
                     try:
                         output = media.encode_mp4([], scratch, (settings["output_width"], settings["output_height"]),
@@ -1847,7 +1907,7 @@ class CreatorQueue:
                     finally:
                         frames.close()
                 if details:
-                    if details["mode"] != "spatial" and not engine.metrics["intermediate_frames"]:
+                    if details["mode"] in ("motion","combined") and not engine.metrics["intermediate_frames"]:
                         raise ValueError("No compatible motion intervals. Try a longer moving shot without cuts.")
                     output["enhancement"] = dict(details, metrics=engine.metrics,
                                                  processing_seconds=round(time.time()-job["started_at"], 3))
@@ -1884,6 +1944,14 @@ class CreatorQueue:
                 job = self._get(job_id)
                 if job["cancel_requested"] or self.closed.is_set():
                     raise Cancelled
+                if job["kind"]=="import" and output["source_info"]["audio"]:
+                    wav = "Imported-"+job_id+".wav"
+                    fd = os.open(self.base/"input",os.O_RDONLY|os.O_NOFOLLOW|os.O_DIRECTORY)
+                    try:
+                        os.link(stage/"input"/"source.wav",wav,dst_dir_fd=fd,follow_symlinks=False)
+                    finally:
+                        os.close(fd)
+                    output.update(audio_file=wav,exported_audio=True)
                 os.link(scratch, self.outputs / filename)
                 output.update(filename=filename, url=f"api/creator/media/{job_id}/video")
                 for kind, sidecar in subtitle_files.items():
@@ -1915,7 +1983,13 @@ class CreatorQueue:
                     except (ValueError, FileNotFoundError):
                         job["placement_notice"] = "Timeline changed. Add the finished take from Media."
                         self._put(job)
+        except BaseException:
+            if job["kind"] == "import":
+                self._rollback_import(job, stage)
+            raise
         finally:
+            if job["kind"] == "import":
+                self._remove_import_scratch(stage)
             scratch.unlink(missing_ok=True)
             (stage / "native.webm").unlink(missing_ok=True)
             (stage / "native.mkv").unlink(missing_ok=True)

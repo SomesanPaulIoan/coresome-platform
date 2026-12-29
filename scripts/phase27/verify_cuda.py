@@ -28,7 +28,7 @@ def verify(folder, reference):
     assert closure["final_state"]=="TERMINATED" and result["logout"] and closure["open_usage_usd"]==0
     data = result["probe"]
     assert data["state"]=="verified" and data["gpu"]==result["gpu"] and data["count"]==result["count"]
-    endurance = data.get("lanes",1)>1
+    endurance = data.get("lanes",1)>1 and not data.get("trials")
     length = 1800 if endurance else 1095
     assert (data["metrics"]["intermediate_frames"]>998 if endurance else data["metrics"]["intermediate_frames"]==998)
     if endurance:

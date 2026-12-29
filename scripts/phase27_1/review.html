@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' file:">
+<title>Light over the Ridge · Private review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eff4fd;background:#0a101a;font:15px/1.5 system-ui,sans-serif;color-scheme:dark}main{width:min(1360px,96%);margin:2vh auto}header,.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+small{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:#b1c2db}
+h1{font-size:clamp(24px,3vw,40px);margin:4px 0 16px;line-height:1.15;letter-spacing:-.04em}
+#stage{aspect-ratio:16/9;background:#02050a;overflow:hidden;position:relative;border-radius:12px;max-height:70vh;margin:auto;user-select:none;touch-action:none;cursor:ew-resize}
+.layer,video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#top{clip-path:inset(0 0 0 var(--at,50%))}
+#stage:after{position:absolute;content:"";inset:0 auto 0 var(--at,50%);background:#fff;box-shadow:0 0 3px #000;width:2px}
+.bar{margin:12px 0}button,select{font:inherit;font-weight:550;min-height:42px;padding:8px 13px;border:1px solid #354760;border-radius:8px;color:inherit;background:#131e30;cursor:pointer}
+button:hover,select:hover{border-color:#9bbaff}#play{background:#d1e5ff;color:#0b213e;min-width:84px}
+input{accent-color:#98beff;cursor:pointer}#seek{flex:1;min-width:150px}output{font-variant-numeric:tabular-nums;color:#c1d5ed}
+label{color:#c1d5ed}label select{margin-left:6px;color:#eff4fd}p{color:#adc0d9;max-width:90ch}a{color:#aed0ff}
+@media(max-width:700px){.bar,header{gap:7px}body{font-size:13px}select{max-width:72vw}#seek{flex-basis:100%}#stage{border-radius:5px}}
+</style></head>
+<body><main>
+<header><div><small>Coresome &nbsp; / &nbsp; Private review</small><h1>Light over the Ridge</h1></div><small>Phase 27.1 · Private review · 18.25 s</small></header>
+<div class="bar"><label>Left <select id="left"></select></label><label>Right <select id="right"></select></label></div>
+<div id="stage"><div class="layer"><video id="a" muted playsinline preload="auto"></video></div>
+<div class="layer" id="top"><video id="b" playsinline preload="auto"></video></div></div>
+<div class="bar"><button id="play">Play</button><button id="prev" aria-label="Previous frame">−1</button><button id="next" aria-label="Next frame">+1</button>
+<input id="seek" type="range" min="0" max="1094" value="0" aria-label="Review frame"><output id="time">0.000 s</output></div>
+<div class="bar"><label>Split <input type="range" min="0" max="100" value="50" id="slider"></label>
+<label>Inspect <select id="zoom"><option value="1">Fit</option><option value="2">2×</option><option value="4">4×</option></select></label>
+<a id="download" href="combined.mp4" download>Save right-hand video</a></div>
+<p id="note">Drag the divider over the ridge. At 2× and 4×, move the pointer to inspect matching details. Step through the 60 fps review clock with the arrow keys. Audio follows the right-hand file.</p>
+<p>Wan generated 832 × 480 at 16 fps. The edit uses the 832 × 468 picture. The original delivery was 1080p24. The baseline uses standard resizing at 16 fps. Use Original export for the approved reference. Coresome Detail 1 reconstructs 3328 × 1872 before the final UHD fit. RIFE generates intermediate frames. These are private comparisons from the original edit. No commercial release is approved.</p>
+</main><script>
+"use strict";
+const ids="left right stage a b play prev next seek time slider zoom download note".split(" ");
+const ui=Object.fromEntries(ids.map(k=>[k,document.getElementById(k)]));
+const {a,b,stage,seek}=ui;
+const clips={original:"Original export · 1080p24",baseline:"Standard resize · UHD16",spatial:"Detail 1 · UHD16",motion:"RIFE · 832 × 468 / 60",combined:"Detail 1 + RIFE · UHD60",fullhd:"Detail 1 · 1080p16",web:"Web · 1080p60",mobile:"Mobile · 720p60"};
+let tick=0,frame=0,serial=0;
+function label(t){frame=Math.max(0,Math.min(1094,Math.round(t*60)));seek.value=frame;ui.time.value=(frame/60).toFixed(3)+" s"}
+function stop(){serial++;cancelAnimationFrame(tick);a.pause();b.pause();ui.play.textContent="Play"}
+function jump(i){stop();label(i/60);a.currentTime=b.currentTime=frame/60}
+function sync(){
+  if(b.ended)return stop();
+  if(Math.abs(b.currentTime-a.currentTime)>.034&&!a.seeking)a.currentTime=b.currentTime;
+  label(b.currentTime);tick=requestAnimationFrame(sync)
+}
+ui.play.onclick=async()=>{
+  if(!b.paused)return stop();
+  if(frame>=1094)jump(0);
+  const version=++serial;
+  try{await Promise.all([a.play(),b.play()]);if(serial!==version)return;ui.play.textContent="Pause";sync()}
+  catch{if(version===serial){stop();ui.note.textContent="Playback failed. Extract the complete folder and open this page in a browser with H.264 playback."}}
+};
+for(const [select,player,initial] of [[ui.left,a,"baseline"],[ui.right,b,"combined"]]){
+  for(const [key,text] of Object.entries(clips))select.add(new Option(text,key));
+  select.value=initial;
+  select.onchange=()=>{
+    stop();const path=select.value+".mp4";player.src=path;player.currentTime=frame/60;
+    if(player===b)ui.download.href=path
+  };
+  select.onchange()
+}
+b.onended=stop;ui.prev.onclick=()=>jump(frame-1);ui.next.onclick=()=>jump(frame+1);
+seek.oninput=()=>jump(Number(seek.value));
+ui.slider.oninput=()=>stage.style.setProperty("--at",ui.slider.value+"%");
+const split=e=>{const box=stage.getBoundingClientRect();ui.slider.value=(e.clientX-box.left)*100/box.width;ui.slider.oninput()};
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);split(e)};
+stage.onpointermove=e=>{
+  if(stage.hasPointerCapture(e.pointerId))return split(e);
+  const box=stage.getBoundingClientRect();
+  a.style.transformOrigin=b.style.transformOrigin=(e.clientX-box.left)*100/box.width+"% "+(e.clientY-box.top)*100/box.height+"%"
+};
+ui.zoom.onchange=()=>a.style.transform=b.style.transform="scale("+ui.zoom.value+")";
+document.onkeydown=e=>{
+  if(e.target.matches("input,select"))return;
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();jump(frame+(e.key==="ArrowLeft"?-1:1))}
+};
+</script></body></html>

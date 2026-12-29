@@ -142,7 +142,7 @@ def runtime_config(host, spec):
             enhancement = _enhancement()
             profile = enhancement.admitted(scope, contract.get("registry_digest"))
             if (profile and contract.get("creator_enhancement") == profile.key
-                    and all(authorized(k, pin[1]) for k, pin in enhancement.PINS.items())):
+                    and all(authorized(k, pin[1]) for k, pin in profile.caches.items())):
                 config["creator_enhancement"] = profile.key
         if scope in SWITCHING_RELEASES:
             extra = SWITCHING_RELEASES[scope]
@@ -384,7 +384,7 @@ def editor_contract(config, user_id, host, model_id, count, contract):
         enhancement = _enhancement()
         profile = enhancement.admitted(scope, contract["registry_digest"])
         if profile and profile.key in policy.get("enhancement_profiles", []):
-            additional.update({k: pin[1] for k, pin in enhancement.PINS.items()})
+            additional.update({k: pin[1] for k, pin in profile.caches.items()})
             grant["creator_enhancement"] = profile.key
     if any(key in pins and pins[key] != revision for key, revision in additional.items()):
         return contract

@@ -576,7 +576,7 @@
         ? "Generate clips from text and assemble them in Studio."
         : "Generate a short clip or connect scenes into a finished video.";
       $("subtitle").textContent = `${meta.creator_studio.name || "Wan 2.2 TI2V 5B"} · ${description}`;
-      window.mountCreatorStudio({ base, activity, modelId:meta.selected_model_id, fileRequest, fileDownloadUrl, roots:FILE_ROOTS, caps: meta.creator_studio, request, planRequest, uploadFile: uploadFileChunked, message, bytes,
+      window.mountCreatorStudio({ base, activity, modelId:meta.selected_model_id, fileRequest, fileDownloadUrl, roots:FILE_ROOTS, caps: meta.creator_studio, request, planRequest, uploadFile: uploadStudioFile, message, bytes,
         modelReady: () => Boolean(meta.upstream_healthy && modelById(meta.selected_model_id)?.state === "ready"),
         openFiles: (opened) => {
           $("files-view").classList.toggle("hidden", !opened);
@@ -873,6 +873,17 @@
     const records = uploadRecords();
     delete records[uploadFingerprint(file)];
     localStorage.setItem(UPLOAD_IDS_KEY, JSON.stringify(records));
+  }
+  async function uploadStudioFile(file, onProgress, signal) {
+    if(!signal)return uploadFileChunked(file,onProgress);
+    const id=uploadIdFor(file);
+    try {return await uploadFileChunked(file,onProgress,signal);}
+    catch(error) {
+      if(!signal.aborted)throw error;
+      await fileRequest("/uploads/"+id,{method:"DELETE"});
+      forgetUploadId(file);
+      throw new DOMException("Upload cancelled","AbortError");
+    }
   }
   async function uploadFileChunked(file, onProgress, signal) {
     if (file.size <= 0) throw new Error("Empty files cannot be uploaded.");

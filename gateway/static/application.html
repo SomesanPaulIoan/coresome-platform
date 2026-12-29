@@ -575,6 +575,16 @@
     .compare-split .compare-viewport {position:relative;width:100%;max-height:none;margin:0}
     .compare-split>div:last-child .compare-viewport {clip-path:inset(0 0 0 var(--split,50%))}
     .compare-split::after {content:"";position:absolute;inset:36px auto 0 var(--split,50%);width:2px;background:white;box-shadow:0 0 5px #0008;pointer-events:none}
+    .studio-drop {background:var(--panel);border:1px dashed var(--muted);padding:12px;border-radius:12px;overflow-wrap:anywhere}
+    .studio-drop.over {border-color:var(--action);outline:2px solid var(--action)}
+    .studio-drop small {font-weight:400;line-height:1.55;color:var(--muted)}
+    .studio-drop input,.cut-fields progress {max-width:100%;width:100%;accent-color:var(--action)}
+    .compare-time {font-variant-numeric:tabular-nums;font-size:12px;white-space:nowrap}
+    .compare-pair.compare-single {grid-template-columns:1fr}
+    .compare-split .compare-viewport {touch-action:none;cursor:ew-resize}
+    .compare-pair:fullscreen {background:#080b10;color:white;padding:16px;max-width:none;align-content:center}
+    .compare-pair:fullscreen .compare-viewport {max-height:calc(100dvh - 80px);margin:auto;width:100%}
+    .compare-split:fullscreen::after {display:none}
     .compare-video input[type=range] {padding-inline:0;accent-color:var(--action)}
     @media(max-width:600px) {
       .cut-export[open],.compare-video {padding:14px;gap:12px}

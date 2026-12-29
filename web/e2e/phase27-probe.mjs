@@ -39,7 +39,7 @@ export async function probe({page,studio,report,record,out,instance,wait,mine,ca
   await expect(frame.getByText("Secure shell connected",{exact:false}).first()).toBeVisible({timeout:50000});
   await page.goto("https://coresome.eu/docs/creator-studio-projects",{waitUntil:"domcontentloaded"});
   const path="/workspace/ComfyUI/input/phase27.zip";
-  const limit=endurance?900:540;
+  const limit=report.hardware_wizard?1200:endurance?900:540;
   const command="echo '"+digest+"  "+path+"' | sha256sum --check --status && timeout "+limit+" /usr/bin/python3 -I -B "+path+" "+campaign+
     (endurance?" --parallel-30":"");
   await frame.locator(".xterm-helper-textarea").focus();
@@ -66,7 +66,20 @@ export async function probe({page,studio,report,record,out,instance,wait,mine,ca
       const loaded=await download("loaded.json");
       if(loaded){report.load=JSON.parse(loaded);record("processing Ridge on allocated CUDA hardware")}
     }
-    if(report.load&&i%6===0){
+    if(report.load?.state==="measure"&&i%3===0){
+      const samples=["motion-30-1","combined-uhd-1","combined-uhd-2"];
+      const step=samples.find(name=>!report.progress?.[name]);
+      if(step){
+        const checkpoint=await download("trial-"+step+".json");
+        if(checkpoint){
+          const trial=JSON.parse(checkpoint).trials.at(-1);
+          assert.equal(trial.name,step);
+          (report.progress??={})[step]=trial.seconds;
+          report.completedTrials=JSON.parse(checkpoint).trials;
+          record("completed "+step);
+        }
+      }
+    }else if(report.load&&report.load.state!=="measure"&&i%6===0){
       const step=[300,900,1095].find(n=>!report.progress?.[n]);
       if(step){
         const checkpoint=await download("at-"+step+".json");

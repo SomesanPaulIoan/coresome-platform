@@ -268,7 +268,17 @@ def scene_cut(a, b):
     import numpy as np
     left, right = (np.array(x.resize((64, 36)), dtype=np.int16) for x in (a, b))
     diff = np.abs(left - right)
-    return diff.mean() >= 32 or (diff.max(axis=2) > 52).mean() > .38
+    if diff.mean() >= 32 or (diff.max(axis=2) > 52).mean() > .38:
+        return True
+    # Detect dark, low-contrast edits. A histogram shift alone can also be a
+    # gradual fade, so require a simultaneous collapse in spatial correlation.
+    if diff.mean() < 5:
+        return False
+    x,y = (im.mean(axis=2) for im in (left,right))
+    x -= x.mean()
+    y -= y.mean()
+    energy = float(np.sqrt((x*x).sum() * (y*y).sum()))
+    return bool(energy and (x*y).sum() < .18*energy)
 
 
 def enhanced_layer(reader, clip, source, local, clock, engine, check):
@@ -282,10 +292,16 @@ def enhanced_layer(reader, clip, source, local, clock, engine, check):
     if part:
         if reader.right is None:
             reader.right = reader.frame(index+1, check)
-            reader.cut = scene_cut(reader.left, reader.right)
-        if not reader.cut:
+            import numpy as np
+            reader.duplicate = np.array_equal(np.asarray(reader.left), np.asarray(reader.right))
+            reader.cut = not reader.duplicate and scene_cut(reader.left, reader.right)
+        if not reader.cut and not reader.duplicate:
             return engine.render(reader.left, reader.right, part)
-        engine.metrics["cut_holds"] += 1
+        metric = "duplicate_holds" if reader.duplicate else "cut_holds"
+    else:
+        point = Fraction(str(clip["offset"])) + local * Fraction(str(clip["speed"])) * source["fps"] / clock
+        metric = "endpoint_holds" if point > index and engine.motion else "source_samples"
+    engine.metrics[metric] = engine.metrics.get(metric, 0) + 1
     if reader.processed is None:
         reader.processed = engine.render(reader.left) if engine.spatial else reader.left
     return reader.processed
@@ -425,32 +441,119 @@ def waveform(root, name):
                                              for i in range(0, len(peaks), step)])
 
 
-def import_video(base, name, target, stage, check):
-    """Normalize an MP4 video stream through the same bounded encoder as generated media."""
+IMPORT_FORMATS = {".mp4": "mov", ".mov": "mov", ".webm": "matroska"}
+
+
+def import_video(base, name, target, stage, check, progress=None):
+    """Normalize validated CFR media. Never pass a browser filename to a demuxer."""
     import av
-    with media.open_owned(base, "input", filename(name, (".mp4",))) as file:
+    import wave
+
+    name = filename(name, tuple(IMPORT_FORMATS))
+    fmt = IMPORT_FORMATS[Path(name).suffix.lower()]
+    options = {"protocol_whitelist": "pipe", "enable_drefs": "0", "use_absolute_path": "0",
+               "probesize": "4194304", "analyzeduration": "5000000", "max_streams": "2"}
+    def movie():
+        file.seek(0)
+        return av.open(file, format=fmt, options=options)
+    with media.open_owned(base, "input", name) as file:
         if not 0 < os.fstat(file.fileno()).st_size <= media.MAX_MEDIA_BYTES:
-            raise ValueError("Choose an MP4 up to 128 MiB.")
-        with av.open(file, format="mov", options={"protocol_whitelist": "pipe", "enable_drefs": "0"}) as container:
-            video, = container.streams.video
-            video.codec_context.thread_count = 1
-            # Deployed PyAV exposes AVRational. Match exactly before doing
-            # arithmetic so fractional rates can never be silently rounded.
-            rate = next((n for n in (16, 24, 25, 30) if video.average_rate == n), None)
+            raise ValueError("Choose a video up to 128 MiB.")
+        with movie() as container:
+            if len(container.streams.video)!=1 or len(container.streams.audio)>1 or len(container.streams)!=1+len(container.streams.audio):
+                raise ValueError("Choose a single video with at most one audio track.")
+            video = container.streams.video[0]
+            has_audio = bool(container.streams.audio)
+            codec = video.codec_context
+            rate = next((n for n in (16,24,25,30) if video.average_rate == n), None)
             size = video.width, video.height
-            if (video.codec_context.name != "h264" or rate is None
-                    or min(size) < 64 or max(size) > 1920 or any(n % 2 for n in size)
-                    or not 1 <= video.frames <= 120 * rate):
-                raise ValueError("Choose constant 16, 24, 25 or 30 fps H.264 video up to 1920 px and two minutes.")
-            def frames():
-                for index, frame in enumerate(container.decode(video=0)):
+            allowed = ("h264",) if fmt=="mov" else ("vp8","vp9")
+            if (codec.name not in allowed or rate is None or min(size)<64 or max(size)>1920
+                    or any(n%2 for n in size) or video.frames>120*rate
+                    or video.sample_aspect_ratio not in (None,1) or codec.color_trc in (16,18)):
+                raise ValueError("Use square-pixel SDR H.264 MP4/MOV or VP8/VP9 WebM at constant 16, 24, 25 or 30 fps, up to 1920 px and 2 minutes.")
+            meta = dict(codec=codec.name, container=Path(name).suffix.lower()[1:], audio=has_audio,
+                        matrix=codec.colorspace, color_range=codec.color_range, transfer=codec.color_trc,
+                        aspect=f"{size[0]//math.gcd(*size)}:{size[1]//math.gcd(*size)}")
+            # WebM need not have an index or a frame count. Bound the full
+            # packet scan, then require exactly that many decoded pictures.
+            count, start = 0, None
+            for index, packet in enumerate(container.demux(video)):
+                check()
+                if not packet.size:
+                    continue
+                count += 1
+                if count>120*rate or index>120*rate or packet.pts is None:
+                    raise ValueError("Invalid video timestamps or duration over two minutes.")
+                stamp = packet.pts*video.time_base
+                start = stamp if start is None else min(stamp,start)
+            if not count or video.frames not in (0,count) or abs(start)>1:
+                raise ValueError("Invalid video length or start time.")
+        edit = {}
+        if has_audio:
+            audio_dir = stage/"input"
+            audio_dir.mkdir(mode=0o700)
+            with movie() as container, wave.open(str(audio_dir/"source.wav"),"wb") as wav:
+                audio = container.streams.audio[0]
+                stream = audio.codec_context
+                stream.thread_count = 1
+                if (stream.name not in ("aac","opus","vorbis","pcm_s16le")
+                        or not 8000 <= stream.sample_rate <= 96000 or not 1<=stream.channels<=2):
+                    raise ValueError("Use mono or stereo AAC, Opus, Vorbis or 16-bit PCM audio.")
+                meta["audio_codec"] = stream.name
+                meta["channels"] = stream.channels
+                wav.setparams((2,2,media.AUDIO_RATE,0,"NONE",""))
+                resampler = av.AudioResampler(format="s16",layout="stereo",rate=media.AUDIO_RATE)
+                cursor, skip, first = None, 0, True
+                def write(samples):
+                    nonlocal skip
+                    for block in samples:
+                        remove = min(skip,block.samples)
+                        skip -= remove
+                        wav.writeframesraw(block.to_ndarray().tobytes()[4*remove:])
+                        if wav.tell()>121*media.AUDIO_RATE:
+                            raise ValueError("Audio exceeds the import limit.")
+                for frame in container.decode(audio=0):
                     check()
-                    if (index >= video.frames or (frame.width, frame.height) != size or frame.pts is None
-                            or abs(frame.pts * frame.time_base - index / rate) > Fraction(1, 1000)):
-                        raise ValueError("The source video has inconsistent frames or timestamps.")
-                    if index == 0:
-                        frame.to_image().save(stage / "start-frame.png")
-                    if index == video.frames-1:
-                        frame.to_image().save(stage / "last-frame.png")
+                    if frame.pts is None or frame.sample_rate != stream.sample_rate or len(frame.layout.channels)>2:
+                        raise ValueError("Audio timestamps or layout changed.")
+                    t = frame.pts*frame.time_base-start
+                    if first:
+                        first = False
+                        if abs(t)>1:
+                            raise ValueError("The audio start differs from the video by more than a second.")
+                        lead = round(t*media.AUDIO_RATE)
+                        skip = max(0,-lead)
+                        wav.writeframesraw(bytes(4*max(0,lead)))
+                        cursor = t
+                    if abs(t-cursor)>Fraction(3,1000):
+                        raise ValueError("The audio timeline is discontinuous. Normalize it before import.")
+                    cursor += Fraction(frame.samples,frame.sample_rate)
+                    write(resampler.resample(frame))
+                write(resampler.resample(None))
+                if not wav.tell() or abs(wav.tell()/media.AUDIO_RATE-count/rate)>.1:
+                    raise ValueError("The audio and video durations differ. Trim them to the same length.")
+            edit["audio"] = [dict(file="source.wav", kind="background", offset_ms=0, trim_ms=0,
+                                  length_ms=math.ceil(count*1000/rate),volume=1,fade_in_ms=0,
+                                  fade_out_ms=0,loop=False,normalize=False)]
+        with movie() as container:
+            video = container.streams.video[0]
+            video.codec_context.thread_count = 1
+            video.codec_context.options = {"max_pixels": str(1920*1920)}
+            def frames():
+                for index,frame in enumerate(container.decode(video=0)):
+                    check()
+                    if (index>=count or (frame.width,frame.height)!=size or frame.pts is None
+                            or abs(frame.pts*frame.time_base-start-Fraction(index,rate))>Fraction(1,1000)):
+                        raise ValueError("Use constant frame rate video with continuous timestamps.")
+                    if getattr(frame,"rotation",0) or frame.format.name not in ("yuv420p","yuvj420p"):
+                        raise ValueError("Bake rotation into the picture and use 8-bit 4:2:0 video.")
+                    if index==0:
+                        frame.to_image().save(stage/"start-frame.png")
+                    if index==count-1:
+                        frame.to_image().save(stage/"last-frame.png")
                     yield frame.reformat(format="yuv420p")
-            return media.encode_mp4([], target, size, rate, check, composition=(video.frames, frames()))
+            output = media.encode_mp4([],target,size,rate,check,composition=(count,frames()),edit=edit,
+                                      audio_root=stage,progress=progress)
+            output["source_info"] = meta
+            return output

@@ -21,15 +21,16 @@ from coresome.creator_queue import CreatorQueue
 class Laboratory(CreatorQueue):
     def _enhancement_profile(self):
         return enhancement.Profile("offline", "CPU", 0, self.model, "offline",
-                                   presets=("balanced","fast","high"))
+                                   presets=("balanced","fast","high"), modes=("spatial","motion","combined","restore"),
+                                   restoration=("motion","spatial","combined"))
 
     @contextmanager
     def _enhancement_worker(self, job_id, settings, check):
         enhancement.check_dispatch(settings, self.get_job, self._enhancement_profile())
         mode = settings["enhancement"]["mode"]
         self._operation(job_id, "Loading models for offline CPU review")
-        pins = {"combined":(inference.SPAN,inference.RIFE), "spatial":(inference.SPAN,), "motion":(inference.RIFE,)}
-        yield inference.Engine({pin:self.weights for pin in pins[mode]}, device="cpu", tile=320, check=check)
+        pins = enhancement.weights_for(mode, settings["enhancement"]["restore"])
+        yield inference.Engine({pin:self.weights for pin in pins}, device="cpu", tile=320, check=check)
 
 
 def uid():

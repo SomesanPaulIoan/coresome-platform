@@ -17,11 +17,14 @@ EXPECTED = {"original": (1920,1080,24), "baseline": (3840,2160,16), "motion": (8
             "spatial": (3840,2160,16), "combined": (3840,2160,60)}
 
 
-def inspect(folder):
+def inspect(folder, *, delivery=False):
     receipt = json.loads((ROOT/"docs/evidence/phase25-4/mountain-provenance.json").read_text())
     reference = None
     results = {}
-    for mode, size in EXPECTED.items():
+    expected = dict(EXPECTED)
+    if delivery:
+        expected.update(fullhd=(1920,1080,16),web=(1920,1080,60),mobile=(1280,720,60))
+    for mode, size in expected.items():
         path = folder / (mode+".mp4")
         with path.open("rb") as stream:
             checksum = hashlib.file_digest(stream, "sha256").hexdigest()
@@ -70,4 +73,6 @@ if __name__ == "__main__":
     parser.add_argument("folder", type=Path)
     if not __debug__:
         parser.error("Verification requires assertions")
-    print(json.dumps(inspect(parser.parse_args().folder), indent=2))
+    parser.add_argument("--delivery",action="store_true")
+    args = parser.parse_args()
+    print(json.dumps(inspect(args.folder,delivery=args.delivery), indent=2))

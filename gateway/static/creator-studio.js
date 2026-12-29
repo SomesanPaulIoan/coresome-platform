@@ -699,6 +699,11 @@
         }
         if (job.progress?.throughput) identity.append(node("span",
           job.progress.throughput+" frames/s · "+job.progress.seconds+" s rendered", "note"));
+        if (job.state === "encoding" && !job.cancel_requested && job.progress?.frames_remaining_s) {
+          const left = job.progress.frames_remaining_s;
+          const estimate = left < 60 ? Math.ceil(left/5)*5+" s" : Math.ceil(left/60)+" min";
+          identity.append(node("span", "About "+estimate+" of rendering left at this pace. Final checks follow.", "note"));
+        }
         if (job === primary) {
           const settings = job.settings;
           const name = job.kind === "effect" ? "Sound effect" : job.kind === "music" ? "Instrumental soundtrack" : job.kind === "assembly" ? "Assembling MP4" : job.kind === "ambient" ? "Exporting loop" :

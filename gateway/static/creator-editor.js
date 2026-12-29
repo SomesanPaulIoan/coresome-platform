@@ -11,7 +11,7 @@
   const clone = value => structuredClone(value);
   const clock = seconds => [Math.floor(seconds/60),Math.floor(seconds%60)].map(n=>String(n).padStart(2,"0")).join(":") +
     "." + String(Math.floor(seconds*100)%100).padStart(2,"0");
-  const fileVideo = /\.mp4$/i, fileAudio = /\.(wav|mp3|m4a|flac|ogg|aac|opus)$/i;
+  const fileVideo = /\.(mp4|mov|webm)$/i, fileAudio = /\.(wav|mp3|m4a|flac|ogg|aac|opus)$/i;
   const clamp = (n,low,high) => Math.max(low,Math.min(n,high));
   const timeOf = (clip, tick, fps, rate) => (clip.offset || 0)/rate + (tick - clip.at)/fps * (clip.speed ?? 1);
   function mount({ base, caps, shell, post, get, media, node, button, label, option, action, announce,
@@ -637,10 +637,11 @@
       if (!clipboard) return;
       insert({...clipboard,id:uid(),at:typeof at==="number"?at:tick,dissolve:0});
     }
-    function insert(clip) {
+    function insert(clip, accompanying) {
       edit(d=>{
         if (!sound(clip.track)) for (const old of d.clips) if(old.track===clip.track && old.at>=clip.at) old.at+=clip.duration;
         d.clips.push(clip);
+        if(accompanying)d.clips.push(accompanying);
       });
       if (doc().clips.some(c=>c.id===clip.id)) select(clip.id,true);
     }
@@ -669,7 +670,12 @@
     function add(job, at) {
       remember(job);
       const duration = Math.max(1, Math.round(job.output.frames*fps()/job.output.fps));
-      insert({id:uid(),asset:job.id,track:"video",framing:"contain",at:at??Math.max(0,...doc().clips.filter(c=>c.track==="video").map(end)),duration});
+      const start=at??Math.max(0,...doc().clips.filter(c=>c.track==="video").map(end));
+      const info=job.output.enhancement;
+      const original=info?.original?assets.get(info.original):job;
+      const wav=original?.output.audio_file;
+      insert({id:uid(),asset:job.id,track:"video",framing:"contain",at:start,duration},
+        wav?{id:uid(),track:"audio",file:wav,at:start,duration,offset:Math.round((info?.preview_start||0)*fps()/original.output.fps)}:null);
     }
     function addText(track) {
       insert({id:uid(),track,text:track==="title"?"Your title":"Caption",at:tick,duration:fps()*2,y:track==="title"?50:85});
@@ -1068,17 +1074,56 @@
       });
     });
     const importer = field(library,"Import media","file");
-    importer.accept=".mp4,.jpg,.jpeg,.png,.webp,.mp3,.wav,.m4a,.flac,.ogg,.opus,.aac";
-    importer.onchange=()=>run(importer,async()=>{
-      const file=importer.files[0];if(!file)return;
-      const limit=fileVideo.test(file.name)?128:fileAudio.test(file.name)?32:16;
-      if(file.size>limit*1024**2)throw new Error("Choose a file up to "+limit+" MiB.");
-      const result=await uploadFile(file,({uploaded,total})=>announce("Importing · "+Math.round(uploaded*100/total)+"%"));
-      importer.value="";
-      announce("Imported "+result.entry.name);
-      await refreshMedia();
-      if(fileVideo.test(result.entry.name))await importVideo(result.entry.name);
-    });
+    importer.accept=".mp4,.mov,.webm,.jpg,.jpeg,.png,.webp,.mp3,.wav,.m4a,.flac,.ogg,.opus,.aac";
+    const drop=importer.parentElement;
+    drop.classList.add("studio-drop");
+    make("small",drop,"","Drop a file here or browse. H.264 MP4/MOV or VP8/VP9 WebM · 128 MiB · 2 min · 16, 24, 25 or 30 fps.");
+    const importing=make("progress",library,"");
+    importing.setAttribute("aria-label","Upload progress");
+    let transfer;
+    const abort=command(library,"Cancel upload",()=>transfer?.abort());
+    importing.hidden=abort.hidden=true;
+    function ingest(file) {
+      if(!file||transfer)return;
+      const owner=project();
+      run(importer,async()=>{
+        const limit=fileVideo.test(file.name)?128:fileAudio.test(file.name)?32:16;
+        if(!importer.accept.split(",").some(ext=>file.name.toLowerCase().endsWith(ext)))throw new Error("Choose a supported media file.");
+        if(file.size>limit*1024**2)throw new Error("Choose a file up to "+limit+" MiB.");
+        // The general file manager permits replacement by name. Each video
+        // import is a fresh take and must not overwrite a previous input.
+        if(fileVideo.test(file.name)){
+          const ext=file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
+          const title=file.name.slice(0,-ext.length).replace(/[^a-z0-9. _-]/gi,"_").slice(0,110);
+          file=new File([file],"Take-"+title+"-"+uid()+ext,{type:file.type,lastModified:file.lastModified});
+        }
+        transfer=new AbortController();
+        importing.max=file.size;importing.value=0;
+        importing.hidden=abort.hidden=false;
+        try {
+          const result=await uploadFile(file,({uploaded,total})=>{
+            importing.value=uploaded;announce("Uploading · "+Math.round(uploaded*100/total)+"%");
+          },transfer.signal);
+          abort.hidden=true;
+          announce("Uploaded "+result.entry.name);
+          await refreshMedia();
+          if(fileVideo.test(result.entry.name)) {
+            if(owner.id!==project()?.id)announce("Upload saved in Files. Open the intended project to import it.");
+            else await importVideo(result.entry.name);
+          }
+        } finally {
+          importing.hidden=abort.hidden=true;transfer=null;importer.value="";
+        }
+      });
+    }
+    importer.onchange=()=>ingest(importer.files[0]);
+    drop.ondragover=e=>{e.preventDefault();drop.classList.add("over");};
+    drop.ondragleave=()=>drop.classList.remove("over");
+    drop.ondrop=e=>{
+      e.preventDefault();drop.classList.remove("over");
+      if(e.dataTransfer.files.length!==1)return announce("Drop one file at a time.",true);
+      ingest(e.dataTransfer.files[0]);
+    };
     const search=field(library,"Search media","search");
     const kind=choices(library,"Filter",[["","All media"],["video","Clips"],["export","Exports"],["image","Images"],["audio","Audio"]]);
     const grid=make("div",library,"cut-grid");
@@ -1108,6 +1153,8 @@
           .catch(e=>announce(e.message,true));
       }
     }
+    const displayName=job=>(job.settings.title||job.output.filename)
+      .replace(/^Take-(.+)-[0-9a-f]{8}-[0-9a-f-]{27}(\.(?:mov|webm|mp4))$/i,"$1$2");
     function list() {
       grid.replaceChildren();
       function card(title,category,url,download,filename="") {
@@ -1125,11 +1172,18 @@
       for(const job of [...assets.values()].reverse()) {
         const {output:o,settings:s}=job;
         if(!o?.url||job.kind==="ambient") continue;
-        const box=card(s.title||o.filename,job.kind==="video"||job.kind==="import"?"video":"export",
+        const box=card((o.enhancement?.preview?"Sample · ":"")+displayName(job),job.kind==="video"||job.kind==="import"?"video":"export",
           o.start_frame_url?media(o.start_frame_url):"",media(o.url,true));
         if(!box) continue;
         box.draggable=true;box.ondragstart=e=>e.dataTransfer.setData("application/x-creator-asset",job.id);
-        make("small",box,"",o.width+" × "+o.height+" · "+clock(o.frames/o.fps));
+        make("small",box,"",describe(o)+" · "+clock(o.frames/o.fps));
+        if(o.source_info){
+          const m=o.source_info;
+          const matrix=({1:"BT.709",5:"BT.470 BG",6:"SMPTE 170M"})[m.matrix]||"Matrix unspecified";
+          const range=({1:"limited",2:"full"})[m.color_range]||"range unspecified";
+          make("small",box,"",[m.aspect,m.container.toUpperCase(),m.codec.toUpperCase(),
+            m.audio?m.audio_codec.toUpperCase()+" · "+m.channels+" ch":"Silent",matrix,range].join(" · "));
+        }
         command(box,"Preview",()=>{preview(job);pane("Source");});
         command(box,"Add to timeline",()=>add(job));
         if(active()?.asset&&!o.enhancement?.original)command(box,"Replace selected",()=>edit((d,c)=>{
@@ -1263,6 +1317,7 @@
     const switches=make("div",exports,"delivery-switches");
     const spatial=field(switches,"AI Super Resolution","checkbox");
     const interpolation=field(switches,"AI Frame Interpolation","checkbox");
+    const restore=field(switches,"AI noise reduction","checkbox");
     const modelNote=make("small",exports,"note");
     const quality=choices(exports,"Quality",[]);
     const more=make("details",exports,"");
@@ -1270,6 +1325,9 @@
     const extra=make("div",more,"cut-pair");
     const exportName=field(exports,"Output name");exportName.maxLength=90;more.before(exportName.parentElement);
     const ratio=choices(extra,"Aspect",[["project","Project"],["landscape","16:9"],["vertical","9:16"],["square","1:1"]]);
+    const framing=choices(extra,"Framing",[["contain","Fit · pad edges"],["cover","Fill · crop edges"]]);
+    const previewStart=field(extra,"Preview start (s)","number",0);
+    previewStart.min="0";previewStart.step="0.01";
     const burn=field(more,"Burn in captions","checkbox");burn.checked=true;
     make("small",more,"note","H.264 · 4:2:0 · Stereo AAC at 160 kbps for active audio tracks. Captions include SRT and VTT.");
     const summary=make("div",exports,"delivery-summary");
@@ -1284,6 +1342,9 @@
       const mode=selectedMode;
       const options={resolution:Number(resolution.value),fps:Number(rate.value),preset:ratio.value,quality:quality.value,burn:burn.checked};
       if(mode)Object.assign(options,{mode,profile:profile.id,preview,...(clipSource?{asset:clipSource.id}:{})});
+      if(mode&&restore.checked&&mode!=="restore")options.restore=true;
+      if(clipSource)options.framing=framing.value;
+      if(preview&&clipSource)options.preview_start=clamp(Math.round(+previewStart.value*clipSource.output.fps),0,clipSource.output.frames-1);
       const owner=project();
       run(preview?short:submitExport,async()=>{
         try {
@@ -1308,12 +1369,14 @@
       const specs=[...new Set(samples.map(describe))];
       before.textContent=specs.length>1?specs.length+" source formats":specs[0]||describe(input);
       before.title=specs.join(" · ");
-      const mode=spatial.checked?(interpolation.checked?"combined":"spatial"):interpolation.checked?"motion":"";
-      const names={fast:"Fast",balanced:"Balanced",high:"High Quality",compact:"Compact"};
+      const mode=spatial.checked?(interpolation.checked?"combined":"spatial"):interpolation.checked?"motion":restore.checked?"restore":"";
+      const reduction=restore.checked&&mode!=="restore";
+      const names={fast:"Fast",balanced:"Balanced",high:mode?"Maximum Quality":"High Quality",compact:"Compact"};
       const presets=mode?profile.presets:["high","compact"];
       if(quality.dataset.mode!==mode||!quality.options.length) {
         quality.replaceChildren(...presets.map(key=>option(key,names[key])));
         quality.dataset.mode=mode;
+        if(mode&&presets.includes("balanced"))quality.value="balanced";
       }
       selectedMode=mode;
       const edge=Number(resolution.value)||Math.min(input.width,input.height);
@@ -1323,36 +1386,49 @@
       after.textContent=describe({width:w,height:h,fps:target});
       for(const opt of resolution.options)opt.disabled=+opt.value>1080&&!profile?.resolutions.includes(+opt.value);
       for(const opt of rate.options)opt.disabled=[25,50,60].includes(+opt.value)&&!profile?.rates.includes(+opt.value);
-      const models=[spatial.checked&&profile.models.spatial,interpolation.checked&&profile.models.motion].filter(Boolean).join(" + ");
+      const models=[restore.checked&&profile.models.restore,spatial.checked&&profile.models.spatial,interpolation.checked&&profile.models.motion].filter(Boolean).join(" + ");
       const native=[...new Set(sources.filter(s=>s.native_canvas).map(s=>s.native_canvas.join(" × ")+" at "+s.output.fps+" fps"))];
       modelNote.textContent=[native.length?"Native generation · "+native.join(", "):"",models||"Standard export uses resizing and frame sampling.",
+        !spatial.checked&&samples.some(o=>w*h>o.width*o.height)?"Size changes use standard scaling.":"",
+        restore.checked?"Noise reduction can soften clean textures. Preview a moving section first.":"",
+        interpolation.checked?"Preview fast traffic and time-lapses. Small moving objects can blur or shift.":"",
         !profile?"AI enhancement is not qualified for this workspace.":""].filter(Boolean).join(" ");
       const reason=!seconds?"Add media to the timeline before exporting.":
         clipSource&&!mode?"Choose an enhancement for this clip.":
-        !spatial.checked&&(edge>1080||Math.max(w,h)>2560)?"Enable AI Super Resolution for this size.":
+        !spatial.checked&&(edge>1080||Math.max(w,h)>(mode?1920:2560))?"Enable AI Super Resolution for this size.":
         !interpolation.checked&&target>30?"Enable AI Frame Interpolation for 50 or 60 fps.":
         !mode&&target===25?"Choose a standard frame rate or enable enhancement.":
+        reduction&&!profile.restoration?.includes(mode)?"Turn off noise reduction for this combination.":
+        mode&&Number(rate.value)&&!profile.rates.includes(target)?"Choose an available output frame rate.":
+        mode&&Number(resolution.value)&&!profile.resolutions.includes(edge)?"Choose an available output resolution.":
         mode&&!profile.modes.includes(mode)?"This combination is unavailable on this workspace.":
         mode&&(!samples.length||sources.some(s=>s.output.enhancement||!["video","import"].includes(s.kind)))?"Restore the original takes before enhancing.":
-        mode&&samples.some(o=>o.width*o.height>profile.max_pixels||!profile.inputs.includes(o.fps))?"Use a smaller source or a supported source rate.":
+        mode&&samples.some(o=>o.width*o.height>profile.max_pixels||Math.min(o.width,o.height)<64||Math.max(o.width,o.height)>1920||!profile.inputs.includes(o.fps))?"Use a smaller source or a supported source rate.":
         mode&&(Math.max(w,h)>3840||w*h>3840*2160)?"Choose an aspect ratio that fits inside UHD.":
         interpolation.checked&&!samples.some(o=>target>o.fps)?"Choose a frame rate above the source rate.":
         spatial.checked&&!samples.some(o=>w*h>o.width*o.height)?"Choose a larger resolution for super resolution.":"";
       const long=mode&&seconds>profile.max_seconds;
       short.hidden=!clipSource||seconds<=2;
-      short.disabled=!!reason;
+      const badStart=!short.hidden&&(!Number.isFinite(previewStart.valueAsNumber)||previewStart.valueAsNumber<0||
+        Math.round(previewStart.valueAsNumber*baseRate)>=input.frames);
+      short.disabled=!!reason||badStart;
+      previewStart.setAttribute("aria-invalid",String(badStart));
       submitExport.disabled=!!reason||!!long;
-      warning.textContent=reason||(long?"This profile supports up to "+profile.max_seconds+" seconds. Shorten the edit or preview a clip.":"");
+      warning.textContent=reason||(badStart?"Choose a preview start inside the clip.":long?"This profile supports up to "+profile.max_seconds+" seconds. Shorten the edit or preview a clip.":"");
       const limit=mode?profile.max_mbps[quality.value]:8;
       const budget=deliveryBudget;
       const size=Math.ceil((limit+.16)*seconds/8);
       summary.textContent=clock(seconds)+" · MP4 · "+limit+" Mbps video cap · Allow about "+size+" MB. "+
         (budget?"$"+budget.instance_hourly_usd.toFixed(2)+"/hr. ":"Rate unavailable. ")+
         "Processing and previews use paid READY time. No separate fee.";
+      if(!short.hidden&&!short.disabled) {
+        const sampleSeconds=Math.min(2,(input.frames-Math.round(previewStart.valueAsNumber*baseRate))/baseRate);
+        summary.textContent+=" Sample · "+sampleSeconds.toFixed(2)+" s · allow about "+Math.ceil((limit+.16)*sampleSeconds/8)+" MB.";
+      }
       const revision=++estimateVersion;
       if(mode&&!reason&&!long) {
         const match=queue.jobs.filter(j=>j.state==="completed"&&j.output?.enhancement?.profile===profile.id&&
-          j.output.enhancement.mode===mode&&j.output.enhancement.quality===quality.value&&
+          j.output.enhancement.mode===mode&&!!j.output.enhancement.restore===restore.checked&&j.output.enhancement.quality===quality.value&&
           j.output.width===w&&j.output.height===h&&j.output.fps===target&&
           JSON.stringify(j.output.enhancement.sources.map(describe).sort())===JSON.stringify([...specs].sort())&&
           j.output.enhancement.processing_seconds>0&&j.output.frames>0);
@@ -1371,21 +1447,39 @@
         }
       }
     }
-    for(const input of [resolution,rate,spatial,interpolation,quality,ratio])input.onchange=configure;
+    for(const input of [resolution,rate,spatial,interpolation,quality,ratio,restore,framing])input.onchange=configure;
+    previewStart.oninput=configure;
+    spatial.onchange=()=>{
+      if(!spatial.checked)resolution.value="0";
+      configure();
+    };
+    interpolation.onchange=()=>{
+      if(!interpolation.checked)rate.value="0";
+      configure();
+    };
     function openExport(job) {
       pause();clipSource=job?.output?job:null;profile=queue?.enhancement;
       heading.textContent=clipSource?"Enhance clip":"Export timeline";
       exports.setAttribute("aria-label",heading.textContent);
-      exportName.value=clipSource?((clipSource.settings.title||"Clip")+" · Enhanced").slice(0,90):project().title;
-      ratio.value="project";ratio.disabled=!!clipSource;burn.parentElement.hidden=!!clipSource;
+      exportName.value=clipSource?((displayName(clipSource)||"Clip")+" · Enhanced").slice(0,90):project().title;
+      ratio.value="project";ratio.disabled=false;
+      framing.value="contain";framing.parentElement.hidden=!clipSource;
+      previewStart.parentElement.hidden=!clipSource||clipSource.output.frames<=clipSource.output.fps*2;
+      if(clipSource)previewStart.max=Math.max(0,(clipSource.output.frames-1)/clipSource.output.fps);
+      previewStart.value=0;
+      restore.checked=false;
+      restore.parentElement.hidden=restore.disabled=!(profile?.modes.includes("restore")||profile?.restoration?.length);
+      burn.parentElement.hidden=!!clipSource;
       more.open=false;
       spatial.disabled=!profile?.modes.some(m=>m==="spatial"||m==="combined");
       interpolation.disabled=!profile?.modes.some(m=>m==="motion"||m==="combined");
       spatial.checked=!!clipSource&&!spatial.disabled;
-      interpolation.checked=!!clipSource&&!interpolation.disabled;
+      interpolation.checked=!!clipSource&&!interpolation.disabled&&(!spatial.checked||profile.modes.includes("combined"));
+      quality.replaceChildren();
       resolution.options[0].textContent=clipSource?"Source size":"Project size";
       rate.options[0].textContent=clipSource?"Source rate":"Timeline clock";
-      resolution.value=spatial.checked?"1080":"0";rate.value=interpolation.checked?"60":"0";
+      resolution.value=spatial.checked?String(profile.resolutions.find(n=>n>=1080&&n>Math.min(job.output.width,job.output.height))||profile.resolutions.at(-1)):"0";
+      rate.value=interpolation.checked?String(profile.rates.at(-1)):"0";
       submitExport.textContent=clipSource?"Enhance clip":"Queue MP4";
       configure();exports.showModal();
     }
@@ -1398,12 +1492,36 @@
         return announce("Trim the selected clip to fit this version first.",true);
       edit((d,c)=>{c.asset=job.id;c.offset=offset;});
     }
+    function deliveryReport(box,out) {
+      const data=out.enhancement;
+      if(!data?.metrics)return;
+      const stats=data.metrics;
+      const info=make("details",box,"");
+      make("summary",info,"","Processing details");
+      make("small",info,"",[
+        [stats.source_samples,"source"],[stats.intermediate_frames,"synthesized"],
+        [stats.endpoint_holds,"endpoint holds"],[stats.cut_holds,"cut holds"],
+        [stats.duplicate_holds,"duplicate holds"]
+      ].filter(([value])=>Number.isInteger(value)).map(([value,label])=>value+" "+label).join(" · ")+
+        ". Counts are per video layer. Overlaps can include two pictures.");
+      command(info,"Save processing report",()=>{
+        const report={schema:1,enhancement:data.label,preset:data.quality,models:data.models,sources:data.sources,
+          preview:data.preview,preview_start_frame:data.preview_start,processing_seconds:data.processing_seconds,
+          layer_samples:stats,output:{width:out.width,height:out.height,fps:out.fps,frames:out.frames,
+            bytes:out.bytes,sha256:out.sha256,codec:out.codec,crf:data.crf,max_mbps:data.max_mbps}};
+        const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:"application/json"}));
+        const link=document.createElement("a");
+        link.href=url;link.download="Studio-processing-report.json";link.click();
+        setTimeout(()=>URL.revokeObjectURL(url),30000);
+      });
+    }
     function enhancementActions(box,job) {
       const data=job.output.enhancement;
       if(data) {
         make("small",box,"",data.label+" · "+data.quality+" · "+data.models.map(m=>m.name).join(" + "));
+        deliveryReport(box,job.output);
         if(data.original&&assets.has(data.original)){
-          command(box,"Compare",()=>compare(job));
+          command(box,data.preview?"Compare sample":"Compare",()=>compare(job));
           if(active()?.asset===job.id)command(box,"Restore original",()=>replaceSource(assets.get(data.original)));
           if(active()?.asset===data.original&&!data.preview)command(box,"Use enhanced clip",()=>replaceSource(job));
         }
@@ -1419,7 +1537,7 @@
       const modal=make("dialog",shell,"creator-review compare-video");
       modal.setAttribute("aria-label","Compare versions");
       const top=make("div",modal,"delivery-actions");
-      make("h2",top,"","Compare versions");
+      make("h2",top,"",data.preview?"Compare sample":"Compare versions");
       command(top,"Close",()=>modal.close());
       const pair=make("div",modal,"compare-pair");
       const [left,right]=[source.output,out].map((o,i)=>{
@@ -1433,17 +1551,24 @@
       });
       const tools=make("div",modal,"delivery-actions");
       const limit=(out.frames-1)/out.fps;
+      const offset=(data.preview_start||0)/source.output.fps;
+      const timecode=make("output",tools,"compare-time");
+      const display=t=>{
+        const i=clamp(Math.round(t*out.fps),0,out.frames-1);
+        slider.value=i;
+        timecode.value=clock(i/out.fps)+"  ·  "+(i+1)+" / "+out.frames;
+      };
       let animation;
       function stop(){left.pause();right.pause();play.textContent="Play";cancelAnimationFrame(animation);}
       function seekBoth(time) {
         stop();const t=clamp(time,0,limit);
-        left.currentTime=Math.min(t,(source.output.frames-1)/source.output.fps);
-        right.currentTime=t;slider.value=Math.round(t*out.fps);
+        left.currentTime=Math.min(t+offset,(source.output.frames-1)/source.output.fps);
+        right.currentTime=t;display(t);
       }
       function follow(){
         if(!modal.open)return;
-        slider.value=Math.round(right.currentTime*out.fps);
-        if(Math.abs(left.currentTime-right.currentTime)>1/source.output.fps&&!left.seeking)left.currentTime=right.currentTime;
+        display(right.currentTime);
+        if(Math.abs(left.currentTime-right.currentTime-offset)>1/source.output.fps&&!left.seeking)left.currentTime=right.currentTime+offset;
         if(!right.ended)animation=requestAnimationFrame(follow);
       }
       const play=command(tools,"Play",async()=>{
@@ -1454,7 +1579,7 @@
       },"primary");
       command(tools,"Previous frame",()=>seekBoth((Number(slider.value)-1)/out.fps));
       command(tools,"Next frame",()=>seekBoth((Number(slider.value)+1)/out.fps));
-      const layout=choices(tools,"View",[["pair","Side by side"],["split","Split screen"]]);
+      const layout=choices(tools,"View",[["pair","Side by side"],["split","Split screen"],["before","Original only"],["after","Enhanced only"]]);
       const zoom=choices(tools,"Detail",[[1,"Fit"],[2,"2×"],[4,"4×"]]);
       const divider=field(modal,"Split position","range",50);
       Object.assign(divider,{min:0,max:100,step:1});
@@ -1463,6 +1588,9 @@
       divider.oninput=split;
       layout.onchange=()=>{
         pair.classList.toggle("compare-split",layout.value==="split");
+        pair.classList.toggle("compare-single",["before","after"].includes(layout.value));
+        left.parentElement.parentElement.hidden=layout.value==="after";
+        right.parentElement.parentElement.hidden=layout.value==="before";
         divider.parentElement.hidden=layout.value!=="split";
         split();
       };
@@ -1473,24 +1601,53 @@
           video.style.transformOrigin="50% 50%";
         }
       };
-      // Point anywhere on either pane to move both inspection areas together.
+      let gesture;
+      const pan=(x,y)=>{
+        left.style.transformOrigin=right.style.transformOrigin=clamp(x,0,100)+"% "+clamp(y,0,100)+"%";
+      };
       for(const viewport of pair.querySelectorAll(".compare-viewport")){
-        viewport.onpointermove=viewport.onpointerdown=e=>{
-          if(zoom.value==="1")return;
+        viewport.onpointerdown=e=>{
           const box=viewport.getBoundingClientRect();
-          const x=clamp((e.clientX-box.left)/box.width,0,1)*100;
-          const y=clamp((e.clientY-box.top)/box.height,0,1)*100;
-          left.style.transformOrigin=right.style.transformOrigin=x+"% "+y+"%";
+          const x=(e.clientX-box.left)/box.width*100;
+          const near=layout.value==="split"&&(zoom.value==="1"||Math.abs(x-divider.value)*box.width/100<24);
+          if(!near&&zoom.value==="1")return;
+          viewport.setPointerCapture(e.pointerId);
+          gesture={divider:near,x:e.clientX,y:e.clientY,origin:left.style.transformOrigin.split(" ").map(parseFloat)};
+          viewport.onpointermove(e);
+        };
+        viewport.onlostpointercapture=()=>{gesture=null;};
+        viewport.onpointermove=e=>{
+          const box=viewport.getBoundingClientRect();
+          const x=(e.clientX-box.left)/box.width*100,y=(e.clientY-box.top)/box.height*100;
+          if(gesture?.divider){divider.value=clamp(x,0,100);split();return;}
+          if(zoom.value==="1")return;
+          if(gesture){
+            pan(gesture.origin[0]+(gesture.x-e.clientX)/box.width*100/(zoom.value-1),
+                gesture.origin[1]+(gesture.y-e.clientY)/box.height*100/(zoom.value-1));
+          } else if(e.pointerType==="mouse"&&!e.buttons)pan(x,y);
         };
       }
+      if(document.fullscreenEnabled)command(tools,"Fullscreen",async()=>{
+        try {
+          if(document.fullscreenElement)await document.exitFullscreen();
+          else await pair.requestFullscreen();
+        } catch {feedback.textContent="Fullscreen is unavailable in this browser.";}
+      });
+      modal.onkeydown=e=>{
+        if(e.target.closest("input,select")||e.altKey||e.ctrlKey||e.metaKey)return;
+        if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+          e.preventDefault();seekBoth((+slider.value+(e.key==="ArrowLeft"?-1:1))/out.fps);
+        }else if(e.key===" "&&!e.target.closest("button,a")){e.preventDefault();play.click();}
+      };
       const slider=field(modal,"Output frame","range",0);
       Object.assign(slider,{min:0,max:out.frames-1,step:1});slider.oninput=()=>seekBoth(+slider.value/out.fps);
       const feedback=make("p",modal,"note",data.models.map(m=>m.name).join(" + ")+" · "+data.quality+
         " · "+Number(data.processing_seconds).toFixed(1)+" s processing · "+(out.bytes/1048576).toFixed(2)+" MiB");
-      const download=make("a",modal,"download","Download enhanced MP4");download.href=media(out.url,true);download.download="";
+      const download=make("a",modal,"download",data.preview?"Download sample":"Download enhanced MP4");download.href=media(out.url,true);download.download="";
+      deliveryReport(modal,out);
       right.onended=stop;
       modal.onclose=()=>{stop();for(const video of [left,right]){video.removeAttribute("src");video.load();}modal.remove();};
-      modal.showModal();
+      modal.showModal();seekBoth(0);
     }
     async function budget() {
       try {
