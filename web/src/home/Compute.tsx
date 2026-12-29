@@ -58,7 +58,7 @@ export function DeveloperTour({ full }: { full: boolean }) {
       <div aria-live="polite"><Heading>{demo.heading}</Heading><p>{demo.copy}</p>
         <Link className="home-link" to={demo.link}>{demo.action} <ArrowRight/></Link></div>
       <div className="developer-example"><div>{demo.label}<small>{index<3?"Code example":index===3?"Run summary":"Guide"}</small></div>
-        <pre tabIndex={0} aria-label={demo.label}><code>{demo.code}</code></pre>
+        <pre role="region" tabIndex={0} aria-label={demo.label}><code>{demo.code}</code></pre>
         <p>{demo.result}</p></div>
     </div>
   </section>;

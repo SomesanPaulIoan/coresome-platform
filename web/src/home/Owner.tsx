@@ -31,20 +31,23 @@ function EarlyAdmin({report}:{report:boolean}) {
   const [message,tell] = useState("");
   const [error,warn] = useState("");
   const [busy,wait] = useState(false);
+  const [refreshing,refresh]=useState(false);
   const seq=useRef(0);
   function open(r?:Lead) {select(r?.id??"");note(r?.notes??"");choose("");ask("");}
   async function load(id="") {
     const run=++seq.current;
+    refresh(true);
     try {
       const result=await api<Overview>(leads+"/search",{method:"POST",body:{...query,offset:String(query.offset)}});
       if (run!==seq.current) return;
       setData(result);open(result.requests.find(r=>r.id===id)??result.requests[0]);warn("");
     } catch (e) {if(run===seq.current) warn(errorText(e));}
+    finally {if(run===seq.current) refresh(false);}
   }
   useEffect(()=>{void load();return ()=>{seq.current++;};},[query]);
   const current=data?.requests.find(r=>r.id===selected);
   async function change(action:string) {
-    if(!current||busy) return;
+    if(!current||busy||refreshing) return;
     if(["invited","approved","withdrawn","delete","declined"].includes(action)&&confirm!==action){ask(action);return;}
     wait(true);warn("");tell("");
     try {
@@ -65,7 +68,7 @@ function EarlyAdmin({report}:{report:boolean}) {
         {data.events.map(e=><p key={e.channel+e.event}>{e.event} · {e.channel||"direct"} · {e.hits}</p>)}</> :
       <p>Optional measurement is off. No visitor tracking or campaign cookies are active.</p>}</Card></div>;
   const r=current;
-  return <div className="discovery-admin">
+  return <fieldset className="discovery-admin" aria-label="Early access requests" disabled={busy||refreshing} aria-busy={busy||refreshing}>
     <Card><div className="owner-actions">{Object.entries(statusNames).map(([v,label])=><span key={v}>{label} <strong>{data.totals[v]??0}</strong></span>)}</div>
       <form className="owner-actions" onSubmit={e=>{e.preventDefault();filter({...query,q:draft,offset:0});}}>
         <input aria-label="Search requests" maxLength={100} placeholder="Name, company or email" value={draft} onChange={e=>setDraft(e.target.value)}/>
@@ -75,7 +78,7 @@ function EarlyAdmin({report}:{report:boolean}) {
       </form></Card>
     {error&&<Notice tone="danger">{error}</Notice>}{message&&<p role="status">{message}</p>}
     <div className="owner-columns"><Card>
-      <h2>{data.count} requests</h2>
+      <h2>{data.count} {data.count===1?"request":"requests"}</h2>
       {data.requests.map(i=><button className="owner-item" key={i.id} aria-pressed={i.id===selected} onClick={()=>{open(i);tell("");warn("");}}>
         <strong>{i.name||"Details removed"}</strong>{i.email}<small>{statusNames[i.state]} · {new Date(i.created_at*1000).toISOString().slice(0,10)}</small></button>)}
       <div className="owner-actions">{query.offset>0&&<Button onClick={()=>filter({...query,offset:query.offset-50})}>Previous</Button>}
@@ -104,7 +107,7 @@ function EarlyAdmin({report}:{report:boolean}) {
         <div className="owner-actions"><Button disabled={busy} onClick={()=>change(confirm)}>Confirm action</Button><Button variant="secondary" onClick={()=>ask("")}>Cancel</Button></div>
       </div>}
     </Card>}</div>
-  </div>;
+  </fieldset>;
 }
 
 type Book = {projects:{project:Project;revision:number;live:boolean}[];media:Record<string,Project>;categories:string[];products:string[];limits:Record<string,number>};
@@ -136,7 +139,7 @@ function GalleryAdmin() {
     }catch(e){warn(errorText(e));}finally{wait(false);}
   }
   const live=data.projects.some(item=>item.project.slug===p.slug && item.live);
-  return <div className="discovery-admin"><div className="owner-columns"><Card>
+  return <fieldset className="discovery-admin" aria-label="Showcase editor" disabled={busy} aria-busy={busy}><div className="owner-columns"><Card>
     <Button onClick={()=>open()}>New project</Button>
     {data.projects.map(item=><button className="owner-item" key={item.project.slug} aria-pressed={p.slug===item.project.slug}
       onClick={()=>open(item.project,item.revision)}><strong>{item.project.title}</strong><small>{item.live?"Published":"Private"} · {item.project.category}</small></button>)}
@@ -158,7 +161,7 @@ function GalleryAdmin() {
     <label className="owner-rights"><input type="checkbox" checked={rights} disabled={!saved} onChange={e=>attest(e.target.checked)}/>I verified the measurements, provenance, publication rights and public copy.</label>
     <Button disabled={busy||!rights||!saved} onClick={()=>send("publish")}>Publish project</Button>
     {error&&<Notice tone="danger">{error}</Notice>}<p role="status">{message}</p>
-  </Card></div></div>;
+  </Card></div></fieldset>;
 }
 export default function Owner({tab}:{tab:string}) {
   return tab==="showcase"?<GalleryAdmin/>:<EarlyAdmin report={tab==="conversions"}/>;

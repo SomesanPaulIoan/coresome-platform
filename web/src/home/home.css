@@ -96,9 +96,17 @@
 }
 .home-hero .home-width { min-height: clamp(555px, 42vw, 730px); display: flex; position: relative; align-items: center; }
 .hero-copy { padding-block: 86px; }
+/* Keep the title on two lines while the local display font is loading. */
+@font-face {
+  font-family: "Hero fallback";
+  src: local("Arial"), local("Liberation Sans"), local("DejaVu Sans");
+  font-weight: 100 900;
+  size-adjust: 98%;
+}
+.hero-copy { --display: "Plus Jakarta Sans", "Hero fallback", sans-serif; }
 .hero-copy h1 { font: 620 clamp(3.55rem, 5.35vw, 5.9rem)/1.075 var(--display); letter-spacing: -.05em; word-spacing: .055em; }
 .hero-copy h1 span { color: #438dff; }
-.hero-copy h1 + p { max-width: 46ch; font-size: clamp(1.05rem, 1.33vw, 1.3rem); color: #d3deec; margin-top: 26px; }
+.hero-copy h1 + p { max-width: 29.25em; font-family: Inter, "Hero fallback", sans-serif; font-size: clamp(1.05rem, 1.33vw, 1.3rem); color: #d3deec; margin-top: 26px; }
 .hero-watch, .home-play, .studio-preview > span { display: flex; align-items: center; }
 .hero-watch { position: absolute; bottom: 42px; right: 0; gap: 16px; text-align: left; }
 .home-play {
@@ -364,6 +372,8 @@ html:has(.home-player[open]) { overflow: hidden; }
 .home .motion-toggle:hover { background:#091b36; }
 .hero-copy { padding-block:74px; }
 .hero-price { display:flex; flex-wrap:wrap; gap:5px 16px; margin-top:17px; color:#d5dfeb; font-size:.85rem; min-height:22px; }
+.hero-price a:first-child { min-width:min(100%,23.5em); }
+@media (max-width: 520px) { .hero-price { flex-direction:column; align-items:start; } }
 .hero-price a:last-child { display:inline-flex; gap:3px; align-items:center; color:#a3cbff; }
 .hero-price a:hover { text-decoration:underline; text-underline-offset:4px; }
 .hero-watch { color:white; }
