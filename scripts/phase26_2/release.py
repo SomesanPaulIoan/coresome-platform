@@ -14,9 +14,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from scripts.phase24.deploy import check_health, site, workspace
 
-PREVIOUS = "discovery-web-fed536fa0987"
-ENTRY = "web/dist/assets/index-CO-VQHh7.js"
-DIGEST = "afec5df058867576db6b29f369ab421c32522f4ba56fc232198c6fa5c4c706a8"
+PREVIOUS = "refinement-web-b63a3864cf80"
+ENTRY = "web/dist/assets/index-BzAwdVEu.js"
+DIGEST = "077978cf3caaa5c42ba740f400d66e21767f56461d93369eba4355eec43852f2"
 ORIGIN = "https://coresome.eu"
 
 
