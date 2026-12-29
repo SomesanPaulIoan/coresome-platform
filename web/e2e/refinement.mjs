@@ -10,15 +10,16 @@ const browser = await chromium.launch({channel:"chrome",args:["--disable-gpu"]})
 const results = { packages:[], interests:[], scans:[], shareLinks:0, errors:[] };
 try {
   const page = await browser.newPage({ reducedMotion:"reduce",viewport:{width:1440,height:960} });
-  page.setDefaultTimeout(10000);
+  page.setDefaultTimeout(15000);
   page.on("pageerror", e=>results.errors.push(e.name));
   page.on("request", r=>{
     if (r.url().endsWith("/interaction") || (r.method()==="POST" && r.url().includes("/early-access"))) results.errors.push("Unexpected write");
   });
   const visit = async path=>{
-    const response=await page.goto(new URL(path,base).href,{waitUntil:"networkidle"});
+    const response=await page.goto(new URL(path,base).href,{waitUntil:"domcontentloaded"});
     assert.equal(response.status(),200,path);
     await page.locator("main h1").first().waitFor();
+    await page.evaluate(()=>document.fonts.ready);
   };
   const get=async path=>(await page.request.get(new URL("/api/v1/public/"+path,base).href)).json();
   const screenshot=async name=>{if(out) await page.screenshot({path:out+"/"+name+".png",fullPage:true});};
@@ -29,6 +30,22 @@ try {
     assert.deepEqual(issues,[],name);
     results.scans.push(name);
   };
+  if(base.hostname==="127.0.0.1"){
+    const mobile=await browser.newPage({viewport:{width:412,height:823},deviceScaleFactor:1.75,isMobile:true});
+    let releaseFonts;
+    const ready=new Promise(resolve=>{releaseFonts=resolve;});
+    await mobile.route("**/*.woff2",async route=>{await ready;await route.continue();});
+    await mobile.goto(new URL("/gpu-cloud",base).href,{waitUntil:"domcontentloaded"});
+    const rates=mobile.locator(".home-rates");
+    await rates.getByText("RTX 5080",{exact:true}).waitFor();
+    const before=(await rates.boundingBox()).y;
+    releaseFonts();
+    await mobile.evaluate(()=>document.fonts.ready);
+    const after=(await rates.boundingBox()).y;
+    assert(Math.abs(after-before)<3,"Price list jumped while loading fonts");
+    results.rateTableShiftPx=Math.abs(after-before);
+    await mobile.close();
+  }
   const pricing=await get("pricing"), studio=await get("models?view=studio");
   const wan=studio.models.find(m=>m.id==="comfyui-video-wan22-t2v-a14b-fp8");
   assert.equal(wan.qualification_state,"qualified");
@@ -43,6 +60,7 @@ try {
     for(const path of ["/","/gpu-cloud"]){
       await visit(path);
       const card=page.locator(".multi-examples>div").filter({hasText:count+" × "+model});
+      await card.locator("b").filter({hasText:"$"+c.hourly_usd.toFixed(2)}).waitFor();
       const text=await card.innerText();
       assert(text.includes("$"+c.hourly_usd.toFixed(2)));
       assert(text.includes(vram+" GiB per GPU · "+vram*count+" GiB distributed VRAM"));
@@ -56,6 +74,7 @@ try {
   await visit("/gpu-cloud");
   for (const el of await page.locator(".result-grid summary").all()) {await el.focus();await page.keyboard.press("Enter");}
   assert.equal(await page.locator(".result-grid details[open]").count(),3);
+  await page.locator(".multi-examples b").filter({hasText:"$"}).nth(1).waitFor();
   await scan("expanded benchmarks");
   await screenshot("gpu-cloud-settings");
   for (const [path,interest] of [["/apps",""],["/apps/video","video"],["/apps/image","image"],["/apps/llm","inference"],
