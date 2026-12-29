@@ -8,7 +8,7 @@ Coresome is a production-oriented GPU compute platform operated directly by its 
 
 ## Founding Beta qualification
 
-[Release and limitations](docs/PHASE_24_3_FINAL_COMMERCIAL_ACTIVATION_REPORT.md) · [Hardware packages and rates](docs/CORESOME_FINAL_COMMERCIAL_CAPABILITIES.md) · [Requirement ledger](docs/CORESOME_MASTER_REQUIREMENTS_CLOSURE.md) · [Authenticated acceptance](docs/CORESOME_SECURITY_AND_PRODUCTION_ACCEPTANCE.md)
+[Releases and limitations](docs/DOCUMENTATION_INDEX.md#founding-beta-releases) · [Hardware packages and rates](docs/CORESOME_FINAL_COMMERCIAL_CAPABILITIES.md) · [Requirement ledger](docs/CORESOME_MASTER_REQUIREMENTS_CLOSURE.md) · [Authenticated acceptance](docs/CORESOME_SECURITY_AND_PRODUCTION_ACCEPTANCE.md)
 
 The [instance Inference API](docs/INSTANCE_INFERENCE_API.md) and [Creator project transfers](docs/PRODUCT_QUALIFICATION.md#portability-boundaries) are live for the explicitly enrolled Founding Beta cohort on eligible new instances. Check the controls in your instance. A retained workspace can have an older runtime. Use **Continuous shot** on 832×480 with four RTX 4090s for 49, 81 or 121 frames. The native 720p option supports 49 frames.
 

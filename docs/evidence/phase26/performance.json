@@ -1,0 +1,228 @@
+{
+  "mobile": {
+    "before": {
+      "runs": [
+        {
+          "performance": 91,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100,
+          "first-contentful-paint": 1601.773,
+          "largest-contentful-paint": 3318.773,
+          "total-blocking-time": 69,
+          "cumulative-layout-shift": 0.01242,
+          "total-byte-weight": 494146
+        },
+        {
+          "performance": 91,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100,
+          "first-contentful-paint": 1515.283,
+          "largest-contentful-paint": 3315.283,
+          "total-blocking-time": 74,
+          "cumulative-layout-shift": 0.00814,
+          "total-byte-weight": 494147
+        },
+        {
+          "performance": 97,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100,
+          "first-contentful-paint": 1641.357,
+          "largest-contentful-paint": 2391.357,
+          "total-blocking-time": 91,
+          "cumulative-layout-shift": 0.00814,
+          "total-byte-weight": 494139
+        }
+      ],
+      "median": {
+        "performance": 91,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "first-contentful-paint": 1601.773,
+        "largest-contentful-paint": 3315.283,
+        "total-blocking-time": 74,
+        "cumulative-layout-shift": 0.00814,
+        "total-byte-weight": 494146
+      }
+    },
+    "after": {
+      "runs": [
+        {
+          "performance": 97,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100,
+          "first-contentful-paint": 1958.217,
+          "largest-contentful-paint": 2258.217,
+          "total-blocking-time": 75,
+          "cumulative-layout-shift": 0,
+          "total-byte-weight": 318771
+        },
+        {
+          "performance": 97,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100,
+          "first-contentful-paint": 1966.236,
+          "largest-contentful-paint": 2191.236,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0,
+          "total-byte-weight": 318748
+        },
+        {
+          "performance": 97,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100,
+          "first-contentful-paint": 1971.8,
+          "largest-contentful-paint": 2196.8,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0,
+          "total-byte-weight": 318730
+        }
+      ],
+      "median": {
+        "performance": 97,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "first-contentful-paint": 1966.236,
+        "largest-contentful-paint": 2196.8,
+        "total-blocking-time": 0,
+        "cumulative-layout-shift": 0,
+        "total-byte-weight": 318748
+      }
+    }
+  },
+  "desktop": {
+    "before": {
+      "runs": [
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100,
+          "first-contentful-paint": 438.976,
+          "largest-contentful-paint": 638.976,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.01714,
+          "total-byte-weight": 494130
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100,
+          "first-contentful-paint": 411.989,
+          "largest-contentful-paint": 651.989,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.01714,
+          "total-byte-weight": 494128
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100,
+          "first-contentful-paint": 415.305,
+          "largest-contentful-paint": 655.305,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.02036,
+          "total-byte-weight": 494130
+        }
+      ],
+      "median": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "first-contentful-paint": 415.305,
+        "largest-contentful-paint": 651.989,
+        "total-blocking-time": 0,
+        "cumulative-layout-shift": 0.01714,
+        "total-byte-weight": 494130
+      }
+    },
+    "after": {
+      "runs": [
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100,
+          "first-contentful-paint": 421.498,
+          "largest-contentful-paint": 461.498,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.01479,
+          "total-byte-weight": 485813
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100,
+          "first-contentful-paint": 413.149,
+          "largest-contentful-paint": 453.149,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.01479,
+          "total-byte-weight": 485790
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100,
+          "first-contentful-paint": 414.4695,
+          "largest-contentful-paint": 454.4695,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.01479,
+          "total-byte-weight": 485799
+        }
+      ],
+      "median": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "first-contentful-paint": 414.4695,
+        "largest-contentful-paint": 454.4695,
+        "total-blocking-time": 0,
+        "cumulative-layout-shift": 0.01479,
+        "total-byte-weight": 485799
+      }
+    }
+  },
+  "labThemeInteractions": {
+    "before": [
+      {
+        "width": 390,
+        "LCP": 472,
+        "CLS": 0.002394248465611734,
+        "INP": 24
+      },
+      {
+        "width": 1440,
+        "LCP": 408,
+        "CLS": 0.015436300269860792,
+        "INP": 48
+      }
+    ],
+    "after": [
+      {
+        "width": 390,
+        "LCP": 496,
+        "CLS": 0.03913357236451078,
+        "INP": 40
+      },
+      {
+        "width": 1440,
+        "LCP": 500,
+        "CLS": 0.014266767399791828,
+        "INP": 64
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "gpuCloudAvailability": true,
+  "studioPublicRateLabels": [
+    "From $0.20/hr",
+    "From $1.35/hr"
+  ],
+  "touchNavigation": true,
+  "invitationPrefillAndFragmentCleared": true,
+  "unmuteAndCaptions": true,
+  "errors": []
+}

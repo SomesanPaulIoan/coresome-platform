@@ -30,6 +30,12 @@ Read these first:
 7. [Engineering handbook](internal/ENGINEERING_HANDBOOK.md) and [operations index](internal/OPERATIONS_INDEX.md) — maintenance and deployment.
 8. [Documentation modernization report](DOCUMENTATION_MODERNIZATION_REPORT_2026-12-25.md) — current repository rewrite, validation and static deployment evidence.
 
+## Founding Beta releases
+
+- [Public homepage and installed fleet](PHASE_26_HOMEPAGE_RELEASE.md) covers the hardware audit, media provenance, browser checks, performance and static rollback.
+- [Creator Studio continuation and export](PHASE_25_4_CREATOR_STUDIO_REPORT.md) records measured production workflows and model boundaries.
+- [Commercial activation and limitations](PHASE_24_3_FINAL_COMMERCIAL_ACTIVATION_REPORT.md) records the approved customer scope and qualification results.
+
 ## Public documentation portal
 
 The public inventory is defined by `web/src/docs/manifest.json` and built by `scripts/docs/build_docs.py`. Live routes are under [coresome.eu/docs](https://coresome.eu/docs).

@@ -1,0 +1,283 @@
+[
+  {
+    "node": 1,
+    "installed": {
+      "gpus": [
+        {
+          "model": "RTX 4080",
+          "count": 1,
+          "vramGiB": 16
+        },
+        {
+          "model": "RTX 4080 SUPER",
+          "count": 3,
+          "vramGiB": 16
+        }
+      ],
+      "cpu": "Intel Core i9-10980XE",
+      "cores": 18,
+      "threads": 36,
+      "ramGiB": 128,
+      "nvmeBytes": 2000398934016,
+      "workload": "Image generation"
+    },
+    "osMemTotalKiB": 131569212,
+    "driverMiB_counts": {
+      "16376": 4
+    },
+    "workspaceFilesystemBytes": 1964618686464,
+    "physicalAndSchedulerUUIDsMatched": true,
+    "originalMiningContainersRetained": 4,
+    "before": {
+      "commercialEligible": 4,
+      "mining": 4,
+      "claimed": 0,
+      "temperature_c": [
+        71.0,
+        75.0
+      ],
+      "power_limit_w": [
+        245.0,
+        320.0
+      ],
+      "accepted_shares": [
+        9321,
+        9575
+      ],
+      "hashrate_hs": [
+        196530000000000.0,
+        220720000000000.0
+      ],
+      "pcieRead": true
+    },
+    "after": {
+      "commercialEligible": 4,
+      "mining": 4,
+      "claimed": 0,
+      "temperature_c": [
+        71.0,
+        75.0
+      ],
+      "power_limit_w": [
+        245.0,
+        320.0
+      ],
+      "accepted_shares": [
+        9328,
+        9580
+      ],
+      "hashrate_hs": [
+        196740000000000.0,
+        221840000000000.0
+      ],
+      "pcieRead": true
+    }
+  },
+  {
+    "node": 2,
+    "installed": {
+      "gpus": [
+        {
+          "model": "RTX 4090",
+          "count": 5,
+          "vramGiB": 24
+        }
+      ],
+      "cpu": "AMD EPYC 7402P",
+      "cores": 24,
+      "threads": 48,
+      "ramGiB": 128,
+      "nvmeBytes": 2000398934016,
+      "workload": "Creator Studio Pro"
+    },
+    "osMemTotalKiB": 131746564,
+    "driverMiB_counts": {
+      "24564": 5
+    },
+    "workspaceFilesystemBytes": 1965172678656,
+    "physicalAndSchedulerUUIDsMatched": true,
+    "originalMiningContainersRetained": 5,
+    "before": {
+      "commercialEligible": 4,
+      "mining": 5,
+      "claimed": 0,
+      "temperature_c": [
+        63.0,
+        74.0
+      ],
+      "power_limit_w": [
+        235.0,
+        320.0
+      ],
+      "accepted_shares": [
+        8496,
+        9268
+      ],
+      "hashrate_hs": [
+        239470000000000.0,
+        310390000000000.0
+      ],
+      "pcieRead": true
+    },
+    "after": {
+      "commercialEligible": 4,
+      "mining": 5,
+      "claimed": 0,
+      "temperature_c": [
+        62.0,
+        74.0
+      ],
+      "power_limit_w": [
+        235.0,
+        320.0
+      ],
+      "accepted_shares": [
+        8510,
+        9274
+      ],
+      "hashrate_hs": [
+        241280000000000.0,
+        310440000000000.0
+      ],
+      "pcieRead": true
+    }
+  },
+  {
+    "node": 3,
+    "installed": {
+      "gpus": [
+        {
+          "model": "RTX 5080",
+          "count": 6,
+          "vramGiB": 16
+        }
+      ],
+      "cpu": "AMD EPYC 7402",
+      "cores": 24,
+      "threads": 48,
+      "ramGiB": 128,
+      "nvmeBytes": 2048408248320,
+      "workload": "Video generation"
+    },
+    "osMemTotalKiB": 131852904,
+    "driverMiB_counts": {
+      "16303": 6
+    },
+    "workspaceFilesystemBytes": 2001018478592,
+    "physicalAndSchedulerUUIDsMatched": true,
+    "originalMiningContainersRetained": 6,
+    "before": {
+      "commercialEligible": 6,
+      "mining": 6,
+      "claimed": 0,
+      "temperature_c": [
+        69.0,
+        78.0
+      ],
+      "power_limit_w": [
+        252.0,
+        320.0
+      ],
+      "accepted_shares": [
+        8919,
+        9357
+      ],
+      "hashrate_hs": [
+        214990000000000.0,
+        232200000000000.0
+      ],
+      "pcieRead": true
+    },
+    "after": {
+      "commercialEligible": 6,
+      "mining": 6,
+      "claimed": 0,
+      "temperature_c": [
+        70.0,
+        78.0
+      ],
+      "power_limit_w": [
+        252.0,
+        320.0
+      ],
+      "accepted_shares": [
+        8924,
+        9363
+      ],
+      "hashrate_hs": [
+        214610000000000.0,
+        232150000000000.0
+      ],
+      "pcieRead": true
+    }
+  },
+  {
+    "node": 4,
+    "installed": {
+      "gpus": [
+        {
+          "model": "RTX 5080",
+          "count": 5,
+          "vramGiB": 16
+        }
+      ],
+      "cpu": "AMD EPYC 7402",
+      "cores": 24,
+      "threads": 48,
+      "ramGiB": 128,
+      "nvmeBytes": 2048408248320,
+      "workload": "CUDA development"
+    },
+    "osMemTotalKiB": 131853080,
+    "driverMiB_counts": {
+      "16303": 5
+    },
+    "workspaceFilesystemBytes": 2013991550976,
+    "physicalAndSchedulerUUIDsMatched": true,
+    "originalMiningContainersRetained": 5,
+    "before": {
+      "commercialEligible": 5,
+      "mining": 5,
+      "claimed": 0,
+      "temperature_c": [
+        68.0,
+        73.0
+      ],
+      "power_limit_w": [
+        310.0,
+        320.0
+      ],
+      "accepted_shares": [
+        9293,
+        9701
+      ],
+      "hashrate_hs": [
+        227710000000000.0,
+        237380000000000.0
+      ],
+      "pcieRead": true
+    },
+    "after": {
+      "commercialEligible": 5,
+      "mining": 5,
+      "claimed": 0,
+      "temperature_c": [
+        68.0,
+        73.0
+      ],
+      "power_limit_w": [
+        310.0,
+        320.0
+      ],
+      "accepted_shares": [
+        9297,
+        9703
+      ],
+      "hashrate_hs": [
+        227730000000000.0,
+        237460000000000.0
+      ],
+      "pcieRead": true
+    }
+  }
+]
