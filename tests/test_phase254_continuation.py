@@ -49,18 +49,58 @@ class Handoff(unittest.TestCase):
         self.assertEqual(job["settings"]["fit"],"fit")
         self.assertEqual(self.q.project(self.project["id"])["timeline"],self.project["timeline"])
 
+    def test_conditioned_intent_cannot_dispatch_text_even_after_reload(self):
+        for model in (caps.A14B, caps.WAN):
+            with self.assertRaisesRegex(ValueError, "exactly one"):
+                self.q.submit(dict(request_id=uid(), prompt="Glide", renderer=model, conditioning_required=True,
+                                   aspect="16:9", length=49))
+        for settings in (dict(renderer=caps.WAN, conditioning_required=True),
+                         dict(renderer=caps.WAN, handoff={"point":"last"}),
+                         dict(renderer=caps.A14B, continue_from=self.source["id"]),
+                         dict(renderer=caps.A14B, reference=uid())):
+            with self.assertRaisesRegex(ValueError, "reference"):
+                self.q._generate(dict(id=uid(),settings=settings), None)
+
+    def test_import_never_claims_original_generation_resolution(self):
+        job=self.q.submit(dict(self.body, conditioning_required=True))
+        self.assertTrue(job["settings"]["conditioning_required"])
+        settings = job["settings"]
+        self.q._handoff(dict(self.source, kind="import"),settings,self.body["handoff"],None,None)
+        self.assertIsNone(settings["handoff"]["source_native"])
+        self.assertEqual(settings["handoff"]["source_media"],[1280,720])
+
+    def test_portable_generation_keeps_trusted_native_dimensions(self):
+        src=dict(kind="import",state="completed",settings=dict(width=832,height=468),
+                 output=dict(width=832,height=468,fps=16,frames=49,start_frame_url="first",last_frame_url="last"),
+                 original_settings=dict(width=832,height=480,aspect="16:9"))
+        self.assertEqual(self.q._asset_summary(src)["native_canvas"],[832,480])
+        settings=caps.studio_resolution(dict(aspect="16:9",length=49),creator_wan_i2v.MODEL)
+        self.q._handoff(src,settings,dict(point="last",index=48),None,None)
+        self.assertFalse(settings["handoff"]["converted"])
+        del src["output"]["last_frame_url"]
+        self.assertIsNone(self.q._native_canvas(src))
+
     def test_all_qualified_presets_and_durations(self):
-        for scope in caps.PRO_WORKSPACES:
-            for renderer in (scope.renderer, creator_wan_i2v.MODEL, caps.WAN):
-                profile = caps.model_controls(scope.renderer, renderer)
+        for scope in (*caps.PRO_WORKSPACES, *caps.ESSENTIAL_16, caps.ESSENTIAL_4090):
+            device = scope.gpu if scope in caps.ESSENTIAL_16 else None
+            def cases(renderer):
+                profile = caps.model_controls(scope.renderer,renderer,device=device)
                 for preset in profile["presets"]:
-                    for length in next(x["frames"] for x in profile["native_sizes"] if x["size"]==preset["native"]):
-                        old=caps.studio_resolution(dict(aspect=preset["id"],length=length),renderer)
-                        src=dict(kind="video",state="completed",settings=old,output=dict(
-                            width=old["output_width"],height=old["output_height"],fps=old["fps"],frames=length))
-                        for target in (creator_wan_i2v.MODEL,caps.WAN):
-                            settings=caps.studio_resolution(dict(aspect="16:9",length=49),target)
-                            spec=dict(point="last",index=length-1)
+                    row = next(x for x in profile["native_sizes"] if x["size"]==preset["native"])
+                    for count in row["frames"]:
+                        yield caps.studio_resolution(dict(aspect=preset["id"],length=count),renderer,device=device)
+
+            models=(scope.renderer, *caps.SWITCHING_RELEASES.get(scope, ()))
+            for renderer in models:
+                for old in cases(renderer):
+                    count=old["length"]
+                    src=dict(kind="video",state="completed",settings=old,output=dict(
+                        width=old["output_width"],height=old["output_height"],fps=old["fps"],frames=count))
+                    for target in models:
+                        if not caps.model_controls(scope.renderer,target,device=device)["image_conditioning"]:
+                            continue
+                        for settings in cases(target):
+                            spec=dict(point="last",index=count-1)
                             convert=any(old[k]!=settings[k] for k in ("width","height","output_width","output_height"))
                             if convert:
                                 with self.assertRaises(Conflict):

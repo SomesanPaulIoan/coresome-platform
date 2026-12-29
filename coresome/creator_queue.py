@@ -472,6 +472,10 @@ class CreatorQueue:
             settings = self._settings(body)
             source_id = body.get("continue_from")
             handoff = body.get("handoff")
+            if body.get("conditioning_required"):
+                if bool(source_id) == bool(settings.get("reference")):
+                    raise ValueError("Choose exactly one source frame or image to continue this shot.")
+                settings["conditioning_required"] = True
             if handoff is not None and (not isinstance(handoff, dict) or not source_id or settings["reference"]):
                 raise ValueError("A continuation needs one completed source clip and a conditioned model.")
             if body.get("framing") == "contain":
@@ -509,10 +513,26 @@ class CreatorQueue:
         return job
 
     @staticmethod
+    def _native_canvas(job):
+        # A plain MP4 has no verifiable model canvas. A portable Studio
+        # source can carry its generation settings and original endpoints.
+        if job["kind"] == "video":
+            data = job["settings"]
+        elif job["kind"] == "import":
+            data = job.get("original_settings") or {}
+            out = job.get("output") or {}
+            if not (data.get("aspect") and out.get("start_frame_url") and out.get("last_frame_url")):
+                return None
+        else:
+            return None
+        size = [data.get("width"), data.get("height")]
+        return size if all(type(n) is int and 0 < n <= 8192 for n in size) else None
+
+    @staticmethod
     def _handoff(source, settings, spec, anchor, clock):
         if source["kind"] not in ("video", "import") or source["state"] != "completed":
             raise Conflict("Wait for the source video to finish.")
-        output, original = source["output"], source["settings"]
+        output = source["output"]
         index, point = spec.get("index"), spec.get("point")
         if type(index) is not int or not 0 <= index < output["frames"] or point not in ("first", "last", "playhead"):
             raise ValueError("Choose a visible frame from this clip.")
@@ -528,11 +548,11 @@ class CreatorQueue:
             settings["anchor_edit"] = {key: anchor[key] for key in ("asset", "offset", "duration", "speed")}
         elif point != "playhead" and index != (0 if point == "first" else output["frames"] - 1):
             raise Conflict("Select the timeline clip to use a trimmed reference.")
-        native = [original.get(k, output[k]) for k in ("width", "height")]
+        native = CreatorQueue._native_canvas(source)
         target = [settings["width"], settings["height"]]
         visible = [output["width"], output["height"]]
         destination = [settings["output_width"], settings["output_height"]]
-        convert = native != target or visible != destination
+        convert = (native or visible) != target or visible != destination
         if convert and spec.get("convert") is not True:
             raise Conflict("Confirm Fit entire frame to adapt a copy to the selected resolution. The original stays unchanged.")
         settings.update(handoff=dict(index=index, point=point, source_native=native, source_media=visible,
@@ -613,6 +633,7 @@ class CreatorQueue:
                 )"""):
                 job = json.loads(row["data"])
                 job["position"] = pending.get(job["id"])
+                job["native_canvas"] = self._native_canvas(job)
                 observations = samples.get(self._sample_key(job["settings"]), [])
                 if job["kind"] == "video" and job["settings"].get("renderer", self.model) == self.model:
                     benchmark = self.benchmarks.get(self._sample_key(job["settings"]))
@@ -908,9 +929,10 @@ class CreatorQueue:
 
     @staticmethod
     def _asset_summary(job):
-        return {**{k: job.get(k) for k in ("id", "kind", "state", "output", "started_at", "finished_at")},
+        return {"native_canvas": CreatorQueue._native_canvas(job),
+                **{k: job.get(k) for k in ("id", "kind", "state", "output", "started_at", "finished_at")},
                 "settings": {key: job["settings"].get(key) for key in
-                             ("title", "prompt", "seed", "renderer", "aspect", "width", "height", "length", "steps", "project_id",
+                             ("title", "prompt", "negative_prompt", "seed", "renderer", "aspect", "width", "height", "length", "steps", "project_id",
                               "seconds", "intensity", "revision")}}
 
     def audio_waveform(self, name):
@@ -1212,7 +1234,7 @@ class CreatorQueue:
 
     def _extension_plan(self, body):
         if not self.image_conditioning:
-            raise ValueError("This video profile cannot continue from a frame. Choose an image-to-video profile in Apps.")
+            raise ValueError("Use Continue this shot on a timeline clip and choose a compatible image-conditioned model.")
         source = self._get(body.get("source_id"))
         if source["kind"] not in ("video", "assembly") or source["state"] != "completed" or not source.get("output"):
             raise Conflict("Choose a completed video to extend.")
@@ -1513,6 +1535,15 @@ class CreatorQueue:
         renderer = settings.get("renderer", self.model)
         if renderer not in self.models:
             raise ValueError("This job needs a model no longer available on this workspace.")
+        # Recheck persisted intent before model switching. Even a stale or
+        # incomplete queued request must never become an independent text shot.
+        source = settings.get("continue_from")
+        reference = settings.get("reference")
+        if settings.get("conditioning_required") or settings.get("handoff") is not None:
+            if bool(source) == bool(reference) or (settings.get("handoff") is not None and not source):
+                raise ValueError("The reference is missing or ambiguous. Select the shot again.")
+        if (reference or source) and not caps.capability(renderer, studio=True)["image_conditioning"]:
+            raise ValueError("Choose a model that supports the selected reference.")
         self._switch(job_id, renderer)
         if renderer in (caps.A14B, *caps.A14B_BLACKWELL.values()):
             return self._generate_managed(job_id, settings, stage, "creator_a14b.py")
@@ -1529,7 +1560,8 @@ class CreatorQueue:
                 handoff = settings["handoff"]
                 source = self.get_job(settings["continue_from"])
                 index = handoff["index"]
-                if not handoff["converted"] and index in (0, source["output"]["frames"] - 1):
+                if (not handoff["converted"] and index in (0, source["output"]["frames"] - 1)
+                        and source["output"].get("start_frame_url" if index == 0 else "last_frame_url")):
                     # Retain the original native pixels, including the thin margins
                     # outside the delivery crop, when both canvases match.
                     name = "start-frame.png" if index == 0 else "last-frame.png"
