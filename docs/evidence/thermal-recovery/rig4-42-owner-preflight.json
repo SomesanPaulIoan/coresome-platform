@@ -1,0 +1,108 @@
+{
+  "board": "2f87dc3562e0",
+  "rig": "rig4",
+  "pci": "00000000:42:00.0",
+  "operator_report": "R4-42-20261229-1931",
+  "observation": "idle, inspection hold engaged",
+  "start": "2026-12-29T19:33:38.441+00:00",
+  "end": "2026-12-29T19:34:18.437+00:00",
+  "samples": 81,
+  "max_sample_gap_s": 0.529,
+  "driver_ranges": {
+    "temperature.gpu": [
+      29.0,
+      29.0
+    ],
+    "temperature.gpu.tlimit": [
+      59.0,
+      59.0
+    ],
+    "power.draw": [
+      18.41,
+      19.3
+    ],
+    "power.draw.instant": [
+      18.4,
+      19.3
+    ],
+    "power.limit": [
+      250.0,
+      250.0
+    ],
+    "enforced.power.limit": [
+      250.0,
+      250.0
+    ],
+    "clocks.current.graphics": [
+      172.0,
+      180.0
+    ],
+    "clocks.current.memory": [
+      405.0,
+      405.0
+    ],
+    "pcie.link.gen.current": [
+      2.0,
+      2.0
+    ],
+    "pcie.link.width.current": [
+      16.0,
+      16.0
+    ],
+    "memory.used": [
+      1.0,
+      1.0
+    ],
+    "utilization.gpu": [
+      0.0,
+      0.0
+    ],
+    "clocks_event_reasons_counters.hw_thermal_slowdown": [
+      0.0,
+      0.0
+    ],
+    "clocks_event_reasons_counters.sw_thermal_slowdown": [
+      0.0,
+      0.0
+    ],
+    "clocks_event_reasons_counters.hw_power_brake_slowdown": [
+      0.0,
+      0.0
+    ],
+    "thermal_and_brake_clear": [
+      true,
+      true
+    ],
+    "controller_age_s": [
+      0.759,
+      5.28
+    ]
+  },
+  "controller_timestamps": 9,
+  "automatic_fans": true,
+  "rpm_ranges": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ]
+  ],
+  "verified_images": {
+    "pytorch-cuda": {
+      "signature_verified": true,
+      "sbom_verified": true,
+      "digest": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+      "local_id": "sha256:5b5225f8f40838b253edf3bb50c0b7d04f8343da3e890ac135459a5846d04d8d"
+    },
+    "ubuntu-cuda": {
+      "signature_verified": true,
+      "sbom_verified": true,
+      "digest": "sha256:4eec69c82c87a59616ad8868d12c6438eae76fb4d37512091654e0d4e537cdf2",
+      "local_id": "sha256:8ee60ffda89874f8688b0100a99e49ebdbf81a44896dae46c383da89e28057c2"
+    }
+  },
+  "workload_run": false
+}
