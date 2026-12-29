@@ -15,6 +15,7 @@ DEFAULTS = {
 }
 STALE = 15
 CEILING = 320
+STABLE_SECONDS = 300
 
 
 def limits(*policies):
@@ -71,15 +72,28 @@ def decide(old, sensor, baseline, now, cfg=None, *, reset=False):
         s.pop("episodes", None)
         s.pop("lost_since", None)
     if gap:
-        for key in ("cool", "hw_since", "slow_since", "trend", "danger_since", "steady_since"):
+        for key in (
+            "cool",
+            "hw_since",
+            "slow_since",
+            "trend",
+            "danger_since",
+            "admission_since",
+        ):
             s.pop(key, None)
         s["last_change"] = now if old else now - 60
     prev = s.get("status", "healthy")
-    for key in ("core", "memory", "hotspot", "margin"):
+    for key in ("core", "memory", "hotspot", "margin", "sw", "hw", "brake"):
+        if key in ("sw", "hw", "brake"):
+            if isinstance(sensor.get(key), bool):
+                s["has_" + key] = True
+            continue
         if number(sensor.get(key)):
             s["has_" + key] = True
     lost = any(
         s.get("has_" + k) and not number(sensor.get(k)) for k in ("memory", "hotspot", "margin")
+    ) or any(
+        s.get("has_" + k) and not isinstance(sensor.get(k), bool) for k in ("sw", "hw", "brake")
     )
     valid = (
         ok
@@ -100,7 +114,7 @@ def decide(old, sensor, baseline, now, cfg=None, *, reset=False):
         s.setdefault("lost_since", now)
         s["lost_count"] = s.get("lost_count", 0) + 1
         s.pop("cool", None)
-        s.pop("steady_since", None)
+        s.pop("admission_since", None)
         if ok:
             cap = low
         s.update(
@@ -134,13 +148,21 @@ def decide(old, sensor, baseline, now, cfg=None, *, reset=False):
         margins.append(mem_max - memory)
     if number(hotspot):
         margins.append(cfg["hotspot"] - hotspot)
+
+    # A sampled level can miss an event between ticks. Use fresh counter
+    # increments to interrupt recovery, never a lifetime nonzero total.
+    def advanced(key):
+        return number(sensor.get(key)) and number(old.get(key)) and sensor[key] > old[key]
+
+    brake = sensor.get("brake") or advanced("brake_us")
     hw = bool(sensor.get("hw"))
     slow = hw or bool(sensor.get("sw"))
+    recent_slowdown = advanced("hw_us") or advanced("sw_us")
     fast = (
         core > danger
         or min(margins) <= 2
         or slow
-        or sensor.get("brake")
+        or brake
         or (number(margin) and margin <= cfg["margin"])
     )
     warn = core > target or min(margins) < 6
@@ -150,6 +172,7 @@ def decide(old, sensor, baseline, now, cfg=None, *, reset=False):
         and (margin is None or margin >= cfg["margin"] + 3)
         and not fast
         and not warn
+        and not recent_slowdown
     )
     for name, active in (
         ("slow_since", slow),
@@ -172,18 +195,32 @@ def decide(old, sensor, baseline, now, cfg=None, *, reset=False):
         or now - s.get("hw_since", now) >= 15
         or now - s.get("slow_since", now) >= 60
     )
+    s["episodes"] = [t for t in s.get("episodes", []) if 0 <= now - t < 3600][-3:]
     if fast and not s.get("urgent_latch"):
-        s["episodes"] = [t for t in s.get("episodes", []) if 0 <= now - t < 3600][-2:] + [now]
+        s["episodes"] = s["episodes"][-2:] + [now]
         if len(s["episodes"]) >= 3:
             s["maintenance"] = True
-    if fast:
+    if fast or (prev == "inspection" and s.get("maintenance")):
         s["urgent_latch"] = True
-    if not fast and not warn and (margin is None or margin > cfg["margin"] + 1):
-        s.setdefault("steady_since", now)
+    # A cooling recommendation and a safety interlock have distinct lifetimes.
+    # In particular, requalify old maintenance holds on *new* observations.
+    # Admission can resume at the target, even while power recovery is unsafe.
+    s.pop("steady_since", None)
+    stable = (
+        not fast
+        and not warn
+        and not recent_slowdown
+        and (margin is None or margin >= cfg["margin"] + 3)
+    )
+    if stable:
+        s.setdefault("admission_since", now)
     else:
-        s.pop("steady_since", None)
-    if now - s.get("steady_since", now) >= 300 and not s.get("maintenance"):
+        s.pop("admission_since", None)
+    steady = now - s.get("admission_since", now)
+    if steady >= STABLE_SECONDS:
         s["urgent_latch"] = False
+    if steady >= 3600:
+        s["maintenance"] = False
     if hot or sensor.get("xid") or s.get("inspection"):
         s.update(
             inspection=True,
@@ -202,7 +239,7 @@ def decide(old, sensor, baseline, now, cfg=None, *, reset=False):
         s.update(
             status="urgent",
             reason="Electrical brake"
-            if sensor.get("brake")
+            if brake
             else "Thermal slowdown"
             if slow
             else "Low thermal margin"
@@ -210,7 +247,7 @@ def decide(old, sensor, baseline, now, cfg=None, *, reset=False):
             else "Above urgent threshold",
         )
         if (prev != "urgent" and not old.get("urgent_latch")) or now - s["last_change"] >= 15:
-            cap = max(low, cap - (30 if trend >= 2 or hw or sensor.get("brake") else 20))
+            cap = max(low, cap - (30 if trend >= 2 or hw or brake else 20))
         if now - s["danger_since"] >= 120 and cap == low:
             s.update(
                 status="critical",
@@ -225,25 +262,27 @@ def decide(old, sensor, baseline, now, cfg=None, *, reset=False):
             cap = max(low, cap - (15 if trend >= 2 and prev == "protecting" else 10))
     elif cap < high or s.get("urgent_latch"):
         s.update(status="protecting", reason="Holding reduced power")
+        cautious = s.get("maintenance", False)
         if (
             safe
-            and now - s["cool"] >= 300
-            and now - s["last_change"] >= 60
-            and not s.get("maintenance")
+            and now - s["cool"] >= STABLE_SECONDS
+            and not s.get("urgent_latch")
+            and now - s["last_change"] >= (300 if cautious else 60)
+            and (
+                not cautious or (steady >= 900 and (margin is None or margin >= cfg["margin"] + 6))
+            )
         ):
-            cap = min(high, cap + min(10, max(1, int(high * 0.05))))
+            cap = min(high, cap + min(5 if cautious else 10, max(1, int(high * 0.05))))
             s.update(status="recovering", reason="Sustained cooling")
         elif safe and prev == "recovering":
             s.update(status="recovering", reason="Stabilizing")
     else:
         s.update(status="healthy")
-    if s.get("maintenance") and not s["isolate"]:
-        s.update(status="inspection", reason="Repeated overheating, inspect cooling")
+    if s.get("urgent_latch") and not fast and not s["isolate"]:
+        s.update(status="protecting", reason="Verifying sustained thermal recovery")
     if cap != old.get("cap", current) or current != cap:
         s["last_change"] = now
-    s.update(
-        cap=cap, blocked=bool(s.get("inspection") or s.get("maintenance") or s.get("urgent_latch"))
-    )
+    s.update(cap=cap, blocked=bool(s.get("inspection") or s.get("urgent_latch")))
     return s
 
 
@@ -258,7 +297,11 @@ def topology_only(topology):
 
 def projection(record, now):
     if not isinstance(record, dict) or not record:
-        return {"blocked": True, "status": "unavailable", "reason": "Missing thermal heartbeat"}
+        return {
+            "blocked": True,
+            "status": "unavailable",
+            "reason": "Missing thermal heartbeat",
+        }
     live = number(record.get("sample_at")) and -2 <= now - record["sample_at"] <= STALE
     if not live:
         return dict(record, status="unavailable", blocked=True, reason="Thermal telemetry stale")

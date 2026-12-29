@@ -130,7 +130,7 @@ def verify_agent_backup(controller):
 
 
 def activate(bridge, remote, controller, audit, archive, before, after, *, rig=HOST, baseline=BASE_VERSION,
-             version=VERSION, miner_count=6, feature="Wan Blackwell"):
+             version=VERSION, miner_count=6, feature="Wan Blackwell", on_switch=None):
     host, busy = status(bridge, rig)
     if busy or host["operator_state"] != "NORMAL" or host["agent_version"] != baseline:
         raise RuntimeError("The target host is in use or the baseline changed.")
@@ -152,6 +152,8 @@ def activate(bridge, remote, controller, audit, archive, before, after, *, rig=H
         wait_for(lambda: status(bridge, rig)[0]["agent_version"] == version, timeout=120, interval=3,
                  label="the updated agent heartbeat")
         verify_remote(remote, version, after)
+        if on_switch:
+            on_switch(remote, version)
         if host_snapshot(rig, audit) != initial:
             raise RuntimeError("Miner or power state changed during the fenced rollout.")
         return {"release": version, "baseline": baseline, "agent_online": True, "rig": rig,
@@ -175,6 +177,8 @@ os.replace(link, root / 'current')
             wait_for(lambda: status(bridge, rig)[0]["agent_version"] == baseline, timeout=120, interval=3,
                      label="the restored agent heartbeat")
             verify_remote(remote, baseline, before)
+            if on_switch:
+                on_switch(remote, baseline)
             restore_scheduling = True
         raise
     finally:

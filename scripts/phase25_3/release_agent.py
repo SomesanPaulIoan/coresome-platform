@@ -16,13 +16,15 @@ from tools.live_qualification import HOSTS, ssh_base, ControlBridge
 BASE = "9296d3a7762498c3a34bf604b8cc5ff1fb986bb9"
 
 
-def prepare(directory, rig, remote, commit):
+def prepare(directory, rig, remote, commit, *, recovery=False):
     proof = "phase25-1/release-rig4.json" if rig == "rig4" else f"phase25-2/port-live-{rig}.json"
     if rig == "rig2":
         proof = "phase25-3/rig2-first-agent.json"
+    if recovery:
+        proof = f"phase25-3/active-{rig}.json"
     evidence = json.loads((ROOT / "docs/evidence" / proof).read_bytes())
     release = evidence["release"]
-    version = "0.4.58-thermal-" + rig
+    version = ("0.4.59-recovery-" if recovery else "0.4.58-thermal-") + rig
     rollout.verify_remote(remote, release, {})
     fetch = [
         "sudo",
@@ -52,7 +54,9 @@ def prepare(directory, rig, remote, commit):
     helpers = [
         "coresome/" + name + ".py" for name in ("thermal_policy", "thermal_host", "thermal_sensors")
     ]
-    updated = rig == "rig2"
+    if recovery:
+        files = files[:1]
+    updated = recovery or rig == "rig2"
     if updated:
         files.extend(helpers)
     before = {n: wan.digest(source / n) for n in files}
@@ -102,12 +106,41 @@ def prepare(directory, rig, remote, commit):
     )
 
 
-def execute(rig, commit, expected):
+def restart_controller(remote, version):
+    # The independent loop follows the release symlink only at startup.
+    # This hook runs inside the existing scheduling fence, including rollback.
+    rollout.sudo_run(remote, ["systemctl", "restart", "coresome-thermal.service"], timeout=35)
+    verify = """
+import json,sys,time,subprocess
+from pathlib import Path
+pid = int(subprocess.check_output(["systemctl","show","-p","MainPID","--value","coresome-thermal"]))
+assert Path(f"/proc/{pid}/cwd").resolve(strict=True) == Path("/opt/coresome/releases")/sys.argv[1]
+def sample():
+    data = json.loads(Path("/run/coresome-thermal/snapshot.json").read_bytes())
+    assert 0 <= time.monotonic() - data["tick"] < 10 and data["boards"]
+    for row in data["boards"].values():
+        assert row["role"] == "mining" and not row["isolate"]
+        assert row["status"] != "unavailable"
+        assert 0 < row["enforced"] <= row["cap"] <= min(row["baseline"], 320)
+        if sys.argv[1].startswith("0.4.59-"):
+            assert "admission_seconds" in row
+    return data["tick"]
+first = sample()
+time.sleep(6)
+assert sample() > first
+subprocess.run(["systemctl","is-active","--quiet","coresome-thermal-guard.timer"],check=True)
+"""
+    rollout.sudo_run(remote, ["python3", "-IB", "-c", verify, version], timeout=20)
+
+
+def execute(rig, commit, expected, *, recovery=False):
     key = Path.home() / ".ssh/pcg-hostinger-edge-ed25519"
     auditor = Path.home() / ".ssh/pcg-rig-audit-ed25519"
     remote = [] if rig == "rig2" else ssh_base(auditor, *HOSTS[rig])
     with tempfile.TemporaryDirectory(prefix="coresome-thermal-") as name:
-        archive, previous, version, before, after = prepare(Path(name), rig, remote, commit)
+        archive, previous, version, before, after = prepare(
+            Path(name), rig, remote, commit, recovery=recovery
+        )
         record = dict(
             rig=rig,
             source=commit,
@@ -149,7 +182,8 @@ def execute(rig, commit, expected):
                         baseline=previous,
                         version=version,
                         miner_count=len(boards),
-                        feature="thermal protection",
+                        feature="thermal recovery" if recovery else "thermal protection",
+                        on_switch=restart_controller if recovery else None,
                     )
                 )
                 record["activated"] = True
@@ -163,5 +197,11 @@ if __name__ == "__main__":
     parser.add_argument("rig", choices=HOSTS)
     parser.add_argument("commit")
     parser.add_argument("--activate-reviewed-sha256")
+    parser.add_argument("--recovery", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(execute(args.rig, args.commit, args.activate_reviewed_sha256), indent=2))
+    print(
+        json.dumps(
+            execute(args.rig, args.commit, args.activate_reviewed_sha256, recovery=args.recovery),
+            indent=2,
+        )
+    )

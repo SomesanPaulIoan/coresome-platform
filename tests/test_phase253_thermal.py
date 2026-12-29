@@ -14,7 +14,18 @@ from coresome.thermal_policy import decide, eligible, limits
 
 def row(core=74, **kw):
     return dict(
-        dict(core=core, minimum=150, maximum=600, requested=320, enforced=320, margin=10), **kw
+        dict(
+            core=core,
+            hw=False,
+            sw=False,
+            brake=False,
+            minimum=150,
+            maximum=600,
+            requested=320,
+            enforced=320,
+            margin=10,
+        ),
+        **kw,
     )
 
 
@@ -116,7 +127,16 @@ class LocalProtection(unittest.TestCase):
         self.other = self.uid[:-1] + "2"
         paths = {
             k: base / k
-            for k in ("LATEST", "STATE", "ROOT", "RUNTIME", "ENABLED", "BOOT", "CONFIG", "SETTINGS")
+            for k in (
+                "LATEST",
+                "STATE",
+                "ROOT",
+                "RUNTIME",
+                "ENABLED",
+                "BOOT",
+                "CONFIG",
+                "SETTINGS",
+            )
         }
         self.rows = {self.uid: row(), self.other: row(73)}
         self.owners = {u: {"role": "mining"} for u in self.rows}
@@ -203,7 +223,11 @@ class LocalProtection(unittest.TestCase):
                 {
                     "gpu_claims": {self.uid: "a"},
                     "allocations": {
-                        "a": {"allocation_id": "a", "instance_id": "i", "desired_state": "RUNNING"}
+                        "a": {
+                            "allocation_id": "a",
+                            "instance_id": "i",
+                            "desired_state": "RUNNING",
+                        }
                     },
                 }
             )
@@ -228,7 +252,10 @@ class Admission(unittest.TestCase):
         self.core = self.f.core
         (self.uid,) = self.f.add_host("rig-a", "aa000000", 1)
         self.request = dict(
-            name="canary", image="coresome/cuda-ubuntu:phase1", gpu_count=1, ssh_public_key=SSH_KEY
+            name="canary",
+            image="coresome/cuda-ubuntu:phase1",
+            gpu_count=1,
+            ssh_public_key=SSH_KEY,
         )
         self.report = dict(
             row(),
@@ -252,7 +279,8 @@ class Admission(unittest.TestCase):
         if report is not None:
             gpu["thermal"] = report
         return self.core.heartbeat(
-            "rig-a", dict(cpu_threads=48, memory_total_mb=128000, disk_free_gb=1800, gpus=[gpu])
+            "rig-a",
+            dict(cpu_threads=48, memory_total_mb=128000, disk_free_gb=1800, gpus=[gpu]),
         )
 
     def test_block_stale_missing_and_readmit(self):
@@ -270,6 +298,26 @@ class Admission(unittest.TestCase):
         self.beat(self.report)
         self.assertTrue(self.core.overview()["gpus"][0]["commercial_qualified"])
         self.assertNotIn("thermal", self.core.overview()["gpus"][0]["topology"])
+        self.assertEqual(
+            self.core.scheduler.create_instance(self.request)["status"], "PROVISIONING"
+        )
+
+    def test_adaptive_board_allocates_only_after_recovery(self):
+        report = dict(
+            self.report,
+            status="protecting",
+            cap=240,
+            requested=240,
+            enforced=240,
+            cooling_advisory=True,
+            core=69,
+            margin=8,
+        )
+        self.beat(dict(report, blocked=True))
+        with self.assertRaises(SchedulingError):
+            self.core.scheduler.create_instance(self.request)
+        self.beat(report)
+        self.assertTrue(self.core.overview()["gpus"][0]["commercial_qualified"])
         self.assertEqual(
             self.core.scheduler.create_instance(self.request)["status"], "PROVISIONING"
         )
@@ -343,7 +391,8 @@ class Admission(unittest.TestCase):
         self.assertEqual(state, "INTERRUPTED")
         self.assertEqual(db.execute("SELECT COUNT(*) FROM gpu_claims").fetchone()[0], 1)
         self.assertEqual(
-            db.execute("SELECT stopped_at FROM usage_intervals").fetchone()[0], ready + 2
+            db.execute("SELECT stopped_at FROM usage_intervals").fetchone()[0],
+            ready + 2,
         )
 
 
@@ -353,12 +402,70 @@ class Escalation(unittest.TestCase):
         for t in range(0, 945, 5):
             state = sample(state, t, 81 if t in (0, 315, 630) else 70)
         self.assertTrue(state["maintenance"])
-        self.assertEqual(state["status"], "inspection")
-        self.assertTrue(state["blocked"])
+        self.assertEqual(state["status"], "protecting")
+        self.assertFalse(state["blocked"])
         cap = state["cap"]
-        for t in range(945, 1620, 5):
+        for t in range(945, 1535, 5):
             state = sample(state, t, 60)
-        self.assertEqual(cap, state["cap"])
+            self.assertEqual(cap, state["cap"])
+        self.assertEqual(sample(state, 1535, 60)["cap"], cap + 5)
+        for t in range(1535, 4250, 5):
+            state = sample(state, t, 60)
+        self.assertFalse(state["maintenance"])
+        self.assertEqual(state["episodes"], [])
+
+    def test_existing_advisory_requires_fresh_stability_at_reduced_power(self):
+        old = dict(
+            maintenance=True,
+            urgent_latch=True,
+            status="inspection",
+            at=995,
+            steady_since=0,
+            cap=240,
+            last_change=0,
+            cool=0,
+            blocked=True,
+        )
+        s = old
+        for t in range(1000, 1300, 5):
+            s = sample(s, t, 75, margin=6)
+            self.assertTrue(s["blocked"])
+            self.assertEqual(s["cap"], 240)
+        s = sample(s, 1300, 75, margin=6)
+        self.assertFalse(s["blocked"])
+        self.assertTrue(s["maintenance"])
+        self.assertEqual(s["cap"], 240)
+        self.assertTrue(sample(s, 1305, 70, margin=3)["blocked"])
+        for t in range(1000, 1350, 5):
+            old = sample(dict(old, inspection=True), t, 60)
+        self.assertTrue(old["blocked"] and old["isolate"])
+        self.assertEqual(old["cap"], 150)
+
+    def test_recovery_interruption_and_counters(self):
+        for interrupt in [
+            dict(margin=5),
+            dict(hw=True),
+            dict(brake=True),
+            dict(hw_us=1001),
+            dict(brake_us=1001),
+            dict(margin=None),
+        ]:
+            s = dict(hw_us=1000, brake_us=1000)
+            s = sample(s, 0, margin=3)
+            for t in range(5, 305, 5):
+                s = sample(s, t, 74)
+            s = sample(s, 305, 74, **interrupt)
+            self.assertTrue(s["blocked"])
+            self.assertTrue(sample(s, 310, 74)["blocked"])
+        s = sample({}, 0, 74, hw=False, brake=False, sw=False)
+        self.assertTrue(sample(s, 5, 74, hw=None, brake=False, sw=False)["blocked"])
+
+    def test_reboot_and_gap_do_not_clear_safety_hold(self):
+        s = sample({}, 0, 81)
+        for t in range(5, 305, 5):
+            s = sample(s, t, 70)
+        for t, reset in [(500, False), (10, True)]:
+            self.assertTrue(decide(s, row(70), 320, t, reset=reset)["blocked"])
 
     def test_fast_rise_reacts_before_declining_temperature(self):
         warm = cooling = sample({}, 0, 77)

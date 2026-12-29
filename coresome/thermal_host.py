@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from .common import atomic_write_json, load_json
 from .power_profiles import UUID, policy
-from .thermal_policy import CEILING, STALE, decide, limits
+from .thermal_policy import CEILING, STALE, STABLE_SECONDS, decide, limits
 from .thermal_sensors import query, set_limit
 
 LOG = logging.getLogger("thermal")
@@ -71,7 +71,11 @@ def attach(payload):
     for gpu in payload["gpus"]:
         info = entries.get(gpu["uuid"])
         if not info:
-            info = {"blocked": True, "status": "unavailable", "reason": "Host telemetry stale"}
+            info = {
+                "blocked": True,
+                "status": "unavailable",
+                "reason": "Host telemetry stale",
+            }
         gpu["thermal"] = info
     for metric in payload.get("instances", []):
         for rec in persistent.values():
@@ -187,7 +191,12 @@ def stop(uuid, owner):
         _run("/usr/bin/docker", "stop", "--time", "2", owner["container"], timeout=6)
         return True
     if owner.get("role") == "mining":
-        _run("/usr/bin/systemctl", "--no-block", "stop", "coresome-miner@" + uuid + ".service")
+        _run(
+            "/usr/bin/systemctl",
+            "--no-block",
+            "stop",
+            "coresome-miner@" + uuid + ".service",
+        )
     return False
 
 
@@ -301,7 +310,13 @@ def tick(*, boot=False, watchdog=False):
             if role == "idle":
                 baseline = min(baseline, cfg.get("idle_power_limit_w_by_uuid", {}).get(u, baseline))
             config = limits(configured.get(u, {}))
+            # A different workload needs its own cool period before adding watts.
+            # Keep the cap, urgent timers, and any inspection latch intact.
+            if prior.get("role") != role:
+                prior = dict(prior)
+                prior.pop("cool", None)
             s = decide(prior, r, baseline, now, config, reset=changed_boot)
+            s["role"] = role
             if changed_boot and prior.get("inspection"):
                 s.update(inspection=True, isolate=True, blocked=True)
             if s["status"] == "unavailable" and prior.get("inspection"):
@@ -381,7 +396,10 @@ def tick(*, boot=False, watchdog=False):
             if increased and wall - prior.get("counter_alert", 0) >= 300:
                 s["counter_alert"] = wall
                 if not changing:
-                    kind, reason = "slowdown", "Thermal or electrical slowdown counter increased"
+                    kind, reason = (
+                        "slowdown",
+                        "Thermal or electrical slowdown counter increased",
+                    )
                 changing = True
             if (
                 s["status"] == "urgent"
@@ -401,12 +419,30 @@ def tick(*, boot=False, watchdog=False):
                     )
             else:
                 s.pop("blocked_at", None)
+            if not s["isolate"] and s.get("maintenance") and not prior.get("maintenance"):
+                event(
+                    s,
+                    r,
+                    role,
+                    wall,
+                    "maintenance",
+                    "Repeated thermal events, check cooling",
+                )
+            if not s["blocked"] and prior.get("blocked"):
+                changing, kind, reason = (
+                    True,
+                    "readmitted",
+                    "Thermal admission restored",
+                )
             if not prior and s["status"] == "protecting" and s["reason"] == "Holding reduced power":
                 reason = "Retained lower board limit"
             if changing or u in actions:
                 e = event(s, r, role, wall, kind, reason or "Thermal status changed")
                 LOG.log(
-                    logging.WARNING if changing else logging.INFO, "GPU %s %s", u, json.dumps(e)
+                    logging.WARNING if changing else logging.INFO,
+                    "GPU %s %s",
+                    u,
+                    json.dumps(e),
                 )
             history = existing.get(u, {}).get("history", [])
             if not history or wall - history[-1][0] >= 29:
@@ -443,6 +479,10 @@ def tick(*, boot=False, watchdog=False):
                 role=role,
                 limits=limits(configured.get(u, {})),
                 cool_seconds=round(max(0, now - s.get("cool", now))),
+                cooling_advisory=bool(s.get("maintenance")),
+                admission_seconds=round(
+                    min(STABLE_SECONDS, max(0, now - s.get("admission_since", now)))
+                ),
                 episodes=len(s.get("episodes", [])),
             )
             view[u] = data
