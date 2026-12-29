@@ -85,7 +85,7 @@ For an approved shared model cache import, fence scheduling on the target host a
 
 ## Infrastructure incidents
 
-For a GPU temperature trip, use the [thermal recovery decision table and supervised verification procedure](THERMAL_RECOVERY.md). See the [29 December fleet requalification and active limits](FLEET_REQUALIFICATION_2026-12-29.md). The [Rig 4 owner inspection report](RIG4_42_OWNER_REPORT_2026-12-29.md) updates the on-site account for 42:00.0.
+For a GPU temperature trip, use the [thermal recovery decision table and supervised verification procedure](THERMAL_RECOVERY.md). See the [29 December fleet requalification and active limits](FLEET_REQUALIFICATION_2026-12-29.md). The [Rig 4 owner inspection and return report](RIG4_42_OWNER_REPORT_2026-12-29.md) covers the supervised tests and admission of 42:00.0 at 250 W.
 
 Follow [INCIDENT_RESPONSE_RUNBOOK.md](../INCIDENT_RESPONSE_RUNBOOK.md).
 

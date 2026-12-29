@@ -1,0 +1,606 @@
+{
+  "ticket": "R4-42-20261229-1931",
+  "uuid_fingerprint": "2f87dc3562e0",
+  "pci": "00000000:42:00.0",
+  "rig": "rig4",
+  "owner_report": "On site, reported no abnormality and confirmed fan rotation during the trial.",
+  "acknowledgment": [
+    {
+      "event": "owner_inspection_recorded",
+      "at": 1798573371.051382,
+      "board": "2f87dc3562e0",
+      "ticket": "R4-42-20261229-1931"
+    },
+    {
+      "event": "ready_for_supervision",
+      "at": 1798573376.5506203,
+      "board": "2f87dc3562e0"
+    }
+  ],
+  "before": {
+    "pre": {
+      "host_id": "rig4",
+      "pci_bus_id": "0000:42:00.0",
+      "health_status": "ok",
+      "state": "AVAILABLE",
+      "commercial_qualified": false,
+      "operator_quarantine": false,
+      "orphaned_local_claim": false,
+      "sanitization_status": "qualified_unsanitized",
+      "mining_enabled": null,
+      "accepted_shares": 9479,
+      "hashrate_hs": 0.0,
+      "temperature_c": 29.0,
+      "claimed": false,
+      "thermal": {
+        "blocked": true,
+        "status": "inspection",
+        "core": 29.0,
+        "requested": 250.0,
+        "enforced": 250.0,
+        "sample_at": 1798573235.6788118,
+        "margin": 59.0
+      }
+    },
+    "post": {
+      "host_id": "rig4",
+      "pci_bus_id": "0000:42:00.0",
+      "health_status": "ok",
+      "state": "AVAILABLE",
+      "commercial_qualified": false,
+      "operator_quarantine": true,
+      "orphaned_local_claim": false,
+      "sanitization_status": "quarantined",
+      "mining_enabled": null,
+      "accepted_shares": 9479,
+      "hashrate_hs": 0.0,
+      "temperature_c": 29.0,
+      "claimed": false,
+      "thermal": {
+        "blocked": true,
+        "status": "inspection",
+        "core": 29.0,
+        "requested": 250.0,
+        "enforced": 250.0,
+        "sample_at": 1798573235.6788118,
+        "margin": 59.0
+      }
+    },
+    "at": 1798573245.7033088
+  },
+  "attempts": {
+    "unpaced_ai": {
+      "start": "2026-12-29T19:43:04.848+00:00",
+      "end": "2026-12-29T19:43:10.776+00:00",
+      "maximum_gap_s": 0.357,
+      "samples": 19,
+      "peak_c": 50.0,
+      "min_margin_c": 38.0,
+      "peak_one_second_w": 258.69,
+      "peak_instant_w": 274.69,
+      "all_requested_and_enforced_w": 250,
+      "throttle_or_brake": false,
+      "first_dual_rpm": null,
+      "samples_over_200w": 3,
+      "both_fans_over_200w": 0,
+      "final_fan_rpm": [
+        0,
+        0
+      ],
+      "events": [
+        {
+          "event": "start",
+          "at": 1798573385.0508494,
+          "kind_image": "ubuntu-cuda"
+        },
+        {
+          "event": "isolation_verified",
+          "at": 1798573385.5953074,
+          "board": "2f87dc3562e0"
+        },
+        {
+          "event": "start",
+          "at": 1798573385.7724442,
+          "kind_image": "pytorch-cuda"
+        },
+        {
+          "event": "guard_stop",
+          "at": 1798573390.7843146,
+          "error": "ValueError",
+          "reason": "power",
+          "line": 4
+        }
+      ]
+    },
+    "paced_ai": {
+      "start": "2026-12-29T19:43:44.927+00:00",
+      "end": "2026-12-29T19:44:56.542+00:00",
+      "maximum_gap_s": 0.381,
+      "samples": 218,
+      "peak_c": 56.0,
+      "min_margin_c": 32.0,
+      "peak_one_second_w": 213.26,
+      "peak_instant_w": 215.27,
+      "all_requested_and_enforced_w": 250,
+      "throttle_or_brake": false,
+      "first_dual_rpm": "2026-12-29T19:44:00.109+00:00",
+      "samples_over_200w": 137,
+      "both_fans_over_200w": 137,
+      "final_fan_rpm": [
+        1029,
+        1071
+      ],
+      "events": [
+        {
+          "event": "start",
+          "at": 1798573425.1253743,
+          "kind_image": "ubuntu-cuda"
+        },
+        {
+          "event": "isolation_verified",
+          "at": 1798573425.6797214,
+          "board": "2f87dc3562e0"
+        },
+        {
+          "event": "start",
+          "at": 1798573425.850678,
+          "kind_image": "pytorch-cuda"
+        },
+        {
+          "event": "canary_passed",
+          "at": 1798573496.5494847,
+          "result": {
+            "conv_seconds_total": 0.591288,
+            "convolution_iterations": 1658,
+            "cuda_version": "12.8",
+            "device_count": 1,
+            "device_name": "NVIDIA GeForce RTX 5080",
+            "duration_seconds": 66.08,
+            "first_vram_round_trip_bytes": 12537220300,
+            "guard_n": 107,
+            "iterations": 9948,
+            "matmul_seconds_total": 39.709953,
+            "matmul_tflops_measured": 116.204,
+            "max_draw": 213.13,
+            "min_margin": 32.0,
+            "ok": true,
+            "peak_allocated_bytes": 12954501120,
+            "peak_c": 56.0,
+            "peak_reserved_bytes": 13086228480,
+            "reference_checks_passed": true,
+            "second_vram_round_trip_bytes": 12659903692,
+            "torch_version": "2.10.0+cu128",
+            "total_wall_seconds": 67.687,
+            "vram_total_bytes": 16609378304
+          }
+        }
+      ]
+    },
+    "direct_miner": {
+      "start": "2026-12-29T19:45:10.800+00:00",
+      "end": "2026-12-29T19:45:15.413+00:00",
+      "maximum_gap_s": 0.396,
+      "samples": 15,
+      "peak_c": 54.0,
+      "min_margin_c": 34.0,
+      "peak_one_second_w": 261.48,
+      "peak_instant_w": 299.36,
+      "all_requested_and_enforced_w": 250,
+      "throttle_or_brake": false,
+      "first_dual_rpm": "2026-12-29T19:45:10.800+00:00",
+      "samples_over_200w": 2,
+      "both_fans_over_200w": 2,
+      "final_fan_rpm": [
+        1027,
+        1067
+      ],
+      "events": [
+        {
+          "event": "miner_start",
+          "at": 1798573510.861935,
+          "board": "2f87dc3562e0"
+        },
+        {
+          "event": "guard_stop",
+          "at": 1798573515.4178622,
+          "error": "ValueError",
+          "reason": "power",
+          "line": 4
+        },
+        {
+          "event": "stopped",
+          "at": 1798573517.3554387,
+          "board": "2f87dc3562e0"
+        }
+      ]
+    },
+    "staged_miner": {
+      "start": "2026-12-29T19:47:12.121+00:00",
+      "end": "2026-12-29T19:50:27.113+00:00",
+      "maximum_gap_s": 0.386,
+      "samples": 591,
+      "peak_c": 65.0,
+      "min_margin_c": 22.0,
+      "peak_one_second_w": 253.72,
+      "peak_instant_w": 254.23,
+      "all_requested_and_enforced_w": 250,
+      "throttle_or_brake": false,
+      "first_dual_rpm": "2026-12-29T19:47:31.320+00:00",
+      "samples_over_200w": 507,
+      "both_fans_over_200w": 507,
+      "final_fan_rpm": [
+        1322,
+        1325
+      ],
+      "events": [
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573632.3779373,
+          "limit": 1800
+        },
+        {
+          "event": "miner_start",
+          "at": 1798573632.3782377,
+          "board": "2f87dc3562e0"
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573651.5578918,
+          "limit": 2010
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573654.6969526,
+          "limit": 2190
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573657.8332393,
+          "limit": 2280
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573660.9838626,
+          "limit": 2355
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573664.1285918,
+          "limit": 2415
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573667.2841878,
+          "limit": 2460
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573670.433078,
+          "limit": 2490
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573673.588878,
+          "limit": 2505
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573676.738566,
+          "limit": 2520
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573679.873218,
+          "limit": 2550
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573683.0313962,
+          "limit": 2580
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573686.1699865,
+          "limit": 2610
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573689.344109,
+          "limit": 2640
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573692.5156844,
+          "limit": "automatic"
+        },
+        {
+          "event": "miner_passed",
+          "at": 1798573827.2742722,
+          "duration_s": 194.896,
+          "loaded_s": 134.758,
+          "shares": 1,
+          "rejected": 0,
+          "first_share": 1798573826.983785,
+          "last_share": 1798573826.983785,
+          "miner_id_hash": "a8c3f5597cba",
+          "peers_unchanged": true,
+          "board": "2f87dc3562e0"
+        }
+      ],
+      "automatic_seconds": 134.597,
+      "automatic_draw_mean_w": 249.982,
+      "automatic_power_range_w": [
+        247.6,
+        252.26
+      ],
+      "automatic_peak_c": 65.0,
+      "last_core_c": 64.0
+    },
+    "warm_cycle": {
+      "start": "2026-12-29T19:51:14.362+00:00",
+      "end": "2026-12-29T19:55:34.203+00:00",
+      "maximum_gap_s": 0.61,
+      "samples": 786,
+      "peak_c": 65.0,
+      "min_margin_c": 23.0,
+      "peak_one_second_w": 254.05,
+      "peak_instant_w": 291.93,
+      "all_requested_and_enforced_w": 250,
+      "throttle_or_brake": false,
+      "first_dual_rpm": "2026-12-29T19:51:14.362+00:00",
+      "samples_over_200w": 648,
+      "both_fans_over_200w": 648,
+      "final_fan_rpm": [
+        1332,
+        1328
+      ],
+      "events": [
+        {
+          "event": "controlled_stop_for_return",
+          "at": 1798573874.4633036,
+          "miner": "a8c3f5597cba"
+        },
+        {
+          "event": "start",
+          "at": 1798573891.8107972,
+          "kind_image": "ubuntu-cuda"
+        },
+        {
+          "event": "isolation_verified",
+          "at": 1798573892.3641057,
+          "board": "2f87dc3562e0"
+        },
+        {
+          "event": "start",
+          "at": 1798573892.5393853,
+          "kind_image": "pytorch-cuda"
+        },
+        {
+          "event": "canary_passed",
+          "at": 1798573963.4127142,
+          "result": {
+            "conv_seconds_total": 0.589153,
+            "convolution_iterations": 1653,
+            "cuda_version": "12.8",
+            "device_count": 1,
+            "device_name": "NVIDIA GeForce RTX 5080",
+            "duration_seconds": 66.08,
+            "first_vram_round_trip_bytes": 12537220300,
+            "guard_n": 107,
+            "iterations": 9918,
+            "matmul_seconds_total": 39.671156,
+            "matmul_tflops_measured": 115.967,
+            "max_draw": 213.37,
+            "min_margin": 30.0,
+            "ok": true,
+            "peak_allocated_bytes": 12954501120,
+            "peak_c": 59.0,
+            "peak_reserved_bytes": 13086228480,
+            "reference_checks_passed": true,
+            "second_vram_round_trip_bytes": 12659903692,
+            "torch_version": "2.10.0+cu128",
+            "total_wall_seconds": 67.939,
+            "vram_total_bytes": 16609378304
+          }
+        },
+        {
+          "event": "warm_return",
+          "at": 1798573963.6150613
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573963.6872592,
+          "limit": 1800
+        },
+        {
+          "event": "miner_start",
+          "at": 1798573963.6874535,
+          "board": "2f87dc3562e0"
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573973.0645003,
+          "limit": 2010
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573976.214683,
+          "limit": 2190
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573979.3896291,
+          "limit": 2280
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573982.5510724,
+          "limit": 2355
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573985.697518,
+          "limit": 2415
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573988.8597584,
+          "limit": 2460
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573992.0056064,
+          "limit": 2490
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573995.1524608,
+          "limit": 2505
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798573998.323411,
+          "limit": 2520
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798574001.4850833,
+          "limit": 2550
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798574004.6418035,
+          "limit": 2580
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798574007.7842705,
+          "limit": 2610
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798574010.9262443,
+          "limit": 2640
+        },
+        {
+          "event": "graphics_upper_mhz",
+          "at": 1798574014.079885,
+          "limit": "automatic"
+        },
+        {
+          "event": "miner_passed",
+          "at": 1798574134.4377747,
+          "duration_s": 170.75,
+          "loaded_s": 120.358,
+          "shares": 1,
+          "rejected": 0,
+          "first_share": 1798574129.592594,
+          "last_share": 1798574129.592594,
+          "miner_id_hash": "6cfa9c967e36",
+          "peers_unchanged": true,
+          "board": "2f87dc3562e0"
+        }
+      ],
+      "automatic_seconds": 120.123,
+      "automatic_draw_mean_w": 249.982,
+      "automatic_power_range_w": [
+        248.96,
+        250.75
+      ],
+      "automatic_peak_c": 64.0,
+      "last_core_c": 63.0
+    }
+  },
+  "warm_handoff_request_s": 0.275,
+  "operator_release": [
+    {
+      "pre": {
+        "host_id": "rig4",
+        "pci_bus_id": "0000:42:00.0",
+        "health_status": "ok",
+        "state": "MINING",
+        "commercial_qualified": false,
+        "operator_quarantine": true,
+        "orphaned_local_claim": false,
+        "sanitization_status": "quarantined",
+        "mining_enabled": null,
+        "accepted_shares": 9482,
+        "hashrate_hs": 210520000000000.0,
+        "temperature_c": 63.0,
+        "claimed": false,
+        "thermal": {
+          "blocked": false,
+          "status": "healthy",
+          "core": 63.0,
+          "requested": 250.0,
+          "enforced": 250.0,
+          "sample_at": 1798574145.6793818,
+          "margin": 25.0
+        }
+      },
+      "evidence": "R4-42-20261229-1931 owner on site saw rotation. Signed exact GPU CUDA/PyTorch x2, BF16+conv references, paired VRAM >=11 GiB/read. Fixed 250 W, paced AI + staged miner startup. First abrupt starts stopped for draw. Warm handoff 0.27s. 120.1s automatic clocks, 1 accepted. Core peak 65C. No Xid/brake/slowdown, remap N/A. 19 peers intact. Unsanitized."
+    },
+    {
+      "utc": 1798574155.3997073,
+      "after": {
+        "host_id": "rig4",
+        "pci_bus_id": "0000:42:00.0",
+        "health_status": "ok",
+        "state": "MINING",
+        "commercial_qualified": true,
+        "operator_quarantine": false,
+        "orphaned_local_claim": false,
+        "sanitization_status": "qualified_unsanitized",
+        "mining_enabled": null,
+        "accepted_shares": 9482,
+        "hashrate_hs": 210520000000000.0,
+        "temperature_c": 63.0,
+        "claimed": false,
+        "thermal": {
+          "blocked": false,
+          "status": "healthy",
+          "core": 63.0,
+          "requested": 250.0,
+          "enforced": 250.0,
+          "sample_at": 1798574145.6793818,
+          "margin": 25.0
+        }
+      }
+    }
+  ],
+  "final": {
+    "host_id": "rig4",
+    "pci_bus_id": "0000:42:00.0",
+    "health_status": "ok",
+    "state": "MINING",
+    "commercial_qualified": true,
+    "operator_quarantine": false,
+    "orphaned_local_claim": false,
+    "sanitization_status": "qualified_unsanitized",
+    "mining_enabled": null,
+    "accepted_shares": 9482,
+    "hashrate_hs": 210520000000000.0,
+    "temperature_c": 63.0,
+    "claimed": false,
+    "thermal": {
+      "blocked": false,
+      "status": "healthy",
+      "core": 63.0,
+      "requested": 250.0,
+      "enforced": 250.0,
+      "sample_at": 1798574150.67897,
+      "margin": 25.0
+    }
+  },
+  "fleet_time": "2026-12-29T19:56:05.742012+00:00",
+  "eligible": 20,
+  "mining": 20,
+  "unaffected_miners_unchanged": 19,
+  "open_usage": 0,
+  "claims": 0,
+  "orphans": 0,
+  "diagnostic_containers": 0,
+  "catalog_available": 58,
+  "public_available": 58,
+  "differences": []
+}

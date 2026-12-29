@@ -2,6 +2,8 @@
 
 29 December 2026 · Host operations · [Rig 4 decision](../evidence/thermal-recovery/rig4-42-decision.json)
 
+**19:55 UTC update.** The owner subsequently reported the on-site inspection and observed fan rotation. The [supervised Rig 4 return](RIG4_42_OWNER_REPORT_2026-12-29.md) supersedes the earlier open hold and to-do list below for this incident. Mining and compatible commercial admission were restored after guarded tests at a fixed 250 W. No remote exception was used. The remote-review policy below remains offline.
+
 **Default to isolation when cooling is uncertain.** Every critical event still requests the hardware minimum, checks driver enforcement, fences customer admission and orders the affected workload stopped. A single event can have a physical cause. Count, cause, available evidence and independent holds determine whether remote review is available.
 
 The new supervisor is implemented and tested offline. **No production host is enabled for remote review by this change.** The current Rig 4 hold remains in effect.

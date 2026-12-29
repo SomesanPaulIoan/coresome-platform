@@ -2,6 +2,8 @@
 
 29 December 2026 · All times UTC · [Board readings](../evidence/thermal-recovery/fleet-20261229.csv) · [Template decisions](../evidence/thermal-recovery/fleet-20261229-templates.csv) · [Test receipt](../evidence/thermal-recovery/fleet-20261229.json)
 
+**Later update at 19:56 UTC.** [The attended Rig 4 return](RIG4_42_OWNER_REPORT_2026-12-29.md) brought the fleet to 20 mining and 20 eligible. The following measurements describe the earlier observation window.
+
 **19 of 20 mining and 19 eligible at 19:21:39.** All 19 miners recorded accepted shares during observation. The signed test on Rig 2 finished and its one usage interval closed. The Rig 4 thermal inspection latch remains set. Only passive checks ran on that card.
 
 ## Owner authorization
