@@ -303,3 +303,11 @@
   .studio-picker label:has(.studio-disabled-reason) .studio-rate { grid-row:1 }
   .studio-picker label:has(.studio-disabled-reason) small { grid-row:2; grid-column:2/-1 }
 }
+/* A safety or capacity message can wrap. Keep both launch actions aligned. */
+@media(min-width:851px) {
+  @supports (grid-template-rows:subgrid) {
+    .creator-tiers { row-gap:0 }
+    .creator-tiers article { display:grid; grid-row:span 6; grid-template-rows:subgrid }
+    .creator-tiers .tier-copy { grid-row:span 5; grid-template-rows:subgrid }
+  }
+}

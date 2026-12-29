@@ -27,15 +27,17 @@ from scripts.phase25_3.release_studio import (
     load_config,
 )
 
-BASE = "studio-hardware-90d576061f16"
 SERVICE = "commercial/service.py"
-PREVIOUS = "e122a1b44cd10597ada810f56a0ff9deaa86ac6aaf8b5901a4d13eed01a5cbef"
+BASES = {
+    "studio-hardware-90d576061f16": "e122a1b44cd10597ada810f56a0ff9deaa86ac6aaf8b5901a4d13eed01a5cbef",
+    "studio-availability-e2b9dff5c7ca": "3ce8d0478a21e71294a582815192b4b5b9b1daf976e82fe61102fea2b38e728d",
+}
 
 
 def deploy(name, activate, owner):
     idle()
     prior = (commercial.APP_ROOT / "current").resolve(strict=True)
-    if prior.name != BASE or digest(prior / SERVICE) != PREVIOUS:
+    if prior.name not in BASES or digest(prior / SERVICE) != BASES[prior.name]:
         raise RuntimeError("Review installed availability release")
     compile((ROOT / SERVICE).read_bytes(), SERVICE, "exec")
     assets = list((ROOT / "web/dist/assets").glob("*.js"))
