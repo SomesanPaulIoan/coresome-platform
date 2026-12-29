@@ -14,10 +14,15 @@ mkdirSync(out,{mode:0o700});
 const campaign=process.argv.find(v=>v.startsWith("--film="))?.slice(7);
 const film=campaigns[campaign];
 const thermalProbe=process.argv.includes("--thermal-probe");
-const research=process.argv.includes("--native-720");
+const enhancement=process.argv.includes("--enhancement-probe");
+const research=enhancement||process.argv.includes("--native-720");
+if(enhancement){
+  assert(["tide","glass","ember","snow","arc"].includes(campaign)&&!thermalProbe&&!process.argv.includes("--native-720"));
+  (await import("./phase27-probe.mjs")).kit();
+}
 const restoreOnly=process.argv.includes("--verify-restored-clip");
 if(restoreOnly)assert(campaign==="arc"&&!research&&!thermalProbe&&process.env.CORESOME_QA_TRANSFER);
-if(research)assert(["snow","cross"].includes(campaign)&&!thermalProbe);
+if(research&&!enhancement)assert(["snow","cross"].includes(campaign)&&!thermalProbe);
 if(thermalProbe)assert(!film&&!process.argv.includes("--verify-5080")&&!process.argv.includes("--verify-recovery"));
 if(campaign)assert(Object.hasOwn(campaigns,campaign));
 const origin="https://coresome.eu", title=film?.title??(process.argv.length===4?"FIRST LIGHT — CREATOR STUDIO PHASE 25":"Studio acceptance");
@@ -187,6 +192,12 @@ try{
     report.restored_trim=true;
     await studio.close();
     record("verified restored reference without a generation");
+  }else if(enhancement){
+    const {probe}=await import("./phase27-probe.mjs");
+    report.mode="enhancement-research";
+    await probe({page,studio,report,record,out,instance:r,wait,mine,campaign});
+    await studio.close();
+    record("end isolated enhancement research");
   }else if(research){
     const {technicalProbe}=await import("./phase254-probe.mjs");
     report.mode="native-research";
@@ -266,7 +277,7 @@ try{
   }
 }catch(e){
   report.failed_stage=stage;
-  await studio?.screenshot({path:join(out,"studio-failure.png")}).catch(()=>{});
+  if(!enhancement)await studio?.screenshot({path:join(out,"studio-failure.png")}).catch(()=>{});
   if(!research)await page.screenshot({path:join(out,"account-failure.png")}).catch(()=>{});
   console.error(stage,e.name,e.stack.split("\n").filter(l=>l.includes("phase251-production.mjs:")).map(l=>l.slice(-10)));
   process.exitCode=1;

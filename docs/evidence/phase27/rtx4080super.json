@@ -1,0 +1,75 @@
+{
+  "state": "verified",
+  "torch": "2.10.0+cu128",
+  "av": "19.1.0",
+  "pillow": "13.0.0",
+  "cuda": "12.8",
+  "count": 1,
+  "gpu": "RTX 4080 SUPER",
+  "loading_seconds": [
+    0.251
+  ],
+  "tile_delta_mean": 0.011847428107193731,
+  "tile_delta_max": 1,
+  "serial_seconds": 0.648671768954955,
+  "timings": {
+    "300": 97.57864082010929,
+    "900": 296.45683475607075,
+    "1095": 362.2814450330334
+  },
+  "output": {
+    "width": 3840,
+    "height": 2160,
+    "frames": 1095,
+    "fps": 60,
+    "duration_seconds": 18.25,
+    "bytes": 22364893,
+    "encode_seconds": 372.057,
+    "codec": "h264"
+  },
+  "metrics": {
+    "intermediate_frames": 998,
+    "upscaled_frames": 1076,
+    "cut_holds": 0,
+    "load_seconds": 0.251
+  },
+  "seconds": 372.0633176891133,
+  "peak_reserved_mib": [
+    1234
+  ],
+  "peak_rss_mib": 2081.4765625,
+  "sha256": "5862fdb4b613050a440ce4fe81db542dc9b2e6e9a2f1dfc7a380998e8624eb1e",
+  "samples": 185,
+  "peak_c": [
+    50
+  ],
+  "mean_util": [
+    7.854054054054054
+  ],
+  "peak_used_mib": [
+    1791
+  ],
+  "peak_power_w": [
+    82.06
+  ],
+  "actual_internal_usd": 0.02455196,
+  "hourly_usd": 0.2,
+  "render_equivalent_usd": 0.02067018,
+  "delivery_fps": 2.9430474543984855,
+  "decoded_frames": 1095,
+  "mean_luma_difference_from_cpu": 0.15759912480974125,
+  "max_luma_difference_from_cpu": 0.1879861111111111,
+  "audio": {
+    "audio_seconds": 18.261333333333333,
+    "decoded_end_delta_ms": 11.333333333332973,
+    "peak": 0.6007080078125,
+    "rms": 0.0672028660774231,
+    "stereo": true
+  },
+  "mix_correlation": 0.9996772202113935,
+  "av_pts_end_difference_seconds": 0,
+  "provision_seconds": 87,
+  "final_state": "TERMINATED",
+  "open_usage_usd": 0,
+  "kit": "08a7144ac4a40ccba483b143ac3a440e51ccd25a91a8ebdcf9308d0051a2309d"
+}
