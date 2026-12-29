@@ -85,7 +85,7 @@ def run(revision, activate):
     name = "discovery-" + revision
     commercial.MIGRATION = ("postgres:031_discovery", Path(MIGRATION))
     report["migration"] = commercial.apply_migration(ROOT, commercial.financial_snapshot())
-    commercial.psql("REVOKE INSERT,UPDATE,DELETE,TRUNCATE ON discovery_owner FROM coresome_commercial_app;")
+    commercial.psql((ROOT / "scripts/phase26_1/owner_lock.sql").read_text())
     if commercial.psql("SET ROLE coresome_commercial_app; SELECT count(*) FROM discovery_owner;").splitlines()[-1] != "1":
         raise RuntimeError("Owner pin validation failed")
     release = commercial.install_release(ROOT, name, activate=False, retain_assets=True, backend_overlay=FILES)
