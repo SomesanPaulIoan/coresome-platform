@@ -78,7 +78,30 @@ try {
     assert.equal(job.settings.handoff.index,48);
     assert(job.settings.conditioning_required&&job.settings.handoff.converted&&job.settings.continue_from&&job.settings.after);
     assert.equal(requests,1);
-    console.log(JSON.stringify({engine,version:browser.version(),handoff:job.settings.handoff,renderer:job.settings.renderer,errors:failures}));
+    const replay=process.env.STUDIO_REPLAY_HANDOFF==="1";
+    if(replay){
+      const finish=async count=>{
+        const response=await page.request.post("http://127.0.0.1:"+port+"/fixture/finish");
+        assert(response.ok());
+        await expect(page.locator('[data-track="video"] [data-clip]')).toHaveCount(count,{timeout:15000});
+        await expect(select("Creation")).toHaveValue("next");
+        await expect(select("Generation model")).toHaveValue("wan22-i2v-a14b-fp8");
+      };
+      await finish(2);
+      await expect(left.locator(".cut-source small")).toContainText("832×468");
+      await expect(left.locator(".cut-adapt")).toBeHidden();
+      const prompt=left.getByLabel("Prompt",{exact:true});
+      await expect(prompt).toHaveValue("");
+      assert.equal(requests,1);
+      await prompt.fill("Continue toward the light.");
+      const [again]=await Promise.all([page.waitForResponse(r=>r.request().method()==="POST"&&r.url().endsWith("/jobs")),go.click()]);
+      assert.equal((await again.json()).settings.continue_from,job.id);
+      await prompt.fill("A new draft while the previous job runs.");
+      await finish(3);
+      await expect(prompt).toHaveValue("A new draft while the previous job runs.");
+      assert.equal(requests,2);
+    }
+    console.log(JSON.stringify({engine,version:browser.version(),handoff:job.settings.handoff,renderer:job.settings.renderer,replay,errors:failures}));
   }
   assert.deepEqual(failures,[]);
 }finally{await browser.close();}

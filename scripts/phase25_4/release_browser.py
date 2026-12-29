@@ -13,11 +13,11 @@ from scripts.phase25_1.release_browser import EDGE, commercial, digest, idle, qa
 from scripts.phase25_2.qa_scope import PATHS, install
 from scripts.phase25_3.release_studio import check_live
 
-BASE = "phase254-workspace-b4cbad6c58c5"
+BASE = "phase254-workspace-500991cbad34"
 FILES = {
-    "gateway/static/application.html": "1077c4ca24d20fe49b502f0741ac3f08580c4bcadd7bbddaf46a597b5a7ad152",
+    "gateway/static/application.html": "5102191817c227b64fe2ac16993eb5f4a8847574144b3b6656bc4c0a788ff0aa",
     "gateway/static/creator-studio.js": "a879e49bfa8195962301fafa044cf82d135fb73bf5c89be897767ca7138ac307",
-    "gateway/static/creator-editor.js": "dded89a579d13dc34a668f598e746ed6b83ba704db60f161b139099410d83e75"
+    "gateway/static/creator-editor.js": "f346537aa507c0c067b443cf0b45ac72dfe6a814c9c140d3eb3963e606a16e77"
 }
 
 

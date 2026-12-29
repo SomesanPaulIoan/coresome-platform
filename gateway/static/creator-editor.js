@@ -17,7 +17,7 @@
   function mount({ base, caps, shell, post, get, media, node, button, label, option, action, announce,
     project, save, load, changed, poll, preview, inspect, referencePicker, uploadFile, fileDownloadUrl, fileRequest, roots, isDirty }) {
     const models = caps.models.filter(m => m.cache_ready);
-    const assets = new Map(), audioTakes = new Map(), peaks = new Map(), pendingInserts = new Set(), undo = [], redo = [];
+    const assets = new Map(), audioTakes = new Map(), peaks = new Map(), pendingInserts = new Map(), undo = [], redo = [];
     let selected, clipboard, tick = 0, zoom = 64, playing = false, startTime, projectKey, draft,
       continuation, lastMark, currentPane, model, openAsset, queue, currentSearch = "", filter = "";
     const doc = () => project()?.timeline || draft;
@@ -273,6 +273,9 @@
     tabs.set("Projects",[recents,command(nav,"Projects",()=>{pane("Projects");recentProjects();findProject.focus();})]);
     pane("Generate");
     generator.classList.add("cut-generate");
+    let formRevision=0;
+    generator.addEventListener("input",()=>formRevision++);
+    generator.addEventListener("change",()=>formRevision++);
     const type = choices(generator,"Creation",[]);
     const selector = choices(generator,"Generation model",[]);
     const handoff = make("section",generator,"cut-handoff");
@@ -403,7 +406,7 @@
     function useTimeline(point) {
       const clip=point==="playhead"?doc().clips.find(c=>c.track==="video"&&tick>=c.at&&tick<end(c)):monitorClip();
       const job=assets.get(clip?.asset);
-      if(!job||!queue?.timeline_reference)return announce("Select a main video clip in an updated workspace first.",true);
+      if(!job||clip.track!=="video"||!queue?.timeline_reference)return announce("Select a main video clip in an updated workspace first.",true);
       picked=frameOf(job,clone(clip),point);
       ref.set(null);generationType();
     }
@@ -453,10 +456,21 @@
     };
     aspect.onchange=()=>{lengths(Number(duration.value));generationType();};
     chooseModel();
-    function next(job,anchor) {
+    function focusNext() {
+      pane("Generate");
+      prompt.focus({preventScroll:true});
+      // Move only the tools panel and keep the frame and fitting choice
+      // in view wherever possible. Never scroll the page or the timeline.
+      const top=left.getBoundingClientRect().top;
+      const hidden=prompt.getBoundingClientRect().bottom+6-dock.getBoundingClientRect().top;
+      left.scrollTop=Math.max(0,Math.min(hidden,prompt.getBoundingClientRect().top-top-22));
+    }
+    function next(job,anchor,background=false) {
       if(!job?.output)return;
+      if(anchor&&anchor.track!=="video")return announce("Move this clip to the main video track to continue its trimmed shot.",true);
       if(type.value==="next" && continuation?.job.id===job.id && JSON.stringify(continuation.clip)===JSON.stringify(anchor?.track==="video"?anchor:null)){
-        pane("Generate");prompt.focus({preventScroll:true});return;
+        if(!background)focusNext();
+        return;
       }
       if(!queue?.timeline_reference)return announce("This workspace needs the updated frame tools. Save your project before a scheduled workspace update.",true);
       const clip=anchor?.track==="video"?clone(anchor):null;
@@ -466,12 +480,12 @@
       if(!candidate)return announce("No image-conditioned model is ready here. Keep this clip and retry after model preparation.",true);
       continuation={job,clip,frame:frameOf(job,clip,"last")};
       endpoint.replaceChildren(option("last","Last visible frame"),option("first","First visible frame"),
-        ...(clip?[option("playhead","Frame at playhead")]:[]),option("replace","Replace with an image"));
+        ...(clip?[option("playhead","Frame at playhead")]:[]),option("replace","Use an image"));
       ref.set(null);motion.selectedIndex=0;
       chooseModel("next",null,job.settings.length,candidate.id);
       prompt.value="";seed.value="";negative.value=job.settings.negative_prompt||"";
-      pane("Generate");prompt.focus({preventScroll:true});
-      if(prompt.getBoundingClientRect().top>=dock.getBoundingClientRect().top)prompt.scrollIntoView({block:"center"});
+      if(!background)focusNext();
+      else if(currentPane==="Generate")left.scrollTop=0;
     }
     async function submit() {
       if(!prompt.value.trim()||!model)throw new Error("Describe the shot to generate.");
@@ -507,10 +521,11 @@
       if(seed.value)settings.seed=Number(seed.value);
       if(steps.value)settings.steps=Number(steps.value);
       if(settings.place==="insert"&&!project().timeline&&doc().clips.length){project().timeline=clone(doc());changed();}
+      const submitted=connected?{source:continuation,revision:formRevision}:null;
       await save();
       const p=project();
       const accepted=await post("jobs",{...settings,project_id:p.id,version:p.version});
-      if(settings.place==="insert")pendingInserts.add(accepted.id);
+      if(settings.place==="insert")pendingInserts.set(accepted.id,submitted);
       announce("Queued on this workspace. Review progress in Queue.");
       await poll();
     }
@@ -570,11 +585,14 @@
       canvas.width = width; canvas.height = height;
       const arrived=doc().clips.find(c=>pendingInserts.has(c.asset));
       if(arrived) {
+        const submitted=pendingInserts.get(arrived.asset);
         pendingInserts.delete(arrived.asset);
         selected=arrived.id;
         tick=arrived.at;
-        continuation=null;
-        if(type.value==="next")chooseModel(undefined,aspect.value,Number(duration.value));
+        // Stay in conditioned mode after success. Never steal focus, submit
+        // another job or overwrite a draft started during a long generation.
+        if(type.value==="next" && submitted?.source===continuation && submitted?.revision===formRevision)
+          next(assets.get(arrived.asset),arrived,true);
         announce("New take added. Preview it or generate the next scene.");
       }
       if (!active()) selected = doc().clips[0]?.id;
