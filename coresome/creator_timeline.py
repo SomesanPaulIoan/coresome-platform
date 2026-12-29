@@ -50,11 +50,11 @@ def filename(name, extensions):
     return name
 
 
-def validate(document, resolve):
+def validate(document, resolve, *, source_clock=False):
     if not isinstance(document, dict) or type(document.get("schema")) is not int or document.get("schema") != 1:
         raise ValueError("This timeline needs a compatible editor.")
     fps = number(document.get("fps"), 1, 60)
-    choice(fps, (16, 24, 30))
+    choice(fps, (16, 24, 25, 30) if source_clock else (16, 24, 30))
     tracks = document.get("tracks", {})
     clips = document.get("clips")
     if (not isinstance(tracks, dict) or not set(tracks) <= set(TRACKS)
@@ -145,8 +145,8 @@ def duration(document):
     return max((c["at"] + c["duration"] for c in document["clips"]), default=0)
 
 
-def render_settings(project, resolve, title, options):
-    document = validate(project.get("timeline"), resolve)
+def render_settings(project, resolve, title, options, *, enhanced=False):
+    document = validate(project.get("timeline"), resolve, source_clock=enhanced)
     clock = document["fps"]
     frames = duration(document)
     if not frames:
@@ -157,7 +157,7 @@ def render_settings(project, resolve, title, options):
     edge = options["resolution"] or min(width, height)
     size = tuple(round(n * edge / min(w, h) / 2) * 2 for n in (w, h))
     rate = options["fps"] or clock
-    if rate == 60 or edge > 1080 or max(size) > 2560:
+    if not enhanced and (rate > 30 or edge > 1080 or max(size) > 2560):
         raise ValueError("Choose a timeline output up to 1080p and 30 fps.")
     def ms(ticks):
         return round(ticks * 1000 / clock)
@@ -191,7 +191,7 @@ def render_settings(project, resolve, title, options):
     if decode_budget > 1800000 or len(audio) > 64:
         raise ValueError("Reduce the number or source lengths of the edits in this export.")
     return dict(title=title, project_id=project["id"], project_version=project["version"],
-                output_width=size[0], output_height=size[1], fps=rate, length=max(1, round(frames * rate / clock)),
+                output_width=size[0], output_height=size[1], fps=rate, length=max(1, round(Fraction(frames * rate, clock))),
                 layers=layers, sources=sources, clock=clock, edit=dict(audio=audio, captions=captions,
                 burn=options["burn"], crf=19 if options["quality"] == "high" else 24))
 
@@ -252,7 +252,46 @@ class Reader:
         return self.image
 
 
-def composite(settings, base, outputs, check):
+def position(clip, source, local, clock):
+    """Only sample the half-open, trimmed source interval of this layer."""
+    step = Fraction(str(clip["speed"])) * source["fps"] / clock
+    start = Fraction(str(clip["offset"]))
+    point = start + local * step
+    last = min(source["frames"] - 1, math.ceil(start + clip["duration"] * step) - 1)
+    if not step:
+        return int(start), Fraction(0)
+    return min(int(point), last), point % 1 if int(point) < last else Fraction(0)
+
+
+def scene_cut(a, b):
+    # Conservative guard for embedded edits. Timeline cuts always have separate readers.
+    import numpy as np
+    left, right = (np.array(x.resize((64, 36)), dtype=np.int16) for x in (a, b))
+    diff = np.abs(left - right)
+    return diff.mean() >= 32 or (diff.max(axis=2) > 52).mean() > .38
+
+
+def enhanced_layer(reader, clip, source, local, clock, engine, check):
+    index, part = position(clip, source, local, clock)
+    if not engine.motion:
+        part = Fraction(0)
+    if getattr(reader, "pair_index", -1) != index:
+        reader.left = reader.frame(index, check)
+        reader.right = reader.processed = None
+        reader.pair_index = index
+    if part:
+        if reader.right is None:
+            reader.right = reader.frame(index+1, check)
+            reader.cut = scene_cut(reader.left, reader.right)
+        if not reader.cut:
+            return engine.render(reader.left, reader.right, part)
+        engine.metrics["cut_holds"] += 1
+    if reader.processed is None:
+        reader.processed = engine.render(reader.left) if engine.spatial else reader.left
+    return reader.processed
+
+
+def composite(settings, base, outputs, check, *, engine=None, indices=None):
     """Keep only the active readers and a single frame per layer, including during dissolves."""
     import av
     from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -260,7 +299,7 @@ def composite(settings, base, outputs, check):
     size = width, height = settings["output_width"], settings["output_height"]
     readers, graphics = {}, {}
     try:
-        for index in range(settings["length"]):
+        for index in (range(settings["length"]) if indices is None else indices):
             check()
             moment = Fraction(index * settings["clock"], settings["fps"])
             image = Image.new("RGB", size)
@@ -282,8 +321,11 @@ def composite(settings, base, outputs, check):
                     source = settings["sources"][clip["asset"]]
                     if uid not in readers:
                         readers[uid] = Reader(outputs, source)
-                    frame = math.floor(clip["offset"] + float(local) * source["fps"] * clip["speed"] / settings["clock"])
-                    layer = readers[uid].frame(min(frame, source["frames"] - 1), check)
+                    if engine is not None:
+                        layer = enhanced_layer(readers[uid], clip, source, local, settings["clock"], engine, check)
+                    else:
+                        frame = math.floor(clip["offset"] + float(local) * source["fps"] * clip["speed"] / settings["clock"])
+                        layer = readers[uid].frame(min(frame, source["frames"] - 1), check)
                     bounds = tuple(round(v * clip["scale"] / 100) for v in size)
                     layer = (ImageOps.contain if clip.get("framing") == "contain" else ImageOps.fit)(layer, bounds)
                 elif uid in graphics:

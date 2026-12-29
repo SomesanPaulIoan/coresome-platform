@@ -1,0 +1,23 @@
+{
+  "cache_id": "studio-rife426",
+  "files": [
+    {
+      "path": "RIFEv4.26_0921.zip",
+      "remote": "RIFEv4.26_0921.zip",
+      "sha256": "1fa9b9cda3d9b8c3e301359e2595960902f97bf926c08598b0e9957a3f3f760e",
+      "size_bytes": 22869906
+    }
+  ],
+  "license": {
+    "redistribution_allowed": true,
+    "reviewed_by": "Coresome engineering \u00b7 Phase 27 candidate review",
+    "source": "https://github.com/hzwer/Practical-RIFE/tree/0ad9b77d61b63121219e605f0c00649ad05aeab0",
+    "spdx": "MIT"
+  },
+  "model_id": "hzwer/RIFE",
+  "requires_token": false,
+  "revision": "01fdc7e97404120c243c3ea7b427046e5dc7643e",
+  "schema_version": 1,
+  "total_bytes": 22869906,
+  "visibility": "public"
+}

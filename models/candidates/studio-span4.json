@@ -1,0 +1,23 @@
+{
+  "cache_id": "studio-span4",
+  "files": [
+    {
+      "path": "4xNomosUni_span_multijpg.safetensors",
+      "remote": "4xNomosUni_span_multijpg.safetensors",
+      "sha256": "3bedff643a1ba51b12e0174ebca62649a930ae3e7b0868be9706d8659d4d32a2",
+      "size_bytes": 4492232
+    }
+  ],
+  "license": {
+    "redistribution_allowed": true,
+    "reviewed_by": "Coresome engineering \u00b7 Phase 27 candidate review",
+    "source": "https://huggingface.co/Phips/4xNomosUni_span_multijpg/tree/eb7c9845fb088203dcc9b5d94735c2a5f6b6213a",
+    "spdx": "CC-BY-4.0"
+  },
+  "model_id": "Phips/4xNomosUni_span_multijpg",
+  "requires_token": false,
+  "revision": "eb7c9845fb088203dcc9b5d94735c2a5f6b6213a",
+  "schema_version": 1,
+  "total_bytes": 4492232,
+  "visibility": "public"
+}

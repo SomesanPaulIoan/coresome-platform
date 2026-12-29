@@ -20,8 +20,10 @@ from fractions import Fraction
 from pathlib import Path
 
 if __package__:
+    from . import creator_enhancement as enhancement
     from . import creator_effects, creator_music, creator_timeline as timeline, creator_capabilities as caps, creator_media as media, creator_storyboard, creator_storyboard_cpu, creator_wan_i2v
 else:
+    import creator_enhancement as enhancement
     import creator_timeline as timeline
     import creator_music
     import creator_effects
@@ -90,7 +92,8 @@ def safe_name(name):
 
 class CreatorQueue:
     def __init__(self, base: Path, upstream, workflow, *, model=caps.WAN, models=None, music_enabled=False,
-                 music_seconds=(30,), effects_enabled=False, progress_port=None, start=True, device=None):
+                 music_seconds=(30,), effects_enabled=False, progress_port=None, start=True, device=None,
+                 enhancement_key=None):
         self.base = base
         self.workspace = base.parent
         self.private = self.workspace / ".coresome-creator"
@@ -109,6 +112,7 @@ class CreatorQueue:
         self.effects_enabled = effects_enabled
         self.previous_renderer = None
         self.device = device
+        self.enhancement_key = enhancement_key
         self.capabilities = caps.capability(model, studio=True, device=device)
         self.image_conditioning = self.capabilities["image_conditioning"]
         self.image_required = self.capabilities.get("image_required", False)
@@ -161,6 +165,16 @@ class CreatorQueue:
         with self.transaction():
             for row in self.db.execute("SELECT data FROM jobs WHERE state IN ('preparing','generating','encoding')").fetchall():
                 job = json.loads(row["data"])
+                if job["settings"].get("enhancement"):
+                    # Only the partial scratch file belonging to this interrupted job.
+                    try:
+                        fd = os.open(self.staging / identifier(job["id"]), os.O_DIRECTORY | os.O_NOFOLLOW)
+                        try:
+                            os.unlink("encoding.mp4", dir_fd=fd)
+                        finally:
+                            os.close(fd)
+                    except FileNotFoundError:
+                        pass
                 self._finish(job, "cancelled" if job.get("cancel_requested") else "failed",
                              "Instance or application restarted before completion.")
             if self.db.execute("SELECT 1 FROM jobs WHERE state='queued'").fetchone():
@@ -655,7 +669,9 @@ class CreatorQueue:
                     entry["thumbnail"] = (self._get(first).get("output") or {}).get("start_frame_url")
                 projects.append(entry)
             projects.sort(key=lambda project: project["updated_at"] or 0, reverse=True)
-            return {"paused": self._paused(), "jobs": jobs, "projects": projects, "timeline_reference": 1}
+            profile = self._enhancement_profile()
+            return {"paused": self._paused(), "jobs": jobs, "projects": projects, "timeline_reference": 1,
+                    "enhancement": profile.public() if profile else None}
 
     def _project(self, project_id):
         row = self.db.execute("SELECT data FROM projects WHERE id=?", (identifier(project_id),)).fetchone()
@@ -923,6 +939,10 @@ class CreatorQueue:
                     SELECT id FROM jobs WHERE state='completed' AND json_extract(data, '$.settings.project_id')=?
                     ORDER BY ordinal DESC LIMIT 100""", (project_id,)):
                 visible.setdefault(record["id"])
+            for asset in list(visible):
+                original = (self._get(asset).get("output") or {}).get("enhancement", {}).get("original")
+                if original:
+                    visible.setdefault(original)
             if visible:
                 project["assets"] = [self._asset_summary(self._get(asset)) for asset in visible]
             return project
@@ -1010,15 +1030,50 @@ class CreatorQueue:
         self.wake.set()
         return job
 
+    def _enhancement_profile(self):
+        return enhancement.runtime(self.enhancement_key, self.model)
+
+    def _enhancement_worker(self, job_id, settings, check):
+        profile = self._enhancement_profile()
+        enhancement.check_dispatch(settings, self.get_job, profile)
+        self._switch(job_id, "enhancement")
+        self._operation(job_id, "Verifying and loading enhancement models")
+        return enhancement.worker(profile, settings["enhancement"]["mode"], check)
+
     def export_timeline(self, body):
         with self.transaction():
             key, digest, saved = self._existing("timeline-export", body)
             if saved:
                 return self._get(saved["id"])
             project = self._editable_project(body)
-            options = self._export_options(body.get("options", {}))
             title = text(body.get("title", project["title"]), 90, "Export name", required=True)
-            settings = timeline.render_settings(project, self._get, title, options)
+            raw = body.get("options", {})
+            if not isinstance(raw, dict):
+                raise ValueError("Choose valid export settings.")
+            if "profile" in raw or "mode" in raw:
+                settings = enhancement.plan(project, self._get, title, raw, self._enhancement_profile(),
+                                            self._native_canvas)
+                original = settings["enhancement"].get("original")
+                if original:
+                    # Reuse only an intact, completed derivative of the same bytes and recipe.
+                    source = settings["sources"][original]["filename"]
+                    settings["source_digest"] = enhancement.content_hash(self.outputs, source, lambda: None)
+                    for previous in self._project_outputs(project["id"]):
+                        old = previous["settings"]
+                        if (old.get("source_digest") == settings["source_digest"] and old.get("request") == raw
+                                and old.get("title") == title and old.get("enhancement") == settings["enhancement"]):
+                            try:
+                                out = previous["output"]
+                                if enhancement.content_hash(self.outputs, out["filename"], lambda: None) == out.get("sha256"):
+                                    self._remember(key, digest, {"id": previous["id"]})
+                                    return previous
+                            except FileNotFoundError:
+                                pass
+                            break
+            else:
+                if set(raw) - {"resolution", "preset", "fps", "quality", "burn", "style", "audio"}:
+                    raise ValueError("Unrecognized export settings. Reopen Export.")
+                settings = timeline.render_settings(project, self._get, title, self._export_options(raw))
             self._outstanding(1)
             job = self._enqueue("timeline", settings)
             self._remember(key, digest, {"id": job["id"]})
@@ -1683,6 +1738,10 @@ class CreatorQueue:
             if job["cancel_requested"]:
                 raise Cancelled
             job["progress"] = {"step": count, "steps": total, "unit": "frames"}
+            elapsed = time.time() - job.get("operation_at", job["started_at"])
+            if job["settings"].get("enhancement") and elapsed > 0:
+                job["progress"].update(throughput=round(count/elapsed, 2),
+                                       seconds=round(count/job["settings"]["fps"], 2))
             self._put(job)
 
     def _operation(self, job_id, label):
@@ -1763,15 +1822,35 @@ class CreatorQueue:
             elif job["kind"] == "timeline":
                 check = lambda: self._check(job_id, space=True)
                 sources = []
-                frames = timeline.composite(settings, self.base, self.outputs, check)
-                try:
-                    output = media.encode_mp4([], scratch, (settings["output_width"], settings["output_height"]),
-                        settings["fps"], check, edit=edit, audio_root=self.base,
-                        composition=(settings["length"], frames),
-                        progress=lambda n, total: self._encoded(job_id, n, total),
-                        operation=lambda label: self._operation(job_id, label))
-                finally:
-                    frames.close()
+                details = settings.get("enhancement")
+                if details:
+                    self._operation(job_id, "Preparing original shots")
+                    self._workspace_space(WORKING_BYTES)
+                    if details.get("original"):
+                        source = settings["sources"][details["original"]]
+                        if enhancement.content_hash(self.outputs, source["filename"], check) != settings["source_digest"]:
+                            raise ValueError("The original clip changed. Reopen Enhance clip.")
+                with (self._enhancement_worker(job_id, settings, check) if details else nullcontext()) as engine:
+                    frames = timeline.composite(settings, self.base, self.outputs, check, engine=engine)
+                    def operation(label):
+                        if details and label == "Rendering video and transitions":
+                            label = {"combined": "Interpolating motion, upscaling and composing",
+                                     "motion": "Interpolating motion and composing",
+                                     "spatial": "Upscaling and composing"}[details["mode"]]
+                        self._operation(job_id, label)
+                    try:
+                        output = media.encode_mp4([], scratch, (settings["output_width"], settings["output_height"]),
+                            settings["fps"], check, edit=edit, audio_root=self.base,
+                            composition=(settings["length"], frames),
+                            progress=lambda n, total: self._encoded(job_id, n, total), operation=operation)
+                    finally:
+                        frames.close()
+                if details:
+                    if details["mode"] != "spatial" and not engine.metrics["intermediate_frames"]:
+                        raise ValueError("No compatible motion intervals. Try a longer moving shot without cuts.")
+                    output["enhancement"] = dict(details, metrics=engine.metrics,
+                                                 processing_seconds=round(time.time()-job["started_at"], 3))
+                    output["sha256"] = enhancement.content_hash(stage, "encoding.mp4", check)
             elif job["kind"] == "ambient":
                 with self.lock:
                     saved = self._get(settings["ambient_source"])["output"]
@@ -1811,7 +1890,7 @@ class CreatorQueue:
                     output[f"{kind}_url"] = f"api/creator/media/{job_id}/{kind}"
                 if edit:
                     output.update(exported_audio=bool(edit["audio"]), burned_captions=edit["burn"],
-                                  interpolated=bool(edit.get("interpolate")),
+                                  interpolated=bool(edit.get("interpolate") or output.get("enhancement", {}).get("metrics", {}).get("intermediate_frames")),
                                   frame_rate_converted=any(source[3] != settings["fps"] for source in sources),
                                   scaled=any(source[1] != (settings["output_width"], settings["output_height"])
                                              for source in sources))

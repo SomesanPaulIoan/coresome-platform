@@ -271,7 +271,11 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
         encoder.width, encoder.height = size
         encoder.pix_fmt = "yuv420p"
         encoder.thread_count = 2
-        encoder.options = {"preset": "veryfast", "crf": str(edit.get("crf", 19)), "maxrate": "8M", "bufsize": "16M"}
+        limit = edit.get("max_mbps", 8)
+        encoder.options = {"preset": "veryfast", "crf": str(edit.get("crf", 19)),
+                           "maxrate": f"{limit}M", "bufsize": f"{limit*2}M"}
+        if edit.get("provenance"):
+            mux.metadata["comment"] = edit["provenance"]
         audio_output = None
         audio_offset = 0
         if audio_samples is not None:
@@ -318,7 +322,7 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
                 operation("Rendering video and transitions")
             for frame in composition[1]:
                 encode_video(frame)
-                if progress and (count % fps == 0 or count == composition[0]):
+                if progress and (count % (5 if edit.get("provenance") else fps) == 0 or count == composition[0]):
                     progress(count, composition[0])
                 if count % fps == 0 and target.stat().st_size > MAX_MEDIA_BYTES:
                     raise ValueError("The export exceeds 128 MiB. Shorten it or choose compact quality.")
@@ -419,6 +423,8 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
                 mux.mux(packet)
     if target.stat().st_size > MAX_MEDIA_BYTES:
         raise ValueError("The assembled output exceeds the export size limit.")
+    if operation:
+        operation("Validating output")
     with av.open(str(target)) as verified:
         stream = verified.streams.video[0]
         stream.codec_context.thread_count = 2

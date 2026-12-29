@@ -90,6 +90,8 @@ def _records(q, body):
                   "origin": job.get("origin") or {"model": job["settings"].get("renderer", q.model), "started": job.get("started_at"),
                                                   "finished": job.get("finished_at")}}
         if kind == "export":
+            if output.get("enhancement"):
+                result["enhancement"] = dict(output["enhancement"])
             result["output"] = {field:output[field] for field in ("width","height","fps","frames")}
         for field, role, suffix in (("start_frame_url","first","start-frame"), ("last_frame_url","last","last-frame"),
                                     ("srt_url","srt","srt"), ("vtt_url","vtt","vtt")):
@@ -118,15 +120,21 @@ def _records(q, body):
     if "timeline" in source:
         edit = timeline.validate(source["timeline"], q._get)
         videos, graphics = {}, {}
+        def include(old, *, parent=False):
+            if old not in videos:
+                job = q._get(old)
+                record = job_files(job, "export")
+                record["title"] = job["settings"].get("title", "Imported media")[:90]
+                data = record.get("enhancement", {})
+                if data.get("original"):
+                    if parent:
+                        raise ValueError("Restore the original clip before packaging nested enhancements.")
+                    data["original_index"] = include(data.pop("original"), parent=True)
+                videos[old] = record
+            return videos[old]["file"]
         for clip in edit["clips"]:
             if "asset" in clip:
-                old = clip.pop("asset")
-                if old not in videos:
-                    job = q._get(old)
-                    record = job_files(job, "export")
-                    record["title"] = job["settings"].get("title", "Imported media")[:90]
-                    videos[old] = record
-                clip["media_index"] = videos[old]["file"]
+                clip["media_index"] = include(clip.pop("asset"))
             elif "file" in clip:
                 name = clip.pop("file")
                 graphic = clip["track"] == "overlay"
@@ -153,7 +161,8 @@ def _records(q, body):
             origins.append(dict(asset=audio[name], kind=job["kind"], settings=values))
     if origins:
         project.setdefault("export_options", {})["generated_audio"] = sorted(origins, key=lambda x:x["asset"])
-    latest = next((job for job in history if job["kind"] in ("assembly", "timeline")), None)
+    latest = next((job for job in history if job["kind"] in ("assembly", "timeline")
+                   and not job["output"].get("enhancement", {}).get("original")), None)
     if latest and "composition" in project:
         project["delivery"] = job_files(latest, "export")
     elif source.get("assembly_id"):
@@ -380,12 +389,21 @@ def _restore(q, source, body, manifest, total, inspect):
         return files[index]
 
     def referenced(item, kind):
-        optional = {"first", "last", "stale"} if kind == "clip" else {"srt", "vtt", "output"}
+        optional = {"first", "last", "stale"} if kind == "clip" else {"srt", "vtt", "output", "enhancement"}
         if (not isinstance(item, dict) or set(item) - {"file","origin","settings"} - optional
                 or not isinstance(item.get("settings"), dict) or not isinstance(item.get("origin"), dict)
                 or item["origin"].get("model") not in tuple(s.renderer for s in caps.VIDEO_SCOPES)
                 or type(item.get("stale", False)) is not bool):
             raise ValueError("Invalid clip metadata.")
+        if "enhancement" in item:
+            data = item["enhancement"]
+            if (not isinstance(data, dict) or "original" in data or len(json_value(data)) > 16384
+                    or data.get("mode") not in ("motion","spatial","combined")
+                    or not isinstance(data.get("models"), list) or not all(isinstance(m, dict) for m in data["models"])
+                    or not isinstance(data.get("sources"), list) or not all(isinstance(s, dict) for s in data["sources"])
+                    or any(data.get(k) != item.get("output", {}).get(k) for k in ("width","height","fps"))
+                    or ("original_index" in data and type(data["original_index"]) is not int)):
+                raise ValueError("Invalid enhancement provenance.")
         asset(item.get("file"), kind)
         for part in ("first", "last", "srt", "vtt"):
             if part in item:
@@ -409,6 +427,8 @@ def _restore(q, source, body, manifest, total, inspect):
             scene["reference_strategy"] = "previous_frame" if index else "upload"
     if "delivery" in project:
         referenced(project["delivery"], "export")
+        if "original_index" in project["delivery"].get("enhancement", {}):
+            raise ValueError("An individual clip cannot replace the project delivery.")
         spec = project["delivery"].get("output")
         if (not isinstance(spec, dict) or set(spec) != {"width","height","frames","fps"}
                 or not all(type(n) is int and n > 0 for n in spec.values())
@@ -472,6 +492,14 @@ def _restore(q, source, body, manifest, total, inspect):
                     raise ValueError("Unknown timeline video.")
                 clip["asset"] = mapped[index]
                 referenced_videos.add(index)
+        records = {r["file"]:r for r in composition["videos"]}
+        for index in tuple(referenced_videos):
+            data = records[index].get("enhancement", {})
+            if "original_index" in data:
+                parent = data["original_index"]
+                if parent not in mapped or "enhancement" in records[parent]:
+                    raise ValueError("The original clip is missing or derived.")
+                referenced_videos.add(parent)
         if referenced_videos != set(mapped):
             raise ValueError("Unused timeline video.")
         edit = timeline.validate(edit, sources.__getitem__)
@@ -608,6 +636,8 @@ def _restore(q, source, body, manifest, total, inspect):
                 base = "delivery-" + job_id
                 output = dict(spec, filename=base+".mp4", url=f"api/creator/media/{job_id}/video",
                               bytes=files[delivery["file"]]["size"], duration_seconds=spec["frames"]/spec["fps"])
+                if "enhancement" in delivery:
+                    output["enhancement"] = delivery["enhancement"]
                 for part, ext in (("file","mp4"),("srt","srt"),("vtt","vtt")):
                     if part in delivery:
                         put(delivery[part],outputs,base+"."+ext)
@@ -648,6 +678,10 @@ def _restore(q, source, body, manifest, total, inspect):
                                 put(record[part],folder,frame_name)
                                 verify_image(folder,frame_name)
                                 output[label+"_frame_url"]=f"api/creator/media/{new}/{label}-frame"
+                    if "enhancement" in record:
+                        data = output["enhancement"] = dict(record["enhancement"])
+                        if "original_index" in data:
+                            data["original"] = mapped[data.pop("original_index")]
                     original = record["settings"]
                     settings = dict(project_id=restored["id"], title=record["title"], fps=output["fps"],
                                     length=output["frames"],width=output["width"],height=output["height"],
