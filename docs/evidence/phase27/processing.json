@@ -1,0 +1,125 @@
+{
+  "baseline": {
+    "mode": "baseline",
+    "offline": true,
+    "source": "832x468 at 16 fps",
+    "device": "CPU",
+    "revisions": [],
+    "fps": 16,
+    "crf": 19,
+    "max_mbps": 32,
+    "width": 3840,
+    "height": 2160,
+    "frames": 292,
+    "duration_seconds": 18.25,
+    "bytes": 23779609,
+    "encode_seconds": 87.826,
+    "codec": "h264",
+    "metrics": {},
+    "seconds": 87.86433472693898,
+    "sha256": "48fd8d1c2c1d2c7932f3cc9a7757a17a78fa47624f72b5e1bc1090b7fc585287"
+  },
+  "combined": {
+    "mode": "combined",
+    "offline": true,
+    "source": "832x468 at 16 fps",
+    "device": "CPU",
+    "revisions": [
+      "01fdc7e97404120c243c3ea7b427046e5dc7643e",
+      "eb7c9845fb088203dcc9b5d94735c2a5f6b6213a"
+    ],
+    "fps": 60,
+    "crf": 19,
+    "max_mbps": 32,
+    "workers": [
+      {
+        "intermediate_frames": 249,
+        "upscaled_frames": 274,
+        "cut_holds": 0,
+        "load_seconds": 0.255
+      },
+      {
+        "intermediate_frames": 249,
+        "upscaled_frames": 274,
+        "cut_holds": 0,
+        "load_seconds": 0.256
+      },
+      {
+        "intermediate_frames": 249,
+        "upscaled_frames": 274,
+        "cut_holds": 0,
+        "load_seconds": 0.254
+      },
+      {
+        "intermediate_frames": 251,
+        "upscaled_frames": 273,
+        "cut_holds": 0,
+        "load_seconds": 0.254
+      }
+    ],
+    "width": 3840,
+    "height": 2160,
+    "frames": 1095,
+    "duration_seconds": 18.25,
+    "bytes": 22541458,
+    "encode_seconds": 904.965,
+    "codec": "h264",
+    "metrics": {},
+    "seconds": 904.9816572600976,
+    "sha256": "39409e8a69e9488d2d84c538890b8de2bef11d42e73b03dd76efc13021b5aee3"
+  },
+  "motion": {
+    "mode": "motion",
+    "offline": true,
+    "source": "832x468 at 16 fps",
+    "device": "CPU",
+    "revisions": [
+      "01fdc7e97404120c243c3ea7b427046e5dc7643e"
+    ],
+    "fps": 60,
+    "crf": 19,
+    "max_mbps": 32,
+    "width": 832,
+    "height": 468,
+    "frames": 1095,
+    "duration_seconds": 18.25,
+    "bytes": 2237269,
+    "encode_seconds": 445.548,
+    "codec": "h264",
+    "metrics": {
+      "intermediate_frames": 998,
+      "upscaled_frames": 0,
+      "cut_holds": 0,
+      "load_seconds": 0.221
+    },
+    "seconds": 446.9791811350733,
+    "sha256": "cbdf64324d889ae733038823adff7fbe856247771b894e393b33d2ccfddeb094"
+  },
+  "spatial": {
+    "mode": "spatial",
+    "offline": true,
+    "source": "832x468 at 16 fps",
+    "device": "CPU",
+    "revisions": [
+      "eb7c9845fb088203dcc9b5d94735c2a5f6b6213a"
+    ],
+    "fps": 16,
+    "crf": 19,
+    "max_mbps": 32,
+    "width": 3840,
+    "height": 2160,
+    "frames": 292,
+    "duration_seconds": 18.25,
+    "bytes": 26245091,
+    "encode_seconds": 737.908,
+    "codec": "h264",
+    "metrics": {
+      "intermediate_frames": 0,
+      "upscaled_frames": 292,
+      "cut_holds": 0,
+      "load_seconds": 0.025
+    },
+    "seconds": 739.1534107050393,
+    "sha256": "4e294feaf1754cad13b00139efc984524f6504b22797311c195c459090121f64"
+  }
+}

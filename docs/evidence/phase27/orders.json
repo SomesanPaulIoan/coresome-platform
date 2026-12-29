@@ -1,0 +1,59 @@
+{
+  "held_out": [
+    {
+      "index": 1,
+      "flow_first_s": 0.14935716800391674,
+      "scale_first_s": 0.5302406760165468,
+      "flow_first_db": 32.859,
+      "scale_first_db": 33.073,
+      "nearest_lanczos_db": 33.84,
+      "rife_native_db": 43.508,
+      "hold_native_db": 36.766
+    },
+    {
+      "index": 19,
+      "flow_first_s": 0.09985354903619736,
+      "scale_first_s": 0.434734595939517,
+      "flow_first_db": 32.215,
+      "scale_first_db": 32.339,
+      "nearest_lanczos_db": 31.888,
+      "rife_native_db": 41.181,
+      "hold_native_db": 33.596
+    },
+    {
+      "index": 37,
+      "flow_first_s": 0.0997416959144175,
+      "scale_first_s": 0.4757384300464764,
+      "flow_first_db": 30.991,
+      "scale_first_db": 31.866,
+      "nearest_lanczos_db": 32.444,
+      "rife_native_db": 39.578,
+      "hold_native_db": 34.872
+    }
+  ],
+  "tile_delta_mean": 0.0,
+  "tile_delta_max": 0,
+  "native_encode": {
+    "fast": {
+      "bytes": 135707,
+      "seconds": 0.748,
+      "mean_db": 39.27242857142858,
+      "crf": 24,
+      "cap": 16
+    },
+    "balanced": {
+      "bytes": 308871,
+      "seconds": 0.916,
+      "mean_db": 42.4210612244898,
+      "crf": 19,
+      "cap": 26
+    },
+    "high": {
+      "bytes": 427413,
+      "seconds": 0.964,
+      "mean_db": 43.28295918367346,
+      "crf": 16,
+      "cap": 32
+    }
+  }
+}

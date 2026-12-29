@@ -1,0 +1,94 @@
+{
+  "production": false,
+  "engine": "158.0.8127.107",
+  "layouts": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "theme": "dark"
+    },
+    {
+      "width": 820,
+      "height": 1040,
+      "theme": "light"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light"
+    },
+    {
+      "progress": 5
+    }
+  ],
+  "output": {
+    "burned_captions": true,
+    "bytes": 370874,
+    "codec": "h264",
+    "duration_seconds": 0.31666666666666665,
+    "encode_seconds": 35.773,
+    "enhancement": {
+      "clock": 16,
+      "crf": 19,
+      "fps": 60,
+      "height": 2160,
+      "label": "AI-upscaled and frame-interpolated",
+      "max_mbps": 26,
+      "metrics": {
+        "cut_holds": 0,
+        "intermediate_frames": 14,
+        "load_seconds": 0.247,
+        "upscaled_frames": 16
+      },
+      "mode": "combined",
+      "models": [
+        {
+          "name": "RIFE 4.26",
+          "revision": "01fdc7e97404120c243c3ea7b427046e5dc7643e",
+          "sha256": "1fa9b9cda3d9b8c3e301359e2595960902f97bf926c08598b0e9957a3f3f760e"
+        },
+        {
+          "name": "NomosUni SPAN 4×",
+          "revision": "eb7c9845fb088203dcc9b5d94735c2a5f6b6213a",
+          "sha256": "3bedff643a1ba51b12e0174ebca62649a930ae3e7b0868be9706d8659d4d32a2"
+        }
+      ],
+      "precision": "float32",
+      "preview": false,
+      "processing_seconds": 37.307,
+      "profile": "studio-enhance-27.1/offline/wan22-ti2v-5b/0",
+      "quality": "balanced",
+      "sources": [
+        {
+          "fps": 16,
+          "frames": 5,
+          "height": 468,
+          "native": null,
+          "width": 832
+        }
+      ],
+      "tile": 320,
+      "width": 3840
+    },
+    "exported_audio": false,
+    "fps": 60,
+    "frame_rate_converted": true,
+    "frames": 19,
+    "height": 2160,
+    "interpolated": true,
+    "scaled": true,
+    "sha256": "714c087f3700b7cb6724c3b9c1e6e17116f9e625e3bed3a918c7e40c691e148c",
+    "width": 3840
+  },
+  "refresh": true,
+  "download": true,
+  "replace": true,
+  "undo": true,
+  "redo": true,
+  "restore": true
+}

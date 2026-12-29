@@ -125,5 +125,7 @@ if __name__ == "__main__":
     parser.add_argument("mode", choices=MODES)
     parser.add_argument("--frames", type=int)
     parser.add_argument("--workers", type=int, choices=range(1, 7), default=1)
+    if not __debug__:
+        parser.error("The source verification requires assertions.")
     os.umask(0o077)
     run(parser.parse_args())
