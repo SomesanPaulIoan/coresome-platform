@@ -142,3 +142,42 @@ class StudioHardwareTests(unittest.TestCase):
         self.assertEqual(result, self.config)
         with self.assertRaises(RuntimeError):
             owner_settings(raw, "owner", ["a", "other"])
+
+
+class AvailabilityCopy(unittest.TestCase):
+    def reason(self, *boards, available=2, cache=True, code="", **host):
+        from commercial.service import CommercialService
+
+        return CommercialService._studio_hardware_reason(
+            dict(host_id="test", gpu_model="A", gpu_count=4),
+            {"status": "ONLINE", **host},
+            {"gpus": [{"host_id": "test", "model": "A", **b} for b in boards]},
+            available, cache, code,
+        )
+
+    def test_safety_copy_requires_an_actual_constraining_hold(self):
+        reduced = dict(thermal=dict(status="protecting", blocked=False, cap=240))
+        check = dict(thermal=dict(status="protecting", blocked=True, reason="private"))
+        for status, text in (
+            ("protecting", "Cooling checks"),
+            ("inspection", "Hardware inspection"),
+            ("critical", "Hardware inspection"),
+            ("unavailable", "fresh safety check"),
+        ):
+            hold = dict(thermal=dict(status=status, blocked=True, reason="private"))
+            result = self.reason(reduced, reduced, hold, hold, hold)
+            self.assertIn("2 of 4 GPUs available", result)
+            self.assertIn(text, result)
+            self.assertNotIn("private", result)
+        self.assertIn("in use", self.reason(reduced, reduced, dict(instance_id="private"),
+                                            dict(state="RESERVED"), check))
+        self.assertIn("in use", self.reason(reduced, dict(instance_id="private"),
+                                           dict(check, host_id="other"), dict(check, model="B")))
+        self.assertNotIn("Cooling", self.reason(reduced, reduced))
+
+    def test_matching_capacity_does_not_override_other_gates(self):
+        self.assertIn("models", self.reason(available=5, cache=False))
+        self.assertIn("memory", self.reason(available=4, code="RESOURCE_UNAVAILABLE"))
+        self.assertIn("group", self.reason(available=4, code="GPU_TOPOLOGY_UNQUALIFIED"))
+        self.assertIn("maintenance", self.reason(scheduling_enabled=False))
+        self.assertIn("hardware check", self.reason(status="OFFLINE"))

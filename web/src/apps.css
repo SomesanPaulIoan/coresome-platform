@@ -295,3 +295,11 @@
 .studio-picker input:checked { border:5px solid var(--accent); background:var(--surface) }
 .studio-picker input:disabled { border-color:var(--border); background:var(--bg-soft) }
 @media(forced-colors:active) { .studio-picker input { appearance:auto } }
+
+.studio-picker label:has(.studio-disabled-reason) { row-gap:3px }
+.studio-disabled-reason { grid-column:2/-1; font-size:.78rem; font-weight:450; line-height:1.35; text-align:left }
+.studio-choices:has(.studio-disabled-reason) { grid-auto-rows:auto }
+@media(max-width:1050px) {
+  .studio-picker label:has(.studio-disabled-reason) .studio-rate { grid-row:1 }
+  .studio-picker label:has(.studio-disabled-reason) small { grid-row:2; grid-column:2/-1 }
+}

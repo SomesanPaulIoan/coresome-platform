@@ -32,6 +32,7 @@ type Board = {
   state: string;
   instance_id?: string;
   commercial_qualified: boolean;
+  operator_quarantine?: boolean;
   thermal?: {
     sample_at?: number;
     limits?: Limits;
@@ -53,6 +54,8 @@ type Board = {
     memory_mhz: Reading;
     trend: Reading;
     cool_seconds: number;
+    admission_seconds?: number;
+    cooling_advisory?: boolean;
     history?: Point[];
     events?: Event[];
     sw: boolean;
@@ -63,12 +66,13 @@ type Board = {
 export type ThermalData = { boards: Board[]; at: number };
 const states: Record<string, string> = {
   healthy: "Healthy",
-  protecting: "Protection active",
+  protecting: "Healthy · adaptive",
+  checking: "Cooling checks",
   urgent: "Urgent protection",
   critical: "Critical temperature",
   inspection: "Inspection required",
   unavailable: "Unavailable",
-  recovering: "Recovering",
+  recovering: "Healthy · restoring power",
 };
 const fmt = (n: Reading | undefined, unit = "") => (n == null ? "—" : Math.round(n) + unit);
 const clock = (at: number) => new Date(at * 1000).toLocaleTimeString([], { hour12: false });
@@ -232,7 +236,7 @@ export function ThermalView({ data, reload }: { data: ThermalData; reload: () =>
   const [query, setQuery] = useState("");
   const boards = data.boards;
   const held = boards.filter((b) => !b.thermal || b.thermal.blocked).length;
-  const reduced = boards.filter((b) => b.thermal && b.thermal.requested < b.thermal.baseline).length;
+  const regulated = boards.filter((b) => b.thermal && !b.thermal.blocked && b.thermal.requested < b.thermal.baseline).length;
   const shown = boards.filter(
     (b) =>
       (!host || b.host_id === host) &&
@@ -250,7 +254,7 @@ export function ThermalView({ data, reload }: { data: ThermalData; reload: () =>
             <Thermometer size={19} /> Thermal management
           </h2>
           <p>
-            {boards.length} GPUs · {reduced} below baseline · {held} on thermal hold
+            {boards.length} GPUs · {regulated} safely below baseline · {held} on thermal hold
           </p>
         </div>
         <div className="thermal-filter">
@@ -293,7 +297,8 @@ export function ThermalView({ data, reload }: { data: ThermalData; reload: () =>
           <tbody>
             {shown.map((b) => {
               const r = b.thermal,
-                status = r?.status || "unavailable";
+                status = r?.blocked && ["protecting", "recovering", "healthy"].includes(r.status)
+                  ? "checking" : r?.status || "unavailable";
               const cut = r?.baseline && r.enforced != null ? (1 - r.enforced / r.baseline) * 100 : null;
               return (
                 <tr
@@ -332,7 +337,11 @@ export function ThermalView({ data, reload }: { data: ThermalData; reload: () =>
                   <td>{cut == null ? "—" : cut.toFixed(1) + "%"}</td>
                   <td>
                     <span className={"temp-" + status}>{states[status] || status}</span>
-                    {(!r || r.blocked) && <small>Unavailable for allocation</small>}
+                    <small>{b.operator_quarantine ? "Operator quarantine"
+                      : !r || r.blocked ? "Unavailable for allocation"
+                      : b.instance_id ? "Allocated"
+                      : !b.commercial_qualified ? "Other scheduler hold"
+                      : "Thermally eligible"}</small>
                   </td>
                 </tr>
               );
@@ -352,7 +361,10 @@ export function ThermalView({ data, reload }: { data: ThermalData; reload: () =>
             </div>
             <span>{t?.reason || (t ? "Within operating limits" : "Telemetry unavailable")}</span>
           </div>
+          {t?.cooling_advisory && <p>Repeated thermal events. Check airflow, fans and cooling contact.</p>}
           <div className="thermal-facts">
+            {t?.blocked && t.status === "protecting" && t.admission_seconds != null &&
+              <span>Safe readings <b>{t.admission_seconds} / 300 s</b></span>}
             <span>
               Last reading <b>{t?.sample_at ? clock(t.sample_at) : "—"}</b>
             </span>

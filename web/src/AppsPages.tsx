@@ -553,13 +553,15 @@ function WorkspaceCard({ tier, rows, user, busy }: {
             const hint = !studio.hardware_available ? "Unavailable" : m.best_value ? "Best value"
               : m.higher_performance ? "Fastest" : m.lowest_cost && available.length > 1 ? "Lowest price" : "";
             return <label key={row.key} className={active ? "chosen" : undefined}
-              title={studio.hardware_available ? m.location : "Capacity or a required model is temporarily unavailable."}>
+              title={studio.hardware_available ? m.location : studio.hardware_reason}>
               <input type="radio" name={"studio-"+tier} value={row.key}
                 data-models={studio.models.map(model => model.name).join(" + ")}
                 checked={active} disabled={!studio.hardware_available} onChange={() => choose(row.key)}/>
               <span className="studio-device">{hardwareName(row.configuration)}</span>
               {hint && <small>{hint}</small>}
               <span className="studio-rate">{formatUsd(m.hourly_usd)}/hr</span>
+              {!studio.hardware_available && studio.hardware_reason &&
+                <span className="studio-disabled-reason">{studio.hardware_reason}</span>}
             </label>;
           })}</div>
         </fieldset>
@@ -584,7 +586,8 @@ function WorkspaceCard({ tier, rows, user, busy }: {
           <details className="studio-specs">
             <summary>Included resources and native clip lengths</summary>
             <p>{h.location} · {h.vram_per_gpu_gb} GiB per GPU{pro && " · "+h.aggregate_vram_gb+" GiB distributed"}</p>
-            <p>{h.included_vcpus} vCPU · {h.included_memory_gib} GiB RAM · {h.included_storage_gib} GiB SSD</p>
+            {bundle.hardware_available ? <p>{h.included_vcpus} vCPU · {h.included_memory_gib} GiB RAM · {h.included_storage_gib} GiB SSD</p>
+              : <p>Included resources will be confirmed when this option is available.</p>}
             {bundle.models.map(m => <div key={m.id}>
               <strong>{m.name} · {m.fps} fps</strong>
               <p>{[m.text_to_video && "Text to video", m.image_conditioning && "Image animation and continuation"].filter(Boolean).join(" · ")}</p>
@@ -804,7 +807,7 @@ export function AppDeployPage({ user }: { user: User | null }) {
       {!catalog.ready && !catalog.error && <LoadingBlock label="Checking GPU availability" />}
       {catalog.ready && (!option || !configuration || !available) && <Card className="apps-empty">
         <h2 aria-live="polite">{studio ? "This workspace is no longer available." : option?.status === "not_qualified" ? statusLabel(option) + "." : option ? "Temporarily out of capacity." : "Choose an application model"}</h2>
-        <p>{studio ? "Return to Creator Studio to check hardware availability and account access." : option ? "Return to the model to check for another compatible setup." : "Choose what you want to do and select a model to see available setups."}</p>
+        <p>{studio ? bundle?.hardware_reason || "Return to Creator Studio to check hardware availability and account access." : option ? "Return to the model to check for another compatible setup." : "Choose what you want to do and select a model to see available setups."}</p>
         <LinkButton to={back}>View options <ArrowRight size={16} /></LinkButton>
       </Card>}
       {option && configuration && available && <Card className="apps-hardware">

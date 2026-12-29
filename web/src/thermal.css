@@ -139,10 +139,10 @@
 .thermal-heading code {
   font-family: "IBM Plex Mono", monospace;
 }
-.thermal .temp-healthy {
+.thermal :is(.temp-healthy, .temp-protecting, .temp-recovering) {
   color: var(--green);
 }
-.thermal :is(.temp-protecting, .temp-recovering) {
+.thermal .temp-checking {
   color: var(--amber);
 }
 .thermal :is(.temp-critical, .temp-urgent, .temp-inspection, .temp-unavailable) {

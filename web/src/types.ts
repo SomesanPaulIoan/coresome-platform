@@ -281,6 +281,7 @@ export type ModelConfiguration = {
   creative_workspace?: {
     studio_package?: boolean;
     hardware_available?: boolean;
+    hardware_reason?: string;
     editor?: string;
     music?: boolean;
     effects?: boolean;

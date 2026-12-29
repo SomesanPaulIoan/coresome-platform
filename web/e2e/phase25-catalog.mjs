@@ -89,7 +89,11 @@ try{
           assert(model.includes("TI2V 5B")&&model.split(" + ").length===(index?3:1));
           if(index) assert(model.includes("I2V-A14B")&&model.includes("T2V-A14B"));
           if(await radio.isDisabled()){
-            await expect(picker.locator("label").filter({hasText:heading})).toContainText("Unavailable");
+            const row=picker.locator("label").filter({hasText:heading});
+            await expect(row).toContainText("Unavailable");
+            const reason=row.locator(".studio-disabled-reason");
+            await expect(reason).toBeVisible();
+            await expect(reason).not.toHaveText(/GPU-[0-9a-f]{8}|rig[0-9]|^$/i);
             results.push({width,tier:index,hardware:heading,rate,occupied:true});continue;
           }
           await radio.check();

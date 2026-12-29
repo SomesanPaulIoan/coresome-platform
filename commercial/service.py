@@ -4401,6 +4401,41 @@ class CommercialService:
             ),
         }
 
+    @staticmethod
+    def _studio_hardware_reason(config, host, overview, available, cache_ready, code):
+        """Explain a failed live decision without disclosing internal placement or diagnostics."""
+        if not host or host.get("status") != "ONLINE":
+            return "Waiting for a fresh hardware check."
+        if host.get("scheduling_enabled") is False or host.get("operator_state") == "MAINTENANCE":
+            return "Hardware maintenance is in progress."
+        matching = [
+            gpu for gpu in overview.get("gpus", [])
+            if gpu.get("host_id") == config["host_id"] and gpu.get("model") == config["gpu_model"]
+        ]
+        needed = config["gpu_count"]
+        if available < needed:
+            prefix = f"{available} of {needed} GPUs available. " if needed > 1 else ""
+            holds = [
+                g["thermal"].get("status") for g in matching
+                if (g.get("thermal") or {}).get("blocked") is True
+            ]
+            if len(matching) - len(holds) < needed and holds:
+                if "unavailable" in holds:
+                    return prefix + "Waiting for a fresh safety check."
+                if any(status in ("inspection", "critical") for status in holds):
+                    return prefix + "Hardware inspection required."
+                return prefix + "Cooling checks in progress."
+            if any(g.get("instance_id") or g.get("state") in ("RESERVED", "RENTED", "PROVISIONING")
+                   for g in matching):
+                return prefix + "Hardware is in use."
+        if not cache_ready:
+            return "Required models are temporarily unavailable."
+        if code == "RESOURCE_UNAVAILABLE":
+            return "Not enough CPU, memory or storage is free."
+        if code == "GPU_TOPOLOGY_UNQUALIFIED" or needed > 1:
+            return "No compatible GPU group is free."
+        return "No compatible GPU is free."
+
     def _model_configuration_candidates(
         self,
         *,
@@ -4593,6 +4628,11 @@ class CommercialService:
             if studio_only:
                 studio = studio_comparison(package, cache_ready, complete_studio_package(package, grant))
                 studio["hardware_available"] = available_now
+                if not available_now:
+                    availability_reason = self._studio_hardware_reason(
+                        config, host, overview, available_count, cache_ready, live_decision.code,
+                    )
+                    studio["hardware_reason"] = availability_reason
             # Compare only the identical cold, seeded production workload. The
             # legacy row and all outstanding quote snapshots remain untouched.
             if (config["id"] == "mc-phase3d-comfyui-video-wan22-ti2v-5b-rig2-4090-single"
@@ -15925,7 +15965,7 @@ class CommercialService:
     def admin_thermal(self, auth):
         self._require_user(auth,admin=True)
         return {"boards":[{key:gpu.get(key) for key in
-                          ("uuid","model","host_id","thermal","instance_id","state","commercial_qualified")}
+                          ("uuid","model","host_id","thermal","instance_id","state","commercial_qualified","operator_quarantine")}
                           for gpu in self._overview().get("gpus",[])], "at":self._now()}
 
     def admin_tighten_thermal_policy(self, auth, gpu_uuid, payload, *, ip_hash="", user_agent=""):
