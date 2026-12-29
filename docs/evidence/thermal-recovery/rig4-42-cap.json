@@ -1,0 +1,294 @@
+{
+  "incident": "rig4 / RTX 5080 / PCI 00000000:42:00.0",
+  "decision": "Physical inspection still required. No mining or AI trial ran.",
+  "change": {
+    "utc": "2026-12-29T18:53:23.727+00:00",
+    "host": "rig4",
+    "board": "2f87dc3562e0",
+    "before": {
+      "mining": 320,
+      "ai": 320
+    },
+    "after": {
+      "mining": 250,
+      "ai": 250
+    },
+    "profile_sha256": [
+      "beb8295864e5d0f99c55581f3cb97870953d92a647767383b26edbc9e2ee5277",
+      "3c5f98a1bc74209852d357039b7d5da21e9e1f3426259f46e15f6f8fa3dae860"
+    ],
+    "unchanged_peers": 4,
+    "driver_request_w": 250.0,
+    "driver_enforced_w": 250.0,
+    "inspection_required": true,
+    "backup_verified": true
+  },
+  "before": {
+    "samples": 61,
+    "start": "2026-12-29T18:49:59.026+00:00",
+    "end": "2026-12-29T18:50:59.025+00:00",
+    "gap_seconds": [
+      0.987,
+      1.013
+    ],
+    "profile_w": 320,
+    "requested_w": 250,
+    "enforced_w": 250,
+    "core_c": [
+      29.0,
+      29.0
+    ],
+    "draw_w": [
+      18.34,
+      19.13
+    ],
+    "fan_pct": [
+      0.0,
+      0.0
+    ],
+    "inspection": true
+  },
+  "after": {
+    "samples": 61,
+    "start": "2026-12-29T18:53:30.359+00:00",
+    "end": "2026-12-29T18:54:30.352+00:00",
+    "gap_seconds": [
+      0.986,
+      1.013
+    ],
+    "profile_w": 250,
+    "requested_w": 250,
+    "enforced_w": 250,
+    "core_c": [
+      29.0,
+      29.0
+    ],
+    "draw_w": [
+      18.28,
+      18.89
+    ],
+    "fan_pct": [
+      0.0,
+      0.0
+    ],
+    "inspection": true
+  },
+  "driver_trace": {
+    "samples": 61,
+    "start": "2026-12-29T18:54:27.559+00:00",
+    "end": "2026-12-29T18:55:27.561+00:00",
+    "gap_seconds": [
+      0.983,
+      1.014
+    ],
+    "channels": [
+      {
+        "channel": 0,
+        "policy": 0,
+        "pct": 0,
+        "target_pct": 30,
+        "rpm": 0
+      },
+      {
+        "channel": 1,
+        "policy": 0,
+        "pct": 0,
+        "target_pct": 30,
+        "rpm": 0
+      }
+    ],
+    "host_ticks": 13,
+    "ranges": {
+      "temperature.gpu": [
+        29.0,
+        29.0
+      ],
+      "temperature.gpu.tlimit": [
+        59.0,
+        59.0
+      ],
+      "power.draw": [
+        18.44,
+        19.22
+      ],
+      "power.draw.instant": [
+        18.41,
+        19.22
+      ],
+      "power.limit": [
+        250.0,
+        250.0
+      ],
+      "enforced.power.limit": [
+        250.0,
+        250.0
+      ],
+      "clocks.current.graphics": [
+        172.0,
+        180.0
+      ],
+      "clocks.current.memory": [
+        405.0,
+        405.0
+      ],
+      "pcie.link.gen.current": [
+        2.0,
+        2.0
+      ],
+      "pcie.link.width.current": [
+        16.0,
+        16.0
+      ],
+      "memory.used": [
+        1.0,
+        1.0
+      ],
+      "utilization.gpu": [
+        0.0,
+        0.0
+      ],
+      "clocks_event_reasons_counters.hw_thermal_slowdown": [
+        0.0,
+        0.0
+      ],
+      "clocks_event_reasons_counters.sw_thermal_slowdown": [
+        0.0,
+        0.0
+      ],
+      "clocks_event_reasons_counters.hw_power_brake_slowdown": [
+        0.0,
+        0.0
+      ],
+      "controller_age_s": [
+        0.882,
+        4.9
+      ]
+    }
+  },
+  "fan_speed_range_pct": [
+    30,
+    100
+  ],
+  "independent_hwmon": {},
+  "kernel_since_174915_utc": {
+    "xid": 0,
+    "pcie_fault": 0,
+    "thermal": 0
+  },
+  "pcie_aer_totals_unchanged": {
+    "aer_dev_nonfatal": [
+      0
+    ],
+    "aer_dev_correctable": [
+      10
+    ],
+    "aer_dev_fatal": [
+      0
+    ]
+  },
+  "last_pcie_journal_match_utc": "2026-12-16T08:21:17+00:00",
+  "controller_error_matches_since_174926_utc": 0,
+  "scheduler": {
+    "host": "rig4",
+    "board": "2f87dc3562e0",
+    "model": "RTX 5080",
+    "sampled_utc": "2026-12-29T18:55:25+00:00",
+    "core_c": 29.0,
+    "headroom_c": 59.0,
+    "baseline_w": 250,
+    "effective_w": 250.0,
+    "draw_w": 19.22,
+    "fan_pct": 0.0,
+    "status": "inspection",
+    "cooling_advisory": false,
+    "workload": "idle",
+    "allocation": "Unclaimed",
+    "eligible": false,
+    "reason": "Physical inspection required",
+    "pci": "0000:42:00.0",
+    "operator_quarantine": false,
+    "orphan": false,
+    "claimed": false,
+    "blocked": true,
+    "requested_w": 250.0
+  },
+  "final_live": {
+    "at": "2026-12-29T18:55:34+00:00",
+    "held": true,
+    "target_unclaimed": true,
+    "target": {
+      "core": 29.0,
+      "fan": 0.0,
+      "draw": 18.9,
+      "enforced": 250.0,
+      "requested": 250.0,
+      "blocked": true,
+      "reason": "Physical inspection required",
+      "isolate": true,
+      "role": "idle",
+      "limits": {
+        "critical": 83,
+        "hotspot": 95,
+        "margin": 3,
+        "memory": 95,
+        "recover": 72,
+        "target": 75,
+        "urgent": 80
+      }
+    },
+    "miner_active": "inactive",
+    "miner_started_since_trip": 0,
+    "xid_count_since_trip": 0,
+    "remapped_rows": [],
+    "thermal_services": {
+      "coresome-thermal.service": "active",
+      "coresome-thermal-guard.timer": "active"
+    }
+  },
+  "fleet": {
+    "utc": "2026-12-29T18:55:41.308226+00:00",
+    "reference_utc": "2026-12-29T18:18:54.831915+00:00",
+    "start_utc": "2026-12-29T18:51:03.976217+00:00",
+    "same_peer_miner_ids": 19,
+    "peers_with_new_accepted_shares_since_reference": 19,
+    "peers_with_positive_hashrate": 19,
+    "rig4_peer_limits_before_after_w": [
+      [
+        320,
+        320
+      ],
+      [
+        320,
+        320
+      ],
+      [
+        320,
+        320
+      ],
+      [
+        320,
+        320
+      ]
+    ],
+    "claims": 0,
+    "orphans": 0,
+    "eligible": 18,
+    "scheduler_utc": "2026-12-29T18:55:36+00:00",
+    "unavailable": [
+      {
+        "host": "rig2",
+        "model": "RTX 4090",
+        "pci": "0000:c1:00.0",
+        "status": "protecting",
+        "reason": "Verifying sustained thermal recovery"
+      },
+      {
+        "host": "rig4",
+        "model": "RTX 5080",
+        "pci": "0000:42:00.0",
+        "status": "inspection",
+        "reason": "Physical inspection required"
+      }
+    ]
+  }
+}

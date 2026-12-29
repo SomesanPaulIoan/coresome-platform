@@ -79,9 +79,14 @@ folosi direct aceste comenzi și nu trebuie să editeze unitățile systemd.
 
 1. așteaptă până la 60 de secunde ca toate UUID-urile configurate să apară;
 2. activează persistent mode pentru fiecare GPU;
-3. aplică limita per UUID din `mining-gpus.tsv` (320 W pentru configurația
-   curentă);
+3. aplică limita per UUID din `mining-gpus.tsv`, ținând cont de orice limită
+   termică mai mică atunci când controlerul este activ;
 4. verifică valoarea aplicată înainte de a raporta succes.
+
+Pe Rig 4, placa identificată prin amprenta UUID `2f87dc3562e0` are un plafon
+de 250 W pentru mining și AI. Inspecția fizică rămâne obligatorie. Nu măriți
+automat plafonul la repornire sau după inspecție. Consultați
+[procedura de revenire în exploatare](internal/THERMAL_RECOVERY.md).
 
 Driverul și kernelul nu sunt modificate automat. Imaginea nu este repull-uită
 automat; dacă lipsește, serviciile refuză pornirea în loc să schimbe versiunea.

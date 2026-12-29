@@ -2,6 +2,8 @@
 
 29 December 2026 · All times UTC · RTX 5080 · PCI `00000000:42:00.0` · UUID fingerprint `2f87dc3562e0`
 
+**Update at 18:53 UTC.** The owner subsequently specified a fixed initial ceiling of 250 W. The [live profile change and clearance requirements](internal/THERMAL_RECOVERY.md#rig-4-fixed-250-w-ceiling) supersede the proposed increase trials below. The measurements and configuration in this investigation describe the earlier incident.
+
 **Keep this board isolated.** The 83°C host trip occurred as mining resumed at the approved 320 W ceiling. The controller reduced this board to its 250 W minimum, blocked admission and stopped its miner. The inspection latch remains set. This investigation used read-only production queries and an offline replay. No production cap, fan, clock, service, claim or eligibility setting was changed.
 
 ## What happened

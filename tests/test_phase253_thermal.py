@@ -35,6 +35,30 @@ def sample(state, now, core=74, **kwargs):
 
 
 class Feedback(unittest.TestCase):
+    def test_device_minimum_profile_survives_cooldown_without_clearing_inspection(self):
+        from coresome import power_profiles
+
+        target = "GPU-11111111-2222-3333-4444-555555555555"
+        peer = "GPU-11111111-2222-3333-4444-555555555556"
+        profiles = power_profiles.parse(
+            [f"{target}|pearl|01|250", f"{peer}|pearl|02|320"], {}
+        )
+        model = "NVIDIA GeForce RTX 5080"
+        reading = row(62, model=model, minimum=250, maximum=380, requested=250, enforced=250)
+        for role in ("idle", "ai", "mining"):
+            baseline = host.workload_limit({}, target, model, profiles[target], role)
+            self.assertEqual(baseline, 250)
+            self.assertEqual(host.workload_limit({}, peer, model, profiles[peer], role), 320)
+            for held in (False, True):
+                state = {"inspection": held, "cap": 320}
+                for t in range(0, 1201, 5):
+                    state = decide(state, reading, baseline, t, reset=t == 0)
+                    self.assertEqual(state["cap"], 250)
+                    self.assertEqual(state["isolate"], held)
+                    self.assertEqual(state["blocked"], held)
+                trip = decide(state, {**reading, "core": 83}, baseline, 1205)
+                self.assertTrue(trip["inspection"] and trip["isolate"] and trip["blocked"])
+
     def test_deadband_and_stabilization(self):
         s = {}
         for t in range(0, 100, 5):
