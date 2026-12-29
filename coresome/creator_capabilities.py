@@ -3,11 +3,20 @@
 from dataclasses import dataclass
 
 if __package__:
-    from . import creator_qwen_image, creator_wan_i2v, creator_enhancement as enhancement
+    from . import creator_qwen_image, creator_wan_i2v
 else:
-    import creator_enhancement as enhancement
     import creator_qwen_image
     import creator_wan_i2v
+
+
+def _enhancement():
+    # The generation-only isolated worker does not bundle Studio postprocessing.
+    if __package__:
+        from . import creator_enhancement
+    else:
+        import creator_enhancement
+    return creator_enhancement
+
 
 WAN = "wan22-ti2v-5b"
 WAN_SCOPE = "comfyui-video-wan22-ti2v-5b"
@@ -129,10 +138,12 @@ def runtime_config(host, spec):
         pins = contract.get("cache_revisions") or {}
         def authorized(key, revision):
             return mounts.get(key) == pins.get(key) == revision
-        profile = enhancement.admitted(scope, contract.get("registry_digest"))
-        if (profile and contract.get("creator_enhancement") == profile.key
-                and all(authorized(k, pin[1]) for k, pin in enhancement.PINS.items())):
-            config["creator_enhancement"] = profile.key
+        if contract.get("creator_enhancement"):
+            enhancement = _enhancement()
+            profile = enhancement.admitted(scope, contract.get("registry_digest"))
+            if (profile and contract.get("creator_enhancement") == profile.key
+                    and all(authorized(k, pin[1]) for k, pin in enhancement.PINS.items())):
+                config["creator_enhancement"] = profile.key
         if scope in SWITCHING_RELEASES:
             extra = SWITCHING_RELEASES[scope]
             required = [I2V_WEIGHTS if renderer == creator_wan_i2v.MODEL else WAN_CACHE for renderer in extra]
@@ -368,10 +379,12 @@ def editor_contract(config, user_id, host, model_id, count, contract):
             if scope in releases and releases[scope][2] == contract["registry_digest"]:
                 key, revision, _ = releases[scope]
                 additional[key] = revision
-    profile = enhancement.admitted(scope, contract["registry_digest"])
-    if profile and profile.key in policy.get("enhancement_profiles", []):
-        additional.update({k: pin[1] for k, pin in enhancement.PINS.items()})
-        contract = dict(contract, creator_enhancement=profile.key)
+    if isinstance(policy.get("enhancement_profiles"), list) and policy["enhancement_profiles"]:
+        enhancement = _enhancement()
+        profile = enhancement.admitted(scope, contract["registry_digest"])
+        if profile and profile.key in policy.get("enhancement_profiles", []):
+            additional.update({k: pin[1] for k, pin in enhancement.PINS.items()})
+            contract = dict(contract, creator_enhancement=profile.key)
     if any(key in pins and pins[key] != revision for key, revision in additional.items()):
         return contract
     return {**contract, "creator_editor": EDITOR_RELEASE, "cache_revisions": {**pins, **additional}}

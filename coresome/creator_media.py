@@ -446,10 +446,14 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
         with av.open(str(target)) as verified:
             audio = verified.streams.audio[0]
             audio.codec_context.thread_count = 1
-            if audio.codec_context.name != "aac" or abs(float(audio.duration * audio.time_base) - count / fps) > 0.05:
+            tolerance = Fraction(1, fps) if edit.get("provenance") else Fraction(1, 20)
+            if (audio.codec_context.name != "aac" or audio.duration is None or
+                    abs(audio.duration * audio.time_base - Fraction(count, fps)) > tolerance or
+                    (edit.get("provenance") and audio.start_time != 0)):
                 raise ValueError("The MP4 audio duration does not match the video.")
             decoded_samples = sum(frame.samples for frame in verified.decode(audio=0))
-            if abs(decoded_samples / AUDIO_RATE - count / fps) > 0.05:
+            # A decoder may return the padded final AAC packet beyond the MP4 edit list.
+            if abs(decoded_samples / AUDIO_RATE - count / fps) > min(.05, float(tolerance) + 1024 / AUDIO_RATE):
                 raise ValueError("The MP4 audio could not be decoded in sync.")
     if continuity:
         final_frame.to_image().save(continuity, format="PNG")
