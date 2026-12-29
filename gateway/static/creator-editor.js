@@ -785,6 +785,7 @@
       number(fades,"Fade in · frames","fadeIn",c.fadeIn||0,0,c.duration);
       number(fades,"Fade out · frames","fadeOut",c.fadeOut||0,0,c.duration);
       if (job) {
+        enhancementActions(selection,job);
         if(job.output.last_frame_url)command(selection,"Continue this shot",()=>next(job,c),"primary");
         make("strong",selection,"",job.settings.title);
         make("small",selection,"",(job.native_canvas||job.kind==="video"?"Native "+dims(nativeSize(job))+" · ":"")+"Media "+dims(visibleSize(job))+" · Project "+canvas.width+" × "+canvas.height);
@@ -1131,9 +1132,10 @@
         make("small",box,"",o.width+" × "+o.height+" · "+clock(o.frames/o.fps));
         command(box,"Preview",()=>{preview(job);pane("Source");});
         command(box,"Add to timeline",()=>add(job));
-        if(active()?.asset)command(box,"Replace selected",()=>edit((d,c)=>{
+        if(active()?.asset&&!o.enhancement?.original)command(box,"Replace selected",()=>edit((d,c)=>{
           c.asset=job.id;c.speed=1;c.offset=0;c.duration=Math.min(c.duration,Math.round(o.frames*fps()/o.fps));
         }));
+        enhancementActions(box,job);
         if(o.last_frame_url)command(box,"Continue this shot",()=>next(job));
       }
       for(const file of files.values()) {
@@ -1244,30 +1246,224 @@
     command(audio,"Browse or import audio",()=>{kind.value="audio";filter="audio";pane("Media");});
     make("small",audio,"","Mix files you have rights to use. The export lowers background audio under narration and limits peaks.");
     const exports=make("dialog",shell,"creator-review cut-export");
-    exports.setAttribute("aria-label","Export timeline");
-    make("h2",exports,"","Export timeline");
-    const exportName=field(exports,"Output name");exportName.maxLength=90;
-    const resolution=choices(exports,"Resolution",[[0,"Project size"],[720,"720p · resize"],[1080,"1080p · resize"]]);
-    const ratio=choices(exports,"Aspect",[["project","Project"],["landscape","16:9"],["vertical","9:16"],["square","1:1"]]);
-    const rate=choices(exports,"Frame rate",[[0,"Timeline clock"],[24,"24 fps"],[30,"30 fps"]]);
-    const quality=choices(exports,"Quality",[["high","High"],["compact","Compact"]]);
-    const burn=field(exports,"Burn in captions","checkbox");burn.checked=true;
-    const summary=make("p",exports,"note");
-    const cancel=command(exports,"Cancel",()=>exports.close());
-    const submitExport=command(exports,"Queue MP4",()=>run(submitExport,async()=>{
-      try {
-        if(!project().timeline) {project().timeline=clone(doc());changed();}
-        await save();
-        await post("projects/export-timeline",{id:project().id,version:project().version,title:exportName.value,
-          options:{resolution:Number(resolution.value),fps:Number(rate.value),preset:ratio.value,quality:quality.value,burn:burn.checked}});
-        exports.close();pane("Queue");await poll();
-      } catch(e) {summary.textContent=e.message;}
-    }),"primary");
-    function openExport() {
-      pause(); exportName.value=project().title;
-      summary.textContent=max()?clock(max()/fps())+" · H.264 · AAC for active audio tracks · captions include separate SRT and VTT. Uses paid READY time.":
-        "Add media to the timeline before exporting.";
-      submitExport.disabled=!max();exports.showModal();
+    const heading=make("h2",exports,"","Export timeline");
+    const flow=make("div",exports,"delivery-flow");
+    function spec(label) {
+      const area=make("div",flow,"");
+      make("small",area,"",label);
+      return make("strong",area,"");
+    }
+    const before=spec("Source media");
+    make("span",flow,"","→");
+    const after=spec("Delivery");
+    const format=make("div",exports,"cut-pair");
+    const resolution=choices(format,"Resolution",[[0,"Project size"],[720,"HD · 720p"],[1080,"Full HD · 1080p"],
+      [1440,"QHD · 1440p"],[2160,"4K UHD · 2160p"]]);
+    const rate=choices(format,"Frame rate",[[0,"Timeline clock"],...[24,25,30,50,60].map(n=>[n,n+" fps"])]);
+    const switches=make("div",exports,"delivery-switches");
+    const spatial=field(switches,"AI Super Resolution","checkbox");
+    const interpolation=field(switches,"AI Frame Interpolation","checkbox");
+    const modelNote=make("small",exports,"note");
+    const quality=choices(exports,"Quality",[]);
+    const more=make("details",exports,"");
+    make("summary",more,"","Advanced settings");
+    const extra=make("div",more,"cut-pair");
+    const exportName=field(exports,"Output name");exportName.maxLength=90;more.before(exportName.parentElement);
+    const ratio=choices(extra,"Aspect",[["project","Project"],["landscape","16:9"],["vertical","9:16"],["square","1:1"]]);
+    const burn=field(more,"Burn in captions","checkbox");burn.checked=true;
+    make("small",more,"note","H.264 · 4:2:0 · Stereo AAC at 160 kbps for active audio tracks. Captions include SRT and VTT.");
+    const summary=make("div",exports,"delivery-summary");
+    const warning=make("div",exports,"delivery-warning");
+    warning.setAttribute("role","status");
+    const actions=make("div",exports,"delivery-actions");
+    command(actions,"Cancel",()=>exports.close());
+    let clipSource=null, profile=null, selectedMode="", estimateVersion=0, deliveryBudget=null;
+    const short=command(actions,"Preview 2 s",()=>deliver(true));
+    const submitExport=command(actions,"Queue MP4",()=>deliver(false),"primary");
+    function deliver(preview) {
+      const mode=selectedMode;
+      const options={resolution:Number(resolution.value),fps:Number(rate.value),preset:ratio.value,quality:quality.value,burn:burn.checked};
+      if(mode)Object.assign(options,{mode,profile:profile.id,preview,...(clipSource?{asset:clipSource.id}:{})});
+      const owner=project();
+      run(preview?short:submitExport,async()=>{
+        try {
+          if(!clipSource&&!owner.timeline) {owner.timeline=clone(doc());changed();}
+          await save();
+          if(owner.id!==project().id)throw new Error("The project changed. Reopen Export.");
+          const result=await post("projects/export-timeline",{id:project().id,version:project().version,title:exportName.value,options});
+          exports.close();
+          await poll();
+          if(result.output?.enhancement?.original)compare(result);
+          else pane("Queue");
+        } catch(e) {warning.textContent=e.message;}
+      });
+    }
+    const describe=o=>o.width+" × "+o.height+" · "+o.fps+" fps";
+    function configure() {
+      const sources=clipSource?[clipSource]:[...new Set(doc().clips.filter(c=>c.asset&&!doc().tracks[c.track]?.muted)
+        .map(c=>assets.get(c.asset)))].filter(Boolean);
+      const samples=sources.map(s=>s.output);
+      const input=clipSource?.output||{width:canvas.width,height:canvas.height,fps:fps()};
+      const baseRate=input.fps, seconds=clipSource?input.frames/baseRate:max()/fps();
+      const specs=[...new Set(samples.map(describe))];
+      before.textContent=specs.length>1?specs.length+" source formats":specs[0]||describe(input);
+      before.title=specs.join(" · ");
+      const mode=spatial.checked?(interpolation.checked?"combined":"spatial"):interpolation.checked?"motion":"";
+      const names={fast:"Fast",balanced:"Balanced",high:"High Quality",compact:"Compact"};
+      const presets=mode?profile.presets:["high","compact"];
+      if(quality.dataset.mode!==mode||!quality.options.length) {
+        quality.replaceChildren(...presets.map(key=>option(key,names[key])));
+        quality.dataset.mode=mode;
+      }
+      selectedMode=mode;
+      const edge=Number(resolution.value)||Math.min(input.width,input.height);
+      const [x,y]=({landscape:[16,9],vertical:[9,16],square:[1,1]})[ratio.value]||[input.width,input.height];
+      const [w,h]=[x,y].map(n=>Math.round(n*edge/Math.min(x,y)/2)*2);
+      const target=Number(rate.value)||baseRate;
+      after.textContent=describe({width:w,height:h,fps:target});
+      for(const opt of resolution.options)opt.disabled=+opt.value>1080&&!profile?.resolutions.includes(+opt.value);
+      for(const opt of rate.options)opt.disabled=[25,50,60].includes(+opt.value)&&!profile?.rates.includes(+opt.value);
+      const models=[spatial.checked&&profile.models.spatial,interpolation.checked&&profile.models.motion].filter(Boolean).join(" + ");
+      const native=[...new Set(sources.filter(s=>s.native_canvas).map(s=>s.native_canvas.join(" × ")+" at "+s.output.fps+" fps"))];
+      modelNote.textContent=[native.length?"Native generation · "+native.join(", "):"",models||"Standard export uses resizing and frame sampling.",
+        !profile?"AI enhancement is not qualified for this workspace.":""].filter(Boolean).join(" ");
+      const reason=!seconds?"Add media to the timeline before exporting.":
+        clipSource&&!mode?"Choose an enhancement for this clip.":
+        !spatial.checked&&(edge>1080||Math.max(w,h)>2560)?"Enable AI Super Resolution for this size.":
+        !interpolation.checked&&target>30?"Enable AI Frame Interpolation for 50 or 60 fps.":
+        !mode&&target===25?"Choose a standard frame rate or enable enhancement.":
+        mode&&!profile.modes.includes(mode)?"This combination is unavailable on this workspace.":
+        mode&&(!samples.length||sources.some(s=>s.output.enhancement||!["video","import"].includes(s.kind)))?"Restore the original takes before enhancing.":
+        mode&&samples.some(o=>o.width*o.height>profile.max_pixels||!profile.inputs.includes(o.fps))?"Use a smaller source or a supported source rate.":
+        mode&&(Math.max(w,h)>3840||w*h>3840*2160)?"Choose an aspect ratio that fits inside UHD.":
+        interpolation.checked&&!samples.some(o=>target>o.fps)?"Choose a frame rate above the source rate.":
+        spatial.checked&&!samples.some(o=>w*h>o.width*o.height)?"Choose a larger resolution for super resolution.":"";
+      const long=mode&&seconds>profile.max_seconds;
+      short.hidden=!clipSource||seconds<=2;
+      short.disabled=!!reason;
+      submitExport.disabled=!!reason||!!long;
+      warning.textContent=reason||(long?"This profile supports up to "+profile.max_seconds+" seconds. Shorten the edit or preview a clip.":"");
+      const limit=mode?profile.max_mbps[quality.value]:8;
+      const budget=deliveryBudget;
+      const size=Math.ceil((limit+.16)*seconds/8);
+      summary.textContent=clock(seconds)+" · MP4 · "+limit+" Mbps video cap · Allow about "+size+" MB. "+
+        (budget?"$"+budget.instance_hourly_usd.toFixed(2)+"/hr. ":"Rate unavailable. ")+
+        "Processing and previews use paid READY time. No separate fee.";
+      const revision=++estimateVersion;
+      if(mode&&!reason&&!long) {
+        const match=queue.jobs.filter(j=>j.state==="completed"&&j.output?.enhancement?.profile===profile.id&&
+          j.output.enhancement.mode===mode&&j.output.enhancement.quality===quality.value&&
+          j.output.width===w&&j.output.height===h&&j.output.fps===target&&
+          JSON.stringify(j.output.enhancement.sources.map(describe).sort())===JSON.stringify([...specs].sort())&&
+          j.output.enhancement.processing_seconds>0&&j.output.frames>0);
+        if(match.length<2)summary.textContent+=" No timing range yet for these settings.";
+        else {
+          const estimates=match.map(j=>j.output.enhancement.processing_seconds*target*seconds/j.output.frames);
+          const range=[Math.floor(Math.min(...estimates)),Math.ceil(Math.max(...estimates))];
+          summary.textContent+=" Estimated processing time "+range.join("–")+" s from recent workspace exports.";
+          Promise.all(range.map(s=>fetch(base+"/creator-budget?seconds="+s,{credentials:"same-origin"})
+            .then(r=>r.ok?r.json():null))).then(values=>{
+              if(revision!==estimateVersion||!values.every(b=>Number.isFinite(b?.estimated_cost_usd)))return;
+              summary.textContent+=" Estimated rental time cost $"+values.map(v=>v.estimated_cost_usd.toFixed(3)).join("–$")+".";
+              if(Number.isFinite(values[1].estimated_remaining_seconds)&&values[1].estimated_remaining_seconds<range[1])
+                warning.textContent="Credit may run out before export finishes. Shorten the edit or check Billing.";
+            }).catch(()=>{});
+        }
+      }
+    }
+    for(const input of [resolution,rate,spatial,interpolation,quality,ratio])input.onchange=configure;
+    function openExport(job) {
+      pause();clipSource=job?.output?job:null;profile=queue?.enhancement;
+      heading.textContent=clipSource?"Enhance clip":"Export timeline";
+      exports.setAttribute("aria-label",heading.textContent);
+      exportName.value=clipSource?((clipSource.settings.title||"Clip")+" · Enhanced").slice(0,90):project().title;
+      ratio.value="project";ratio.disabled=!!clipSource;burn.parentElement.hidden=!!clipSource;
+      more.open=false;
+      spatial.disabled=!profile?.modes.some(m=>m==="spatial"||m==="combined");
+      interpolation.disabled=!profile?.modes.some(m=>m==="motion"||m==="combined");
+      spatial.checked=!!clipSource&&!spatial.disabled;
+      interpolation.checked=!!clipSource&&!interpolation.disabled;
+      resolution.options[0].textContent=clipSource?"Source size":"Project size";
+      rate.options[0].textContent=clipSource?"Source rate":"Timeline clock";
+      resolution.value=spatial.checked?"1080":"0";rate.value=interpolation.checked?"60":"0";
+      submitExport.textContent=clipSource?"Enhance clip":"Queue MP4";
+      configure();exports.showModal();
+    }
+
+    function replaceSource(job) {
+      const clip=active(),old=assets.get(clip?.asset);
+      if(!old||!job)return;
+      const offset=(clip.offset||0)*job.output.fps/old.output.fps;
+      if(offset+(clip.duration-1)*(clip.speed??1)*job.output.fps/fps()>=job.output.frames)
+        return announce("Trim the selected clip to fit this version first.",true);
+      edit((d,c)=>{c.asset=job.id;c.offset=offset;});
+    }
+    function enhancementActions(box,job) {
+      const data=job.output.enhancement;
+      if(data) {
+        make("small",box,"",data.label+" · "+data.quality+" · "+data.models.map(m=>m.name).join(" + "));
+        if(data.original&&assets.has(data.original)){
+          command(box,"Compare",()=>compare(job));
+          if(active()?.asset===job.id)command(box,"Restore original",()=>replaceSource(assets.get(data.original)));
+          if(active()?.asset===data.original&&!data.preview)command(box,"Use enhanced clip",()=>replaceSource(job));
+        }
+      } else if(queue?.enhancement&&["video","import"].includes(job.kind)) {
+        command(box,"Enhance clip",()=>openExport(job));
+      }
+    }
+
+    function compare(job) {
+      pause();
+      const out=job.output,data=out.enhancement,source=assets.get(data.original);
+      if(!source)return announce("Open the project containing this source.",true);
+      const modal=make("dialog",shell,"creator-review compare-video");
+      modal.setAttribute("aria-label","Compare versions");
+      const top=make("div",modal,"delivery-actions");
+      make("h2",top,"","Compare versions");
+      command(top,"Close",()=>modal.close());
+      const pair=make("div",modal,"compare-pair");
+      const [left,right]=[source.output,out].map((o,i)=>{
+        const panel=make("div",pair,"");
+        make("strong",panel,"",(i?"Enhanced":"Original")+" · "+describe(o));
+        const viewport=make("div",panel,"compare-viewport");
+        const video=make("video",viewport,"");
+        video.muted=true;video.playsInline=true;video.preload="auto";video.src=media(o.url);
+        video.setAttribute("aria-label",i?"Enhanced video":"Original video");
+        return video;
+      });
+      const tools=make("div",modal,"delivery-actions");
+      const limit=(out.frames-1)/out.fps;
+      let animation;
+      function stop(){left.pause();right.pause();play.textContent="Play";cancelAnimationFrame(animation);}
+      function seekBoth(time) {
+        stop();const t=clamp(time,0,limit);
+        left.currentTime=Math.min(t,(source.output.frames-1)/source.output.fps);
+        right.currentTime=t;slider.value=Math.round(t*out.fps);
+      }
+      function follow(){
+        if(!modal.open)return;
+        slider.value=Math.round(right.currentTime*out.fps);
+        if(Math.abs(left.currentTime-right.currentTime)>1/source.output.fps&&!left.seeking)left.currentTime=right.currentTime;
+        if(!right.ended)animation=requestAnimationFrame(follow);
+      }
+      const play=command(tools,"Play",async()=>{
+        if(!right.paused)return stop();
+        if(right.currentTime>=limit)seekBoth(0);
+        try{await Promise.all([left.play(),right.play()]);play.textContent="Pause";follow();}
+        catch{stop();feedback.textContent="Playback unavailable. Download the files to compare.";}
+      },"primary");
+      command(tools,"Previous frame",()=>seekBoth((Number(slider.value)-1)/out.fps));
+      command(tools,"Next frame",()=>seekBoth((Number(slider.value)+1)/out.fps));
+      const zoom=choices(tools,"Detail",[[1,"Fit"],[2,"2×"],[4,"4×"]]);
+      zoom.onchange=()=>{for(const video of [left,right])video.style.transform="scale("+zoom.value+")";};
+      const slider=field(modal,"Output frame","range",0);
+      Object.assign(slider,{min:0,max:out.frames-1,step:1});slider.oninput=()=>seekBoth(+slider.value/out.fps);
+      const feedback=make("p",modal,"note",data.models.map(m=>m.name).join(" + ")+" · "+data.quality+
+        " · "+Number(data.processing_seconds).toFixed(1)+" s processing · "+(out.bytes/1048576).toFixed(2)+" MiB");
+      const download=make("a",modal,"download","Download enhanced MP4");download.href=media(out.url,true);download.download="";
+      right.onended=stop;
+      modal.onclose=()=>{stop();for(const video of [left,right]){video.removeAttribute("src");video.load();}modal.remove();};
+      modal.showModal();
     }
     async function budget() {
       try {
@@ -1275,10 +1471,11 @@
         if(!response.ok)throw new Error();
         const b=await response.json();
         if(!Number.isFinite(b.instance_hourly_usd))throw new Error();
+        deliveryBudget=b;
         cost.textContent="$"+b.instance_hourly_usd.toFixed(2)+"/hr · READY includes idle time";
         if(Number.isFinite(b.ready_seconds)&&Number.isFinite(b.ready_estimate_usd))
           cost.textContent+=" · "+clock(b.ready_seconds).split(".")[0]+" · ≈ $"+b.ready_estimate_usd.toFixed(3);
-      } catch {cost.textContent="Rate unavailable · READY time is billed";}
+      } catch {deliveryBudget=null;cost.textContent="Rate unavailable · READY time is billed";}
     }
     void budget(); setInterval(()=>{if(!document.hidden)void budget();},30000);
     window.addEventListener("keydown",event=>{

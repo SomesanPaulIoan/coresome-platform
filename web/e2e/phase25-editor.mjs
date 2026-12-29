@@ -129,7 +129,7 @@ try{
   await page.reload();await page.waitForSelector("[data-clip]",{timeout:5000});
   assert.equal(await page.locator("[data-clip]").count(),ada?7:campaign?6:3);
   await click("Export MP4");
-  if(campaign)await page.locator(".cut-export").getByLabel("Resolution").selectOption("1080");
+  if(campaign)await page.locator(".cut-export").getByRole("combobox",{name:"Resolution",exact:true}).selectOption("1080");
   const response=page.waitForResponse(r=>r.url().endsWith("/projects/export-timeline"),{timeout:6000});
   await click("Queue MP4",page.locator(".cut-export"));
   const job=await (await response).json();assert(job.id,JSON.stringify(job));

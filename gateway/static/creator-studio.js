@@ -697,6 +697,8 @@
         if (job.progress && ["generating","encoding"].includes(job.state) && !job.cancel_requested) {
           identity.append(node("span", `${job.progress.unit === "frames" ? "Encoded frame" : "Denoising step"} ${job.progress.step} of ${job.progress.steps}`, "note"));
         }
+        if (job.progress?.throughput) identity.append(node("span",
+          job.progress.throughput+" frames/s · "+job.progress.seconds+" s rendered", "note"));
         if (job === primary) {
           const settings = job.settings;
           const name = job.kind === "effect" ? "Sound effect" : job.kind === "music" ? "Instrumental soundtrack" : job.kind === "assembly" ? "Assembling MP4" : job.kind === "ambient" ? "Exporting loop" :
