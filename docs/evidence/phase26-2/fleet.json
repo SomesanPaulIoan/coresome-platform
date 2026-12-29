@@ -1,0 +1,192 @@
+{
+  "before": [
+    {
+      "node": 1,
+      "mining": 4,
+      "claimed": 0,
+      "nominalVRAMGiB": 64,
+      "temperature_c": [
+        70.0,
+        74.0
+      ],
+      "pcieRead": true,
+      "power_limit_w": [
+        245.0,
+        320.0
+      ],
+      "accepted_shares": [
+        9394,
+        9645
+      ],
+      "hashrate_hs": [
+        196920000000000.0,
+        221050000000000.0
+      ]
+    },
+    {
+      "node": 2,
+      "mining": 5,
+      "claimed": 0,
+      "nominalVRAMGiB": 120,
+      "temperature_c": [
+        62.0,
+        73.0
+      ],
+      "pcieRead": true,
+      "power_limit_w": [
+        240.0,
+        320.0
+      ],
+      "accepted_shares": [
+        8580,
+        9337
+      ],
+      "hashrate_hs": [
+        246610000000000.0,
+        312650000000000.0
+      ]
+    },
+    {
+      "node": 3,
+      "mining": 6,
+      "claimed": 0,
+      "nominalVRAMGiB": 96,
+      "temperature_c": [
+        70.0,
+        78.0
+      ],
+      "pcieRead": true,
+      "power_limit_w": [
+        252.0,
+        320.0
+      ],
+      "accepted_shares": [
+        8993,
+        9439
+      ],
+      "hashrate_hs": [
+        214960000000000.0,
+        233000000000000.0
+      ]
+    },
+    {
+      "node": 4,
+      "mining": 5,
+      "claimed": 0,
+      "nominalVRAMGiB": 80,
+      "temperature_c": [
+        68.0,
+        73.0
+      ],
+      "pcieRead": true,
+      "power_limit_w": [
+        310.0,
+        320.0
+      ],
+      "accepted_shares": [
+        9373,
+        9780
+      ],
+      "hashrate_hs": [
+        227780000000000.0,
+        237140000000000.0
+      ]
+    }
+  ],
+  "after": [
+    {
+      "node": 1,
+      "mining": 4,
+      "claimed": 0,
+      "nominalVRAMGiB": 64,
+      "temperature_c": [
+        71.0,
+        75.0
+      ],
+      "pcieRead": true,
+      "power_limit_w": [
+        245.0,
+        320.0
+      ],
+      "accepted_shares": [
+        9401,
+        9649
+      ],
+      "hashrate_hs": [
+        196760000000000.0,
+        221180000000000.0
+      ]
+    },
+    {
+      "node": 2,
+      "mining": 5,
+      "claimed": 0,
+      "nominalVRAMGiB": 120,
+      "temperature_c": [
+        63.0,
+        73.0
+      ],
+      "pcieRead": true,
+      "power_limit_w": [
+        240.0,
+        320.0
+      ],
+      "accepted_shares": [
+        8583,
+        9344
+      ],
+      "hashrate_hs": [
+        246100000000000.0,
+        311490000000000.0
+      ]
+    },
+    {
+      "node": 3,
+      "mining": 6,
+      "claimed": 0,
+      "nominalVRAMGiB": 96,
+      "temperature_c": [
+        70.0,
+        78.0
+      ],
+      "pcieRead": true,
+      "power_limit_w": [
+        252.0,
+        320.0
+      ],
+      "accepted_shares": [
+        8995,
+        9445
+      ],
+      "hashrate_hs": [
+        214860000000000.0,
+        232240000000000.0
+      ]
+    },
+    {
+      "node": 4,
+      "mining": 5,
+      "claimed": 0,
+      "nominalVRAMGiB": 80,
+      "temperature_c": [
+        68.0,
+        73.0
+      ],
+      "pcieRead": true,
+      "power_limit_w": [
+        310.0,
+        320.0
+      ],
+      "accepted_shares": [
+        9379,
+        9785
+      ],
+      "hashrate_hs": [
+        227850000000000.0,
+        238360000000000.0
+      ]
+    }
+  ],
+  "same_miner_ids": true,
+  "same_per_device_limits": true
+}

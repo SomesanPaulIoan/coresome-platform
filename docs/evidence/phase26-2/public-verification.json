@@ -1,0 +1,17 @@
+{
+  "release": "refinement-web-92f1ee3f008c",
+  "routes": {
+    "/": 200,
+    "/gpu-cloud": 200,
+    "/showcase": 200,
+    "/early-access": 200,
+    "/robots.txt": 200,
+    "/api/v1/admin/showcase": 401,
+    "/internal/v1/workspace/authorize": 404,
+    "/api/v1/public/status": 200,
+    "https://zecelaexamene.ro/": 200,
+    "https://zecelainfo.ro/": 200
+  },
+  "at": "2026-12-29T14:55:43Z",
+  "entry_sha256": "6cc4f52134dfb56d33efd5619245a2336e9afa9f421dacc6304a00f372a470d4"
+}
