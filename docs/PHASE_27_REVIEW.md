@@ -58,3 +58,9 @@ Each learned candidate trailed the baseline on both measures on all eleven shots
 | RIFE 4.26 | 34.040 | — |
 
 RIFE improved on nearest-frame sampling in all 54 mountain comparisons. It lost seven comparisons on coastal footage. The largest loss against nearest was 3.46 dB on the lemon close-up. The average improvement over linear blending was only 0.04 dB on the sunset sea shot. These are reasons for further review of fine motion and occlusion. There is no claim of improvement in every frame.
+
+## Browser and release status
+
+[Hardware, charges and operator checks](PHASE_27_HARDWARE.md) are separate from the [local editor run](evidence/phase27/acceptance.json). An isolated loopback Studio in Chrome 158 used the genuine CPU research models on a five-frame excerpt from the verified first shot. The exercise selected UHD60, ran the clip job, refreshed, checked progress, downloaded the actual 19-frame derivative, matched its SHA-256, compared and stepped both videos, and exercised replace, Undo, Redo and restore. [Portable transfer](evidence/phase27/roundtrip.json) preserved source bytes, parent remapping, cache reuse and idempotent reimport. The standard editor exercise produced 187 frames at 1080p24 with a 7.7917-second picture and 7.808-second decoded soundtrack. Layout coverage includes desktop, tablet and phone viewports with both themes in the suite. Device emulation cannot establish physical mobile playback or network performance.
+
+The film and screenshots are available only in the private founder package. The recording is of the loopback editor. The authenticated QA engineering runs did not record credentials, terminal sessions or a customer enhancement workflow. A complete authenticated end-to-end Phase 27 recording, real model switching into the new editor job, Stop/Start while enhancing, cross-host enhanced restore and commercial device acceptance remain outstanding. No qualified production profile is implied.

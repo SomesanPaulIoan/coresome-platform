@@ -1,0 +1,1055 @@
+{
+  "trials": [
+    {
+      "state": "verified",
+      "torch": "2.10.0+cu128",
+      "av": "19.1.0",
+      "pillow": "13.0.0",
+      "cuda": "12.8",
+      "count": 1,
+      "gpu": "RTX 4080 SUPER",
+      "loading_seconds": [
+        0.251
+      ],
+      "tile_delta_mean": 0.011847428107193731,
+      "tile_delta_max": 1,
+      "serial_seconds": 0.648671768954955,
+      "timings": {
+        "300": 97.57864082010929,
+        "900": 296.45683475607075,
+        "1095": 362.2814450330334
+      },
+      "output": {
+        "width": 3840,
+        "height": 2160,
+        "frames": 1095,
+        "fps": 60,
+        "duration_seconds": 18.25,
+        "bytes": 22364893,
+        "encode_seconds": 372.057,
+        "codec": "h264"
+      },
+      "metrics": {
+        "intermediate_frames": 998,
+        "upscaled_frames": 1076,
+        "cut_holds": 0,
+        "load_seconds": 0.251
+      },
+      "seconds": 372.0633176891133,
+      "peak_reserved_mib": [
+        1234
+      ],
+      "peak_rss_mib": 2081.4765625,
+      "sha256": "5862fdb4b613050a440ce4fe81db542dc9b2e6e9a2f1dfc7a380998e8624eb1e",
+      "samples": 185,
+      "peak_c": [
+        50
+      ],
+      "mean_util": [
+        7.854054054054054
+      ],
+      "peak_used_mib": [
+        1791
+      ],
+      "peak_power_w": [
+        82.06
+      ],
+      "actual_internal_usd": 0.02455196,
+      "hourly_usd": 0.2,
+      "render_equivalent_usd": 0.02067018,
+      "delivery_fps": 2.9430474543984855,
+      "decoded_frames": 1095,
+      "mean_luma_difference_from_cpu": 0.15759912480974125,
+      "max_luma_difference_from_cpu": 0.1879861111111111,
+      "audio": {
+        "audio_seconds": 18.261333333333333,
+        "decoded_end_delta_ms": 11.333333333332973,
+        "peak": 0.6007080078125,
+        "rms": 0.0672028660774231,
+        "stereo": true
+      },
+      "mix_correlation": 0.9996772202113935,
+      "av_pts_end_difference_seconds": 0,
+      "provision_seconds": 87,
+      "final_state": "TERMINATED",
+      "open_usage_usd": 0,
+      "kit": "08a7144ac4a40ccba483b143ac3a440e51ccd25a91a8ebdcf9308d0051a2309d",
+      "trial": 1,
+      "ready_seconds": 441.935280323029
+    },
+    {
+      "state": "verified",
+      "torch": "2.10.0+cu128",
+      "av": "19.1.0",
+      "pillow": "13.0.0",
+      "cuda": "12.8",
+      "count": 4,
+      "gpu": "RTX 4090",
+      "loading_seconds": [
+        0.285,
+        0.224,
+        0.22,
+        0.22
+      ],
+      "tile_delta_mean": 0.011761553528380451,
+      "tile_delta_max": 1,
+      "serial_seconds": 2.45810666505713,
+      "parallel_seconds": 0.8872081729350612,
+      "timings": {
+        "300": 110.54345858003944,
+        "900": 337.23275390302297,
+        "1095": 411.9300392490113
+      },
+      "output": {
+        "width": 3840,
+        "height": 2160,
+        "frames": 1095,
+        "fps": 60,
+        "duration_seconds": 18.25,
+        "bytes": 22368440,
+        "encode_seconds": 422.016,
+        "codec": "h264"
+      },
+      "metrics": {
+        "intermediate_frames": 998,
+        "upscaled_frames": 1076,
+        "cut_holds": 0,
+        "load_seconds": 0.285
+      },
+      "seconds": 422.02431311493274,
+      "peak_reserved_mib": [
+        1234,
+        518,
+        518,
+        518
+      ],
+      "peak_rss_mib": 2671.76171875,
+      "sha256": "92e972cf06642c96176ef60b1310c2092879c6b15d670c8974ab7fa2e69b45f1",
+      "samples": 207,
+      "peak_c": [
+        59,
+        48,
+        40,
+        46
+      ],
+      "mean_util": [
+        5.101449275362318,
+        0.11594202898550725,
+        0.1111111111111111,
+        0.13043478260869565
+      ],
+      "peak_used_mib": [
+        2110,
+        1375,
+        1375,
+        1375
+      ],
+      "peak_power_w": [
+        125.52,
+        88.86,
+        69.65,
+        83.25
+      ],
+      "actual_internal_usd": 0.1912799,
+      "hourly_usd": 1.4,
+      "render_equivalent_usd": 0.16412057,
+      "delivery_fps": 2.5946372423851116,
+      "decoded_frames": 1095,
+      "mean_luma_difference_from_cpu": 0.15721416793505835,
+      "max_luma_difference_from_cpu": 0.1897222222222222,
+      "audio": {
+        "audio_seconds": 18.261333333333333,
+        "decoded_end_delta_ms": 11.333333333332973,
+        "peak": 0.6007080078125,
+        "rms": 0.0672028660774231,
+        "stereo": true
+      },
+      "mix_correlation": 0.9996772202113935,
+      "av_pts_end_difference_seconds": 0,
+      "provision_seconds": 92,
+      "final_state": "TERMINATED",
+      "open_usage_usd": 0,
+      "kit": "08a7144ac4a40ccba483b143ac3a440e51ccd25a91a8ebdcf9308d0051a2309d",
+      "trial": 2,
+      "ready_seconds": 491.86260509491
+    },
+    {
+      "state": "verified",
+      "torch": "2.10.0+cu128",
+      "av": "19.1.0",
+      "pillow": "13.0.0",
+      "cuda": "12.8",
+      "count": 1,
+      "gpu": "RTX 5080",
+      "loading_seconds": [
+        0.255
+      ],
+      "tile_delta_mean": 0.005700573909708525,
+      "tile_delta_max": 1,
+      "serial_seconds": 0.65538062795531,
+      "timings": {
+        "300": 108.53799452399835,
+        "900": 328.62365017598495,
+        "1095": 400.7771363569191
+      },
+      "output": {
+        "width": 3840,
+        "height": 2160,
+        "frames": 1095,
+        "fps": 60,
+        "duration_seconds": 18.25,
+        "bytes": 22342139,
+        "encode_seconds": 410.378,
+        "codec": "h264"
+      },
+      "metrics": {
+        "intermediate_frames": 998,
+        "upscaled_frames": 1076,
+        "cut_holds": 0,
+        "load_seconds": 0.255
+      },
+      "seconds": 410.39086895191576,
+      "peak_reserved_mib": [
+        1234
+      ],
+      "peak_rss_mib": 2241.61328125,
+      "sha256": "0dc8732a859fb783574ca0c6e5d5acef8d414eb71c70ec25054bf5e5a6d65900",
+      "samples": 203,
+      "peak_c": [
+        65
+      ],
+      "mean_util": [
+        7.532019704433497
+      ],
+      "peak_used_mib": [
+        1823
+      ],
+      "peak_power_w": [
+        91.69
+      ],
+      "actual_internal_usd": 0.03523335,
+      "hourly_usd": 0.27,
+      "render_equivalent_usd": 0.03077932,
+      "delivery_fps": 2.6681880198662458,
+      "decoded_frames": 1095,
+      "mean_luma_difference_from_cpu": 0.15747907153729074,
+      "max_luma_difference_from_cpu": 0.18979166666666666,
+      "audio": {
+        "audio_seconds": 18.261333333333333,
+        "decoded_end_delta_ms": 11.333333333332973,
+        "peak": 0.6007080078125,
+        "rms": 0.0672028660774231,
+        "stereo": true
+      },
+      "mix_correlation": 0.9996772202113935,
+      "av_pts_end_difference_seconds": 0,
+      "provision_seconds": 80,
+      "final_state": "TERMINATED",
+      "open_usage_usd": 0,
+      "kit": "08a7144ac4a40ccba483b143ac3a440e51ccd25a91a8ebdcf9308d0051a2309d",
+      "trial": 3,
+      "ready_seconds": 469.778033256531
+    },
+    {
+      "state": "verified",
+      "torch": "2.10.0+cu128",
+      "av": "19.1.0",
+      "pillow": "13.0.0",
+      "cuda": "12.8",
+      "count": 5,
+      "gpu": "RTX 5080",
+      "loading_seconds": [
+        0.245,
+        0.225,
+        0.229,
+        0.22,
+        0.218
+      ],
+      "tile_delta_mean": 0.005700573909708525,
+      "tile_delta_max": 1,
+      "serial_seconds": 3.258632610901259,
+      "parallel_seconds": 0.849310782039538,
+      "timings": {
+        "300": 108.89101922395639,
+        "900": 329.2184325240087,
+        "1095": 398.3098672659835
+      },
+      "output": {
+        "width": 3840,
+        "height": 2160,
+        "frames": 1095,
+        "fps": 60,
+        "duration_seconds": 18.25,
+        "bytes": 22341464,
+        "encode_seconds": 407.959,
+        "codec": "h264"
+      },
+      "metrics": {
+        "intermediate_frames": 998,
+        "upscaled_frames": 1076,
+        "cut_holds": 0,
+        "load_seconds": 0.245
+      },
+      "seconds": 407.97013071004767,
+      "peak_reserved_mib": [
+        1234,
+        510,
+        510,
+        510,
+        510
+      ],
+      "peak_rss_mib": 3086.0078125,
+      "sha256": "3de7698545b1224169f73fc319569065146aa669edcf82634990751ede813ae1",
+      "samples": 194,
+      "peak_c": [
+        61,
+        44,
+        42,
+        46,
+        46
+      ],
+      "mean_util": [
+        7.010309278350515,
+        0.14948453608247422,
+        0.14948453608247422,
+        0.14948453608247422,
+        0.14432989690721648
+      ],
+      "peak_used_mib": [
+        1837,
+        1113,
+        1113,
+        1113,
+        1103
+      ],
+      "peak_power_w": [
+        113.6,
+        98.66,
+        101.07,
+        94.18,
+        109.47
+      ],
+      "actual_internal_usd": 0.2077745,
+      "hourly_usd": 1.35,
+      "render_equivalent_usd": 0.1529888,
+      "delivery_fps": 2.6840200239517973,
+      "decoded_frames": 1095,
+      "mean_luma_difference_from_cpu": 0.15775532724505328,
+      "max_luma_difference_from_cpu": 0.189375,
+      "audio": {
+        "audio_seconds": 18.261333333333333,
+        "decoded_end_delta_ms": 11.333333333332973,
+        "peak": 0.6007080078125,
+        "rms": 0.0672028660774231,
+        "stereo": true
+      },
+      "mix_correlation": 0.9996772202113935,
+      "av_pts_end_difference_seconds": 0,
+      "provision_seconds": 107,
+      "final_state": "TERMINATED",
+      "reconciled_trial": 4,
+      "open_usage_usd": 0,
+      "kit": "08a7144ac4a40ccba483b143ac3a440e51ccd25a91a8ebdcf9308d0051a2309d",
+      "trial": 4,
+      "ready_seconds": 554.065336942673
+    },
+    {
+      "state": "verified",
+      "torch": "2.10.0+cu128",
+      "av": "19.1.0",
+      "pillow": "13.0.0",
+      "cuda": "12.8",
+      "count": 1,
+      "gpu": "RTX 4090",
+      "loading_seconds": [
+        0.245
+      ],
+      "tile_delta_mean": 0.011761553528380451,
+      "tile_delta_max": 1,
+      "serial_seconds": 0.6092013929737732,
+      "timings": {
+        "300": 96.97250913595781,
+        "900": 294.3408477799967,
+        "1095": 359.87253919790965
+      },
+      "output": {
+        "width": 3840,
+        "height": 2160,
+        "frames": 1095,
+        "fps": 60,
+        "duration_seconds": 18.25,
+        "bytes": 22382331,
+        "encode_seconds": 369.766,
+        "codec": "h264"
+      },
+      "metrics": {
+        "intermediate_frames": 998,
+        "upscaled_frames": 1076,
+        "cut_holds": 0,
+        "load_seconds": 0.245
+      },
+      "seconds": 369.77615990594495,
+      "peak_reserved_mib": [
+        1234
+      ],
+      "peak_rss_mib": 2081.31640625,
+      "sha256": "ba729d7e87129d8ee43c1a11ccb81b2f01d3ffcc835e56adf7bd152106076435",
+      "samples": 183,
+      "peak_c": [
+        53
+      ],
+      "mean_util": [
+        6.633879781420765
+      ],
+      "peak_used_mib": [
+        2105
+      ],
+      "peak_power_w": [
+        117.64
+      ],
+      "actual_internal_usd": 0.0424034,
+      "hourly_usd": 0.35,
+      "render_equivalent_usd": 0.03595046,
+      "delivery_fps": 2.961250936995291,
+      "decoded_frames": 1095,
+      "mean_luma_difference_from_cpu": 0.15747431506849313,
+      "max_luma_difference_from_cpu": 0.20055555555555554,
+      "audio": {
+        "audio_seconds": 18.261333333333333,
+        "decoded_end_delta_ms": 11.333333333332973,
+        "peak": 0.6007080078125,
+        "rms": 0.0672028660774231,
+        "stereo": true
+      },
+      "mix_correlation": 0.9996772202113935,
+      "av_pts_end_difference_seconds": 0,
+      "provision_seconds": 78,
+      "final_state": "TERMINATED",
+      "reconciled_trial": null,
+      "open_usage_usd": 0,
+      "kit": "08a7144ac4a40ccba483b143ac3a440e51ccd25a91a8ebdcf9308d0051a2309d",
+      "trial": 6,
+      "ready_seconds": 436.14922451973
+    },
+    {
+      "state": "verified",
+      "torch": "2.10.0+cu128",
+      "av": "19.1.0",
+      "pillow": "13.0.0",
+      "cuda": "12.8",
+      "count": 4,
+      "gpu": "RTX 4090",
+      "loading_seconds": [
+        0.253,
+        0.22,
+        0.223,
+        0.216
+      ],
+      "tile_delta_mean": 0.011761553528380451,
+      "tile_delta_max": 1,
+      "serial_seconds": 2.486313897999935,
+      "parallel_seconds": 0.8414134909398854,
+      "timings": {
+        "300": 26.23321992799174,
+        "900": 76.83520375704393,
+        "1095": 94.15181719500106,
+        "1800": 151.85497761401348
+      },
+      "lanes": 4,
+      "output": {
+        "width": 3840,
+        "height": 2160,
+        "frames": 1800,
+        "fps": 60,
+        "duration_seconds": 30,
+        "bytes": 36057977,
+        "encode_seconds": 166.838,
+        "codec": "h264"
+      },
+      "metrics": {
+        "intermediate_frames": 1638,
+        "upscaled_frames": 1800,
+        "cut_holds": 0,
+        "load_seconds": 0.253
+      },
+      "seconds": 166.85229394200724,
+      "peak_reserved_mib": [
+        1234,
+        518,
+        518,
+        518
+      ],
+      "peak_rss_mib": 3229.9609375,
+      "sha256": "1364def2410cf05a5f5fbafeffbcc026f5f9fdccb0df2eacf79992ed5f65f3e6",
+      "samples": 84,
+      "peak_c": [
+        55,
+        46,
+        49,
+        54
+      ],
+      "mean_util": [
+        5.714285714285714,
+        4.630952380952381,
+        4.607142857142857,
+        4.7023809523809526
+      ],
+      "peak_used_mib": [
+        2099,
+        1381,
+        1381,
+        1381
+      ],
+      "peak_power_w": [
+        125.27,
+        90.93,
+        72.45,
+        81.24
+      ],
+      "actual_internal_usd": 0.09639145,
+      "hourly_usd": 1.4,
+      "render_equivalent_usd": 0.064887,
+      "delivery_fps": 10.787984734723665,
+      "decoded_frames": 1800,
+      "mean_luma_difference_from_cpu": 0.1584855709876543,
+      "max_luma_difference_from_cpu": 0.49333333333333335,
+      "audio": {
+        "audio_seconds": 30.016,
+        "decoded_end_delta_ms": 15.999999999998238,
+        "peak": 0.6007080078125,
+        "rms": 0.052417654544115067,
+        "stereo": true
+      },
+      "mix_correlation": 0.9996772202113935,
+      "av_pts_end_difference_seconds": 0,
+      "provision_seconds": 99,
+      "final_state": "TERMINATED",
+      "reconciled_trial": null,
+      "open_usage_usd": 0,
+      "kit": "1ad7662fd66747de84273775d595e97392be313b8caead45a59d82028bffeea0",
+      "trial": 9,
+      "ready_seconds": 247.863725662231
+    }
+  ],
+  "failed_before_ready": [
+    {
+      "trial": 5,
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "count": 1,
+      "status": "FAILED",
+      "ready_seconds": 0,
+      "actual_internal_usd": 0
+    },
+    {
+      "trial": 7,
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "count": 5,
+      "status": "FAILED",
+      "ready_seconds": 0,
+      "actual_internal_usd": 0
+    },
+    {
+      "trial": 8,
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "count": 4,
+      "status": "FAILED",
+      "ready_seconds": 0,
+      "actual_internal_usd": 0
+    }
+  ],
+  "internal_credit_used_usd": 0.59763456,
+  "remaining_internal_credit_usd": 13.11883722,
+  "initial_round_allowance_remaining_usd": 4.40236544,
+  "open_usage_usd": 0,
+  "billable_reservations": 0,
+  "fleet": {
+    "before": {
+      "rig1": {
+        "claims": 0,
+        "miners": 4,
+        "unchanged_miner_ids": 4,
+        "eligible": 4,
+        "peak_snapshot_c": 75,
+        "power_limits_w": [
+          245.0,
+          320.0,
+          320.0,
+          320.0
+        ],
+        "thermal_states": [
+          "healthy",
+          "healthy",
+          "healthy",
+          "protecting"
+        ],
+        "pcie_widths": [
+          8,
+          8,
+          16,
+          16
+        ],
+        "reporting_hashrate": 4,
+        "reporting_shares": 4
+      },
+      "rig2": {
+        "claims": 0,
+        "miners": 5,
+        "unchanged_miner_ids": 5,
+        "eligible": 4,
+        "peak_snapshot_c": 73,
+        "power_limits_w": [
+          240.0,
+          265.0,
+          280.0,
+          290.0,
+          320.0
+        ],
+        "thermal_states": [
+          "healthy",
+          "protecting",
+          "protecting",
+          "protecting",
+          "protecting"
+        ],
+        "pcie_widths": [
+          8,
+          16,
+          16,
+          16,
+          16
+        ],
+        "reporting_hashrate": 5,
+        "reporting_shares": 5
+      },
+      "rig3": {
+        "claims": 0,
+        "miners": 6,
+        "unchanged_miner_ids": 6,
+        "eligible": 6,
+        "peak_snapshot_c": 78,
+        "power_limits_w": [
+          252.0,
+          252.0,
+          285.0,
+          320.0,
+          320.0,
+          320.0
+        ],
+        "thermal_states": [
+          "healthy",
+          "healthy",
+          "healthy",
+          "protecting",
+          "protecting",
+          "protecting"
+        ],
+        "pcie_widths": [
+          8,
+          8,
+          8,
+          8,
+          16,
+          16
+        ],
+        "reporting_hashrate": 6,
+        "reporting_shares": 6
+      },
+      "rig4": {
+        "claims": 0,
+        "miners": 5,
+        "unchanged_miner_ids": 5,
+        "eligible": 5,
+        "peak_snapshot_c": 73,
+        "power_limits_w": [
+          310.0,
+          310.0,
+          310.0,
+          320.0,
+          320.0
+        ],
+        "thermal_states": [
+          "healthy",
+          "healthy",
+          "protecting",
+          "protecting",
+          "protecting"
+        ],
+        "pcie_widths": [
+          8,
+          16,
+          16,
+          16,
+          16
+        ],
+        "reporting_hashrate": 5,
+        "reporting_shares": 5
+      }
+    },
+    "essential_and_pro": {
+      "rig1": {
+        "claims": 1,
+        "miners": 3,
+        "unchanged_miner_ids": 3,
+        "eligible": 3,
+        "peak_snapshot_c": 74,
+        "power_limits_w": [
+          245.0,
+          310.0,
+          320.0,
+          320.0
+        ],
+        "thermal_states": [
+          "healthy",
+          "healthy",
+          "protecting",
+          "protecting"
+        ],
+        "pcie_widths": [
+          8,
+          8,
+          16,
+          16
+        ],
+        "reporting_hashrate": 3,
+        "reporting_shares": 4
+      },
+      "rig2": {
+        "claims": 4,
+        "miners": 1,
+        "unchanged_miner_ids": 1,
+        "eligible": 0,
+        "peak_snapshot_c": 62,
+        "power_limits_w": [
+          240.0,
+          265.0,
+          280.0,
+          290.0,
+          320.0
+        ],
+        "thermal_states": [
+          "healthy",
+          "protecting",
+          "protecting",
+          "protecting",
+          "protecting"
+        ],
+        "pcie_widths": [
+          8,
+          16,
+          16,
+          16,
+          16
+        ],
+        "reporting_hashrate": 1,
+        "reporting_shares": 5
+      },
+      "rig3": {
+        "claims": 0,
+        "miners": 6,
+        "unchanged_miner_ids": 6,
+        "eligible": 6,
+        "peak_snapshot_c": 78,
+        "power_limits_w": [
+          252.0,
+          252.0,
+          285.0,
+          320.0,
+          320.0,
+          320.0
+        ],
+        "thermal_states": [
+          "healthy",
+          "healthy",
+          "healthy",
+          "protecting",
+          "protecting",
+          "protecting"
+        ],
+        "pcie_widths": [
+          8,
+          8,
+          8,
+          8,
+          16,
+          16
+        ],
+        "reporting_hashrate": 6,
+        "reporting_shares": 6
+      },
+      "rig4": {
+        "claims": 0,
+        "miners": 5,
+        "unchanged_miner_ids": 5,
+        "eligible": 5,
+        "peak_snapshot_c": 73,
+        "power_limits_w": [
+          310.0,
+          310.0,
+          310.0,
+          320.0,
+          320.0
+        ],
+        "thermal_states": [
+          "healthy",
+          "healthy",
+          "protecting",
+          "protecting",
+          "protecting"
+        ],
+        "pcie_widths": [
+          8,
+          16,
+          16,
+          16,
+          16
+        ],
+        "reporting_hashrate": 5,
+        "reporting_shares": 5
+      }
+    },
+    "two_rentals_same_host": {
+      "rig1": {
+        "claims": 0,
+        "miners": 4,
+        "unchanged_miner_ids": 3,
+        "eligible": 4,
+        "peak_snapshot_c": 74,
+        "power_limits_w": [
+          265.0,
+          310.0,
+          320.0,
+          320.0
+        ],
+        "thermal_states": [
+          "healthy",
+          "healthy",
+          "protecting",
+          "protecting"
+        ],
+        "pcie_widths": [
+          8,
+          8,
+          16,
+          16
+        ],
+        "reporting_hashrate": 4,
+        "reporting_shares": 4
+      },
+      "rig2": {
+        "claims": 0,
+        "miners": 5,
+        "unchanged_miner_ids": 1,
+        "eligible": 2,
+        "peak_snapshot_c": 72,
+        "power_limits_w": [
+          215.0,
+          235.0,
+          270.0,
+          320.0,
+          320.0
+        ],
+        "thermal_states": [
+          "healthy",
+          "healthy",
+          "protecting",
+          "protecting",
+          "protecting"
+        ],
+        "pcie_widths": [
+          8,
+          16,
+          16,
+          16,
+          16
+        ],
+        "reporting_hashrate": 5,
+        "reporting_shares": 5
+      },
+      "rig3": {
+        "claims": 6,
+        "miners": 0,
+        "unchanged_miner_ids": 0,
+        "eligible": 0,
+        "peak_snapshot_c": 55,
+        "power_limits_w": [
+          252.0,
+          252.0,
+          285.0,
+          320.0,
+          320.0,
+          320.0
+        ],
+        "thermal_states": [
+          "healthy",
+          "healthy",
+          "healthy",
+          "protecting",
+          "protecting",
+          "protecting"
+        ],
+        "pcie_widths": [
+          8,
+          8,
+          8,
+          8,
+          16,
+          16
+        ],
+        "reporting_hashrate": 0,
+        "reporting_shares": 6
+      },
+      "rig4": {
+        "claims": 0,
+        "miners": 5,
+        "unchanged_miner_ids": 5,
+        "eligible": 5,
+        "peak_snapshot_c": 73,
+        "power_limits_w": [
+          310.0,
+          310.0,
+          310.0,
+          320.0,
+          320.0
+        ],
+        "thermal_states": [
+          "healthy",
+          "healthy",
+          "protecting",
+          "protecting",
+          "protecting"
+        ],
+        "pcie_widths": [
+          8,
+          16,
+          16,
+          16,
+          16
+        ],
+        "reporting_hashrate": 5,
+        "reporting_shares": 5
+      }
+    },
+    "restored": {
+      "rig1": {
+        "claims": 0,
+        "miners": 4,
+        "unchanged_miner_ids": 3,
+        "eligible": 4,
+        "peak_snapshot_c": 74,
+        "power_limits_w": [
+          265.0,
+          310.0,
+          320.0,
+          320.0
+        ],
+        "thermal_states": [
+          "healthy",
+          "healthy",
+          "protecting",
+          "protecting"
+        ],
+        "pcie_widths": [
+          8,
+          8,
+          16,
+          16
+        ],
+        "reporting_hashrate": 4,
+        "reporting_shares": 4
+      },
+      "rig2": {
+        "claims": 0,
+        "miners": 5,
+        "unchanged_miner_ids": 0,
+        "eligible": 4,
+        "peak_snapshot_c": 69,
+        "power_limits_w": [
+          190.0,
+          240.0,
+          280.0,
+          310.0,
+          320.0
+        ],
+        "thermal_states": [
+          "healthy",
+          "protecting",
+          "protecting",
+          "protecting",
+          "recovering"
+        ],
+        "pcie_widths": [
+          8,
+          16,
+          16,
+          16,
+          16
+        ],
+        "reporting_hashrate": 5,
+        "reporting_shares": 5
+      },
+      "rig3": {
+        "claims": 0,
+        "miners": 6,
+        "unchanged_miner_ids": 0,
+        "eligible": 5,
+        "peak_snapshot_c": 77,
+        "power_limits_w": [
+          252.0,
+          257.0,
+          270.0,
+          320.0,
+          320.0,
+          320.0
+        ],
+        "thermal_states": [
+          "healthy",
+          "healthy",
+          "healthy",
+          "protecting",
+          "protecting",
+          "protecting"
+        ],
+        "pcie_widths": [
+          8,
+          8,
+          8,
+          8,
+          16,
+          16
+        ],
+        "reporting_hashrate": 6,
+        "reporting_shares": 6
+      },
+      "rig4": {
+        "claims": 0,
+        "miners": 5,
+        "unchanged_miner_ids": 5,
+        "eligible": 5,
+        "peak_snapshot_c": 73,
+        "power_limits_w": [
+          310.0,
+          310.0,
+          310.0,
+          320.0,
+          320.0
+        ],
+        "thermal_states": [
+          "healthy",
+          "healthy",
+          "protecting",
+          "protecting",
+          "protecting"
+        ],
+        "pcie_widths": [
+          8,
+          16,
+          16,
+          16,
+          16
+        ],
+        "reporting_hashrate": 5,
+        "reporting_shares": 5
+      }
+    }
+  }
+}

@@ -28,21 +28,22 @@
   ],
   "output": {
     "burned_captions": true,
-    "bytes": 370891,
+    "bytes": 370901,
     "codec": "h264",
     "duration_seconds": 0.31666666666666665,
-    "encode_seconds": 34.947,
+    "encode_seconds": 38.538,
     "enhancement": {
       "clock": 16,
       "crf": 19,
       "fps": 60,
       "height": 2160,
       "label": "AI-upscaled and frame-interpolated",
+      "lanes": 1,
       "max_mbps": 26,
       "metrics": {
         "cut_holds": 0,
         "intermediate_frames": 14,
-        "load_seconds": 0.245,
+        "load_seconds": 0.249,
         "upscaled_frames": 16
       },
       "mode": "combined",
@@ -60,8 +61,8 @@
       ],
       "precision": "float32",
       "preview": false,
-      "processing_seconds": 36.522,
-      "profile": "studio-enhance-27.1/offline/wan22-ti2v-5b/0/6e58d69eab56f61d",
+      "processing_seconds": 40.081,
+      "profile": "studio-enhance-27.1/offline/wan22-ti2v-5b/0/5eec56852b60f745",
       "quality": "balanced",
       "sources": [
         {
@@ -82,7 +83,7 @@
     "height": 2160,
     "interpolated": true,
     "scaled": true,
-    "sha256": "4af83f59c3ce8ac70209eb1436449fbd9c8f35cfd4c9c10544b7c77c815e55ff",
+    "sha256": "2ba12622f339584098a332ab5ba981c03b7ea55e57e8c47d2bb4e9d2b737b672",
     "width": 3840
   },
   "refresh": true,
