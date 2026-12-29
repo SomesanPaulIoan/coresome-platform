@@ -1,0 +1,22 @@
+{
+  "rig1": {
+    "instance_containers": 0,
+    "miners": 4,
+    "probe_processes": 0
+  },
+  "rig2": {
+    "instance_containers": 0,
+    "miners": 5,
+    "probe_processes": 0
+  },
+  "rig3": {
+    "instance_containers": 0,
+    "miners": 6,
+    "probe_processes": 0
+  },
+  "rig4": {
+    "instance_containers": 0,
+    "miners": 4,
+    "probe_processes": 0
+  }
+}

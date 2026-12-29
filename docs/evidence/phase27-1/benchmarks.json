@@ -1,0 +1,1097 @@
+[
+  {
+    "gpu": "RTX 4080 SUPER",
+    "count": 1,
+    "rate": 0.2,
+    "kit": "ff8975998cf0ecba3324c97337d61ae809c07dc3fa1457fa3431b613bbc0ce24",
+    "batch_peak_mib": 961,
+    "process_peak_mib": 2112.9296875,
+    "samples": 347,
+    "cases": {
+      "motion-30": {
+        "width": 832,
+        "height": 468,
+        "fps": 30,
+        "frames": 150,
+        "runs": [
+          {
+            "seconds": 4.6591,
+            "frames_per_second": 32.195,
+            "equivalent_usd": 0.00025884,
+            "process_cpu_cores": 1.528,
+            "bytes": 639275,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 4.6953,
+            "frames_per_second": 31.947,
+            "equivalent_usd": 0.00026085,
+            "process_cpu_cores": 1.533,
+            "bytes": 639840,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "motion-60": {
+        "width": 832,
+        "height": 468,
+        "fps": 60,
+        "frames": 300,
+        "runs": [
+          {
+            "seconds": 7.3283,
+            "frames_per_second": 40.937,
+            "equivalent_usd": 0.00040713,
+            "process_cpu_cores": 1.62,
+            "bytes": 682857,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 7.1401,
+            "frames_per_second": 42.016,
+            "equivalent_usd": 0.00039667,
+            "process_cpu_cores": 1.631,
+            "bytes": 683957,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "detail-1080": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 16,
+        "frames": 80,
+        "runs": [
+          {
+            "seconds": 16.0145,
+            "frames_per_second": 4.995,
+            "equivalent_usd": 0.00088969,
+            "process_cpu_cores": 1.223,
+            "bytes": 2322004,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 16.0063,
+            "frames_per_second": 4.998,
+            "equivalent_usd": 0.00088924,
+            "process_cpu_cores": 1.225,
+            "bytes": 2322004,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "detail-1440": {
+        "width": 2560,
+        "height": 1440,
+        "fps": 16,
+        "frames": 80,
+        "runs": [
+          {
+            "seconds": 20.7758,
+            "frames_per_second": 3.851,
+            "equivalent_usd": 0.00115421,
+            "process_cpu_cores": 1.279,
+            "bytes": 3672069,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 20.3146,
+            "frames_per_second": 3.938,
+            "equivalent_usd": 0.00112859,
+            "process_cpu_cores": 1.273,
+            "bytes": 3672069,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "detail-2160": {
+        "width": 3840,
+        "height": 2160,
+        "fps": 16,
+        "frames": 80,
+        "runs": [
+          {
+            "seconds": 29.5349,
+            "frames_per_second": 2.709,
+            "equivalent_usd": 0.00164083,
+            "process_cpu_cores": 1.336,
+            "bytes": 6894433,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 29.8024,
+            "frames_per_second": 2.684,
+            "equivalent_usd": 0.00165569,
+            "process_cpu_cores": 1.327,
+            "bytes": 6894433,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "restore": {
+        "width": 832,
+        "height": 468,
+        "fps": 16,
+        "frames": 80,
+        "runs": [
+          {
+            "seconds": 2.2155,
+            "frames_per_second": 36.109,
+            "equivalent_usd": 0.00012308,
+            "process_cpu_cores": 1.541,
+            "bytes": 549048,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 2.3236,
+            "frames_per_second": 34.429,
+            "equivalent_usd": 0.00012909,
+            "process_cpu_cores": 1.525,
+            "bytes": 548676,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "combined-hd": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 60,
+        "frames": 300,
+        "runs": [
+          {
+            "seconds": 53.1271,
+            "frames_per_second": 5.647,
+            "equivalent_usd": 0.00295151,
+            "process_cpu_cores": 1.227,
+            "bytes": 2217525,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 53.4815,
+            "frames_per_second": 5.609,
+            "equivalent_usd": 0.00297119,
+            "process_cpu_cores": 1.231,
+            "bytes": 2218882,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "combined-uhd": {
+        "width": 3840,
+        "height": 2160,
+        "fps": 60,
+        "frames": 120,
+        "runs": [
+          {
+            "seconds": 38.5441,
+            "frames_per_second": 3.113,
+            "equivalent_usd": 0.00214134,
+            "process_cpu_cores": 1.344,
+            "bytes": 2426734,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 37.4491,
+            "frames_per_second": 3.204,
+            "equivalent_usd": 0.00208051,
+            "process_cpu_cores": 1.345,
+            "bytes": 2428848,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "review": {
+        "width": 3840,
+        "height": 2160,
+        "fps": 60,
+        "frames": 1095,
+        "runs": [
+          {
+            "seconds": 356.8112,
+            "frames_per_second": 3.069,
+            "equivalent_usd": 0.01982284,
+            "process_cpu_cores": 1.35,
+            "bytes": 26144424,
+            "peak_reserved_mib": 404
+          }
+        ]
+      }
+    }
+  },
+  {
+    "gpu": "RTX 5080",
+    "count": 1,
+    "rate": 0.27,
+    "kit": "ff8975998cf0ecba3324c97337d61ae809c07dc3fa1457fa3431b613bbc0ce24",
+    "batch_peak_mib": 999,
+    "process_peak_mib": 2374.8671875,
+    "samples": 341,
+    "cases": {
+      "motion-30": {
+        "width": 832,
+        "height": 468,
+        "fps": 30,
+        "frames": 150,
+        "runs": [
+          {
+            "seconds": 5.2919,
+            "frames_per_second": 28.345,
+            "equivalent_usd": 0.00039689,
+            "process_cpu_cores": 1.657,
+            "bytes": 639700,
+            "peak_reserved_mib": 402
+          },
+          {
+            "seconds": 4.9565,
+            "frames_per_second": 30.263,
+            "equivalent_usd": 0.00037174,
+            "process_cpu_cores": 1.592,
+            "bytes": 639585,
+            "peak_reserved_mib": 402
+          }
+        ]
+      },
+      "motion-60": {
+        "width": 832,
+        "height": 468,
+        "fps": 60,
+        "frames": 300,
+        "runs": [
+          {
+            "seconds": 8.1577,
+            "frames_per_second": 36.775,
+            "equivalent_usd": 0.00061183,
+            "process_cpu_cores": 1.663,
+            "bytes": 682320,
+            "peak_reserved_mib": 402
+          },
+          {
+            "seconds": 7.6758,
+            "frames_per_second": 39.084,
+            "equivalent_usd": 0.00057568,
+            "process_cpu_cores": 1.641,
+            "bytes": 682153,
+            "peak_reserved_mib": 402
+          }
+        ]
+      },
+      "detail-1080": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 16,
+        "frames": 80,
+        "runs": [
+          {
+            "seconds": 16.2791,
+            "frames_per_second": 4.914,
+            "equivalent_usd": 0.00122093,
+            "process_cpu_cores": 1.258,
+            "bytes": 2323464,
+            "peak_reserved_mib": 402
+          },
+          {
+            "seconds": 16.3191,
+            "frames_per_second": 4.902,
+            "equivalent_usd": 0.00122393,
+            "process_cpu_cores": 1.269,
+            "bytes": 2323464,
+            "peak_reserved_mib": 402
+          }
+        ]
+      },
+      "detail-1440": {
+        "width": 2560,
+        "height": 1440,
+        "fps": 16,
+        "frames": 80,
+        "runs": [
+          {
+            "seconds": 19.9671,
+            "frames_per_second": 4.007,
+            "equivalent_usd": 0.00149753,
+            "process_cpu_cores": 1.306,
+            "bytes": 3673512,
+            "peak_reserved_mib": 402
+          },
+          {
+            "seconds": 19.7837,
+            "frames_per_second": 4.044,
+            "equivalent_usd": 0.00148378,
+            "process_cpu_cores": 1.321,
+            "bytes": 3673512,
+            "peak_reserved_mib": 402
+          }
+        ]
+      },
+      "detail-2160": {
+        "width": 3840,
+        "height": 2160,
+        "fps": 16,
+        "frames": 80,
+        "runs": [
+          {
+            "seconds": 29.308,
+            "frames_per_second": 2.73,
+            "equivalent_usd": 0.0021981,
+            "process_cpu_cores": 1.376,
+            "bytes": 6895437,
+            "peak_reserved_mib": 402
+          },
+          {
+            "seconds": 29.016,
+            "frames_per_second": 2.757,
+            "equivalent_usd": 0.0021762,
+            "process_cpu_cores": 1.381,
+            "bytes": 6895437,
+            "peak_reserved_mib": 402
+          }
+        ]
+      },
+      "restore": {
+        "width": 832,
+        "height": 468,
+        "fps": 16,
+        "frames": 80,
+        "runs": [
+          {
+            "seconds": 2.0932,
+            "frames_per_second": 38.219,
+            "equivalent_usd": 0.00015699,
+            "process_cpu_cores": 1.655,
+            "bytes": 549174,
+            "peak_reserved_mib": 402
+          },
+          {
+            "seconds": 2.1562,
+            "frames_per_second": 37.103,
+            "equivalent_usd": 0.00016172,
+            "process_cpu_cores": 1.606,
+            "bytes": 549174,
+            "peak_reserved_mib": 402
+          }
+        ]
+      },
+      "combined-hd": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 60,
+        "frames": 300,
+        "runs": [
+          {
+            "seconds": 52.5081,
+            "frames_per_second": 5.713,
+            "equivalent_usd": 0.00393811,
+            "process_cpu_cores": 1.269,
+            "bytes": 2216835,
+            "peak_reserved_mib": 402
+          },
+          {
+            "seconds": 52.3854,
+            "frames_per_second": 5.727,
+            "equivalent_usd": 0.0039289,
+            "process_cpu_cores": 1.27,
+            "bytes": 2217150,
+            "peak_reserved_mib": 402
+          }
+        ]
+      },
+      "combined-uhd": {
+        "width": 3840,
+        "height": 2160,
+        "fps": 60,
+        "frames": 120,
+        "runs": [
+          {
+            "seconds": 37.2517,
+            "frames_per_second": 3.221,
+            "equivalent_usd": 0.00279388,
+            "process_cpu_cores": 1.395,
+            "bytes": 2423895,
+            "peak_reserved_mib": 402
+          },
+          {
+            "seconds": 37.3626,
+            "frames_per_second": 3.212,
+            "equivalent_usd": 0.0028022,
+            "process_cpu_cores": 1.392,
+            "bytes": 2427813,
+            "peak_reserved_mib": 402
+          }
+        ]
+      },
+      "review": {
+        "width": 3840,
+        "height": 2160,
+        "fps": 60,
+        "frames": 1095,
+        "runs": [
+          {
+            "seconds": 351.8959,
+            "frames_per_second": 3.112,
+            "equivalent_usd": 0.02639219,
+            "process_cpu_cores": 1.405,
+            "bytes": 26154898,
+            "peak_reserved_mib": 402
+          }
+        ]
+      }
+    }
+  },
+  {
+    "gpu": "RTX 4090",
+    "count": 1,
+    "rate": 0.35,
+    "kit": "ff8975998cf0ecba3324c97337d61ae809c07dc3fa1457fa3431b613bbc0ce24",
+    "batch_peak_mib": 1262,
+    "process_peak_mib": 2067.4375,
+    "samples": 354,
+    "cases": {
+      "motion-30": {
+        "width": 832,
+        "height": 468,
+        "fps": 30,
+        "frames": 150,
+        "runs": [
+          {
+            "seconds": 5.3361,
+            "frames_per_second": 28.11,
+            "equivalent_usd": 0.00051879,
+            "process_cpu_cores": 1.679,
+            "bytes": 639439,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 5.2671,
+            "frames_per_second": 28.479,
+            "equivalent_usd": 0.00051208,
+            "process_cpu_cores": 1.634,
+            "bytes": 639780,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "motion-60": {
+        "width": 832,
+        "height": 468,
+        "fps": 60,
+        "frames": 300,
+        "runs": [
+          {
+            "seconds": 8.1679,
+            "frames_per_second": 36.729,
+            "equivalent_usd": 0.0007941,
+            "process_cpu_cores": 1.677,
+            "bytes": 681797,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 8.0833,
+            "frames_per_second": 37.114,
+            "equivalent_usd": 0.00078588,
+            "process_cpu_cores": 1.665,
+            "bytes": 683103,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "detail-1080": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 16,
+        "frames": 80,
+        "runs": [
+          {
+            "seconds": 16.8973,
+            "frames_per_second": 4.734,
+            "equivalent_usd": 0.00164279,
+            "process_cpu_cores": 1.278,
+            "bytes": 2322005,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 16.8743,
+            "frames_per_second": 4.741,
+            "equivalent_usd": 0.00164056,
+            "process_cpu_cores": 1.28,
+            "bytes": 2322005,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "detail-1440": {
+        "width": 2560,
+        "height": 1440,
+        "fps": 16,
+        "frames": 80,
+        "runs": [
+          {
+            "seconds": 20.9413,
+            "frames_per_second": 3.82,
+            "equivalent_usd": 0.00203596,
+            "process_cpu_cores": 1.308,
+            "bytes": 3672070,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 20.6543,
+            "frames_per_second": 3.873,
+            "equivalent_usd": 0.00200806,
+            "process_cpu_cores": 1.319,
+            "bytes": 3672070,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "detail-2160": {
+        "width": 3840,
+        "height": 2160,
+        "fps": 16,
+        "frames": 80,
+        "runs": [
+          {
+            "seconds": 31.6224,
+            "frames_per_second": 2.53,
+            "equivalent_usd": 0.0030744,
+            "process_cpu_cores": 1.358,
+            "bytes": 6894128,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 30.6826,
+            "frames_per_second": 2.607,
+            "equivalent_usd": 0.00298303,
+            "process_cpu_cores": 1.376,
+            "bytes": 6894128,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "restore": {
+        "width": 832,
+        "height": 468,
+        "fps": 16,
+        "frames": 80,
+        "runs": [
+          {
+            "seconds": 2.5844,
+            "frames_per_second": 30.955,
+            "equivalent_usd": 0.00025126,
+            "process_cpu_cores": 1.735,
+            "bytes": 548974,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 2.5872,
+            "frames_per_second": 30.922,
+            "equivalent_usd": 0.00025153,
+            "process_cpu_cores": 1.697,
+            "bytes": 548974,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "combined-hd": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 60,
+        "frames": 300,
+        "runs": [
+          {
+            "seconds": 54.0884,
+            "frames_per_second": 5.546,
+            "equivalent_usd": 0.00525859,
+            "process_cpu_cores": 1.271,
+            "bytes": 2215990,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 54.8986,
+            "frames_per_second": 5.465,
+            "equivalent_usd": 0.00533736,
+            "process_cpu_cores": 1.257,
+            "bytes": 2216586,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "combined-uhd": {
+        "width": 3840,
+        "height": 2160,
+        "fps": 60,
+        "frames": 120,
+        "runs": [
+          {
+            "seconds": 38.9703,
+            "frames_per_second": 3.079,
+            "equivalent_usd": 0.00378878,
+            "process_cpu_cores": 1.368,
+            "bytes": 2426685,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 38.668,
+            "frames_per_second": 3.103,
+            "equivalent_usd": 0.00375939,
+            "process_cpu_cores": 1.372,
+            "bytes": 2430354,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "review": {
+        "width": 3840,
+        "height": 2160,
+        "fps": 60,
+        "frames": 1095,
+        "runs": [
+          {
+            "seconds": 362.6997,
+            "frames_per_second": 3.019,
+            "equivalent_usd": 0.03526247,
+            "process_cpu_cores": 1.369,
+            "bytes": 26147701,
+            "peak_reserved_mib": 404
+          }
+        ]
+      }
+    }
+  },
+  {
+    "gpu": "RTX 5080",
+    "count": 5,
+    "rate": 1.35,
+    "kit": "ff8975998cf0ecba3324c97337d61ae809c07dc3fa1457fa3431b613bbc0ce24",
+    "batch_peak_mib": 1039,
+    "process_peak_mib": 4725.0859375,
+    "samples": 103,
+    "cases": {
+      "motion-30": {
+        "width": 832,
+        "height": 468,
+        "fps": 30,
+        "frames": 150,
+        "runs": [
+          {
+            "seconds": 2.6939,
+            "frames_per_second": 55.682,
+            "equivalent_usd": 0.00101021,
+            "process_cpu_cores": 4.497,
+            "bytes": 639272,
+            "peak_reserved_mib": 402
+          },
+          {
+            "seconds": 2.2178,
+            "frames_per_second": 67.633,
+            "equivalent_usd": 0.00083168,
+            "process_cpu_cores": 5.052,
+            "bytes": 638835,
+            "peak_reserved_mib": 402
+          }
+        ]
+      },
+      "motion-60": {
+        "width": 832,
+        "height": 468,
+        "fps": 60,
+        "frames": 300,
+        "runs": [
+          {
+            "seconds": 3.7923,
+            "frames_per_second": 79.108,
+            "equivalent_usd": 0.00142211,
+            "process_cpu_cores": 5.181,
+            "bytes": 683563,
+            "peak_reserved_mib": 402
+          },
+          {
+            "seconds": 3.6003,
+            "frames_per_second": 83.326,
+            "equivalent_usd": 0.00135011,
+            "process_cpu_cores": 5.344,
+            "bytes": 685348,
+            "peak_reserved_mib": 402
+          }
+        ]
+      },
+      "detail-1080": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 16,
+        "frames": 80,
+        "runs": [
+          {
+            "seconds": 4.7661,
+            "frames_per_second": 16.785,
+            "equivalent_usd": 0.00178729,
+            "process_cpu_cores": 4.555,
+            "bytes": 2323462,
+            "peak_reserved_mib": 402
+          },
+          {
+            "seconds": 4.516,
+            "frames_per_second": 17.715,
+            "equivalent_usd": 0.0016935,
+            "process_cpu_cores": 4.601,
+            "bytes": 2323462,
+            "peak_reserved_mib": 402
+          }
+        ]
+      },
+      "detail-1440": {
+        "width": 2560,
+        "height": 1440,
+        "fps": 16,
+        "frames": 80,
+        "runs": [
+          {
+            "seconds": 6.6577,
+            "frames_per_second": 12.016,
+            "equivalent_usd": 0.00249664,
+            "process_cpu_cores": 4.068,
+            "bytes": 3673510,
+            "peak_reserved_mib": 402
+          },
+          {
+            "seconds": 6.7452,
+            "frames_per_second": 11.86,
+            "equivalent_usd": 0.00252945,
+            "process_cpu_cores": 4.029,
+            "bytes": 3673510,
+            "peak_reserved_mib": 402
+          }
+        ]
+      },
+      "detail-2160": {
+        "width": 3840,
+        "height": 2160,
+        "fps": 16,
+        "frames": 80,
+        "runs": [
+          {
+            "seconds": 12.174,
+            "frames_per_second": 6.571,
+            "equivalent_usd": 0.00456525,
+            "process_cpu_cores": 3.639,
+            "bytes": 6895435,
+            "peak_reserved_mib": 402
+          },
+          {
+            "seconds": 11.9759,
+            "frames_per_second": 6.68,
+            "equivalent_usd": 0.00449096,
+            "process_cpu_cores": 3.59,
+            "bytes": 6895435,
+            "peak_reserved_mib": 402
+          }
+        ]
+      },
+      "restore": {
+        "width": 832,
+        "height": 468,
+        "fps": 16,
+        "frames": 80,
+        "runs": [
+          {
+            "seconds": 1.2206,
+            "frames_per_second": 65.544,
+            "equivalent_usd": 0.00045772,
+            "process_cpu_cores": 3.893,
+            "bytes": 549172,
+            "peak_reserved_mib": 402
+          },
+          {
+            "seconds": 1.3678,
+            "frames_per_second": 58.488,
+            "equivalent_usd": 0.00051293,
+            "process_cpu_cores": 3.73,
+            "bytes": 549172,
+            "peak_reserved_mib": 402
+          }
+        ]
+      },
+      "combined-hd": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 60,
+        "frames": 300,
+        "runs": [
+          {
+            "seconds": 13.0606,
+            "frames_per_second": 22.97,
+            "equivalent_usd": 0.00489773,
+            "process_cpu_cores": 5.515,
+            "bytes": 2216522,
+            "peak_reserved_mib": 402
+          },
+          {
+            "seconds": 12.7871,
+            "frames_per_second": 23.461,
+            "equivalent_usd": 0.00479516,
+            "process_cpu_cores": 5.572,
+            "bytes": 2217206,
+            "peak_reserved_mib": 402
+          }
+        ]
+      },
+      "combined-uhd": {
+        "width": 3840,
+        "height": 2160,
+        "fps": 60,
+        "frames": 120,
+        "runs": [
+          {
+            "seconds": 11.3654,
+            "frames_per_second": 10.558,
+            "equivalent_usd": 0.00426203,
+            "process_cpu_cores": 4.864,
+            "bytes": 2427037,
+            "peak_reserved_mib": 402
+          },
+          {
+            "seconds": 11.6256,
+            "frames_per_second": 10.322,
+            "equivalent_usd": 0.0043596,
+            "process_cpu_cores": 4.747,
+            "bytes": 2427308,
+            "peak_reserved_mib": 402
+          }
+        ]
+      },
+      "review": {
+        "width": 3840,
+        "height": 2160,
+        "fps": 60,
+        "frames": 1095,
+        "runs": [
+          {
+            "seconds": 102.0154,
+            "frames_per_second": 10.734,
+            "equivalent_usd": 0.03825578,
+            "process_cpu_cores": 4.961,
+            "bytes": 26148003,
+            "peak_reserved_mib": 402
+          }
+        ]
+      }
+    }
+  },
+  {
+    "gpu": "RTX 4090",
+    "count": 4,
+    "rate": 1.4,
+    "kit": "ff8975998cf0ecba3324c97337d61ae809c07dc3fa1457fa3431b613bbc0ce24",
+    "batch_peak_mib": 1269,
+    "process_peak_mib": 3750.0546875,
+    "samples": 109,
+    "cases": {
+      "motion-30": {
+        "width": 832,
+        "height": 468,
+        "fps": 30,
+        "frames": 150,
+        "runs": [
+          {
+            "seconds": 2.5581,
+            "frames_per_second": 58.637,
+            "equivalent_usd": 0.00099482,
+            "process_cpu_cores": 4.525,
+            "bytes": 639585,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 2.3353,
+            "frames_per_second": 64.23,
+            "equivalent_usd": 0.00090817,
+            "process_cpu_cores": 4.73,
+            "bytes": 638737,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "motion-60": {
+        "width": 832,
+        "height": 468,
+        "fps": 60,
+        "frames": 300,
+        "runs": [
+          {
+            "seconds": 3.8868,
+            "frames_per_second": 77.184,
+            "equivalent_usd": 0.00151153,
+            "process_cpu_cores": 4.918,
+            "bytes": 681937,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 3.8793,
+            "frames_per_second": 77.333,
+            "equivalent_usd": 0.00150862,
+            "process_cpu_cores": 4.886,
+            "bytes": 682461,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "detail-1080": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 16,
+        "frames": 80,
+        "runs": [
+          {
+            "seconds": 4.9316,
+            "frames_per_second": 16.222,
+            "equivalent_usd": 0.00191784,
+            "process_cpu_cores": 4.404,
+            "bytes": 2322004,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 4.7371,
+            "frames_per_second": 16.888,
+            "equivalent_usd": 0.00184221,
+            "process_cpu_cores": 4.472,
+            "bytes": 2322004,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "detail-1440": {
+        "width": 2560,
+        "height": 1440,
+        "fps": 16,
+        "frames": 80,
+        "runs": [
+          {
+            "seconds": 6.9613,
+            "frames_per_second": 11.492,
+            "equivalent_usd": 0.00270717,
+            "process_cpu_cores": 3.98,
+            "bytes": 3672069,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 6.8316,
+            "frames_per_second": 11.71,
+            "equivalent_usd": 0.00265673,
+            "process_cpu_cores": 4.009,
+            "bytes": 3672069,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "detail-2160": {
+        "width": 3840,
+        "height": 2160,
+        "fps": 16,
+        "frames": 80,
+        "runs": [
+          {
+            "seconds": 12.5142,
+            "frames_per_second": 6.393,
+            "equivalent_usd": 0.00486663,
+            "process_cpu_cores": 3.551,
+            "bytes": 6894127,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 12.2151,
+            "frames_per_second": 6.549,
+            "equivalent_usd": 0.00475032,
+            "process_cpu_cores": 3.615,
+            "bytes": 6894127,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "restore": {
+        "width": 832,
+        "height": 468,
+        "fps": 16,
+        "frames": 80,
+        "runs": [
+          {
+            "seconds": 1.5342,
+            "frames_per_second": 52.143,
+            "equivalent_usd": 0.00059663,
+            "process_cpu_cores": 3.617,
+            "bytes": 548973,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 1.3384,
+            "frames_per_second": 59.771,
+            "equivalent_usd": 0.00052049,
+            "process_cpu_cores": 3.627,
+            "bytes": 548973,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "combined-hd": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 60,
+        "frames": 300,
+        "runs": [
+          {
+            "seconds": 14.232,
+            "frames_per_second": 21.079,
+            "equivalent_usd": 0.00553467,
+            "process_cpu_cores": 5.098,
+            "bytes": 2219378,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 14.6391,
+            "frames_per_second": 20.493,
+            "equivalent_usd": 0.00569298,
+            "process_cpu_cores": 4.978,
+            "bytes": 2215828,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "combined-uhd": {
+        "width": 3840,
+        "height": 2160,
+        "fps": 60,
+        "frames": 120,
+        "runs": [
+          {
+            "seconds": 11.9504,
+            "frames_per_second": 10.042,
+            "equivalent_usd": 0.00464738,
+            "process_cpu_cores": 4.745,
+            "bytes": 2427826,
+            "peak_reserved_mib": 404
+          },
+          {
+            "seconds": 11.7488,
+            "frames_per_second": 10.214,
+            "equivalent_usd": 0.00456898,
+            "process_cpu_cores": 4.722,
+            "bytes": 2427586,
+            "peak_reserved_mib": 404
+          }
+        ]
+      },
+      "review": {
+        "width": 3840,
+        "height": 2160,
+        "fps": 60,
+        "frames": 1095,
+        "runs": [
+          {
+            "seconds": 106.5814,
+            "frames_per_second": 10.274,
+            "equivalent_usd": 0.04144832,
+            "process_cpu_cores": 4.865,
+            "bytes": 26154442,
+            "peak_reserved_mib": 404
+          }
+        ]
+      }
+    }
+  }
+]

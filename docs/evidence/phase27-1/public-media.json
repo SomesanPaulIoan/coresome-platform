@@ -1,0 +1,145 @@
+{
+  "web/public/docs/benchmarks/first-light.mp4": {
+    "sha256": "f8671fc28b84420ad7c9efcfa7883447391d7d17732c1b3635a605810ec864f5",
+    "bytes": 1092789,
+    "frames": 102,
+    "fps": 16.0,
+    "width": 832,
+    "height": 468,
+    "video": "h264",
+    "audio": false,
+    "duration_us": 6375000
+  },
+  "web/public/docs/benchmarks/wan-a14b-managed.mp4": {
+    "sha256": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+    "bytes": 875513,
+    "frames": 49,
+    "fps": 16.0,
+    "width": 832,
+    "height": 480,
+    "video": "h264",
+    "audio": false,
+    "duration_us": 3062500
+  },
+  "web/public/docs/benchmarks/wan-i2v-managed-vertical.mp4": {
+    "sha256": "8562683adfced21c585b9129dcd061ac28433c04ac164c0581f5972ec517ac5b",
+    "bytes": 257280,
+    "frames": 98,
+    "fps": 16.0,
+    "width": 468,
+    "height": 832,
+    "video": "h264",
+    "audio": false,
+    "duration_us": 6125000
+  },
+  "web/public/docs/benchmarks/wan-ti2v-vertical.mp4": {
+    "sha256": "580d825aac5fc586f94f6cd719a702f2e7de2ca12169bf12b1489e2a7a365a0d",
+    "bytes": 134780,
+    "frames": 49,
+    "fps": 24.0,
+    "width": 468,
+    "height": 832,
+    "video": "h264",
+    "audio": false,
+    "duration_us": 2041667
+  },
+  "web/public/home/coast.webm": {
+    "sha256": "1121f987846b42bfe32f90772286b271261e9ce74b83c877cadbec8f8b0dc748",
+    "bytes": 506711,
+    "frames": 102,
+    "fps": 16.0,
+    "width": 832,
+    "height": 468,
+    "video": "vp9",
+    "audio": false,
+    "duration_us": 6376000
+  },
+  "web/public/home/hero.mp4": {
+    "sha256": "5c9b044742146786923d8dbe63a3d9ba0389ba2844f9e0fffbf573f1282bd161",
+    "bytes": 502434,
+    "frames": 119,
+    "fps": 16.0,
+    "width": 960,
+    "height": 540,
+    "video": "h264",
+    "audio": false,
+    "duration_us": 7437500
+  },
+  "web/public/home/hero.webm": {
+    "sha256": "ee16283c013a7bcc09a3a66e1e5fee5b79db2c6678365a38f37bf9c11da55992",
+    "bytes": 239195,
+    "frames": 119,
+    "fps": 16.0,
+    "width": 960,
+    "height": 540,
+    "video": "vp9",
+    "audio": false,
+    "duration_us": 7501000
+  },
+  "web/public/home/reel.mp4": {
+    "sha256": "c0cf2142b0d86f1c3a5d94ba8ea8d3ee102973671647109f4a6d0dd15104a0ac",
+    "bytes": 2633016,
+    "frames": 438,
+    "fps": 24.0,
+    "width": 1280,
+    "height": 720,
+    "video": "h264",
+    "audio": true,
+    "duration_us": 18250000
+  },
+  "web/public/home/reel.webm": {
+    "sha256": "91203d77a5883bc0024896397f74a7f55f17a9dff2a0ae05469e6dbb7a23fd13",
+    "bytes": 1639596,
+    "frames": 438,
+    "fps": 24.0,
+    "width": 1280,
+    "height": 720,
+    "video": "vp9",
+    "audio": true,
+    "duration_us": 18258000
+  },
+  "web/public/home/ridge.mp4": {
+    "sha256": "ce8a6f453243ae31747e0ea7a53e06713a8641325f275e82febe268d61fe0bb9",
+    "bytes": 2874318,
+    "frames": 438,
+    "fps": 24.0,
+    "width": 1280,
+    "height": 720,
+    "video": "h264",
+    "audio": true,
+    "duration_us": 18250000
+  },
+  "web/public/home/ridge.webm": {
+    "sha256": "f99028a9b41a8923b0467a03f5bc98b4893fe5a8213a89423b196c3191d03634",
+    "bytes": 1442377,
+    "frames": 438,
+    "fps": 24.0,
+    "width": 1280,
+    "height": 720,
+    "video": "vp9",
+    "audio": true,
+    "duration_us": 18258000
+  },
+  "web/public/home/workflow.mp4": {
+    "sha256": "4ff1885b7adead038d3d46e91dca02aa7ba6385d594ec40876c9c220cbaf029f",
+    "bytes": 1778426,
+    "frames": 360,
+    "fps": 15.0,
+    "width": 1440,
+    "height": 904,
+    "video": "h264",
+    "audio": false,
+    "duration_us": 24000000
+  },
+  "web/public/home/workflow.webm": {
+    "sha256": "f20c26ba8c4554ab55d355f7df460ffd5d3cd4142a71098206bc95d541fbb8f6",
+    "bytes": 1012483,
+    "frames": 360,
+    "fps": 15.0,
+    "width": 1440,
+    "height": 904,
+    "video": "vp9",
+    "audio": false,
+    "duration_us": 24000000
+  }
+}

@@ -1,0 +1,310 @@
+{
+  "all": {
+    "n": 42,
+    "wins": 36,
+    "hold_db": 46.08045195456863,
+    "rife_db": 39.04613872664921
+  },
+  "distinct": {
+    "n": 36,
+    "wins": 36,
+    "hold_db": 32.40539334555022,
+    "rife_db": 39.30941191086016
+  },
+  "samples": [
+    {
+      "file": "FourPeople_1280x720_60.y4m",
+      "index": 1,
+      "exact_repeat": true,
+      "hold_db": 128.13080360867912,
+      "rife_db": 38.88863265215937
+    },
+    {
+      "file": "FourPeople_1280x720_60.y4m",
+      "index": 3,
+      "exact_repeat": false,
+      "hold_db": 34.21217811087203,
+      "rife_db": 38.91898310155192
+    },
+    {
+      "file": "FourPeople_1280x720_60.y4m",
+      "index": 5,
+      "exact_repeat": false,
+      "hold_db": 34.21274201027004,
+      "rife_db": 38.86637198718305
+    },
+    {
+      "file": "FourPeople_1280x720_60.y4m",
+      "index": 7,
+      "exact_repeat": false,
+      "hold_db": 34.46063840396273,
+      "rife_db": 38.77888440431236
+    },
+    {
+      "file": "FourPeople_1280x720_60.y4m",
+      "index": 9,
+      "exact_repeat": false,
+      "hold_db": 34.39322463218547,
+      "rife_db": 38.73101105335474
+    },
+    {
+      "file": "FourPeople_1280x720_60.y4m",
+      "index": 11,
+      "exact_repeat": false,
+      "hold_db": 33.710824748763,
+      "rife_db": 38.40432767659073
+    },
+    {
+      "file": "FourPeople_1280x720_60.y4m",
+      "index": 13,
+      "exact_repeat": false,
+      "hold_db": 33.54440882525957,
+      "rife_db": 38.624069498251465
+    },
+    {
+      "file": "Johnny_1280x720_60.y4m",
+      "index": 1,
+      "exact_repeat": true,
+      "hold_db": 128.13080360867912,
+      "rife_db": 40.911000389679934
+    },
+    {
+      "file": "Johnny_1280x720_60.y4m",
+      "index": 3,
+      "exact_repeat": false,
+      "hold_db": 36.329904315369205,
+      "rife_db": 37.94246405811031
+    },
+    {
+      "file": "Johnny_1280x720_60.y4m",
+      "index": 5,
+      "exact_repeat": false,
+      "hold_db": 36.14205673815152,
+      "rife_db": 37.88500956409989
+    },
+    {
+      "file": "Johnny_1280x720_60.y4m",
+      "index": 7,
+      "exact_repeat": false,
+      "hold_db": 36.113648987982174,
+      "rife_db": 38.04023014329965
+    },
+    {
+      "file": "Johnny_1280x720_60.y4m",
+      "index": 9,
+      "exact_repeat": false,
+      "hold_db": 35.82788974795254,
+      "rife_db": 37.794848321797424
+    },
+    {
+      "file": "Johnny_1280x720_60.y4m",
+      "index": 11,
+      "exact_repeat": false,
+      "hold_db": 35.433591812879556,
+      "rife_db": 37.65629607715424
+    },
+    {
+      "file": "Johnny_1280x720_60.y4m",
+      "index": 13,
+      "exact_repeat": false,
+      "hold_db": 34.63525407770267,
+      "rife_db": 37.60159368059323
+    },
+    {
+      "file": "KristenAndSara_1280x720_60.y4m",
+      "index": 1,
+      "exact_repeat": true,
+      "hold_db": 128.13080360867912,
+      "rife_db": 40.4259635392937
+    },
+    {
+      "file": "KristenAndSara_1280x720_60.y4m",
+      "index": 3,
+      "exact_repeat": false,
+      "hold_db": 35.693652748131164,
+      "rife_db": 38.89688041165803
+    },
+    {
+      "file": "KristenAndSara_1280x720_60.y4m",
+      "index": 5,
+      "exact_repeat": false,
+      "hold_db": 35.389199263591024,
+      "rife_db": 38.65828660020753
+    },
+    {
+      "file": "KristenAndSara_1280x720_60.y4m",
+      "index": 7,
+      "exact_repeat": false,
+      "hold_db": 35.716096294977895,
+      "rife_db": 38.647443557642895
+    },
+    {
+      "file": "KristenAndSara_1280x720_60.y4m",
+      "index": 9,
+      "exact_repeat": false,
+      "hold_db": 36.034264817327404,
+      "rife_db": 38.7848212832173
+    },
+    {
+      "file": "KristenAndSara_1280x720_60.y4m",
+      "index": 11,
+      "exact_repeat": false,
+      "hold_db": 35.82092557932618,
+      "rife_db": 38.92738563716036
+    },
+    {
+      "file": "KristenAndSara_1280x720_60.y4m",
+      "index": 13,
+      "exact_repeat": false,
+      "hold_db": 35.03865097363558,
+      "rife_db": 38.771054064110714
+    },
+    {
+      "file": "vidyo1_720p_60fps.y4m",
+      "index": 1,
+      "exact_repeat": true,
+      "hold_db": 128.13080360867912,
+      "rife_db": 36.300135826236975
+    },
+    {
+      "file": "vidyo1_720p_60fps.y4m",
+      "index": 3,
+      "exact_repeat": false,
+      "hold_db": 31.235708713058898,
+      "rife_db": 41.23376102091535
+    },
+    {
+      "file": "vidyo1_720p_60fps.y4m",
+      "index": 5,
+      "exact_repeat": false,
+      "hold_db": 30.93974381029945,
+      "rife_db": 41.125169335443275
+    },
+    {
+      "file": "vidyo1_720p_60fps.y4m",
+      "index": 7,
+      "exact_repeat": false,
+      "hold_db": 31.084649762547166,
+      "rife_db": 41.028464565567276
+    },
+    {
+      "file": "vidyo1_720p_60fps.y4m",
+      "index": 9,
+      "exact_repeat": false,
+      "hold_db": 30.90725564273178,
+      "rife_db": 41.113675544627554
+    },
+    {
+      "file": "vidyo1_720p_60fps.y4m",
+      "index": 11,
+      "exact_repeat": false,
+      "hold_db": 31.06897421475111,
+      "rife_db": 40.86772131770463
+    },
+    {
+      "file": "vidyo1_720p_60fps.y4m",
+      "index": 13,
+      "exact_repeat": false,
+      "hold_db": 30.810147891334736,
+      "rife_db": 40.555344719710824
+    },
+    {
+      "file": "vidyo3_720p_60fps.y4m",
+      "index": 1,
+      "exact_repeat": true,
+      "hold_db": 128.13080360867912,
+      "rife_db": 30.745161411082407
+    },
+    {
+      "file": "vidyo3_720p_60fps.y4m",
+      "index": 3,
+      "exact_repeat": false,
+      "hold_db": 26.01929682739351,
+      "rife_db": 39.27044979513291
+    },
+    {
+      "file": "vidyo3_720p_60fps.y4m",
+      "index": 5,
+      "exact_repeat": false,
+      "hold_db": 26.031266751052392,
+      "rife_db": 39.7036133139815
+    },
+    {
+      "file": "vidyo3_720p_60fps.y4m",
+      "index": 7,
+      "exact_repeat": false,
+      "hold_db": 26.20415303858193,
+      "rife_db": 39.30828977403296
+    },
+    {
+      "file": "vidyo3_720p_60fps.y4m",
+      "index": 9,
+      "exact_repeat": false,
+      "hold_db": 26.35933034666088,
+      "rife_db": 39.2291989442503
+    },
+    {
+      "file": "vidyo3_720p_60fps.y4m",
+      "index": 11,
+      "exact_repeat": false,
+      "hold_db": 26.930493810412845,
+      "rife_db": 39.5730399804997
+    },
+    {
+      "file": "vidyo3_720p_60fps.y4m",
+      "index": 13,
+      "exact_repeat": false,
+      "hold_db": 27.066303406721147,
+      "rife_db": 39.43059626588039
+    },
+    {
+      "file": "vidyo4_720p_60fps.y4m",
+      "index": 1,
+      "exact_repeat": true,
+      "hold_db": 128.13080360867912,
+      "rife_db": 37.52810390984859
+    },
+    {
+      "file": "vidyo4_720p_60fps.y4m",
+      "index": 3,
+      "exact_repeat": false,
+      "hold_db": 32.68024962265003,
+      "rife_db": 40.57996288395188
+    },
+    {
+      "file": "vidyo4_720p_60fps.y4m",
+      "index": 5,
+      "exact_repeat": false,
+      "hold_db": 32.53209136337728,
+      "rife_db": 40.69636869571244
+    },
+    {
+      "file": "vidyo4_720p_60fps.y4m",
+      "index": 7,
+      "exact_repeat": false,
+      "hold_db": 32.113531477872996,
+      "rife_db": 39.8559834600497
+    },
+    {
+      "file": "vidyo4_720p_60fps.y4m",
+      "index": 9,
+      "exact_repeat": false,
+      "hold_db": 31.046629297917363,
+      "rife_db": 40.41476942827921
+    },
+    {
+      "file": "vidyo4_720p_60fps.y4m",
+      "index": 11,
+      "exact_repeat": false,
+      "hold_db": 30.73485891751104,
+      "rife_db": 39.37130634126494
+    },
+    {
+      "file": "vidyo4_720p_60fps.y4m",
+      "index": 13,
+      "exact_repeat": false,
+      "hold_db": 30.120323456593788,
+      "rife_db": 39.851152283665265
+    }
+  ]
+}

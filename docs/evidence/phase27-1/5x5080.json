@@ -1,0 +1,786 @@
+{
+  "state": "verified",
+  "torch": "2.10.0+cu128",
+  "av": "19.1.0",
+  "pillow": "13.0.0",
+  "cuda": "12.8",
+  "count": 5,
+  "gpu": "RTX 5080",
+  "loading_seconds": [
+    0.237,
+    0.205,
+    0.214,
+    0.207,
+    0.207
+  ],
+  "tile_delta_mean": 0,
+  "tile_delta_max": 0,
+  "trials": [
+    {
+      "name": "motion-30-1",
+      "seconds": 2.6939,
+      "cpu_seconds": 12.1146,
+      "throughput": 55.682,
+      "metrics": {
+        "intermediate_frames": 137,
+        "upscaled_frames": 0,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 10,
+        "duplicate_holds": 0,
+        "endpoint_holds": 3,
+        "motion_seconds": 3.80995,
+        "spatial_seconds": 0,
+        "restore_seconds": 0,
+        "load_seconds": 0
+      },
+      "output": {
+        "width": 832,
+        "height": 468,
+        "frames": 150,
+        "fps": 30,
+        "duration_seconds": 5,
+        "bytes": 639272,
+        "encode_seconds": 2.693,
+        "codec": "h264"
+      },
+      "timings": {
+        "150": 2.4803
+      },
+      "peak_reserved_mib": [
+        402,
+        324,
+        324,
+        324,
+        324
+      ],
+      "sha256": "82e1f360e6519f9c726187a0d6616c8735fae5f6da45e7520d8aff15b17943a4"
+    },
+    {
+      "name": "motion-60-1",
+      "seconds": 3.7923,
+      "cpu_seconds": 19.647,
+      "throughput": 79.108,
+      "metrics": {
+        "intermediate_frames": 273,
+        "upscaled_frames": 0,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 20,
+        "duplicate_holds": 0,
+        "endpoint_holds": 7,
+        "motion_seconds": 4.77437,
+        "spatial_seconds": 0,
+        "restore_seconds": 0,
+        "load_seconds": 0
+      },
+      "output": {
+        "width": 832,
+        "height": 468,
+        "frames": 300,
+        "fps": 60,
+        "duration_seconds": 5,
+        "bytes": 683563,
+        "encode_seconds": 3.792,
+        "codec": "h264"
+      },
+      "timings": {
+        "300": 3.4672
+      },
+      "peak_reserved_mib": [
+        402,
+        324,
+        324,
+        324,
+        324
+      ],
+      "sha256": "de842a268bdda81622b61d9e50f33d3255a6bae4779ba6e89fa2437156300744"
+    },
+    {
+      "name": "detail-1080-1",
+      "seconds": 4.7661,
+      "cpu_seconds": 21.7073,
+      "throughput": 16.785,
+      "metrics": {
+        "intermediate_frames": 0,
+        "upscaled_frames": 80,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 80,
+        "duplicate_holds": 0,
+        "endpoint_holds": 0,
+        "motion_seconds": 0,
+        "spatial_seconds": 5.81888,
+        "restore_seconds": 0,
+        "load_seconds": 0
+      },
+      "output": {
+        "width": 1920,
+        "height": 1080,
+        "frames": 80,
+        "fps": 16,
+        "duration_seconds": 5,
+        "bytes": 2323462,
+        "encode_seconds": 4.765,
+        "codec": "h264"
+      },
+      "timings": {
+        "80": 3.9728
+      },
+      "peak_reserved_mib": [
+        402,
+        324,
+        324,
+        324,
+        324
+      ],
+      "sha256": "34d7ae466434da40cae047702e0b07d109e45af006d2c9be1e6487b5d4f5a495"
+    },
+    {
+      "name": "detail-1440-1",
+      "seconds": 6.6577,
+      "cpu_seconds": 27.0846,
+      "throughput": 12.016,
+      "metrics": {
+        "intermediate_frames": 0,
+        "upscaled_frames": 80,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 80,
+        "duplicate_holds": 0,
+        "endpoint_holds": 0,
+        "motion_seconds": 0,
+        "spatial_seconds": 5.75657,
+        "restore_seconds": 0,
+        "load_seconds": 0
+      },
+      "output": {
+        "width": 2560,
+        "height": 1440,
+        "frames": 80,
+        "fps": 16,
+        "duration_seconds": 5,
+        "bytes": 3673510,
+        "encode_seconds": 6.645,
+        "codec": "h264"
+      },
+      "timings": {
+        "80": 5.4748
+      },
+      "peak_reserved_mib": [
+        402,
+        324,
+        324,
+        324,
+        324
+      ],
+      "sha256": "c18a76fb3762dbf429e8b032bfff720557c0ce191cd28b6e8ff77fd9cc33868c"
+    },
+    {
+      "name": "detail-2160-1",
+      "seconds": 12.174,
+      "cpu_seconds": 44.3038,
+      "throughput": 6.571,
+      "metrics": {
+        "intermediate_frames": 0,
+        "upscaled_frames": 80,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 80,
+        "duplicate_holds": 0,
+        "endpoint_holds": 0,
+        "motion_seconds": 0,
+        "spatial_seconds": 6.17525,
+        "restore_seconds": 0,
+        "load_seconds": 0
+      },
+      "output": {
+        "width": 3840,
+        "height": 2160,
+        "frames": 80,
+        "fps": 16,
+        "duration_seconds": 5,
+        "bytes": 6895435,
+        "encode_seconds": 12.169,
+        "codec": "h264"
+      },
+      "timings": {
+        "80": 9.9098
+      },
+      "peak_reserved_mib": [
+        402,
+        324,
+        324,
+        324,
+        324
+      ],
+      "sha256": "a34217492fd223a25cb92bee659dba9bb9dd53293164dc2c5a45b61176eb7045"
+    },
+    {
+      "name": "restore-1",
+      "seconds": 1.2206,
+      "cpu_seconds": 4.7513,
+      "throughput": 65.544,
+      "metrics": {
+        "intermediate_frames": 0,
+        "upscaled_frames": 0,
+        "cut_holds": 0,
+        "restored_frames": 80,
+        "source_samples": 80,
+        "duplicate_holds": 0,
+        "endpoint_holds": 0,
+        "motion_seconds": 0,
+        "spatial_seconds": 0,
+        "restore_seconds": 0.22485,
+        "load_seconds": 0
+      },
+      "output": {
+        "width": 832,
+        "height": 468,
+        "frames": 80,
+        "fps": 16,
+        "duration_seconds": 5,
+        "bytes": 549172,
+        "encode_seconds": 1.22,
+        "codec": "h264"
+      },
+      "timings": {
+        "80": 0.9695
+      },
+      "peak_reserved_mib": [
+        402,
+        384,
+        384,
+        384,
+        384
+      ],
+      "sha256": "ad6c522820108cc31b2bed7ff09d0064e18daea2862516745b58f8159772c2d5"
+    },
+    {
+      "name": "combined-hd-1",
+      "seconds": 13.0606,
+      "cpu_seconds": 72.024,
+      "throughput": 22.97,
+      "metrics": {
+        "intermediate_frames": 273,
+        "upscaled_frames": 300,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 20,
+        "duplicate_holds": 0,
+        "endpoint_holds": 7,
+        "motion_seconds": 2.85006,
+        "spatial_seconds": 19.67712,
+        "restore_seconds": 0,
+        "load_seconds": 0
+      },
+      "output": {
+        "width": 1920,
+        "height": 1080,
+        "frames": 300,
+        "fps": 60,
+        "duration_seconds": 5,
+        "bytes": 2216522,
+        "encode_seconds": 13.06,
+        "codec": "h264"
+      },
+      "timings": {
+        "300": 12.1364
+      },
+      "peak_reserved_mib": [
+        402,
+        384,
+        384,
+        384,
+        384
+      ],
+      "sha256": "ad5762e14ecc5b524590a9786e979392976cb20536c4620ad1f1272582ab03ce"
+    },
+    {
+      "name": "combined-uhd-1",
+      "seconds": 11.3654,
+      "cpu_seconds": 55.2765,
+      "throughput": 10.558,
+      "metrics": {
+        "intermediate_frames": 108,
+        "upscaled_frames": 120,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 8,
+        "duplicate_holds": 0,
+        "endpoint_holds": 4,
+        "motion_seconds": 1.68721,
+        "spatial_seconds": 8.87945,
+        "restore_seconds": 0,
+        "load_seconds": 0
+      },
+      "output": {
+        "width": 3840,
+        "height": 2160,
+        "frames": 120,
+        "fps": 60,
+        "duration_seconds": 2,
+        "bytes": 2427037,
+        "encode_seconds": 11.345,
+        "codec": "h264"
+      },
+      "timings": {
+        "120": 9.8713
+      },
+      "peak_reserved_mib": [
+        402,
+        384,
+        384,
+        384,
+        384
+      ],
+      "sha256": "bbf993a1303332ebb31d48d0ca0379f4983dde23e2b0e158eb3c06e57a7e8464"
+    },
+    {
+      "name": "motion-30-2",
+      "seconds": 2.2178,
+      "cpu_seconds": 11.2048,
+      "throughput": 67.633,
+      "metrics": {
+        "intermediate_frames": 137,
+        "upscaled_frames": 0,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 10,
+        "duplicate_holds": 0,
+        "endpoint_holds": 3,
+        "motion_seconds": 2.26544,
+        "spatial_seconds": 0,
+        "restore_seconds": 0,
+        "load_seconds": 0
+      },
+      "output": {
+        "width": 832,
+        "height": 468,
+        "frames": 150,
+        "fps": 30,
+        "duration_seconds": 5,
+        "bytes": 638835,
+        "encode_seconds": 2.217,
+        "codec": "h264"
+      },
+      "timings": {
+        "150": 1.9692
+      },
+      "peak_reserved_mib": [
+        402,
+        384,
+        384,
+        384,
+        384
+      ],
+      "sha256": "3e11825d3e3b9567e586e3d3f01c1a9cc7fd9720585f3395d4c7133f10bfb59e"
+    },
+    {
+      "name": "motion-60-2",
+      "seconds": 3.6003,
+      "cpu_seconds": 19.2396,
+      "throughput": 83.326,
+      "metrics": {
+        "intermediate_frames": 273,
+        "upscaled_frames": 0,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 20,
+        "duplicate_holds": 0,
+        "endpoint_holds": 7,
+        "motion_seconds": 4.5812,
+        "spatial_seconds": 0,
+        "restore_seconds": 0,
+        "load_seconds": 0
+      },
+      "output": {
+        "width": 832,
+        "height": 468,
+        "frames": 300,
+        "fps": 60,
+        "duration_seconds": 5,
+        "bytes": 685348,
+        "encode_seconds": 3.6,
+        "codec": "h264"
+      },
+      "timings": {
+        "300": 3.3366
+      },
+      "peak_reserved_mib": [
+        402,
+        384,
+        384,
+        384,
+        384
+      ],
+      "sha256": "cd33f452c4e862bd1ed63b17a724947f8a7c59b59d33f527f0e8f56036c47088"
+    },
+    {
+      "name": "detail-1080-2",
+      "seconds": 4.516,
+      "cpu_seconds": 20.7772,
+      "throughput": 17.715,
+      "metrics": {
+        "intermediate_frames": 0,
+        "upscaled_frames": 80,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 80,
+        "duplicate_holds": 0,
+        "endpoint_holds": 0,
+        "motion_seconds": 0,
+        "spatial_seconds": 5.39186,
+        "restore_seconds": 0,
+        "load_seconds": 0
+      },
+      "output": {
+        "width": 1920,
+        "height": 1080,
+        "frames": 80,
+        "fps": 16,
+        "duration_seconds": 5,
+        "bytes": 2323462,
+        "encode_seconds": 4.516,
+        "codec": "h264"
+      },
+      "timings": {
+        "80": 3.8011
+      },
+      "peak_reserved_mib": [
+        402,
+        384,
+        384,
+        384,
+        384
+      ],
+      "sha256": "34d7ae466434da40cae047702e0b07d109e45af006d2c9be1e6487b5d4f5a495"
+    },
+    {
+      "name": "detail-1440-2",
+      "seconds": 6.7452,
+      "cpu_seconds": 27.1789,
+      "throughput": 11.86,
+      "metrics": {
+        "intermediate_frames": 0,
+        "upscaled_frames": 80,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 80,
+        "duplicate_holds": 0,
+        "endpoint_holds": 0,
+        "motion_seconds": 0,
+        "spatial_seconds": 5.70605,
+        "restore_seconds": 0,
+        "load_seconds": 0
+      },
+      "output": {
+        "width": 2560,
+        "height": 1440,
+        "frames": 80,
+        "fps": 16,
+        "duration_seconds": 5,
+        "bytes": 3673510,
+        "encode_seconds": 6.738,
+        "codec": "h264"
+      },
+      "timings": {
+        "80": 5.6155
+      },
+      "peak_reserved_mib": [
+        402,
+        384,
+        384,
+        384,
+        384
+      ],
+      "sha256": "c18a76fb3762dbf429e8b032bfff720557c0ce191cd28b6e8ff77fd9cc33868c"
+    },
+    {
+      "name": "detail-2160-2",
+      "seconds": 11.9759,
+      "cpu_seconds": 42.9959,
+      "throughput": 6.68,
+      "metrics": {
+        "intermediate_frames": 0,
+        "upscaled_frames": 80,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 80,
+        "duplicate_holds": 0,
+        "endpoint_holds": 0,
+        "motion_seconds": 0,
+        "spatial_seconds": 5.76421,
+        "restore_seconds": 0,
+        "load_seconds": 0
+      },
+      "output": {
+        "width": 3840,
+        "height": 2160,
+        "frames": 80,
+        "fps": 16,
+        "duration_seconds": 5,
+        "bytes": 6895435,
+        "encode_seconds": 11.922,
+        "codec": "h264"
+      },
+      "timings": {
+        "80": 9.6872
+      },
+      "peak_reserved_mib": [
+        402,
+        384,
+        384,
+        384,
+        384
+      ],
+      "sha256": "a34217492fd223a25cb92bee659dba9bb9dd53293164dc2c5a45b61176eb7045"
+    },
+    {
+      "name": "restore-2",
+      "seconds": 1.3678,
+      "cpu_seconds": 5.102,
+      "throughput": 58.488,
+      "metrics": {
+        "intermediate_frames": 0,
+        "upscaled_frames": 0,
+        "cut_holds": 0,
+        "restored_frames": 80,
+        "source_samples": 80,
+        "duplicate_holds": 0,
+        "endpoint_holds": 0,
+        "motion_seconds": 0,
+        "spatial_seconds": 0,
+        "restore_seconds": 0.2171,
+        "load_seconds": 0
+      },
+      "output": {
+        "width": 832,
+        "height": 468,
+        "frames": 80,
+        "fps": 16,
+        "duration_seconds": 5,
+        "bytes": 549172,
+        "encode_seconds": 1.367,
+        "codec": "h264"
+      },
+      "timings": {
+        "80": 1.117
+      },
+      "peak_reserved_mib": [
+        402,
+        384,
+        384,
+        384,
+        384
+      ],
+      "sha256": "ad6c522820108cc31b2bed7ff09d0064e18daea2862516745b58f8159772c2d5"
+    },
+    {
+      "name": "combined-hd-2",
+      "seconds": 12.7871,
+      "cpu_seconds": 71.2553,
+      "throughput": 23.461,
+      "metrics": {
+        "intermediate_frames": 273,
+        "upscaled_frames": 300,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 20,
+        "duplicate_holds": 0,
+        "endpoint_holds": 7,
+        "motion_seconds": 2.74988,
+        "spatial_seconds": 19.33834,
+        "restore_seconds": 0,
+        "load_seconds": 0
+      },
+      "output": {
+        "width": 1920,
+        "height": 1080,
+        "frames": 300,
+        "fps": 60,
+        "duration_seconds": 5,
+        "bytes": 2217206,
+        "encode_seconds": 12.779,
+        "codec": "h264"
+      },
+      "timings": {
+        "300": 11.8761
+      },
+      "peak_reserved_mib": [
+        402,
+        384,
+        384,
+        384,
+        384
+      ],
+      "sha256": "9ec284dc482516cb58c35e7dd8161ca20a492a34dff5817fea9d7b474f9ea5c4"
+    },
+    {
+      "name": "combined-uhd-2",
+      "seconds": 11.6256,
+      "cpu_seconds": 55.1898,
+      "throughput": 10.322,
+      "metrics": {
+        "intermediate_frames": 108,
+        "upscaled_frames": 120,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 8,
+        "duplicate_holds": 0,
+        "endpoint_holds": 4,
+        "motion_seconds": 1.5449,
+        "spatial_seconds": 8.52962,
+        "restore_seconds": 0,
+        "load_seconds": 0
+      },
+      "output": {
+        "width": 3840,
+        "height": 2160,
+        "frames": 120,
+        "fps": 60,
+        "duration_seconds": 2,
+        "bytes": 2427308,
+        "encode_seconds": 11.581,
+        "codec": "h264"
+      },
+      "timings": {
+        "120": 10.0456
+      },
+      "peak_reserved_mib": [
+        402,
+        384,
+        384,
+        384,
+        384
+      ],
+      "sha256": "1ae643ed9f31ba906b47c9e72b1ab1b83f65217748c5211cad1b559078c7bbc0"
+    },
+    {
+      "name": "review",
+      "seconds": 102.0154,
+      "cpu_seconds": 506.0528,
+      "throughput": 10.734,
+      "metrics": {
+        "intermediate_frames": 998,
+        "upscaled_frames": 1095,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 73,
+        "duplicate_holds": 0,
+        "endpoint_holds": 24,
+        "motion_seconds": 11.07498,
+        "spatial_seconds": 73.51925,
+        "restore_seconds": 0,
+        "load_seconds": 0
+      },
+      "output": {
+        "width": 3840,
+        "height": 2160,
+        "frames": 1095,
+        "fps": 60,
+        "duration_seconds": 18.25,
+        "bytes": 26148003,
+        "encode_seconds": 101.985,
+        "codec": "h264"
+      },
+      "timings": {
+        "300": 26.0746,
+        "900": 74.5982,
+        "1095": 91.8824
+      },
+      "peak_reserved_mib": [
+        402,
+        384,
+        384,
+        384,
+        384
+      ],
+      "sha256": "5b6d67d47acd7c528b09f1c305daa4d790fe04b4788fe1c42c8749067a66085e"
+    }
+  ],
+  "lanes": 5,
+  "output": {
+    "width": 3840,
+    "height": 2160,
+    "frames": 1095,
+    "fps": 60,
+    "duration_seconds": 18.25,
+    "bytes": 26148003,
+    "encode_seconds": 101.985,
+    "codec": "h264"
+  },
+  "metrics": {
+    "intermediate_frames": 998,
+    "upscaled_frames": 1095,
+    "cut_holds": 0,
+    "restored_frames": 0,
+    "source_samples": 73,
+    "duplicate_holds": 0,
+    "endpoint_holds": 24,
+    "motion_seconds": 11.07498,
+    "spatial_seconds": 73.51925,
+    "restore_seconds": 0,
+    "load_seconds": 0
+  },
+  "seconds": 102.0154,
+  "peak_reserved_mib": [
+    402,
+    384,
+    384,
+    384,
+    384
+  ],
+  "peak_rss_mib": 4725.0859375,
+  "sha256": "5b6d67d47acd7c528b09f1c305daa4d790fe04b4788fe1c42c8749067a66085e",
+  "samples": 103,
+  "peak_c": [
+    50,
+    51,
+    50,
+    38,
+    51
+  ],
+  "mean_util": [
+    1.5145631067961165,
+    2.3980582524271843,
+    2.436893203883495,
+    1.970873786407767,
+    2.4757281553398056
+  ],
+  "peak_used_mib": [
+    1039,
+    1013,
+    1013,
+    1013,
+    1013
+  ],
+  "peak_power_w": [
+    52.17,
+    55.02,
+    52.78,
+    56.97,
+    60.12
+  ],
+  "actual_internal_usd": 0.10481184,
+  "hourly_usd": 1.35,
+  "render_equivalent_usd": 0.03825577,
+  "delivery_fps": 10.733673543406193,
+  "decoded_frames": 1095,
+  "mean_luma_difference_from_cpu": 0.1419016996448503,
+  "max_luma_difference_from_cpu": 0.24861111111111112,
+  "audio": {
+    "audio_seconds": 18.261333333333333,
+    "decoded_end_delta_ms": 11.333333333332973,
+    "peak": 0.6007080078125,
+    "rms": 0.0672028660774231,
+    "stereo": true
+  },
+  "mix_correlation": 0.9996772202113935,
+  "av_pts_end_difference_seconds": 0,
+  "provision_seconds": 106,
+  "final_state": "TERMINATED",
+  "reconciled_trial": null,
+  "open_usage_usd": 0,
+  "kit": "ff8975998cf0ecba3324c97337d61ae809c07dc3fa1457fa3431b613bbc0ce24"
+}

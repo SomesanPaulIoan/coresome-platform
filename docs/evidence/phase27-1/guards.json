@@ -1,0 +1,76 @@
+{
+  "rig1": {
+    "controller": "active",
+    "guard": "active",
+    "watchdog": "success",
+    "installed": 4,
+    "sampled": 1798566790,
+    "mining": 4,
+    "isolated": [],
+    "top_core_c": 74.0,
+    "enforced_w": [
+      265.0,
+      310.0,
+      320.0,
+      320.0
+    ],
+    "under_cap": true
+  },
+  "rig2": {
+    "controller": "active",
+    "guard": "active",
+    "watchdog": "success",
+    "installed": 5,
+    "sampled": 1798566790,
+    "mining": 5,
+    "isolated": [],
+    "top_core_c": 73.0,
+    "enforced_w": [
+      240.0,
+      255.0,
+      290.0,
+      290.0,
+      320.0
+    ],
+    "under_cap": true
+  },
+  "rig3": {
+    "controller": "active",
+    "guard": "active",
+    "watchdog": "success",
+    "installed": 6,
+    "sampled": 1798566790,
+    "mining": 6,
+    "isolated": [],
+    "top_core_c": 78.0,
+    "enforced_w": [
+      252.0,
+      252.0,
+      270.0,
+      310.0,
+      320.0,
+      320.0
+    ],
+    "under_cap": true
+  },
+  "rig4": {
+    "controller": "active",
+    "guard": "active",
+    "watchdog": "success",
+    "installed": 5,
+    "sampled": 1798566790,
+    "mining": 4,
+    "isolated": [
+      "2f87dc3562e0"
+    ],
+    "top_core_c": 72.0,
+    "enforced_w": [
+      250.0,
+      320.0,
+      320.0,
+      320.0,
+      320.0
+    ],
+    "under_cap": true
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "author": "Superbass",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:A1_Koeln_Zeitraffer.webm",
+  "sha256": "efe169bb62f3c7175d7a6cdf4d4e46e6e28743d819ea8b8f051d08503b169e24",
+  "first": 82,
+  "last": 102,
+  "road_box": [
+    120,
+    175,
+    840,
+    295
+  ],
+  "samples": [
+    {
+      "index": 83,
+      "cut": false,
+      "hold": 19.30013,
+      "interpolation": 29.03261,
+      "road_hold": 21.47576,
+      "road_rife": 26.49013
+    },
+    {
+      "index": 85,
+      "cut": false,
+      "hold": 19.17385,
+      "interpolation": 28.85152,
+      "road_hold": 21.18495,
+      "road_rife": 26.19684
+    },
+    {
+      "index": 87,
+      "cut": false,
+      "hold": 19.14875,
+      "interpolation": 28.61079,
+      "road_hold": 21.052,
+      "road_rife": 25.93258
+    },
+    {
+      "index": 89,
+      "cut": false,
+      "hold": 19.24075,
+      "interpolation": 27.974,
+      "road_hold": 21.89201,
+      "road_rife": 27.04842
+    },
+    {
+      "index": 91,
+      "cut": false,
+      "hold": 19.02654,
+      "interpolation": 28.26619,
+      "road_hold": 21.68636,
+      "road_rife": 27.64511
+    },
+    {
+      "index": 93,
+      "cut": false,
+      "hold": 19.0908,
+      "interpolation": 28.16265,
+      "road_hold": 20.86411,
+      "road_rife": 25.14644
+    },
+    {
+      "index": 95,
+      "cut": false,
+      "hold": 19.10561,
+      "interpolation": 27.94685,
+      "road_hold": 19.99698,
+      "road_rife": 24.13533
+    },
+    {
+      "index": 97,
+      "cut": false,
+      "hold": 18.96717,
+      "interpolation": 26.61226,
+      "road_hold": 19.42745,
+      "road_rife": 22.51456
+    },
+    {
+      "index": 99,
+      "cut": false,
+      "hold": 19.01289,
+      "interpolation": 27.41706,
+      "road_hold": 19.00842,
+      "road_rife": 22.63701
+    },
+    {
+      "index": 101,
+      "cut": false,
+      "hold": 18.95327,
+      "interpolation": 26.53206,
+      "road_hold": 18.82117,
+      "road_rife": 21.12261
+    }
+  ],
+  "averages": {
+    "lanczos_psnr_db": 25.468872,
+    "lanczos_ssim8": 0.652612,
+    "lanczos_edge_mae": 8.474377,
+    "span_psnr_db": 24.726331,
+    "span_ssim8": 0.607601,
+    "span_edge_mae": 9.043481,
+    "detail_psnr_db": 25.689305,
+    "detail_ssim8": 0.673274,
+    "detail_edge_mae": 8.456552,
+    "lanczos_delta_mae": 12.613907,
+    "span_delta_mae": 13.505891,
+    "detail_delta_mae": 12.311726,
+    "hold_psnr_db": 19.101977,
+    "hold_ssim8": 0.291939,
+    "hold_edge_mae": 13.859951,
+    "rife_psnr_db": 27.9406,
+    "rife_ssim8": 0.873201,
+    "rife_edge_mae": 6.267667,
+    "road_hold_psnr_db": 20.54092,
+    "road_hold_ssim8": 0.413846,
+    "road_hold_edge_mae": 11.622081,
+    "road_rife_psnr_db": 24.886903,
+    "road_rife_ssim8": 0.86308,
+    "road_rife_edge_mae": 5.892526,
+    "hold_delta_mae": 27.073735,
+    "rife_delta_mae": 8.163803,
+    "road_hold_delta_mae": 23.496479,
+    "road_rife_delta_mae": 9.733213
+  }
+}

@@ -1,0 +1,32 @@
+# Creator Studio enhancement model and dependency review
+
+29 December 2026 · engineering builds only
+
+## Selection and provenance
+
+The [Phase 27 review](PHASE_27_MODELS.md) records the exact author revisions, licenses and SHA-256 values for the previous three SPAN checkpoints and RIFE. Those research artifacts remain reproducible. The current spatial and noise models use original training code and coefficients. No external weights, downloaded training data, customer footage or sound enter either training run.
+
+| Model | Origin and version | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| Detail 1 | Coresome, detail-6000.safetensors, detail-1 | 45,528 | `3994d37681991c28937047c5b5c56b37230da5b1d11a166ce2ab6a9ab4eb8e19` |
+| Noise 1 | Coresome, noise-6000.safetensors, noise-1 | 36,828 | `8026df91f7b74c83ac378e412e412e9dd81168db465e810544c9bc9c65c6c884` |
+| RIFE 4.26 | [hzwer/RIFE, RIFEv4.26_0921.zip](https://huggingface.co/hzwer/RIFE/tree/01fdc7e97404120c243c3ea7b427046e5dc7643e) | 22,869,906 | `1fa9b9cda3d9b8c3e301359e2595960902f97bf926c08598b0e9957a3f3f760e` |
+| RIFE tensor archive inside that ZIP | same author revision, named member only | 24,636,301 | `45c7f74156704769dc9f85cfcaf8552e1e926f9399dcfa3a553dee88fac6f53f` |
+
+The [training recipe](../scripts/phase27_1/train.py) generates 3,072 procedural luma patches, with a fixed seed of 271. It optimizes four convolution layers with Adam for 6,000 steps. The 4× model predicts subpixel detail from local high frequencies over a bicubic base. The 1× model estimates a residual on noisy pixels. Both use a mixed absolute and squared reconstruction loss. The [packer](../scripts/phase27_1/freeze.py) only accepts the reviewed hashes. The authoritative blobs are in [the release module](../coresome/creator_coefficients.py). Changes in libraries or CPU arithmetic may affect retraining. A different hash requires a new review. The original weights follow the platform's distribution policy. No third-party model license, royalties or dataset attribution attach to those two synthetic training runs. No new public redistribution license is granted here.
+
+[Practical-RIFE's author](https://github.com/hzwer/Practical-RIFE/blob/0ad9b77d61b63121219e605f0c00649ad05aeab0/README.md) explicitly includes the model downloads in the MIT grant. That permits paid hosted inference, adaptation and redistribution subject to retaining the [notice](licenses/Practical-RIFE-MIT.txt). Preserve that notice in deployment and any distributed copy. The license does not warrant underlying dataset or output rights. Training-data chain of title has not been independently reviewed. The operator implementation uses bidirectional flow and a learned visibility mask at arbitrary fractional times. The new reader verifies the two archives, reads only the known tensor storage members with fixed sizes and shapes and never uses pickle, TorchScript, model-supplied Python, extraction to disk or dynamic imports from weights. It supersedes the older restricted pickle reader. Motion is independently gated. Spatial and noise jobs need no external checkpoint mount.
+
+## Alternatives and evidence
+
+* Philip Hofmann's [SPAN multijpg weights](https://huggingface.co/Phips/4xNomosUni_span_multijpg/blob/eb7c9845fb088203dcc9b5d94735c2a5f6b6213a/README.md) remain the private baseline. The [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) attribution and changes, author, source, Apache architecture notice and the two earlier pretrains are recorded in the previous review. NomosUni training rights were not independently cleared. None is requested by the new profiles. The [paired reconstruction results](evidence/phase27-1/reconstruction.json) explain the change.
+* [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN), [SwinIR](https://github.com/JingyunLiang/SwinIR), [HAT](https://github.com/XPixelGroup/HAT) and [RealBasicVSR](https://github.com/ckkelvinchan/RealBasicVSR) offer relevant reconstruction or temporal techniques. We could not establish a sufficiently clear checkpoint-specific paid hosting, redistribution and training-data record from the code licenses and model links. No new weights were downloaded or run. This is a decision to withhold, not a finding of infringement. [FILM](https://github.com/google-research/frame-interpolation) and GMFSS also lack a completed component, model and dependency review here. RIFE already supports the required non-midpoint times. None of those alternatives has a measured score in this comparison.
+* Noise 1 is only intended for mild synthetic luminance noise. Clean-source change is measurable. Keep correction off by default. There is no validated deblocker, face synthesis, deblur, stabilization or temporally recurrent restoration profile.
+
+## Runtime review
+
+[Package inventory and index results](evidence/phase27-1/dependencies.json) cover selected releases and the production npm tree. The signed CUDA experiment used PyTorch 2.10.0+cu128, PyAV 19.1.0 and Pillow 13.0.0. The Python and codec terms in the previous review still apply, including third-party notices, FFmpeg build flags, libx264 GPL or commercial licensing and separate AAC/H.264 patent considerations. No binary distribution, replacement runtime, CUDA update, model plugin, service or public ingress was added. HEVC, AV1, NVENC and HDR remain outside this qualification.
+
+* [PYSEC-2026-139](https://osv.dev/vulnerability/PYSEC-2026-139) concerns PyTorch artifact loading. [GHSA-rrmf-rvhw-rf47](https://github.com/advisories/GHSA-rrmf-rvhw-rf47) concerns scripted code and lists a 2.13.0 fix. The enhancement worker uses neither interface. A later PyTorch package checked offline cannot establish compatibility of a new CUDA image.
+* [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) concerns Pillow ImageMath. The worker does not accept or execute ImageMath expressions. Uploaded movies are decoded with fixed libav demuxers inside the rental. No arbitrary filters, shell interpolation or media URLs are accepted. The local CPU comparison environment is separate and restricted to approved inputs.
+* No listed PyPI advisory for a wrapper proves the safety of its bundled codecs. The production npm scan returned zero findings. Keep the existing signed-image, complete SBOM, runtime and vulnerability gates in place. These reachability observations are limited to the changed path. They do not clear all tools in the shared image or replace an independent security and licensing review.

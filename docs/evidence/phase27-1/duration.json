@@ -1,0 +1,25 @@
+{
+  "device": "offline CPU",
+  "input_seconds": 90,
+  "source_pixels": [
+    192,
+    108
+  ],
+  "input_bytes": 292538,
+  "import_seconds": 2.928,
+  "range_rejected": true,
+  "preview_from_second": 88,
+  "preview_seconds": 5.893,
+  "edit_seconds": 30,
+  "render_seconds": 79.042,
+  "frames": 1800,
+  "output_size": [
+    832,
+    468
+  ],
+  "output_bytes": 850012,
+  "synthesized": 1438,
+  "max_pulse_error_samples": 9,
+  "rate": 48000,
+  "peak_process_mib": 398.99609375
+}

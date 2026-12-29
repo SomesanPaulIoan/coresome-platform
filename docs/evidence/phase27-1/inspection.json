@@ -1,0 +1,101 @@
+{
+  "alias": "2f87dc3562e0",
+  "events": [
+    {
+      "at": 1798566565.679283,
+      "kind": "critical",
+      "reason": "Critical sensor or persistent slowdown",
+      "role": "mining",
+      "core": 83.0,
+      "margin": 4.0,
+      "draw": 319.99,
+      "cap": 250,
+      "memory": null
+    },
+    {
+      "at": 1798566570.6789412,
+      "kind": "inspection",
+      "reason": "Physical inspection required",
+      "role": "mining",
+      "core": 72.0,
+      "margin": 16.0,
+      "draw": 249.98,
+      "cap": 250,
+      "memory": null
+    }
+  ],
+  "decision": {
+    "baseline": 320,
+    "blocked": true,
+    "cap": 250,
+    "reason": "Physical inspection required",
+    "role": "idle",
+    "status": "inspection"
+  },
+  "history": [
+    [
+      1798566475,
+      55.0,
+      63.54,
+      320.0,
+      33.0
+    ],
+    [
+      1798566505,
+      55.0,
+      64.67,
+      320.0,
+      33.0
+    ],
+    [
+      1798566535,
+      55.0,
+      63.38,
+      320.0,
+      33.0
+    ],
+    [
+      1798566565,
+      83.0,
+      319.99,
+      250.0,
+      4.0
+    ],
+    [
+      1798566595,
+      36.0,
+      20.96,
+      250.0,
+      52.0
+    ],
+    [
+      1798566625,
+      33.0,
+      18.47,
+      250.0,
+      55.0
+    ],
+    [
+      1798566655,
+      34.0,
+      18.42,
+      250.0,
+      54.0
+    ],
+    [
+      1798566685,
+      34.0,
+      18.42,
+      250.0,
+      54.0
+    ],
+    [
+      1798566715,
+      34.0,
+      18.55,
+      250.0,
+      54.0
+    ]
+  ],
+  "guard": "active"
+}

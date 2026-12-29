@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-29",
+  "url": "https://coresome.eu/",
+  "deployed_changes": false,
+  "lighthouse": "12.8.2",
+  "desktop": {
+    "trials": [
+      {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "largest-contentful-paint": 510.494,
+        "cumulative-layout-shift": 0.007686325754726864,
+        "total-byte-weight": 330427
+      },
+      {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "largest-contentful-paint": 531.035,
+        "cumulative-layout-shift": 0.007966316869332888,
+        "total-byte-weight": 330463
+      },
+      {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "largest-contentful-paint": 514.535,
+        "cumulative-layout-shift": 0.006873609299859158,
+        "total-byte-weight": 330422
+      }
+    ],
+    "median": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "largest-contentful-paint": 514.535,
+      "cumulative-layout-shift": 0.007686325754726864,
+      "total-byte-weight": 330427
+    }
+  },
+  "mobile": {
+    "trials": [
+      {
+        "performance": 97,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "largest-contentful-paint": 2261.0375,
+        "cumulative-layout-shift": 0,
+        "total-byte-weight": 295839
+      },
+      {
+        "performance": 97,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "largest-contentful-paint": 2274.034,
+        "cumulative-layout-shift": 0,
+        "total-byte-weight": 295825
+      },
+      {
+        "performance": 98,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "largest-contentful-paint": 2004.4665,
+        "cumulative-layout-shift": 0,
+        "total-byte-weight": 295816
+      }
+    ],
+    "median": {
+      "performance": 97,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "largest-contentful-paint": 2261.0375,
+      "cumulative-layout-shift": 0,
+      "total-byte-weight": 295825
+    }
+  }
+}

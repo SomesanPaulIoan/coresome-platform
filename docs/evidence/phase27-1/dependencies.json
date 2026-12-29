@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-29",
+  "index": "PyPI JSON",
+  "packages": {
+    "torch/2.10.0": {
+      "found": true,
+      "version": "2.10.0",
+      "advisories": [
+        {
+          "id": "PYSEC-2026-139",
+          "aliases": [
+            "BIT-pytorch-2026-4538",
+            "CVE-2026-4538"
+          ],
+          "fixed": []
+        },
+        {
+          "id": "GHSA-rrmf-rvhw-rf47",
+          "aliases": [
+            "BIT-pytorch-2025-3000",
+            "CVE-2025-3000",
+            "PYSEC-2025-194"
+          ],
+          "fixed": [
+            "2.13.0"
+          ]
+        }
+      ]
+    },
+    "Pillow/13.0.0": {
+      "found": true,
+      "version": "13.0.0",
+      "advisories": [
+        {
+          "id": "GHSA-rr9w-vmjp-9cg9",
+          "aliases": [
+            "CVE-2026-137940"
+          ],
+          "fixed": []
+        }
+      ]
+    },
+    "av/19.1.0": {
+      "found": true,
+      "version": "19.1.0",
+      "advisories": []
+    },
+    "numpy/1.26.4": {
+      "found": true,
+      "version": "1.26.4",
+      "advisories": []
+    },
+    "safetensors/0.8.0": {
+      "found": true,
+      "version": "0.8.0",
+      "advisories": []
+    },
+    "torch/2.16.0": {
+      "found": true,
+      "version": "2.16.0",
+      "advisories": []
+    }
+  },
+  "scope": "Selected signed CUDA package versions, offline torch, numpy and safetensors. No claim of full SBOM clearance.",
+  "npm_production": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 10,
+      "dev": 119,
+      "optional": 54,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 128
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "utc": "2026-12-29T17:57:11Z",
+  "source": "88445800b646572384b5842b675e980244fe86cc",
+  "backend": {
+    "command": "CORESOME_TEST_POSTGRES=1 python3 -m unittest discover -s tests",
+    "tests": 760,
+    "elapsed_seconds": 322.752,
+    "status": "OK",
+    "skipped": 0,
+    "postgres": "disposable loopback, tmpfs, removed",
+    "focused": 25
+  },
+  "frontend": {
+    "commercial_build": true,
+    "workspace_build": true,
+    "datetime": true,
+    "example_checks": 62,
+    "production_npm_advisories": 0,
+    "public_production": {
+      "packages": 2,
+      "product_paths": 11,
+      "axe_scans": 5,
+      "share_pages": 6
+    }
+  },
+  "editor": {
+    "production": false,
+    "real_local_media": true,
+    "local_engines": [
+      "Chrome",
+      "Firefox",
+      "WebKit"
+    ],
+    "emulated_widths": [
+      390,
+      820,
+      1440
+    ]
+  },
+  "paid_engineering": {
+    "production_signed_rentals": 7,
+    "verified_batches": 5,
+    "repeated_short_cases_per_device": 8,
+    "full_films": 5
+  },
+  "commercial_enhancement_profiles": 0,
+  "production_release": null,
+  "commercial_editor_acceptance": false,
+  "unresolved": [
+    "Rig 4 physical inspection required",
+    "No updated production editor grant or release",
+    "Outstanding runtime, codec and visual gates"
+  ]
+}

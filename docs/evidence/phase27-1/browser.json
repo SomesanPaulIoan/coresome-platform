@@ -1,0 +1,412 @@
+{
+  "chrome": {
+    "production": false,
+    "engine": "chrome",
+    "version": "158.0.8127.107",
+    "frames": 90,
+    "intermediate": 71,
+    "checks": [
+      {
+        "width": 1440,
+        "label": "settings",
+        "problems": []
+      },
+      {
+        "width": 1440,
+        "label": "comparison",
+        "problems": []
+      }
+    ],
+    "errors": [],
+    "report": {
+      "schema": 1,
+      "enhancement": "AI frame-interpolated",
+      "preset": "balanced",
+      "models": [
+        {
+          "name": "RIFE 4.26",
+          "revision": "01fdc7e97404120c243c3ea7b427046e5dc7643e",
+          "sha256": "1fa9b9cda3d9b8c3e301359e2595960902f97bf926c08598b0e9957a3f3f760e"
+        }
+      ],
+      "sources": [
+        {
+          "fps": 24,
+          "frames": 72,
+          "height": 108,
+          "native": null,
+          "width": 192
+        }
+      ],
+      "preview": false,
+      "preview_start_frame": 0,
+      "processing_seconds": 3.173,
+      "layer_samples": {
+        "cut_holds": 0,
+        "duplicate_holds": 0,
+        "endpoint_holds": 1,
+        "intermediate_frames": 71,
+        "load_seconds": 0.236,
+        "motion_seconds": 2.2215916491113603,
+        "restore_seconds": 0,
+        "restored_frames": 0,
+        "source_samples": 18,
+        "spatial_seconds": 0,
+        "upscaled_frames": 0
+      },
+      "output": {
+        "width": 192,
+        "height": 108,
+        "fps": 30,
+        "frames": 90,
+        "bytes": 18364,
+        "sha256": "2cb798f048f67ef1e7a9c87b94e2f84dd63ccf5c4b3f3df0127beff3a8ece58e",
+        "codec": "h264",
+        "crf": 19,
+        "max_mbps": 26
+      }
+    }
+  },
+  "firefox": {
+    "production": false,
+    "engine": "firefox",
+    "version": "141.0",
+    "frames": 90,
+    "intermediate": 71,
+    "checks": [
+      {
+        "width": 1440,
+        "label": "settings",
+        "problems": []
+      },
+      {
+        "width": 1440,
+        "label": "comparison",
+        "problems": []
+      }
+    ],
+    "errors": [],
+    "report": {
+      "schema": 1,
+      "enhancement": "AI frame-interpolated",
+      "preset": "balanced",
+      "models": [
+        {
+          "name": "RIFE 4.26",
+          "revision": "01fdc7e97404120c243c3ea7b427046e5dc7643e",
+          "sha256": "1fa9b9cda3d9b8c3e301359e2595960902f97bf926c08598b0e9957a3f3f760e"
+        }
+      ],
+      "sources": [
+        {
+          "fps": 24,
+          "frames": 72,
+          "height": 108,
+          "native": null,
+          "width": 192
+        }
+      ],
+      "preview": false,
+      "preview_start_frame": 0,
+      "processing_seconds": 3.197,
+      "layer_samples": {
+        "cut_holds": 0,
+        "duplicate_holds": 0,
+        "endpoint_holds": 1,
+        "intermediate_frames": 71,
+        "load_seconds": 0.23,
+        "motion_seconds": 2.2407479217508808,
+        "restore_seconds": 0,
+        "restored_frames": 0,
+        "source_samples": 18,
+        "spatial_seconds": 0,
+        "upscaled_frames": 0
+      },
+      "output": {
+        "width": 192,
+        "height": 108,
+        "fps": 30,
+        "frames": 90,
+        "bytes": 18364,
+        "sha256": "2cb798f048f67ef1e7a9c87b94e2f84dd63ccf5c4b3f3df0127beff3a8ece58e",
+        "codec": "h264",
+        "crf": 19,
+        "max_mbps": 26
+      }
+    }
+  },
+  "webkit": {
+    "production": false,
+    "engine": "webkit",
+    "version": "26.0",
+    "frames": 90,
+    "intermediate": 71,
+    "checks": [
+      {
+        "width": 1440,
+        "label": "settings",
+        "problems": []
+      },
+      {
+        "width": 1440,
+        "label": "comparison",
+        "problems": []
+      }
+    ],
+    "errors": [],
+    "report": {
+      "schema": 1,
+      "enhancement": "AI frame-interpolated",
+      "preset": "balanced",
+      "models": [
+        {
+          "name": "RIFE 4.26",
+          "revision": "01fdc7e97404120c243c3ea7b427046e5dc7643e",
+          "sha256": "1fa9b9cda3d9b8c3e301359e2595960902f97bf926c08598b0e9957a3f3f760e"
+        }
+      ],
+      "sources": [
+        {
+          "fps": 24,
+          "frames": 72,
+          "height": 108,
+          "native": null,
+          "width": 192
+        }
+      ],
+      "preview": false,
+      "preview_start_frame": 0,
+      "processing_seconds": 3.366,
+      "layer_samples": {
+        "cut_holds": 0,
+        "duplicate_holds": 0,
+        "endpoint_holds": 1,
+        "intermediate_frames": 71,
+        "load_seconds": 0.225,
+        "motion_seconds": 2.377195520326495,
+        "restore_seconds": 0,
+        "restored_frames": 0,
+        "source_samples": 18,
+        "spatial_seconds": 0,
+        "upscaled_frames": 0
+      },
+      "output": {
+        "width": 192,
+        "height": 108,
+        "fps": 30,
+        "frames": 90,
+        "bytes": 18364,
+        "sha256": "2cb798f048f67ef1e7a9c87b94e2f84dd63ccf5c4b3f3df0127beff3a8ece58e",
+        "codec": "h264",
+        "crf": 19,
+        "max_mbps": 26
+      }
+    }
+  },
+  "ridge": {
+    "production": false,
+    "engine": "chrome",
+    "version": "158.0.8127.107",
+    "frames": 184,
+    "intermediate": 168,
+    "checks": [
+      {
+        "width": 1440,
+        "label": "settings",
+        "problems": []
+      },
+      {
+        "width": 1440,
+        "label": "comparison",
+        "problems": []
+      }
+    ],
+    "errors": [],
+    "report": {
+      "schema": 1,
+      "enhancement": "AI-upscaled and frame-interpolated",
+      "preset": "balanced",
+      "models": [
+        {
+          "name": "RIFE 4.26",
+          "revision": "01fdc7e97404120c243c3ea7b427046e5dc7643e",
+          "sha256": "1fa9b9cda3d9b8c3e301359e2595960902f97bf926c08598b0e9957a3f3f760e"
+        },
+        {
+          "name": "Coresome Detail 1 \u00b7 4\u00d7",
+          "revision": "detail-1",
+          "sha256": "3994d37681991c28937047c5b5c56b37230da5b1d11a166ce2ab6a9ab4eb8e19"
+        }
+      ],
+      "sources": [
+        {
+          "fps": 16,
+          "frames": 49,
+          "height": 468,
+          "native": null,
+          "width": 832
+        }
+      ],
+      "preview": false,
+      "preview_start_frame": 0,
+      "processing_seconds": 169.833,
+      "layer_samples": {
+        "cut_holds": 0,
+        "duplicate_holds": 0,
+        "endpoint_holds": 3,
+        "intermediate_frames": 168,
+        "load_seconds": 0.224,
+        "motion_seconds": 61.355819938122295,
+        "restore_seconds": 0,
+        "restored_frames": 0,
+        "source_samples": 13,
+        "spatial_seconds": 55.17134673416149,
+        "upscaled_frames": 181
+      },
+      "output": {
+        "width": 3840,
+        "height": 2160,
+        "fps": 60,
+        "frames": 184,
+        "bytes": 3642362,
+        "sha256": "e2b25520bc2c8249fd4e999a33e92cda07aec72cea165d7a99f24e1635ab39c4",
+        "codec": "h264",
+        "crf": 19,
+        "max_mbps": 26
+      }
+    }
+  },
+  "timeline": {
+    "production": false,
+    "engine": "158.0.8127.107",
+    "layouts": [
+      {
+        "width": 1440,
+        "height": 1000,
+        "theme": "dark"
+      },
+      {
+        "width": 820,
+        "height": 1040,
+        "theme": "light"
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "dark"
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "theme": "light"
+      },
+      {
+        "progress": 5
+      }
+    ],
+    "output": {
+      "burned_captions": true,
+      "bytes": 392149,
+      "codec": "h264",
+      "duration_seconds": 0.31666666666666665,
+      "encode_seconds": 14.398,
+      "enhancement": {
+        "clock": 16,
+        "crf": 19,
+        "fps": 60,
+        "framing": "contain",
+        "height": 2160,
+        "label": "AI-upscaled and frame-interpolated",
+        "lanes": 1,
+        "max_mbps": 26,
+        "metrics": {
+          "cut_holds": 0,
+          "duplicate_holds": 0,
+          "endpoint_holds": 3,
+          "intermediate_frames": 14,
+          "load_seconds": 0.237,
+          "motion_seconds": 4.937263254541904,
+          "restore_seconds": 0,
+          "restored_frames": 0,
+          "source_samples": 2,
+          "spatial_seconds": 4.556818108889274,
+          "upscaled_frames": 16
+        },
+        "mode": "combined",
+        "models": [
+          {
+            "name": "RIFE 4.26",
+            "revision": "01fdc7e97404120c243c3ea7b427046e5dc7643e",
+            "sha256": "1fa9b9cda3d9b8c3e301359e2595960902f97bf926c08598b0e9957a3f3f760e"
+          },
+          {
+            "name": "Coresome Detail 1 \u00b7 4\u00d7",
+            "revision": "detail-1",
+            "sha256": "3994d37681991c28937047c5b5c56b37230da5b1d11a166ce2ab6a9ab4eb8e19"
+          }
+        ],
+        "precision": "float32",
+        "preview": false,
+        "preview_start": 0,
+        "processing_seconds": 15.957,
+        "profile": "studio-enhance-27.1.1/offline/wan22-ti2v-5b/0/ee4964acc8433b13",
+        "quality": "balanced",
+        "restore": false,
+        "sources": [
+          {
+            "fps": 16,
+            "frames": 5,
+            "height": 468,
+            "native": null,
+            "width": 832
+          }
+        ],
+        "tile": 320,
+        "width": 3840
+      },
+      "exported_audio": false,
+      "fps": 60,
+      "frame_rate_converted": true,
+      "frames": 19,
+      "height": 2160,
+      "interpolated": true,
+      "scaled": true,
+      "sha256": "01f68591e42e163f22d27fdfd87bd44d24c2cbb1744b6592bed3941a716504b8",
+      "width": 3840
+    },
+    "refresh": true,
+    "download": true,
+    "replace": true,
+    "undo": true,
+    "redo": true,
+    "restore": true
+  },
+  "portability": {
+    "same_account": true,
+    "verified_bytes": true,
+    "reuse": true,
+    "remapped": true,
+    "duplicate_import_idempotent": true
+  },
+  "viewer": {
+    "browser": "158.0.8127.107",
+    "offline": true,
+    "seek": 420,
+    "step": 421,
+    "errors": []
+  },
+  "reduced_motion_home": [
+    {
+      "width": 1440,
+      "videos": []
+    },
+    {
+      "width": 768,
+      "videos": []
+    },
+    {
+      "width": 390,
+      "videos": []
+    }
+  ]
+}

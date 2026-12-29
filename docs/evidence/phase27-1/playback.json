@@ -1,0 +1,58 @@
+{
+  "combined": {
+    "duration": 18.25,
+    "width": 3840,
+    "height": 2160,
+    "presentedAndDropped": 1100,
+    "dropped": 2
+  },
+  "baseline": {
+    "duration": 18.25,
+    "width": 3840,
+    "height": 2160,
+    "presentedAndDropped": 296,
+    "dropped": 0
+  },
+  "spatial": {
+    "duration": 18.25,
+    "width": 3840,
+    "height": 2160,
+    "presentedAndDropped": 296,
+    "dropped": 0
+  },
+  "motion": {
+    "duration": 18.25,
+    "width": 832,
+    "height": 468,
+    "presentedAndDropped": 1099,
+    "dropped": 0
+  },
+  "original": {
+    "duration": 18.25,
+    "width": 1920,
+    "height": 1080,
+    "presentedAndDropped": 442,
+    "dropped": 0
+  },
+  "web": {
+    "duration": 18.25,
+    "width": 1920,
+    "height": 1080,
+    "presentedAndDropped": 1099,
+    "dropped": 2
+  },
+  "mobile": {
+    "duration": 18.25,
+    "width": 1280,
+    "height": 720,
+    "presentedAndDropped": 1099,
+    "dropped": 0
+  },
+  "fullhd": {
+    "duration": 18.25,
+    "width": 1920,
+    "height": 1080,
+    "presentedAndDropped": 296,
+    "dropped": 0
+  }
+}

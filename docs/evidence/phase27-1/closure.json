@@ -1,0 +1,1976 @@
+{
+  "all_miners_restored": false,
+  "current_session_with_new_shares": 19,
+  "inspections": [
+    "2f87dc3562e0"
+  ],
+  "new_shares": {
+    "rig1": {
+      "restored": 1,
+      "accepted_after_relaunch": 1,
+      "pending_inspection": 0,
+      "accepted_since_first_closed_snapshot": 1
+    },
+    "rig2": {
+      "restored": 5,
+      "accepted_after_relaunch": 5,
+      "pending_inspection": 0,
+      "accepted_since_first_closed_snapshot": 4
+    },
+    "rig3": {
+      "restored": 5,
+      "accepted_after_relaunch": 5,
+      "pending_inspection": 0,
+      "accepted_since_first_closed_snapshot": 5
+    },
+    "rig4": {
+      "restored": 0,
+      "accepted_after_relaunch": 0,
+      "pending_inspection": 1,
+      "accepted_since_first_closed_snapshot": 0
+    }
+  },
+  "currency": "USD internal QA credit",
+  "launches": [
+    {
+      "trial": 1,
+      "gpu": "RTX 4090",
+      "count": 1,
+      "rate": 0.35,
+      "seconds": 87.058397769928,
+      "debit": 0.00846401,
+      "state": "TERMINATED",
+      "step_failed": "open Studio",
+      "validated_worker": false,
+      "signed": true,
+      "log_out": true,
+      "separate_close_check": false,
+      "open_intervals": 0
+    },
+    {
+      "trial": 2,
+      "gpu": "RTX 4090",
+      "count": 1,
+      "rate": 0.35,
+      "seconds": 671.379974603653,
+      "debit": 0.06527305,
+      "state": "TERMINATED",
+      "step_failed": "processing Ridge on allocated CUDA hardware",
+      "validated_worker": false,
+      "signed": true,
+      "log_out": true,
+      "separate_close_check": false,
+      "open_intervals": 0
+    },
+    {
+      "trial": 3,
+      "gpu": "RTX 4090",
+      "count": 4,
+      "rate": 1.4,
+      "seconds": 295.084085464478,
+      "debit": 0.11475492,
+      "state": "TERMINATED",
+      "step_failed": null,
+      "validated_worker": true,
+      "signed": true,
+      "log_out": true,
+      "separate_close_check": false,
+      "open_intervals": 0
+    },
+    {
+      "trial": 4,
+      "gpu": "RTX 4090",
+      "count": 1,
+      "rate": 0.35,
+      "seconds": 781.077393531799,
+      "debit": 0.07593808,
+      "state": "TERMINATED",
+      "step_failed": null,
+      "validated_worker": true,
+      "signed": true,
+      "log_out": true,
+      "separate_close_check": true,
+      "open_intervals": 0
+    },
+    {
+      "trial": 5,
+      "gpu": "RTX 5080",
+      "count": 5,
+      "rate": 1.35,
+      "seconds": 279.498247861862,
+      "debit": 0.10481184,
+      "state": "TERMINATED",
+      "step_failed": null,
+      "validated_worker": true,
+      "signed": true,
+      "log_out": true,
+      "separate_close_check": false,
+      "open_intervals": 0
+    },
+    {
+      "trial": 6,
+      "gpu": "RTX 4080 SUPER",
+      "count": 1,
+      "rate": 0.2,
+      "seconds": 752.291551828384,
+      "debit": 0.04179398,
+      "state": "TERMINATED",
+      "step_failed": null,
+      "validated_worker": true,
+      "signed": true,
+      "log_out": true,
+      "separate_close_check": false,
+      "open_intervals": 0
+    },
+    {
+      "trial": 7,
+      "gpu": "RTX 5080",
+      "count": 1,
+      "rate": 0.27,
+      "seconds": 796.456835269928,
+      "debit": 0.05973426,
+      "state": "TERMINATED",
+      "step_failed": null,
+      "validated_worker": true,
+      "signed": true,
+      "log_out": true,
+      "separate_close_check": false,
+      "open_intervals": 0
+    }
+  ],
+  "failed_before_ready": [],
+  "spent": 0.47077014,
+  "previous": 0.59763456,
+  "opening_credit": 13.11883722,
+  "closing_credit": 12.64806708,
+  "remaining_under_round_cap": 3.9315953,
+  "cap_usd": 5,
+  "snapshots": {
+    "before": {
+      "utc": "2026-12-29T16:29:54.606828+00:00",
+      "hosts": {
+        "rig1": {
+          "installed": 4,
+          "miners": 4,
+          "retained_miner_ids": 0,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 74,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            265.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig2": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 0,
+          "claims": 0,
+          "eligible": 5,
+          "peak_snapshot_c": 75,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "protecting",
+            "protecting",
+            "recovering",
+            "recovering"
+          ],
+          "limits_w": [
+            230.0,
+            255.0,
+            290.0,
+            310.0,
+            320.0
+          ]
+        },
+        "rig3": {
+          "installed": 6,
+          "miners": 6,
+          "retained_miner_ids": 0,
+          "claims": 0,
+          "eligible": 5,
+          "peak_snapshot_c": 78,
+          "positive_hashrate": 6,
+          "positive_shares": 6,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            252.0,
+            252.0,
+            270.0,
+            320.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig4": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 0,
+          "claims": 0,
+          "eligible": 5,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            310.0,
+            310.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        }
+      }
+    },
+    "middle1": {
+      "utc": "2026-12-29T16:50:37.021726+00:00",
+      "hosts": {
+        "rig1": {
+          "installed": 4,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 74,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            265.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig2": {
+          "installed": 5,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 1,
+          "eligible": 3,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            235.0,
+            245.0,
+            290.0,
+            295.0,
+            320.0
+          ]
+        },
+        "rig3": {
+          "installed": 6,
+          "miners": 6,
+          "retained_miner_ids": 6,
+          "claims": 0,
+          "eligible": 5,
+          "peak_snapshot_c": 78,
+          "positive_hashrate": 6,
+          "positive_shares": 6,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            252.0,
+            252.0,
+            270.0,
+            320.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig4": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 5,
+          "claims": 0,
+          "eligible": 5,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            310.0,
+            310.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        }
+      }
+    },
+    "after1": {
+      "utc": "2026-12-29T16:52:13.577206+00:00",
+      "hosts": {
+        "rig1": {
+          "installed": 4,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 74,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            265.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig2": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            235.0,
+            245.0,
+            290.0,
+            295.0,
+            320.0
+          ]
+        },
+        "rig3": {
+          "installed": 6,
+          "miners": 6,
+          "retained_miner_ids": 6,
+          "claims": 0,
+          "eligible": 5,
+          "peak_snapshot_c": 76,
+          "positive_hashrate": 6,
+          "positive_shares": 6,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            252.0,
+            252.0,
+            270.0,
+            320.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig4": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 5,
+          "claims": 0,
+          "eligible": 5,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            310.0,
+            310.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        }
+      }
+    },
+    "claimed-two": {
+      "utc": "2026-12-29T16:54:37.141519+00:00",
+      "hosts": {
+        "rig1": {
+          "installed": 4,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 74,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            265.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig2": {
+          "installed": 5,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 1,
+          "eligible": 4,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            235.0,
+            245.0,
+            290.0,
+            295.0,
+            320.0
+          ]
+        },
+        "rig3": {
+          "installed": 6,
+          "miners": 6,
+          "retained_miner_ids": 6,
+          "claims": 0,
+          "eligible": 5,
+          "peak_snapshot_c": 78,
+          "positive_hashrate": 6,
+          "positive_shares": 6,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            252.0,
+            252.0,
+            270.0,
+            320.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig4": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 5,
+          "claims": 0,
+          "eligible": 5,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            310.0,
+            310.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        }
+      }
+    },
+    "after2": {
+      "utc": "2026-12-29T17:05:27.977213+00:00",
+      "hosts": {
+        "rig1": {
+          "installed": 4,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 74,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            265.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig2": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "protecting",
+            "protecting",
+            "recovering",
+            "urgent"
+          ],
+          "limits_w": [
+            240.0,
+            245.0,
+            290.0,
+            295.0,
+            320.0
+          ]
+        },
+        "rig3": {
+          "installed": 6,
+          "miners": 6,
+          "retained_miner_ids": 6,
+          "claims": 0,
+          "eligible": 5,
+          "peak_snapshot_c": 78,
+          "positive_hashrate": 6,
+          "positive_shares": 6,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            252.0,
+            252.0,
+            270.0,
+            320.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig4": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 5,
+          "claims": 0,
+          "eligible": 5,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            310.0,
+            310.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        }
+      }
+    },
+    "active-snow": {
+      "utc": "2026-12-29T17:07:41.302057+00:00",
+      "hosts": {
+        "rig1": {
+          "installed": 4,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 74,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            265.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig2": {
+          "installed": 5,
+          "miners": 1,
+          "retained_miner_ids": 1,
+          "claims": 4,
+          "eligible": 0,
+          "peak_snapshot_c": 62,
+          "positive_hashrate": 1,
+          "positive_shares": 1,
+          "thermal_states": [
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "recovering"
+          ],
+          "limits_w": [
+            240.0,
+            245.0,
+            290.0,
+            295.0,
+            320.0
+          ]
+        },
+        "rig3": {
+          "installed": 6,
+          "miners": 6,
+          "retained_miner_ids": 6,
+          "claims": 0,
+          "eligible": 5,
+          "peak_snapshot_c": 77,
+          "positive_hashrate": 6,
+          "positive_shares": 6,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            252.0,
+            252.0,
+            270.0,
+            320.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig4": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 5,
+          "claims": 0,
+          "eligible": 5,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            310.0,
+            310.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        }
+      }
+    },
+    "after3": {
+      "utc": "2026-12-29T17:12:34.478541+00:00",
+      "hosts": {
+        "rig1": {
+          "installed": 4,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            265.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig2": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 1,
+          "claims": 0,
+          "eligible": 3,
+          "peak_snapshot_c": 70,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "protecting",
+            "protecting",
+            "recovering",
+            "recovering"
+          ],
+          "limits_w": [
+            225.0,
+            245.0,
+            290.0,
+            305.0,
+            320.0
+          ]
+        },
+        "rig3": {
+          "installed": 6,
+          "miners": 6,
+          "retained_miner_ids": 6,
+          "claims": 0,
+          "eligible": 5,
+          "peak_snapshot_c": 77,
+          "positive_hashrate": 6,
+          "positive_shares": 6,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            252.0,
+            252.0,
+            270.0,
+            320.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig4": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 5,
+          "claims": 0,
+          "eligible": 5,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            310.0,
+            310.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        }
+      }
+    },
+    "active-ember": {
+      "utc": "2026-12-29T17:14:49.934598+00:00",
+      "hosts": {
+        "rig1": {
+          "installed": 4,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 74,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            265.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig2": {
+          "installed": 5,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 1,
+          "eligible": 2,
+          "peak_snapshot_c": 72,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "recovering"
+          ],
+          "limits_w": [
+            225.0,
+            245.0,
+            290.0,
+            305.0,
+            320.0
+          ]
+        },
+        "rig3": {
+          "installed": 6,
+          "miners": 6,
+          "retained_miner_ids": 6,
+          "claims": 0,
+          "eligible": 5,
+          "peak_snapshot_c": 77,
+          "positive_hashrate": 6,
+          "positive_shares": 6,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            252.0,
+            252.0,
+            270.0,
+            320.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig4": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 5,
+          "claims": 0,
+          "eligible": 5,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            310.0,
+            310.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        }
+      }
+    },
+    "active-pair": {
+      "utc": "2026-12-29T17:17:51.292067+00:00",
+      "hosts": {
+        "rig1": {
+          "installed": 4,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 74,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            265.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig2": {
+          "installed": 5,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 1,
+          "eligible": 3,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "recovering"
+          ],
+          "limits_w": [
+            225.0,
+            245.0,
+            290.0,
+            305.0,
+            320.0
+          ]
+        },
+        "rig3": {
+          "installed": 6,
+          "miners": 1,
+          "retained_miner_ids": 1,
+          "claims": 5,
+          "eligible": 0,
+          "peak_snapshot_c": 68,
+          "positive_hashrate": 1,
+          "positive_shares": 1,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            252.0,
+            252.0,
+            270.0,
+            320.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig4": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 5,
+          "claims": 0,
+          "eligible": 5,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            310.0,
+            310.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        }
+      }
+    },
+    "after-arc": {
+      "utc": "2026-12-29T17:22:17.003929+00:00",
+      "hosts": {
+        "rig1": {
+          "installed": 4,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 74,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            265.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig2": {
+          "installed": 5,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 1,
+          "eligible": 3,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "recovering"
+          ],
+          "limits_w": [
+            225.0,
+            250.0,
+            290.0,
+            305.0,
+            320.0
+          ]
+        },
+        "rig3": {
+          "installed": 6,
+          "miners": 6,
+          "retained_miner_ids": 1,
+          "claims": 0,
+          "eligible": 6,
+          "peak_snapshot_c": 74,
+          "positive_hashrate": 6,
+          "positive_shares": 6,
+          "thermal_states": [
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            252.0,
+            252.0,
+            270.0,
+            310.0,
+            310.0,
+            320.0
+          ]
+        },
+        "rig4": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 5,
+          "claims": 0,
+          "eligible": 5,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            310.0,
+            310.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        }
+      }
+    },
+    "afternow": {
+      "utc": "2026-12-29T17:31:35.579709+00:00",
+      "hosts": {
+        "rig1": {
+          "installed": 4,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 74,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            265.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig2": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 0,
+          "peak_snapshot_c": 75,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "unavailable",
+            "unavailable",
+            "unavailable",
+            "unavailable",
+            "unavailable"
+          ],
+          "limits_w": [
+            230.0,
+            255.0,
+            290.0,
+            305.0,
+            320.0
+          ]
+        },
+        "rig3": {
+          "installed": 6,
+          "miners": 6,
+          "retained_miner_ids": 6,
+          "claims": 0,
+          "eligible": 6,
+          "peak_snapshot_c": 78,
+          "positive_hashrate": 6,
+          "positive_shares": 6,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            252.0,
+            252.0,
+            270.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig4": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 5,
+          "claims": 0,
+          "eligible": 0,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "unavailable",
+            "unavailable",
+            "unavailable",
+            "unavailable",
+            "unavailable"
+          ],
+          "limits_w": [
+            310.0,
+            310.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        }
+      }
+    },
+    "active-tide": {
+      "utc": "2026-12-29T17:34:25.293572+00:00",
+      "hosts": {
+        "rig1": {
+          "installed": 4,
+          "miners": 3,
+          "retained_miner_ids": 3,
+          "claims": 1,
+          "eligible": 3,
+          "peak_snapshot_c": 74,
+          "positive_hashrate": 3,
+          "positive_shares": 3,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            265.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig2": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 5,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 75,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "recovering"
+          ],
+          "limits_w": [
+            235.0,
+            255.0,
+            290.0,
+            305.0,
+            320.0
+          ]
+        },
+        "rig3": {
+          "installed": 6,
+          "miners": 6,
+          "retained_miner_ids": 6,
+          "claims": 0,
+          "eligible": 6,
+          "peak_snapshot_c": 78,
+          "positive_hashrate": 6,
+          "positive_shares": 6,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            252.0,
+            252.0,
+            270.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig4": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 5,
+          "claims": 0,
+          "eligible": 5,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            310.0,
+            310.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        }
+      }
+    },
+    "active-singles": {
+      "utc": "2026-12-29T17:37:09.109043+00:00",
+      "hosts": {
+        "rig1": {
+          "installed": 4,
+          "miners": 3,
+          "retained_miner_ids": 3,
+          "claims": 1,
+          "eligible": 3,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 3,
+          "positive_shares": 3,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            265.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig2": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 5,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "recovering"
+          ],
+          "limits_w": [
+            235.0,
+            255.0,
+            290.0,
+            290.0,
+            320.0
+          ]
+        },
+        "rig3": {
+          "installed": 6,
+          "miners": 6,
+          "retained_miner_ids": 6,
+          "claims": 0,
+          "eligible": 6,
+          "peak_snapshot_c": 77,
+          "positive_hashrate": 6,
+          "positive_shares": 6,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            252.0,
+            252.0,
+            270.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig4": {
+          "installed": 5,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 1,
+          "eligible": 4,
+          "peak_snapshot_c": 71,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            310.0,
+            310.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        }
+      }
+    },
+    "after-tide": {
+      "utc": "2026-12-29T17:47:35.350648+00:00",
+      "hosts": {
+        "rig1": {
+          "installed": 4,
+          "miners": 4,
+          "retained_miner_ids": 3,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 74,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            265.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig2": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 5,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "recovering"
+          ],
+          "limits_w": [
+            240.0,
+            255.0,
+            290.0,
+            290.0,
+            320.0
+          ]
+        },
+        "rig3": {
+          "installed": 6,
+          "miners": 6,
+          "retained_miner_ids": 6,
+          "claims": 0,
+          "eligible": 6,
+          "peak_snapshot_c": 78,
+          "positive_hashrate": 6,
+          "positive_shares": 6,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            252.0,
+            252.0,
+            270.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig4": {
+          "installed": 5,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 1,
+          "eligible": 4,
+          "peak_snapshot_c": 72,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "healthy",
+            "healthy",
+            "healthy"
+          ],
+          "limits_w": [
+            320.0,
+            320.0,
+            320.0,
+            320.0,
+            320.0
+          ]
+        }
+      }
+    },
+    "afterfinal": {
+      "utc": "2026-12-29T17:50:52.247992+00:00",
+      "hosts": {
+        "rig1": {
+          "installed": 4,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 75,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            265.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig2": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 5,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "recovering"
+          ],
+          "limits_w": [
+            240.0,
+            255.0,
+            290.0,
+            290.0,
+            320.0
+          ]
+        },
+        "rig3": {
+          "installed": 6,
+          "miners": 6,
+          "retained_miner_ids": 6,
+          "claims": 0,
+          "eligible": 6,
+          "peak_snapshot_c": 78,
+          "positive_hashrate": 6,
+          "positive_shares": 6,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            252.0,
+            252.0,
+            270.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig4": {
+          "installed": 5,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 72,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "healthy",
+            "healthy",
+            "inspection"
+          ],
+          "limits_w": [
+            250.0,
+            320.0,
+            320.0,
+            320.0,
+            320.0
+          ]
+        }
+      }
+    },
+    "end": {
+      "utc": "2026-12-29T17:51:38.437691+00:00",
+      "hosts": {
+        "rig1": {
+          "installed": 4,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 75,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            265.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig2": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 5,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "recovering"
+          ],
+          "limits_w": [
+            240.0,
+            255.0,
+            290.0,
+            290.0,
+            320.0
+          ]
+        },
+        "rig3": {
+          "installed": 6,
+          "miners": 6,
+          "retained_miner_ids": 6,
+          "claims": 0,
+          "eligible": 6,
+          "peak_snapshot_c": 78,
+          "positive_hashrate": 6,
+          "positive_shares": 6,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            252.0,
+            252.0,
+            270.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig4": {
+          "installed": 5,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 72,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "healthy",
+            "healthy",
+            "inspection"
+          ],
+          "limits_w": [
+            250.0,
+            320.0,
+            320.0,
+            320.0,
+            320.0
+          ]
+        }
+      }
+    },
+    "second": {
+      "utc": "2026-12-29T17:53:47.685907+00:00",
+      "hosts": {
+        "rig1": {
+          "installed": 4,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 74,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            265.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig2": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 5,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "recovering"
+          ],
+          "limits_w": [
+            240.0,
+            255.0,
+            290.0,
+            290.0,
+            320.0
+          ]
+        },
+        "rig3": {
+          "installed": 6,
+          "miners": 6,
+          "retained_miner_ids": 6,
+          "claims": 0,
+          "eligible": 6,
+          "peak_snapshot_c": 78,
+          "positive_hashrate": 6,
+          "positive_shares": 6,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            252.0,
+            252.0,
+            270.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig4": {
+          "installed": 5,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 72,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "healthy",
+            "healthy",
+            "inspection"
+          ],
+          "limits_w": [
+            250.0,
+            320.0,
+            320.0,
+            320.0,
+            320.0
+          ]
+        }
+      }
+    },
+    "latest": {
+      "utc": "2026-12-29T17:54:53.307001+00:00",
+      "hosts": {
+        "rig1": {
+          "installed": 4,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 74,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            265.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig2": {
+          "installed": 5,
+          "miners": 5,
+          "retained_miner_ids": 5,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 73,
+          "positive_hashrate": 5,
+          "positive_shares": 5,
+          "thermal_states": [
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "recovering"
+          ],
+          "limits_w": [
+            240.0,
+            255.0,
+            290.0,
+            290.0,
+            320.0
+          ]
+        },
+        "rig3": {
+          "installed": 6,
+          "miners": 6,
+          "retained_miner_ids": 6,
+          "claims": 0,
+          "eligible": 6,
+          "peak_snapshot_c": 78,
+          "positive_hashrate": 6,
+          "positive_shares": 6,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "protecting",
+            "protecting",
+            "protecting",
+            "protecting"
+          ],
+          "limits_w": [
+            252.0,
+            252.0,
+            270.0,
+            310.0,
+            320.0,
+            320.0
+          ]
+        },
+        "rig4": {
+          "installed": 5,
+          "miners": 4,
+          "retained_miner_ids": 4,
+          "claims": 0,
+          "eligible": 4,
+          "peak_snapshot_c": 71,
+          "positive_hashrate": 4,
+          "positive_shares": 4,
+          "thermal_states": [
+            "healthy",
+            "healthy",
+            "healthy",
+            "healthy",
+            "inspection"
+          ],
+          "limits_w": [
+            250.0,
+            320.0,
+            320.0,
+            320.0,
+            320.0
+          ]
+        }
+      }
+    }
+  },
+  "final_orphans": 0,
+  "open_billing": 0,
+  "kernel_events": {
+    "rig1": 0,
+    "rig2": 0,
+    "rig3": 0,
+    "rig4": 0
+  }
+}

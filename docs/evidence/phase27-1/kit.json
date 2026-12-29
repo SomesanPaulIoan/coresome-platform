@@ -1,0 +1,26 @@
+{
+  "sha256": "ff8975998cf0ecba3324c97337d61ae809c07dc3fa1457fa3431b613bbc0ce24",
+  "bytes": 34785985,
+  "files": {
+    "scripts/phase27_1/cuda_probe.py": {
+      "in_trial": "312986d135b9b0b200eb05ec136c5c6379bc5a4a32611778157c52083e1b0589",
+      "in_source": "312986d135b9b0b200eb05ec136c5c6379bc5a4a32611778157c52083e1b0589"
+    },
+    "coresome/creator_inference.py": {
+      "in_trial": "7aa17d6a25b3b750fc2dd7967e57de070f7d17e1b67430c23378c3a1e9e0bd01",
+      "in_source": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193"
+    },
+    "coresome/creator_coefficients.py": {
+      "in_trial": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "in_source": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380"
+    },
+    "coresome/creator_media.py": {
+      "in_trial": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "in_source": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa"
+    },
+    "coresome/creator_timeline.py": {
+      "in_trial": "0f6c5aa52d4e61dfbeaa9c6203549ae57c9aa4e8faa11b77f4f5093e5cca9ba4",
+      "in_source": "0f6c5aa52d4e61dfbeaa9c6203549ae57c9aa4e8faa11b77f4f5093e5cca9ba4"
+    }
+  }
+}

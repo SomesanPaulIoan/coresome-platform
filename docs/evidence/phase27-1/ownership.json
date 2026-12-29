@@ -1,0 +1,19 @@
+{
+  "utc": "2026-12-29T17:39:35.917Z",
+  "production": true,
+  "authenticated": true,
+  "scope": "QA instance detail and metrics",
+  "checks": [
+    {
+      "own": 200,
+      "other": 404,
+      "other_metrics": 404
+    },
+    {
+      "own": 200,
+      "other": 404,
+      "other_metrics": 404
+    }
+  ],
+  "logout": true
+}
