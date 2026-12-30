@@ -623,7 +623,14 @@ function CreativeWorkspaces({ options, busy, user }: {
   </section>;
 }
 
-function ImageHardware({ option, configuration }: { option: Option; configuration: Configuration }) {
+type ImageOffer = { option: Option; configuration: Configuration };
+
+function ImageHardware({ offers }: { offers: ImageOffer[] }) {
+  const [picked, setPicked] = useState("");
+  const ranked = [...offers].sort((a,b) => Number(b.configuration.hardware.available) - Number(a.configuration.hardware.available)
+    || b.configuration.model!.image_workspace!.models.length - a.configuration.model!.image_workspace!.models.length
+    || b.configuration.model!.included_storage_gib - a.configuration.model!.included_storage_gib);
+  const { option, configuration } = ranked.find(row => row.configuration.key === picked) ?? ranked[0];
   const { hardware, model } = configuration;
   const bundle = model!.image_workspace!;
   const params = new URLSearchParams({
@@ -642,11 +649,20 @@ function ImageHardware({ option, configuration }: { option: Option; configuratio
     <strong>{quote ? formatUsd(quote.totals.per_hour_usd, 2) + "/hr" :
       !available ? "At capacity" : lookup.loading ? "Checking rate…" : "Rate unavailable"}</strong>
     <HardwareDetails configuration={configuration} quote={quote} />
+    {ranked.length > 1 && <label>Available packages
+      <select value={configuration.key} onChange={(event) => setPicked(event.target.value)}>
+        {ranked.map(({ configuration: c }) => <option key={c.key} value={c.key}>
+          {c.model!.included_vcpus} vCPU · {c.model!.included_storage_gib} GiB SSD · {c.model!.image_workspace!.models.length} models{c.hardware.available ? "" : " · At capacity"}
+        </option>)}
+      </select>
+    </label>}
     <p>{bundle.models.join(" · ")}</p>
     <p>Generate · Edit from a reference · Layers and masks
       {bundle.features.includes("inpaint") && " · Inpaint"}
       {bundle.features.includes("expand") && " · Expand"}
-      {bundle.features.includes("enhance") && " · Enhance"}</p>
+      {bundle.features.includes("segment") && " · Background removal"}
+      {bundle.features.includes("remove") && " · Object removal"}
+      {bundle.features.includes("enhance") && (bundle.features.includes("ultra") ? " · Neural enlargement up to 8K" : " · Enhance")}</p>
     {quote ? <LinkButton to={reviewUrl(option, configuration) + "&imageStudio=" + encodeURIComponent(bundle.release)}>
       Review {hardwareName(configuration)} <ArrowRight size={16} /></LinkButton>
       : available && <Button variant="secondary" disabled={lookup.loading} onClick={lookup.reload}>Refresh rate</Button>}
@@ -679,6 +695,11 @@ export function AppsCatalogPage({ user }: { user: User | null }) {
       c.hardware.gpu_count === 1 && c.model.gpu_model === c.hardware.gpu_model)
       .map(configuration => ({ option, configuration }))).sort((a,b) =>
         a.configuration.hardware.hourly_usd - b.configuration.hardware.hourly_usd) : [];
+  const imageGroups = new Map<string, ImageOffer[]>();
+  for (const row of imageRows) {
+    const device = row.configuration.hardware.gpu_model;
+    imageGroups.set(device, [...(imageGroups.get(device) ?? []), row]);
+  }
   const visual = shown.filter(o => examples[o.id]);
   const remaining = shown.filter(o => !examples[o.id]);
   const [sort, setSort] = useState<SetupSort>("availability");
@@ -714,8 +735,8 @@ export function AppsCatalogPage({ user }: { user: User | null }) {
       {catalog.ready && category?.id === "video" && !selected &&
         <CreativeWorkspaces user={user} options={options} busy={catalog.loading}/>}
       {imageRows.length > 0 && <section aria-label="Image Studio hardware">
-        <div className="image-hardware-list">{imageRows.map(row =>
-          <ImageHardware key={row.configuration.key} {...row} />)}</div>
+        <div className="image-hardware-list">{Array.from(imageGroups, ([device, offers]) =>
+          <ImageHardware key={device} offers={offers} />)}</div>
         <p>Billing covers all Ready time, including editing. Stop retains the workspace. Terminate deletes it.</p>
         <h2>Individual model workspaces</h2>
       </section>}

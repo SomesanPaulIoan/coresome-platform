@@ -54,7 +54,7 @@ try{
   await input("Long edge in pixels").press("Tab");
   await expect(screen.getByText("Output · 3584 × 3584 px · 12.85 MP")).toBeVisible();
   await click("Export");
-  for(const ext of ["png","jpeg","webp"]){
+  for(const ext of ["png","jpeg","webp","tiff"]){
     if(ext==="webp"&&!await page.evaluate(()=>document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp"))){
       console.log("WebP encode unavailable on "+engine);continue;
     }
@@ -87,5 +87,5 @@ try{
   assert.deepEqual(errors,[]);
   for(const issues of Object.values(audits))assert.deepEqual(issues,[]);
 } catch(e){
-  console.log(errors);await page.screenshot({path:join(out,engine+"-failure.png")});throw e;
+  console.log(errors);await page.screenshot({path:join(out,engine+"-failure.png")}).catch(()=>{});throw e;
 }finally{await driver.close();}

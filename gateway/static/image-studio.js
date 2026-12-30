@@ -1,8 +1,10 @@
-import {canvas, load, render, blob, clamp, point, backdrop, refine, adjustments} from "./image-render.js";
+import {canvas, load, render, blob, tiff, clamp, point, backdrop, refine, adjustments} from "./image-render.js";
 
 const uid = () => crypto.randomUUID().replaceAll("-","");
 const copy = v => structuredClone(v);
 const flux="flux2-klein-4b", xl="sdxl-base-1.0";
+const fixedSteps={"z-image-turbo-bf16":9,"flux2-klein-base-4b":50};
+const jobName=(s,name)=>s.model?name(s.model):s.operation==="segment"?"BiRefNet Lite":s.profile?"Resolve · "+s.profile:"Coresome Detail / Noise";
 const shapes={"1:1":[1024,1024],"4:3":[1024,768],"3:2":[1152,768],"16:9":[1024,576],
   "9:16":[576,1024],"4:5":[768,960],"2:3":[768,1152]};
 const styles={
@@ -400,15 +402,16 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     const model=masked?xl:s.model;
     if(!masked){
       pick(parent,"Model",s.model,meta.models.map(m=>[m.id,m.name+(m.state==="ready"?"":" · unavailable")]),
-        v=>{s.model=v;changed();panel(tool);});
+        v=>{s.model=v;if(fixedSteps[v]){s.width=s.height=1024;s.ratio="1:1";}changed();panel(tool);});
     }else el("strong",parent,"SDXL Base 1.0 · masked editing");
+    const fixed=fixedSteps[model];
     const large=feature("large")&&model===flux&&operation==="generate";
     const modelRow=meta.models.find(m=>m.id===model);
     hint(parent,!modelRow||modelRow.state!=="ready"?"Unavailable here. Choose a mounted model.":
-      (model===flux?"Fast concepts and instruction edits · FP8 · 4 steps":"Photographs and composition control · SDXL")+
+      (fixed?(fixed===9?"Z-Image · photography and type · 9 steps":"Undistilled Klein · 50 steps")+" · 1024 square · generation only":model===flux?"Fast concepts and instruction edits · FP8 · 4 steps":"Photographs and composition control · SDXL")+
       " · "+modelRow.required_vram_gb+" GB minimum");
     if(operation==="generate")pick(parent,"Creative starting point","",["",...Object.keys(styles)],v=>{
-      if(!v)return;const [prompt,ratio]=styles[v];s.prompt=prompt;s.ratio=ratio;[s.width,s.height]=shapes[ratio];changed();panel(tool);
+      if(!v)return;const [prompt,ratio]=styles[v];s.prompt=prompt;s.ratio=fixed?"1:1":ratio;[s.width,s.height]=shapes[s.ratio];changed();panel(tool);
     });
     field(parent,operation==="generate"?"Prompt":"Describe your change",s.prompt,v=>{s.prompt=v;changed();},
       {area:true,live:true,maxLength:2000,placeholder:operation==="generate"?"Describe a subject, setting and light…":"What should change?"});
@@ -423,11 +426,11 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
         hint(parent,"Four sampling steps at each native size. Large canvases can alter the composition.");
       }
       const shape=row(parent);
-      pick(shape,"Aspect ratio",s.ratio,[...Object.keys(shapes),"Custom"],v=>{
+      if(!fixed)pick(shape,"Aspect ratio",s.ratio,[...Object.keys(shapes),"Custom"],v=>{
         s.ratio=v;if(shapes[v])[s.width,s.height]=shapes[v];changed();panel(tool);
       });
       number(shape,"Images",s.count,v=>{s.count=Math.round(v);changed();},1,8);
-      if(s.ratio==="Custom"){
+      if(!fixed&&s.ratio==="Custom"){
         const dims=row(parent);
         for(const [k,name] of [["width","Width"],["height","Height"]])number(dims,name,s[k],v=>{s[k]=v;changed();panel(tool);},512,1536,64);
       }
@@ -439,6 +442,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
         button(parent,"Preserve composition",()=>{s.strength=.32;changed();panel(tool);});
       }
     }
+    if(fixed&&operation==="edit")hint(parent,"Choose Klein 4B or SDXL for a reference edit. Your source and settings are saved.");
     if(!masked&&model===xl)hint(parent,s.steps+" steps · Euler · normal schedule. More steps take longer and may change details.");
     const advanced=el("details",parent);el("summary",advanced,"Advanced settings");
     field(advanced,"Seed",s.seed,v=>{s.seed=v;changed();},{placeholder:"Random",maxLength:10});
@@ -452,12 +456,12 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     const label=({generate:"Generate",edit:"Create variation",inpaint:"Replace selection",expand:"Extend image"})[operation];
     const go=button(parent,label+" · "+(masked?doc.width:s.width)+" × "+(masked?doc.height:s.height),
       b=>submit(operation,b),"primary wide");
-    go.disabled=modelRow?.state!=="ready"||(operation!=="generate"&&!doc.layers.length);
+    go.disabled=!!fixed&&operation!=="generate"||modelRow?.state!=="ready"||(operation!=="generate"&&!doc.layers.length);
     if(!masked){
       hint(parent,large?"Standard sizes plus 1536 × 1024, 1024 × 1536 and larger square presets. Jobs run one at a time.":
         "512–1536 px in steps of 64, up to 1,048,576 pixels. Jobs run one at a time.");
       const prior=savedJobs.filter(j=>j.state==="complete"&&j.settings.model===model&&j.settings.operation===operation&&
-        j.settings.steps===(model===flux?4:s.steps)&&j.settings.width===s.width&&j.settings.height===s.height)
+        j.settings.steps===(fixed|| (model===flux?4:s.steps))&&j.settings.width===s.width&&j.settings.height===s.height)
         .map(j=>j.finished-j.started).sort((a,b)=>a-b);
       if(prior.length>=3){
         const sec=prior[Math.floor(prior.length/2)];
@@ -473,7 +477,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     const project=doc, s=copy(doc.settings),masked=["inpaint","expand"].includes(operation);
     const model=masked?xl:s.model;
     const w=masked?doc.width:s.width,h=masked?doc.height:s.height;
-    if(operation!=="enhance"){
+    if(!["enhance","segment"].includes(operation)){
       if(!(prompt||s.prompt).trim())throw new Error("Write a prompt first.");
       const extended=feature("large")&&model===flux&&operation==="generate"&&
         ["1536x1536","1536x1024","1024x1536","2048x2048"].includes(w+"x"+h);
@@ -497,17 +501,17 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
         request.source=exact?l.src:(await storeCanvas(await render(copy(doc),image))).src;
       }
       if(masked)request.mask=doc.mask;
-      if(operation!=="enhance"){
-        Object.assign(request,{model,width:w,height:h,steps:model===xl?s.steps:4});
+      if(!["enhance","segment"].includes(operation)){
+        Object.assign(request,{model,width:w,height:h,steps:fixedSteps[model]||(model===xl?s.steps:4)});
         if(model===xl)Object.assign(request,{cfg:s.cfg,negative:s.negative,strength:masked?1:s.strength});
       }
       const variants=s.variations.split("\n").map(v=>v.trim()).filter(Boolean);
-      const n=operation==="enhance"||masked?1:Math.max(s.count,variants.length);
+      const n=["enhance","segment"].includes(operation)||masked?1:Math.max(s.count,variants.length);
       if(n>8)throw new Error("Choose up to eight variations.");
       const seed=s.seed===""?crypto.getRandomValues(new Uint32Array(1))[0]:Number(s.seed);
       for(let i=0;i<n;i++){
         if(project!==doc)break;
-        const settings=operation==="enhance"?{}:{prompt:[prompt||s.prompt,variants[i%variants.length]].filter(Boolean).join(" "),seed:(seed+i)>>>0};
+        const settings=["enhance","segment"].includes(operation)?{}:{prompt:[prompt||s.prompt,variants[i%variants.length]].filter(Boolean).join(" "),seed:(seed+i)>>>0};
         await post("jobs",{...request,...settings,id:uid()});
       }
       notify(n+" queued · keep editing");await poll();
@@ -528,6 +532,14 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     });
     film();
   }
+  async function useSelection(a){
+    if(doc.width!==a.width||doc.height!==a.height)throw new Error("Reopen the source at its original dimensions first.");
+    const project=doc,foreground=await image(a.src);
+    if(project!==doc)return;
+    const c=canvas(a.width,a.height),ctx=c.getContext("2d");
+    ctx.fillRect(0,0,c.width,c.height);ctx.globalCompositeOperation="destination-out";ctx.drawImage(foreground,0,0);
+    mask=c;await saveMask();panel("Background");
+  }
   function jobPanel(parent){
     if(!savedJobs.length)hint(parent,"No images queued for this project.");
     if(preview){
@@ -539,12 +551,12 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     }
     for(const job of savedJobs.slice().reverse()){
       const s=job.settings, r=el("div",parent,undefined,"job");
-      el("strong",r,(s.model?modelName(s.model):"Coresome Detail / Noise")+" · "+job.state);
+      el("strong",r,jobName(s,modelName)+" · "+job.state);
       const seconds=job.finished?job.finished-job.started:null;
       if(Number.isFinite(seconds))hint(r,seconds.toFixed(1)+" s"+(rate!=null?" · $"+(rate*seconds/3600).toFixed(5)+" processing equivalent":""));
       hint(r,job.error||s.prompt||s.operation);
       if(job.warning)hint(r,job.warning);
-      if(job.state==="enhancing"&&Number.isInteger(job.inference_percent))
+      if(["enhancing","selecting subject"].includes(job.state)&&Number.isInteger(job.inference_percent))
         hint(r,job.inference_percent===100?"Encoding output…":"Neural inference · "+job.inference_percent+"%");
       if(job.output)hint(r,pixels(job.output.width,job.output.height));
       if(job.output){
@@ -552,7 +564,11 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
         const thumb=el("img",r);thumb.src=url(job.output.src,true);thumb.alt=s.operation+" preview";thumb.loading="lazy";
         if(a){
           const actions=row(r);
-          if(!master(a))button(actions,"Use result",()=>applyResult(a));
+          if(s.operation==="segment"){
+            button(actions,"Refine selection",()=>useSelection(a));
+            button(actions,"Use cutout",()=>applyResult(a));
+          }
+          else if(!master(a))button(actions,"Use result",()=>applyResult(a));
           else button(actions,"Full PNG",()=>download(url(a.src),a.name+".png"));
           button(actions,"Compare",()=>{preview=a;comparison=a.source||doc.original;view="Split";reset();draw();panel(tool);});
           button(actions,"Discard",()=>edit(()=>{doc.assets=doc.assets.filter(v=>v.job!==job.id);film();}));
@@ -576,7 +592,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
       for(const j of savedJobs){
         if(!j.output||(doc.seen||[]).includes(j.id))continue;
         if(doc.assets.length>=256)throw new Error("Project full. Make room for the completed images.");
-        const s=j.settings,a={...j.output,job:j.id,name:(s.model?modelName(s.model):"Enhanced")+" "+(doc.assets.length+1),
+        const s=j.settings,a={...j.output,job:j.id,name:jobName(s,modelName)+" "+(doc.assets.length+1),
           settings:s,seconds:j.finished-j.started,parent:s.source,source:s.source,mask:s.mask,created:j.finished*1000};
         doc.seen=[...(doc.seen||[]).slice(-127),j.id];doc.assets.push(a);
         if(!doc.layers.length){addImage(a,true);draw();}
@@ -585,7 +601,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
       if(stamp!==queueStamp){
         queueStamp=stamp;
         if(tool==="Queue")panel(tool);
-        if(active.length)notify((active[0].settings.model?modelName(active[0].settings.model):"Enhancement")+" · "+
+        if(active.length)notify(jobName(active[0].settings,modelName)+" · "+
             active[0].state+(active[0].inference_percent!=null?" · inference "+active[0].inference_percent+"%":"")+" · "+active.length+" remaining");
         else if(savedJobs.at(-1)?.error)notify(savedJobs.at(-1).error,true);
       }
@@ -666,45 +682,57 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     button(align,"Flip X",()=>set("flipX",!l.flipX));button(align,"Flip Y",()=>set("flipY",!l.flipY));
     button(align,"Center",()=>edit(()=>{l.x=(doc.width-l.w)/2;l.y=(doc.height-l.h)/2;}));
     button(align,"Rotate 90°",()=>set("angle",(l.angle+90)%360));
+    const edges=row(p);
+    for(const [name,key,delta] of [["Left","x",0],["Right","x",doc.width-l.w],["Top","y",0],["Bottom","y",doc.height-l.h]])
+      button(edges,name,()=>set(key,delta));
     button(p,"Adjust light and color",()=>panel("Enhance"),"wide");
   }
   function enhancePanel(p){
     const l=current();
     if(feature("enhance")&&feature("photo")&&doc.layers.length){
       const large=Math.max(doc.width,doc.height),square=doc.width===doc.height;
-      const limit=Math.min(feature("ultra")?8192:4096,large*8);
+      const limit=Math.min(feature("ultra")?8192:4096,large*8,feature("resolve")?Math.max(4096,large*4):8192);
       el("strong",p,"Neural enlargement");
       hint(p,"Source · "+pixels(doc.width,doc.height));
-      if(large<=2048){
-        const settings={edge:large*2,restore:false,intensity:45};
+      if(large<=(feature("resolve")?4096:2048)){
+        const modern=feature("resolve");
+        const settings={edge:Math.min(limit,large*2),restore:false,intensity:modern?90:45};
+        if(modern)settings.profile="preserve";
         const choices=[["2","2×"],["4","4×"],["1","Original size"],
           ["1920","HD"],[square?"2048":"2560","2K"],[square?"4096":"3840","4K"],
           [square?"8192":"7680","8K"]].filter(([k])=>Number(k)<=4?large*Number(k)<=limit:Number(k)>large&&Number(k)<=limit);
-        const method=pick(p,"Method","Preserve",["Preserve","Detail"],v=>{
+        if(modern){
+          const modes=[["preserve","Preserve original"],["product","Product photography"],["portrait","Portrait"],
+            ["landscape","Landscape"],["detail","Maximum detail"],["restore","Restoration"]];
+          pick(p,"Method","preserve",modes,v=>{settings.profile=v;update();});
+        }else pick(p,"Method","Preserve",["Preserve","Detail"],v=>{
           settings.intensity=v==="Preserve"?45:100;
           amount.value=settings.intensity;amount.dispatchEvent(new Event("input"));update();
         });
-        const amount=slider(p,"Strength",45,1,100,v=>{settings.intensity=v;update();},true);
-        hint(p,"Preserve blends in less neural detail. Detail can accentuate grain, skin texture and text edges.");
-        const shape=pick(p,"AI scale","2",[...choices,["custom","Custom long edge"]],v=>{
+        const amount=slider(p,"Strength",settings.intensity,1,100,v=>{settings.intensity=v;update();},true);
+        hint(p,modern?"Resolve uses successive 2× neural passes. Portrait and Restoration reduce noise. Strong settings can emphasize grain. No face replacement.":"Preserve blends in less neural detail. Detail can accentuate grain, skin texture and text edges.");
+        const shape=pick(p,"AI scale",large*2<=limit?"2":"custom",[...choices,["custom","Custom long edge"]],v=>{
           custom.parentElement.hidden=v!=="custom";
           settings.edge=v==="custom"?Number(custom.value):Number(v)<=4?large*Number(v):Number(v);
           update();
         });
         const custom=number(p,"Long edge in pixels",settings.edge,v=>{settings.edge=Math.round(v);update();},large,limit);
-        custom.parentElement.hidden=true;
-        field(p,"Reduce mild noise",false,v=>{settings.restore=v;update();},{type:"checkbox"});
+        custom.parentElement.hidden=shape.value!=="custom";
+        if(modern&&large<1920)hint(p,"8K requires at least a 1920 px source for widescreen or 2048 px for square output.");
+        if(!modern)field(p,"Reduce mild noise",false,v=>{settings.restore=v;update();},{type:"checkbox"});
         const size=el("strong",p),time=el("p",p,"","hint");
-        const go=button(p,"Enhance composition",b=>submit("enhance",b,null,settings),"primary wide");
+        const go=button(p,"Enhance composition",b=>submit("enhance",b,null,modern&&settings.edge===large?
+          {edge:large,restore:true,intensity:settings.intensity}:settings),"primary wide");
         function update(){
           const w=Math.round(doc.width*settings.edge/large),h=Math.round(doc.height*settings.edge/large);
           size.textContent="Output · "+pixels(w,h);
-          go.disabled=settings.edge===large&&!settings.restore;
+          go.disabled=settings.edge<large||settings.edge>limit||settings.edge===large&&(large>2048||!modern&&!settings.restore);
           const previous=savedJobs.filter(j=>j.state==="complete"&&j.settings.operation==="enhance"&&
-            j.settings.edge===settings.edge&&j.settings.restore===settings.restore&&j.settings.intensity===settings.intensity&&
+            j.settings.profile===settings.profile&&j.settings.edge===settings.edge&&j.settings.restore===settings.restore&&j.settings.intensity===settings.intensity&&
             j.settings.source===current()?.src).map(j=>j.finished-j.started).sort((a,b)=>a-b);
           const seconds=previous[Math.floor(previous.length/2)];
-          time.textContent=go.disabled?"Select noise reduction for original size.":settings.edge>4096?
+          time.textContent=go.disabled?"Select noise reduction for original size.":settings.edge===large?
+            "At original size only the Noise model runs.":settings.edge>4096?
             "Review at full size in Queue. Download the original PNG or save the project. Layers remain at source size.":
             "The original stays in Assets.";
           if(previous.length>=2)time.textContent+=" Recent median "+seconds.toFixed(1)+" s"+
@@ -733,10 +761,26 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     if(!l||l.locked){hint(p,"Choose an unlocked layer for manual adjustments.");return;}
     el("h3",p,l.name);
     button(p,"Reset adjustments",()=>edit(()=>l.adjust={}));
+    const curve=el("details",p);el("summary",curve,"Tone curve");
+    const names={curveLow:"Quarter tones",curveMid:"Midtones",curveHigh:"Three-quarter tones"};
+    const trace=el("canvas",curve);
+    trace.width=260;trace.height=116;trace.style.width="100%";trace.setAttribute("aria-label","Current tone curve");
+    function plot(){
+      const ctx=trace.getContext("2d");ctx.clearRect(0,0,260,116);
+      ctx.strokeStyle="#818da9";ctx.beginPath();ctx.moveTo(6,110);ctx.lineTo(254,6);ctx.stroke();
+      ctx.strokeStyle="#4088ff";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(6,110);
+      const points=[0,...Object.keys(names).map(k=>(l.adjust[k]||0)*30/100),0];
+      for(let i=0;i<4;i++){
+        const x=6+62*i,y=110-26*i;
+        ctx.bezierCurveTo(x+62/3,y-26/3-points[i]*104/255,x+124/3,y-52/3-points[i+1]*104/255,x+62,y-26-points[i+1]*104/255);
+      }
+      ctx.stroke();
+    }
+    plot();
     for(const k of adjustments){
-      const input=slider(p,k[0].toUpperCase()+k.slice(1),l.adjust[k]||0,k==="noise"?0:-100,100,v=>{
+      const input=slider(names[k]?curve:p,names[k]||k[0].toUpperCase()+k.slice(1),l.adjust[k]||0,k==="noise"?0:-100,100,v=>{
         if(!input.dataset.started){checkpoint();input.dataset.started="yes";}
-        l.adjust[k]=v;changed();draw();
+        l.adjust[k]=v;if(names[k])plot();changed();draw();
       },true);
       input.onchange=()=>delete input.dataset.started;
     }
@@ -849,8 +893,15 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
       for(const [index,a] of sources.entries()){
         if(cancel)break;
         notify(kind+" · "+(index+1)+" of "+sources.length);
+        if(kind==="AI cutout"){
+          await post("jobs",{id:uid(),project:doc.id,operation:"segment",source:a.src});
+          continue;
+        }
         if(kind==="Enhance"){
-          await post("jobs",{id:uid(),project:doc.id,operation:"enhance",factor:2,restore:false,source:a.src});
+          const edge=2*Math.max(a.width,a.height);
+          if(edge>(feature("ultra")?8192:4096))throw new Error("Choose a smaller input for 2× enlargement.");
+          const target=feature("resolve")?{edge,profile:"preserve",intensity:90}:{factor:2};
+          await post("jobs",{id:uid(),project:doc.id,operation:"enhance",...target,restore:false,source:a.src});
           continue;
         }
         const scale=kind==="Resize"?clamp(Number(size.value),16,4096)/Math.max(a.width,a.height):1;
@@ -865,7 +916,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
       }
       notify(cancel?"Batch stopped":"Batch submitted");panel("Assets");
     };
-    for(const k of ["Resize","Cutout",...(feature("enhance")?["Enhance"]:[])])button(batch,k,()=>run(k));
+    for(const k of ["Resize","Cutout",...(feature("segment")?["AI cutout"]:[]),...(feature("enhance")?["Enhance"]:[])])button(batch,k,()=>run(k));
     button(batch,"Stop batch",()=>cancel=true);
     button(p,"Browse existing workspace files",async b=>{
       b.disabled=true;
@@ -892,11 +943,15 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     const r=row(p);
     button(r,"New project",()=>switchProject(fresh(meta.selected_model_id)));
     button(r,"Save a copy",async()=>{
-      while(saving)await saving;
+      await save();
       const next={...copy(doc),id:uid(),version:0,title:(doc.title+" copy").slice(0,120)};
       const result=await post("projects/save",next);
-      clearTimeout(timer);doc.version=result.version;
-      doc.id=next.id;doc.title=next.title;title.value=doc.title;saved=draft;earlier=[];later=[];panel("Projects");
+      next.version=result.version;await switchProject(next);panel("Projects");
+    });
+    button(p,"Save version",async()=>{
+      await save();
+      const version={...copy(doc),id:uid(),version:0,title:doc.title.slice(0,87)+" · "+new Date().toISOString().slice(0,19).replace("T"," ")+" UTC"};
+      await post("projects/save",version);panel("Projects");notify("Saved a separate editable version.");
     });
     hint(p,"Stop keeps your encrypted workspace on this host. Terminate permanently removes its projects and media. Download your files first.");
     if(feature("portable")){
@@ -930,12 +985,12 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     let format="png", quality=96,transparent=true,width=doc.width,height=doc.height,aspect=true,scope="Composition";
     const name=field(p,"Filename",doc.title,()=>{},{maxLength:100});
     pick(p,"Preset","High quality",["Web optimized","Social media","High quality","Maximum quality","Transparent background"],v=>{
-      format=v==="Web optimized"?(types.length===3?"webp":"jpeg"):v==="Social media"?"jpeg":"png";formats.value=format;
+      format=v==="Web optimized"?(types.some(([id])=>id==="webp")?"webp":"jpeg"):v==="Social media"?"jpeg":"png";formats.value=format;
       quality=v==="Web optimized"?82:v==="Social media"?92:100;q.value=quality;
       width=v==="Social media"?Math.min(doc.width,1080):doc.width;height=Math.round(doc.height*width/doc.width);
       w.value=width;h.value=height;alpha.checked=transparent=format!=="jpeg";sync();
     });
-    const types=[["png","PNG"],["jpeg","JPEG"]];
+    const types=[["png","PNG"],["jpeg","JPEG"],["tiff","TIFF · 8-bit lossless"]];
     if(canvas(1,1).toDataURL("image/webp").startsWith("data:image/webp"))types.push(["webp","WebP"]);
     const formats=pick(p,"Format",format,types,v=>{format=v;sync();});
     pick(p,"Include",scope,["Composition","Selected layer"],v=>scope=v);
@@ -945,7 +1000,10 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     field(p,"Lock aspect ratio",true,v=>aspect=v,{type:"checkbox"});
     const alpha=field(p,"Keep transparency",true,v=>transparent=v,{type:"checkbox"});
     const q=slider(p,"Quality",quality,1,100,v=>quality=v);
-    function sync(){q.parentElement.hidden=format==="png";alpha.parentElement.hidden=format==="jpeg";q.dispatchEvent(new Event("input"));}
+    const summary=hint(p,"");
+    function describe(){summary.textContent=pixels(width,height)+(format==="tiff"?" · "+(width*height*(transparent?4:3)/1048576).toFixed(1)+" MiB":"");}
+    for(const input of [w,h,alpha])input.addEventListener("change",describe);
+    function sync(){describe();q.parentElement.hidden=["png","tiff"].includes(format);alpha.parentElement.hidden=format==="jpeg";q.dispatchEvent(new Event("input"));}
     sync();
     hint(p,"Exports use original assets, browser sRGB and no source metadata. Opaque areas behind transparent pixels are white.");
     button(p,"Download image",async b=>{
@@ -956,10 +1014,10 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
         const c=await render(copy(doc),image,{only:scope==="Selected layer"?selected:null,
           background:format==="jpeg"||!transparent?"#ffffff":null});
         const out=canvas(width,height),ctx=out.getContext("2d");ctx.imageSmoothingQuality="high";ctx.drawImage(c,0,0,width,height);
-        const data=await blob(out,"image/"+format,quality/100);
+        const data=format==="tiff"?tiff(out,transparent):await blob(out,"image/"+format,quality/100);
         const href=URL.createObjectURL(data);
         try{
-          const decoded=await load(href);
+          const decoded=format==="tiff"?out:await load(href);
           if(decoded.width!==width||decoded.height!==height)throw new Error("Export dimensions changed.");
           download(href,(name.value.replace(/[^\w .-]/g,"_").trim()||"image")+"."+format);
           notify("Exported "+width+" × "+height+" · "+format.toUpperCase());
@@ -993,9 +1051,19 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
       if(feature("inpaint"))generation(p,"inpaint");
     }
     if(name==="Background"){
-      hint(p,"Select a connected studio backdrop by matching the four corners. Refine glass, hair and complex edges by hand.");
+      if(feature("segment")){
+        button(p,"Remove background",b=>submit("segment",b),"primary wide").disabled=!doc.layers.length;
+        hint(p,"Find the main subject with BiRefNet Lite. Review the cutout in Queue. Check wisps, glass and shadows against your new background.");
+        const last=doc.assets.findLast(a=>a.settings?.operation==="segment");
+        if(last){
+          const group=row(p);
+          button(group,"Refine last selection",()=>useSelection(last));
+          button(group,"Use cutout",()=>applyResult(last));
+        }
+      }
+      hint(p,"For plain backdrops, select colors connected to the corners. Pink marks the area to remove.");
       slider(p,"Color tolerance",tolerance,1,150,v=>tolerance=v);
-      button(p,"Select background",async()=>{mask=backdrop(await render(copy(doc),image),tolerance);await saveMask();},"primary wide");
+      button(p,"Select background",async()=>{mask=backdrop(await render(copy(doc),image),tolerance);await saveMask();},feature("segment")?"wide":"primary wide");
       masks(p);
       const color=field(p,"Backdrop color","#ffffff",()=>{},{type:"color"});
       button(p,"Add solid backdrop",()=>edit(()=>doc.layers.unshift(layer("shape","Backdrop",doc.width,doc.height,
@@ -1042,7 +1110,11 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
       const response=await fetch(base+"/creator-budget",{credentials:"same-origin",cache:"no-store"});
       if(!response.ok)return;
       const data=await response.json();rate=data.instance_hourly_usd;
-      if(Number.isFinite(rate))budget.textContent="$"+rate.toFixed(2)+"/h · Ready includes editing and idle time";
+      if(Number.isFinite(rate)){
+        const elapsed=Number.isFinite(data.ready_seconds)?Math.floor(data.ready_seconds/60)+" min · ":"";
+        budget.textContent="$"+rate.toFixed(2)+"/h · Ready "+elapsed+"Editing and idle time count";
+        budget.title=Number.isFinite(data.ready_estimate_usd)?"Current Ready estimate $"+data.ready_estimate_usd.toFixed(5):"";
+      }
     }catch{budget.textContent="Ready time is billed. Check Usage for your rate.";}
   }
   await action(poll);void billing();

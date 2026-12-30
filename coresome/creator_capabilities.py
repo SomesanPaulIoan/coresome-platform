@@ -526,13 +526,21 @@ def studio_comparison(package, ready, granted):
             **({"editor": EDITOR_RELEASE} if granted else {})}
 
 
-IMAGE_RELEASE = "image-28.1"
+IMAGE_RELEASE = "image-28.2"
+IMAGE_PREVIOUS = "image-28.1"
 IMAGE_PRIMARY = "comfyui-image-flux2-klein-4b"
 IMAGE_PINS = {
     "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
     "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b",
 }
+IMAGE_ADDITIONS = {
+    "segment": ("birefnet-lite","2ae66b9b0d60c56f52edeb37328a1fa5e425bfcc"),
+    "zimage": ("z-image-turbo-bf16","6fc90a3b1b653e935a0d175e260736de25b84df5"),
+    "base": ("flux2-klein-base-4b","a3b4f4849157f664bdbc776fd7453c2783562f4d"),
+}
 IMAGE_DEVICES = {
+    ("rig2", "NVIDIA GeForce RTX 4090"): WAN_IMAGE,
+    ("rig4", "NVIDIA GeForce RTX 5080"): CLASSIC_CREATIVE_IMAGE,
     ("rig1", "NVIDIA GeForce RTX 4080"): WAN_IMAGE,
     ("rig1", "NVIDIA GeForce RTX 4080 SUPER"): WAN_IMAGE,
     ("rig3", "NVIDIA GeForce RTX 5080"): CLASSIC_CREATIVE_IMAGE,
@@ -550,7 +558,7 @@ def _image_scope(host, model, contract):
 def image_access(config, user_id):
     import time
     policy = config.get("image_studio")
-    if not isinstance(policy, dict) or policy.get("release") != IMAGE_RELEASE or not user_id:
+    if not isinstance(policy, dict) or policy.get("release") not in (IMAGE_RELEASE,IMAGE_PREVIOUS) or not user_id:
         return False
     accounts = policy.get("allow_account_ids")
     if not isinstance(accounts, list) or user_id not in accounts:
@@ -566,33 +574,77 @@ def image_contract(config, user_id, host, model, count, contract):
     if not image_access(config, user_id):
         return contract
     if (count != 1 or not profile_enabled(policy, user_id, host, model, count)
-            or policy.get("release") != IMAGE_RELEASE or not _image_scope(host, model, contract)
+            or policy.get("release") not in (IMAGE_RELEASE,IMAGE_PREVIOUS) or not _image_scope(host, model, contract)
             or contract.get("gpu_model") not in policy.get("devices", [])
             or contract.get("cache_revisions") != {"flux2-klein-4b-fp8": IMAGE_PINS["flux2-klein-4b-fp8"]}):
         return contract
-    features = [s for s in ("inpaint", "remove", "expand", "enhance", "large", "photo", "ultra") if s in policy.get("features", [])]
-    # The first installed Rig 1 helper has a separate, smaller operation set.
-    if host!="rig3" and "large" in features:
-        features.remove("large")
-    if host!="rig3" or "enhance" not in features or "photo" not in features:
-        features=[s for s in features if s not in ("photo","ultra")]
+    legacy=policy["release"]==IMAGE_PREVIOUS or "qualified" not in policy
+    if legacy and host not in ("rig1","rig3"):
+        return contract
+    requested=policy.get("features",[])
+    if "qualified" in policy:
+        # Never reuse a host's trial results on a similar board.
+        rows=policy["qualified"]
+        key=host+"/"+contract["gpu_model"]
+        if not isinstance(rows,dict) or not isinstance(rows.get(key),list):
+            return contract
+        requested=[s for s in requested if s in rows[key]]
+    features=_image_features(host,requested,legacy)
     portable = config.get("creator_portability") or {}
     if portable.get("enabled") is True and policy.get("signed_projects") is True:
         features.append("portable")
-    return {**contract, "image_studio": IMAGE_RELEASE, "image_features": features,
-            "cache_revisions": dict(IMAGE_PINS)}
+    return {**contract, "image_studio": policy["release"], "image_features": features,
+            "cache_revisions": _image_pins(features)}
+
+
+def _image_pins(features):
+    return {**IMAGE_PINS,**dict(item for name,item in IMAGE_ADDITIONS.items() if name in features)}
+
+
+def _image_features(host, requested, legacy):
+    allowed=["inpaint","remove","expand","enhance"]
+    if not legacy or host=="rig3":
+        allowed.append("large")
+        if "enhance" in requested:
+            allowed.append("photo")
+            if "photo" in requested:
+                if not legacy:
+                    allowed.append("resolve")
+                if legacy or "resolve" in requested:
+                    allowed.append("ultra")
+    if not legacy:
+        allowed.append("segment")
+        if host in ("rig2","rig3","rig4"):
+            allowed.extend(("zimage","base"))
+    result=[s for s in allowed if s in requested]
+    if host in ("rig3","rig4") and ("zimage" in result or "base" in result):
+        result.append("compact")
+    return result
 
 
 def image_runtime_config(host, spec):
     contract = spec.get("template_qualification") or {}
-    mounts = {m["cache_id"]:m.get("revision") for m in spec.get("model_cache_mounts") or ()}
-    if (contract.get("image_studio") != IMAGE_RELEASE or not _image_scope(host, spec.get("model_id"), contract)
+    release=contract.get("image_studio")
+    legacy=release==IMAGE_PREVIOUS
+    if release not in (IMAGE_RELEASE,IMAGE_PREVIOUS) or legacy and host not in ("rig1","rig3"):
+        return {}
+    requested=contract.get("image_features",[])
+    if not isinstance(requested,list) or not all(isinstance(s,str) for s in requested):
+        return {}
+    features=_image_features(host,requested,legacy)
+    if "portable" in requested:
+        features.append("portable")
+    if set(features)!=set(requested) or len(features)!=len(requested):
+        return {}
+    entries=spec.get("model_cache_mounts") or ()
+    mounts={m["cache_id"]:m.get("revision") for m in entries}
+    if (not _image_scope(host, spec.get("model_id"), contract)
             or spec.get("image_id") != contract["image_digest"] or len(spec.get("gpu_uuids") or []) != 1
-            or mounts != IMAGE_PINS or contract.get("cache_revisions") != mounts
-            or int(spec.get("memory_mb") or 0) < 16384
+            or len(mounts)!=len(entries) or mounts != _image_pins(features) or contract.get("cache_revisions") != mounts
+            or int(spec.get("memory_mb") or 0) < (20480 if host=="rig2" else 16384)
             or int(spec.get("vcpus") or 0) < int(contract.get("min_vcpus") or 1)):
         return {}
-    return {"image_studio": IMAGE_RELEASE, "image_models": ["flux2-klein-4b", "sdxl-base-1.0"],
-            "image_device": contract["gpu_model"],
-            "image_features": [s for s in ("inpaint", "remove", "expand", "enhance", "large", "photo", "ultra", "portable")
-                               if s in contract.get("image_features", []) and (host=="rig3" or s not in ("large","photo","ultra"))]}
+    models=["flux2-klein-4b", "sdxl-base-1.0"]
+    models.extend(IMAGE_ADDITIONS[name][0] for name in ("zimage","base") if name in features)
+    return {"image_studio":release,"image_models":models,"image_device":contract["gpu_model"],
+            "image_features":features}

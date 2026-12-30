@@ -63,13 +63,13 @@ if __name__=="__main__":
                 try:
                     subprocess.run(["node","web/e2e/phase28-editor.mjs",str(server.server_port),str(args.output.resolve()),
                                     str(args.source.resolve()),browser],check=True,cwd=ROOT)
-                    for ext in ("png","jpeg","webp"):
+                    for ext in ("png","jpeg","webp","tiff"):
                         if ext=="webp" and browser=="webkit" and not (args.output/(browser+"."+ext)).exists():
                             continue
                         with Image.open(args.output/(browser+"."+ext)) as im:
                             im.load()
                             assert im.size==(1024,1024) and im.format==ext.upper()
-                            if ext=="png":
+                            if ext in ("png","tiff"):
                                 assert im.getpixel((0,0))[3]==0 and im.getpixel((500,500))[3]>200
                     store=app._images()
                     doc=store.project(store.list_projects()[0]["id"])

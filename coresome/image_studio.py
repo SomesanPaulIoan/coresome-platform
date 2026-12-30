@@ -16,12 +16,13 @@ import uuid
 from pathlib import Path
 
 if __package__:
-    from . import creator_media as media, creator_portability as portable
+    from . import creator_media as media, creator_portability as portable, creator_image_models as extra
 else:
     if __name__ == "__main__":
         sys.path.insert(0, str(Path(__file__).resolve().parent))
     import creator_media as media
     import creator_portability as portable
+    import creator_image_models as extra
 
 FLUX = "flux2-klein-4b"
 SDXL = "sdxl-base-1.0"
@@ -35,7 +36,7 @@ MAX_ASSET = 68 * 1024**2
 MAX_MASTER = 268 * 1024**2
 MAX_PROJECT = 512 * 1024
 ADJUST = {"brightness", "exposure", "contrast", "saturation", "temperature", "tint", "vibrance",
-          "highlights", "shadows", "whites", "blacks", "sharpness", "gamma", "vignette", "noise"}
+          "highlights", "shadows", "whites", "blacks", "sharpness", "gamma", "vignette", "noise", "curveLow", "curveMid", "curveHigh"}
 BLENDS = {"source-over", "multiply", "screen", "overlay", "soft-light", "darken", "lighten", "difference"}
 
 
@@ -245,23 +246,53 @@ def background_seed(source, mask):
     return base.convert("RGB")
 
 
-def finish_mask(source, generated, mask, area=None):
+def edge_match(original, prediction, mask, radius=18):
+    """Match the visible border's low frequencies inside a repair without transferring the defect."""
+    from PIL import Image, ImageChops, ImageFilter, ImageOps
+    alpha=mask.getchannel("A")
+    # Estimate the color correction exclusively outside the removed area.
+    delta=ImageChops.subtract(original.convert("RGB"),prediction.convert("RGB"),2,128)
+    delta.putalpha(ImageOps.invert(alpha))
+    smooth=delta.convert("RGBa").filter(ImageFilter.GaussianBlur(radius)).convert("RGBA")
+    weight=smooth.getchannel("A").point(lambda x:min(255,6*x))
+    neutral=Image.new("RGB",original.size,(128,128,128))
+    bias=Image.composite(smooth.convert("RGB"),neutral,weight)
+    corrected=prediction.convert("RGB")
+    for _ in range(2):
+        corrected=ImageChops.add(corrected,bias,1,-128)
+    return corrected.convert("RGBA")
+
+
+def finish_mask(source, generated, mask, area=None, *, remove=False):
     """Blend just inside the selection. Pixels of the protected region stay byte-identical."""
     from PIL import Image, ImageFilter, ImageChops
     if area is not None:
         result = source.copy()
         x,y,r,b = area
-        result.paste(generated.resize((r-x,b-y),Image.Resampling.LANCZOS), (x,y))
+        patch=generated.resize((r-x,b-y),Image.Resampling.LANCZOS)
+        if remove:
+            patch=edge_match(source.crop(area),patch,mask.crop(area))
+        result.paste(patch, (x,y))
         prior = source
         radius = 3
     else:
-        result = generated
+        result = edge_match(source,generated,mask,24)
         prior = extended_input(source, mask).convert("RGBA")
         radius = 9
     alpha = mask.getchannel("A")
     inner = alpha.filter(ImageFilter.GaussianBlur(radius)).point(lambda n: max(0, 2*n-255))
     if area is None:
-        result = Image.composite(result,prior,inner)
+        # Blend a longer transition for color than for detail. Keep native
+        # texture close to the seam without mirroring entire objects.
+        band=alpha.filter(ImageFilter.GaussianBlur(24)).point(lambda n:max(0,2*n-255))
+        blur=ImageFilter.GaussianBlur(8)
+        low=Image.composite(result.filter(blur),prior.filter(blur),band)
+        detail=Image.composite(result,prior,inner)
+        residual=ImageChops.subtract(detail.convert("RGB"),detail.filter(blur).convert("RGB"),2,128)
+        result=low.convert("RGB")
+        for _ in range(2):
+            result=ImageChops.add(result,residual,1,-128)
+        result=result.convert("RGBA")
         return composite(source,result,mask)
     soft = mask.copy()
     soft.putalpha(ImageChops.darker(alpha,inner) if alpha.getextrema()[1]==255 else alpha)
@@ -531,29 +562,48 @@ class Store:
         project = key(data.get("project"))
         self.project(project)
         operation = data.get("operation")
-        require(operation in ("generate", "edit", "inpaint", "expand", "enhance"), "Unsupported image operation.")
-        if operation in ("inpaint", "expand", "enhance"):
+        require(operation in ("generate", "edit", "inpaint", "expand", "enhance", "segment"), "Unsupported image operation.")
+        if operation in ("inpaint", "expand", "enhance", "segment"):
             require(operation in self.features, "This operation is unavailable on this rental.")
         body = dict(operation=operation, project=project)
         if operation != "generate":
             body["source"] = key(data.get("source"), 64)
         if operation in ("inpaint", "expand"):
             body["mask"] = key(data.get("mask"), 64)
+        if operation == "segment":
+            return body
         if operation == "enhance":
             if "edge" in data:
                 require("photo" in self.features and "factor" not in data and type(data.get("restore")) is bool,
                         "The selected enhancement method is unavailable.")
                 edge=scalar(data["edge"],16,8192 if "ultra" in self.features else 4096,integer=True)
                 intensity=scalar(data.get("intensity",45),1,100,integer=True)
+                if "profile" in data:
+                    require("resolve" in self.features and data["profile"] in
+                            ("preserve","product","landscape","portrait","restore","detail"),
+                            "This enhancement profile is not available.")
+                    require(data["restore"] is False, "Choose Restoration for noise reduction.")
+                    body["profile"]=data["profile"]
+                elif edge>4096 and "resolve" in self.features:
+                    raise ValueError("Choose Resolve for outputs above 4096 pixels.")
                 return dict(body, edge=edge, intensity=intensity, restore=data["restore"])
             require(type(data.get("restore")) is bool and type(data.get("factor")) is int and data["factor"] in (1,2,4))
             require(data["restore"] or data["factor"] > 1)
             return dict(body, factor=data["factor"], restore=data["restore"])
         model = data.get("model")
-        require(model in self.models and model in PINS, "This model is unavailable on this rental.")
+        require(model in self.models and (model in PINS or model in extra.PINS), "This model is unavailable on this rental.")
         prompt = string(data.get("prompt"), 2000).strip()
         require(prompt, "Describe the image or change first.")
         dims = (data.get("width"),data.get("height"))
+        if model in extra.PINS:
+            steps=9 if model==extra.ZIMAGE else 50
+            require(operation=="generate" and dims==(1024,1024)
+                    and all(type(n) is int for n in dims)
+                    and not set(data).intersection(("negative","cfg","strength")),
+                    "Choose 1024 × 1024 text generation for this model.")
+            return dict(body, model=model, prompt=prompt, width=1024, height=1024,
+                        seed=scalar(data.get("seed"),0,2**32-1,integer=True),
+                        steps=scalar(data.get("steps"),steps,steps,integer=True))
         if model==FLUX and operation=="generate" and "large" in self.features and dims in NATIVE_KLEIN:
             w,h=(scalar(n,1024,2048,integer=True) for n in dims)
         else:
@@ -654,7 +704,28 @@ class Store:
         self.call("/free", {"unload_models": True, "free_memory": True})
         self.resident = None
 
+    def model_ready(self, model):
+        try:
+            if model not in self.models or model not in extra.PINS:
+                return False
+            if self.runtime._comfy_model_state(FLUX).get("source")!="shared-cache":
+                return False
+            # The first queued job hashes the checkpoints. Do not block a metadata
+            # request behind a multi-gigabyte disk read.
+            return bool(extra.links(self.runtime,model))
+        except (OSError,ValueError):
+            return False
+
+    def verify_subject(self):
+        path=self.runtime.MODEL_CACHE_ROOT/"birefnet-lite/segmentation/model.safetensors"
+        require(path.resolve()==path and path.is_file() and os.statvfs(path).f_flag & os.ST_RDONLY,
+                "The verified subject selection cache is not mounted.")
+
     def verify(self, model):
+        if model in extra.PINS:
+            self.verify(FLUX)
+            extra.links(self.runtime,model,self.verified)
+            return
         app = self.runtime
         files = app._comfy_shared_files(model)
         pins = app.COMFY_MODELS[model]["files"]
@@ -675,22 +746,34 @@ class Store:
         mask = self.image(s["mask"]) if "mask" in s else None
         if job.get("cancel"):
             raise InterruptedError
-        if op == "enhance":
+        if op in ("enhance","segment"):
             edge=s.get("edge")
+            mode=s.get("profile","legacy")
+            target=source.size
+            if op=="segment":
+                mode="segment"
+                self.verify_subject()
+            elif mode!="legacy":
+                require(edge is not None and edge>max(source.size), "Choose a larger output for Resolve.")
             if edge is not None:
-                target=neural_size(source.size,edge)
+                if mode=="legacy":
+                    target=neural_size(source.size,edge)
+                else:
+                    require(edge<=max(source.size)*8 and (edge<=4096 or edge<=max(source.size)*4),
+                            "Choose an original at least a quarter of the target size for large masters.")
+                    target=tuple(round(n*edge/max(source.size)) for n in source.size)
                 require(edge>max(source.size) or s["restore"], "Choose a larger size or reduce noise.")
                 require(shutil.disk_usage(self.root).free > target[0]*target[1]*12+2**26,
                         "Free space for the enhanced file and its temporary copy.")
             self.unload(job)
-            job["state"] = "enhancing"
+            job["state"] = "selecting subject" if op=="segment" else "enhancing"
             # One isolated process releases CUDA allocations on completion or cancellation.
             with tempfile.TemporaryDirectory(dir=self.root) as tmp:
                 stage = Path(tmp)
                 (stage/"source.png").write_bytes(png(source))
                 with subprocess.Popen([sys.executable, "-I", str(Path(__file__).resolve()), tmp,
-                                       str(s.get("factor",0)),str(int(s["restore"])),str(edge or 0),
-                                       str(s.get("intensity",100))], stdout=subprocess.PIPE,
+                                       str(s.get("factor",0)),str(int(s.get("restore",False))),str(edge or 0),
+                                       str(s.get("intensity",100)),mode], stdout=subprocess.PIPE,
                                       stderr=subprocess.DEVNULL) as child:
                     os.set_blocking(child.stdout.fileno(),False)
                     try:
@@ -707,11 +790,12 @@ class Store:
                     finally:
                         if child.poll() is None:
                             child.kill()
-                require(child.returncode == 0, "Enhancement failed. Try a smaller image.")
+                require(child.returncode == 0, "Subject selection failed. Try a manual mask." if op=="segment" else
+                        "Enhancement failed. Try a smaller image.")
                 with media.open_owned(stage, "result.png") as f:
                     master=bool(edge and edge>4096)
                     output=decode(f.read((MAX_MASTER if master else MAX_ASSET)+1),master=master)
-                    require(output.size == (target if edge else tuple(n*s["factor"] for n in source.size)),
+                    require(output.size == (target if edge or op=="segment" else tuple(n*s["factor"] for n in source.size)),
                             "The enhancement output dimensions changed.")
                     return self.save_image(output,master=master)
         model = s["model"]
@@ -739,7 +823,7 @@ class Store:
                     require(source.size == mask.size == (s["width"],s["height"]) and mask.getchannel("A").getbbox(),
                             "Paint a mask on a matching native canvas first.")
                 if op == "expand":
-                    params["denoise"] = .94
+                    params["denoise"] = .76
                     params["image_name"] = stage(extended_input(source, mask))
                     from PIL import ImageFilter
                     engine_mask = mask.copy()
@@ -748,11 +832,14 @@ class Store:
                     patch,engine_mask,area = localized_input(source,mask)
                     if s.get("remove"):
                         patch = background_seed(patch,engine_mask)
-                        params["denoise"] = .34
+                        params["denoise"] = .46
                     params["image_name"] = stage(patch)
                 else:
                     params["image_name"] = stage(source.convert("RGB"))
-            if s["width"]*s["height"]>1024**2:
+            if model in extra.PINS:
+                graph=extra.graph(app,model,s["width"],s["height"],s["prompt"],s["seed"],
+                                  compact="compact" in self.features)
+            elif s["width"]*s["height"]>1024**2:
                 require("large" in self.features and op=="generate" and model==FLUX and
                         (s["width"],s["height"]) in NATIVE_KLEIN)
                 # Reuse the reviewed fixed graph, including its exact model files.
@@ -808,7 +895,7 @@ class Store:
                         generated = decode(stream.read(MAX_ASSET+1))
                     require(generated.size == (s["width"],s["height"]))
                     self.resident = model
-                    result = self.save_image(finish_mask(source, generated, mask, area) if mask else generated)
+                    result = self.save_image(finish_mask(source, generated, mask, area, remove=s.get("remove",False)) if mask else generated)
                     # Only this job's private intermediary. The canonical output is immutable.
                     remove_owned(directory, filename, identity)
                     return result
@@ -974,10 +1061,23 @@ if __name__ == "__main__":
     with media.open_owned(root, "source.png") as stream:
         source=decode(stream.read(MAX_ASSET+1))
         restore=bool(int(sys.argv[3]))
-        if len(sys.argv)>4 and int(sys.argv[4]):
+        mode=sys.argv[6] if len(sys.argv)>6 else "legacy"
+        if mode=="segment":
+            import creator_subject as subject
+            from PIL import ImageChops
+            path=Path(os.environ.get("CORESOME_MODEL_CACHE_ROOT","/opt/coresome/models"))/subject.CACHE/subject.FILE
+            require(os.statvfs(path).f_flag & os.ST_RDONLY and path.resolve()==path)
+            matte=subject.subject(source,subject.load(path,"cuda"),lambda n:os.write(1,bytes([n])))
+            result=source.copy()
+            result.putalpha(ImageChops.multiply(matte,source.getchannel("A")))
+        elif len(sys.argv)>4 and int(sys.argv[4]):
             def report(done,total):
                 os.write(1,bytes([done*100//total]))
-            result,_=tiled_enhance(source,int(sys.argv[4]),restore,int(sys.argv[5]),progress=report)
+            if mode=="legacy":
+                result,_=tiled_enhance(source,int(sys.argv[4]),restore,int(sys.argv[5]),progress=report)
+            else:
+                import creator_resolve
+                result,_=creator_resolve.resolve(source,int(sys.argv[4]),mode,int(sys.argv[5]),progress=report)
         else:
             result,_=enhance(source,int(sys.argv[2]),restore)
     with (root/"result.png").open("xb") as stream:

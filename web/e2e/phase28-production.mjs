@@ -10,8 +10,8 @@ import assert from "node:assert/strict";
 const [, , directory,gpu,mode,reference]=process.argv;
 const video=gpu==="4090"&&mode==="--attended-internal-qa"&&reference;
 if(reference)assert(video&&reference.endsWith(".png"));
-const out=resolve(directory), site="https://coresome.eu",label="image28-"+randomUUID().slice(0,12);
-const rate=video?.35:{"4080":.18,"4080 SUPER":.20,"5080":.27}[gpu];
+const out=resolve(directory), site="https://coresome.eu",label="image281-"+randomUUID().slice(0,12);
+const rate=video?.35:{"4080":.18,"4080 SUPER":.20,"5080":.27,"4090":.35}[gpu];
 assert(rate&&["--review","--attended-internal-qa"].includes(mode));
 const address=process.env.CORESOME_CHROME_HOST_RESOLVER;
 assert(!address||/^\d{1,3}(\.\d{1,3}){3}$/.test(address));
@@ -307,6 +307,10 @@ try{
   receipt("hardware");
   const choice=page.locator(".image-hardware").filter({has:page.getByRole("heading",{name:"1 × RTX "+gpu,exact:true})});
   await expect(choice).toBeVisible({timeout:50000});
+  if(process.env.IMAGE_STUDIO_PACKAGE){
+    assert(gpu==="5080"&&/^[01]$/.test(process.env.IMAGE_STUDIO_PACKAGE));
+    await choice.getByLabel("Available packages").selectOption({index:Number(process.env.IMAGE_STUDIO_PACKAGE)});
+  }
   await expect(choice.getByRole("link",{name:/Review/})).toBeVisible({timeout:50000});
   await page.locator(".image-hardware-list").screenshot({path:safe("hardware.png")});
   const signed=page.waitForResponse(r=>r.url().includes("/api/v1/public/pricing/quote?")&&r.request().method()==="GET");
@@ -329,7 +333,7 @@ try{
     const deployed=page.waitForResponse(r=>r.url()===site+"/api/v1/instances"&&r.request().method()==="POST");
     submitted=true;await start.click();
     const res=await deployed,body=res.request().postDataJSON();
-    assert(body.expected_quote_signature===q.quote_signature&&body.name===label&&body.image_studio_release==="image-28.1");
+    assert(body.expected_quote_signature===q.quote_signature&&body.name===label&&body.image_studio_release==="image-28.2");
     assert.equal(body.model_id,"comfyui-image-flux2-klein-4b");
     report.decision=res.status();
     if(!res.ok()){report.code=(await res.json()).code;throw new Error("Launch declined")}

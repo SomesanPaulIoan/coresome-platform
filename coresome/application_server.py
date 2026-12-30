@@ -730,7 +730,7 @@ IMAGES = None
 def _image_enabled():
     return (_kind() == "comfyui" and _comfy_profile() == "image"
             and os.environ.get("CORESOME_SELECTED_MODEL_ID") == creator_capabilities.IMAGE_PRIMARY
-            and _application_config().get("image_studio") == creator_capabilities.IMAGE_RELEASE)
+            and _application_config().get("image_studio") in (creator_capabilities.IMAGE_RELEASE, creator_capabilities.IMAGE_PREVIOUS))
 
 
 def _images():
@@ -1850,6 +1850,12 @@ def _meta() -> dict[str, Any]:
             studio = _images()
             models = []
             for model in studio.models:
+                if model in ("z-image-turbo-bf16","flux2-klein-base-4b"):
+                    available=studio.model_ready(model)
+                    models.append(dict(id=model,name="Z-Image Turbo" if model=="z-image-turbo-bf16" else "FLUX.2 Klein Base",
+                                       state="ready" if available else "unavailable",required_vram_gb=16,
+                                       workflows=["text_to_image"]))
+                    continue
                 manifest = COMFY_MODELS[model]
                 state = _comfy_model_state(model)
                 available = state.get("source") == "shared-cache" and state.get("state") == "ready"

@@ -4636,7 +4636,9 @@ class CommercialService:
                     for k, rev in image_grant["cache_revisions"].items()
                 ):
                     image_bundle = dict(release=image_grant["image_studio"], features=image_grant["image_features"],
-                                        models=["FLUX.2 Klein 4B", "SDXL Base 1.0"])
+                                        models=["FLUX.2 Klein 4B", "SDXL Base 1.0"] + [
+                                            title for flag,title in (("zimage","Z-Image Turbo"),("base","Klein Base 4B"))
+                                            if flag in image_grant["image_features"]])
             if studio_user and config["template_id"] == "comfyui-video":
                 grant = editor_contract(self.config, studio_user, config["host_id"], model["id"], count,
                                         structural_decision.contract(dict(template)))

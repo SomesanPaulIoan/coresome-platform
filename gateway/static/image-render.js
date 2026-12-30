@@ -31,12 +31,19 @@ export function point(layer, x, y) {
           layer.h/2 + (dx*Math.sin(a)+dy*Math.cos(a))*(layer.flipY?-1:1)];
 }
 export const adjustments = ["exposure","brightness","contrast","saturation","vibrance","temperature","tint",
-  "highlights","shadows","whites","blacks","gamma","sharpness","noise","vignette"];
+  "highlights","shadows","whites","blacks","gamma","sharpness","noise","vignette","curveLow","curveMid","curveHigh"];
 async function adjust(ctx, w, h, settings) {
   if (!settings || !adjustments.some(k => settings[k])) return;
   const values = adjustments.map(k => (settings[k] || 0)/100);
-  const [exp,bright,con,sat,vib,temp,tint,high,low,white,black,gamma,sharp,noise,vignette] = values;
+  const [exp,bright,con,sat,vib,temp,tint,high,low,white,black,gamma,sharp,noise,vignette,toe,mid,shoulder] = values;
   const gain = 2 ** (2*exp), power = 2 ** -gamma, contrast = 2 ** (con*2);
+  // Three interior tone anchors, fixed black/white endpoints, smooth cubic interpolation.
+  const tone=new Float32Array(256);
+  const knots=[0,toe*30,mid*30,shoulder*30,0];
+  for(let n=0;n<256;n++){
+    const u=n*4/255,i=Math.min(3,Math.floor(u)),f=u-i;
+    tone[n]=knots[i]+(knots[i+1]-knots[i])*f*f*(3-2*f);
+  }
   const source = ctx.getImageData(0,0,w,h), p = source.data;
   const dest = ctx.createImageData(w,h), out = dest.data;
   for (let y=0; y<h; y++) {
@@ -48,7 +55,7 @@ async function adjust(ctx, w, h, settings) {
       const t = l/255;
       const saturation = 1+sat+vib*(1-(Math.max(r,g,b)-Math.min(r,g,b))/255);
       const radial = ((2*x/w-1)**2 + (2*y/h-1)**2)/2;
-      const bias = 80*bright+65*(high*t*t+low*(1-t)**2+white*t**6+black*(1-t)**6)-135*vignette*radial;
+      const bias = tone[Math.round(l)]+80*bright+65*(high*t*t+low*(1-t)**2+white*t**6+black*(1-t)**6)-135*vignette*radial;
       for (let ch=0;ch<3;ch++) {
         const j=i+ch;
         let v=l+(p[j]-l)*saturation;
@@ -166,4 +173,38 @@ export function refine(mask, kind, radius) {
     for(let i=0;i<a.length;i++)p[4*i+3]=a[i];
   }
   ctx.putImageData(im,0,0);
+}
+
+// Baseline little-endian TIFF, one uncompressed RGB(A) strip, straight 8-bit components.
+export function tiff(surface, keepAlpha) {
+  const {width:w,height:h}=surface, channels=keepAlpha?4:3;
+  if(!w||!h||w>4096||h>4096)throw new Error("TIFF requires a composition up to 4096 px per side.");
+  const pairs=keepAlpha?13:12, offsets=8+2+pairs*12+4;
+  const dpi=offsets+2*channels, pixels=dpi+16;
+  const header=new DataView(new ArrayBuffer(pixels));
+  const short=(at,v)=>header.setUint16(at,v,true),long=(at,v)=>header.setUint32(at,v,true);
+  short(0,0x4949);short(2,42);long(4,8);short(8,pairs);
+  let index=10;
+  function tag(id,type,value,n=1){
+    short(index,id);short(index+2,type);long(index+4,n);long(index+8,value);index+=12;
+  }
+  tag(256,4,w);tag(257,4,h);tag(258,3,offsets,channels);tag(259,3,1);tag(262,3,2);
+  tag(273,4,pixels);tag(277,3,channels);tag(278,4,h);tag(279,4,w*h*channels);
+  tag(282,5,dpi);tag(283,5,dpi+8);tag(296,3,2);
+  if(keepAlpha)tag(338,3,2);
+  for(let i=0;i<channels;i++)short(offsets+2*i,8);
+  for(const at of [dpi,dpi+8]){long(at,96);long(at+4,1);}
+  const parts=[header.buffer],ctx=surface.getContext("2d");
+  for(let y=0;y<h;y+=128){
+    const rgba=ctx.getImageData(0,y,w,Math.min(128,h-y)).data;
+    if(keepAlpha)parts.push(rgba);
+    else{
+      const rgb=new Uint8Array(rgba.length/4*3);
+      for(let i=0,j=0;i<rgba.length;i+=4){rgb[j++]=rgba[i];rgb[j++]=rgba[i+1];rgb[j++]=rgba[i+2];}
+      parts.push(rgb);
+    }
+  }
+  const file=new Blob(parts,{type:"image/tiff"});
+  if(file.size!==pixels+w*h*channels)throw new Error("Incomplete TIFF. Try a PNG export.");
+  return file;
 }
