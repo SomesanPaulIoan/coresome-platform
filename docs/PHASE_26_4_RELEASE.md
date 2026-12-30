@@ -1,0 +1,95 @@
+# Phase 26.4 · One-click Early Access onboarding
+
+30 December 2026 · [Early Access administration](https://coresome.eu/admin?tab=early-access)
+
+## Production status
+
+The release `onboarding-9d4b38e2529b` replaces the manual review, approval and
+invitation steps with **Approve & send invitation**. Verified applications
+appear first. The pinned owner still receives a notification after verification
+and can reply directly to the applicant. Personal replies do not grant access.
+
+**New invitations are blocked until the owner sets a budget.**
+[Campaign settings](https://coresome.eu/admin?tab=promotions&settings=founding-beta-001)
+opens the MFA-protected form. **Face-value limit (USD)** is a lifetime ceiling.
+At release the campaign had $30 in historical grants, two open $10 invitations
+and no pending activations. These account for $50 before any new invitations.
+No budget was chosen, no real request was approved and no production credit
+was issued during testing or rollout.
+
+## Approval, delivery and activation
+
+- The service checks ownership, fresh MFA, application revision, verification,
+  existing accounts, live invitations and funded capacity. The request lock,
+  campaign lock, email-bound invitation, reservation, audit records and outbox
+  entry share the transaction. Repeating approval returns the prior decision.
+- Outbound server acceptance is shown as sent. Inbox delivery is unconfirmed.
+  Failed delivery retains the reservation. Retry uses the same signed link
+  and expiry. Preview omits tokens. Copy is restricted to the authenticated
+  owner and audited. See the [operator guide](INVITATIONS_AND_PROMOTIONS.md).
+- Application verification links last 24 hours. Successful resend replaces
+  the link and restarts the validity period. A queue outage rolls back the
+  replacement. Throttling and a common response protect request privacy.
+- The seven-day invitation opens registration with the verified email locked.
+  Account verification and one $10 noncash grant commit together. The credit
+  confirmation appears only after posting. A matching password-authenticated
+  session continues to the workspace. A different browser requires sign-in.
+  Existing paid balances and previously issued batches keep their terms.
+
+## Qualification
+
+The backend suite passed 805 tests across four isolated groups with no skips,
+including 18 PostgreSQL cases. Two concurrent approvals created one invitation.
+Four concurrent activation attempts produced one grant, one ledger entry and
+1,000,000,000 units. Tests covered revoked and expired links, duplicate use,
+administrators, existing customers, finite budgets, withdrawal, deletion,
+verification rotation, transport failures and unchanged paid balances.
+
+The browser workflow used disposable local accounts, a real commercial
+service and capture-only email. It covered a minimal application, verification,
+owner notification, one-click approval, the rendered invitation, registration,
+activation, automatic workspace entry, billing and the final redeemed status.
+The isolated campaign used a $100 ceiling. The recording uses a signed-in
+owner session and omits bearer links. No QA email was sent externally.
+
+A second application exercised fresh MFA, automatic replay after the challenge,
+a simulated mail failure, copy, retry and revocation. Search, account navigation,
+notes, preview, status filtering, campaign settings, exhausted and unset limits,
+optional project text, mobile resend and confirmed deletion passed. The two
+test invitations left exactly one grant and no deployments. Admin checks at
+320, 390, 768 and 1440 pixels passed in both themes. Four automated accessibility
+scans of the Early Access panel reported zero violations.
+
+Both web builds, timestamp tests, 15 legal documents in two languages, 41
+documentation articles and 62 example blocks passed. Browser regressions covered
+invited customers, promotion controls, documentation, legal operations and
+branding. Brand checks also passed on production at 11 widths across four
+routes in both themes.
+
+## Deployment and recovery
+
+The locked release operator checked the previous build, an encrypted replicated
+backup with a successful restore drill, idle workloads, owner configuration,
+nine services and protected customer and financial snapshots. It replaced six
+commercial modules and the commercial web bundle. Only the commercial service
+restarted. No migrations, fleet changes or unrelated site operations were needed.
+
+Production returned 401 to anonymous application searches and mutations.
+A resend without Origin returned 403. An empty invitation returned no customer
+details. All four responses used `no-store`. The installed Python files and
+index matched the release bundle. Seven onboarding assets matched over HTTPS.
+The two protected sites responded normally. Request counts, reservations,
+grants and owner notification settings matched their preflight values.
+
+Live Chrome checks passed 16 homepage layouts, three videos, 80 other layouts,
+11 product paths, two package examples, six share pages and six product
+accessibility scans. Four rigs had 4, 5, 6 and 5 healthy miners. All 20 GPU
+UUID, Docker container ID and power limit combinations matched before and
+after rollout. The [release evidence](evidence/phase26-4/) contains aggregate
+measurements and no customer identifiers.
+
+Retain the previous release for recovery. If a rollback is needed after a
+verification resend, preserve the current link-generation checks. Restoring
+older verification code alone could make a superseded link valid again.
+Pause approvals or redemptions through the audited controls for an incident.
+Never restore a database snapshot over newer customer or ledger records.

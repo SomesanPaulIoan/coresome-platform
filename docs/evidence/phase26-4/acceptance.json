@@ -1,0 +1,106 @@
+{
+  "revision": "9d4b38e2529b",
+  "backend": {
+    "tests": 805,
+    "postgresql": 18,
+    "skips": 0,
+    "passed": true,
+    "concurrent_approvals": 2,
+    "concurrent_verifications": 4,
+    "grants": 1,
+    "grant_units": 1000000000
+  },
+  "authenticated_browser": {
+    "transport": "isolated local capture",
+    "external_mail": false,
+    "production_approvals": 0,
+    "production_grants": 0,
+    "synthetic_invitations": 2,
+    "revoked": 1,
+    "grant_entries": 1,
+    "promotional_usd": 10,
+    "paid_usd": 0,
+    "deployed_instances": 0,
+    "owner_notifications": 1,
+    "mfa_retry_http_statuses": [
+      403,
+      200
+    ],
+    "reused_original_invitation": true,
+    "admin_widths_px": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "admin_axe_scans": 4,
+    "violations": 0,
+    "verification_resend": true,
+    "disabled_when_exhausted_or_unconfigured": true
+  },
+  "additional_browser_checks": {
+    "founding-beta-customer-ui": 16,
+    "phase6-promotions-ui": 12,
+    "legal-center": 5,
+    "legal-operations": 5,
+    "phase8-docs": 15
+  },
+  "production": {
+    "homepage_layouts": 16,
+    "video_checks": 3,
+    "other_layouts": 80,
+    "discovery_checks": 11,
+    "product_paths": 11,
+    "price_examples": 2,
+    "share_pages": 6,
+    "product_axe_scans": 6,
+    "brand_widths": 11,
+    "security": {
+      "public/early-access/invitation": {
+        "code": 202,
+        "no_store": true,
+        "same_origin": true
+      },
+      "public/early-access/resend": {
+        "code": 403,
+        "no_store": true,
+        "same_origin": false
+      },
+      "admin/early-access/search": {
+        "code": 401,
+        "no_store": true,
+        "same_origin": true
+      },
+      "admin/early-access": {
+        "code": 401,
+        "no_store": true,
+        "same_origin": true
+      }
+    },
+    "campaign_before_after_equal": true,
+    "campaign": {
+      "active_campaigns": 1,
+      "ceiling_configured": false,
+      "grants": 3,
+      "granted_usd": 30.0,
+      "issued": 4,
+      "pending_activation": 0,
+      "outstanding": 2,
+      "requests": 1,
+      "verified": 1,
+      "owner_notifications_enabled": true
+    }
+  },
+  "video": {
+    "duration_seconds": 49,
+    "frame_pixels": [
+      1440,
+      960
+    ],
+    "sha256": "165aaa097d6581c2e9ec0e9932eb38e93a9851fad948ad2cd847aa29d69d3f44"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "previous": "welcome-mail-3e5eb3b73ca3",
+  "backup": {
+    "verified_at": "2026-12-30T10:45:57Z",
+    "backup_sha256": "6a8b2c8a12e08055412a05ffba3fd0aa393bf6fe80f13758bcd48ee1613de3e2",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "services": 9,
+  "work": {
+    "gpu_claims": 0,
+    "active_instances": 0
+  },
+  "release": "onboarding-9d4b38e2529b",
+  "public": {
+    "pages": 5,
+    "projects": 6,
+    "assets": 8,
+    "protected_sites": 2,
+    "admin_denied": true
+  },
+  "onboarding_assets": 7,
+  "protected_unchanged": true,
+  "service_restarts": [
+    "coresome-commercial.service"
+  ],
+  "migrations": 0
+}
