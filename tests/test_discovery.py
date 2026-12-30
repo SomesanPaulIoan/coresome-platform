@@ -406,6 +406,12 @@ class DiscoveryTests(unittest.TestCase):
                 ))
 
     def test_resend_rotates_verification_without_enumeration(self):
+        # The simulated 65-second cooldown must stay within one real
+        # 15-minute quota bucket regardless of the test runner's clock.
+        start = int(self.s._now() // 900) * 900 + 120
+        self.enterContext(patch.object(self.s, "_now", return_value=start))
+        with patch.object(self.s, "_now", return_value=start - 4):
+            self.body.update(self.d.challenge("ip"))
         rid = self.submit()
         link = lambda: self.d.links("early_verify", rid)["verify"]
         first = link()
@@ -431,6 +437,17 @@ class DiscoveryTests(unittest.TestCase):
         with self.assertRaises(ServiceError) as limited:
             resend("unknown@example.test")
         self.assertEqual(limited.exception.status, 429)
+
+    def test_resend_quota_rolls_over_at_bucket_boundary(self):
+        boundary = (int(self.s._now() // 900) + 1) * 900
+        for now in (boundary - 1, boundary):
+            with patch.object(self.s, "_now", return_value=now):
+                for _ in range(6):
+                    self.assertEqual(self.d.resend_verification({"email": "absent@example.test"}, "ip"),
+                                     {"accepted": True})
+                with self.assertRaises(ServiceError) as limited:
+                    self.d.resend_verification({"email": "absent@example.test"}, "ip")
+                self.assertEqual(limited.exception.status, 429)
 
     def test_resend_outage_keeps_the_old_link_private_and_usable(self):
         rid = self.submit()
