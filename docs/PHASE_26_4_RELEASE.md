@@ -93,3 +93,17 @@ verification resend, preserve the current link-generation checks. Restoring
 older verification code alone could make a superseded link valid again.
 Pause approvals or redemptions through the audited controls for an incident.
 Never restore a database snapshot over newer customer or ledger records.
+
+## Homepage follow-up, 30 December 2026
+
+The shared header now says **Request early access** and links to
+`/early-access`. The static release `refinement-web-638323b503e9` retained
+`onboarding-9d4b38e2529b` for rollback. All 21 publication checks passed
+with nine healthy services, no restarts and no change to protected sites
+or financial records.
+
+The public link opened the form in Chrome, Firefox and WebKit at desktop
+and mobile widths. No application was submitted. The live refinement suite
+passed for 12 paths, two GPU packages and six gallery pages. Local runs
+can see different storage values between catalog requests, and a plain
+Vite preview lacks the server-rendered gallery metadata.
