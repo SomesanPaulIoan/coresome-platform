@@ -1,0 +1,26 @@
+{
+  "rig": "rig3",
+  "source": "aeed7651469f88396e93d9d5f3243f09f9ea3ee9",
+  "baseline": "0.4.73-core-stop-rig3",
+  "release": "0.4.74-export-rig3",
+  "archive_sha256": "a80a9f779ff67a73f018c5b8c85d26afe1177e485f68af15efb0907838e04310",
+  "changed_sha256": {
+    "coresome/__init__.py": "c54fbaca16eb0239a5c5d28d3dcaf6cf428dd6a2cf0a0e221005d844cf754e6b",
+    "coresome/image_studio.py": "c179305ae2f8ad8cd09410b743e751f002bb6725d1fa14a76918e3c42b227f39"
+  },
+  "activated": true,
+  "backup": {
+    "verified_at": "2026-12-30T22:23:54Z",
+    "backup_sha256": "d6aa5c15bf7c0e268ad2ac4af529193e5b07073eb3d2cbebc6ab209bb164bf65",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "agent_online": true,
+  "uninterrupted_miners": 6,
+  "power_limits_unchanged": true,
+  "verified_adaptive_steps": false,
+  "thermal_controller_uninterrupted": true,
+  "preserved_rental_holds_watts": {
+    "a1b3d11aacd7": 252
+  }
+}

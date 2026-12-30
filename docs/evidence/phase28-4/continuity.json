@@ -1,0 +1,15 @@
+{
+  "unchanged_miner_ids": 20,
+  "adaptive_power_changes": {
+    "408ba247e05d1df7": {
+      "host": "rig2",
+      "controller_steps": [
+        {
+          "utc": "2026-12-30T22:30:25.976222+00:00",
+          "before_w": 290.0,
+          "after_w": 275
+        }
+      ]
+    }
+  }
+}

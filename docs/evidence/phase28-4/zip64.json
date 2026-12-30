@@ -1,0 +1,14 @@
+{
+  "members": 100,
+  "format": "raw RGBA TIFF",
+  "width": 3328,
+  "height": 3328,
+  "distinct_sources": 1,
+  "bytes": 4430260086,
+  "final_member_offset": 4385950853,
+  "member_sha256": "0f99493ca0838d27955a32d0edbb51d9040450c892dc7c05472036fb14f4529e",
+  "zip64_end_record": true,
+  "all_crc_verified": true,
+  "packaging_seconds": 18.08,
+  "writer_process_peak_rss_kib": 166656
+}

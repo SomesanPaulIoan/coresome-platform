@@ -1,0 +1,31 @@
+{
+  "action": "deploy",
+  "source": "aeed7651469f88396e93d9d5f3243f09f9ea3ee9",
+  "previous": "image282-workspace-c94754a4af63",
+  "commercial": "image283-web-21bccbeccc02",
+  "backup": {
+    "verified_at": "2026-12-30T22:23:54Z",
+    "backup_sha256": "d6aa5c15bf7c0e268ad2ac4af529193e5b07073eb3d2cbebc6ab209bb164bf65",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "sha256": {
+    "commercial/service.py": "ad6136eb0c6e76406f24aff19f363cd475aa42234fef7311f41c6e1b305a9026",
+    "coresome/creator_capabilities.py": "f779ce3beceb73650e8e83e0122bcbe35501df32c763b94601886ea6388822e2",
+    "gateway/server.py": "22c9f34880141af3d723a17384b81143cd3e124a3209520c3443de0eda460720",
+    "gateway/static/application.js": "30f934b7ec1b5f2f3b2cb58d53f1e8e1bba51e826d3b3ed53f8acdaa8d853495",
+    "gateway/static/image-studio.js": "831c84fc36a8d94186f218dc4bd4a2161c830167cd88ab77fe51136a32c2f496",
+    "gateway/static/image-render.js": "15ffec933f77ba9aad472c87ac749d05b67926fd92a5fd49dae76039d6258d08",
+    "gateway/static/image-studio.css": "49bbf5d16149387031a9f2e918ecdacfbbe3cb807a982465da85a1a1aeaa87ec",
+    "gateway/static/image-export.js": "2e1cf84c6b530bae5559e981cd3bb8be3831b257105bf4d03188130cf4dd89e9"
+  },
+  "gateway": "image284-workspace-aeed7651469f",
+  "services": 9,
+  "protected_unchanged": true,
+  "settings_unchanged": true,
+  "listing_unchanged": true,
+  "restarts": [
+    "coresome-gateway.service"
+  ],
+  "utc": "2026-12-30T22:32:45.809852+00:00"
+}

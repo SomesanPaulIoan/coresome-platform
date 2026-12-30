@@ -1,0 +1,197 @@
+{
+  "backend": "isolated workspace",
+  "hardware": "CPU Resolve plus recorded GPU masters",
+  "runs": [],
+  "signed_recovery": true,
+  "wrong_owner_rejected": true,
+  "decoded": {
+    "layered.png": {
+      "bytes": 2214158,
+      "sha256": "c7af905325ab40dd15982116478206d5ee31ddee243d7aa6ef0dc6e65a53ca56",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "PNG"
+    },
+    "redownload.png": {
+      "bytes": 2214158,
+      "sha256": "c7af905325ab40dd15982116478206d5ee31ddee243d7aa6ef0dc6e65a53ca56",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "PNG"
+    },
+    "cutout.png": {
+      "bytes": 1100133,
+      "sha256": "ac5c1fff4aa5e65ff1fa90fc810549166372cd07773f4f615aac7ef2385b1513",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "PNG"
+    },
+    "cutout.jpeg": {
+      "bytes": 142668,
+      "sha256": "954c74f53bbbdcb0cadfa62911f6e600c81c20f2651eb2260263851c3868b497",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "JPEG",
+      "channel_mae": [
+        0.32157325744628906,
+        0.24894428253173828,
+        0.4017362594604492
+      ]
+    },
+    "cutout.webp": {
+      "bytes": 569034,
+      "sha256": "bbbe34e52a8b153977fae0651383b9c42bc427a1fea6770efef6bc26edb75bd6",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "WEBP"
+    },
+    "cutout.tiff": {
+      "bytes": 1054450,
+      "sha256": "fc3029a847a76ffca2f5064ecc742475d673e519e88fa8e77845a2e0191f6c0d",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "TIFF"
+    },
+    "selected.zip": {
+      "bytes": 3316774,
+      "sha256": "56debdc129cef805159bbc9f07bc38f54d62e2f2fbab9bf1f190b0f74e6f7ae4",
+      "members": 2
+    },
+    "collection.zip": {
+      "bytes": 8233077,
+      "sha256": "743f487d117380dc5c67c436a24779bf5411dddc41fc47b65fe6937770dd819e",
+      "members": 5
+    },
+    "summer.csproject": {
+      "bytes": 6039736,
+      "sha256": "caf4d56f271689d62889491190a6d499490e73a908ef3f9e53152810da60de62"
+    },
+    "resolve-4096.png": {
+      "bytes": 27932845,
+      "sha256": "2ac8e60d6730e8121654ad70346d444f4122af4d5081b7a69b8ca63db7f3f5cc",
+      "size": [
+        4096,
+        4096
+      ],
+      "format": "PNG"
+    },
+    "resolve-8192.png": {
+      "bytes": 83524865,
+      "sha256": "27c5c73efdf4fed4f22b69c17ac16ab2ce44a9ec517617fc30f01944da18a75b",
+      "size": [
+        8192,
+        8192
+      ],
+      "format": "PNG"
+    },
+    "inspected.png": {
+      "bytes": 83524865,
+      "sha256": "27c5c73efdf4fed4f22b69c17ac16ab2ce44a9ec517617fc30f01944da18a75b",
+      "size": [
+        8192,
+        8192
+      ],
+      "format": "PNG"
+    },
+    "batch-1.zip": {
+      "bytes": 3178,
+      "sha256": "c14c2b8bc594a2fdc4c89bb59d26cb6a4c34a6e83e63db0a2e5fb787e3f7c23c",
+      "members": 1
+    },
+    "batch-10.zip": {
+      "bytes": 34103,
+      "sha256": "3dfd63ea6ee570d75f13ae8250213a59fc4f7787ec26891b1b74490dd49f3675",
+      "members": 10
+    },
+    "batch-50.zip": {
+      "bytes": 172606,
+      "sha256": "026817adeb5e63a93a415eb3df3b88f5a2830e46dc55c457a2e4a2e16b7543b4",
+      "members": 50
+    },
+    "batch-100.zip": {
+      "bytes": 359910,
+      "sha256": "2ee4f960d3aaabec12bc8f3f6671ec0b311d7814e50a74ea603b2d07f6862345",
+      "members": 100
+    },
+    "retry.zip": {
+      "bytes": 61062520,
+      "sha256": "f156e0842b1192bb6a7210284446e7afd95a64776914ed630636e2f717bc0a71",
+      "members": 100
+    }
+  },
+  "engine": "firefox",
+  "version": "141.0",
+  "downloads": [
+    "layered.png",
+    "redownload.png",
+    "cutout.png",
+    "cutout.jpeg",
+    "cutout.webp",
+    "cutout.tiff",
+    "selected.zip",
+    "collection.zip",
+    "summer.csproject",
+    "resolve-4096.png",
+    "resolve-8192.png",
+    "inspected.png",
+    "batch-1.zip",
+    "batch-10.zip",
+    "batch-50.zip",
+    "batch-100.zip",
+    "retry.zip"
+  ],
+  "axe": [
+    {
+      "state": "current",
+      "violations": []
+    },
+    {
+      "state": "light",
+      "violations": []
+    },
+    {
+      "state": "selected",
+      "violations": []
+    },
+    {
+      "state": "mobile",
+      "violations": []
+    }
+  ],
+  "errors": [],
+  "views": [
+    {
+      "width": 1024,
+      "fit": true
+    },
+    {
+      "width": 768,
+      "fit": true
+    },
+    {
+      "width": 600,
+      "fit": true
+    },
+    {
+      "width": 390,
+      "fit": true
+    },
+    {
+      "width": 320,
+      "fit": true
+    }
+  ],
+  "canvas": "cc68d870995794a71c8b2e13b609e31b56f2f60a1338175393f863c745a0e251"
+}

@@ -1,0 +1,23 @@
+{
+  "chrome": {
+    "width": 1366,
+    "height": 900,
+    "seconds": 47.68,
+    "decoded_frames": 1193,
+    "codec": "vp8"
+  },
+  "firefox": {
+    "width": 1366,
+    "height": 900,
+    "seconds": 33.75,
+    "decoded_frames": 781,
+    "codec": "vp8"
+  },
+  "webkit": {
+    "width": 1366,
+    "height": 900,
+    "seconds": 123.35,
+    "decoded_frames": 3101,
+    "codec": "vp8"
+  }
+}
