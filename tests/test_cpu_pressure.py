@@ -1,15 +1,15 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from coresome.cpu_pressure import PressureWindow, admission_limit
+from coresome.cpu_pressure import PressureWindow, admission_limit, evaluate_pressure
 from coresome.workloads import InstancesManager
 
 
 class PressureTests(unittest.TestCase):
     def test_idle_ignores_load_and_distinguishes_wait(self):
         window = PressureWindow()
-        def read(t, cpu=0):
-            return window.observe(t, 36, (5*t, 0, 0, 93*t, 2*t, 0, 0, 0), (cpu, 0, 0))
+        def read(t, io=0):
+            return window.observe(t, 36, (5*t, 0, 0, 93*t, 2*t, 0, 0, 0), (0, io, 0))
         self.assertEqual(read(0)["state"], "warming")
         self.assertEqual(admission_limit(36, 4, read(20)), 30)
         self.assertEqual(read(25)["iowait"], 2)
@@ -18,6 +18,17 @@ class PressureTests(unittest.TestCase):
         self.assertEqual(read(50)["state"], "pressure")
         self.assertEqual(read(80)["state"], "ready")
         self.assertEqual(read(120)["state"], "warming")
+
+    def test_legacy_cpu_stall_hint_does_not_close_idle_host(self):
+        raw = dict(state="pressure", utilization=5.17, cpu_some=28.68, iowait=0, io_full=0, memory_full=0)
+        self.assertEqual(admission_limit(48, 4, evaluate_pressure(raw, {}, 0)), 41)
+        last = evaluate_pressure(dict(raw, utilization=77), {}, 0)
+        self.assertEqual(last["state"], "pressure")
+        for t in (5, 15, 50, 65):
+            last = evaluate_pressure(raw, last, t)
+            self.assertEqual(last["state"], "pressure")
+        self.assertEqual(evaluate_pressure(raw, last, 80)["state"], "ready")
+        self.assertEqual(evaluate_pressure(dict(raw, cpu_some=None), {}, 80)["state"], "unavailable")
 
     def test_busy_or_stalled_hosts_pause_new_admissions(self):
         for counters, psi in [

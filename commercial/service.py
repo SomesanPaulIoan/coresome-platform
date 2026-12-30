@@ -2724,8 +2724,29 @@ class CommercialService:
                     if reserved_ram > free_memory:
                         maximum = index
                         break
+                restrictions = []
+                unclaimed = [gpu for gpu in qualified if CommercialService._offer_gpu_available(gpu)]
+                if dynamic and unclaimed and len(unclaimed) > maximum:
+                    pressure = storage.get("cpu_pressure") or {}
+                    if pressure.get("state") == "pressure":
+                        restrictions.append("New allocations are paused during sustained resource pressure or recovery.")
+                    elif pressure.get("state") in ("warming","unavailable"):
+                        restrictions.append("Waiting for fresh host CPU measurements.")
+                    elif free_cpu < len(unclaimed)*floor:
+                        restrictions.append(f"{free_cpu} vCPUs available. Each GPU needs at least {floor} vCPUs.")
+                    if not storage.get("workspace_filesystem_total_bytes") and "workspace_filesystem_total_bytes" in storage:
+                        restrictions.append("Workspace capacity is refreshing. Retry after provisioning finishes.")
+                    elif per_gpu < MIN_WORKSPACE_GIB and eligible:
+                        restrictions.append("Insufficient SSD capacity after keeping the filesystem reserve.")
+                    needed = sum(included_system_ram_gib(host_id,g["model"],int(g["vram_mb"]),bool(ram_policy))
+                                 for g in unclaimed)
+                    if needed * 1024 > free_memory:
+                        restrictions.append(f"{free_memory//1024} GiB RAM available. All free GPUs together need {needed} GiB.")
+                if dynamic and any((g.get("thermal") or {}).get("blocked") for g in gpus_by_host[host_id]):
+                    restrictions.append("Thermal protection is holding a GPU for recovery.")
                 result[host_id] = {
                     "guaranteed_capacity": maximum,
+                    "restrictions": restrictions,
                     "rentable_gpu_uuids": available,
                     "standard_package_capacity": maximum,
                     "standard_rentable_gpu_uuids": available,
@@ -3376,6 +3397,8 @@ class CommercialService:
                     availability_reasons = ["Insufficient SSD capacity after keeping the filesystem reserve."]
                 else:
                     availability_reasons = ["No GPUs are currently available with the included resources."]
+            if online and host_capacity.get("restrictions"):
+                availability_reasons = host_capacity["restrictions"]
             gpu_rates = sorted(
                 Decimal(str(pricing[str(gpu["model"])]["gpu_hour_usd"]))
                 for gpu in available if str(gpu["model"]) in pricing
@@ -3396,6 +3419,8 @@ class CommercialService:
                 )
                 if ram_needed > int(host_capacity.get("free_memory_mb") or 0):
                     capacity_note = "Available system RAM limits this configuration to fewer GPUs."
+            if host_capacity.get("restrictions"):
+                capacity_note = " ".join(host_capacity["restrictions"])
             offer = {
                 "id": public_id,
                 "model": model,
@@ -3886,6 +3911,8 @@ class CommercialService:
                 and not declared_count_range
                 else structural_decision.reason
                 if structural_decision and not structural_decision.qualified
+                else decision.reason
+                if compatible and decision and not decision.qualified and decision.code in ("RESOURCE_UNAVAILABLE", "SSD_UNAVAILABLE")
                 else "Compatible — temporarily out of capacity."
                 if compatible
                 else (
@@ -4659,7 +4686,8 @@ class CommercialService:
                 )
             elif not available_now:
                 availability_reason = (
-                    "Temporarily out of capacity." if available_count < count
+                    live_decision.reason if live_decision.code == "RESOURCE_UNAVAILABLE"
+                    else "Temporarily out of capacity." if available_count < count
                     else live_decision.reason
                 )
             else:
@@ -5930,6 +5958,9 @@ class CommercialService:
         )
         template_payload = dict(template)
         template_payload["active"] = bool(template_payload.get("active"))
+
+        if check_availability and len(eligible_gpus) < gpu_count and capacity.get("restrictions"):
+            return TemplateQualificationDecision(False, "RESOURCE_UNAVAILABLE", " ".join(capacity["restrictions"]))
 
         def evaluate_scope(
             scope_model: str,
@@ -14415,28 +14446,13 @@ class CommercialService:
         free = capacity["free_cpu"]
         slots = capacity["remaining_slots"]
         pressure = capacity.get("cpu_pressure") or {}
-        reasons = []
+        reasons = list(capacity.get("restrictions") or [])
         if host.get("status") != "ONLINE" or not host.get("scheduling_enabled", True):
             reasons.append("Host offline or scheduling paused")
-        if pressure.get("state") == "pressure":
-            reasons.append("Sustained resource pressure or recovery hold")
-        elif pressure.get("state") in ("warming", "unavailable"):
-            reasons.append("Waiting for CPU telemetry")
         unclaimed = [g for g in gpus if CommercialService._offer_gpu_available(g)]
         candidates = capacity.get("cpu_candidates", len(unclaimed))
-        if free < len(unclaimed) * CPU_FLOOR:
-            reasons.append(f"CPU capacity limits new rentals to {free // CPU_FLOOR} GPUs")
-        if any((g.get("thermal") or {}).get("admission_blocked") for g in gpus):
-            reasons.append("Thermal protection")
-        if len(unclaimed) > slots:
-            if capacity.get("free_storage_bytes", 0) < MIN_WORKSPACE_GIB * GIB * len(unclaimed):
-                reasons.append("SSD reserve")
-            ram = sum(included_system_ram_gib(host_id, g["model"], int(g["vram_mb"]),
-                       bool((host.get("storage") or {}).get(SYSTEM_RAM_POLICY_KEY))) for g in unclaimed)
-            if ram * 1024 > capacity["free_memory_mb"]:
-                reasons.append("System RAM")
-            if not reasons:
-                reasons.append("GPU admission checks or workspace limits")
+        if len(unclaimed) > slots and not reasons:
+            reasons.append("GPU admission checks or workspace limits")
         return {
             "installed": len(gpus),
             "healthy": sum(g.get("health_status") in ("ok","warning") for g in gpus),

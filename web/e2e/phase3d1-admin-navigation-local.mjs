@@ -90,7 +90,12 @@ const adminOverview = {
     ],
     hosts: [],
     gpus: [],
-    standard_capacity: [],
+    standard_capacity: [{
+      host_id: "rig1", guaranteed_capacity: 4, hardware_qualified_count: 4, capacity_shortfall: 0,
+      cpu: {installed:4, healthy:4, qualified:4, rented:0, threads:36, reserved_cpu:0,
+        allocatable_cpu:17, pressure:{utilization:41.0, cpu_some:1, io_full:0, iowait:0, memory_full:0},
+        configurations:[{count:1,minimum:2,balanced:4,maximum:11}],restrictions:[]},
+    }],
     model_cache: [cacheFixture],
   },
   customers: [],
@@ -231,6 +236,14 @@ try {
   await page.waitForURL(`${baseUrl}/admin`);
   await page.getByRole("heading", { name: "Operations", exact: true }).waitFor();
   await page.getByRole("heading", { name: "Infrastructure locations" }).waitFor();
+  await page.getByText("CPU choices", { exact: true }).click();
+  await page.getByText("1 GPU · 2–11 vCPUs · 4 balanced", {exact:true}).waitFor();
+  await page.getByText("0 reserved · 17 allocatable", {exact:true}).waitFor();
+  await page.getByText("41% busy", {exact:true}).click();
+  await page.getByText("I/O wait 0% · CPU stalls 1%", {exact:true}).waitFor();
+  await page.setViewportSize({width:390,height:844});
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1));
+  await page.setViewportSize({width:1440,height:1000});
   assert.equal(await page.locator(".admin-support").count(), 0);
   assert.equal(
     await page.getByRole("link", { name: "Operations", exact: true }).getAttribute("aria-current"),

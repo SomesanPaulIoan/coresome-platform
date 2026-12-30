@@ -75,3 +75,20 @@ class DynamicAllocationTests(unittest.TestCase):
         deployed=service.deploy_instance(fixture.customer_auth, dict(payload,vcpus=6,expected_vcpus=6),
                                          idempotency_key="cpu-valid")
         self.assertEqual(deployed["resources"]["vcpus"],6)
+
+    def test_exact_restrictions_and_available_fallback(self):
+        fixture, storage, offer = self.setup_dynamic()
+        service = fixture.service
+        storage.update(workspace_filesystem_total_bytes=0, included_workspace_gib_per_gpu=0)
+        def selected():
+            return next(o for o in service.public_offers()["offers"] if o["id"]==offer)
+        self.assertIn("refreshing", selected()["capacity_note"])
+        storage.update(workspace_filesystem_total_bytes=1000*GIB, included_workspace_gib_per_gpu=100)
+        storage["free_vcpus"]=5
+        storage["included_vcpus_per_gpu"]=2
+        self.assertEqual(selected()["max_gpu_count"],2)
+        self.assertIn("5 vCPUs",selected()["capacity_note"])
+        storage["free_vcpus"]=0
+        storage["included_eligible_gpu_uuids"]=[]
+        storage["cpu_pressure"]={"state":"pressure"}
+        self.assertIn("sustained resource pressure",selected()["capacity_note"])

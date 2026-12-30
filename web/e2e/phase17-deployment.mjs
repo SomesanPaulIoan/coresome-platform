@@ -227,7 +227,10 @@ const server = http.createServer((req, res) => {
     const storage = Number(url.searchParams.get("storage_gb"));
     const config = configurations.find((item) => item.gpu_count === count) ?? configurations[0];
     return json(res, 200, {
-      ...quote({ ...config, included_storage_gib: storage }, storage),
+      ...quote({ ...config, included_storage_gib: storage,
+        included_vcpus: Number(url.searchParams.get("vcpus")) || config.included_vcpus }, storage),
+      resource_limits: { cpu_policy_version: 2, minimum_vcpus_total: 4, maximum_vcpus_total: 24,
+        recommended_vcpus_total: config.included_vcpus },
       model_configuration_id: url.searchParams.get("model_configuration_id"),
     });
   }
@@ -370,6 +373,9 @@ try {
   await page.locator("#deployment-name").fill("vllm-1");
   await page.getByText("$0 ongoing charge when stopped.", { exact: false }).waitFor();
   assert.match(await page.getByLabel("Configuration summary").innerText(), /Included system RAM\s*40 GiB/);
+  await page.getByLabel("Total vCPUs").selectOption("12");
+  await page.waitForFunction(() => document.querySelector("#deployment-cpu")?.value === "12");
+  assert.match(await page.getByLabel("Configuration summary").innerText(), /Included vCPU\s*12/);
   await capture(page, "review-desktop-dark");
   await page.setViewportSize({ width: 390, height: 844 });
   for (const palette of ["dark", "light"]) {
@@ -383,7 +389,10 @@ try {
   assert.equal(submitted.expected_storage_gb, 340);
   assert.equal(submitted.expected_quote_signature, "a".repeat(64));
   assert.equal(submitted.model_configuration_id, "mc-4090-2");
-  assert.equal(submitted.vcpus, undefined);
+  assert.equal(submitted.vcpus, 12);
+  assert.equal(submitted.expected_vcpus, 12);
+  assert.equal(submitted.expected_memory_mb, 40 * 1024);
+  result.checks.dynamic_cpu_selection = true;
   assert.equal(submitted.memory_mb, undefined);
   result.checks.three_step_deployment_and_automatic_name = true;
   await page.setViewportSize({ width: 1440, height: 1000 });

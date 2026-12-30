@@ -17,7 +17,7 @@ from .cache_reservations import (
     approved_cache_manifest, expire_unclaimed_cache_jobs, pending_model_evictions,
     release_finished_cache_jobs,
 )
-from .cpu_pressure import admission_limit
+from .cpu_pressure import admission_limit, evaluate_pressure
 from .included_resources import GIB, MIN_WORKSPACE_GIB
 from .model_cache import ModelCacheError
 from .common import (
@@ -974,9 +974,7 @@ class Orchestrator:
             )
         )
         pressure = payload.get("cpu_pressure")
-        if isinstance(pressure, dict):
-            usable_vcpus = admission_limit(cpu_threads, reserve_cpu, pressure)
-        else:
+        if not isinstance(pressure, dict):
             # Older agents have no windowed counters. Retain the previous
             # conservative limit until the agent upgrade is acknowledged.
             usable_vcpus = max(1, cpu_threads - reserve_cpu - math.ceil(cpu_load_1m))
@@ -1011,8 +1009,11 @@ class Orchestrator:
                 metadata.pop("cpu_pressure", None)
                 metadata.pop("allocation_cpu", None)
                 if isinstance(pressure, dict):
+                    old_metadata = json.loads(host["metadata_json"] or "{}")
+                    pressure = evaluate_pressure(pressure, old_metadata.get("cpu_pressure", {}), now)
+                    usable_vcpus = admission_limit(cpu_threads, reserve_cpu, pressure)
                     metadata["cpu_pressure"] = pressure
-                    previous = json.loads(host["metadata_json"] or "{}").get("allocation_cpu", {})
+                    previous = old_metadata.get("allocation_cpu", {})
                     history = {}
                     for item in metrics:
                         allocation = item.get("allocation_id")

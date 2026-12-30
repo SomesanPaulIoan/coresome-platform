@@ -40,6 +40,7 @@ type Environment = {
   compatible: boolean;
   available: boolean;
   alternatives?: number[];
+  reason?: string;
   model?: string;
   configuration?: string;
 };
@@ -97,6 +98,7 @@ export function DeployPage({ user }: { user: User }) {
     compatible: item.compatible,
     available: item.compatible && item.available !== false,
     alternatives: item.available_gpu_counts,
+    reason: item.disabled_reason,
   }));
 
   for (const model of models.data?.models ?? []) {
@@ -117,6 +119,7 @@ export function DeployPage({ user }: { user: User }) {
       description: model.precision || model.family,
       category: categoryFor(`${model.workload} ${model.template_id}`),
       compatible: Boolean(configuration),
+      reason: configuration?.availability_reason,
       available: Boolean(configuration?.available && (configuration.configuration_id || templateAvailable)),
       alternatives: [...new Set(matches.filter((item) => item.available).map((item) => item.gpu_count))].sort((a, b) => a - b),
       model: model.id,
@@ -351,9 +354,9 @@ export function DeployPage({ user }: { user: User }) {
               <summary>Incompatible or unavailable environments ({incompatible.length}) <ChevronDown size={16} /></summary>
               <ul>{incompatible.map((item) => <li key={item.id}>
                 <strong>{item.name}</strong>
-                <span>{item.alternatives?.filter((quantity) => quantity !== count).length
+                <span>{item.reason || (item.alternatives?.filter((quantity) => quantity !== count).length
                   ? `Try ${item.alternatives.filter((quantity) => quantity !== count).join(" or ")} GPUs.`
-                  : item.compatible ? "Temporarily unavailable. Try another location." : "Unavailable on this hardware. Try another GPU or an available environment."}</span>
+                  : item.compatible ? "Temporarily unavailable. Try another location." : "Unavailable on this hardware. Try another GPU or an available environment.")}</span>
               </li>)}</ul>
             </details>}
           </>}

@@ -17,16 +17,11 @@ from scripts.phase23.deploy_numa_scheduler import control
 from scripts.phase26_4.release import commercial, healthy, public, protected, restart, site, workspace
 
 CONTROL = {
-    "coresome/core.py": "fc85d9c2efb1c64e649c00dc242107275675ed0810ea8852b247c6d07d7a6c9f",
-    "coresome/scheduler.py": "fecef7d629a90e03e6a3b5d024331cbc1e9d0e6209033d8e0da69e5f6cf83679",
-    "coresome/included_resources.py": "39fdb877671b73923433d3a5302e6d111443a00abcb89a4bb098d20d7a8bb1d3",
-    "coresome/cpu_pressure.py": None,
+    "coresome/core.py": "92e0cc48fc14e855d5445bc7d9a004db5683c7bb80e8f5f19bb29bc2f81b5228",
+    "coresome/cpu_pressure.py": "8a0dfa3ea72a2e6d90e0d400db806564e15811f700560487bb01cc4ef087951c",
 }
 COMMERCIAL = {
-    "coresome/included_resources.py": CONTROL["coresome/included_resources.py"],
-    "coresome/template_qualification.py": "d57dcdf95b3b3b3cab37b89f64fa62677d2d124a9fce16a48ef237be29706eb9",
-    "commercial/service.py": "c67b05b7510e1ffe007e755772c39d5cc6600bc4d0265a369d2ae0471cda9b73",
-    "commercial/pricing.py": "b0233017e0f1130dd2737728feb0f09ecee2501c6d00b5ad73c5b5f86e9f560f",
+    "commercial/service.py": "78d54ddb9491704b939b6b4fc34c985143709e5be20add1bd2e6a80702dbde84",
 }
 
 

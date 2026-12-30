@@ -125,13 +125,9 @@ function MarketplaceRow({
           {o.supported_gpu_counts.length ? `Groups of ${o.supported_gpu_counts.join(", ")}` : "No free group"}
           {filter && maxCompatible ? ` · up to ${maxCompatible} with this environment` : ""}
         </small>
-        {(o.capacity_shortfall ?? 0) > 0 && (
-          <small className="offer-limit" title={capacityReasons.join(" ")}>
-            {o.capacity_shortfall} qualified not advertised ·{" "}
-            {pkg.vcpus_per_gpu} vCPU / {pkg.ram_gib_per_gpu} GiB RAM package
-            limit
-          </small>
-        )}
+        {o.capacity_note && <small className="offer-limit">{o.capacity_note}</small>}
+        {!o.capacity_note && (o.capacity_shortfall ?? 0) > 0 &&
+          <small className="offer-limit">{capacityReasons[0]}</small>}
       </div>
       <div>
         {pkg.vcpus_per_gpu} vCPU · {pkg.ram_gib_per_gpu} GiB RAM
