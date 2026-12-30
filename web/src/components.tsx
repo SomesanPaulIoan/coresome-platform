@@ -15,12 +15,7 @@ import {
   X
 } from "lucide-react";
 import { Link, useRouter } from "./router";
-import {
-  preferredThemePreference,
-  setThemePreference,
-  THEME_EVENT,
-  type ThemePreference
-} from "./theme";
+import { currentTheme, setThemePreference, THEME_EVENT } from "./theme";
 
 export function Logo({ to = "/", wordmark = false }: { to?: string; wordmark?: boolean }) {
   return (
@@ -442,25 +437,14 @@ export function SimpleLineChart({
   </div>;
 }
 
+function subscribeTheme(update: () => void) {
+  window.addEventListener(THEME_EVENT, update);
+  return () => window.removeEventListener(THEME_EVENT, update);
+}
+
 export function ThemeToggle() {
-  const [preference, setPreference] = React.useState<ThemePreference>(preferredThemePreference);
-  const order: ThemePreference[] = ["light", "dark"];
-  const next = order[(order.indexOf(preference) + 1) % order.length];
-
-  React.useEffect(() => {
-    const update = () => setPreference(preferredThemePreference());
-    window.addEventListener(THEME_EVENT, update);
-    window.addEventListener("storage", update);
-    return () => {
-      window.removeEventListener(THEME_EVENT, update);
-      window.removeEventListener("storage", update);
-    };
-  }, []);
-
-  function toggle() {
-    setThemePreference(preferredThemePreference() === "light" ? "dark" : "light");
-  }
-
+  const preference = React.useSyncExternalStore(subscribeTheme, currentTheme);
+  const next = preference === "light" ? "dark" : "light";
   const Label = preference === "light" ? Sun : Moon;
 
   return (
@@ -468,7 +452,7 @@ export function ThemeToggle() {
       type="button"
       className="icon-button theme-toggle"
       aria-label={`Switch to ${next} mode`}
-      onClick={toggle}
+      onClick={() => setThemePreference(next)}
     >
       <Label size={17} />
     </button>

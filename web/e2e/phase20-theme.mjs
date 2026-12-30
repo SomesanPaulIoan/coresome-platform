@@ -29,6 +29,29 @@ try {
   await page.goto(new URL("/", base).href);
   await waitForTheme(page, "light");
   results.guest_route_persistence = true;
+  const other = await guest.newPage();
+  await other.goto(new URL("/pricing", base).href);
+  await waitForTheme(other, "light");
+  await other.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    window.themeWrites = [];
+    Storage.prototype.setItem = function (key, value) {
+      if (key.startsWith("coresome-theme")) window.themeWrites.push([key, value]);
+      return write.call(this, key, value);
+    };
+  });
+  const lightHeader = await other.locator(".site-header").evaluate(el => getComputedStyle(el).backgroundColor);
+  await toggle(page, "dark");
+  await waitForTheme(other, "dark");
+  assert.deepEqual(await other.evaluate(() => window.themeWrites), [], "receiving tab wrote back to storage");
+  assert.notEqual(await other.locator(".site-header").evaluate(el => getComputedStyle(el).backgroundColor), lightHeader);
+  await toggle(other, "light");
+  await waitForTheme(page, "light");
+  await page.reload();
+  await waitForTheme(page, "light");
+  await toggle(page, "dark");
+  await waitForTheme(other, "dark");
+  results.two_way_tab_sync_without_writes = true;
   await guest.close();
   if (process.argv[3] !== "guest") {
     const signed = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -69,6 +92,32 @@ try {
     await savedAgain;
     assert.deepEqual(writes, ["light", "dark", "light"]);
     results.authenticated_docs_writes_in_order = true;
+
+    // A slow session in another tab must not undo the newer choice or save it again.
+    const loading = await signed.newPage();
+    let finishSession;
+    const delayed = new Promise(resolve => { finishSession = resolve; });
+    await loading.route("**/api/v1/auth/session", async route => {
+      await delayed;
+      await route.fulfill({ json: {
+        authenticated: true,
+        user: { id: "theme-fixture", theme_preference: "light", display_name: "Theme test" },
+      } });
+    });
+    const sessionStarted = loading.waitForRequest("**/api/v1/auth/session");
+    await loading.goto(base);
+    await sessionStarted;
+    await waitForTheme(loading, "light");
+    const savedDark = docs.waitForResponse("**/api/v1/account/preferences");
+    await toggle(docs, "dark");
+    await savedDark;
+    await waitForTheme(loading, "dark");
+    finishSession();
+    await loading.locator(".header-actions a[href='/dashboard']").waitFor();
+    assert.equal(await theme(loading), "dark");
+    assert.equal(await theme(docs), "dark");
+    assert.deepEqual(writes, ["light", "dark", "light", "dark"]);
+    results.delayed_session_in_second_tab = true;
     await signed.close();
 
     const restricted = await browser.newContext();
@@ -82,6 +131,21 @@ try {
     await toggle(restrictedPage, "dark");
     await waitForTheme(restrictedPage, "dark");
     results.storage_blocked = true;
+    await restricted.close();
+
+    const readOnly = await browser.newContext();
+    await readOnly.addInitScript(() => {
+      localStorage.setItem("coresome-theme-preference", "dark");
+      Storage.prototype.setItem = () => { throw new DOMException("Storage full", "QuotaExceededError"); };
+    });
+    const readOnlyPage = await readOnly.newPage();
+    await readOnlyPage.goto(base);
+    await toggle(readOnlyPage, "light");
+    await waitForTheme(readOnlyPage, "light");
+    await toggle(readOnlyPage, "dark");
+    await waitForTheme(readOnlyPage, "dark");
+    results.storage_read_only = true;
+    await readOnly.close();
   }
   console.log(JSON.stringify(results));
 } finally {

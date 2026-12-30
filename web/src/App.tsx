@@ -33,7 +33,7 @@ import {
 } from "./MarketingPages";
 import { RouterProvider, useRouter } from "./router";
 import { SupportTicketPage } from "./SupportPages";
-import { preferredThemePreference, setThemePreference, THEME_EVENT } from "./theme";
+import { setThemePreference, THEME_EVENT } from "./theme";
 import type { ThemePreference } from "./theme";
 
 import type { SessionResponse, User } from "./types";
@@ -109,7 +109,7 @@ function AppFrame() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const sessionUser = useRef<User | null>(null);
-  const themeRevision = useRef(0);
+  const lastThemeChange = useRef<{ manual: boolean; preference: ThemePreference } | null>(null);
   const themeWrites = useRef(Promise.resolve());
 
   const saveTheme = useCallback((accountId: string, theme: ThemePreference) => {
@@ -121,15 +121,17 @@ function AppFrame() {
   }, []);
 
   const refreshSession = useCallback(async () => {
-    const startedAt = themeRevision.current;
+    const themeAtStart = lastThemeChange.current;
     try {
       const session = await api<SessionResponse>("/api/v1/auth/session");
       const previous = sessionUser.current;
       const current = session.authenticated ? session.user : null;
       sessionUser.current = current;
       if (current && previous?.id !== current.id) {
-        if (previous === null && themeRevision.current !== startedAt) {
-          saveTheme(current.id, preferredThemePreference());
+        const change = lastThemeChange.current;
+        if (previous === null && change && change !== themeAtStart) {
+          // A different tab saves its own choice. Ignore this older session snapshot.
+          if (change.manual) saveTheme(current.id, change.preference);
         } else if (current.theme_preference) {
           setThemePreference(current.theme_preference, false);
           window.dispatchEvent(new Event(THEME_EVENT));
@@ -146,10 +148,10 @@ function AppFrame() {
 
   useEffect(() => {
     function themeChanged(event: Event) {
-      const detail = (event as CustomEvent<{ manual?: boolean; preference: ThemePreference }>).detail;
-      if (!detail?.manual) return;
-      themeRevision.current += 1;
-      if (sessionUser.current) saveTheme(sessionUser.current.id, detail.preference);
+      const detail = (event as CustomEvent<typeof lastThemeChange.current>).detail;
+      if (!detail) return;
+      lastThemeChange.current = detail;
+      if (detail.manual && sessionUser.current) saveTheme(sessionUser.current.id, detail.preference);
     }
     window.addEventListener(THEME_EVENT, themeChanged);
     void refreshSession();

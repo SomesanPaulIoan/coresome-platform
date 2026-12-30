@@ -9,7 +9,11 @@ function isPreference(value: string | null): value is ThemePreference {
   return value === "light" || value === "dark";
 }
 
-export function preferredThemePreference(): ThemePreference {
+export function currentTheme(): Theme {
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+}
+
+export function preferredTheme(): Theme {
   try {
     const stored = localStorage.getItem(THEME_PREFERENCE_KEY);
     if (isPreference(stored)) return stored;
@@ -18,42 +22,32 @@ export function preferredThemePreference(): ThemePreference {
   } catch {
     // The current document still has a theme when browser storage is blocked.
   }
-  const current = document.documentElement.dataset.theme ?? null;
-  return isPreference(current) ? current : "dark";
+  return currentTheme();
 }
 
-export function resolveTheme(preference: ThemePreference): Theme {
-  return preference === "light" ? "light" : "dark";
-}
-
-export function preferredTheme(): Theme {
-  return resolveTheme(preferredThemePreference());
-}
-
-export function applyTheme(theme: Theme | ThemePreference, preference?: ThemePreference) {
-  const resolved: Theme = theme === "light" ? "light" : "dark";
-  const savedPreference: ThemePreference = (preference ?? resolved) === "light" ? "light" : "dark";
+// Rendering a change from another tab must never write an older value back.
+export function applyTheme(theme: Theme) {
   const root = document.documentElement;
-  root.dataset.theme = resolved;
-  root.style.colorScheme = resolved;
+  root.dataset.theme = theme;
+  root.style.colorScheme = theme;
   const color = getComputedStyle(root).getPropertyValue("--bg").trim();
   if (color) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
   const favicon = document.querySelector<HTMLLinkElement>("#theme-favicon");
-  if (favicon?.dataset[resolved]) favicon.href = favicon.dataset[resolved]!;
-  try {
-    localStorage.setItem(THEME_KEY, resolved);
-    localStorage.setItem(THEME_PREFERENCE_KEY, savedPreference);
-  } catch {
-    // Theme persistence is optional in hardened browser storage contexts.
-  }
+  if (favicon?.dataset[theme]) favicon.href = favicon.dataset[theme]!;
 }
 
 export function setThemePreference(preference: ThemePreference, notify = true) {
-  const normalized: ThemePreference = preference === "light" ? "light" : "dark";
-  const resolved = resolveTheme(normalized);
-  applyTheme(resolved, normalized);
+  const resolved = preference === "light" ? "light" : "dark";
+  applyTheme(resolved);
+  try {
+    // Older tabs may read the preference as soon as the legacy key changes.
+    localStorage.setItem(THEME_PREFERENCE_KEY, resolved);
+    localStorage.setItem(THEME_KEY, resolved);
+  } catch {
+    // The active document still tracks the selection if writes are blocked.
+  }
   if (notify) {
-    window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: { preference: normalized, resolved, manual: true } }));
+    window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: { preference: resolved, resolved, manual: true } }));
   }
   return resolved;
 }
@@ -64,7 +58,9 @@ export function initializeThemeSync() {
   initialized = true;
   window.addEventListener("storage", (event) => {
     if (event.key !== THEME_PREFERENCE_KEY && event.key !== THEME_KEY) return;
-    applyTheme(preferredTheme());
-    window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: { preference: preferredThemePreference() } }));
+    const preference = preferredTheme();
+    if (preference === currentTheme()) return;
+    applyTheme(preference);
+    window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: { preference, manual: false } }));
   });
 }
