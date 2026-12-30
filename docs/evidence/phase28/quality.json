@@ -1,0 +1,3643 @@
+[
+  {
+    "rig": "rig1",
+    "gpu": "RTX 4080",
+    "cores": 10,
+    "ram_gib": 16,
+    "ssd_gib": 327,
+    "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local_image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "caches": {
+      "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+      "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b"
+    },
+    "probe_sha256": "cc77f806520ed9c61ce21beb300ee2f5466b109fda22c2cce280b8de0c9de4c7",
+    "helper_sha256": "65044cb085a0d57e89f816774ae30dc7ba7d1fcfee53db28ef7dc85271ca9466",
+    "isolated_siblings": 1,
+    "device_alias": "6625af26edadbe3a",
+    "runs": [
+      {
+        "label": "flux2-klein-4b-1536x1536",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 37.21,
+        "size": [
+          1536,
+          1536
+        ],
+        "bytes": 1203619,
+        "full_sha256": "ca50e047b3a5903a3a42dd39545831b4b8cbe476b57f068bf59ae8d8133ed7ff",
+        "sha256": "ca50e047b3a5903a3a42dd39545831b4b8cbe476b57f068bf59ae8d8133ed7ff",
+        "peak_mib_c_w": [
+          13215.0,
+          64.0,
+          249.28
+        ],
+        "peak_ram_bytes": 2052661248,
+        "temp_volume_delta_bytes": 2387968,
+        "with_encode_seconds": 37.425,
+        "equivalent_usd": 0.0018605
+      },
+      {
+        "label": "flux2-klein-4b-1536x1024",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 4.605,
+        "size": [
+          1536,
+          1024
+        ],
+        "bytes": 1379789,
+        "full_sha256": "50b514f1947746d1be044cab5441456685f87b95a36b6e2c4e621b8b29de30ee",
+        "sha256": "50b514f1947746d1be044cab5441456685f87b95a36b6e2c4e621b8b29de30ee",
+        "peak_mib_c_w": [
+          12969.0,
+          64.0,
+          250.02
+        ],
+        "peak_ram_bytes": 2075267072,
+        "temp_volume_delta_bytes": 3465216,
+        "with_encode_seconds": 4.823,
+        "equivalent_usd": 0.00023025
+      },
+      {
+        "label": "flux2-klein-4b-1024x1536",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 4.618,
+        "size": [
+          1024,
+          1536
+        ],
+        "bytes": 1900340,
+        "full_sha256": "914074dbbf55e24e5c0a61e259ca21f0e5126e94f3ae7724cce7e60f56c69a7e",
+        "sha256": "914074dbbf55e24e5c0a61e259ca21f0e5126e94f3ae7724cce7e60f56c69a7e",
+        "peak_mib_c_w": [
+          12969.0,
+          65.0,
+          250.4
+        ],
+        "peak_ram_bytes": 2059907072,
+        "temp_volume_delta_bytes": 4964352,
+        "with_encode_seconds": 4.879,
+        "equivalent_usd": 0.0002309
+      },
+      {
+        "label": "flux2-klein-4b-2048x2048",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 14.506,
+        "size": [
+          2048,
+          2048
+        ],
+        "bytes": 2729746,
+        "full_sha256": "25cb7494ba27b07070153f20c617c81b6d7041d5487a2c081079fe73ab57556b",
+        "sha256": "25cb7494ba27b07070153f20c617c81b6d7041d5487a2c081079fe73ab57556b",
+        "peak_mib_c_w": [
+          14121.0,
+          68.0,
+          249.26
+        ],
+        "peak_ram_bytes": 2206244864,
+        "temp_volume_delta_bytes": 7073792,
+        "with_encode_seconds": 14.917,
+        "equivalent_usd": 0.0007253
+      },
+      {
+        "label": "sdxl-base-1.0-1536x1536",
+        "operation": "native",
+        "model": "sdxl-base-1.0",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 25,
+        "state": "complete",
+        "seconds": 31.734,
+        "size": [
+          1536,
+          1536
+        ],
+        "bytes": 3122975,
+        "full_sha256": "df31c485c81b62724b0559b170cd85e48be84116ab226dc23ad4ed22b1550092",
+        "sha256": "df31c485c81b62724b0559b170cd85e48be84116ab226dc23ad4ed22b1550092",
+        "peak_mib_c_w": [
+          12137.0,
+          68.0,
+          250.98
+        ],
+        "peak_ram_bytes": 2333409280,
+        "temp_volume_delta_bytes": 9494528,
+        "with_encode_seconds": 32.177,
+        "equivalent_usd": 0.0015867
+      },
+      {
+        "label": "sdxl-base-1.0-1536x1024",
+        "operation": "native",
+        "model": "sdxl-base-1.0",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 25,
+        "state": "complete",
+        "seconds": 9.513,
+        "size": [
+          1536,
+          1024
+        ],
+        "bytes": 1893409,
+        "full_sha256": "27731ae906360f8af7a77281f4583772e75b62a57322d4b52a71935414f193f8",
+        "sha256": "27731ae906360f8af7a77281f4583772e75b62a57322d4b52a71935414f193f8",
+        "peak_mib_c_w": [
+          7723.0,
+          68.0,
+          251.29
+        ],
+        "peak_ram_bytes": 2321899520,
+        "temp_volume_delta_bytes": 10960896,
+        "with_encode_seconds": 9.805,
+        "equivalent_usd": 0.00047565
+      },
+      {
+        "label": "sdxl-base-1.0-1024x1536",
+        "operation": "native",
+        "model": "sdxl-base-1.0",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 25,
+        "state": "complete",
+        "seconds": 9.388,
+        "size": [
+          1024,
+          1536
+        ],
+        "bytes": 2012443,
+        "full_sha256": "aa79d50ddc984c0141a6482731716c4ac64dadd215a280e9884423e7628ebf8b",
+        "sha256": "aa79d50ddc984c0141a6482731716c4ac64dadd215a280e9884423e7628ebf8b",
+        "peak_mib_c_w": [
+          7691.0,
+          69.0,
+          251.72
+        ],
+        "peak_ram_bytes": 2326261760,
+        "temp_volume_delta_bytes": 12513280,
+        "with_encode_seconds": 9.688,
+        "equivalent_usd": 0.0004694
+      },
+      {
+        "label": "sdxl-base-1.0-2048x2048",
+        "operation": "native",
+        "model": "sdxl-base-1.0",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 25,
+        "state": "complete",
+        "seconds": 28.462,
+        "size": [
+          2048,
+          2048
+        ],
+        "bytes": 5338532,
+        "full_sha256": "7a9855641460e991fdf3611fb2ef9e9aae712514f09cb78c8183305cb86b9ce1",
+        "sha256": "7a9855641460e991fdf3611fb2ef9e9aae712514f09cb78c8183305cb86b9ce1",
+        "peak_mib_c_w": [
+          8363.0,
+          71.0,
+          251.69
+        ],
+        "peak_ram_bytes": 2387877888,
+        "temp_volume_delta_bytes": 16658432,
+        "with_encode_seconds": 29.232,
+        "equivalent_usd": 0.0014231
+      },
+      {
+        "label": "loc-0-1024-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          512,
+          388
+        ],
+        "source_sha256": "da306513a725fb6ba958792f623d3b5f18b8869769e4ee8d209687b49797512b",
+        "strength": 45,
+        "edge": 1024,
+        "passes": 1,
+        "retries": 0,
+        "tiles": 4,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 1.673,
+        "size": [
+          1024,
+          776
+        ],
+        "bytes": 982016,
+        "full_sha256": "a82156db15b49679e98c5ad212a69721038ddafaf5691e688c7f71fbb415682d",
+        "sha256": "a82156db15b49679e98c5ad212a69721038ddafaf5691e688c7f71fbb415682d",
+        "peak_mib_c_w": [
+          3275.0,
+          53.0,
+          56.46
+        ],
+        "peak_ram_bytes": 2898710528,
+        "temp_volume_delta_bytes": 16769024,
+        "with_encode_seconds": 1.79,
+        "rmse": [
+          23.377570207583247,
+          23.33829334462825,
+          21.659693786603622
+        ],
+        "lanczos_rmse": [
+          23.671523465664052,
+          23.6420347625092,
+          22.081345042617514
+        ],
+        "equivalent_usd": 8.365e-05
+      },
+      {
+        "label": "loc-1-1024-100",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          512,
+          388
+        ],
+        "source_sha256": "da306513a725fb6ba958792f623d3b5f18b8869769e4ee8d209687b49797512b",
+        "strength": 100,
+        "edge": 1024,
+        "passes": 1,
+        "retries": 0,
+        "tiles": 4,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 0.106,
+        "size": [
+          1024,
+          776
+        ],
+        "bytes": 1009676,
+        "full_sha256": "06f60b644cd74d8f5351c51e715a3794d45753ecc96705571b0fd45b2e85f810",
+        "sha256": "06f60b644cd74d8f5351c51e715a3794d45753ecc96705571b0fd45b2e85f810",
+        "peak_mib_c_w": [
+          827.0,
+          52.0,
+          49.77
+        ],
+        "peak_ram_bytes": 2898812928,
+        "temp_volume_delta_bytes": 16769024,
+        "with_encode_seconds": 0.225,
+        "rmse": [
+          23.29300912706532,
+          23.240006090027517,
+          21.57689143977021
+        ],
+        "lanczos_rmse": [
+          23.671523465664052,
+          23.6420347625092,
+          22.081345042617514
+        ],
+        "equivalent_usd": 5.3e-06
+      },
+      {
+        "label": "loc-2-2048-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          775
+        ],
+        "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+        "strength": 45,
+        "edge": 2048,
+        "passes": 1,
+        "retries": 0,
+        "tiles": 9,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 0.721,
+        "size": [
+          2048,
+          1550
+        ],
+        "bytes": 5310398,
+        "full_sha256": "b5ad41bf6d22d841a70bd46a9dc1a3203b6ef44ae15ce774d100c9074226261c",
+        "sha256": "b5ad41bf6d22d841a70bd46a9dc1a3203b6ef44ae15ce774d100c9074226261c",
+        "peak_mib_c_w": [
+          827.0,
+          52.0,
+          50.77
+        ],
+        "peak_ram_bytes": 2963636224,
+        "temp_volume_delta_bytes": 16769024,
+        "with_encode_seconds": 1.283,
+        "equivalent_usd": 3.605e-05
+      },
+      {
+        "label": "loc-3-4096-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          775
+        ],
+        "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+        "strength": 45,
+        "edge": 4096,
+        "passes": 1,
+        "retries": 0,
+        "tiles": 9,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 0.46,
+        "size": [
+          4096,
+          3100
+        ],
+        "bytes": 15980612,
+        "full_sha256": "cc95d2c7ffa3d80838b6d3a7a87008ae7c34b87f7bf8619e441b58acaaa39cac",
+        "center_crop_only": true,
+        "sha256": "10ca17a4a4c61393b0084ec835502c47e9f1c2a0c57db08f31f70b8fd04cc465",
+        "peak_mib_c_w": [
+          827.0,
+          51.0,
+          49.78
+        ],
+        "peak_ram_bytes": 3029508096,
+        "temp_volume_delta_bytes": 16769024,
+        "with_encode_seconds": 2.537,
+        "equivalent_usd": 2.3e-05
+      },
+      {
+        "label": "loc-4-4096-100",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          775
+        ],
+        "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+        "strength": 100,
+        "edge": 4096,
+        "passes": 1,
+        "retries": 0,
+        "tiles": 9,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 0.253,
+        "size": [
+          4096,
+          3100
+        ],
+        "bytes": 16124981,
+        "full_sha256": "e8431f9bdc0747c421073a4fa687c6f7e667d6bf3a797c5629f45a6ae295d4bb",
+        "center_crop_only": true,
+        "sha256": "d9253fafe8df7790bf95bac82895a374c7371fd2b142f8c0bde8f10e3d32886c",
+        "peak_mib_c_w": [
+          827.0,
+          51.0,
+          48.66
+        ],
+        "peak_ram_bytes": 3064352768,
+        "temp_volume_delta_bytes": 16769024,
+        "with_encode_seconds": 2.363,
+        "equivalent_usd": 1.265e-05
+      },
+      {
+        "label": "loc-5-8192-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          775
+        ],
+        "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+        "strength": 45,
+        "edge": 8192,
+        "passes": 2,
+        "retries": 0,
+        "tiles": 39,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 2.558,
+        "size": [
+          8192,
+          6200
+        ],
+        "bytes": 48145513,
+        "full_sha256": "4e24e8a453124c7cfca0067e1b6f9a4b15e604731dcabd7ec27dd29b1bca2d5a",
+        "center_crop_only": true,
+        "sha256": "a3c78d587cfca17b1d7e77071020599e506be574674cf78ff276defe44037f6b",
+        "peak_mib_c_w": [
+          827.0,
+          50.0,
+          50.52
+        ],
+        "peak_ram_bytes": 3477991424,
+        "temp_volume_delta_bytes": 16769024,
+        "with_encode_seconds": 9.646,
+        "equivalent_usd": 0.0001279
+      },
+      {
+        "label": "loc-6-8192-100",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          775
+        ],
+        "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+        "strength": 100,
+        "edge": 8192,
+        "passes": 2,
+        "retries": 0,
+        "tiles": 39,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 1.322,
+        "size": [
+          8192,
+          6200
+        ],
+        "bytes": 50007650,
+        "full_sha256": "6bf04699fcdae9c0d95a811e8b6c70da6b6e42a13af44079d0bc11e10a0948c4",
+        "center_crop_only": true,
+        "sha256": "af628ed1e4b7dbe49ab5a50a8f25d2c16af2d8edddf8e8b3f6ef9890f38eb5ea",
+        "peak_mib_c_w": [
+          827.0,
+          50.0,
+          51.99
+        ],
+        "peak_ram_bytes": 3694264320,
+        "temp_volume_delta_bytes": 16769024,
+        "with_encode_seconds": 8.601,
+        "equivalent_usd": 6.61e-05
+      },
+      {
+        "label": "loc-7-7680-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          576
+        ],
+        "source_sha256": "9d44f1efe78664458a68b15e40a65414811ead3839b82dea2d85403238e0c40f",
+        "strength": 45,
+        "edge": 7680,
+        "passes": 2,
+        "retries": 0,
+        "tiles": 21,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 1.413,
+        "size": [
+          7680,
+          4320
+        ],
+        "bytes": 35578402,
+        "full_sha256": "7583827f2fa8a7d0833ea3ad44490dad1d0a9e232653dc160ee6170dbe28dab7",
+        "center_crop_only": true,
+        "sha256": "5bde86265100db51e81606b032fa49854a7f00daf7e5f02803d751ea5818fb9c",
+        "peak_mib_c_w": [
+          829.0,
+          49.0,
+          49.95
+        ],
+        "peak_ram_bytes": 3443138560,
+        "temp_volume_delta_bytes": 16769024,
+        "with_encode_seconds": 6.357,
+        "equivalent_usd": 7.065e-05
+      },
+      {
+        "label": "loc-8-7680-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          576,
+          1024
+        ],
+        "source_sha256": "f7aae57383c808f49cade7f1326bcfff77a43d3fb494028f66380ec9c4d91c9d",
+        "strength": 45,
+        "edge": 7680,
+        "passes": 2,
+        "retries": 0,
+        "tiles": 21,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 1.631,
+        "size": [
+          4320,
+          7680
+        ],
+        "bytes": 36662913,
+        "full_sha256": "73890e666d5e3b4276e21aacbc302d5c6a81e88227f2e89a84df071e780017da",
+        "center_crop_only": true,
+        "sha256": "6cfff333c8a1301d02e1fd872a8c9b6838300242edc45d245c5c72864b99df77",
+        "peak_mib_c_w": [
+          829.0,
+          49.0,
+          49.92
+        ],
+        "peak_ram_bytes": 3343831040,
+        "temp_volume_delta_bytes": 16769024,
+        "with_encode_seconds": 6.692,
+        "equivalent_usd": 8.155e-05
+      },
+      {
+        "label": "loc-9-8192-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          1024
+        ],
+        "source_sha256": "cf4c13b0f7dee292ca2ec255e8a2e2d473680cc4c6fc5b427fbbfdec44628dd0",
+        "strength": 45,
+        "edge": 8192,
+        "passes": 2,
+        "retries": 0,
+        "tiles": 45,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 3.268,
+        "size": [
+          8192,
+          8192
+        ],
+        "bytes": 59726529,
+        "full_sha256": "14e334c6f0ca961f96179c2b404b0add39285a6cdbd25b735bad77853fe74aae",
+        "center_crop_only": true,
+        "sha256": "18e4989c5214fb648a9c4de3bf0dcc043bbbdc34ec794763e335bbb4ffa48647",
+        "peak_mib_c_w": [
+          829.0,
+          48.0,
+          49.52
+        ],
+        "peak_ram_bytes": 3772252160,
+        "temp_volume_delta_bytes": 16769024,
+        "with_encode_seconds": 12.425,
+        "equivalent_usd": 0.0001634
+      }
+    ],
+    "exact_gpu": true,
+    "peak_bytes": 3787862016,
+    "ready_seconds": 207.83232378959656,
+    "intervals_closed": 1,
+    "unaffected_miners": 2,
+    "mining_restored": true,
+    "storage_released": true,
+    "adaptive_changes": 0,
+    "trial": "matrix-4080",
+    "rate_usd": 0.18,
+    "ready_equivalent_usd": 0.01039162
+  },
+  {
+    "rig": "rig1",
+    "gpu": "RTX 4080 SUPER",
+    "cores": 10,
+    "ram_gib": 16,
+    "ssd_gib": 327,
+    "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local_image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "caches": {
+      "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+      "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b"
+    },
+    "probe_sha256": "ee98ad89143e8ced2f392150d45c5aa048196a255ecd95c8fa9135910b9ff7b2",
+    "helper_sha256": "94f737d29f03ef92bb9978e545e6189e3630d31307ac6a77c563692c6b3ff662",
+    "isolated_siblings": 1,
+    "device_alias": "cbfb8f72f4942915",
+    "runs": [
+      {
+        "label": "flux2-klein-4b-1536x1536",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 36.962,
+        "size": [
+          1536,
+          1536
+        ],
+        "bytes": 1209489,
+        "full_sha256": "1b804969d60d969c6534369ebd04e03c834fcd2c50a7e131457ab82a79805321",
+        "sha256": "1b804969d60d969c6534369ebd04e03c834fcd2c50a7e131457ab82a79805321",
+        "peak_mib_c_w": [
+          13230.0,
+          59.0,
+          277.64
+        ],
+        "peak_ram_bytes": 2055897088,
+        "temp_volume_delta_bytes": 2392064,
+        "with_encode_seconds": 37.177,
+        "equivalent_usd": 0.00205344
+      },
+      {
+        "label": "flux2-klein-4b-1536x1024",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 4.323,
+        "size": [
+          1536,
+          1024
+        ],
+        "bytes": 1370032,
+        "full_sha256": "422755ce4411891e5ed8184f2525f3ec9e469f954e065a8df9f65e596ae4056e",
+        "sha256": "422755ce4411891e5ed8184f2525f3ec9e469f954e065a8df9f65e596ae4056e",
+        "peak_mib_c_w": [
+          12984.0,
+          61.0,
+          279.41
+        ],
+        "peak_ram_bytes": 2067828736,
+        "temp_volume_delta_bytes": 3461120,
+        "with_encode_seconds": 4.524,
+        "equivalent_usd": 0.00024017
+      },
+      {
+        "label": "flux2-klein-4b-1024x1536",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 4.625,
+        "size": [
+          1024,
+          1536
+        ],
+        "bytes": 1970103,
+        "full_sha256": "08af00ad642b96ad5b1747dc3481fe4cfb379fae33829f706793fd31a755faf6",
+        "sha256": "08af00ad642b96ad5b1747dc3481fe4cfb379fae33829f706793fd31a755faf6",
+        "peak_mib_c_w": [
+          12984.0,
+          61.0,
+          280.11
+        ],
+        "peak_ram_bytes": 2088669184,
+        "temp_volume_delta_bytes": 5017600,
+        "with_encode_seconds": 4.896,
+        "equivalent_usd": 0.00025694
+      },
+      {
+        "label": "flux2-klein-4b-2048x2048",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 14.006,
+        "size": [
+          2048,
+          2048
+        ],
+        "bytes": 2742438,
+        "full_sha256": "959129ef511135ee9f8841544d8e81278e78f929feac0e905352d8c9bcfd649e",
+        "sha256": "959129ef511135ee9f8841544d8e81278e78f929feac0e905352d8c9bcfd649e",
+        "peak_mib_c_w": [
+          14168.0,
+          63.0,
+          278.89
+        ],
+        "peak_ram_bytes": 2153320448,
+        "temp_volume_delta_bytes": 7139328,
+        "with_encode_seconds": 14.415,
+        "equivalent_usd": 0.00077811
+      },
+      {
+        "label": "sdxl-base-1.0-1536x1536",
+        "operation": "native",
+        "model": "sdxl-base-1.0",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 25,
+        "state": "complete",
+        "seconds": 30.574,
+        "size": [
+          1536,
+          1536
+        ],
+        "bytes": 3122578,
+        "full_sha256": "0e860064af54ce282eb226ce78b67ce565ec92dd4ebdcf941755a7c3ad96d300",
+        "sha256": "0e860064af54ce282eb226ce78b67ce565ec92dd4ebdcf941755a7c3ad96d300",
+        "peak_mib_c_w": [
+          11768.0,
+          65.0,
+          313.7
+        ],
+        "peak_ram_bytes": 2325741568,
+        "temp_volume_delta_bytes": 9560064,
+        "with_encode_seconds": 31.023,
+        "equivalent_usd": 0.00169856
+      },
+      {
+        "label": "sdxl-base-1.0-1536x1024",
+        "operation": "native",
+        "model": "sdxl-base-1.0",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 25,
+        "state": "complete",
+        "seconds": 8.161,
+        "size": [
+          1536,
+          1024
+        ],
+        "bytes": 1894893,
+        "full_sha256": "fb7ac74e3dc5f46cf4ec00079fb059c06563fd33c9303009e6cb4d8d3738cf23",
+        "sha256": "fb7ac74e3dc5f46cf4ec00079fb059c06563fd33c9303009e6cb4d8d3738cf23",
+        "peak_mib_c_w": [
+          7738.0,
+          65.0,
+          315.92
+        ],
+        "peak_ram_bytes": 2289967104,
+        "temp_volume_delta_bytes": 11026432,
+        "with_encode_seconds": 8.453,
+        "equivalent_usd": 0.00045339
+      },
+      {
+        "label": "sdxl-base-1.0-1024x1536",
+        "operation": "native",
+        "model": "sdxl-base-1.0",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 25,
+        "state": "complete",
+        "seconds": 8.37,
+        "size": [
+          1024,
+          1536
+        ],
+        "bytes": 2011917,
+        "full_sha256": "89d24c02dbd2e4c020af4ebc913a8bf1e39773e5abc526c147451b2b2f75ccdf",
+        "sha256": "89d24c02dbd2e4c020af4ebc913a8bf1e39773e5abc526c147451b2b2f75ccdf",
+        "peak_mib_c_w": [
+          7706.0,
+          66.0,
+          316.42
+        ],
+        "peak_ram_bytes": 2318499840,
+        "temp_volume_delta_bytes": 12578816,
+        "with_encode_seconds": 8.67,
+        "equivalent_usd": 0.000465
+      },
+      {
+        "label": "sdxl-base-1.0-2048x2048",
+        "operation": "native",
+        "model": "sdxl-base-1.0",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 25,
+        "state": "complete",
+        "seconds": 25.703,
+        "size": [
+          2048,
+          2048
+        ],
+        "bytes": 5339422,
+        "full_sha256": "d9171eab94a399986488a1cf8d1819a5361c0f8cc17004bbaf08fa44b77406d6",
+        "sha256": "d9171eab94a399986488a1cf8d1819a5361c0f8cc17004bbaf08fa44b77406d6",
+        "peak_mib_c_w": [
+          8378.0,
+          68.0,
+          310.32
+        ],
+        "peak_ram_bytes": 2396295168,
+        "temp_volume_delta_bytes": 16728064,
+        "with_encode_seconds": 26.471,
+        "equivalent_usd": 0.00142794
+      },
+      {
+        "label": "loc-0-1024-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          512,
+          388
+        ],
+        "source_sha256": "da306513a725fb6ba958792f623d3b5f18b8869769e4ee8d209687b49797512b",
+        "strength": 45,
+        "edge": 1024,
+        "passes": 1,
+        "retries": 0,
+        "tiles": 4,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 1.664,
+        "size": [
+          1024,
+          776
+        ],
+        "bytes": 982016,
+        "full_sha256": "a82156db15b49679e98c5ad212a69721038ddafaf5691e688c7f71fbb415682d",
+        "sha256": "a82156db15b49679e98c5ad212a69721038ddafaf5691e688c7f71fbb415682d",
+        "peak_mib_c_w": [
+          2906.0,
+          47.0,
+          50.25
+        ],
+        "peak_ram_bytes": 2887852032,
+        "temp_volume_delta_bytes": 16838656,
+        "with_encode_seconds": 1.78,
+        "rmse": [
+          23.377570207583247,
+          23.33829334462825,
+          21.659693786603622
+        ],
+        "lanczos_rmse": [
+          23.671523465664052,
+          23.6420347625092,
+          22.081345042617514
+        ],
+        "equivalent_usd": 9.244e-05
+      },
+      {
+        "label": "loc-1-1024-100",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          512,
+          388
+        ],
+        "source_sha256": "da306513a725fb6ba958792f623d3b5f18b8869769e4ee8d209687b49797512b",
+        "strength": 100,
+        "edge": 1024,
+        "passes": 1,
+        "retries": 0,
+        "tiles": 4,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 0.107,
+        "size": [
+          1024,
+          776
+        ],
+        "bytes": 1009676,
+        "full_sha256": "06f60b644cd74d8f5351c51e715a3794d45753ecc96705571b0fd45b2e85f810",
+        "sha256": "06f60b644cd74d8f5351c51e715a3794d45753ecc96705571b0fd45b2e85f810",
+        "peak_mib_c_w": [
+          855.0,
+          46.0,
+          50.27
+        ],
+        "peak_ram_bytes": 2887753728,
+        "temp_volume_delta_bytes": 16838656,
+        "with_encode_seconds": 0.226,
+        "rmse": [
+          23.29300912706532,
+          23.240006090027517,
+          21.57689143977021
+        ],
+        "lanczos_rmse": [
+          23.671523465664052,
+          23.6420347625092,
+          22.081345042617514
+        ],
+        "equivalent_usd": 5.94e-06
+      },
+      {
+        "label": "loc-2-2048-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          775
+        ],
+        "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+        "strength": 45,
+        "edge": 2048,
+        "passes": 1,
+        "retries": 0,
+        "tiles": 9,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 0.721,
+        "size": [
+          2048,
+          1550
+        ],
+        "bytes": 5310398,
+        "full_sha256": "b5ad41bf6d22d841a70bd46a9dc1a3203b6ef44ae15ce774d100c9074226261c",
+        "sha256": "b5ad41bf6d22d841a70bd46a9dc1a3203b6ef44ae15ce774d100c9074226261c",
+        "peak_mib_c_w": [
+          855.0,
+          46.0,
+          46.99
+        ],
+        "peak_ram_bytes": 2956591104,
+        "temp_volume_delta_bytes": 16838656,
+        "with_encode_seconds": 1.3,
+        "equivalent_usd": 4.006e-05
+      },
+      {
+        "label": "loc-3-4096-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          775
+        ],
+        "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+        "strength": 45,
+        "edge": 4096,
+        "passes": 1,
+        "retries": 0,
+        "tiles": 9,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 0.417,
+        "size": [
+          4096,
+          3100
+        ],
+        "bytes": 15980612,
+        "full_sha256": "cc95d2c7ffa3d80838b6d3a7a87008ae7c34b87f7bf8619e441b58acaaa39cac",
+        "center_crop_only": true,
+        "sha256": "10ca17a4a4c61393b0084ec835502c47e9f1c2a0c57db08f31f70b8fd04cc465",
+        "peak_mib_c_w": [
+          855.0,
+          45.0,
+          37.15
+        ],
+        "peak_ram_bytes": 3011379200,
+        "temp_volume_delta_bytes": 16838656,
+        "with_encode_seconds": 2.475,
+        "equivalent_usd": 2.317e-05
+      },
+      {
+        "label": "loc-4-4096-100",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          775
+        ],
+        "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+        "strength": 100,
+        "edge": 4096,
+        "passes": 1,
+        "retries": 0,
+        "tiles": 9,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 0.256,
+        "size": [
+          4096,
+          3100
+        ],
+        "bytes": 16124981,
+        "full_sha256": "e8431f9bdc0747c421073a4fa687c6f7e667d6bf3a797c5629f45a6ae295d4bb",
+        "center_crop_only": true,
+        "sha256": "d9253fafe8df7790bf95bac82895a374c7371fd2b142f8c0bde8f10e3d32886c",
+        "peak_mib_c_w": [
+          855.0,
+          44.0,
+          37.65
+        ],
+        "peak_ram_bytes": 3062173696,
+        "temp_volume_delta_bytes": 16838656,
+        "with_encode_seconds": 2.368,
+        "equivalent_usd": 1.422e-05
+      },
+      {
+        "label": "loc-5-8192-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          775
+        ],
+        "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+        "strength": 45,
+        "edge": 8192,
+        "passes": 2,
+        "retries": 0,
+        "tiles": 39,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 2.552,
+        "size": [
+          8192,
+          6200
+        ],
+        "bytes": 48145513,
+        "full_sha256": "4e24e8a453124c7cfca0067e1b6f9a4b15e604731dcabd7ec27dd29b1bca2d5a",
+        "center_crop_only": true,
+        "sha256": "a3c78d587cfca17b1d7e77071020599e506be574674cf78ff276defe44037f6b",
+        "peak_mib_c_w": [
+          855.0,
+          44.0,
+          38.6
+        ],
+        "peak_ram_bytes": 3475812352,
+        "temp_volume_delta_bytes": 16838656,
+        "with_encode_seconds": 9.629,
+        "equivalent_usd": 0.00014178
+      },
+      {
+        "label": "loc-6-8192-100",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          775
+        ],
+        "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+        "strength": 100,
+        "edge": 8192,
+        "passes": 2,
+        "retries": 0,
+        "tiles": 39,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 1.359,
+        "size": [
+          8192,
+          6200
+        ],
+        "bytes": 50007650,
+        "full_sha256": "6bf04699fcdae9c0d95a811e8b6c70da6b6e42a13af44079d0bc11e10a0948c4",
+        "center_crop_only": true,
+        "sha256": "af628ed1e4b7dbe49ab5a50a8f25d2c16af2d8edddf8e8b3f6ef9890f38eb5ea",
+        "peak_mib_c_w": [
+          855.0,
+          43.0,
+          41.61
+        ],
+        "peak_ram_bytes": 3679240192,
+        "temp_volume_delta_bytes": 16838656,
+        "with_encode_seconds": 8.653,
+        "equivalent_usd": 7.55e-05
+      },
+      {
+        "label": "loc-7-7680-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          576
+        ],
+        "source_sha256": "9d44f1efe78664458a68b15e40a65414811ead3839b82dea2d85403238e0c40f",
+        "strength": 45,
+        "edge": 7680,
+        "passes": 2,
+        "retries": 0,
+        "tiles": 21,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 1.427,
+        "size": [
+          7680,
+          4320
+        ],
+        "bytes": 35578402,
+        "full_sha256": "7583827f2fa8a7d0833ea3ad44490dad1d0a9e232653dc160ee6170dbe28dab7",
+        "center_crop_only": true,
+        "sha256": "5bde86265100db51e81606b032fa49854a7f00daf7e5f02803d751ea5818fb9c",
+        "peak_mib_c_w": [
+          857.0,
+          41.0,
+          38.18
+        ],
+        "peak_ram_bytes": 3428155392,
+        "temp_volume_delta_bytes": 16838656,
+        "with_encode_seconds": 6.397,
+        "equivalent_usd": 7.928e-05
+      },
+      {
+        "label": "loc-8-7680-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          576,
+          1024
+        ],
+        "source_sha256": "f7aae57383c808f49cade7f1326bcfff77a43d3fb494028f66380ec9c4d91c9d",
+        "strength": 45,
+        "edge": 7680,
+        "passes": 2,
+        "retries": 0,
+        "tiles": 21,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 1.759,
+        "size": [
+          4320,
+          7680
+        ],
+        "bytes": 36662913,
+        "full_sha256": "73890e666d5e3b4276e21aacbc302d5c6a81e88227f2e89a84df071e780017da",
+        "center_crop_only": true,
+        "sha256": "6cfff333c8a1301d02e1fd872a8c9b6838300242edc45d245c5c72864b99df77",
+        "peak_mib_c_w": [
+          857.0,
+          41.0,
+          37.9
+        ],
+        "peak_ram_bytes": 3310325760,
+        "temp_volume_delta_bytes": 16838656,
+        "with_encode_seconds": 6.823,
+        "equivalent_usd": 9.772e-05
+      },
+      {
+        "label": "loc-9-8192-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          1024
+        ],
+        "source_sha256": "cf4c13b0f7dee292ca2ec255e8a2e2d473680cc4c6fc5b427fbbfdec44628dd0",
+        "strength": 45,
+        "edge": 8192,
+        "passes": 2,
+        "retries": 0,
+        "tiles": 45,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 3.324,
+        "size": [
+          8192,
+          8192
+        ],
+        "bytes": 59726529,
+        "full_sha256": "14e334c6f0ca961f96179c2b404b0add39285a6cdbd25b735bad77853fe74aae",
+        "center_crop_only": true,
+        "sha256": "18e4989c5214fb648a9c4de3bf0dcc043bbbdc34ec794763e335bbb4ffa48647",
+        "peak_mib_c_w": [
+          857.0,
+          40.0,
+          38.24
+        ],
+        "peak_ram_bytes": 3753820160,
+        "temp_volume_delta_bytes": 16838656,
+        "with_encode_seconds": 12.496,
+        "equivalent_usd": 0.00018467
+      }
+    ],
+    "exact_gpu": true,
+    "peak_bytes": 3769696256,
+    "ready_seconds": 205.4452862739563,
+    "intervals_closed": 1,
+    "unaffected_miners": 2,
+    "mining_restored": true,
+    "storage_released": true,
+    "adaptive_changes": 0,
+    "trial": "matrix-4080s",
+    "rate_usd": 0.2,
+    "ready_equivalent_usd": 0.01141363
+  },
+  {
+    "rig": "rig2",
+    "gpu": "RTX 4090",
+    "cores": 8,
+    "ram_gib": 20,
+    "ssd_gib": 147,
+    "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local_image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "caches": {
+      "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b"
+    },
+    "probe_sha256": "ee98ad89143e8ced2f392150d45c5aa048196a255ecd95c8fa9135910b9ff7b2",
+    "helper_sha256": "94f737d29f03ef92bb9978e545e6189e3630d31307ac6a77c563692c6b3ff662",
+    "runs": [
+      {
+        "label": "sdxl-base-1.0-1536x1536",
+        "operation": "native",
+        "model": "sdxl-base-1.0",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 25,
+        "state": "complete",
+        "seconds": 19.027,
+        "size": [
+          1536,
+          1536
+        ],
+        "bytes": 3123957,
+        "full_sha256": "e4a75c0147cea0eb9774bb147bf73d04291bc9338b610e43899b22c982b35e4a",
+        "sha256": "e4a75c0147cea0eb9774bb147bf73d04291bc9338b610e43899b22c982b35e4a",
+        "peak_mib_c_w": [
+          7954.0,
+          59.0,
+          296.62
+        ],
+        "peak_ram_bytes": 2034176000,
+        "temp_volume_delta_bytes": 3858432,
+        "with_encode_seconds": 19.519,
+        "equivalent_usd": 0.00184985
+      },
+      {
+        "label": "sdxl-base-1.0-1536x1024",
+        "operation": "native",
+        "model": "sdxl-base-1.0",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 25,
+        "state": "complete",
+        "seconds": 6.88,
+        "size": [
+          1536,
+          1024
+        ],
+        "bytes": 1895750,
+        "full_sha256": "cb16ed60f06c5e9e6e2cfa660f56a483a07d4dfb32ea7034232ad4e3e3e6aea1",
+        "sha256": "cb16ed60f06c5e9e6e2cfa660f56a483a07d4dfb32ea7034232ad4e3e3e6aea1",
+        "peak_mib_c_w": [
+          7800.0,
+          59.0,
+          308.51
+        ],
+        "peak_ram_bytes": 2073997312,
+        "temp_volume_delta_bytes": 5324800,
+        "with_encode_seconds": 7.18,
+        "equivalent_usd": 0.00066889
+      },
+      {
+        "label": "sdxl-base-1.0-1024x1536",
+        "operation": "native",
+        "model": "sdxl-base-1.0",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 25,
+        "state": "complete",
+        "seconds": 6.929,
+        "size": [
+          1024,
+          1536
+        ],
+        "bytes": 2012029,
+        "full_sha256": "3e72d8fa7cefd48bca07eedc079845e44895cb94698a140ec7e8315b164f67b9",
+        "sha256": "3e72d8fa7cefd48bca07eedc079845e44895cb94698a140ec7e8315b164f67b9",
+        "peak_mib_c_w": [
+          7800.0,
+          60.0,
+          301.23
+        ],
+        "peak_ram_bytes": 2104860672,
+        "temp_volume_delta_bytes": 6877184,
+        "with_encode_seconds": 7.234,
+        "equivalent_usd": 0.00067365
+      },
+      {
+        "label": "sdxl-base-1.0-2048x2048",
+        "operation": "native",
+        "model": "sdxl-base-1.0",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 25,
+        "state": "complete",
+        "seconds": 20.566,
+        "size": [
+          2048,
+          2048
+        ],
+        "bytes": 5335633,
+        "full_sha256": "a5ddc325fe85fd14b64be3688045d00255a29e8d9edf31355f7def807d9543b0",
+        "sha256": "a5ddc325fe85fd14b64be3688045d00255a29e8d9edf31355f7def807d9543b0",
+        "peak_mib_c_w": [
+          8536.0,
+          62.0,
+          301.06
+        ],
+        "peak_ram_bytes": 2153816064,
+        "temp_volume_delta_bytes": 11022336,
+        "with_encode_seconds": 21.36,
+        "equivalent_usd": 0.00199947
+      },
+      {
+        "label": "loc-0-1024-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          512,
+          388
+        ],
+        "source_sha256": "da306513a725fb6ba958792f623d3b5f18b8869769e4ee8d209687b49797512b",
+        "strength": 45,
+        "edge": 1024,
+        "passes": 1,
+        "retries": 0,
+        "tiles": 4,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 1.964,
+        "size": [
+          1024,
+          776
+        ],
+        "bytes": 982016,
+        "full_sha256": "a82156db15b49679e98c5ad212a69721038ddafaf5691e688c7f71fbb415682d",
+        "sha256": "a82156db15b49679e98c5ad212a69721038ddafaf5691e688c7f71fbb415682d",
+        "peak_mib_c_w": [
+          3992.0,
+          46.0,
+          79.89
+        ],
+        "peak_ram_bytes": 2687029248,
+        "temp_volume_delta_bytes": 11132928,
+        "with_encode_seconds": 2.081,
+        "rmse": [
+          23.377570207583247,
+          23.33829334462825,
+          21.659693786603622
+        ],
+        "lanczos_rmse": [
+          23.671523465664052,
+          23.6420347625092,
+          22.081345042617514
+        ],
+        "equivalent_usd": 0.00019094
+      },
+      {
+        "label": "loc-1-1024-100",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          512,
+          388
+        ],
+        "source_sha256": "da306513a725fb6ba958792f623d3b5f18b8869769e4ee8d209687b49797512b",
+        "strength": 100,
+        "edge": 1024,
+        "passes": 1,
+        "retries": 0,
+        "tiles": 4,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 0.132,
+        "size": [
+          1024,
+          776
+        ],
+        "bytes": 1009676,
+        "full_sha256": "06f60b644cd74d8f5351c51e715a3794d45753ecc96705571b0fd45b2e85f810",
+        "sha256": "06f60b644cd74d8f5351c51e715a3794d45753ecc96705571b0fd45b2e85f810",
+        "peak_mib_c_w": [
+          1141.0,
+          45.0,
+          78.69
+        ],
+        "peak_ram_bytes": 2672033792,
+        "temp_volume_delta_bytes": 11132928,
+        "with_encode_seconds": 0.253,
+        "rmse": [
+          23.29300912706532,
+          23.240006090027517,
+          21.57689143977021
+        ],
+        "lanczos_rmse": [
+          23.671523465664052,
+          23.6420347625092,
+          22.081345042617514
+        ],
+        "equivalent_usd": 1.283e-05
+      },
+      {
+        "label": "loc-2-2048-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          775
+        ],
+        "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+        "strength": 45,
+        "edge": 2048,
+        "passes": 1,
+        "retries": 0,
+        "tiles": 9,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 0.823,
+        "size": [
+          2048,
+          1550
+        ],
+        "bytes": 5310398,
+        "full_sha256": "b5ad41bf6d22d841a70bd46a9dc1a3203b6ef44ae15ce774d100c9074226261c",
+        "sha256": "b5ad41bf6d22d841a70bd46a9dc1a3203b6ef44ae15ce774d100c9074226261c",
+        "peak_mib_c_w": [
+          1141.0,
+          45.0,
+          74.68
+        ],
+        "peak_ram_bytes": 2753355776,
+        "temp_volume_delta_bytes": 11132928,
+        "with_encode_seconds": 1.417,
+        "equivalent_usd": 8.001e-05
+      },
+      {
+        "label": "loc-3-4096-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          775
+        ],
+        "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+        "strength": 45,
+        "edge": 4096,
+        "passes": 1,
+        "retries": 0,
+        "tiles": 9,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 0.531,
+        "size": [
+          4096,
+          3100
+        ],
+        "bytes": 15980612,
+        "full_sha256": "cc95d2c7ffa3d80838b6d3a7a87008ae7c34b87f7bf8619e441b58acaaa39cac",
+        "center_crop_only": true,
+        "sha256": "10ca17a4a4c61393b0084ec835502c47e9f1c2a0c57db08f31f70b8fd04cc465",
+        "peak_mib_c_w": [
+          1141.0,
+          44.0,
+          71.66
+        ],
+        "peak_ram_bytes": 2802851840,
+        "temp_volume_delta_bytes": 11132928,
+        "with_encode_seconds": 2.638,
+        "equivalent_usd": 5.162e-05
+      },
+      {
+        "label": "loc-4-4096-100",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          775
+        ],
+        "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+        "strength": 100,
+        "edge": 4096,
+        "passes": 1,
+        "retries": 0,
+        "tiles": 9,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 0.264,
+        "size": [
+          4096,
+          3100
+        ],
+        "bytes": 16124981,
+        "full_sha256": "e8431f9bdc0747c421073a4fa687c6f7e667d6bf3a797c5629f45a6ae295d4bb",
+        "center_crop_only": true,
+        "sha256": "d9253fafe8df7790bf95bac82895a374c7371fd2b142f8c0bde8f10e3d32886c",
+        "peak_mib_c_w": [
+          1141.0,
+          44.0,
+          71.59
+        ],
+        "peak_ram_bytes": 2841776128,
+        "temp_volume_delta_bytes": 11132928,
+        "with_encode_seconds": 2.402,
+        "equivalent_usd": 2.567e-05
+      },
+      {
+        "label": "loc-5-8192-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          775
+        ],
+        "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+        "strength": 45,
+        "edge": 8192,
+        "passes": 2,
+        "retries": 0,
+        "tiles": 39,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 3.126,
+        "size": [
+          8192,
+          6200
+        ],
+        "bytes": 48145513,
+        "full_sha256": "4e24e8a453124c7cfca0067e1b6f9a4b15e604731dcabd7ec27dd29b1bca2d5a",
+        "center_crop_only": true,
+        "sha256": "a3c78d587cfca17b1d7e77071020599e506be574674cf78ff276defe44037f6b",
+        "peak_mib_c_w": [
+          1157.0,
+          44.0,
+          73.46
+        ],
+        "peak_ram_bytes": 3247579136,
+        "temp_volume_delta_bytes": 11132928,
+        "with_encode_seconds": 10.396,
+        "equivalent_usd": 0.00030392
+      },
+      {
+        "label": "loc-6-8192-100",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          775
+        ],
+        "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+        "strength": 100,
+        "edge": 8192,
+        "passes": 2,
+        "retries": 0,
+        "tiles": 39,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 1.574,
+        "size": [
+          8192,
+          6200
+        ],
+        "bytes": 50007650,
+        "full_sha256": "6bf04699fcdae9c0d95a811e8b6c70da6b6e42a13af44079d0bc11e10a0948c4",
+        "center_crop_only": true,
+        "sha256": "af628ed1e4b7dbe49ab5a50a8f25d2c16af2d8edddf8e8b3f6ef9890f38eb5ea",
+        "peak_mib_c_w": [
+          1141.0,
+          43.0,
+          74.13
+        ],
+        "peak_ram_bytes": 3456131072,
+        "temp_volume_delta_bytes": 11132928,
+        "with_encode_seconds": 8.912,
+        "equivalent_usd": 0.00015303
+      },
+      {
+        "label": "loc-7-7680-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          576
+        ],
+        "source_sha256": "9d44f1efe78664458a68b15e40a65414811ead3839b82dea2d85403238e0c40f",
+        "strength": 45,
+        "edge": 7680,
+        "passes": 2,
+        "retries": 0,
+        "tiles": 21,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 1.489,
+        "size": [
+          7680,
+          4320
+        ],
+        "bytes": 35578402,
+        "full_sha256": "7583827f2fa8a7d0833ea3ad44490dad1d0a9e232653dc160ee6170dbe28dab7",
+        "center_crop_only": true,
+        "sha256": "5bde86265100db51e81606b032fa49854a7f00daf7e5f02803d751ea5818fb9c",
+        "peak_mib_c_w": [
+          1143.0,
+          42.0,
+          72.33
+        ],
+        "peak_ram_bytes": 3221069824,
+        "temp_volume_delta_bytes": 11132928,
+        "with_encode_seconds": 6.463,
+        "equivalent_usd": 0.00014476
+      },
+      {
+        "label": "loc-8-7680-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          576,
+          1024
+        ],
+        "source_sha256": "f7aae57383c808f49cade7f1326bcfff77a43d3fb494028f66380ec9c4d91c9d",
+        "strength": 45,
+        "edge": 7680,
+        "passes": 2,
+        "retries": 0,
+        "tiles": 21,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 1.493,
+        "size": [
+          4320,
+          7680
+        ],
+        "bytes": 36662913,
+        "full_sha256": "73890e666d5e3b4276e21aacbc302d5c6a81e88227f2e89a84df071e780017da",
+        "center_crop_only": true,
+        "sha256": "6cfff333c8a1301d02e1fd872a8c9b6838300242edc45d245c5c72864b99df77",
+        "peak_mib_c_w": [
+          1143.0,
+          41.0,
+          70.89
+        ],
+        "peak_ram_bytes": 3126255616,
+        "temp_volume_delta_bytes": 11132928,
+        "with_encode_seconds": 6.572,
+        "equivalent_usd": 0.00014515
+      },
+      {
+        "label": "loc-9-8192-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          1024
+        ],
+        "source_sha256": "cf4c13b0f7dee292ca2ec255e8a2e2d473680cc4c6fc5b427fbbfdec44628dd0",
+        "strength": 45,
+        "edge": 8192,
+        "passes": 2,
+        "retries": 0,
+        "tiles": 45,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 3.719,
+        "size": [
+          8192,
+          8192
+        ],
+        "bytes": 59726529,
+        "full_sha256": "14e334c6f0ca961f96179c2b404b0add39285a6cdbd25b735bad77853fe74aae",
+        "center_crop_only": true,
+        "sha256": "18e4989c5214fb648a9c4de3bf0dcc043bbbdc34ec794763e335bbb4ffa48647",
+        "peak_mib_c_w": [
+          1143.0,
+          41.0,
+          72.35
+        ],
+        "peak_ram_bytes": 3553497088,
+        "temp_volume_delta_bytes": 11132928,
+        "with_encode_seconds": 12.956,
+        "equivalent_usd": 0.00036157
+      }
+    ],
+    "exact_gpu": true,
+    "peak_bytes": 3568840704,
+    "ready_seconds": 123.7921826839447,
+    "intervals_closed": 1,
+    "unaffected_miners": 4,
+    "mining_restored": true,
+    "storage_released": true,
+    "adaptive_changes": 0,
+    "trial": "matrix-4090",
+    "rate_usd": 0.35,
+    "ready_equivalent_usd": 0.01203535
+  },
+  {
+    "rig": "rig3",
+    "gpu": "RTX 5080",
+    "cores": 7,
+    "ram_gib": 16,
+    "ssd_gib": 176,
+    "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local_image": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+    "caches": {
+      "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+      "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b"
+    },
+    "probe_sha256": "d8559d316130ccb2388cc2474072770bcbb914b60972de6fda70d56211c5963a",
+    "helper_sha256": "a9c44cc64200c28502eedfcb95893ffa9a847f6d512f422bd0aae57cb061e15f",
+    "runs": [
+      {
+        "label": "flux2-klein-4b-1536x1536",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "failed",
+        "error": "ValueError",
+        "seconds": 10.612,
+        "peak_mib_c_w": [
+          270.0,
+          40.0,
+          34.68
+        ],
+        "peak_ram_bytes": 3222425600,
+        "temp_volume_delta_bytes": 1429504,
+        "with_encode_seconds": 10.642,
+        "equivalent_usd": 0.0007959
+      },
+      {
+        "label": "sdxl-base-1.0-1536x1536",
+        "operation": "native",
+        "model": "sdxl-base-1.0",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 25,
+        "state": "failed",
+        "error": "ValueError",
+        "seconds": 6.709,
+        "peak_mib_c_w": [
+          270.0,
+          39.0,
+          21.8
+        ],
+        "peak_ram_bytes": 6312845312,
+        "temp_volume_delta_bytes": 1429504,
+        "with_encode_seconds": 6.709,
+        "equivalent_usd": 0.00050318
+      },
+      {
+        "label": "loc-0-1024-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          512,
+          388
+        ],
+        "source_sha256": "da306513a725fb6ba958792f623d3b5f18b8869769e4ee8d209687b49797512b",
+        "strength": 45,
+        "edge": 1024,
+        "passes": 1,
+        "retries": 0,
+        "tiles": 4,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 2.135,
+        "size": [
+          1024,
+          776
+        ],
+        "bytes": 982139,
+        "full_sha256": "4c1f399d0dbb4a77e06a63296184f65ab5dc0ad42030cfd9b00d03c22f997f5d",
+        "sha256": "4c1f399d0dbb4a77e06a63296184f65ab5dc0ad42030cfd9b00d03c22f997f5d",
+        "peak_mib_c_w": [
+          737.0,
+          40.0,
+          29.83
+        ],
+        "peak_ram_bytes": 7129120768,
+        "temp_volume_delta_bytes": 1560576,
+        "with_encode_seconds": 2.251,
+        "rmse": [
+          23.377570719645277,
+          23.338288836297565,
+          21.65965251048594
+        ],
+        "lanczos_rmse": [
+          23.671523465664052,
+          23.6420347625092,
+          22.081345042617514
+        ],
+        "equivalent_usd": 0.00016013
+      },
+      {
+        "label": "loc-1-1024-100",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          512,
+          388
+        ],
+        "source_sha256": "da306513a725fb6ba958792f623d3b5f18b8869769e4ee8d209687b49797512b",
+        "strength": 100,
+        "edge": 1024,
+        "passes": 1,
+        "retries": 0,
+        "tiles": 4,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 0.133,
+        "size": [
+          1024,
+          776
+        ],
+        "bytes": 1009402,
+        "full_sha256": "867b27a5e67f0486c07239e856fdc57550da7147a52219405d956c52719e62bc",
+        "sha256": "867b27a5e67f0486c07239e856fdc57550da7147a52219405d956c52719e62bc",
+        "peak_mib_c_w": [
+          737.0,
+          40.0,
+          30.24
+        ],
+        "peak_ram_bytes": 7130787840,
+        "temp_volume_delta_bytes": 1560576,
+        "with_encode_seconds": 0.251,
+        "rmse": [
+          23.29295908733699,
+          23.239907896814465,
+          21.576910594812507
+        ],
+        "lanczos_rmse": [
+          23.671523465664052,
+          23.6420347625092,
+          22.081345042617514
+        ],
+        "equivalent_usd": 9.98e-06
+      },
+      {
+        "label": "loc-2-2048-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          775
+        ],
+        "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+        "strength": 45,
+        "edge": 2048,
+        "passes": 1,
+        "retries": 0,
+        "tiles": 9,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 0.863,
+        "size": [
+          2048,
+          1550
+        ],
+        "bytes": 5310305,
+        "full_sha256": "f6bccfb840016de2f2c33a17514f1f292280acde299fa16fae7b6283c35fb546",
+        "sha256": "f6bccfb840016de2f2c33a17514f1f292280acde299fa16fae7b6283c35fb546",
+        "peak_mib_c_w": [
+          737.0,
+          40.0,
+          37.96
+        ],
+        "peak_ram_bytes": 7221706752,
+        "temp_volume_delta_bytes": 1560576,
+        "with_encode_seconds": 1.436,
+        "equivalent_usd": 6.473e-05
+      },
+      {
+        "label": "loc-3-4096-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          775
+        ],
+        "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+        "strength": 45,
+        "edge": 4096,
+        "passes": 1,
+        "retries": 0,
+        "tiles": 9,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 0.569,
+        "size": [
+          4096,
+          3100
+        ],
+        "bytes": 15981851,
+        "full_sha256": "64c9a7b30a81044187524a262f81b2b59c2f8d2d0b4ccd92af326aa7a612c0ee",
+        "center_crop_only": true,
+        "sha256": "95bd340076eb27ffa88411edf89fa08001d13fd4ac00a9b4b5e34976d98508f6",
+        "peak_mib_c_w": [
+          737.0,
+          40.0,
+          37.03
+        ],
+        "peak_ram_bytes": 7284633600,
+        "temp_volume_delta_bytes": 1560576,
+        "with_encode_seconds": 2.696,
+        "equivalent_usd": 4.267e-05
+      },
+      {
+        "label": "loc-4-4096-100",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          775
+        ],
+        "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+        "strength": 100,
+        "edge": 4096,
+        "passes": 1,
+        "retries": 0,
+        "tiles": 9,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 0.362,
+        "size": [
+          4096,
+          3100
+        ],
+        "bytes": 16125102,
+        "full_sha256": "17293102c4fda0d9aef75830430a6586cd3212e7e8596a9113fa5b220dfe3303",
+        "center_crop_only": true,
+        "sha256": "380f187a3262301e18e6e31cb6bd22fe886dbfe4aecffec41e20ce4bdcdd3510",
+        "peak_mib_c_w": [
+          737.0,
+          40.0,
+          37.27
+        ],
+        "peak_ram_bytes": 7343304704,
+        "temp_volume_delta_bytes": 1560576,
+        "with_encode_seconds": 2.5,
+        "equivalent_usd": 2.715e-05
+      },
+      {
+        "label": "loc-5-8192-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          775
+        ],
+        "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+        "strength": 45,
+        "edge": 8192,
+        "passes": 2,
+        "retries": 0,
+        "tiles": 39,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 3.104,
+        "size": [
+          8192,
+          6200
+        ],
+        "bytes": 48144974,
+        "full_sha256": "9a667237a9300ab0da58dbf2dd2035919310bd3b8b195bc182e1fcf1389bb526",
+        "center_crop_only": true,
+        "sha256": "26710377fc0c6503e29bafb0351bdc881c5748631ae7e24d0cbd35b9bffad9cb",
+        "peak_mib_c_w": [
+          737.0,
+          40.0,
+          38.49
+        ],
+        "peak_ram_bytes": 7733235712,
+        "temp_volume_delta_bytes": 1560576,
+        "with_encode_seconds": 10.289,
+        "equivalent_usd": 0.0002328
+      },
+      {
+        "label": "loc-6-8192-100",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          775
+        ],
+        "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+        "strength": 100,
+        "edge": 8192,
+        "passes": 2,
+        "retries": 0,
+        "tiles": 39,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 1.561,
+        "size": [
+          8192,
+          6200
+        ],
+        "bytes": 50004869,
+        "full_sha256": "8a3cf8706a32cb70630da155d8450aba37a3aa7dad8a4bcd7d3b76d59b56e688",
+        "center_crop_only": true,
+        "sha256": "d79fbc623fd1f3350ef5a6fbcd48f1a32b915aff41d6e5d522356c7b2aeeeaed",
+        "peak_mib_c_w": [
+          737.0,
+          41.0,
+          41.53
+        ],
+        "peak_ram_bytes": 7941332992,
+        "temp_volume_delta_bytes": 1560576,
+        "with_encode_seconds": 8.913,
+        "equivalent_usd": 0.00011707
+      },
+      {
+        "label": "loc-7-7680-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          576
+        ],
+        "source_sha256": "9d44f1efe78664458a68b15e40a65414811ead3839b82dea2d85403238e0c40f",
+        "strength": 45,
+        "edge": 7680,
+        "passes": 2,
+        "retries": 0,
+        "tiles": 21,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 1.522,
+        "size": [
+          7680,
+          4320
+        ],
+        "bytes": 35578282,
+        "full_sha256": "c9f83fdb718573c524272f84a4dc6573663c3759fd4927a229f411de2f08ea24",
+        "center_crop_only": true,
+        "sha256": "7d2714237183adddc28d6d5791ad4cfd3ebba6814a8bef7b09f1bfa9e0889cf9",
+        "peak_mib_c_w": [
+          739.0,
+          41.0,
+          39.77
+        ],
+        "peak_ram_bytes": 7706542080,
+        "temp_volume_delta_bytes": 1560576,
+        "with_encode_seconds": 6.52,
+        "equivalent_usd": 0.00011415
+      },
+      {
+        "label": "loc-8-7680-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          576,
+          1024
+        ],
+        "source_sha256": "f7aae57383c808f49cade7f1326bcfff77a43d3fb494028f66380ec9c4d91c9d",
+        "strength": 45,
+        "edge": 7680,
+        "passes": 2,
+        "retries": 0,
+        "tiles": 21,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 1.479,
+        "size": [
+          4320,
+          7680
+        ],
+        "bytes": 36664742,
+        "full_sha256": "96ccb67a6c1466749676619e67240991bf3868dd405dd3eb6aa328317d46cdce",
+        "center_crop_only": true,
+        "sha256": "15c6fdb51d224e6e0a2356f733875db277f321958827c3c994ab21fa68f51dcf",
+        "peak_mib_c_w": [
+          739.0,
+          41.0,
+          39.06
+        ],
+        "peak_ram_bytes": 7585325056,
+        "temp_volume_delta_bytes": 1560576,
+        "with_encode_seconds": 6.615,
+        "equivalent_usd": 0.00011093
+      },
+      {
+        "label": "loc-9-8192-45",
+        "operation": "neural",
+        "model": "noise-1 + detail-1",
+        "source_size": [
+          1024,
+          1024
+        ],
+        "source_sha256": "cf4c13b0f7dee292ca2ec255e8a2e2d473680cc4c6fc5b427fbbfdec44628dd0",
+        "strength": 45,
+        "edge": 8192,
+        "passes": 2,
+        "retries": 0,
+        "tiles": 45,
+        "final_tile": 384,
+        "state": "complete",
+        "seconds": 3.605,
+        "size": [
+          8192,
+          8192
+        ],
+        "bytes": 59725822,
+        "full_sha256": "f47a01074f4ba127cc8ea2e7bb9bc90c6ebff282d9d7fe30abf7e4f13b644c16",
+        "center_crop_only": true,
+        "sha256": "46d4b953432e23d40385f9b52eb85d897bd7d8efc7585947be7c48cc2bfe3076",
+        "peak_mib_c_w": [
+          739.0,
+          41.0,
+          39.04
+        ],
+        "peak_ram_bytes": 8014913536,
+        "temp_volume_delta_bytes": 1560576,
+        "with_encode_seconds": 12.801,
+        "equivalent_usd": 0.00027037
+      }
+    ],
+    "exact_gpu": true,
+    "peak_bytes": 8030261248,
+    "ready_seconds": 91.0420434474945,
+    "intervals_closed": 1,
+    "unaffected_miners": 5,
+    "mining_restored": true,
+    "storage_released": true,
+    "adaptive_changes": 0,
+    "trial": "matrix-5080",
+    "rate_usd": 0.27,
+    "ready_equivalent_usd": 0.00682815
+  },
+  {
+    "rig": "rig3",
+    "gpu": "RTX 5080",
+    "cores": 7,
+    "ram_gib": 16,
+    "ssd_gib": 176,
+    "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local_image": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+    "caches": {
+      "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+      "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b"
+    },
+    "probe_sha256": "ee98ad89143e8ced2f392150d45c5aa048196a255ecd95c8fa9135910b9ff7b2",
+    "helper_sha256": "94f737d29f03ef92bb9978e545e6189e3630d31307ac6a77c563692c6b3ff662",
+    "isolated_siblings": 0,
+    "device_alias": "f3e32df89faa9180",
+    "runs": [
+      {
+        "label": "flux2-klein-4b-1536x1536",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 19.599,
+        "size": [
+          1536,
+          1536
+        ],
+        "bytes": 1191550,
+        "full_sha256": "e36b489badf2b0b23297c9ba176a3a38d8c009d65e9184e3e5214619e5cd7deb",
+        "sha256": "e36b489badf2b0b23297c9ba176a3a38d8c009d65e9184e3e5214619e5cd7deb",
+        "peak_mib_c_w": [
+          13226.0,
+          62.0,
+          294.4
+        ],
+        "peak_ram_bytes": 2801643520,
+        "temp_volume_delta_bytes": 2396160,
+        "with_encode_seconds": 19.8,
+        "equivalent_usd": 0.00146993
+      },
+      {
+        "label": "flux2-klein-4b-1536x1024",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 4.102,
+        "size": [
+          1536,
+          1024
+        ],
+        "bytes": 1350965,
+        "full_sha256": "2a01b5922669e8868a8026a2513bc5791ee811325db8d1e37b3fd14a10b38ef6",
+        "sha256": "2a01b5922669e8868a8026a2513bc5791ee811325db8d1e37b3fd14a10b38ef6",
+        "peak_mib_c_w": [
+          13042.0,
+          64.0,
+          291.05
+        ],
+        "peak_ram_bytes": 2816389120,
+        "temp_volume_delta_bytes": 3452928,
+        "with_encode_seconds": 4.293,
+        "equivalent_usd": 0.00030765
+      },
+      {
+        "label": "flux2-klein-4b-1024x1536",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 4.11,
+        "size": [
+          1024,
+          1536
+        ],
+        "bytes": 1935379,
+        "full_sha256": "2a2e8d696478a28e2780d0b6e6aed784c7a00a3d25a86a669b4fee221eb1d687",
+        "sha256": "2a2e8d696478a28e2780d0b6e6aed784c7a00a3d25a86a669b4fee221eb1d687",
+        "peak_mib_c_w": [
+          13042.0,
+          65.0,
+          294.1
+        ],
+        "peak_ram_bytes": 2807308288,
+        "temp_volume_delta_bytes": 4976640,
+        "with_encode_seconds": 4.37,
+        "equivalent_usd": 0.00030825
+      },
+      {
+        "label": "flux2-klein-4b-2048x2048",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 13.353,
+        "size": [
+          2048,
+          2048
+        ],
+        "bytes": 2744616,
+        "full_sha256": "968524b885671e05c802852079c062e1da1d1311b8fe0add2a4cc7aedf35dc7e",
+        "sha256": "968524b885671e05c802852079c062e1da1d1311b8fe0add2a4cc7aedf35dc7e",
+        "peak_mib_c_w": [
+          14260.0,
+          68.0,
+          288.73
+        ],
+        "peak_ram_bytes": 2942672896,
+        "temp_volume_delta_bytes": 7094272,
+        "with_encode_seconds": 13.749,
+        "equivalent_usd": 0.00100148
+      },
+      {
+        "label": "sdxl-base-1.0-1536x1536",
+        "operation": "native",
+        "model": "sdxl-base-1.0",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 25,
+        "state": "complete",
+        "seconds": 19.712,
+        "size": [
+          1536,
+          1536
+        ],
+        "bytes": 3126275,
+        "full_sha256": "cae0d7672c377e70f49d29bc27ef3d7a5b468b40a231bfea88386182c4d04f83",
+        "sha256": "cae0d7672c377e70f49d29bc27ef3d7a5b468b40a231bfea88386182c4d04f83",
+        "peak_mib_c_w": [
+          11700.0,
+          67.0,
+          323.95
+        ],
+        "peak_ram_bytes": 3059200000,
+        "temp_volume_delta_bytes": 9515008,
+        "with_encode_seconds": 20.188,
+        "equivalent_usd": 0.0014784
+      },
+      {
+        "label": "sdxl-base-1.0-1536x1024",
+        "operation": "native",
+        "model": "sdxl-base-1.0",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 25,
+        "state": "complete",
+        "seconds": 7.894,
+        "size": [
+          1536,
+          1024
+        ],
+        "bytes": 1896454,
+        "full_sha256": "eaff321d3ce10d9f21238dbae1fb379d75748e12f8f89bb07d794186e53491f8",
+        "sha256": "eaff321d3ce10d9f21238dbae1fb379d75748e12f8f89bb07d794186e53491f8",
+        "peak_mib_c_w": [
+          7798.0,
+          68.0,
+          320.75
+        ],
+        "peak_ram_bytes": 3023409152,
+        "temp_volume_delta_bytes": 10981376,
+        "with_encode_seconds": 8.195,
+        "equivalent_usd": 0.00059205
+      },
+      {
+        "label": "sdxl-base-1.0-1024x1536",
+        "operation": "native",
+        "model": "sdxl-base-1.0",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 25,
+        "state": "complete",
+        "seconds": 7.973,
+        "size": [
+          1024,
+          1536
+        ],
+        "bytes": 2013415,
+        "full_sha256": "ef14da47f236f76ab0ba3fd981a10e2da38b67002a3a926c84d64a9aa8c14127",
+        "sha256": "ef14da47f236f76ab0ba3fd981a10e2da38b67002a3a926c84d64a9aa8c14127",
+        "peak_mib_c_w": [
+          7766.0,
+          68.0,
+          320.93
+        ],
+        "peak_ram_bytes": 3028369408,
+        "temp_volume_delta_bytes": 12533760,
+        "with_encode_seconds": 8.272,
+        "equivalent_usd": 0.00059797
+      },
+      {
+        "label": "sdxl-base-1.0-2048x2048",
+        "operation": "native",
+        "model": "sdxl-base-1.0",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 25,
+        "state": "complete",
+        "seconds": 24.301,
+        "size": [
+          2048,
+          2048
+        ],
+        "bytes": 5335094,
+        "full_sha256": "7538a0bc60e679b6e764d7f1e0cb17cc66de1b201d16fe77808e65ee4d836400",
+        "sha256": "7538a0bc60e679b6e764d7f1e0cb17cc66de1b201d16fe77808e65ee4d836400",
+        "peak_mib_c_w": [
+          8438.0,
+          70.0,
+          319.06
+        ],
+        "peak_ram_bytes": 3176632320,
+        "temp_volume_delta_bytes": 16678912,
+        "with_encode_seconds": 25.087,
+        "equivalent_usd": 0.00182258
+      }
+    ],
+    "exact_gpu": true,
+    "peak_bytes": 3192500224,
+    "ready_seconds": 122.52148938179016,
+    "intervals_closed": 1,
+    "unaffected_miners": 5,
+    "mining_restored": true,
+    "storage_released": true,
+    "adaptive_changes": 0,
+    "trial": "native-5080-b",
+    "rate_usd": 0.27,
+    "ready_equivalent_usd": 0.00918911
+  },
+  {
+    "rig": "rig3",
+    "gpu": "RTX 5080",
+    "cores": 7,
+    "ram_gib": 16,
+    "ssd_gib": 176,
+    "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local_image": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+    "caches": {
+      "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+      "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b"
+    },
+    "probe_sha256": "cc77f806520ed9c61ce21beb300ee2f5466b109fda22c2cce280b8de0c9de4c7",
+    "helper_sha256": "65044cb085a0d57e89f816774ae30dc7ba7d1fcfee53db28ef7dc85271ca9466",
+    "isolated_siblings": 0,
+    "device_alias": "f3e32df89faa9180",
+    "runs": [
+      {
+        "label": "perfume",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 14.587,
+        "size": [
+          1024,
+          1024
+        ],
+        "bytes": 1093250,
+        "full_sha256": "ae2e416caa95eaa318c80ec661d9b7bbb827bbdd17414f25890b0cb5a8cde52c",
+        "sha256": "ae2e416caa95eaa318c80ec661d9b7bbb827bbdd17414f25890b0cb5a8cde52c",
+        "peak_mib_c_w": [
+          13010.0,
+          57.0,
+          248.1
+        ],
+        "peak_ram_bytes": 2193088512,
+        "temp_volume_delta_bytes": 2322432,
+        "with_encode_seconds": 14.757,
+        "equivalent_usd": 0.00109402
+      },
+      {
+        "label": "beach",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Cinematic aerial photograph of a tropical limestone island at sunrise, a sweeping crescent of white sand on the right, two coconut palms in foreground, translucent jade lagoon, rippled shallows and sun rays through mist, fine grain, realistic natural light",
+        "seed": 28042,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 2.088,
+        "size": [
+          1024,
+          1024
+        ],
+        "bytes": 2223298,
+        "full_sha256": "cc6de1469a126d4089a5b4fcaea27b147146fae98910cc7522f8030d83e5440d",
+        "sha256": "cc6de1469a126d4089a5b4fcaea27b147146fae98910cc7522f8030d83e5440d",
+        "peak_mib_c_w": [
+          14802.0,
+          61.0,
+          288.51
+        ],
+        "peak_ram_bytes": 2250477568,
+        "temp_volume_delta_bytes": 4329472,
+        "with_encode_seconds": 2.306,
+        "equivalent_usd": 0.0001566
+      },
+      {
+        "label": "architecture",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Architectural photograph of a modern limestone villa above a lake, late sunlight, long cantilever, weathered cedar, straight verticals, finely detailed glazing, architectural digest",
+        "seed": 28043,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 2.054,
+        "size": [
+          1024,
+          1024
+        ],
+        "bytes": 1939616,
+        "full_sha256": "99f2ddcfbd380ce252be80bd79b20c5724120d5b30f6895312b0665f3328c9f6",
+        "sha256": "99f2ddcfbd380ce252be80bd79b20c5724120d5b30f6895312b0665f3328c9f6",
+        "peak_mib_c_w": [
+          13778.0,
+          62.0,
+          282.38
+        ],
+        "peak_ram_bytes": 2260725760,
+        "temp_volume_delta_bytes": 6021120,
+        "with_encode_seconds": 2.267,
+        "equivalent_usd": 0.00015405
+      },
+      {
+        "label": "portrait",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Natural light editorial headshot of a smiling adult woman in her forties in a linen shirt, windblown dark hair, natural skin detail, subtle freckles, shallow depth of field",
+        "seed": 28044,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 2.104,
+        "size": [
+          1024,
+          1024
+        ],
+        "bytes": 1838676,
+        "full_sha256": "69c7ea2402ae95db3d7135a44cb063400f870c6b65fa6ac85bec8b28154afe92",
+        "sha256": "69c7ea2402ae95db3d7135a44cb063400f870c6b65fa6ac85bec8b28154afe92",
+        "peak_mib_c_w": [
+          14802.0,
+          62.0,
+          285.4
+        ],
+        "peak_ram_bytes": 2265812992,
+        "temp_volume_delta_bytes": 7467008,
+        "with_encode_seconds": 2.334,
+        "equivalent_usd": 0.0001578
+      },
+      {
+        "label": "typography",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "A clean letterpress printed navy poster with the exact words \"SLOW LIGHT\" in white, centered sans serif lettering above an orange sun, textured cotton paper",
+        "seed": 28045,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 2.089,
+        "size": [
+          1024,
+          1024
+        ],
+        "bytes": 1683892,
+        "full_sha256": "01a56e14378c8583c25e543be0db8287ccd1f575bc515748d2a5050c0438f814",
+        "sha256": "01a56e14378c8583c25e543be0db8287ccd1f575bc515748d2a5050c0438f814",
+        "peak_mib_c_w": [
+          14802.0,
+          63.0,
+          292.06
+        ],
+        "peak_ram_bytes": 2291286016,
+        "temp_volume_delta_bytes": 8962048,
+        "with_encode_seconds": 2.287,
+        "equivalent_usd": 0.00015668
+      },
+      {
+        "label": "alps",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "A high alpine photograph of one immense triangular snow-covered peak with a hanging glacier above the Swiss valley, blushing with pink alpenglow at dawn, razor sharp crevasses, shadowed conifers and a small alpine lake in the foreground, wisps of golden mist, exquisite blue shadows, large format film",
+        "seed": 28046,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 2.283,
+        "size": [
+          1024,
+          1024
+        ],
+        "bytes": 2151336,
+        "full_sha256": "2c4c43113a474e5a09bc41e0efda9056e9bb3d4c2129a77a699381eb8400e68d",
+        "sha256": "2c4c43113a474e5a09bc41e0efda9056e9bb3d4c2129a77a699381eb8400e68d",
+        "peak_mib_c_w": [
+          14802.0,
+          64.0,
+          288.98
+        ],
+        "peak_ram_bytes": 2312814592,
+        "temp_volume_delta_bytes": 10866688,
+        "with_encode_seconds": 2.506,
+        "equivalent_usd": 0.00017123
+      },
+      {
+        "label": "automotive",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Automotive advertisement photograph of a single unbranded olive green sports coupe on wet paving at dawn, three-quarter front view, realistic spokes and reflections, rim light, mountain pass",
+        "seed": 28047,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 2.088,
+        "size": [
+          1024,
+          1024
+        ],
+        "bytes": 1964462,
+        "full_sha256": "9296f020ecb50658be912511bc9543d4e2946ad76b9dba46b67f04b39525aff7",
+        "sha256": "9296f020ecb50658be912511bc9543d4e2946ad76b9dba46b67f04b39525aff7",
+        "peak_mib_c_w": [
+          14706.0,
+          64.0,
+          284.8
+        ],
+        "peak_ram_bytes": 2315796480,
+        "temp_volume_delta_bytes": 12500992,
+        "with_encode_seconds": 2.317,
+        "equivalent_usd": 0.0001566
+      },
+      {
+        "label": "fashion",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Editorial photograph of an adult man wearing a herringbone wool jacket over a linen shirt, side light on woven textures, relaxed pose, old stone courtyard",
+        "seed": 28048,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 2.093,
+        "size": [
+          1024,
+          1024
+        ],
+        "bytes": 2156572,
+        "full_sha256": "024138915558c2f9f71e8634848cad72a84ebba53ab4310bbd2e50f686f35821",
+        "sha256": "024138915558c2f9f71e8634848cad72a84ebba53ab4310bbd2e50f686f35821",
+        "peak_mib_c_w": [
+          14770.0,
+          66.0,
+          292.88
+        ],
+        "peak_ram_bytes": 2307325952,
+        "temp_volume_delta_bytes": 14356480,
+        "with_encode_seconds": 2.322,
+        "equivalent_usd": 0.00015698
+      },
+      {
+        "label": "wildlife",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "A single red fox in the snow at sunrise, realistic individual hairs, snow on fur, delicate whiskers, low angle telephoto wildlife photography",
+        "seed": 28049,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 2.098,
+        "size": [
+          1024,
+          1024
+        ],
+        "bytes": 1956482,
+        "full_sha256": "f1047c542cb59ef377e30f6038d16ee6fca1905d9e95590d5d14fc25b9e16e5d",
+        "sha256": "f1047c542cb59ef377e30f6038d16ee6fca1905d9e95590d5d14fc25b9e16e5d",
+        "peak_mib_c_w": [
+          14034.0,
+          66.0,
+          296.5
+        ],
+        "peak_ram_bytes": 2321190912,
+        "temp_volume_delta_bytes": 15912960,
+        "with_encode_seconds": 2.331,
+        "equivalent_usd": 0.00015735
+      },
+      {
+        "label": "night",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Night photograph of a riverside city after a storm, steel bridge, deep blue sky, trams and office windows reflected in the water, realistic long exposure",
+        "seed": 28050,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 2.342,
+        "size": [
+          1024,
+          1024
+        ],
+        "bytes": 1800240,
+        "full_sha256": "24d760906b1d2ef3dc122bec8e4c238165947ea4757442a21cb9a8a51cc31ab0",
+        "sha256": "24d760906b1d2ef3dc122bec8e4c238165947ea4757442a21cb9a8a51cc31ab0",
+        "peak_mib_c_w": [
+          14802.0,
+          66.0,
+          296.23
+        ],
+        "peak_ram_bytes": 2341675008,
+        "temp_volume_delta_bytes": 17326080,
+        "with_encode_seconds": 2.573,
+        "equivalent_usd": 0.00017565
+      },
+      {
+        "label": "packaging",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "A single rectangular ivory tea carton on an oak counter, printed dark green leaf logo above the readable text \"HIGH MEADOW\" and \"EARL GREY\", straight edges and small black typography, front view",
+        "seed": 28051,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 2.117,
+        "size": [
+          1024,
+          1024
+        ],
+        "bytes": 1465436,
+        "full_sha256": "7c689aff935397b7a6ef60a91c6e227de4eaa2b2a1286cf98781824978361294",
+        "sha256": "7c689aff935397b7a6ef60a91c6e227de4eaa2b2a1286cf98781824978361294",
+        "peak_mib_c_w": [
+          14802.0,
+          67.0,
+          287.23
+        ],
+        "peak_ram_bytes": 2341507072,
+        "temp_volume_delta_bytes": 18513920,
+        "with_encode_seconds": 2.321,
+        "equivalent_usd": 0.00015878
+      },
+      {
+        "label": "klein-2560",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 22.942,
+        "size": [
+          2560,
+          2560
+        ],
+        "bytes": 9226303,
+        "full_sha256": "a3f05438e16b2797a3b3954968760c439191a4a29a6ed3f635634376d0ee3e3d",
+        "center_crop_only": true,
+        "overview_sha256": "c795875b84e02a8c2feaaf254d798cfb320d86caecbbac628a322ba243f4c345",
+        "sha256": "f2918e8572f108f4f549d61a2286b85a284dd86db9f2e6cc6f874132496658da",
+        "peak_mib_c_w": [
+          15474.0,
+          68.0,
+          288.69
+        ],
+        "peak_ram_bytes": 2517213184,
+        "temp_volume_delta_bytes": 25784320,
+        "with_encode_seconds": 24.588,
+        "equivalent_usd": 0.00172065
+      },
+      {
+        "label": "klein-3072",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 36.806,
+        "size": [
+          3072,
+          3072
+        ],
+        "bytes": 5622188,
+        "full_sha256": "ea35d3f4a03f6db15354170d7bc62f769abf5d42268929c302c00fd658ebf0e6",
+        "center_crop_only": true,
+        "overview_sha256": "d9dddb3664745bfb1536b5397abc1e669b6b3dbf1e1ca0e10d26a4b33c9b45e7",
+        "sha256": "974ef3b74f00af913887504b715dbef6ad2e8d7e1008803f8f117cf666844254",
+        "peak_mib_c_w": [
+          13490.0,
+          68.0,
+          289.34
+        ],
+        "peak_ram_bytes": 2809581568,
+        "temp_volume_delta_bytes": 30121984,
+        "with_encode_seconds": 38.15,
+        "equivalent_usd": 0.00276045
+      },
+      {
+        "label": "klein-4096",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 86.32,
+        "size": [
+          4096,
+          4096
+        ],
+        "bytes": 9800583,
+        "full_sha256": "0c68498e80dfb55bfbdf2672b16dd554e04c0a94b9bd47241fe4e8982ea75eb0",
+        "center_crop_only": true,
+        "overview_sha256": "701d7690034b6337ac3697b80bb69dd21d54a7a985a9291bd1e942bf1fbc96b5",
+        "sha256": "c0346a0309befa3f04cf593e1e6c95db5b182974decc5c5aaa619c295e8b4c85",
+        "peak_mib_c_w": [
+          14676.0,
+          68.0,
+          291.33
+        ],
+        "peak_ram_bytes": 7330701312,
+        "temp_volume_delta_bytes": 37769216,
+        "with_encode_seconds": 88.247,
+        "equivalent_usd": 0.006474
+      }
+    ],
+    "exact_gpu": true,
+    "peak_bytes": 7370547200,
+    "ready_seconds": 210.8710639476776,
+    "intervals_closed": 1,
+    "unaffected_miners": 5,
+    "mining_restored": true,
+    "storage_released": true,
+    "adaptive_changes": 0,
+    "trial": "corpus-5080",
+    "rate_usd": 0.27,
+    "ready_equivalent_usd": 0.01581533
+  },
+  {
+    "rig": "rig3",
+    "gpu": "RTX 5080",
+    "cores": 7,
+    "ram_gib": 16,
+    "ssd_gib": 176,
+    "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local_image": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+    "caches": {
+      "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+      "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b"
+    },
+    "probe_sha256": "528dcc59ac4eb5822019567776ba2f2efd0c950487a97a067dee1709f1af8093",
+    "helper_sha256": "65044cb085a0d57e89f816774ae30dc7ba7d1fcfee53db28ef7dc85271ca9466",
+    "isolated_siblings": 0,
+    "device_alias": "f3e32df89faa9180",
+    "runs": [
+      {
+        "label": "frame-768x768",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 16.683,
+        "size": [
+          768,
+          768
+        ],
+        "bytes": 544066,
+        "full_sha256": "e50c8fc3c08585043bb6ec87c807e08067dc8ee3d8d2b1b1dc0e58e330b7bc2a",
+        "sha256": "e50c8fc3c08585043bb6ec87c807e08067dc8ee3d8d2b1b1dc0e58e330b7bc2a",
+        "peak_mib_c_w": [
+          12362.0,
+          57.0,
+          192.08
+        ],
+        "peak_ram_bytes": 6143569920,
+        "temp_volume_delta_bytes": 1892352,
+        "with_encode_seconds": 16.776,
+        "equivalent_usd": 0.00125122
+      },
+      {
+        "label": "frame-1216x832",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 2.554,
+        "size": [
+          1216,
+          832
+        ],
+        "bytes": 919627,
+        "full_sha256": "615c6d5ffbf08dcf57a14ba2f8f01522e4b4c4fa2cb1d84807c1c88b934e1e1a",
+        "sha256": "615c6d5ffbf08dcf57a14ba2f8f01522e4b4c4fa2cb1d84807c1c88b934e1e1a",
+        "peak_mib_c_w": [
+          12882.0,
+          60.0,
+          278.17
+        ],
+        "peak_ram_bytes": 6191480832,
+        "temp_volume_delta_bytes": 2486272,
+        "with_encode_seconds": 2.679,
+        "equivalent_usd": 0.00019155
+      },
+      {
+        "label": "frame-832x1216",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 2.574,
+        "size": [
+          832,
+          1216
+        ],
+        "bytes": 1096817,
+        "full_sha256": "c549805cd78a9254127926aab96f2dcc4a66c320ecff59eb1067c202e9b86b60",
+        "sha256": "c549805cd78a9254127926aab96f2dcc4a66c320ecff59eb1067c202e9b86b60",
+        "peak_mib_c_w": [
+          12884.0,
+          62.0,
+          282.54
+        ],
+        "peak_ram_bytes": 6210859008,
+        "temp_volume_delta_bytes": 3473408,
+        "with_encode_seconds": 2.731,
+        "equivalent_usd": 0.00019305
+      },
+      {
+        "label": "frame-1856x1216",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 6.139,
+        "size": [
+          1856,
+          1216
+        ],
+        "bytes": 936574,
+        "full_sha256": "60c23f7a40f372cdc6fa7939f2661f84c1e658d8f8aa1eb9f3390d4693bd12f4",
+        "sha256": "60c23f7a40f372cdc6fa7939f2661f84c1e658d8f8aa1eb9f3390d4693bd12f4",
+        "peak_mib_c_w": [
+          13396.0,
+          65.0,
+          287.13
+        ],
+        "peak_ram_bytes": 6351060992,
+        "temp_volume_delta_bytes": 4198400,
+        "with_encode_seconds": 6.305,
+        "equivalent_usd": 0.00046043
+      },
+      {
+        "label": "frame-1216x1856",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 6.132,
+        "size": [
+          1216,
+          1856
+        ],
+        "bytes": 1596334,
+        "full_sha256": "ba669d53a86131242373e58b566253cf18d49f412fab7456f65f6e038f03337a",
+        "sha256": "ba669d53a86131242373e58b566253cf18d49f412fab7456f65f6e038f03337a",
+        "peak_mib_c_w": [
+          13396.0,
+          66.0,
+          292.58
+        ],
+        "peak_ram_bytes": 6371770368,
+        "temp_volume_delta_bytes": 5455872,
+        "with_encode_seconds": 6.355,
+        "equivalent_usd": 0.0004599
+      },
+      {
+        "label": "frame-2048x1344",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 7.917,
+        "size": [
+          2048,
+          1344
+        ],
+        "bytes": 2567628,
+        "full_sha256": "10e7c8a2200bc68d2c953017e1290ca2df9d289a938a411c2f5116fd91776906",
+        "sha256": "10e7c8a2200bc68d2c953017e1290ca2df9d289a938a411c2f5116fd91776906",
+        "peak_mib_c_w": [
+          13652.0,
+          67.0,
+          287.7
+        ],
+        "peak_ram_bytes": 6416896000,
+        "temp_volume_delta_bytes": 7475200,
+        "with_encode_seconds": 8.283,
+        "equivalent_usd": 0.00059377
+      },
+      {
+        "label": "frame-1344x2048",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 7.659,
+        "size": [
+          1344,
+          2048
+        ],
+        "bytes": 2237859,
+        "full_sha256": "b7ef48bb85be0405e181429407bf220f1c3e7031ce0024e53b3c849b5ceda75d",
+        "sha256": "b7ef48bb85be0405e181429407bf220f1c3e7031ce0024e53b3c849b5ceda75d",
+        "peak_mib_c_w": [
+          13652.0,
+          66.0,
+          286.75
+        ],
+        "peak_ram_bytes": 6485929984,
+        "temp_volume_delta_bytes": 9244672,
+        "with_encode_seconds": 7.967,
+        "equivalent_usd": 0.00057443
+      },
+      {
+        "label": "frame-2496x1664",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 12.273,
+        "size": [
+          2496,
+          1664
+        ],
+        "bytes": 2311023,
+        "full_sha256": "72cc03290bfd9b1b6c959f73cf37fffc90c2633d2f564d6d4f9408e7a10b3e66",
+        "center_crop_only": true,
+        "overview_sha256": "8777f8b22853454c8f745aa7eda9bb1089c581e1c235bff0142b921dac5a1178",
+        "sha256": "75539ab5d156ce94468f9b20a1d3f27626c86de6a43df9087e8047b6834bb085",
+        "peak_mib_c_w": [
+          14388.0,
+          68.0,
+          282.67
+        ],
+        "peak_ram_bytes": 6483537920,
+        "temp_volume_delta_bytes": 11018240,
+        "with_encode_seconds": 12.903,
+        "equivalent_usd": 0.00092048
+      },
+      {
+        "label": "frame-1664x2496",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 12.316,
+        "size": [
+          1664,
+          2496
+        ],
+        "bytes": 3465110,
+        "full_sha256": "925c01fd24d569911a1d1f3cc667e81e1021fdc3388088993ea9f87dd2053cf5",
+        "center_crop_only": true,
+        "overview_sha256": "5cad597fc9d921438cbf04d9524c3e84aae8d6125076b0799575a62a0c640bd2",
+        "sha256": "be7e77aeca7506104f7a97c7441bb41641845e1e225633d4815d46ed8d8b11f8",
+        "peak_mib_c_w": [
+          13748.0,
+          67.0,
+          290.46
+        ],
+        "peak_ram_bytes": 6493806592,
+        "temp_volume_delta_bytes": 13758464,
+        "with_encode_seconds": 13.063,
+        "equivalent_usd": 0.0009237
+      }
+    ],
+    "exact_gpu": true,
+    "peak_bytes": 6540951552,
+    "ready_seconds": 92.23020148277283,
+    "intervals_closed": 1,
+    "unaffected_miners": 5,
+    "mining_restored": true,
+    "storage_released": true,
+    "adaptive_changes": 0,
+    "trial": "framing-5080",
+    "rate_usd": 0.27,
+    "ready_equivalent_usd": 0.00691727
+  },
+  {
+    "rig": "rig1",
+    "gpu": "RTX 4080 SUPER",
+    "cores": 10,
+    "ram_gib": 16,
+    "ssd_gib": 327,
+    "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local_image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "caches": {
+      "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+      "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b"
+    },
+    "probe_sha256": "528dcc59ac4eb5822019567776ba2f2efd0c950487a97a067dee1709f1af8093",
+    "helper_sha256": "65044cb085a0d57e89f816774ae30dc7ba7d1fcfee53db28ef7dc85271ca9466",
+    "isolated_siblings": 1,
+    "device_alias": "cbfb8f72f4942915",
+    "runs": [
+      {
+        "label": "frame-768x768",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 31.486,
+        "size": [
+          768,
+          768
+        ],
+        "bytes": 543565,
+        "full_sha256": "f580bab8683014ae65bbfceea70fb1bb548c526366805514d27cf1b19ba9454f",
+        "sha256": "f580bab8683014ae65bbfceea70fb1bb548c526366805514d27cf1b19ba9454f",
+        "peak_mib_c_w": [
+          12504.0,
+          57.0,
+          191.53
+        ],
+        "peak_ram_bytes": 1945604096,
+        "temp_volume_delta_bytes": 1867776,
+        "with_encode_seconds": 31.582,
+        "equivalent_usd": 0.00174922
+      },
+      {
+        "label": "frame-1216x832",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 2.835,
+        "size": [
+          1216,
+          832
+        ],
+        "bytes": 962380,
+        "full_sha256": "4039e1c25aee7cdbc30d765f791c531e4d881f6c811a0bf18c401e92ffe6f14a",
+        "sha256": "4039e1c25aee7cdbc30d765f791c531e4d881f6c811a0bf18c401e92ffe6f14a",
+        "peak_mib_c_w": [
+          12824.0,
+          57.0,
+          265.91
+        ],
+        "peak_ram_bytes": 1979879424,
+        "temp_volume_delta_bytes": 2609152,
+        "with_encode_seconds": 2.989,
+        "equivalent_usd": 0.0001575
+      },
+      {
+        "label": "frame-832x1216",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 2.831,
+        "size": [
+          832,
+          1216
+        ],
+        "bytes": 1123116,
+        "full_sha256": "4fa26bdd998b4fcd45f7d336df9f28343006cf484aa82d055413fb16a654d561",
+        "sha256": "4fa26bdd998b4fcd45f7d336df9f28343006cf484aa82d055413fb16a654d561",
+        "peak_mib_c_w": [
+          12792.0,
+          58.0,
+          268.36
+        ],
+        "peak_ram_bytes": 2010955776,
+        "temp_volume_delta_bytes": 3497984,
+        "with_encode_seconds": 3.001,
+        "equivalent_usd": 0.00015728
+      },
+      {
+        "label": "frame-1856x1216",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 6.542,
+        "size": [
+          1856,
+          1216
+        ],
+        "bytes": 914896,
+        "full_sha256": "19a8567544f92db23a25760a38aa1c1254e21018ee34e3d61243e66a14ae7355",
+        "sha256": "19a8567544f92db23a25760a38aa1c1254e21018ee34e3d61243e66a14ae7355",
+        "peak_mib_c_w": [
+          13336.0,
+          61.0,
+          278.42
+        ],
+        "peak_ram_bytes": 2108600320,
+        "temp_volume_delta_bytes": 4206592,
+        "with_encode_seconds": 6.725,
+        "equivalent_usd": 0.00036344
+      },
+      {
+        "label": "frame-1216x1856",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 6.353,
+        "size": [
+          1216,
+          1856
+        ],
+        "bytes": 1552444,
+        "full_sha256": "d86fdfb823abd079733d8002731d7d5aed1fe3624e58ab838164d737d705d0a3",
+        "sha256": "d86fdfb823abd079733d8002731d7d5aed1fe3624e58ab838164d737d705d0a3",
+        "peak_mib_c_w": [
+          13336.0,
+          62.0,
+          279.38
+        ],
+        "peak_ram_bytes": 2119041024,
+        "temp_volume_delta_bytes": 5431296,
+        "with_encode_seconds": 6.58,
+        "equivalent_usd": 0.00035294
+      },
+      {
+        "label": "frame-2048x1344",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 8.457,
+        "size": [
+          2048,
+          1344
+        ],
+        "bytes": 2580502,
+        "full_sha256": "b0f9891d628b58878f28fd386bc7b68c55026d36138d2b76f0d20fb6bf814159",
+        "sha256": "b0f9891d628b58878f28fd386bc7b68c55026d36138d2b76f0d20fb6bf814159",
+        "peak_mib_c_w": [
+          13592.0,
+          63.0,
+          278.33
+        ],
+        "peak_ram_bytes": 2151157760,
+        "temp_volume_delta_bytes": 7462912,
+        "with_encode_seconds": 8.823,
+        "equivalent_usd": 0.00046983
+      },
+      {
+        "label": "frame-1344x2048",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 8.42,
+        "size": [
+          1344,
+          2048
+        ],
+        "bytes": 2191842,
+        "full_sha256": "9b46f25e678e3238f0017d54ceabf2891fbd09d878525dc3e18220734991d3b5",
+        "sha256": "9b46f25e678e3238f0017d54ceabf2891fbd09d878525dc3e18220734991d3b5",
+        "peak_mib_c_w": [
+          13592.0,
+          64.0,
+          278.5
+        ],
+        "peak_ram_bytes": 2144567296,
+        "temp_volume_delta_bytes": 9195520,
+        "with_encode_seconds": 8.738,
+        "equivalent_usd": 0.00046778
+      },
+      {
+        "label": "frame-2496x1664",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 13.218,
+        "size": [
+          2496,
+          1664
+        ],
+        "bytes": 2294136,
+        "full_sha256": "3469d9a32f45a41614ed3b9d25ddbfd00dc8d30db1dfd503a90f112f34844c6c",
+        "center_crop_only": true,
+        "overview_sha256": "b61542c57de90e7a6047cd6e3e4426f5c9d8533030d8f3a7dabd700e662263a6",
+        "sha256": "58d539c81d6a46da10ca6723f912ead53aa1878af068dea8a200461c980ec7b9",
+        "peak_mib_c_w": [
+          14232.0,
+          65.0,
+          276.92
+        ],
+        "peak_ram_bytes": 2203611136,
+        "temp_volume_delta_bytes": 10956800,
+        "with_encode_seconds": 13.847,
+        "equivalent_usd": 0.00073433
+      },
+      {
+        "label": "frame-1664x2496",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 13.243,
+        "size": [
+          1664,
+          2496
+        ],
+        "bytes": 3422611,
+        "full_sha256": "1de68d325539257b01f3ab53fdf5c0f84a97b5eb0f495fce924a400f7c24efda",
+        "center_crop_only": true,
+        "overview_sha256": "2708b2c6435bb102d403e0db0232fd4fc973fe2f38d86b9f51c57e954c22be1d",
+        "sha256": "8411690c409eaf922c693e989069a34b2bf662a32b5106a633380643aaee99ad",
+        "peak_mib_c_w": [
+          13848.0,
+          65.0,
+          278.68
+        ],
+        "peak_ram_bytes": 2258259968,
+        "temp_volume_delta_bytes": 13668352,
+        "with_encode_seconds": 13.984,
+        "equivalent_usd": 0.00073572
+      },
+      {
+        "label": "frame-2560x2560",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 23.781,
+        "size": [
+          2560,
+          2560
+        ],
+        "bytes": 9340986,
+        "full_sha256": "030679926f1355768c73d9ba86ba964a224391503e1aa4f79ed0e38501fc7b0b",
+        "center_crop_only": true,
+        "overview_sha256": "ee2b2367f1f4ffca3cbbbc4eec24bb9ee12bc1b48b0947be7057f052c5bded31",
+        "sha256": "6682ab7b2f9368b9593f8d29db18da631bb7931ff12983b03a9cb855b2dd60a9",
+        "peak_mib_c_w": [
+          14936.0,
+          67.0,
+          276.84
+        ],
+        "peak_ram_bytes": 2389684224,
+        "temp_volume_delta_bytes": 21037056,
+        "with_encode_seconds": 25.388,
+        "equivalent_usd": 0.00132117
+      }
+    ],
+    "exact_gpu": true,
+    "peak_bytes": 2439647232,
+    "ready_seconds": 132.74013447761536,
+    "intervals_closed": 1,
+    "unaffected_miners": 2,
+    "mining_restored": true,
+    "storage_released": true,
+    "adaptive_changes": 0,
+    "trial": "framing-4080s",
+    "rate_usd": 0.2,
+    "ready_equivalent_usd": 0.00737445
+  },
+  {
+    "rig": "rig1",
+    "gpu": "RTX 4080",
+    "cores": 10,
+    "ram_gib": 16,
+    "ssd_gib": 327,
+    "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local_image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "caches": {
+      "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+      "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b"
+    },
+    "probe_sha256": "528dcc59ac4eb5822019567776ba2f2efd0c950487a97a067dee1709f1af8093",
+    "helper_sha256": "65044cb085a0d57e89f816774ae30dc7ba7d1fcfee53db28ef7dc85271ca9466",
+    "isolated_siblings": 1,
+    "device_alias": "6625af26edadbe3a",
+    "runs": [
+      {
+        "label": "frame-768x768",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 31.177,
+        "size": [
+          768,
+          768
+        ],
+        "bytes": 551769,
+        "full_sha256": "52906198c847a67a9c9f0ac6d9245d98efc9f72d079043ca936ddc6f10a8d694",
+        "sha256": "52906198c847a67a9c9f0ac6d9245d98efc9f72d079043ca936ddc6f10a8d694",
+        "peak_mib_c_w": [
+          12319.0,
+          60.0,
+          186.42
+        ],
+        "peak_ram_bytes": 1949782016,
+        "temp_volume_delta_bytes": 1875968,
+        "with_encode_seconds": 31.281,
+        "equivalent_usd": 0.00155885
+      },
+      {
+        "label": "frame-1216x832",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 3.088,
+        "size": [
+          1216,
+          832
+        ],
+        "bytes": 915268,
+        "full_sha256": "72ee2e59a3ad79d00b3adc518fabaade475a08275d77805489104702d45f8ec8",
+        "sha256": "72ee2e59a3ad79d00b3adc518fabaade475a08275d77805489104702d45f8ec8",
+        "peak_mib_c_w": [
+          12809.0,
+          63.0,
+          248.39
+        ],
+        "peak_ram_bytes": 1998860288,
+        "temp_volume_delta_bytes": 2580480,
+        "with_encode_seconds": 3.259,
+        "equivalent_usd": 0.0001544
+      },
+      {
+        "label": "frame-832x1216",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 3.057,
+        "size": [
+          832,
+          1216
+        ],
+        "bytes": 995160,
+        "full_sha256": "4844f8451ef3af43037c4f9d506837d92d1287c3013d4f8bd9d8829476638963",
+        "sha256": "4844f8451ef3af43037c4f9d506837d92d1287c3013d4f8bd9d8829476638963",
+        "peak_mib_c_w": [
+          12841.0,
+          63.0,
+          248.03
+        ],
+        "peak_ram_bytes": 2041827328,
+        "temp_volume_delta_bytes": 3371008,
+        "with_encode_seconds": 3.224,
+        "equivalent_usd": 0.00015285
+      },
+      {
+        "label": "frame-1856x1216",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 6.892,
+        "size": [
+          1856,
+          1216
+        ],
+        "bytes": 938115,
+        "full_sha256": "1e78096077b9926f54d5a6e17738222ef48ecba3c70fdb85dd7563b5918fbbdc",
+        "sha256": "1e78096077b9926f54d5a6e17738222ef48ecba3c70fdb85dd7563b5918fbbdc",
+        "peak_mib_c_w": [
+          13321.0,
+          65.0,
+          249.53
+        ],
+        "peak_ram_bytes": 2110509056,
+        "temp_volume_delta_bytes": 4100096,
+        "with_encode_seconds": 7.074,
+        "equivalent_usd": 0.0003446
+      },
+      {
+        "label": "frame-1216x1856",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 6.838,
+        "size": [
+          1216,
+          1856
+        ],
+        "bytes": 1567612,
+        "full_sha256": "c60c28fd20f571ef5cec2faa2fe35afbfca3cb5203cc7d31375ba40995c07fcb",
+        "sha256": "c60c28fd20f571ef5cec2faa2fe35afbfca3cb5203cc7d31375ba40995c07fcb",
+        "peak_mib_c_w": [
+          13321.0,
+          66.0,
+          249.17
+        ],
+        "peak_ram_bytes": 2130038784,
+        "temp_volume_delta_bytes": 5337088,
+        "with_encode_seconds": 7.068,
+        "equivalent_usd": 0.0003419
+      },
+      {
+        "label": "frame-2048x1344",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 8.82,
+        "size": [
+          2048,
+          1344
+        ],
+        "bytes": 2535066,
+        "full_sha256": "d667f6accca358c8f7e77d577f71485591a400524b7f740fc5a86eda7b4fc974",
+        "sha256": "d667f6accca358c8f7e77d577f71485591a400524b7f740fc5a86eda7b4fc974",
+        "peak_mib_c_w": [
+          13577.0,
+          67.0,
+          249.35
+        ],
+        "peak_ram_bytes": 2154180608,
+        "temp_volume_delta_bytes": 7331840,
+        "with_encode_seconds": 9.18,
+        "equivalent_usd": 0.000441
+      },
+      {
+        "label": "frame-1344x2048",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 8.632,
+        "size": [
+          1344,
+          2048
+        ],
+        "bytes": 2303487,
+        "full_sha256": "1102e460d21879903ed56992535f25ac1fe797471465f27b47bc75a33f884046",
+        "sha256": "1102e460d21879903ed56992535f25ac1fe797471465f27b47bc75a33f884046",
+        "peak_mib_c_w": [
+          13577.0,
+          68.0,
+          249.61
+        ],
+        "peak_ram_bytes": 2145128448,
+        "temp_volume_delta_bytes": 9150464,
+        "with_encode_seconds": 8.96,
+        "equivalent_usd": 0.0004316
+      },
+      {
+        "label": "frame-2496x1664",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 13.884,
+        "size": [
+          2496,
+          1664
+        ],
+        "bytes": 2292207,
+        "full_sha256": "bafdab2c7d8ecebf075eae289cd0af0d90e8611de51bd2cf1c93380818bd69a2",
+        "center_crop_only": true,
+        "overview_sha256": "b72792e2ab42e187c6c79ee675f6f5c0896962b92aa09d1acc7c872a658381d1",
+        "sha256": "45a6a88bff6d1f4756f5dbf3c3ac0d4065531e9acb96427e1c7ce34f3c5e7403",
+        "peak_mib_c_w": [
+          14217.0,
+          69.0,
+          247.96
+        ],
+        "peak_ram_bytes": 2222170112,
+        "temp_volume_delta_bytes": 10911744,
+        "with_encode_seconds": 14.517,
+        "equivalent_usd": 0.0006942
+      },
+      {
+        "label": "frame-1664x2496",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 13.975,
+        "size": [
+          1664,
+          2496
+        ],
+        "bytes": 3461722,
+        "full_sha256": "afc49c141a95586d5ebda59249432c89f7ba5dd4b0eb3c860a0c607b13576d42",
+        "center_crop_only": true,
+        "overview_sha256": "e439d16e99f3b49e30fa00f050de968a31a00ed14486c7f053e3dc1711936df4",
+        "sha256": "90529fa63557760d684a7ca3a40fcd57aa09158b8ff106b8a9cbd38baf36f183",
+        "peak_mib_c_w": [
+          14089.0,
+          70.0,
+          248.48
+        ],
+        "peak_ram_bytes": 2293977088,
+        "temp_volume_delta_bytes": 13651968,
+        "with_encode_seconds": 14.718,
+        "equivalent_usd": 0.00069875
+      },
+      {
+        "label": "frame-2560x2560",
+        "operation": "native",
+        "model": "flux2-klein-4b",
+        "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+        "seed": 28041,
+        "steps": 4,
+        "state": "complete",
+        "seconds": 25.146,
+        "size": [
+          2560,
+          2560
+        ],
+        "bytes": 9276921,
+        "full_sha256": "91629ec699ef738cfaf3cc238e54f9c6d65ed9764f2f62b5322aa1e00befc1db",
+        "center_crop_only": true,
+        "overview_sha256": "7485a4ac58cd005552eee5ab9f05fcde89c42abfa5bfacf2c34d0a2e333f9cd4",
+        "sha256": "5c052abe1a7275dad3f860cdaaa86a20505a3ed58aa897ab55d65c1a243651c1",
+        "peak_mib_c_w": [
+          15177.0,
+          72.0,
+          250.45
+        ],
+        "peak_ram_bytes": 2409013248,
+        "temp_volume_delta_bytes": 20963328,
+        "with_encode_seconds": 26.746,
+        "equivalent_usd": 0.0012573
+      }
+    ],
+    "exact_gpu": true,
+    "peak_bytes": 2429534208,
+    "ready_seconds": 138.1189305782318,
+    "intervals_closed": 1,
+    "unaffected_miners": 2,
+    "mining_restored": true,
+    "storage_released": true,
+    "adaptive_changes": 0,
+    "trial": "framing-4080",
+    "rate_usd": 0.18,
+    "ready_equivalent_usd": 0.00690595
+  }
+]

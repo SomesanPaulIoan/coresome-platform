@@ -91,10 +91,10 @@ def exercise(args, bridge, tmp):
         raw=args.source.read_bytes()
         assert hashlib.sha256(raw).hexdigest()=="82cae86c1b10302ceca31350fa758a71084245a23c81fad26d7f83bd72087fc4"
         archive=base64.b64encode(raw).decode()
-    if args.quality=="corpus":
+    if args.quality in ("corpus","framing"):
         assert models[0]==studio.FLUX
     script=(f"expected={uid!r}\nmodels={models!r}\nhelpers={helpers!r}\n"
-            f"mode={args.quality!r}\ncorpus={corpus!r}\narchive={archive!r}\n"+probe.read_text())
+            f"mode={args.quality!r}\nboard={gpu!r}\ncorpus={corpus!r}\narchive={archive!r}\n"+probe.read_text())
     compile(script,"probe","exec")
     report=dict(rig=rig,gpu=gpu,cores=cpu,ram_gib=ram,ssd_gib=disk,registry_digest=digest,local_image=image_id,
                 caches=pins,probe_sha256=hashlib.sha256(probe.read_bytes()).hexdigest(),
@@ -160,7 +160,7 @@ if __name__=="__main__":
     parser.add_argument("profile",choices=CASES)
     parser.add_argument("output",type=Path)
     parser.add_argument("--attended-internal-trial",action="store_true",required=True)
-    parser.add_argument("--quality",choices=("native","enhance","corpus","matrix"))
+    parser.add_argument("--quality",choices=("native","enhance","corpus","framing","matrix"))
     parser.add_argument("--source",type=Path)
     args=parser.parse_args()
     if not __debug__:

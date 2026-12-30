@@ -142,6 +142,23 @@ with tempfile.TemporaryDirectory(dir="/workspace") as folder:
                            model=model,prompt=prompt,seed=seed,steps=steps)
                 if im is None:
                     break
+    elif mode=="framing":
+        # Matched fields at roughly one, two and four megapixels. The 5080
+        # still-life ladder lost coherent edges above 2048 square. Do not
+        # push to the failed 3K/4K rungs on additional production boards.
+        shapes=[(768,768),(1216,832),(832,1216),(1856,1216),(1216,1856),
+                (2048,1344),(1344,2048),(2496,1664),(1664,2496)]
+        if board in ("RTX 4080","RTX 4080 SUPER"):
+            shapes.append((2560,2560))
+        for w,h in shapes:
+            if time.monotonic()>deadline-100:
+                break
+            prompt,seed=corpus["perfume"]
+            im=measure("frame-%dx%d"%(w,h),"native",generate(studio.FLUX,w,h,prompt,seed,4),
+                       model=studio.FLUX,prompt=prompt,seed=seed,steps=4)
+            row=report["runs"][-1]
+            if im is None or row["peak_mib_c_w"][0]>15500 or row["seconds"]>95:
+                break
     elif mode=="corpus":
         for label,(prompt,seed) in corpus.items():
             im=measure(label,"native",generate(models[0],1024,1024,prompt,seed,4),

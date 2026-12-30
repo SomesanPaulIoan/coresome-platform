@@ -1,0 +1,59 @@
+{
+  "recordings": [
+    {
+      "path": "Detail/workspace-0.webm",
+      "codec": "vp8",
+      "width": 1440,
+      "height": 950,
+      "decoded": 18864,
+      "last_frame_seconds": 754.52,
+      "sha256": "4abc82fb543002be51dae042c6405cc1d4620abdc0cbda57d2472496846af52a"
+    },
+    {
+      "path": "Presets/workspace-0.webm",
+      "codec": "vp8",
+      "width": 1440,
+      "height": 950,
+      "decoded": 6821,
+      "last_frame_seconds": 272.8,
+      "sha256": "21fad9fda2407f0f3855eef73910e1715fe0f74135f491350fd8978f08985f79"
+    },
+    {
+      "path": "Recordings/workspace-0.webm",
+      "codec": "vp8",
+      "width": 1440,
+      "height": 950,
+      "decoded": 15287,
+      "last_frame_seconds": 611.44,
+      "sha256": "301cda2fd81a9adabea6281984fd6a0c546240e450993e9a3f6d2a24af916649"
+    },
+    {
+      "path": "Recordings/workspace-1.webm",
+      "codec": "vp8",
+      "width": 1440,
+      "height": 950,
+      "decoded": 487,
+      "last_frame_seconds": 19.44,
+      "sha256": "5edda8f636269587e3e34320c1de51a253fcbf29a527f8e9853c513e2f7e34fc"
+    },
+    {
+      "path": "Video/caribbean.mp4",
+      "codec": "h264",
+      "width": 480,
+      "height": 480,
+      "decoded": 49,
+      "last_frame_seconds": 2.0,
+      "sha256": "1fbd057e38124a43e882ca4a6328bf3b9c8f15ef13a8601b076b1ef190e899a0"
+    },
+    {
+      "path": "Video/workspace-0.webm",
+      "codec": "vp8",
+      "width": 1440,
+      "height": 950,
+      "decoded": 1260,
+      "last_frame_seconds": 50.36,
+      "sha256": "fea8d402ed0905c22f60844af4761f562a88af6f55f0e540b97b7fbca9a3dde4"
+    }
+  ],
+  "images_decoded": 287
+}

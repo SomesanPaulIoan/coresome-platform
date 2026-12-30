@@ -1,0 +1,2820 @@
+{
+  "signed_quote_checks": [
+    {
+      "device": "NVIDIA GeForce RTX 5080",
+      "template": "comfyui-image",
+      "id": null,
+      "rate": 0.27,
+      "cpu": 8,
+      "ram": 16,
+      "ssd": 221,
+      "measured": 1798640702.1569393
+    },
+    {
+      "device": "NVIDIA GeForce RTX 4090",
+      "template": "ubuntu-cuda",
+      "id": null,
+      "rate": 0.35,
+      "cpu": 8,
+      "ram": 20,
+      "ssd": 147,
+      "measured": 1798640704.4239147
+    },
+    {
+      "device": "NVIDIA GeForce RTX 4080",
+      "template": "comfyui-image",
+      "id": "mc-flux2-klein-rig1-4080-1g",
+      "rate": 0.18,
+      "cpu": 7,
+      "ram": 16,
+      "ssd": 245,
+      "measured": 1798640707.0853188
+    },
+    {
+      "device": "NVIDIA GeForce RTX 4080 SUPER",
+      "template": "comfyui-image",
+      "id": "mc-flux2-klein-rig1-4080-super-1g",
+      "rate": 0.2,
+      "cpu": 7,
+      "ram": 16,
+      "ssd": 245,
+      "measured": 1798640708.4269505
+    },
+    {
+      "device": "NVIDIA GeForce RTX 5080",
+      "template": "comfyui-image",
+      "id": "mc-phase3d-comfyui-image-flux2-klein-4b-rig3-5080-single",
+      "rate": 0.27,
+      "cpu": 7,
+      "ram": 16,
+      "ssd": 176,
+      "measured": 1798640710.6586866
+    }
+  ],
+  "trials": [
+    {
+      "trial": "4080s",
+      "rate_usd": 0.2,
+      "ready_equivalent_usd": 0.00709678,
+      "rig": "rig1",
+      "gpu": "RTX 4080 SUPER",
+      "cores": 7,
+      "ram_gib": 16,
+      "ssd_gib": 245,
+      "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "local_image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "caches": {
+        "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+        "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b"
+      },
+      "probe_sha256": "4e49ed1de2c5b5d31bade76a6ff6c02a5ad9c1ff7e4fe4e46d192361c73098e0",
+      "helper_sha256": "74e4d3268bff94b988a911b75d6c836454a009133a1ee677e445dad5ca346b58",
+      "runs": [
+        {
+          "label": "product",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 36.465,
+          "peak_mib_c_w": [
+            14776.0,
+            59.0,
+            250.62
+          ],
+          "phases": [
+            [
+              "releasing memory",
+              0.005
+            ],
+            [
+              "checking model",
+              0.276
+            ],
+            [
+              "loading and sampling",
+              31.201
+            ]
+          ],
+          "state": "complete",
+          "sha256": "8a5642f0155a0cabac1b9f1dcd00bcb3a48bf38bfc892afa2a00ac110e308eb9",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "beach",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.749,
+          "peak_mib_c_w": [
+            14744.0,
+            59.0,
+            275.95
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.011
+            ],
+            [
+              "sampling",
+              0.283
+            ]
+          ],
+          "state": "complete",
+          "sha256": "f0e5fe7b3c01b768fbd9788e6c1c7443288c355917c57dbb8224c0ca095fd83b",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "beach-xl",
+          "model": "sdxl-base-1.0",
+          "operation": "generate",
+          "seconds": 23.93,
+          "peak_mib_c_w": [
+            12152.0,
+            64.0,
+            308.59
+          ],
+          "phases": [
+            [
+              "releasing memory",
+              0.015
+            ],
+            [
+              "checking model",
+              0.287
+            ],
+            [
+              "loading and sampling",
+              16.384
+            ]
+          ],
+          "state": "complete",
+          "sha256": "09153f08dbb873d520f52dfa070c172486f59b0e066f0d5c6982a0f38b34df18",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "architecture",
+          "model": "sdxl-base-1.0",
+          "operation": "generate",
+          "seconds": 5.162,
+          "peak_mib_c_w": [
+            9786.0,
+            65.0,
+            306.37
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.011
+            ],
+            [
+              "sampling",
+              0.283
+            ]
+          ],
+          "state": "complete",
+          "sha256": "883f5ad4ef0b9d6569e51e726674e7d409c739eceee61f08ad57568d069553e4",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "local",
+          "model": "sdxl-base-1.0",
+          "operation": "inpaint",
+          "seconds": 5.693,
+          "peak_mib_c_w": [
+            9818.0,
+            65.0,
+            307.12
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.006
+            ],
+            [
+              "sampling",
+              0.277
+            ]
+          ],
+          "state": "complete",
+          "sha256": "3bfed334380fe67326339b7b64d278020283805aa7f5e56f5d42091c631ba018",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "expanded",
+          "model": "sdxl-base-1.0",
+          "operation": "expand",
+          "seconds": 5.551,
+          "peak_mib_c_w": [
+            8346.0,
+            65.0,
+            307.63
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.004
+            ],
+            [
+              "sampling",
+              0.278
+            ]
+          ],
+          "state": "complete",
+          "sha256": "a2244fe17378ad4be8ecb917efc0f5b006e017087b021385031c15f2b5c60733",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "reference",
+          "model": "flux2-klein-4b",
+          "operation": "edit",
+          "seconds": 8.562,
+          "peak_mib_c_w": [
+            14810.0,
+            63.0,
+            278.98
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.013
+            ],
+            [
+              "loading and sampling",
+              0.285
+            ]
+          ],
+          "state": "complete",
+          "sha256": "689822a814da0d00a9099bd293a5576e974b35e80bfbb77362c5cd6cbb1ba87e",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "portrait",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.78,
+          "peak_mib_c_w": [
+            14778.0,
+            62.0,
+            279.27
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.012
+            ],
+            [
+              "sampling",
+              0.285
+            ]
+          ],
+          "state": "complete",
+          "sha256": "8dd4d83b900591d4b4297e402565ec1e5e6ed965856a52625492de3052b8fc5f",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "type",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.739,
+          "peak_mib_c_w": [
+            14778.0,
+            63.0,
+            275.17
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.012
+            ],
+            [
+              "sampling",
+              0.283
+            ]
+          ],
+          "state": "complete",
+          "sha256": "cb31f66dab56d6e768cac00dfd1bb91e61c0f1139942a87142d95910bbdc8f45",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "detail",
+          "model": null,
+          "operation": "enhance",
+          "seconds": 3.76,
+          "peak_mib_c_w": [
+            12186.0,
+            47.0,
+            70.99
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.008
+            ],
+            [
+              "enhancing",
+              0.282
+            ]
+          ],
+          "state": "complete",
+          "sha256": "c5d522ebf62ffd2e262cc06fb2cc94c857fcb64e70c7c8809f01695ff7c4cd80",
+          "size": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "label": "noise",
+          "model": null,
+          "operation": "enhance",
+          "seconds": 2.641,
+          "peak_mib_c_w": [
+            1107.0,
+            45.0,
+            36.51
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.014
+            ],
+            [
+              "enhancing",
+              0.286
+            ]
+          ],
+          "state": "complete",
+          "sha256": "7dc7eb07930c63a92f7e9a203f051442b7982b743dbd87fa818969d3b22e8741",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "exact_gpu": true,
+      "peak_bytes": 17179869184,
+      "unchanged_outside_mask": true,
+      "preserved_center": true,
+      "ready_seconds": 127.74208092689514,
+      "intervals_closed": 1,
+      "unaffected_miners": 3,
+      "mining_restored": true,
+      "storage_released": true,
+      "adaptive_changes": 0
+    },
+    {
+      "trial": "5080-b",
+      "rate_usd": 0.27,
+      "ready_equivalent_usd": 0.00774292,
+      "rig": "rig3",
+      "gpu": "RTX 5080",
+      "cores": 7,
+      "ram_gib": 16,
+      "ssd_gib": 176,
+      "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "local_image": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+      "caches": {
+        "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+        "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b"
+      },
+      "probe_sha256": "4e49ed1de2c5b5d31bade76a6ff6c02a5ad9c1ff7e4fe4e46d192361c73098e0",
+      "helper_sha256": "34110c8d684e6f76c9f5805549a99e87c78894dbd0698d4f0c3ccbbc2220d087",
+      "runs": [
+        {
+          "label": "product",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 21.182,
+          "peak_mib_c_w": [
+            14834.0,
+            58.0,
+            260.58
+          ],
+          "phases": [
+            [
+              "releasing memory",
+              0.014
+            ],
+            [
+              "checking model",
+              0.299
+            ],
+            [
+              "loading and sampling",
+              15.423
+            ]
+          ],
+          "state": "complete",
+          "sha256": "ae2e416caa95eaa318c80ec661d9b7bbb827bbdd17414f25890b0cb5a8cde52c",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "beach",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.458,
+          "peak_mib_c_w": [
+            14834.0,
+            62.0,
+            290.13
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.022
+            ],
+            [
+              "sampling",
+              0.306
+            ]
+          ],
+          "state": "complete",
+          "sha256": "cc6de1469a126d4089a5b4fcaea27b147146fae98910cc7522f8030d83e5440d",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "beach-xl",
+          "model": "sdxl-base-1.0",
+          "operation": "generate",
+          "seconds": 16.822,
+          "peak_mib_c_w": [
+            12210.0,
+            66.0,
+            309.51
+          ],
+          "phases": [
+            [
+              "releasing memory",
+              0.022
+            ],
+            [
+              "checking model",
+              0.308
+            ],
+            [
+              "loading and sampling",
+              9.5
+            ]
+          ],
+          "state": "complete",
+          "sha256": "7de54d9027f8723744702eda7aea3628a6e22d21ce69ef20fb1f7bb3d5e54e00",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "architecture",
+          "model": "sdxl-base-1.0",
+          "operation": "generate",
+          "seconds": 5.177,
+          "peak_mib_c_w": [
+            9844.0,
+            68.0,
+            312.42
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.027
+            ],
+            [
+              "sampling",
+              0.316
+            ]
+          ],
+          "state": "complete",
+          "sha256": "8b7962444cbe64d30b5c234f406e37b4f03864b439b3d1ae5b568663e488167c",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "local",
+          "model": "sdxl-base-1.0",
+          "operation": "inpaint",
+          "seconds": 5.832,
+          "peak_mib_c_w": [
+            7444.0,
+            67.0,
+            311.23
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.014
+            ],
+            [
+              "sampling",
+              0.296
+            ]
+          ],
+          "state": "complete",
+          "sha256": "ef6e6bb1a8c648797a639a9df87073200604e8198bb33e440032e25e3a491e66",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "expanded",
+          "model": "sdxl-base-1.0",
+          "operation": "expand",
+          "seconds": 5.574,
+          "peak_mib_c_w": [
+            9876.0,
+            67.0,
+            311.39
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.014
+            ],
+            [
+              "sampling",
+              0.297
+            ]
+          ],
+          "state": "complete",
+          "sha256": "157c6f6396b0ef1dfdd4d264ff01f3a3bbc733a02a195a1e09fd4b90c2628555",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "reference",
+          "model": "flux2-klein-4b",
+          "operation": "edit",
+          "seconds": 9.713,
+          "peak_mib_c_w": [
+            13844.0,
+            63.0,
+            288.85
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.021
+            ],
+            [
+              "loading and sampling",
+              0.305
+            ]
+          ],
+          "state": "complete",
+          "sha256": "ce4d41687c026ca82b88736d5dd1d1ee88e2fb149ed9c70d7a0de84bfaf1b8c4",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "portrait",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.484,
+          "peak_mib_c_w": [
+            14836.0,
+            63.0,
+            287.57
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.023
+            ],
+            [
+              "sampling",
+              0.31
+            ]
+          ],
+          "state": "complete",
+          "sha256": "69c7ea2402ae95db3d7135a44cb063400f870c6b65fa6ac85bec8b28154afe92",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "type",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.447,
+          "peak_mib_c_w": [
+            14836.0,
+            63.0,
+            292.59
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.021
+            ],
+            [
+              "sampling",
+              0.305
+            ]
+          ],
+          "state": "complete",
+          "sha256": "01a56e14378c8583c25e543be0db8287ccd1f575bc515748d2a5050c0438f814",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "detail",
+          "model": null,
+          "operation": "enhance",
+          "seconds": 4.655,
+          "peak_mib_c_w": [
+            12244.0,
+            46.0,
+            48.38
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.03
+            ],
+            [
+              "enhancing",
+              0.315
+            ]
+          ],
+          "state": "complete",
+          "sha256": "7fbef1b35f53220650e6ac72d428bc1074cab7667bbe25f1e89547465ccbf21b",
+          "size": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "label": "noise",
+          "model": null,
+          "operation": "enhance",
+          "seconds": 3.212,
+          "peak_mib_c_w": [
+            1187.0,
+            43.0,
+            38.45
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.027
+            ],
+            [
+              "enhancing",
+              0.309
+            ]
+          ],
+          "state": "complete",
+          "sha256": "6769c51b7df3001341ed29431ea4ea7d9cd4f31da0447ae6e9859746236f18c9",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "exact_gpu": true,
+      "peak_bytes": 17179869184,
+      "unchanged_outside_mask": true,
+      "preserved_center": true,
+      "ready_seconds": 103.23889875411987,
+      "intervals_closed": 1,
+      "unaffected_miners": 5,
+      "mining_restored": true,
+      "storage_released": true,
+      "adaptive_changes": 0
+    },
+    {
+      "trial": "4090-b",
+      "rate_usd": 0.35,
+      "ready_equivalent_usd": 0.00854215,
+      "rig": "rig2",
+      "gpu": "RTX 4090",
+      "cores": 10,
+      "ram_gib": 20,
+      "ssd_gib": 177,
+      "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "local_image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "caches": {
+        "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b"
+      },
+      "probe_sha256": "4e49ed1de2c5b5d31bade76a6ff6c02a5ad9c1ff7e4fe4e46d192361c73098e0",
+      "helper_sha256": "34110c8d684e6f76c9f5805549a99e87c78894dbd0698d4f0c3ccbbc2220d087",
+      "runs": [
+        {
+          "label": "product",
+          "model": "sdxl-base-1.0",
+          "operation": "generate",
+          "seconds": 16.543,
+          "peak_mib_c_w": [
+            9720.0,
+            57.0,
+            299.41
+          ],
+          "phases": [
+            [
+              "releasing memory",
+              0.004
+            ],
+            [
+              "checking model",
+              0.286
+            ],
+            [
+              "loading and sampling",
+              8.798
+            ]
+          ],
+          "state": "complete",
+          "sha256": "9a2aa9019972dbfd7c429509a389e136aa13ac5232173b5a7cf8af62d765133c",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "beach",
+          "model": "sdxl-base-1.0",
+          "operation": "generate",
+          "seconds": 4.599,
+          "peak_mib_c_w": [
+            7512.0,
+            58.0,
+            303.43
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.016
+            ],
+            [
+              "sampling",
+              0.299
+            ]
+          ],
+          "state": "complete",
+          "sha256": "cdb18952b37c6fb6885c01cdbf8eee54150040bfd18ff067cee966198967eee9",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "architecture",
+          "model": "sdxl-base-1.0",
+          "operation": "generate",
+          "seconds": 4.785,
+          "peak_mib_c_w": [
+            7608.0,
+            58.0,
+            295.53
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.016
+            ],
+            [
+              "sampling",
+              0.301
+            ]
+          ],
+          "state": "complete",
+          "sha256": "72f07c1ae06c32c44f955d8845462b940e41b10061d283db93e08f6174655ccf",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "local",
+          "model": "sdxl-base-1.0",
+          "operation": "inpaint",
+          "seconds": 5.348,
+          "peak_mib_c_w": [
+            9944.0,
+            59.0,
+            301.01
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.005
+            ],
+            [
+              "sampling",
+              0.29
+            ]
+          ],
+          "state": "complete",
+          "sha256": "88c97d05c1314711b0b941e758e781bfae0992b808880388530af69617c4f99c",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "expanded",
+          "model": "sdxl-base-1.0",
+          "operation": "expand",
+          "seconds": 5.403,
+          "peak_mib_c_w": [
+            9368.0,
+            59.0,
+            297.74
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.004
+            ],
+            [
+              "sampling",
+              0.285
+            ]
+          ],
+          "state": "complete",
+          "sha256": "a4d0970105591c06e7838edc1e7b9024c0688e48b89d058cdeb578185f8df9c6",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "reference",
+          "model": "sdxl-base-1.0",
+          "operation": "edit",
+          "seconds": 5.094,
+          "peak_mib_c_w": [
+            9944.0,
+            59.0,
+            300.84
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.013
+            ],
+            [
+              "sampling",
+              0.296
+            ]
+          ],
+          "state": "complete",
+          "sha256": "046683626aafcf457167a563f657a9b929f7f04c3c2d41438a4b9f342d606947",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "portrait",
+          "model": "sdxl-base-1.0",
+          "operation": "generate",
+          "seconds": 4.809,
+          "peak_mib_c_w": [
+            7544.0,
+            60.0,
+            301.63
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.012
+            ],
+            [
+              "sampling",
+              0.295
+            ]
+          ],
+          "state": "complete",
+          "sha256": "3479fe9590bb5bdc3dc391a79ab6e5c7b276b92dd01f6d0af59afb5c20d0ec71",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "type",
+          "model": "sdxl-base-1.0",
+          "operation": "generate",
+          "seconds": 4.642,
+          "peak_mib_c_w": [
+            7544.0,
+            60.0,
+            298.85
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.012
+            ],
+            [
+              "sampling",
+              0.293
+            ]
+          ],
+          "state": "complete",
+          "sha256": "44117c6f67b615e35e3a7b19923a677998b0e4648dbf149cbf37c23070872a6d",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "detail",
+          "model": null,
+          "operation": "enhance",
+          "seconds": 4.999,
+          "peak_mib_c_w": [
+            7192.0,
+            46.0,
+            93.03
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.021
+            ],
+            [
+              "enhancing",
+              0.303
+            ]
+          ],
+          "state": "complete",
+          "sha256": "00bc93ccb1ae5b7ffd1d061d7ee163acbb92894fb6cb2baca78bab3c69768639",
+          "size": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "label": "noise",
+          "model": null,
+          "operation": "enhance",
+          "seconds": 3.329,
+          "peak_mib_c_w": [
+            1393.0,
+            43.0,
+            70.27
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.023
+            ],
+            [
+              "enhancing",
+              0.306
+            ]
+          ],
+          "state": "complete",
+          "sha256": "6a1ba6ff3150701f1b2606aaa707d80557625225d58becdc606166e8c3103322",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "exact_gpu": true,
+      "peak_bytes": 9836580864,
+      "unchanged_outside_mask": true,
+      "preserved_center": true,
+      "ready_seconds": 87.86216187477112,
+      "intervals_closed": 1,
+      "unaffected_miners": 4,
+      "mining_restored": true,
+      "storage_released": true,
+      "adaptive_changes": 0
+    },
+    {
+      "trial": "4080-c",
+      "rate_usd": 0.18,
+      "ready_equivalent_usd": 0.00573275,
+      "rig": "rig1",
+      "gpu": "RTX 4080",
+      "cores": 7,
+      "ram_gib": 16,
+      "ssd_gib": 245,
+      "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "local_image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "caches": {
+        "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+        "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b"
+      },
+      "probe_sha256": "4e49ed1de2c5b5d31bade76a6ff6c02a5ad9c1ff7e4fe4e46d192361c73098e0",
+      "helper_sha256": "ee8ff0acc445cc7eb57258eadaeede42fcd5a9a6a21461318967afad1819450f",
+      "runs": [
+        {
+          "label": "product",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 33.891,
+          "peak_mib_c_w": [
+            14761.0,
+            61.0,
+            243.47
+          ],
+          "phases": [
+            [
+              "releasing memory",
+              0.005
+            ],
+            [
+              "checking model",
+              0.28
+            ],
+            [
+              "loading and sampling",
+              28.697
+            ]
+          ],
+          "state": "complete",
+          "sha256": "6a91973c4f3a1c642b7ca04db88180f541c4d156ffe21b388bf63265e0114be8",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "beach",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.726,
+          "peak_mib_c_w": [
+            14729.0,
+            62.0,
+            249.62
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.016
+            ],
+            [
+              "sampling",
+              0.288
+            ]
+          ],
+          "state": "complete",
+          "sha256": "bafb89bd41a3c9f319ef15a02d6de520a6631d72f9aa21f7349827d8de7ceb0a",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "beach-xl",
+          "model": "sdxl-base-1.0",
+          "operation": "generate",
+          "seconds": 24.754,
+          "peak_mib_c_w": [
+            12137.0,
+            65.0,
+            251.2
+          ],
+          "phases": [
+            [
+              "releasing memory",
+              0.01
+            ],
+            [
+              "checking model",
+              0.28
+            ],
+            [
+              "loading and sampling",
+              16.356
+            ]
+          ],
+          "state": "complete",
+          "sha256": "39b92b3ccd27881aeff056ad7998bf4b7b97193c8c47a3e7f667eb1e652121d1",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "architecture",
+          "model": "sdxl-base-1.0",
+          "operation": "generate",
+          "seconds": 6.06,
+          "peak_mib_c_w": [
+            9771.0,
+            66.0,
+            249.82
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.012
+            ],
+            [
+              "sampling",
+              0.286
+            ]
+          ],
+          "state": "complete",
+          "sha256": "6ed947769bbc1294a97dd8f6710f6021c723227f7589e3ff3ceef3672075c68e",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "local",
+          "model": "sdxl-base-1.0",
+          "operation": "inpaint",
+          "seconds": 6.576,
+          "peak_mib_c_w": [
+            9803.0,
+            66.0,
+            249.94
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.006
+            ],
+            [
+              "sampling",
+              0.281
+            ]
+          ],
+          "state": "complete",
+          "sha256": "65933d109b34a2190bc2adba5cc38e44d71b3c8d9a7762e40806b66de27729cc",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "expanded",
+          "model": "sdxl-base-1.0",
+          "operation": "expand",
+          "seconds": 6.547,
+          "peak_mib_c_w": [
+            9803.0,
+            67.0,
+            251.1
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.006
+            ],
+            [
+              "sampling",
+              0.277
+            ]
+          ],
+          "state": "complete",
+          "sha256": "57f0e3b58b449527ca4ed930ebf86ce0843023bf5c829b8e41f62a69af96ca6c",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "reference",
+          "model": "flux2-klein-4b",
+          "operation": "edit",
+          "seconds": 6.967,
+          "peak_mib_c_w": [
+            14795.0,
+            67.0,
+            250.09
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.005
+            ],
+            [
+              "loading and sampling",
+              0.277
+            ]
+          ],
+          "state": "complete",
+          "sha256": "a993810a713dcb78f0e949d8b18745176c83b8611b4c7670b6750e4c216076bc",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "portrait",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.724,
+          "peak_mib_c_w": [
+            14763.0,
+            66.0,
+            250.1
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.005
+            ],
+            [
+              "sampling",
+              0.277
+            ]
+          ],
+          "state": "complete",
+          "sha256": "bdcfe3155ab086e3b94c7985ae3cfbe6149d6f93e8db4d7eb5278539819525d6",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "type",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.705,
+          "peak_mib_c_w": [
+            14763.0,
+            66.0,
+            249.63
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.005
+            ],
+            [
+              "sampling",
+              0.276
+            ]
+          ],
+          "state": "complete",
+          "sha256": "9a9ae229873f466ee2ab78af7b546d188da70d08c2c8b6335e721a316113034d",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "detail",
+          "model": null,
+          "operation": "enhance",
+          "seconds": 3.78,
+          "peak_mib_c_w": [
+            12171.0,
+            51.0,
+            86.37
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.005
+            ],
+            [
+              "enhancing",
+              0.279
+            ]
+          ],
+          "state": "complete",
+          "sha256": "dcf39c74f7e349e867281585703e1c13bf7f3f248f6763d8c47690021590d636",
+          "size": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "label": "noise",
+          "model": null,
+          "operation": "enhance",
+          "seconds": 2.616,
+          "peak_mib_c_w": [
+            1079.0,
+            48.0,
+            47.77
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.005
+            ],
+            [
+              "enhancing",
+              0.277
+            ]
+          ],
+          "state": "complete",
+          "sha256": "6b27ddfc827588a94c3b0e14db9c1ecd1d6ade7390c691dacb68b47a62969d52",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "exact_gpu": true,
+      "peak_bytes": 8936419328,
+      "unchanged_outside_mask": true,
+      "preserved_center": true,
+      "ready_seconds": 114.65490961074829,
+      "intervals_closed": 1,
+      "unaffected_miners": 3,
+      "mining_restored": true,
+      "storage_released": true,
+      "adaptive_changes": 0
+    },
+    {
+      "trial": "5080b-c",
+      "rate_usd": 0.27,
+      "ready_equivalent_usd": 0.00754567,
+      "rig": "rig4",
+      "gpu": "RTX 5080",
+      "cores": 8,
+      "ram_gib": 16,
+      "ssd_gib": 221,
+      "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "local_image": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+      "caches": {
+        "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+        "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b"
+      },
+      "probe_sha256": "4e49ed1de2c5b5d31bade76a6ff6c02a5ad9c1ff7e4fe4e46d192361c73098e0",
+      "helper_sha256": "ee8ff0acc445cc7eb57258eadaeede42fcd5a9a6a21461318967afad1819450f",
+      "runs": [
+        {
+          "label": "product",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 19.722,
+          "peak_mib_c_w": [
+            14842.0,
+            55.0,
+            229.52
+          ],
+          "phases": [
+            [
+              "releasing memory",
+              0.014
+            ],
+            [
+              "checking model",
+              0.297
+            ],
+            [
+              "loading and sampling",
+              13.77
+            ]
+          ],
+          "state": "complete",
+          "sha256": "ae2e416caa95eaa318c80ec661d9b7bbb827bbdd17414f25890b0cb5a8cde52c",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "beach",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.462,
+          "peak_mib_c_w": [
+            14810.0,
+            56.0,
+            260.31
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.025
+            ],
+            [
+              "sampling",
+              0.309
+            ]
+          ],
+          "state": "complete",
+          "sha256": "cc6de1469a126d4089a5b4fcaea27b147146fae98910cc7522f8030d83e5440d",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "beach-xl",
+          "model": "sdxl-base-1.0",
+          "operation": "generate",
+          "seconds": 16.417,
+          "peak_mib_c_w": [
+            12218.0,
+            59.0,
+            253.17
+          ],
+          "phases": [
+            [
+              "releasing memory",
+              0.026
+            ],
+            [
+              "checking model",
+              0.312
+            ],
+            [
+              "loading and sampling",
+              8.832
+            ]
+          ],
+          "state": "complete",
+          "sha256": "7de54d9027f8723744702eda7aea3628a6e22d21ce69ef20fb1f7bb3d5e54e00",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "architecture",
+          "model": "sdxl-base-1.0",
+          "operation": "generate",
+          "seconds": 5.468,
+          "peak_mib_c_w": [
+            9852.0,
+            59.0,
+            256.19
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.021
+            ],
+            [
+              "sampling",
+              0.304
+            ]
+          ],
+          "state": "complete",
+          "sha256": "8b7962444cbe64d30b5c234f406e37b4f03864b439b3d1ae5b568663e488167c",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "local",
+          "model": "sdxl-base-1.0",
+          "operation": "inpaint",
+          "seconds": 6.222,
+          "peak_mib_c_w": [
+            9884.0,
+            59.0,
+            254.91
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.013
+            ],
+            [
+              "sampling",
+              0.295
+            ]
+          ],
+          "state": "complete",
+          "sha256": "ef6e6bb1a8c648797a639a9df87073200604e8198bb33e440032e25e3a491e66",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "expanded",
+          "model": "sdxl-base-1.0",
+          "operation": "expand",
+          "seconds": 5.975,
+          "peak_mib_c_w": [
+            9884.0,
+            59.0,
+            258.68
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.018
+            ],
+            [
+              "sampling",
+              0.301
+            ]
+          ],
+          "state": "complete",
+          "sha256": "4d6871757cd45f9e512e905dc8c6923938c1f1a353cc2da916f8b720abd9887a",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "reference",
+          "model": "flux2-klein-4b",
+          "operation": "edit",
+          "seconds": 8.195,
+          "peak_mib_c_w": [
+            14876.0,
+            58.0,
+            258.5
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.021
+            ],
+            [
+              "loading and sampling",
+              0.307
+            ]
+          ],
+          "state": "complete",
+          "sha256": "ce4d41687c026ca82b88736d5dd1d1ee88e2fb149ed9c70d7a0de84bfaf1b8c4",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "portrait",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.787,
+          "peak_mib_c_w": [
+            14844.0,
+            57.0,
+            260.34
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.027
+            ],
+            [
+              "sampling",
+              0.312
+            ]
+          ],
+          "state": "complete",
+          "sha256": "69c7ea2402ae95db3d7135a44cb063400f870c6b65fa6ac85bec8b28154afe92",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "type",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.461,
+          "peak_mib_c_w": [
+            14844.0,
+            57.0,
+            260.5
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.022
+            ],
+            [
+              "sampling",
+              0.305
+            ]
+          ],
+          "state": "complete",
+          "sha256": "01a56e14378c8583c25e543be0db8287ccd1f575bc515748d2a5050c0438f814",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "detail",
+          "model": null,
+          "operation": "enhance",
+          "seconds": 4.672,
+          "peak_mib_c_w": [
+            12252.0,
+            43.0,
+            98.53
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.022
+            ],
+            [
+              "enhancing",
+              0.307
+            ]
+          ],
+          "state": "complete",
+          "sha256": "7fbef1b35f53220650e6ac72d428bc1074cab7667bbe25f1e89547465ccbf21b",
+          "size": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "label": "noise",
+          "model": null,
+          "operation": "enhance",
+          "seconds": 3.458,
+          "peak_mib_c_w": [
+            1203.0,
+            40.0,
+            55.65
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.028
+            ],
+            [
+              "enhancing",
+              0.307
+            ]
+          ],
+          "state": "complete",
+          "sha256": "6769c51b7df3001341ed29431ea4ea7d9cd4f31da0447ae6e9859746236f18c9",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "exact_gpu": true,
+      "peak_bytes": 17179869184,
+      "unchanged_outside_mask": true,
+      "preserved_center": true,
+      "ready_seconds": 100.60888767242432,
+      "intervals_closed": 1,
+      "unaffected_miners": 4,
+      "mining_restored": true,
+      "storage_released": true,
+      "adaptive_changes": 0
+    },
+    {
+      "trial": "4080s-c",
+      "rate_usd": 0.2,
+      "ready_equivalent_usd": 0.00637674,
+      "rig": "rig1",
+      "gpu": "RTX 4080 SUPER",
+      "cores": 7,
+      "ram_gib": 16,
+      "ssd_gib": 245,
+      "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "local_image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "caches": {
+        "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+        "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b"
+      },
+      "probe_sha256": "4e49ed1de2c5b5d31bade76a6ff6c02a5ad9c1ff7e4fe4e46d192361c73098e0",
+      "helper_sha256": "ae349b798c83cb9737b25d342c3885ec64ba5b392b959365834ae17b21c002a2",
+      "runs": [
+        {
+          "label": "product",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 32.492,
+          "peak_mib_c_w": [
+            14776.0,
+            59.0,
+            251.5
+          ],
+          "phases": [
+            [
+              "releasing memory",
+              0.004
+            ],
+            [
+              "checking model",
+              0.275
+            ],
+            [
+              "loading and sampling",
+              27.312
+            ]
+          ],
+          "state": "complete",
+          "sha256": "8a5642f0155a0cabac1b9f1dcd00bcb3a48bf38bfc892afa2a00ac110e308eb9",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "beach",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.735,
+          "peak_mib_c_w": [
+            14744.0,
+            60.0,
+            272.29
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.01
+            ],
+            [
+              "sampling",
+              0.282
+            ]
+          ],
+          "state": "complete",
+          "sha256": "f0e5fe7b3c01b768fbd9788e6c1c7443288c355917c57dbb8224c0ca095fd83b",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "beach-xl",
+          "model": "sdxl-base-1.0",
+          "operation": "generate",
+          "seconds": 22.837,
+          "peak_mib_c_w": [
+            12152.0,
+            64.0,
+            310.03
+          ],
+          "phases": [
+            [
+              "releasing memory",
+              0.011
+            ],
+            [
+              "checking model",
+              0.284
+            ],
+            [
+              "loading and sampling",
+              15.256
+            ]
+          ],
+          "state": "complete",
+          "sha256": "09153f08dbb873d520f52dfa070c172486f59b0e066f0d5c6982a0f38b34df18",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "architecture",
+          "model": "sdxl-base-1.0",
+          "operation": "generate",
+          "seconds": 5.141,
+          "peak_mib_c_w": [
+            9786.0,
+            65.0,
+            308.39
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.013
+            ],
+            [
+              "sampling",
+              0.286
+            ]
+          ],
+          "state": "complete",
+          "sha256": "883f5ad4ef0b9d6569e51e726674e7d409c739eceee61f08ad57568d069553e4",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "local",
+          "model": "sdxl-base-1.0",
+          "operation": "inpaint",
+          "seconds": 5.713,
+          "peak_mib_c_w": [
+            9818.0,
+            65.0,
+            307.6
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.004
+            ],
+            [
+              "sampling",
+              0.276
+            ]
+          ],
+          "state": "complete",
+          "sha256": "1fd31e97183ddbbe66c4242f80a893c07902df5ed5df04109837372445f57bb8",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "expanded",
+          "model": "sdxl-base-1.0",
+          "operation": "expand",
+          "seconds": 5.635,
+          "peak_mib_c_w": [
+            9818.0,
+            66.0,
+            309.23
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.004
+            ],
+            [
+              "sampling",
+              0.277
+            ]
+          ],
+          "state": "complete",
+          "sha256": "ecc174380df81239cbc17cfee7f4050c1f6a68d30304f07d349da87f715c9139",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "reference",
+          "model": "flux2-klein-4b",
+          "operation": "edit",
+          "seconds": 6.941,
+          "peak_mib_c_w": [
+            14810.0,
+            64.0,
+            280.0
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.014
+            ],
+            [
+              "loading and sampling",
+              0.285
+            ]
+          ],
+          "state": "complete",
+          "sha256": "689822a814da0d00a9099bd293a5576e974b35e80bfbb77362c5cd6cbb1ba87e",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "portrait",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.776,
+          "peak_mib_c_w": [
+            14778.0,
+            63.0,
+            276.91
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.013
+            ],
+            [
+              "sampling",
+              0.286
+            ]
+          ],
+          "state": "complete",
+          "sha256": "8dd4d83b900591d4b4297e402565ec1e5e6ed965856a52625492de3052b8fc5f",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "type",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.751,
+          "peak_mib_c_w": [
+            14778.0,
+            62.0,
+            276.63
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.014
+            ],
+            [
+              "sampling",
+              0.283
+            ]
+          ],
+          "state": "complete",
+          "sha256": "cb31f66dab56d6e768cac00dfd1bb91e61c0f1139942a87142d95910bbdc8f45",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "detail",
+          "model": null,
+          "operation": "enhance",
+          "seconds": 3.851,
+          "peak_mib_c_w": [
+            12186.0,
+            47.0,
+            62.2
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.018
+            ],
+            [
+              "enhancing",
+              0.29
+            ]
+          ],
+          "state": "complete",
+          "sha256": "c5d522ebf62ffd2e262cc06fb2cc94c857fcb64e70c7c8809f01695ff7c4cd80",
+          "size": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "label": "noise",
+          "model": null,
+          "operation": "enhance",
+          "seconds": 2.639,
+          "peak_mib_c_w": [
+            1107.0,
+            45.0,
+            37.18
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.018
+            ],
+            [
+              "enhancing",
+              0.29
+            ]
+          ],
+          "state": "complete",
+          "sha256": "7dc7eb07930c63a92f7e9a203f051442b7982b743dbd87fa818969d3b22e8741",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "exact_gpu": true,
+      "peak_bytes": 2967121920,
+      "unchanged_outside_mask": true,
+      "preserved_center": true,
+      "ready_seconds": 114.78134989738464,
+      "intervals_closed": 1,
+      "unaffected_miners": 3,
+      "mining_restored": true,
+      "storage_released": true,
+      "adaptive_changes": 0
+    },
+    {
+      "trial": "4080s-d",
+      "rate_usd": 0.2,
+      "ready_equivalent_usd": 0.00738175,
+      "rig": "rig1",
+      "gpu": "RTX 4080 SUPER",
+      "cores": 7,
+      "ram_gib": 16,
+      "ssd_gib": 245,
+      "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "local_image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "caches": {
+        "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+        "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b"
+      },
+      "probe_sha256": "53ae8fc51199e7ed8759fe64574d93d5f32d202bb441666248c4add3699a6329",
+      "helper_sha256": "af65529fd9c7051fc5fed7c28ac134f6dd94ab655d2c3411ed0e173494b0976a",
+      "runs": [
+        {
+          "label": "product",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 32.443,
+          "peak_mib_c_w": [
+            14776.0,
+            58.0,
+            259.93
+          ],
+          "phases": [
+            [
+              "releasing memory",
+              0.004
+            ],
+            [
+              "checking model",
+              0.277
+            ],
+            [
+              "loading and sampling",
+              27.058
+            ]
+          ],
+          "state": "complete",
+          "sha256": "8a5642f0155a0cabac1b9f1dcd00bcb3a48bf38bfc892afa2a00ac110e308eb9",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "beach",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.754,
+          "peak_mib_c_w": [
+            14744.0,
+            60.0,
+            272.54
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.011
+            ],
+            [
+              "sampling",
+              0.288
+            ]
+          ],
+          "state": "complete",
+          "sha256": "f0e5fe7b3c01b768fbd9788e6c1c7443288c355917c57dbb8224c0ca095fd83b",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "beach-xl",
+          "model": "sdxl-base-1.0",
+          "operation": "generate",
+          "seconds": 22.855,
+          "peak_mib_c_w": [
+            12152.0,
+            64.0,
+            309.29
+          ],
+          "phases": [
+            [
+              "releasing memory",
+              0.013
+            ],
+            [
+              "checking model",
+              0.285
+            ],
+            [
+              "loading and sampling",
+              15.284
+            ]
+          ],
+          "state": "complete",
+          "sha256": "09153f08dbb873d520f52dfa070c172486f59b0e066f0d5c6982a0f38b34df18",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "architecture",
+          "model": "sdxl-base-1.0",
+          "operation": "generate",
+          "seconds": 5.153,
+          "peak_mib_c_w": [
+            9786.0,
+            65.0,
+            308.07
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.015
+            ],
+            [
+              "sampling",
+              0.289
+            ]
+          ],
+          "state": "complete",
+          "sha256": "883f5ad4ef0b9d6569e51e726674e7d409c739eceee61f08ad57568d069553e4",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "local",
+          "model": "sdxl-base-1.0",
+          "operation": "inpaint",
+          "seconds": 5.779,
+          "peak_mib_c_w": [
+            9818.0,
+            66.0,
+            307.6
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.006
+            ],
+            [
+              "sampling",
+              0.278
+            ]
+          ],
+          "state": "complete",
+          "sha256": "8db5c4fa33afa969fbf9b184a317f57137683b2bea00ecab02dd53968742c630",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "remove",
+          "model": "sdxl-base-1.0",
+          "operation": "inpaint",
+          "seconds": 5.62,
+          "peak_mib_c_w": [
+            9818.0,
+            66.0,
+            308.81
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.015
+            ],
+            [
+              "sampling",
+              0.288
+            ]
+          ],
+          "state": "complete",
+          "sha256": "b32f1e354b19f9b3b8618f88df688265b3675c537ec837295f1d1acbab72d56b",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "expanded",
+          "model": "sdxl-base-1.0",
+          "operation": "expand",
+          "seconds": 6.566,
+          "peak_mib_c_w": [
+            8858.0,
+            66.0,
+            309.01
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.006
+            ],
+            [
+              "checking model",
+              0.772
+            ],
+            [
+              "sampling",
+              1.045
+            ]
+          ],
+          "state": "complete",
+          "sha256": "efe406afe14f4e46239f2c9503f2090d5fb8d0d5750ef3bd912c270e86d526a0",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "reference",
+          "model": "flux2-klein-4b",
+          "operation": "edit",
+          "seconds": 7.265,
+          "peak_mib_c_w": [
+            14810.0,
+            64.0,
+            279.69
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.014
+            ],
+            [
+              "loading and sampling",
+              0.287
+            ]
+          ],
+          "state": "complete",
+          "sha256": "689822a814da0d00a9099bd293a5576e974b35e80bfbb77362c5cd6cbb1ba87e",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "portrait",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.791,
+          "peak_mib_c_w": [
+            14778.0,
+            63.0,
+            275.57
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.009
+            ],
+            [
+              "sampling",
+              0.281
+            ]
+          ],
+          "state": "complete",
+          "sha256": "8dd4d83b900591d4b4297e402565ec1e5e6ed965856a52625492de3052b8fc5f",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "type",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.732,
+          "peak_mib_c_w": [
+            14778.0,
+            63.0,
+            276.73
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.015
+            ],
+            [
+              "sampling",
+              0.286
+            ]
+          ],
+          "state": "complete",
+          "sha256": "cb31f66dab56d6e768cac00dfd1bb91e61c0f1139942a87142d95910bbdc8f45",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "detail",
+          "model": null,
+          "operation": "enhance",
+          "seconds": 3.84,
+          "peak_mib_c_w": [
+            12186.0,
+            47.0,
+            61.01
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.008
+            ],
+            [
+              "enhancing",
+              0.28
+            ]
+          ],
+          "state": "complete",
+          "sha256": "c5d522ebf62ffd2e262cc06fb2cc94c857fcb64e70c7c8809f01695ff7c4cd80",
+          "size": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "label": "noise",
+          "model": null,
+          "operation": "enhance",
+          "seconds": 2.635,
+          "peak_mib_c_w": [
+            1107.0,
+            45.0,
+            36.95
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.016
+            ],
+            [
+              "enhancing",
+              0.297
+            ]
+          ],
+          "state": "complete",
+          "sha256": "7dc7eb07930c63a92f7e9a203f051442b7982b743dbd87fa818969d3b22e8741",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "detail4",
+          "model": null,
+          "operation": "enhance",
+          "seconds": 5.834,
+          "peak_mib_c_w": [
+            781.0,
+            44.0,
+            37.24
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.01
+            ],
+            [
+              "enhancing",
+              0.282
+            ]
+          ],
+          "state": "complete",
+          "sha256": "c08571b10b44619fa379824cd5ada754941e2beaf4f45af04f6873076b5f1364",
+          "size": [
+            4096,
+            4096
+          ]
+        }
+      ],
+      "exact_gpu": true,
+      "peak_bytes": 3068796928,
+      "unchanged_outside_mask": true,
+      "preserved_center": true,
+      "ready_seconds": 132.87147164344788,
+      "intervals_closed": 1,
+      "unaffected_miners": 3,
+      "mining_restored": true,
+      "storage_released": true,
+      "adaptive_changes": 0
+    },
+    {
+      "trial": "4080-e",
+      "rate_usd": 0.18,
+      "ready_equivalent_usd": 0.00657712,
+      "rig": "rig1",
+      "gpu": "RTX 4080",
+      "cores": 7,
+      "ram_gib": 16,
+      "ssd_gib": 245,
+      "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "local_image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "caches": {
+        "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+        "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b"
+      },
+      "probe_sha256": "d2b75e7da1ed782c50a207fb9ff35d6f0dd1f3089d8fe76582b599fa07dc1416",
+      "helper_sha256": "3b009a7c1907ac11319923e88d3f37049fff1c9bbdd3299b596b249746ef6f8d",
+      "runs": [
+        {
+          "label": "product",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 32.295,
+          "peak_mib_c_w": [
+            14761.0,
+            61.0,
+            248.12
+          ],
+          "phases": [
+            [
+              "releasing memory",
+              0.004
+            ],
+            [
+              "checking model",
+              0.277
+            ],
+            [
+              "loading and sampling",
+              27.055
+            ]
+          ],
+          "state": "complete",
+          "sha256": "6a91973c4f3a1c642b7ca04db88180f541c4d156ffe21b388bf63265e0114be8",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "beach",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.723,
+          "peak_mib_c_w": [
+            14729.0,
+            62.0,
+            249.23
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.016
+            ],
+            [
+              "sampling",
+              0.29
+            ]
+          ],
+          "state": "complete",
+          "sha256": "bafb89bd41a3c9f319ef15a02d6de520a6631d72f9aa21f7349827d8de7ceb0a",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "beach-xl",
+          "model": "sdxl-base-1.0",
+          "operation": "generate",
+          "seconds": 23.552,
+          "peak_mib_c_w": [
+            12137.0,
+            66.0,
+            253.96
+          ],
+          "phases": [
+            [
+              "releasing memory",
+              0.014
+            ],
+            [
+              "checking model",
+              0.288
+            ],
+            [
+              "loading and sampling",
+              15.271
+            ]
+          ],
+          "state": "complete",
+          "sha256": "39b92b3ccd27881aeff056ad7998bf4b7b97193c8c47a3e7f667eb1e652121d1",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "architecture",
+          "model": "sdxl-base-1.0",
+          "operation": "generate",
+          "seconds": 6.048,
+          "peak_mib_c_w": [
+            9771.0,
+            66.0,
+            252.39
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.019
+            ],
+            [
+              "sampling",
+              0.292
+            ]
+          ],
+          "state": "complete",
+          "sha256": "6ed947769bbc1294a97dd8f6710f6021c723227f7589e3ff3ceef3672075c68e",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "local",
+          "model": "sdxl-base-1.0",
+          "operation": "inpaint",
+          "seconds": 6.587,
+          "peak_mib_c_w": [
+            9803.0,
+            66.0,
+            250.21
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.007
+            ],
+            [
+              "sampling",
+              0.279
+            ]
+          ],
+          "state": "complete",
+          "sha256": "5b74247235c926a0180029e65a492ffb6c99c34c22f6abb280d76343687ccf7d",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "remove",
+          "model": "sdxl-base-1.0",
+          "operation": "inpaint",
+          "seconds": 6.59,
+          "peak_mib_c_w": [
+            9803.0,
+            67.0,
+            250.08
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.004
+            ],
+            [
+              "sampling",
+              0.277
+            ]
+          ],
+          "state": "complete",
+          "sha256": "f080298e2c4de1936f1a75bc54548a8bf76201d08124afffcc55b104f3ff713f",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "expanded",
+          "model": "sdxl-base-1.0",
+          "operation": "expand",
+          "seconds": 7.389,
+          "peak_mib_c_w": [
+            9067.0,
+            67.0,
+            249.86
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.005
+            ],
+            [
+              "checking model",
+              0.768
+            ],
+            [
+              "sampling",
+              1.042
+            ]
+          ],
+          "state": "complete",
+          "sha256": "6dd62db2747465bebf53c2e32ca0325f45259032455c38cc576e5f79205fb9d4",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "reference",
+          "model": "flux2-klein-4b",
+          "operation": "edit",
+          "seconds": 6.937,
+          "peak_mib_c_w": [
+            13771.0,
+            67.0,
+            249.16
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.005
+            ],
+            [
+              "loading and sampling",
+              0.276
+            ]
+          ],
+          "state": "complete",
+          "sha256": "a993810a713dcb78f0e949d8b18745176c83b8611b4c7670b6750e4c216076bc",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "portrait",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.715,
+          "peak_mib_c_w": [
+            14763.0,
+            66.0,
+            249.74
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.004
+            ],
+            [
+              "sampling",
+              0.273
+            ]
+          ],
+          "state": "complete",
+          "sha256": "bdcfe3155ab086e3b94c7985ae3cfbe6149d6f93e8db4d7eb5278539819525d6",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "type",
+          "model": "flux2-klein-4b",
+          "operation": "generate",
+          "seconds": 2.658,
+          "peak_mib_c_w": [
+            14763.0,
+            66.0,
+            249.31
+          ],
+          "phases": [
+            [
+              "checking model",
+              0.005
+            ],
+            [
+              "sampling",
+              0.278
+            ]
+          ],
+          "state": "complete",
+          "sha256": "9a9ae229873f466ee2ab78af7b546d188da70d08c2c8b6335e721a316113034d",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "detail",
+          "model": null,
+          "operation": "enhance",
+          "seconds": 3.773,
+          "peak_mib_c_w": [
+            12171.0,
+            51.0,
+            95.34
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.005
+            ],
+            [
+              "enhancing",
+              0.273
+            ]
+          ],
+          "state": "complete",
+          "sha256": "dcf39c74f7e349e867281585703e1c13bf7f3f248f6763d8c47690021590d636",
+          "size": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "label": "noise",
+          "model": null,
+          "operation": "enhance",
+          "seconds": 2.599,
+          "peak_mib_c_w": [
+            1079.0,
+            48.0,
+            48.2
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.005
+            ],
+            [
+              "enhancing",
+              0.278
+            ]
+          ],
+          "state": "complete",
+          "sha256": "6b27ddfc827588a94c3b0e14db9c1ecd1d6ade7390c691dacb68b47a62969d52",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "label": "detail4",
+          "model": null,
+          "operation": "enhance",
+          "seconds": 5.846,
+          "peak_mib_c_w": [
+            753.0,
+            48.0,
+            48.23
+          ],
+          "phases": [
+            [
+              "preparing",
+              0.004
+            ],
+            [
+              "enhancing",
+              0.277
+            ]
+          ],
+          "state": "complete",
+          "sha256": "b10a2a2a6e7be6000504c59e07812f81714a2eb8ae2e0b407b483f61f2262eff",
+          "size": [
+            4096,
+            4096
+          ]
+        }
+      ],
+      "exact_gpu": true,
+      "peak_bytes": 3031879680,
+      "unchanged_outside_mask": true,
+      "preserved_center": true,
+      "ready_seconds": 131.5423424243927,
+      "intervals_closed": 1,
+      "unaffected_miners": 3,
+      "mining_restored": true,
+      "storage_released": true,
+      "adaptive_changes": 0
+    }
+  ]
+}

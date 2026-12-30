@@ -674,5 +674,104 @@
       "distinct_y_planes": 49,
       "audio": 0
     }
+  },
+  "pilot3": {
+    "gpu": "4080",
+    "rate": 0.18,
+    "launches": 1,
+    "files": [
+      {
+        "name": "presets.zip",
+        "bytes": 6947567,
+        "sha256": "1094cc1ce679cf5283995c9f3f1b823b94889c8074f6418ccd61f55fa0e608cd"
+      },
+      {
+        "name": "presets.csproject",
+        "bytes": 6952454,
+        "sha256": "feb98e2b52ca0a46f1ce26ee673af59e936a19573396653bf49a49ef5ed7914e"
+      },
+      {
+        "name": "spot.png",
+        "bytes": 1819338,
+        "sha256": "cf5267154ddb4e9f44a03c10ba8cfc615d67a14db04fd0ccfa4ea8e80d6241cd",
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "spot.csproject",
+        "bytes": 10740523,
+        "sha256": "2cb7729569386de29ee5f0b84095fd5e412098cbf063883869a2719083e32147"
+      },
+      {
+        "name": "spot2.png",
+        "bytes": 1815967,
+        "sha256": "93e89fa5e59077370230a5cd0801fbbecbca81d7d9998b9c13c051a7b5144b3d",
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "spot-4k.png",
+        "bytes": 17274218,
+        "sha256": "c1115539f7075915d1d095c4bc207502a857815413b9b79316e84e7055519c57",
+        "size": [
+          4096,
+          4096
+        ]
+      },
+      {
+        "name": "campaign.csproject",
+        "bytes": 29853488,
+        "sha256": "ddf2ce5a72794c8cf0d03d50a7c90b8e1c713670e22516fcb1a411fa04ce127d"
+      },
+      {
+        "name": "frame-4x.png",
+        "bytes": 3057281,
+        "sha256": "2eba22d616f652b820e058af9d9d419f02e26dd0f4a9873d06785f5a5141b118",
+        "size": [
+          1920,
+          1920
+        ]
+      },
+      {
+        "name": "frame.csproject",
+        "bytes": 3619813,
+        "sha256": "13e020a91c047ddd948a76f58173ae5a4faccd451e0164f0814ea73443717c8a"
+      }
+    ],
+    "unexpected": [],
+    "production": true,
+    "signed": true,
+    "decision": 202,
+    "provision_seconds": 82,
+    "models": [
+      "FLUX.2 Klein 4B",
+      "Stable Diffusion XL Base 1.0"
+    ],
+    "final_state": "TERMINATED",
+    "open_usage_usd": 0,
+    "internal_credit_delta_usd": 0.01443059,
+    "logout": true,
+    "action_counts": {
+      "field": 9,
+      "details": 2,
+      "submit": 7,
+      "wait": 27,
+      "pick": 8,
+      "jobs": 5,
+      "screen": 10,
+      "status": 7,
+      "click": 22,
+      "download": 9,
+      "import": 1,
+      "confirmImport": 1,
+      "slider": 2,
+      "drag": 2,
+      "job": 5,
+      "upload": 1
+    }
   }
 }
