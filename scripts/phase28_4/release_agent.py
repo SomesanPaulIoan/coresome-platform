@@ -1,6 +1,7 @@
 """Install only the Image Studio helper and version over an attested, idle agent."""
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -11,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from scripts.phase25_3.audit import audit as thermal_audit
 from scripts.phase28_1.release_agent import (
     AUDIT,
     CONTROL,
@@ -22,14 +24,80 @@ from scripts.phase28_1.release_agent import (
     old,
     request_ok,
     ssh_base,
-    verify_host,
 )
 from scripts.thermal_recovery.release import verify_changes
-from tools.live_qualification import wait_for
+from tools.live_qualification import miner_name, wait_for
 
 rollout = agent.rollout
 FILES = ("coresome/__init__.py", "coresome/image_studio.py")
 RECEIPTS = ROOT / "docs/evidence/thermal-recovery/rig1-20261230/rollout.json"
+
+
+def check_protection(devices, telemetry):
+    """Prove the independent controller is active and every admission hold remains enforced."""
+    boards = telemetry["boards"]
+    if not devices or len(boards) != len(devices) or telemetry["watchdog_result"] != "success":
+        raise RuntimeError("Review thermal protection")
+    holds = {}
+    for gpu in devices:
+        uid = hashlib.sha256(gpu["uuid"].encode()).hexdigest()[:12]
+        row, state = boards[uid], gpu["thermal"]
+        if (
+            gpu["state"] != "MINING"
+            or gpu.get("instance_id")
+            or gpu.get("orphaned_local_claim")
+            or row["role"] != "mining"
+            or row["isolate"]
+            or state["isolate"]
+            or row["status"] not in ("healthy", "protecting", "recovering")
+            or row["blocked"] != state["blocked"]
+            or row["hw"]
+            or row["sw"]
+            or row["brake"]
+            or not 0 <= telemetry["epoch"] - row["sample_at"] < 10
+            or not 0 < row["core"] < row["core_stop"] <= 80
+            or not row["minimum"]
+            <= row["cap"]
+            == row["enforced"]
+            == row["requested"]
+            <= row["baseline"]
+            <= 320
+        ):
+            raise RuntimeError("Review device activity, limits and controller state")
+        if row["blocked"]:
+            # An admission hold is safe only for this helper-only release.
+            # No thermal code, GPU consumer, power setting or admission rule changes.
+            if (
+                gpu["commercial_qualified"] is not False
+                or not row["status"] == state["status"] == "protecting"
+                or not row["reason"] == state["reason"] == "Verifying sustained thermal recovery"
+            ):
+                raise RuntimeError("Check existing hardware hold")
+            holds[uid] = row["cap"]
+    return holds
+
+
+def verify_idle_agent(bridge, rig):
+    host, busy = rollout.status(bridge, rig)
+    if (
+        busy
+        or host["storage"]["cache_outstanding_bytes"]
+        or host["operator_state"] != "NORMAL"
+        or not host["scheduling_enabled"]
+    ):
+        raise RuntimeError("Wait for a normally operating idle host")
+    boards = agent.audit(rig)[1]["boards"]
+    if not all(0 < b["current_w"] <= b["mining_w"] <= 320 and 0 < b["rental_w"] <= 320 for b in boards):
+        raise RuntimeError("Check approved power profiles")
+    live = request_ok(bridge, "GET", "/api/v1/overview")[1]
+    devices = [g for g in live["gpus"] if g["host_id"] == rig]
+    expected = {miner_name(g["uuid"]) for g in devices}
+    if len(boards) != len(devices) or set(host_snapshot(rig, AUDIT)["miners"]) != expected:
+        raise RuntimeError("Unexpected miner membership")
+    telemetry = thermal_audit(rig)[1]
+    holds = check_protection(devices, telemetry)
+    controllers = tuple(telemetry[k]["ActiveEnterTimestampMonotonic"] for k in ("unit", "timer"))
+    return len(devices), holds, controllers
 
 
 def prepare(folder, remote, rig, commit):
@@ -91,9 +159,7 @@ def run(rig, commit, approved):
         try:
             # The normal update command is serialized by the host agent. Leave
             # operator state, scheduler configuration and GPU claims untouched.
-            count, excluded = verify_host(bridge, rig)
-            if excluded:
-                raise RuntimeError("Check existing hardware hold")
+            count, holds, controllers = verify_idle_agent(bridge, rig)
             rollout.verify_remote(remote, previous, before)
             for predicate in ("-e", "-L"):
                 rollout.sudo_run(
@@ -122,7 +188,11 @@ def run(rig, commit, approved):
             )
             rollout.verify_remote(remote, version, after)
             final = host_snapshot(rig, AUDIT)
-            if initial["miners"] != final["miners"] or verify_host(bridge, rig) != (count, excluded):
+            if initial["miners"] != final["miners"] or verify_idle_agent(bridge, rig) != (
+                count,
+                holds,
+                controllers,
+            ):
                 raise RuntimeError("Check new activity or a miner identity change before proceeding")
             same = initial["power_limits"] == final["power_limits"]
             if not same:
@@ -133,6 +203,8 @@ def run(rig, commit, approved):
                 uninterrupted_miners=count,
                 power_limits_unchanged=same,
                 verified_adaptive_steps=not same,
+                thermal_controller_uninterrupted=True,
+                preserved_rental_holds_watts=holds,
             )
             return result
         finally:
