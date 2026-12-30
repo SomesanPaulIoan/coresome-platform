@@ -77,7 +77,7 @@ try {
   await page.locator(".multi-examples b").filter({hasText:"$"}).nth(1).waitFor();
   await scan("expanded benchmarks");
   await screenshot("gpu-cloud-settings");
-  for (const path of ["/apps","/apps/video","/apps/image","/apps/llm","/apps/training","/apps/development",
+  for (const path of ["/","/apps","/apps/video","/apps/image","/apps/llm","/apps/training","/apps/development",
       "/apps/audio","/pricing","/gpus","/gpu-cloud","/showcase/light-over-the-ridge"]){
     await visit(path);
     for(const width of [1440,1120,1024,820,768,390,366,360,320]){
@@ -85,7 +85,7 @@ try {
       assert(await page.locator(".header-inner").evaluate(el=>el.scrollWidth<=el.clientWidth+1),path+" header "+width);
     }
     const cta=path.startsWith("/showcase/") ? page.locator(".project-view") : page.locator(".header-actions");
-    await cta.getByRole("link",{name:path.startsWith("/showcase/") ? "Request access & claim $10" : "Get started with $10"}).click();
+    await cta.getByRole("link",{name:path.startsWith("/showcase/") ? "Request access & claim $10" : "Request early access",exact:true}).click();
     assert.equal(new URL(page.url()).pathname,"/early-access");
     assert.equal(new URL(page.url()).search,"");
     await page.locator("[name=project]").waitFor();
