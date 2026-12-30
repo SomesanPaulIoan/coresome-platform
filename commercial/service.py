@@ -4639,6 +4639,10 @@ class CommercialService:
                                         models=["FLUX.2 Klein 4B", "SDXL Base 1.0"] + [
                                             title for flag,title in (("zimage","Z-Image Turbo"),("base","Klein Base 4B"))
                                             if flag in image_grant["image_features"]])
+            # These placements qualified the signed editor only. Keep the
+            # legacy guided catalog and public model list unchanged.
+            if str(config["id"]).startswith("mc-image281-") and not image_bundle:
+                continue
             if studio_user and config["template_id"] == "comfyui-video":
                 grant = editor_contract(self.config, studio_user, config["host_id"], model["id"], count,
                                         structural_decision.contract(dict(template)))
@@ -10463,7 +10467,7 @@ class CommercialService:
                     and self.config["image_studio"].get("signed_projects") is True
                     and (self.config.get("creator_portability") or {}).get("enabled") is True):
                 grant = json.loads(row["qualification_json"] or "{}")
-                if (grant.get("image_studio") == self.config["image_studio"]["release"]
+                if (grant.get("image_studio") in (self.config["image_studio"]["release"], "image-28.1")
                         and "portable" in grant.get("image_features", [])):
                     response["image_portability"] = True
             if creator_budget and row["template_id"] in {"comfyui-video", "comfyui-image"} and row["application_kind"] == "comfyui":
@@ -11682,6 +11686,9 @@ class CommercialService:
                 payload.get("model_configuration_id") or ""
             ).strip()
             image_release = payload.get("image_studio_release")
+            if model_configuration_id.startswith("mc-image281-") and not image_release:
+                raise ServiceError(409, "MODEL_CONFIGURATION_UNAVAILABLE",
+                                   "Select this GPU through Image Studio and review the current quote.")
             if image_release is not None and (not isinstance(image_release, str) or not image_release
                     or template_id != "comfyui-image" or not model_configuration_id):
                 raise ValidationError("Select an exact Image Studio workspace.")

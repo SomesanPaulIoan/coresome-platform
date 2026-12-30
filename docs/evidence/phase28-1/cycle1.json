@@ -1,0 +1,420 @@
+{
+  "rig": "rig1",
+  "gpu": "RTX 4080",
+  "cores": 2,
+  "ram_gib": 16,
+  "ssd_gib": 327,
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "local_image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "caches": {
+    "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+    "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b"
+  },
+  "probe_sha256": "dfb0c9576c603aa00b9c3249f1b696b5818e9848313facec30eb9fe1a3bdbb73",
+  "helper_sha256": "c835ac872f06cf51806ec4a38ce24da2de190936f808587a3ced710fa11ece02",
+  "driver": "580.178.04",
+  "vram_mib": 16376,
+  "cuda": "12.8",
+  "cpu_policy_version": 2,
+  "runtime_sha256": {
+    "creator_resolve.py": "2ab0ce96c787fcae1c80e93147dea65289b8836a9a79856b0addc8fd37791a16",
+    "creator_storyboard.py": "1078609425226e552c5dd67f70b1decbe2cb9c3a9938464ad98b50ea548c042c",
+    "creator_wan_i2v.py": "c72b577dcf357ffac96319a522f03c03739d82462d408d64bc694663da808eb6",
+    "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+    "creator_timeline.py": "0f6c5aa52d4e61dfbeaa9c6203549ae57c9aa4e8faa11b77f4f5093e5cca9ba4",
+    "creator_enhancement.py": "02dc54827afa92023ac15e32226aab3e152c54bb16f171f4a018c7ce0143b962",
+    "creator_qwen_image.py": "897ee22934a79593711bb7be7c50f0c02fefbe4aea594d6e8320cf581235462f",
+    "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+    "creator_storyboard_cpu.py": "83be3b3bb742ec10e2976388594c3c7b6f138f06c6dbb1d1f4970bb59ae45d5d",
+    "creator_resolve_weights.py": "0a88f319458e4452e3c611ad413bd53f781cd5c3111f18c26cbf8836f2c0dbab",
+    "creator_narration.py": "0f12def56d802473f88fb413dc518a0325dfce739642e0dc87afbaad18747213",
+    "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+    "creator_portability.py": "87facbccc9aa2d70b217941620fec7947b3af30652237f5399e90f002f1605a8",
+    "creator_image_models.py": "10701eb585dcba660bc4c796fe1be03d89716d74af8769c547fbecbfc79a9bb3",
+    "creator_subject.py": "1064b3356f0b6d2bf56504d139fa6c412df4f9769bb83e38274adc444baed3e7",
+    "creator_queue.py": "79759f8fcee51f71946e61ed9f706f3fd4c67d553c62c55f7008079c5fe7b9f7",
+    "creator_a14b.py": "ab091963199e6de2814843ad0a5f039a7babee98877b4e61e67f8ae18260199c",
+    "creator_capabilities.py": "3c975438c2c3330812c05548ff6120988c62cde6e81068c94a13db5307cd1105",
+    "creator_effects.py": "375643fc92b376d139408c975853c2b66d2a71ba4bef1153b4fce54f81db6f9e",
+    "creator_music.py": "4bd7a38534c1fad1a219f86bc9a6fb0101ea5a6e56c754114c68a1ffa5641b5b",
+    "application_server.py": "2fbb969654e903234201121022c7d735d6177cdc1de85cc8d0f70add63065801",
+    "image_studio.py": "c835ac872f06cf51806ec4a38ce24da2de190936f808587a3ced710fa11ece02"
+  },
+  "isolated_siblings": 1,
+  "device_alias": "6625af26edadbe3a",
+  "runs": [
+    {
+      "label": "product",
+      "model": "flux2-klein-4b",
+      "operation": "generate",
+      "seconds": 33.336,
+      "peak_mib_c_w": [
+        14761.0,
+        62.0,
+        239.51
+      ],
+      "phases": [
+        [
+          "releasing memory",
+          0.005
+        ],
+        [
+          "checking model",
+          0.278
+        ],
+        [
+          "loading and sampling",
+          27.318
+        ]
+      ],
+      "state": "complete",
+      "sha256": "6a91973c4f3a1c642b7ca04db88180f541c4d156ffe21b388bf63265e0114be8",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "label": "beach",
+      "model": "flux2-klein-4b",
+      "operation": "generate",
+      "seconds": 2.816,
+      "peak_mib_c_w": [
+        14729.0,
+        62.0,
+        243.79
+      ],
+      "phases": [
+        [
+          "checking model",
+          0.013
+        ],
+        [
+          "sampling",
+          0.284
+        ]
+      ],
+      "state": "complete",
+      "sha256": "bafb89bd41a3c9f319ef15a02d6de520a6631d72f9aa21f7349827d8de7ceb0a",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "label": "beach-xl",
+      "model": "sdxl-base-1.0",
+      "operation": "generate",
+      "seconds": 24.23,
+      "peak_mib_c_w": [
+        12137.0,
+        63.0,
+        244.97
+      ],
+      "phases": [
+        [
+          "releasing memory",
+          0.013
+        ],
+        [
+          "checking model",
+          0.287
+        ],
+        [
+          "loading and sampling",
+          15.26
+        ]
+      ],
+      "state": "complete",
+      "sha256": "39b92b3ccd27881aeff056ad7998bf4b7b97193c8c47a3e7f667eb1e652121d1",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "label": "architecture",
+      "model": "sdxl-base-1.0",
+      "operation": "generate",
+      "seconds": 6.044,
+      "peak_mib_c_w": [
+        7467.0,
+        64.0,
+        245.08
+      ],
+      "phases": [
+        [
+          "checking model",
+          0.013
+        ],
+        [
+          "sampling",
+          0.285
+        ]
+      ],
+      "state": "complete",
+      "sha256": "6ed947769bbc1294a97dd8f6710f6021c723227f7589e3ff3ceef3672075c68e",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "label": "local",
+      "model": "sdxl-base-1.0",
+      "operation": "inpaint",
+      "seconds": 6.734,
+      "peak_mib_c_w": [
+        9803.0,
+        65.0,
+        245.02
+      ],
+      "phases": [
+        [
+          "preparing",
+          0.004
+        ],
+        [
+          "sampling",
+          0.277
+        ]
+      ],
+      "state": "complete",
+      "sha256": "5b74247235c926a0180029e65a492ffb6c99c34c22f6abb280d76343687ccf7d",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "label": "remove",
+      "model": "sdxl-base-1.0",
+      "operation": "inpaint",
+      "seconds": 6.668,
+      "peak_mib_c_w": [
+        9803.0,
+        65.0,
+        245.23
+      ],
+      "phases": [
+        [
+          "preparing",
+          0.012
+        ],
+        [
+          "sampling",
+          0.284
+        ]
+      ],
+      "state": "complete",
+      "sha256": "6183df8f7f643d1dee9932196b54d18851c3306ac486e12c98b13fa419d3879f",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "label": "expanded",
+      "model": "sdxl-base-1.0",
+      "operation": "expand",
+      "seconds": 7.719,
+      "peak_mib_c_w": [
+        9803.0,
+        66.0,
+        245.52
+      ],
+      "phases": [
+        [
+          "preparing",
+          0.008
+        ],
+        [
+          "checking model",
+          0.758
+        ],
+        [
+          "sampling",
+          1.034
+        ]
+      ],
+      "state": "complete",
+      "sha256": "b7a589dee4f3b3e16aa7f32e343e847af10e99c845e0689930c4faa50780dc9f",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "label": "reference",
+      "model": "flux2-klein-4b",
+      "operation": "edit",
+      "seconds": 7.745,
+      "peak_mib_c_w": [
+        14795.0,
+        66.0,
+        244.35
+      ],
+      "phases": [
+        [
+          "preparing",
+          0.013
+        ],
+        [
+          "loading and sampling",
+          0.285
+        ]
+      ],
+      "state": "complete",
+      "sha256": "a993810a713dcb78f0e949d8b18745176c83b8611b4c7670b6750e4c216076bc",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "label": "portrait",
+      "model": "flux2-klein-4b",
+      "operation": "generate",
+      "seconds": 3.022,
+      "peak_mib_c_w": [
+        14763.0,
+        65.0,
+        244.63
+      ],
+      "phases": [
+        [
+          "checking model",
+          0.015
+        ],
+        [
+          "sampling",
+          0.29
+        ]
+      ],
+      "state": "complete",
+      "sha256": "bdcfe3155ab086e3b94c7985ae3cfbe6149d6f93e8db4d7eb5278539819525d6",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "label": "type",
+      "model": "flux2-klein-4b",
+      "operation": "generate",
+      "seconds": 2.736,
+      "peak_mib_c_w": [
+        14763.0,
+        66.0,
+        244.89
+      ],
+      "phases": [
+        [
+          "checking model",
+          0.011
+        ],
+        [
+          "sampling",
+          0.284
+        ]
+      ],
+      "state": "complete",
+      "sha256": "9a9ae229873f466ee2ab78af7b546d188da70d08c2c8b6335e721a316113034d",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "label": "detail",
+      "model": null,
+      "operation": "enhance",
+      "seconds": 4.041,
+      "peak_mib_c_w": [
+        12171.0,
+        51.0,
+        85.02
+      ],
+      "phases": [
+        [
+          "preparing",
+          0.012
+        ],
+        [
+          "enhancing",
+          0.284
+        ]
+      ],
+      "state": "complete",
+      "sha256": "dcf39c74f7e349e867281585703e1c13bf7f3f248f6763d8c47690021590d636",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "label": "noise",
+      "model": null,
+      "operation": "enhance",
+      "seconds": 2.839,
+      "peak_mib_c_w": [
+        1079.0,
+        48.0,
+        47.63
+      ],
+      "phases": [
+        [
+          "preparing",
+          0.015
+        ],
+        [
+          "enhancing",
+          0.286
+        ]
+      ],
+      "state": "complete",
+      "sha256": "6b27ddfc827588a94c3b0e14db9c1ecd1d6ade7390c691dacb68b47a62969d52",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "label": "detail4",
+      "model": null,
+      "operation": "enhance",
+      "seconds": 5.854,
+      "peak_mib_c_w": [
+        753.0,
+        48.0,
+        47.39
+      ],
+      "phases": [
+        [
+          "preparing",
+          0.012
+        ],
+        [
+          "enhancing",
+          0.284
+        ]
+      ],
+      "state": "complete",
+      "sha256": "b10a2a2a6e7be6000504c59e07812f81714a2eb8ae2e0b407b483f61f2262eff",
+      "size": [
+        4096,
+        4096
+      ]
+    }
+  ],
+  "exact_gpu": true,
+  "peak_bytes": 3114827776,
+  "unchanged_outside_mask": true,
+  "preserved_center": true,
+  "ready_seconds": 129.2237823009491,
+  "intervals_closed": 1,
+  "unaffected_miners": 2,
+  "mining_restored": true,
+  "storage_released": true,
+  "adaptive_changes": 0
+}

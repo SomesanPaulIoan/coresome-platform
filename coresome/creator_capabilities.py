@@ -573,6 +573,13 @@ def image_contract(config, user_id, host, model, count, contract):
     policy = config.get("image_studio")
     if not image_access(config, user_id):
         return contract
+    # Keep the existing founder scope intact during a time-limited QA rollout.
+    previous = policy.get("previous")
+    if previous is not None and user_id not in policy.get("temporary", []):
+        if (not isinstance(previous, dict) or previous.get("release") != IMAGE_PREVIOUS
+                or not image_access({"image_studio": previous}, user_id)):
+            return contract
+        policy = previous
     if (count != 1 or not profile_enabled(policy, user_id, host, model, count)
             or policy.get("release") not in (IMAGE_RELEASE,IMAGE_PREVIOUS) or not _image_scope(host, model, contract)
             or contract.get("gpu_model") not in policy.get("devices", [])

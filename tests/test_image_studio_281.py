@@ -29,6 +29,23 @@ class Runtime(unittest.TestCase):
         self.assertEqual(caps.image_contract(config,"a",host,caps.IMAGE_PRIMARY,1,row),row)
         return grant
 
+    def test_pilot_does_not_expand_founder_scope(self):
+        grant=self.contract("rig2","4090")
+        row={**grant,"cache_revisions":dict([studio.PINS[studio.FLUX]])}
+        del row["image_studio"],row["image_features"]
+        gpu=row["gpu_model"]
+        old=dict(release=caps.IMAGE_PREVIOUS,allow_account_ids=["owner"],devices=[],profiles=[])
+        policy=dict(release=caps.IMAGE_RELEASE,allow_account_ids=["owner","qa"],devices=[gpu],
+                    profiles=[dict(host="rig2",model=caps.IMAGE_PRIMARY,gpu_count=1)],qualified={"rig2/"+gpu:[]},
+                    features=[],temporary=["qa"],expires=10,previous=old)
+        def resolve(user):
+            return caps.image_contract({"image_studio":policy},user,"rig2",caps.IMAGE_PRIMARY,1,row)
+        with patch("time.time",return_value=9):
+            self.assertEqual(resolve("owner"),row)
+            self.assertEqual(resolve("qa")["image_studio"],caps.IMAGE_RELEASE)
+            self.assertEqual(resolve("other"),row)
+        self.assertEqual(resolve("qa"),row)
+
     def test_exact_caps_and_mounted_immutable_revisions(self):
         for host,device in [("rig1","4080"),("rig1","4080 SUPER"),("rig2","4090"),("rig3","5080"),("rig4","5080")]:
             with self.subTest(host=host,device=device):

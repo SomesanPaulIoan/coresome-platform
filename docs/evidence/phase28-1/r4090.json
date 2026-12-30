@@ -1,0 +1,715 @@
+{
+  "rig": "rig2",
+  "gpu": "RTX 4090",
+  "cores": 8,
+  "ram_gib": 20,
+  "ssd_gib": 143,
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "local_image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "caches": {
+    "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+    "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b",
+    "birefnet-lite": "2ae66b9b0d60c56f52edeb37328a1fa5e425bfcc"
+  },
+  "probe_sha256": "1d7e3d13fffb030e6766be9a4935731d2c401e303f3f1bc60ff679116c8a081e",
+  "helper_sha256": "65044cb085a0d57e89f816774ae30dc7ba7d1fcfee53db28ef7dc85271ca9466",
+  "isolated_siblings": 0,
+  "device_alias": "eb204fe27ab5f14a",
+  "runs": [
+    {
+      "label": "subject-perfume",
+      "operation": "segment",
+      "model": "birefnet-lite",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "source_sha256": "ae2e416caa95eaa318c80ec661d9b7bbb827bbdd17414f25890b0cb5a8cde52c",
+      "coverage": 0.26667,
+      "state": "complete",
+      "seconds": 1.243,
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1099852,
+      "full_sha256": "20c229b4a1b87b9dacc39c95a9c7b0622db8837f20d572c392e96599e1633750",
+      "sha256": "20c229b4a1b87b9dacc39c95a9c7b0622db8837f20d572c392e96599e1633750",
+      "peak_mib_c_w": [
+        3139.0,
+        44.0,
+        71.83
+      ],
+      "peak_ram_bytes": 1730387968,
+      "temp_volume_delta_bytes": 1699840,
+      "with_encode_seconds": 1.429
+    },
+    {
+      "label": "subject-portrait",
+      "operation": "segment",
+      "model": "birefnet-lite",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "source_sha256": "69c7ea2402ae95db3d7135a44cb063400f870c6b65fa6ac85bec8b28154afe92",
+      "coverage": 0.57857,
+      "state": "complete",
+      "seconds": 0.124,
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1896360,
+      "full_sha256": "61e6fbb8edbacde7054e67a64eaace20ad538d4c19c7efee2bbadf97b34f0250",
+      "sha256": "61e6fbb8edbacde7054e67a64eaace20ad538d4c19c7efee2bbadf97b34f0250",
+      "peak_mib_c_w": [
+        3139.0,
+        44.0,
+        84.85
+      ],
+      "peak_ram_bytes": 1736880128,
+      "temp_volume_delta_bytes": 1699840,
+      "with_encode_seconds": 0.356
+    },
+    {
+      "label": "subject-wildlife",
+      "operation": "segment",
+      "model": "birefnet-lite",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "source_sha256": "f1047c542cb59ef377e30f6038d16ee6fca1905d9e95590d5d14fc25b9e16e5d",
+      "coverage": 0.2876,
+      "state": "complete",
+      "seconds": 0.117,
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1977831,
+      "full_sha256": "e6ed86a0445632814dd15ebcc488f6e212f524957368a01411b853b9db31d53e",
+      "sha256": "e6ed86a0445632814dd15ebcc488f6e212f524957368a01411b853b9db31d53e",
+      "peak_mib_c_w": [
+        3139.0,
+        44.0,
+        86.0
+      ],
+      "peak_ram_bytes": 1750417408,
+      "temp_volume_delta_bytes": 1699840,
+      "with_encode_seconds": 0.354
+    },
+    {
+      "label": "subject-automotive",
+      "operation": "segment",
+      "model": "birefnet-lite",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "source_sha256": "9296f020ecb50658be912511bc9543d4e2946ad76b9dba46b67f04b39525aff7",
+      "coverage": 0.2169,
+      "state": "complete",
+      "seconds": 0.124,
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1971535,
+      "full_sha256": "f535426ac8e5e615a0851fb8332cbb8a3251a35b08fa1eefbb4513fccb4396b5",
+      "sha256": "f535426ac8e5e615a0851fb8332cbb8a3251a35b08fa1eefbb4513fccb4396b5",
+      "peak_mib_c_w": [
+        3139.0,
+        44.0,
+        86.35
+      ],
+      "peak_ram_bytes": 1754365952,
+      "temp_volume_delta_bytes": 1699840,
+      "with_encode_seconds": 0.354
+    },
+    {
+      "label": "resolve-00-2048",
+      "operation": "resolve",
+      "profile": "preserve",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "source_sha256": "ae2e416caa95eaa318c80ec661d9b7bbb827bbdd17414f25890b0cb5a8cde52c",
+      "strength": 90,
+      "edge": 2048,
+      "passes": 1,
+      "tiles": 9,
+      "retries": 0,
+      "model": "resolve-2x-1",
+      "overlap": 32,
+      "final_tile": 512,
+      "state": "complete",
+      "seconds": 0.15,
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 2675242,
+      "full_sha256": "fb948e849175a048bf50d94c9ed96f4f09478bf35538c1b334d3aaee8834bb07",
+      "sha256": "fb948e849175a048bf50d94c9ed96f4f09478bf35538c1b334d3aaee8834bb07",
+      "peak_mib_c_w": [
+        1151.0,
+        43.0,
+        63.12
+      ],
+      "peak_ram_bytes": 1976643584,
+      "temp_volume_delta_bytes": 1699840,
+      "with_encode_seconds": 0.6
+    },
+    {
+      "label": "resolve-01-4096",
+      "operation": "resolve",
+      "profile": "preserve",
+      "source_size": [
+        2048,
+        2048
+      ],
+      "source_sha256": "2fd874b13829980a6121b8a70ea02c9dfba67ef40629279b45d1f026ae281389",
+      "strength": 90,
+      "edge": 4096,
+      "passes": 1,
+      "tiles": 25,
+      "retries": 0,
+      "model": "resolve-2x-1",
+      "overlap": 32,
+      "final_tile": 512,
+      "state": "complete",
+      "seconds": 0.32,
+      "size": [
+        4096,
+        4096
+      ],
+      "bytes": 26430555,
+      "full_sha256": "556f3fa452acc1a65c303ab7b5039287125114b4abaad632e0568d677f1e24f3",
+      "center_crop_only": true,
+      "sha256": "f94e0f42a32ad9d263e11cd973faf31cd624a3b9522c0a68f8b6dc84dffc892b",
+      "peak_mib_c_w": [
+        1191.0,
+        44.0,
+        66.63
+      ],
+      "peak_ram_bytes": 2109726720,
+      "temp_volume_delta_bytes": 1699840,
+      "with_encode_seconds": 3.686
+    },
+    {
+      "label": "resolve-02-8192",
+      "operation": "resolve",
+      "profile": "preserve",
+      "source_size": [
+        2048,
+        2048
+      ],
+      "source_sha256": "2fd874b13829980a6121b8a70ea02c9dfba67ef40629279b45d1f026ae281389",
+      "strength": 90,
+      "edge": 8192,
+      "passes": 2,
+      "tiles": 106,
+      "retries": 0,
+      "model": "resolve-2x-1",
+      "overlap": 32,
+      "final_tile": 512,
+      "state": "complete",
+      "seconds": 1.417,
+      "size": [
+        8192,
+        8192
+      ],
+      "bytes": 79016397,
+      "full_sha256": "9dfe1b63ea18541927b7510c4c8c1858b0a95901bdf794cfd3539af453d7aecb",
+      "center_crop_only": true,
+      "sha256": "6fc276da22b1436b5e93795f195790bb550993607f420e1140f57b0f6f1e93e6",
+      "peak_mib_c_w": [
+        1191.0,
+        45.0,
+        81.97
+      ],
+      "peak_ram_bytes": 2559569920,
+      "temp_volume_delta_bytes": 1699840,
+      "with_encode_seconds": 13.059
+    },
+    {
+      "label": "resolve-03-8192",
+      "operation": "resolve",
+      "profile": "preserve",
+      "source_size": [
+        2048,
+        2048
+      ],
+      "source_sha256": "2fd874b13829980a6121b8a70ea02c9dfba67ef40629279b45d1f026ae281389",
+      "strength": 90,
+      "edge": 8192,
+      "passes": 2,
+      "tiles": 106,
+      "retries": 0,
+      "model": "resolve-2x-1",
+      "overlap": 32,
+      "final_tile": 512,
+      "state": "complete",
+      "seconds": 1.274,
+      "size": [
+        8192,
+        8192
+      ],
+      "bytes": 79016397,
+      "full_sha256": "9dfe1b63ea18541927b7510c4c8c1858b0a95901bdf794cfd3539af453d7aecb",
+      "center_crop_only": true,
+      "sha256": "6fc276da22b1436b5e93795f195790bb550993607f420e1140f57b0f6f1e93e6",
+      "peak_mib_c_w": [
+        1191.0,
+        45.0,
+        81.25
+      ],
+      "peak_ram_bytes": 2581266432,
+      "temp_volume_delta_bytes": 1699840,
+      "with_encode_seconds": 12.863
+    },
+    {
+      "label": "resolve-04-7680",
+      "operation": "resolve",
+      "profile": "preserve",
+      "source_size": [
+        1920,
+        1080
+      ],
+      "source_sha256": "5799df0187472b2427617316549aa9cda5ed5135b9aa6a4fb10f2dd893379f55",
+      "strength": 90,
+      "edge": 7680,
+      "passes": 2,
+      "tiles": 52,
+      "retries": 0,
+      "model": "resolve-2x-1",
+      "overlap": 32,
+      "final_tile": 512,
+      "state": "complete",
+      "seconds": 0.643,
+      "size": [
+        7680,
+        4320
+      ],
+      "bytes": 46062929,
+      "full_sha256": "67e7ed109e456967d820d9d42ee8c6ef8fb03875a822bc84bcd7f557918ddf04",
+      "center_crop_only": true,
+      "sha256": "6fc276da22b1436b5e93795f195790bb550993607f420e1140f57b0f6f1e93e6",
+      "peak_mib_c_w": [
+        1191.0,
+        45.0,
+        74.89
+      ],
+      "peak_ram_bytes": 2497880064,
+      "temp_volume_delta_bytes": 1699840,
+      "with_encode_seconds": 6.742
+    },
+    {
+      "label": "resolve-05-7680",
+      "operation": "resolve",
+      "profile": "preserve",
+      "source_size": [
+        1080,
+        1920
+      ],
+      "source_sha256": "50e313c115f3415ceee9b36d59144c73431e60dcd3f27a844a28b455b55ac705",
+      "strength": 90,
+      "edge": 7680,
+      "passes": 2,
+      "tiles": 52,
+      "retries": 0,
+      "model": "resolve-2x-1",
+      "overlap": 32,
+      "final_tile": 512,
+      "state": "complete",
+      "seconds": 0.647,
+      "size": [
+        4320,
+        7680
+      ],
+      "bytes": 46220797,
+      "full_sha256": "75a2184c6cd3831f74fd0ecd1d4831c396fc5404c31f433867f32dd3babfd8d4",
+      "center_crop_only": true,
+      "sha256": "94c393e91e0c031ada31636a4ce198317e8330f95f566b98d4158cd05bd3e1bf",
+      "peak_mib_c_w": [
+        1191.0,
+        46.0,
+        75.95
+      ],
+      "peak_ram_bytes": 2498600960,
+      "temp_volume_delta_bytes": 1699840,
+      "with_encode_seconds": 6.735
+    },
+    {
+      "label": "resolve-06-8192",
+      "operation": "resolve",
+      "profile": "portrait",
+      "source_size": [
+        2048,
+        2048
+      ],
+      "source_sha256": "39a81365bb7026a54d12be6f842490a6629e2e9c919a10c11335f414b004441e",
+      "strength": 90,
+      "edge": 8192,
+      "passes": 2,
+      "tiles": 106,
+      "retries": 0,
+      "model": "resolve-2x-1",
+      "overlap": 32,
+      "final_tile": 512,
+      "state": "complete",
+      "seconds": 1.222,
+      "size": [
+        8192,
+        8192
+      ],
+      "bytes": 54522930,
+      "full_sha256": "908d64d941a3fa80aad578ece517a8e2e9201beb3a6180db1d2149634a520100",
+      "center_crop_only": true,
+      "sha256": "227248a6e581d97d9f7011ec9ffedf486e031253696ebe99c91eb99a7e271ffd",
+      "peak_mib_c_w": [
+        1281.0,
+        46.0,
+        81.86
+      ],
+      "peak_ram_bytes": 2598400000,
+      "temp_volume_delta_bytes": 1810432,
+      "with_encode_seconds": 10.74
+    },
+    {
+      "label": "resolve-07-8192",
+      "operation": "resolve",
+      "profile": "product",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "source_sha256": "ae2e416caa95eaa318c80ec661d9b7bbb827bbdd17414f25890b0cb5a8cde52c",
+      "strength": 90,
+      "edge": 8192,
+      "passes": 3,
+      "tiles": 115,
+      "retries": 0,
+      "model": "resolve-2x-1",
+      "overlap": 32,
+      "final_tile": 512,
+      "state": "complete",
+      "seconds": 1.331,
+      "size": [
+        8192,
+        8192
+      ],
+      "bytes": 16289388,
+      "full_sha256": "c1f48f251f060b8ce7caea875fc296f9e67935e82756bc1d236e8d48e85b8a11",
+      "center_crop_only": true,
+      "sha256": "2cd69e88cee82f87b7aa36b6dc3288d666e40d4f7334b310e7b39108c1f50ee0",
+      "peak_mib_c_w": [
+        1281.0,
+        47.0,
+        82.38
+      ],
+      "peak_ram_bytes": 2533408768,
+      "temp_volume_delta_bytes": 1810432,
+      "with_encode_seconds": 5.812
+    },
+    {
+      "label": "resolve-08-8192",
+      "operation": "resolve",
+      "profile": "landscape",
+      "source_size": [
+        2048,
+        2048
+      ],
+      "source_sha256": "c5d7d827bda0eae1c82062e25e7f6b39803f52e5a65f5c069bbabd4b6aeae832",
+      "strength": 90,
+      "edge": 8192,
+      "passes": 2,
+      "tiles": 106,
+      "retries": 0,
+      "model": "resolve-2x-1",
+      "overlap": 32,
+      "final_tile": 512,
+      "state": "complete",
+      "seconds": 1.263,
+      "size": [
+        8192,
+        8192
+      ],
+      "bytes": 79826162,
+      "full_sha256": "5569c5c1aea6c65bb9e5f6767289d6a3f64a89aec23eb57b769bfa24ac1cb47f",
+      "center_crop_only": true,
+      "sha256": "b4a5fa6cf6fb291ffbf81f57cf0af826cd08f4165939607a012ff7ca47a5b152",
+      "peak_mib_c_w": [
+        1281.0,
+        47.0,
+        81.58
+      ],
+      "peak_ram_bytes": 2615263232,
+      "temp_volume_delta_bytes": 1810432,
+      "with_encode_seconds": 12.494
+    },
+    {
+      "label": "resolve-09-8192",
+      "operation": "resolve",
+      "profile": "restore",
+      "source_size": [
+        1024,
+        775
+      ],
+      "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+      "strength": 90,
+      "edge": 8192,
+      "passes": 3,
+      "tiles": 89,
+      "retries": 0,
+      "model": "resolve-2x-1",
+      "overlap": 32,
+      "final_tile": 512,
+      "state": "complete",
+      "seconds": 1.065,
+      "size": [
+        8192,
+        6200
+      ],
+      "bytes": 50745332,
+      "full_sha256": "fe28495b1dbec8988e7e428d97ac3789fdb6dcba0659a536f432306958abe70b",
+      "center_crop_only": true,
+      "sha256": "2323f440fae4b5bf4036690362435e14cbda97e3949b5c315d503c73e1622e56",
+      "peak_mib_c_w": [
+        1281.0,
+        47.0,
+        84.53
+      ],
+      "peak_ram_bytes": 2498453504,
+      "temp_volume_delta_bytes": 1810432,
+      "with_encode_seconds": 8.278
+    },
+    {
+      "label": "resolve-10-8192",
+      "operation": "resolve",
+      "profile": "detail",
+      "source_size": [
+        2048,
+        2048
+      ],
+      "source_sha256": "f671aaf28c836747b570954de5ca8474da666fce89623069605aa4ad3910b983",
+      "strength": 90,
+      "edge": 8192,
+      "passes": 2,
+      "tiles": 106,
+      "retries": 0,
+      "model": "resolve-2x-1",
+      "overlap": 32,
+      "final_tile": 512,
+      "state": "complete",
+      "seconds": 1.265,
+      "size": [
+        8192,
+        8192
+      ],
+      "bytes": 77460874,
+      "full_sha256": "ca764160a8027731258ab164b4464d1d0316804f9a382450d3acaabd10dc8a47",
+      "center_crop_only": true,
+      "sha256": "926c4fca207fe97af96601a4eb9d119a0eec91884022a46d24e0952b0883d82c",
+      "peak_mib_c_w": [
+        1281.0,
+        47.0,
+        83.96
+      ],
+      "peak_ram_bytes": 2615513088,
+      "temp_volume_delta_bytes": 1810432,
+      "with_encode_seconds": 12.041
+    },
+    {
+      "label": "resolve-11-8192",
+      "operation": "resolve",
+      "profile": "preserve",
+      "source_size": [
+        2048,
+        2048
+      ],
+      "source_sha256": "39a81365bb7026a54d12be6f842490a6629e2e9c919a10c11335f414b004441e",
+      "strength": 90,
+      "edge": 8192,
+      "passes": 2,
+      "tiles": 106,
+      "retries": 0,
+      "model": "resolve-2x-1",
+      "overlap": 32,
+      "final_tile": 512,
+      "state": "complete",
+      "seconds": 1.253,
+      "size": [
+        8192,
+        8192
+      ],
+      "bytes": 55687759,
+      "full_sha256": "2842f7db6c1883b9174056203285b408d69045fd19a021dc8b29604b8ac71fa9",
+      "center_crop_only": true,
+      "sha256": "9dbdbb1ed97689176b4ca6b36301ba2df2d1d6485bea15d9217e650789a9612f",
+      "peak_mib_c_w": [
+        1281.0,
+        48.0,
+        82.04
+      ],
+      "peak_ram_bytes": 2583785472,
+      "temp_volume_delta_bytes": 1810432,
+      "with_encode_seconds": 10.898
+    },
+    {
+      "label": "resolve-12-8192",
+      "operation": "resolve",
+      "profile": "preserve",
+      "source_size": [
+        2048,
+        2048
+      ],
+      "source_sha256": "c5d7d827bda0eae1c82062e25e7f6b39803f52e5a65f5c069bbabd4b6aeae832",
+      "strength": 90,
+      "edge": 8192,
+      "passes": 2,
+      "tiles": 106,
+      "retries": 0,
+      "model": "resolve-2x-1",
+      "overlap": 32,
+      "final_tile": 512,
+      "state": "complete",
+      "seconds": 1.27,
+      "size": [
+        8192,
+        8192
+      ],
+      "bytes": 79209209,
+      "full_sha256": "230f6b623f8dbbdc9729b7c9ba37d76f6dad5209528e3a3abe5d73f9ca3798fe",
+      "center_crop_only": true,
+      "sha256": "b89ef5713306171aa6f49208921ce13df462432be51881b7c1b55d483a6e5210",
+      "peak_mib_c_w": [
+        1281.0,
+        48.0,
+        85.37
+      ],
+      "peak_ram_bytes": 2615697408,
+      "temp_volume_delta_bytes": 1810432,
+      "with_encode_seconds": 12.48
+    },
+    {
+      "label": "resolve-13-8192",
+      "operation": "resolve",
+      "profile": "preserve",
+      "source_size": [
+        2048,
+        2048
+      ],
+      "source_sha256": "f671aaf28c836747b570954de5ca8474da666fce89623069605aa4ad3910b983",
+      "strength": 90,
+      "edge": 8192,
+      "passes": 2,
+      "tiles": 106,
+      "retries": 0,
+      "model": "resolve-2x-1",
+      "overlap": 32,
+      "final_tile": 512,
+      "state": "complete",
+      "seconds": 1.281,
+      "size": [
+        8192,
+        8192
+      ],
+      "bytes": 76648201,
+      "full_sha256": "81886de2a3920f923e62ec3f9fc213e2e090ca003f2b1b40111ca0f5705d50bb",
+      "center_crop_only": true,
+      "sha256": "30c3730d5dee9b891a486a34267dca7e0cc11d83988da701634da318f8b6b942",
+      "peak_mib_c_w": [
+        1281.0,
+        48.0,
+        83.3
+      ],
+      "peak_ram_bytes": 2615283712,
+      "temp_volume_delta_bytes": 1810432,
+      "with_encode_seconds": 12.084
+    },
+    {
+      "label": "resolve-14-8192",
+      "operation": "resolve",
+      "profile": "preserve",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "source_sha256": "ae2e416caa95eaa318c80ec661d9b7bbb827bbdd17414f25890b0cb5a8cde52c",
+      "strength": 90,
+      "edge": 8192,
+      "passes": 3,
+      "tiles": 115,
+      "retries": 0,
+      "model": "resolve-2x-1",
+      "overlap": 32,
+      "final_tile": 512,
+      "state": "complete",
+      "seconds": 1.342,
+      "size": [
+        8192,
+        8192
+      ],
+      "bytes": 16452845,
+      "full_sha256": "339e8365b3e8c778ff84f83d005e587fdb2851b3319a4b328dbdac2f0b9469b8",
+      "center_crop_only": true,
+      "sha256": "d27c41b115a5def51af26d78fd0165b19cf2a2bc3d2f072239379de8498d4f6d",
+      "peak_mib_c_w": [
+        1281.0,
+        48.0,
+        83.71
+      ],
+      "peak_ram_bytes": 2527375360,
+      "temp_volume_delta_bytes": 1810432,
+      "with_encode_seconds": 5.872
+    },
+    {
+      "label": "resolve-15-8192",
+      "operation": "resolve",
+      "profile": "preserve",
+      "source_size": [
+        1024,
+        775
+      ],
+      "source_sha256": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0",
+      "strength": 90,
+      "edge": 8192,
+      "passes": 3,
+      "tiles": 89,
+      "retries": 0,
+      "model": "resolve-2x-1",
+      "overlap": 32,
+      "final_tile": 512,
+      "state": "complete",
+      "seconds": 1.037,
+      "size": [
+        8192,
+        6200
+      ],
+      "bytes": 53541053,
+      "full_sha256": "a3a38e70e9c877b9dfe28c913342d0f0cb48a66969aae2ac56b56bbcf4e7ec55",
+      "center_crop_only": true,
+      "sha256": "770927fed65650291990279d337649dec2eab7954285a38c7eb44ab0ea15fd7c",
+      "peak_mib_c_w": [
+        1281.0,
+        48.0,
+        84.11
+      ],
+      "peak_ram_bytes": 2498519040,
+      "temp_volume_delta_bytes": 1810432,
+      "with_encode_seconds": 8.34
+    }
+  ],
+  "exact_gpu": true,
+  "peak_bytes": 2631307264,
+  "ready_seconds": 166.18947505950928,
+  "intervals_closed": 1,
+  "unaffected_miners": 4,
+  "mining_restored": true,
+  "storage_released": true,
+  "adaptive_changes": 1
+}

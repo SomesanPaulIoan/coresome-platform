@@ -1,0 +1,317 @@
+{
+  "rig": "rig2",
+  "gpu": "RTX 4090",
+  "cores": 2,
+  "ram_gib": 20,
+  "ssd_gib": 139,
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "local_image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "caches": {
+    "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+    "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b",
+    "z-image-turbo-bf16": "6fc90a3b1b653e935a0d175e260736de25b84df5",
+    "flux2-klein-base-4b": "a3b4f4849157f664bdbc776fd7453c2783562f4d"
+  },
+  "probe_sha256": "6df22c27ee93ff912de17fdfd0fca098044af4ff6c29a7a5cc509755a12eec7b",
+  "helper_sha256": "a78e6c20f3c804bdb59f0eb168fa4a04c43584762e293a4e345b093b85bec6eb",
+  "driver": "580.178.04",
+  "vram_mib": 24564,
+  "cuda": "12.8",
+  "cpu_policy_version": 2,
+  "runtime_sha256": {
+    "creator_resolve.py": "2ab0ce96c787fcae1c80e93147dea65289b8836a9a79856b0addc8fd37791a16",
+    "creator_storyboard.py": "1078609425226e552c5dd67f70b1decbe2cb9c3a9938464ad98b50ea548c042c",
+    "creator_wan_i2v.py": "c72b577dcf357ffac96319a522f03c03739d82462d408d64bc694663da808eb6",
+    "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+    "creator_timeline.py": "0f6c5aa52d4e61dfbeaa9c6203549ae57c9aa4e8faa11b77f4f5093e5cca9ba4",
+    "creator_enhancement.py": "02dc54827afa92023ac15e32226aab3e152c54bb16f171f4a018c7ce0143b962",
+    "creator_qwen_image.py": "897ee22934a79593711bb7be7c50f0c02fefbe4aea594d6e8320cf581235462f",
+    "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+    "creator_storyboard_cpu.py": "83be3b3bb742ec10e2976388594c3c7b6f138f06c6dbb1d1f4970bb59ae45d5d",
+    "creator_resolve_weights.py": "0a88f319458e4452e3c611ad413bd53f781cd5c3111f18c26cbf8836f2c0dbab",
+    "creator_narration.py": "0f12def56d802473f88fb413dc518a0325dfce739642e0dc87afbaad18747213",
+    "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+    "creator_portability.py": "87facbccc9aa2d70b217941620fec7947b3af30652237f5399e90f002f1605a8",
+    "creator_image_models.py": "10701eb585dcba660bc4c796fe1be03d89716d74af8769c547fbecbfc79a9bb3",
+    "creator_subject.py": "1064b3356f0b6d2bf56504d139fa6c412df4f9769bb83e38274adc444baed3e7",
+    "creator_queue.py": "79759f8fcee51f71946e61ed9f706f3fd4c67d553c62c55f7008079c5fe7b9f7",
+    "creator_a14b.py": "ab091963199e6de2814843ad0a5f039a7babee98877b4e61e67f8ae18260199c",
+    "creator_capabilities.py": "3a1cc11df65c8e2cf1a7d51122c16876b2f419a4296374e177de9f8571ff231b",
+    "creator_effects.py": "375643fc92b376d139408c975853c2b66d2a71ba4bef1153b4fce54f81db6f9e",
+    "creator_music.py": "4bd7a38534c1fad1a219f86bc9a6fb0101ea5a6e56c754114c68a1ffa5641b5b",
+    "application_server.py": "13926ffe5803c7c97d2d59f36d3168051b79c1ef915fbfacce95620d3afb00bb",
+    "image_studio.py": "a78e6c20f3c804bdb59f0eb168fa4a04c43584762e293a4e345b093b85bec6eb"
+  },
+  "isolated_siblings": 0,
+  "device_alias": "95cc03f1ddc913c9",
+  "runs": [
+    {
+      "label": "z-image-turbo-bf16-perfume",
+      "operation": "native",
+      "model": "z-image-turbo-bf16",
+      "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+      "seed": 28041,
+      "steps": 9,
+      "weights": "BF16",
+      "state": "complete",
+      "seconds": 31.279,
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 881893,
+      "full_sha256": "ee036faec7c147c9f2844693bbe7427e78937db6913881ae47fd2213547c5729",
+      "sha256": "ee036faec7c147c9f2844693bbe7427e78937db6913881ae47fd2213547c5729",
+      "peak_mib_c_w": [
+        20590.0,
+        57.0,
+        289.59
+      ],
+      "peak_ram_bytes": 4109168640,
+      "temp_volume_delta_bytes": 2293760,
+      "with_encode_seconds": 31.444
+    },
+    {
+      "label": "z-image-turbo-bf16-portrait",
+      "operation": "native",
+      "model": "z-image-turbo-bf16",
+      "prompt": "Natural light editorial headshot of a smiling adult woman in her forties in a linen shirt, windblown dark hair, natural skin detail, subtle freckles, shallow depth of field",
+      "seed": 28044,
+      "steps": 9,
+      "weights": "BF16",
+      "state": "complete",
+      "seconds": 5.571,
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1436823,
+      "full_sha256": "2078b296a68cac367e8a931cc79ca18b81632b2842d60061a4fb0d4b423cdcdc",
+      "sha256": "2078b296a68cac367e8a931cc79ca18b81632b2842d60061a4fb0d4b423cdcdc",
+      "peak_mib_c_w": [
+        22514.0,
+        58.0,
+        292.39
+      ],
+      "peak_ram_bytes": 4130639872,
+      "temp_volume_delta_bytes": 3497984,
+      "with_encode_seconds": 5.774
+    },
+    {
+      "label": "z-image-turbo-bf16-beach",
+      "operation": "native",
+      "model": "z-image-turbo-bf16",
+      "prompt": "Cinematic aerial photograph of a tropical limestone island at sunrise, a sweeping crescent of white sand on the right, two coconut palms in foreground, translucent jade lagoon, rippled shallows and sun rays through mist, fine grain, realistic natural light",
+      "seed": 28042,
+      "steps": 9,
+      "weights": "BF16",
+      "state": "complete",
+      "seconds": 5.663,
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1927188,
+      "full_sha256": "cb2094be0f3128f7a2ecb18d0c81ca02f45773fb23bcf5733c659730b4a4899d",
+      "sha256": "cb2094be0f3128f7a2ecb18d0c81ca02f45773fb23bcf5733c659730b4a4899d",
+      "peak_mib_c_w": [
+        22514.0,
+        59.0,
+        298.65
+      ],
+      "peak_ram_bytes": 4139147264,
+      "temp_volume_delta_bytes": 5197824,
+      "with_encode_seconds": 5.885
+    },
+    {
+      "label": "z-image-turbo-bf16-architecture",
+      "operation": "native",
+      "model": "z-image-turbo-bf16",
+      "prompt": "Architectural photograph of a modern limestone villa above a lake, late sunlight, long cantilever, weathered cedar, straight verticals, finely detailed glazing, architectural digest",
+      "seed": 28043,
+      "steps": 9,
+      "weights": "BF16",
+      "state": "complete",
+      "seconds": 5.601,
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1652793,
+      "full_sha256": "66b62b56d9e1e647dade6cdf36e403983d81051012e6f5885af42f5fd30bbb2a",
+      "sha256": "66b62b56d9e1e647dade6cdf36e403983d81051012e6f5885af42f5fd30bbb2a",
+      "peak_mib_c_w": [
+        22834.0,
+        59.0,
+        290.1
+      ],
+      "peak_ram_bytes": 4147101696,
+      "temp_volume_delta_bytes": 6631424,
+      "with_encode_seconds": 5.811
+    },
+    {
+      "label": "z-image-turbo-bf16-typography",
+      "operation": "native",
+      "model": "z-image-turbo-bf16",
+      "prompt": "A clean letterpress printed navy poster with the exact words \"SLOW LIGHT\" in white, centered sans serif lettering above an orange sun, textured cotton paper",
+      "seed": 28045,
+      "steps": 9,
+      "weights": "BF16",
+      "state": "complete",
+      "seconds": 5.635,
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1452143,
+      "full_sha256": "272edb5fc96d8a77df715aad7d819db4fa0b6d0aa540104dacd83dad5c718598",
+      "sha256": "272edb5fc96d8a77df715aad7d819db4fa0b6d0aa540104dacd83dad5c718598",
+      "peak_mib_c_w": [
+        22834.0,
+        59.0,
+        290.61
+      ],
+      "peak_ram_bytes": 4152340480,
+      "temp_volume_delta_bytes": 7839744,
+      "with_encode_seconds": 5.837
+    },
+    {
+      "label": "flux2-klein-base-4b-perfume",
+      "operation": "native",
+      "model": "flux2-klein-base-4b",
+      "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+      "seed": 28041,
+      "steps": 50,
+      "weights": "BF16",
+      "state": "complete",
+      "seconds": 43.521,
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1266322,
+      "full_sha256": "e35724264b1d5431fd3f0d9d4e05d281dc8202785fb2b8d0331ef3be265a79da",
+      "sha256": "e35724264b1d5431fd3f0d9d4e05d281dc8202785fb2b8d0331ef3be265a79da",
+      "peak_mib_c_w": [
+        20082.0,
+        60.0,
+        282.75
+      ],
+      "peak_ram_bytes": 4380983296,
+      "temp_volume_delta_bytes": 8830976,
+      "with_encode_seconds": 43.697
+    },
+    {
+      "label": "flux2-klein-base-4b-portrait",
+      "operation": "native",
+      "model": "flux2-klein-base-4b",
+      "prompt": "Natural light editorial headshot of a smiling adult woman in her forties in a linen shirt, windblown dark hair, natural skin detail, subtle freckles, shallow depth of field",
+      "seed": 28044,
+      "steps": 50,
+      "weights": "BF16",
+      "state": "complete",
+      "seconds": 34.771,
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1909866,
+      "full_sha256": "2517e6b6bfccbf90f61e73101409f2188b8b392be16da3252c0980dd2254ff48",
+      "sha256": "2517e6b6bfccbf90f61e73101409f2188b8b392be16da3252c0980dd2254ff48",
+      "peak_mib_c_w": [
+        18392.0,
+        61.0,
+        283.16
+      ],
+      "peak_ram_bytes": 4463177728,
+      "temp_volume_delta_bytes": 10366976,
+      "with_encode_seconds": 35.008
+    },
+    {
+      "label": "flux2-klein-base-4b-beach",
+      "operation": "native",
+      "model": "flux2-klein-base-4b",
+      "prompt": "Cinematic aerial photograph of a tropical limestone island at sunrise, a sweeping crescent of white sand on the right, two coconut palms in foreground, translucent jade lagoon, rippled shallows and sun rays through mist, fine grain, realistic natural light",
+      "seed": 28042,
+      "steps": 50,
+      "weights": "BF16",
+      "state": "complete",
+      "seconds": 34.592,
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 2160746,
+      "full_sha256": "530875bad180850bd57ed7e6321f9deac7ce2842c448480bc0d491584a86282a",
+      "sha256": "530875bad180850bd57ed7e6321f9deac7ce2842c448480bc0d491584a86282a",
+      "peak_mib_c_w": [
+        18424.0,
+        62.0,
+        292.28
+      ],
+      "peak_ram_bytes": 4455862272,
+      "temp_volume_delta_bytes": 12345344,
+      "with_encode_seconds": 34.805
+    },
+    {
+      "label": "flux2-klein-base-4b-architecture",
+      "operation": "native",
+      "model": "flux2-klein-base-4b",
+      "prompt": "Architectural photograph of a modern limestone villa above a lake, late sunlight, long cantilever, weathered cedar, straight verticals, finely detailed glazing, architectural digest",
+      "seed": 28043,
+      "steps": 50,
+      "weights": "BF16",
+      "state": "complete",
+      "seconds": 34.54,
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1561791,
+      "full_sha256": "15dad71a2d1b6884c698f2eb582aee7ece9d27cb020e8bbdb3707005615bee06",
+      "sha256": "15dad71a2d1b6884c698f2eb582aee7ece9d27cb020e8bbdb3707005615bee06",
+      "peak_mib_c_w": [
+        18392.0,
+        62.0,
+        290.2
+      ],
+      "peak_ram_bytes": 4478021632,
+      "temp_volume_delta_bytes": 13688832,
+      "with_encode_seconds": 34.731
+    },
+    {
+      "label": "flux2-klein-base-4b-typography",
+      "operation": "native",
+      "model": "flux2-klein-base-4b",
+      "prompt": "A clean letterpress printed navy poster with the exact words \"SLOW LIGHT\" in white, centered sans serif lettering above an orange sun, textured cotton paper",
+      "seed": 28045,
+      "steps": 50,
+      "weights": "BF16",
+      "state": "complete",
+      "seconds": 34.697,
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1732502,
+      "full_sha256": "753f3880a67e5e9b08b84a95020ea3517b43f47f5bef775c8abffd24446f3af8",
+      "sha256": "753f3880a67e5e9b08b84a95020ea3517b43f47f5bef775c8abffd24446f3af8",
+      "peak_mib_c_w": [
+        17720.0,
+        62.0,
+        288.8
+      ],
+      "peak_ram_bytes": 4477403136,
+      "temp_volume_delta_bytes": 15147008,
+      "with_encode_seconds": 34.917
+    }
+  ],
+  "exact_gpu": true,
+  "peak_bytes": 4493373440,
+  "ready_seconds": 259.4002196788788,
+  "intervals_closed": 1,
+  "unaffected_miners": 4,
+  "mining_restored": true,
+  "storage_released": true,
+  "adaptive_changes": 1
+}

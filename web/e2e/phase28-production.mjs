@@ -76,7 +76,8 @@ async function open(){
   assert.equal(new URL(studio.url()).origin,"https://jupyter.coresome.eu");
   await expect(element("Model")).toBeVisible();
   const options=await element("Model").locator("option").allTextContents();
-  assert(options.length===2&&!options.some(v=>/unavailable/.test(v)));
+  assert.equal(options.length,gpu.startsWith("4080")?2:4);
+  assert(!options.some(v=>/unavailable/.test(v)));
   report.models=options;
   await studio.screenshot({path:safe("opened-"+captureIndex+".png")});
 }
@@ -147,6 +148,26 @@ async function act(command){
       await studio.mouse.move(...xy(...more),{steps:24});await studio.mouse.up();break;
     }
     case "color": await element(name).evaluate((el,color)=>{el.value=color;el.dispatchEvent(new Event("change",{bubbles:true}))},value);break;
+    case "complete": {
+      await screen().getByRole("button",{name:/^Queue/}).click();
+      const latest=screen().locator(".job").first();
+      await expect(latest.locator("strong")).toContainText(/complete|failed|cancelled/,{timeout:170000});
+      await expect(latest.locator("strong")).toContainText("complete");
+      if(name)await expect(latest.locator("strong")).toContainText(name);
+      const info=await latest.locator("strong,p").allTextContents();
+      report.results??=[];
+      report.results.push({at:new Date().toISOString(),info});
+      console.log("completed",info[0],info[1]);
+      break;
+    }
+    case "image": {
+      await screen().locator(".job").first().getByRole("button",{name:"Compare",exact:true}).click();
+      await capture(name,()=>button("Download full PNG").click());
+      if(value)await studio.screenshot({path:safe(value+".png")});
+      await button("End preview").click();break;
+    }
+    case "saved":
+      await button("Save").click();await expect(screen().locator(".save")).toHaveText("Saved",{timeout:35000});break;
     case "status": break;
     default: throw new Error("Unknown action");
   }
@@ -185,6 +206,8 @@ async function videoAcceptance(){
   const q=await review(page,"RTX 4090",1,.35);
   assert(q.reviewedModel==="comfyui-video-wan22-ti2v-5b"&&q.template_id==="comfyui-video");
   report.signed=true;
+  report.package={vcpus:q.configuration.vcpus,ram:q.configuration.memory_mb,ssd:q.configuration.storage_gb,
+    profile:q.configuration.model_configuration_id,price:q.totals.per_hour_usd};
   await page.locator("#deployment-name").fill(label);
   const start=page.getByRole("button",{name:"Deploy instance",exact:true});
   await expect(start).toBeEnabled();
@@ -290,7 +313,9 @@ async function videoAcceptance(){
   receipt("video saved");
 }
 try{
-  await customer(signIn,"b");
+  const identity=process.env.IMAGE_STUDIO_TEST_ACCOUNT||"b";
+  assert(["a","b"].includes(identity));
+  await customer(signIn,identity);
   context=await browser.newContext({storageState:await auth.storageState(),viewport:{width:1440,height:950},
     acceptDownloads:true,...(mode==="--review"?{}:{recordVideo:{dir:join(out,"private-capture"),size:{width:1440,height:950}}})});
   await auth.close();
@@ -320,6 +345,8 @@ try{
   assert(q.configuration.gpu_count===1&&q.template_id==="comfyui-image"&&q.totals.per_hour_usd===rate);
   await expect(page.locator(".review-summary h2")).toHaveText("Coresome Image Studio");
   report.signed=true;
+  report.package={vcpus:q.configuration.vcpus,ram:q.configuration.memory_mb,ssd:q.configuration.storage_gb,
+    profile:q.configuration.model_configuration_id,price:q.totals.per_hour_usd};
   const start=page.getByRole("button",{name:/Launch application/});
   await expect(page.locator(".image-terms input")).toBeVisible();
   await expect(start).toBeDisabled();

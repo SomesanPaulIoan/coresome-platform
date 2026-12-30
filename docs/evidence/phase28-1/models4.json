@@ -1,0 +1,104 @@
+{
+  "rig": "rig4",
+  "gpu": "RTX 5080",
+  "cores": 8,
+  "ram_gib": 16,
+  "ssd_gib": 217,
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "local_image": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+  "caches": {
+    "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+    "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b",
+    "z-image-turbo-bf16": "6fc90a3b1b653e935a0d175e260736de25b84df5",
+    "flux2-klein-base-4b": "a3b4f4849157f664bdbc776fd7453c2783562f4d"
+  },
+  "probe_sha256": "1d7e3d13fffb030e6766be9a4935731d2c401e303f3f1bc60ff679116c8a081e",
+  "helper_sha256": "65044cb085a0d57e89f816774ae30dc7ba7d1fcfee53db28ef7dc85271ca9466",
+  "isolated_siblings": 0,
+  "device_alias": "2f87dc3562e06545",
+  "runs": [
+    {
+      "label": "z-image-turbo-bf16-perfume",
+      "operation": "native",
+      "model": "z-image-turbo-bf16",
+      "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+      "seed": 28041,
+      "steps": 9,
+      "state": "complete",
+      "seconds": 29.882,
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 881974,
+      "full_sha256": "a8c91998f111a6b5cbe038331a74e556c46d8fa128ff2ded12063ca094a85e5a",
+      "sha256": "a8c91998f111a6b5cbe038331a74e556c46d8fa128ff2ded12063ca094a85e5a",
+      "peak_mib_c_w": [
+        15538.0,
+        57.0,
+        257.25
+      ],
+      "peak_ram_bytes": 3526578176,
+      "temp_volume_delta_bytes": 2301952,
+      "with_encode_seconds": 30.042
+    },
+    {
+      "label": "z-image-turbo-bf16-portrait",
+      "operation": "native",
+      "model": "z-image-turbo-bf16",
+      "prompt": "Natural light editorial headshot of a smiling adult woman in her forties in a linen shirt, windblown dark hair, natural skin detail, subtle freckles, shallow depth of field",
+      "seed": 28044,
+      "steps": 9,
+      "state": "complete",
+      "seconds": 8.112,
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1437288,
+      "full_sha256": "765bffea0fa9b00b7e2f3aea61c601319fc76190f4c0955a24dc8d5ba237be97",
+      "sha256": "765bffea0fa9b00b7e2f3aea61c601319fc76190f4c0955a24dc8d5ba237be97",
+      "peak_mib_c_w": [
+        15770.0,
+        58.0,
+        255.43
+      ],
+      "peak_ram_bytes": 3568590848,
+      "temp_volume_delta_bytes": 3506176,
+      "with_encode_seconds": 8.313
+    },
+    {
+      "label": "flux2-klein-base-4b-perfume",
+      "operation": "native",
+      "model": "flux2-klein-base-4b",
+      "prompt": "Luxury product photography of a single elegant unbranded square clear glass perfume bottle, amber perfume, brushed cylindrical gold cap, blank glass without any writing, clean white cyclorama, frontal symmetrical packshot, soft shadow, large softbox highlights, true glass refraction, editorial still life",
+      "seed": 28041,
+      "steps": 50,
+      "state": "complete",
+      "seconds": 49.609,
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1255838,
+      "full_sha256": "a6c052b05c8f40e87ae2becfa09839846b46ee75734892a7c4d1d4a13c12218b",
+      "sha256": "a6c052b05c8f40e87ae2becfa09839846b46ee75734892a7c4d1d4a13c12218b",
+      "peak_mib_c_w": [
+        15836.0,
+        62.0,
+        259.13
+      ],
+      "peak_ram_bytes": 3872935936,
+      "temp_volume_delta_bytes": 4489216,
+      "with_encode_seconds": 49.795
+    }
+  ],
+  "exact_gpu": true,
+  "peak_bytes": 3889061888,
+  "ready_seconds": 102.61407160758972,
+  "intervals_closed": 1,
+  "unaffected_miners": 4,
+  "mining_restored": true,
+  "storage_released": true,
+  "adaptive_changes": 0
+}
