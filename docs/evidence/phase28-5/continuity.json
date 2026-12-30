@@ -1,0 +1,10 @@
+{
+  "before_and_after_mining": 20,
+  "unchanged_containers": 20,
+  "unchanged_power_limits": 20,
+  "unaffected_miners_unchanged_since_active_session": 16,
+  "claims": 0,
+  "orphaned_claims": 0,
+  "peak_temperature_c": 77,
+  "thermal_protection": 8
+}

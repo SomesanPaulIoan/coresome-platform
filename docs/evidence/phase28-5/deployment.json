@@ -1,0 +1,53 @@
+{
+  "source": "8c6671ad58bc04e3f97a491aaf6bf4aa1d679a3b",
+  "action": "deploy",
+  "previous": "image283-web-21bccbeccc02",
+  "previous_gateway": "image284-workspace-aeed7651469f",
+  "backup": {
+    "verified_at": "2026-12-30T23:10:44Z",
+    "backup_sha256": "d068fcba6e65c40745905fd47cc7b9210d5ebf79a63b360c5b0c7580fafe6cf0",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "assets": {
+    "index.html": "cc28ebf96c84bacb328ca948eaf24edb6ac132779deccb95351372296a524951",
+    "assets/index-T3LUMZWv.js": "b393390a044a140460c5d3ca2d1aec212a17c92ffd0c4277246c0de719e9b7ab",
+    "assets/AppsPages-EGJ8vq2F.js": "55b83cd55cbe66ec0dea093337088996d222277715bad1824d1130d7412f9fd8",
+    "assets/AppsPages-CrSzg6K3.css": "6cfd28f91f9bbacb950814a92484af0fbf548cae14ac2f1e9edc2c91fb885403",
+    "studio282/alpine-680.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+    "licenses/sdxl-base-1.0.txt": "604f4a75d1165e9d2f3de35a98b8f2b8a2e81c108b1fca1bb2618e1ddc5af732",
+    "assets/DashboardPages-t-Z6XYSK.js": "a0d3a9c01d229b030d402b2bb1faca229e04d13d14dc3a7bc824c83325ad2a12",
+    "assets/InstancePage-rnUNI5cp.js": "0e1e3d0a1b8f1805443ea851a42ebd76b0a5de5dcd9a0bb7441b40953cf1ed5c",
+    "assets/workload-BM0OOHCp.js": "e2d3484f3dfbdfd65b36c018fb979c1b069196a3c6ee38633baba58fbd0aec40",
+    "assets/DocsPortal-CCV_AWeB.js": "22fb44c78b01b024802f910da21717a3066c5a304cd7dc8aae968421be777db3",
+    "assets/DeployPage-62ekQ5dD.js": "d231aaebce9fd5243b2203bd94773df08935f52c10d848f220a964faa225876d"
+  },
+  "sha256": {
+    "commercial/service.py": "e126215c76c9e8f1cfafa2e9ceb64ebffae63eb8e68acde5ecca16469241dda8",
+    "coresome/creator_capabilities.py": "f779ce3beceb73650e8e83e0122bcbe35501df32c763b94601886ea6388822e2",
+    "gateway/server.py": "22c9f34880141af3d723a17384b81143cd3e124a3209520c3443de0eda460720",
+    "gateway/static/application.js": "4164e82eca0d687cab8215d48ac23f56e1f22d7f900b4a62c228c4a589179c82",
+    "gateway/static/image-studio.js": "40c2e0fd7f22df29d35c419fca349a7041f82d9b4a8b1370ea0966597feb1220",
+    "gateway/static/image-render.js": "15ffec933f77ba9aad472c87ac749d05b67926fd92a5fd49dae76039d6258d08",
+    "gateway/static/image-studio.css": "49bbf5d16149387031a9f2e918ecdacfbbe3cb807a982465da85a1a1aeaa87ec",
+    "gateway/static/image-export.js": "2e1cf84c6b530bae5559e981cd3bb8be3831b257105bf4d03188130cf4dd89e9",
+    "commercial/transactional_email.py": "18def42c01b33e2fcbe0dac55015747dac664b6c7d15a5d7f8dd897ba3406af3"
+  },
+  "saved_products": {
+    "creator-studio": 60,
+    "image-studio": 23,
+    "comfyui": 21
+  },
+  "release": "identity285-8c6671ad58bc",
+  "gateway": "identity285-8c6671ad58bc",
+  "protected_unchanged": true,
+  "settings_unchanged": true,
+  "restarts": [
+    "coresome-gateway.service",
+    "coresome-commercial.service"
+  ],
+  "migrations": 0,
+  "services": 9,
+  "public_bytes_match": true,
+  "utc": "2026-12-30T23:31:18.806563+00:00"
+}
