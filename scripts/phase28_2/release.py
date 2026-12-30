@@ -30,12 +30,16 @@ def run(revision,action):
         raise RuntimeError("Source revision changed")
     web=site.docs.CURRENT.resolve(strict=True)
     gateway=(EDGE.GATEWAY/"current").resolve(strict=True)
-    if (web.name,gateway.name)!=(BASE,GATEWAY) or digest(web/"web/dist/index.html")!=INDEX:
+    prior=ROOT/"docs/evidence/phase28-2/stage2-deploy.json"
+    baseline=json.loads(prior.read_bytes()) if prior.is_file() else None
+    expected=(baseline["release"],baseline["gateway"],baseline["index"]) if baseline else (BASE,GATEWAY,INDEX)
+    patch=("gateway/static/image-studio.js",) if baseline else PATCH
+    if (web.name,gateway.name,digest(web/"web/dist/index.html"))!=expected:
         raise RuntimeError("Concurrent deployment, reconcile pointers")
-    previous=json.loads((ROOT/"docs/evidence/phase28-1/stage1-promote.json").read_bytes())["sha256"]
+    previous=baseline["sha256"] if baseline else json.loads((ROOT/"docs/evidence/phase28-1/stage1-promote.json").read_bytes())["sha256"]
     verify(web,gateway,previous)
     hashes={k:digest(ROOT/k) for k in BACK+FRONT}
-    if set(k for k in hashes if hashes[k]!=previous[k])!=set(PATCH):
+    if set(k for k in hashes if hashes[k]!=previous[k])!=set(patch):
         raise RuntimeError("Unexpected change to shared modules")
     if digest(ROOT/"web/dist/licenses/sdxl-base-1.0.txt")!=digest(web/"web/dist/licenses/sdxl-base-1.0.txt"):
         raise RuntimeError("License change")
@@ -63,7 +67,7 @@ def run(revision,action):
         return state
     installed=commercial.install_release(ROOT,"image282-web-"+revision,activate=False,retain_assets=True,backend_overlay=BACK)
     target=Path(installed["release"])
-    EDGE.GATEWAY_FILES=PATCH
+    EDGE.GATEWAY_FILES=patch
     old,candidate=EDGE.install_gateway(ROOT,"image282-workspace-"+revision)
     if old!=gateway or installed["previous"]!=str(web):
         raise RuntimeError("Concurrent release")

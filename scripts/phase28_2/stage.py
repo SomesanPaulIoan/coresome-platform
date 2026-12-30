@@ -18,20 +18,25 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("installed",type=Path)
     parser.add_argument("directory",type=Path)
+    parser.add_argument("--followup",action="store_true")
     args=parser.parse_args()
     output=args.directory
+    if args.followup:
+        prior=json.loads((ROOT/"docs/evidence/phase28-2/stage2-deploy.json").read_bytes())
+        PREVIOUS=prior["sha256"]
+        BASE=prior["source"]
     output.mkdir(mode=0o700)
     commit=git("rev-parse","HEAD").decode().strip()
     if git("status","--porcelain","--","scripts/phase28_2","gateway","commercial","coresome","web/src","web/public"):
         raise RuntimeError("Stage only reviewed committed changes")
-    subprocess.run(["tar","-xf","-","-C",str(output)],input=git("archive",commit,"scripts","coresome","commercial","docs/evidence/phase28-1","docs/evidence/phase21-2/comfy-image-assessment.json","docs/evidence/phase21-2/comfy-signature-sbom.json"),check=True)
+    subprocess.run(["tar","-xf","-","-C",str(output)],input=git("archive",commit,"scripts","coresome","commercial","docs/evidence/phase28-1",*(["docs/evidence/phase28-2/stage2-deploy.json"] if args.followup else []),"docs/evidence/phase21-2/comfy-image-assessment.json","docs/evidence/phase21-2/comfy-signature-sbom.json"),check=True)
     for name,value in PREVIOUS.items():
         path=args.installed/name
         if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest()!=value:
             raise RuntimeError("Reconcile installed source "+name)
         (output/name).parent.mkdir(exist_ok=True,parents=True)
         shutil.copyfile(path,output/name)
-    changed={"gateway/static/image-studio.js","gateway/static/image-studio.css"}
+    changed={"gateway/static/image-studio.js"} if args.followup else {"gateway/static/image-studio.js","gateway/static/image-studio.css"}
     if set(git("diff","--name-only",BASE,commit,"--",*PREVIOUS).decode().splitlines())!=changed:
         raise RuntimeError("Review the exact workspace changes first")
     patch=git("diff",BASE,commit,"--",*PREVIOUS)

@@ -75,7 +75,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     mask, drag, brush="Paint", brushSize=65, softness=35, opacity=100, radius=4, tolerance=25, split=50,
     assetId, filter="", favorites=false, order="Newest", earlier=[],later=[],rate,canvasMode="Select",comparison,preview,queueStamp="";
   const stacks=new Map();
-  let epoch=0, previousId, maskWrite, loadingMask, resident, decoding=false, fileAsLayer=false;
+  let epoch=0, activation=0, previousId, maskWrite, loadingMask, resident, decoding=false, fileAsLayer=false;
   const byId=id=>doc.assets.find(a=>a.assetId===id);
   const identity=a=>a.assetId??=uid();
   const activeAsset=()=>preview||byId(assetId);
@@ -260,11 +260,18 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     if(!plain&&(assetId||doc.layers.length||doc.mask))doc.views[id]=sheet();
     else delete doc.views[id];
   }
-  async function activate(a,next=tool,mode="After",baseline){
+  async function activate(a,next,mode="After",baseline){
     if(!a||!doc.assets.includes(a)||drag)return;
-    const project=doc;
-    if(maskWrite)await maskWrite;
-    if(project!==doc||!doc.assets.includes(a))return;
+    const project=doc,request=++activation;
+    if(maskWrite){
+      // A slow mask upload still belongs to the outgoing sheet. Mark the
+      // transition busy immediately and let only the latest click commit.
+      clearPlane();loading.textContent="Saving selection…";
+      try{await maskWrite;}
+      catch(e){if(project===doc&&request===activation)draw();throw e;}
+    }
+    if(project!==doc||request!==activation||!doc.assets.includes(a))return;
+    next??=tool;
     const id=identity(a);
     if(!master(a)&&assetId!==id){
       park();previousId=assetId||"composition";
@@ -326,6 +333,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
         // during full-resolution inspection, with one shared pan and zoom.
         const href=fit?base+"/proxy"+api+"preview/"+preview.src:url(preview.src);
         if(proof.getAttribute("src")!==href){
+          decoding=true;stage.setAttribute("aria-busy","true");
           plane.style.visibility="hidden";loading.hidden=false;loading.textContent="Decoding master…";
           proof.src=href;
         }
@@ -575,17 +583,17 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
       }
       hint(parent,"Reference edits use up to 1 MP. The original keeps its full resolution.");
       const examples={
-        "Left side":"Move the camera to the left side of this property. Show the left facade in three-quarter perspective.",
-        "Right side":"Photograph the right side from the far right corner of the pool. Reveal the right facade.",
-        "Street entrance":"Move to the street side. Show the front entrance and driveway from the approach.",
-        "Drone view":"Photograph the entire villa from a high oblique drone angle, looking down over the roof and pool.",
+        "Left side":"Rotate the camera 60 degrees to the left around the building. A dramatic oblique view down the left wall, with the corner at frame right, the pool receding diagonally into the distance. Wide establishing shot from the shaded side garden showing two perpendicular walls.",
+        "Right side":"Change to an extreme three-quarter view from the right, camera orbit 65 degrees to the right, long right exterior wall and side passage dominate the foreground, pool on the left. Strong diagonal perspective. Wide-angle architectural photograph.",
+        "Street entrance":"Show the opposite side of the house seen from the road. Replace the swimming pool with a cobblestone driveway, tropical front garden, large oak entry door and slatted garage. Photograph from across the street facing the entrance, architecture magazine.",
+        "Drone view":"Transform into a high-altitude aerial photograph taken from 80 meters above. The camera looks straight down at the flat white roof. Top-down plan view, whole property is small in the center, rectangular turquoise pool, garden boundary and palm crowns visible from overhead. No horizon.",
         "Night lighting":"Keep this exact viewpoint. Change to night, with warm interior lights and pool reflections.",
         "Materials":"Replace the exterior render with pale limestone. Keep the existing openings and layout."
       };
       pick(parent,"Architecture study","",["",...Object.keys(examples)],v=>{
-        if(v){s.prompt=examples[v]+" Preserve the two storeys, proportions, glazing, tropical planting and pool.";changed();panel(tool);}
+        if(v){s.prompt=examples[v];changed();panel(tool);}
       });
-      hint(parent,"Unseen angles are interpretations. Check windows, structure and landscaping.");
+      hint(parent,"The model can keep the original angle or invent unseen features. Check the roof, facade and surroundings.");
     }
     field(parent,operation==="generate"?"Prompt":"Describe your change",s.prompt,v=>{s.prompt=v;changed();},
       {area:true,live:true,maxLength:2000,placeholder:operation==="generate"?"Describe a subject, setting and light…":"What should change?"});
@@ -658,7 +666,9 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
   async function submit(operation,b,prompt,options={}){
     if(busy)return;
     if(preview||decoding)throw new Error("Wait for an editable image to open.");
+    const intent=activation;
     if(maskWrite)await maskWrite;
+    if(intent!==activation)throw new Error("The reference changed. Review it before submitting.");
     const project=doc, input=sheet(), s=copy(doc.settings),masked=["inpaint","expand"].includes(operation);
     const model=masked?xl:s.model;
     const w=masked?doc.width:s.width,h=masked?doc.height:s.height;
@@ -1067,6 +1077,8 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     function show(a){
       details.replaceChildren();if(!a)return;
       field(details,"Image name",a.name,(v,input)=>{
+        const layer=doc.layers[0];
+        if(!preview&&doc.layers.length===1&&layer.src===a.src&&layer.name===a.name)layer.name=v.trim()||a.name;
         input.value=a.name=v.trim()||a.name;changed();position();
         // Keep the intended click target mounted when a name field loses focus.
         for(const target of [history,items]){
@@ -1113,7 +1125,9 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
       button(opts,"Duplicate",()=>{
         if(doc.assets.length>=256)throw new Error("This project is full.");
         const twin={...copy(a),assetId:uid(),name:(a.name+" copy").slice(0,120),created:Date.now()};
-        delete twin.job;doc.assets.push(twin);doc.views[twin.assetId]=sheet();return activate(twin);
+        const target=sheet();
+        if(target.layers.length===1&&target.layers[0].name===a.name)target.layers[0].name=twin.name;
+        delete twin.job;doc.assets.push(twin);doc.views[twin.assetId]=target;return activate(twin);
       });
       if(a.settings?.model)button(opts,"Reuse settings",()=>{
         const s=a.settings;Object.assign(doc.settings,{model:s.model,prompt:s.prompt,steps:s.steps,seed:String(s.seed),
