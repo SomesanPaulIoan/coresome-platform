@@ -1,0 +1,597 @@
+{
+  "date": "2026-12-30",
+  "timezone": "UTC",
+  "method": "Public HTTPS GET with certificate and hostname verification. HTTP 200 expected except anonymous Jupyter root (404). Times include DNS and TLS. Failures are excluded from latency quantiles. Each series has its own sampling window.",
+  "thermal_adjustment": {
+    "rig": 2,
+    "at": "09:51:45",
+    "prior_w": 235,
+    "new_w": 240,
+    "reason": "Sustained cooling",
+    "source": "existing thermal controller"
+  },
+  "edge_error_log": {
+    "main_502": 3532,
+    "jupyter_502": 3,
+    "first_502": "01:18:39",
+    "last_502": "09:26:56",
+    "recovery": "09:26:59",
+    "verified_through": "09:56:27",
+    "subsequent_502_503_504": 0
+  },
+  "bistrita_path_samples": {
+    "start": "2026-12-30T09:44:30+00:00",
+    "end": "2026-12-30T09:54:50+00:00",
+    "samples": 63,
+    "timeout_seconds": 2,
+    "misses": {
+      "gateway6": 8,
+      "dns1": 11,
+      "dns2": 7,
+      "gateway4": 8,
+      "vps4": 6,
+      "vps6": 7,
+      "dns0": 6
+    },
+    "dns0": "Google",
+    "dns1": "Cloudflare",
+    "dns2": "OpenDNS",
+    "method": "ICMP to local gateways and public VPS addresses plus public A record queries. A missed probe does not establish a failed router."
+  },
+  "initial_dual_stack_bistrita": {
+    "start": "2026-12-30T09:27:17.316+00:00",
+    "end": "2026-12-30T09:43:26.190+00:00",
+    "span_seconds": 968.87,
+    "probes": 726,
+    "expected": 647,
+    "http_502_503_504": 0,
+    "timeouts": 79,
+    "other_failures": 0,
+    "median_ms": 105.5,
+    "p95_ms": 2237.7,
+    "max_ms": 5396.1
+  },
+  "independent_ipv4_nasaud": {
+    "start": "2026-12-30T09:30:04.392+00:00",
+    "end": "2026-12-30T09:46:06.939+00:00",
+    "span_seconds": 962.55,
+    "probes": 204,
+    "expected": 204,
+    "http_502_503_504": 0,
+    "timeouts": 0,
+    "other_failures": 0,
+    "median_ms": 126.7,
+    "p95_ms": 1107.8,
+    "max_ms": 3314.8
+  },
+  "paired_health_bistrita": {
+    "start": "2026-12-30T09:35:30.001+00:00",
+    "end": "2026-12-30T09:51:00.000+00:00",
+    "span_seconds": 930.0,
+    "probes": 188,
+    "expected": 173,
+    "http_502_503_504": 0,
+    "timeouts": 15,
+    "other_failures": 0,
+    "median_ms": 109.2,
+    "p95_ms": 5111.2,
+    "max_ms": 5862.3,
+    "resolver_timeouts": 12,
+    "connect_timeouts": 3,
+    "ip_versions": {
+      "4": {
+        "probes": 94,
+        "expected": 86,
+        "http_502_503_504": 0,
+        "timeouts": 8,
+        "other_failures": 0,
+        "median_ms": 110.2,
+        "p95_ms": 5151.6,
+        "max_ms": 5862.3
+      },
+      "6": {
+        "probes": 94,
+        "expected": 87,
+        "http_502_503_504": 0,
+        "timeouts": 7,
+        "other_failures": 0,
+        "median_ms": 107.7,
+        "p95_ms": 1183.0,
+        "max_ms": 5492.3
+      }
+    }
+  },
+  "paired_health_nasaud": {
+    "start": "2026-12-30T09:35:30.002+00:00",
+    "end": "2026-12-30T09:51:00.000+00:00",
+    "span_seconds": 930.0,
+    "probes": 188,
+    "expected": 188,
+    "http_502_503_504": 0,
+    "timeouts": 0,
+    "other_failures": 0,
+    "median_ms": 115.0,
+    "p95_ms": 178.7,
+    "max_ms": 381.9,
+    "resolver_timeouts": 0,
+    "connect_timeouts": 0,
+    "ip_versions": {
+      "4": {
+        "probes": 94,
+        "expected": 94,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 116.9,
+        "p95_ms": 181.8,
+        "max_ms": 381.9
+      },
+      "6": {
+        "probes": 94,
+        "expected": 94,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 107.6,
+        "p95_ms": 164.7,
+        "max_ms": 264.3
+      }
+    }
+  },
+  "final_bistrita": {
+    "start": "2026-12-30T09:41:23.581+00:00",
+    "end": "2026-12-30T09:56:24.377+00:00",
+    "span_seconds": 900.8,
+    "probes": 192,
+    "expected": 189,
+    "http_502_503_504": 0,
+    "timeouts": 3,
+    "other_failures": 0,
+    "median_ms": 107.5,
+    "p95_ms": 4756.8,
+    "max_ms": 7327.9,
+    "resolver_timeouts": 3,
+    "connect_timeouts": 0,
+    "ip_versions": {
+      "4": {
+        "probes": 96,
+        "expected": 96,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 106.6,
+        "p95_ms": 1539.0,
+        "max_ms": 5166.8
+      },
+      "6": {
+        "probes": 96,
+        "expected": 93,
+        "http_502_503_504": 0,
+        "timeouts": 3,
+        "other_failures": 0,
+        "median_ms": 111.4,
+        "p95_ms": 6250.9,
+        "max_ms": 7327.9
+      }
+    },
+    "routes": {
+      "coresome.eu/": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 106.5,
+        "p95_ms": 6647.0,
+        "max_ms": 6647.0
+      },
+      "coresome.eu/api/v1/public/status": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 1368.7,
+        "p95_ms": 4088.9,
+        "max_ms": 4088.9
+      },
+      "coresome.eu/apps": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 100.8,
+        "p95_ms": 5233.7,
+        "max_ms": 5233.7
+      },
+      "coresome.eu/apps/video": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 97.4,
+        "p95_ms": 7327.9,
+        "max_ms": 7327.9
+      },
+      "coresome.eu/connect": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 118.1,
+        "p95_ms": 5270.7,
+        "max_ms": 5270.7
+      },
+      "coresome.eu/gpu-cloud": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 97.3,
+        "p95_ms": 5166.8,
+        "max_ms": 5166.8
+      },
+      "coresome.eu/gpus": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 101.2,
+        "p95_ms": 5170.7,
+        "max_ms": 5170.7
+      },
+      "coresome.eu/healthz": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 95.5,
+        "p95_ms": 4756.8,
+        "max_ms": 4756.8
+      },
+      "coresome.eu/login": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 100.9,
+        "p95_ms": 7249.9,
+        "max_ms": 7249.9
+      },
+      "jupyter.coresome.eu/": {
+        "probes": 16,
+        "expected": 15,
+        "http_502_503_504": 0,
+        "timeouts": 1,
+        "other_failures": 0,
+        "median_ms": 120.3,
+        "p95_ms": 234.3,
+        "max_ms": 234.3
+      },
+      "jupyter.coresome.eu/connect": {
+        "probes": 16,
+        "expected": 15,
+        "http_502_503_504": 0,
+        "timeouts": 1,
+        "other_failures": 0,
+        "median_ms": 120.6,
+        "p95_ms": 147.7,
+        "max_ms": 147.7
+      },
+      "jupyter.coresome.eu/healthz": {
+        "probes": 16,
+        "expected": 15,
+        "http_502_503_504": 0,
+        "timeouts": 1,
+        "other_failures": 0,
+        "median_ms": 105.0,
+        "p95_ms": 125.6,
+        "max_ms": 125.6
+      }
+    }
+  },
+  "final_nasaud": {
+    "start": "2026-12-30T09:41:11.942+00:00",
+    "end": "2026-12-30T09:56:12.942+00:00",
+    "span_seconds": 901.0,
+    "probes": 192,
+    "expected": 192,
+    "http_502_503_504": 0,
+    "timeouts": 0,
+    "other_failures": 0,
+    "median_ms": 116.0,
+    "p95_ms": 1011.5,
+    "max_ms": 2633.3,
+    "resolver_timeouts": 0,
+    "connect_timeouts": 0,
+    "ip_versions": {
+      "4": {
+        "probes": 96,
+        "expected": 96,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 122.9,
+        "p95_ms": 1018.5,
+        "max_ms": 2633.3
+      },
+      "6": {
+        "probes": 96,
+        "expected": 96,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 106.0,
+        "p95_ms": 1001.3,
+        "max_ms": 1895.2
+      }
+    },
+    "routes": {
+      "coresome.eu/": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 102.0,
+        "p95_ms": 185.2,
+        "max_ms": 185.2
+      },
+      "coresome.eu/api/v1/public/status": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 1027.3,
+        "p95_ms": 2633.3,
+        "max_ms": 2633.3
+      },
+      "coresome.eu/apps": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 116.4,
+        "p95_ms": 130.4,
+        "max_ms": 130.4
+      },
+      "coresome.eu/apps/video": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 114.2,
+        "p95_ms": 142.3,
+        "max_ms": 142.3
+      },
+      "coresome.eu/connect": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 126.6,
+        "p95_ms": 232.0,
+        "max_ms": 232.0
+      },
+      "coresome.eu/gpu-cloud": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 102.3,
+        "p95_ms": 129.3,
+        "max_ms": 129.3
+      },
+      "coresome.eu/gpus": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 105.8,
+        "p95_ms": 144.8,
+        "max_ms": 144.8
+      },
+      "coresome.eu/healthz": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 114.8,
+        "p95_ms": 141.8,
+        "max_ms": 141.8
+      },
+      "coresome.eu/login": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 114.6,
+        "p95_ms": 176.9,
+        "max_ms": 176.9
+      },
+      "jupyter.coresome.eu/": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 114.6,
+        "p95_ms": 352.9,
+        "max_ms": 352.9
+      },
+      "jupyter.coresome.eu/connect": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 126.5,
+        "p95_ms": 182.2,
+        "max_ms": 182.2
+      },
+      "jupyter.coresome.eu/healthz": {
+        "probes": 16,
+        "expected": 16,
+        "http_502_503_504": 0,
+        "timeouts": 0,
+        "other_failures": 0,
+        "median_ms": 118.4,
+        "p95_ms": 153.2,
+        "max_ms": 153.2
+      }
+    }
+  },
+  "rigs": [
+    {
+      "rig": 1,
+      "time": "2026-12-30T09:53:57+00:00",
+      "unchanged_container_and_pid_snapshot": true,
+      "miners": 4,
+      "healthy_hashing": 4,
+      "advancing_accepted_shares": 4,
+      "unchanged_power_limits": 4,
+      "thermal_timer": "active",
+      "agent": "active",
+      "min_terahashes_per_second": 198.0,
+      "peak_c": 74.0,
+      "xid_events": 0,
+      "max_restarts": 0,
+      "latest_miner_start": "2026-12-29T17:47:13.020750709Z",
+      "pcie_links": [
+        "3x8",
+        "3x16",
+        "3x16",
+        "3x8"
+      ],
+      "power_limits_w": [
+        320.0,
+        250.0,
+        320.0,
+        310.0
+      ],
+      "vram_used_mib_range": [
+        533.0,
+        542.0
+      ]
+    },
+    {
+      "rig": 2,
+      "time": "2026-12-30T09:53:56+00:00",
+      "unchanged_container_and_pid_snapshot": true,
+      "miners": 5,
+      "healthy_hashing": 5,
+      "advancing_accepted_shares": 5,
+      "unchanged_power_limits": 4,
+      "thermal_timer": "active",
+      "agent": "active",
+      "min_terahashes_per_second": 245.0,
+      "peak_c": 73.0,
+      "xid_events": 0,
+      "max_restarts": 0,
+      "latest_miner_start": "2026-12-29T21:40:19.042261232Z",
+      "pcie_links": [
+        "4x16",
+        "4x8",
+        "3x16",
+        "4x16",
+        "4x16"
+      ],
+      "power_limits_w": [
+        290.0,
+        260.0,
+        240.0,
+        290.0,
+        320.0
+      ],
+      "vram_used_mib_range": [
+        772.0,
+        773.0
+      ]
+    },
+    {
+      "rig": 3,
+      "time": "2026-12-30T09:53:57+00:00",
+      "unchanged_container_and_pid_snapshot": true,
+      "miners": 6,
+      "healthy_hashing": 6,
+      "advancing_accepted_shares": 6,
+      "unchanged_power_limits": 6,
+      "thermal_timer": "active",
+      "agent": "active",
+      "min_terahashes_per_second": 215.0,
+      "peak_c": 78.0,
+      "xid_events": 0,
+      "max_restarts": 0,
+      "latest_miner_start": "2026-12-29T17:21:36.854229197Z",
+      "pcie_links": [
+        "3x16",
+        "3x8",
+        "3x8",
+        "3x16",
+        "3x8",
+        "3x8"
+      ],
+      "power_limits_w": [
+        310.0,
+        252.0,
+        320.0,
+        252.0,
+        320.0,
+        270.0
+      ],
+      "vram_used_mib_range": [
+        565.0,
+        565.0
+      ]
+    },
+    {
+      "rig": 4,
+      "time": "2026-12-30T09:53:57+00:00",
+      "unchanged_container_and_pid_snapshot": true,
+      "miners": 5,
+      "healthy_hashing": 5,
+      "advancing_accepted_shares": 5,
+      "unchanged_power_limits": 5,
+      "thermal_timer": "active",
+      "agent": "active",
+      "min_terahashes_per_second": 210.78,
+      "peak_c": 73.0,
+      "xid_events": 0,
+      "max_restarts": 0,
+      "latest_miner_start": "2026-12-29T19:52:43.954741993Z",
+      "pcie_links": [
+        "2x16",
+        "3x16",
+        "3x16",
+        "3x16",
+        "3x8"
+      ],
+      "power_limits_w": [
+        250.0,
+        320.0,
+        320.0,
+        320.0,
+        320.0
+      ],
+      "vram_used_mib_range": [
+        565.0,
+        565.0
+      ]
+    }
+  ]
+}
