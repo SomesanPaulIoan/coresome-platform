@@ -1,0 +1,23 @@
+[Unit]
+Description=Resolve Coresome legacy TLS relay destinations for this boot
+Requisite=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+RuntimeDirectory=coresome-public-relay
+RuntimeDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/python3 -I -B /usr/local/lib/coresome-public-relay/relay_targets.py
+TimeoutStartSec=20
+CapabilityBoundingSet=
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateNetwork=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX

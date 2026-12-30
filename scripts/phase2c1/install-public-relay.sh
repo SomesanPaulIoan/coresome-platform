@@ -11,7 +11,6 @@ set -Eeuo pipefail
 source_dir=${1:?source directory required}
 public_ipv4=31.97.46.227
 public_ipv6=2a02:4780:41:78d::1
-caddy_container=zle-prod-caddy-1
 
 [[ ${EUID} -eq 0 ]] || { echo "run as root" >&2; exit 1; }
 [[ -f ${source_dir}/systemd/coresome-public-proxyd@.service ]] || {
@@ -22,20 +21,7 @@ caddy_container=zle-prod-caddy-1
   echo "systemd-socket-proxyd is unavailable" >&2
   exit 1
 }
-docker inspect "${caddy_container}" >/dev/null
-[[ $(docker inspect --format '{{.State.Running}}' "${caddy_container}") == true ]] || {
-  echo "existing Caddy container is not running" >&2
-  exit 1
-}
-caddy_ip=$(docker inspect --format \
-  '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "${caddy_container}")
-python3 - "${caddy_ip}" <<'PY'
-import ipaddress
-import sys
-address = ipaddress.ip_address(sys.argv[1])
-if address.version != 4 or not address.is_private:
-    raise SystemExit("Caddy container address is invalid")
-PY
+caddy_ip=$(python3 -I -B "${source_dir}/scripts/phase2c1/relay_targets.py" --check)
 
 python3 - "${public_ipv4}" "${public_ipv6}" <<'PY'
 import ipaddress
@@ -87,14 +73,20 @@ write_target() {
     "${temporary}" "/etc/coresome-public-relay/${name}.env"
   rm -f -- "${temporary}"
 }
-write_target public-edge-v4 "${caddy_ip}:8443"
-write_target public-jupyter-v4 "${caddy_ip}:9445"
-write_target public-jupyter-v6 "${caddy_ip}:9445"
 write_target commercial 127.0.0.3:29480
 write_target workspace 127.0.0.7:29481
 write_target jupyter 127.0.0.8:29482
 
+install -D -m 0644 "${source_dir}/scripts/phase2c1/relay_targets.py" \
+  /usr/local/lib/coresome-public-relay/relay_targets.py
+install -m 0644 "${source_dir}/systemd/coresome-public-relay-targets.service" \
+  /etc/systemd/system/coresome-public-relay-targets.service
+for relay in public-edge-v4 public-jupyter-v4 public-jupyter-v6; do
+  install -D -m 0644 "${source_dir}/systemd/coresome-public-proxyd-caddy.conf" \
+    "/etc/systemd/system/coresome-public-proxyd@${relay}.service.d/10-target.conf"
+done
 systemctl daemon-reload
+systemctl start coresome-public-relay-targets.service
 for socket in \
   coresome-public-commercial.socket \
   coresome-public-workspace.socket \
