@@ -32,7 +32,10 @@ esac
 binary=${source_dir}/packaging/public-ssh/coresome-public-ssh
 checksum=${binary}.sha256
 unit_source=${source_dir}/systemd/coresome-public-ssh.service
-[[ -x ${binary} && -s ${checksum} && -s ${unit_source} ]] || {
+firewall_unit=${source_dir}/systemd/coresome-public-ssh-firewall@.service
+firewall_script=${source_dir}/scripts/phase3d/configure-public-ssh-firewall.sh
+[[ -x ${binary} && -s ${checksum} && -s ${unit_source} &&
+   -s ${firewall_unit} && -x ${firewall_script} ]] || {
   echo "public SSH release source is incomplete" >&2
   exit 1
 }
@@ -117,8 +120,13 @@ fi
 install -d -m 0750 -o root -g "${service_group}" "${release_dir}"
 install -m 0750 -o root -g "${service_group}" "${binary}" \
   "${release_dir}/coresome-public-ssh"
+install -m 0700 -o root -g root "${firewall_script}" \
+  "${app_root}/configure-public-ssh-firewall.sh"
+install -m 0644 -o root -g root "${firewall_unit}" \
+  /etc/systemd/system/coresome-public-ssh-firewall@.service
 unit_temporary=$(mktemp)
 sed \
+  -e "s/coresome-public-ssh-firewall@2222.service/coresome-public-ssh-firewall@${public_port}.service/" \
   -e "s/SocketBindAllow=ipv4:2222/SocketBindAllow=ipv4:${public_port}/" \
   -e "s/SocketBindAllow=ipv6:2222/SocketBindAllow=ipv6:${public_port}/" \
   "${unit_source}" > "${unit_temporary}"
@@ -233,9 +241,7 @@ done
 curl -fsS --max-time 3 http://127.0.0.3:29480/healthz >/dev/null
 curl -fsS --max-time 3 http://127.0.0.11:29483/healthz >/dev/null
 
-if [[ -x ${source_dir}/scripts/phase3d/configure-public-ssh-firewall.sh ]]; then
-  "${source_dir}/scripts/phase3d/configure-public-ssh-firewall.sh" enable "${public_port}"
-fi
+"${firewall_script}" enable "${public_port}"
 systemctl enable --now coresome-public-ssh.service
 systemctl is-active --quiet coresome-public-ssh.service
 

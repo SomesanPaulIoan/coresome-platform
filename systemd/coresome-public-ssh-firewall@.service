@@ -1,0 +1,17 @@
+[Unit]
+Description=Restore Coresome customer SSH connection limits on port %i
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /opt/coresome-public-ssh/configure-public-ssh-firewall.sh enable %i
+TimeoutStartSec=30
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK

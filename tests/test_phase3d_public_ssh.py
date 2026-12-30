@@ -25,6 +25,22 @@ def public_key(seed: bytes, comment: str = "test@coresome") -> tuple[str, str, s
     return value, "ssh-ed25519", blob
 
 
+class PublicSshStartupTests(unittest.TestCase):
+    def test_listener_waits_for_matching_firewall_without_gaining_privileges(self):
+        units = ROOT / "systemd"
+        listener = (units / "coresome-public-ssh.service").read_text().splitlines()
+        ports = {line.split(":")[-1] for line in listener if line.startswith("SocketBindAllow=")}
+        self.assertEqual(len(ports), 1)
+        dependency = f"coresome-public-ssh-firewall@{ports.pop()}.service"
+        self.assertIn(f"Requires={dependency}", listener)
+        self.assertIn(f"After={dependency}", listener)
+        self.assertIn("CapabilityBoundingSet=", listener)
+        firewall = (units / "coresome-public-ssh-firewall@.service").read_text()
+        self.assertIn("Type=oneshot", firewall)
+        self.assertIn("configure-public-ssh-firewall.sh enable %i", firewall)
+        self.assertNotIn("[Install]", firewall)
+
+
 class FakePublicSshGateway:
     def __init__(self) -> None:
         self.revocations: list[dict] = []

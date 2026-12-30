@@ -211,6 +211,13 @@ flags and restarts only the gateway and commercial services. The host key,
 installed release and customer key records are preserved for a controlled
 re-enable.
 
+The customer SSH listener requires the matching
+`coresome-public-ssh-firewall@<port>.service` to succeed before it starts.
+This short-lived unit restores the IPv4 and IPv6 limits after boot. The SSH
+process keeps its empty capability set. Install the matching unit and
+root-owned helper before using `enable-public-ssh.sh` on an older release.
+Re-enabling now persists across boots, while explicit disable still wins.
+
 ## Qualified compatibility
 
 The external acceptance run from Rig 2 verified the direct public IPv4 route

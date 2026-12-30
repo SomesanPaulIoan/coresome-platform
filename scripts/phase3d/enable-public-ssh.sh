@@ -20,6 +20,14 @@ public_port=${2:?public port required}
    -s /etc/coresome-public-ssh/ssh_host_ed25519_key.pub ]] || {
   echo "public SSH release is not installed" >&2; exit 1
 }
+firewall_unit="coresome-public-ssh-firewall@${public_port}.service"
+for property in Requires After; do
+  dependencies=$(systemctl show coresome-public-ssh.service -p "${property}" --value)
+  [[ " ${dependencies} " == *" ${firewall_unit} "* ]] || {
+    echo "install the matching SSH firewall prerequisite before re-enabling" >&2
+    exit 1
+  }
+done
 
 public_uid=$(id -u coresome-public-ssh)
 host_fingerprint=$(ssh-keygen -lf /etc/coresome-public-ssh/ssh_host_ed25519_key.pub -E sha256 | awk '{print $2}')
@@ -84,5 +92,6 @@ script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 systemctl start coresome-public-ssh.service
 systemctl is-active --quiet coresome-public-ssh.service
 ss -ltn | grep -Fq ":${public_port} "
+systemctl enable coresome-public-ssh.service
 printf 'PUBLIC_SSH_ENABLED host=%s port=%s host_key_fingerprint=%s\n' \
   "${public_host}" "${public_port}" "${host_fingerprint}"

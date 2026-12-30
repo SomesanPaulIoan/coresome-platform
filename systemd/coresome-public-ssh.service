@@ -2,6 +2,8 @@
 Description=Coresome public SSH ingress
 Documentation=file:///opt/coresome-public-ssh/current/docs/PUBLIC_SSH_ARCHITECTURE.md
 After=network-online.target coresome-gateway.service coresome-commercial.service
+Requires=coresome-public-ssh-firewall@2222.service
+After=coresome-public-ssh-firewall@2222.service
 Wants=network-online.target coresome-gateway.service coresome-commercial.service
 ConditionPathExists=/etc/coresome-public-ssh/config.json
 StartLimitIntervalSec=300
