@@ -8,7 +8,8 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
-from scripts.phase28.release_agent import BASE,git
+from scripts.phase28.release_agent import git
+BASE="e052809f7f57d680f3c8d076b56b2bea4010238b"
 from scripts.phase28.release import PREVIOUS,FRONT,BACK
 
 if __name__=="__main__":
@@ -28,8 +29,11 @@ if __name__=="__main__":
             raise RuntimeError("Reconcile installed source "+name)
         (output/name).parent.mkdir(exist_ok=True,parents=True)
         shutil.copyfile(path,output/name)
+    changed={"coresome/creator_capabilities.py","gateway/static/image-studio.js","gateway/static/image-studio.css"}
+    if set(git("diff","--name-only",BASE,commit,"--",*PREVIOUS).decode().splitlines())!=changed:
+        raise RuntimeError("Review the exact workspace changes first")
     patch=git("diff",BASE,commit,"--",*PREVIOUS)
-    if patch.count(b"diff --git ")!=len(PREVIOUS):
+    if patch.count(b"diff --git ")!=len(changed):
         raise RuntimeError("Unexpected browser delta")
     subprocess.run(["git","apply","-"],input=patch,cwd=output,check=True)
     for name in FRONT+BACK:

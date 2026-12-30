@@ -34,7 +34,7 @@ Read the linked SDXL license and its use restrictions before confirming the rent
 
 ### Generate and switch models
 
-Under **Generate**, describe your subject, lighting, framing and background. Choose a starting point or write your own prompt. Check the exact dimensions and try one image first. FLUX.2 Klein 4B FP8 runs four steps. For SDXL Base 1.0, Fast, Balanced and Maximum Quality run 12, 25 and 40 steps. More steps take longer and may change details. Use **Advanced settings** to specify a seed. Leaving it blank chooses one at random.
+Under **Generate**, describe your subject, lighting, framing and background. Choose a starting point or write your own prompt. Check the exact dimensions and try one image first. FLUX.2 Klein 4B FP8 runs four steps. For SDXL Base 1.0, Fast, Balanced, High Quality and Maximum Quality run 12, 25, 32 and 40 steps respectively on the current editor. Earlier versions omit High Quality. More steps take longer and may change details. Use **Advanced settings** to specify a seed. Leaving it blank chooses one at random.
 
 Select the second included model in the same inspector. The next job releases the previous model before loading the new one. Your composition stays open. Model changes do not create another instance. The first job after switching can take longer. For comparable results, keep dimensions and prompt fixed. The same seed need not reproduce the same picture across models or hardware.
 
@@ -53,6 +53,10 @@ Under **Retouch**, paint the region at any zoom. Where masked generation is enab
 Use **Layers** for images, text and shapes. Set a font, size, weight, alignment and color for exact text. Drag a layer or nudge it with arrow keys. Use the same move group to reposition several layers together. Hide, duplicate, lock or reorder layers as needed. Under **Canvas**, change crop offsets and dimensions. **Scale all** also resizes the content.
 
 Use **Enhance** for non-destructive exposure, contrast, temperature, noise and sharpness controls. Start with small adjustments. On eligible rentals, use **Reduce mild noise** at original size for photographs up to 1536 pixels per side. Detail scaling accepts sources up to 1024 pixels per side. Check texture, eyes, edges, shadows and text before accepting an enhancement. It cannot recover evidence of details absent from the source.
+
+Where **Method** is available, choose **Preserve** for a gentler learned correction or **Detail** for stronger texture and edge contrast. Adjust **Strength** and check the exact output dimensions and megapixels. These settings use Coresome Detail with optional Noise reduction. The original source stays in Assets. Under **Creative refinement**, setting up a separate SDXL variation can change faces, text, textures and product details. Describe your change, tune the strength and compare the variation before enlarging it.
+
+**AI scale** keeps the original aspect ratio. A 16:9 image at a long edge of 3840 becomes 3840 × 2160. Square at 4096 becomes 4096 × 4096. Available targets depend on the rental and source size. Changing dimensions under Export is conventional resizing. Only Generate creates a native image. More pixels cannot prove more faithful detail.
 
 Choose **Compare** for a split view, side by side or a single version. Drag the divider to examine the same area. Use **1:1** for actual pixels, hold Space to pan and press 0 to fit. Use Ctrl or Command with Z to undo and Shift with the same shortcut to redo.
 

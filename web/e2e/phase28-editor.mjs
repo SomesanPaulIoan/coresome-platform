@@ -45,6 +45,14 @@ try{
   await click("Switch color theme");
   await click("Enhance");audits.light=await check("compare");
   await input("Compare").selectOption("After");
+  await input("AI scale").selectOption("8192");
+  await expect(screen.getByText("Output · 8192 × 8192 px · 67.11 MP")).toBeVisible();
+  await input("Method").selectOption("Detail");
+  await expect(input("Strength")).toHaveValue("100");
+  await input("AI scale").selectOption("custom");
+  await input("Long edge in pixels").fill("3584");
+  await input("Long edge in pixels").press("Tab");
+  await expect(screen.getByText("Output · 3584 × 3584 px · 12.85 MP")).toBeVisible();
   await click("Export");
   for(const ext of ["png","jpeg","webp"]){
     if(ext==="webp"&&!await page.evaluate(()=>document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp"))){
@@ -58,6 +66,15 @@ try{
   const [zip]=await Promise.all([page.waitForEvent("download"),click("ZIP all")]);
   await zip.saveAs(join(out,engine+".zip"));
   await click("Generate");
+  await input("Model").selectOption("sdxl-base-1.0");
+  await input("Quality").selectOption("High Quality");
+  await screen.locator("summary").filter({hasText:"Advanced settings"}).click();
+  await expect(input("Sampling steps")).toHaveValue("32");
+  await input("Model").selectOption("flux2-klein-4b");
+  await input("Quality").selectOption("Maximum Quality");
+  await expect(ctl("Generate · 2048 × 2048")).toBeVisible();
+  await input("Quality").selectOption("Balanced");
+  await expect(ctl("Generate · 1024 × 1024")).toBeVisible();
   for(const width of [1024,768,390,320]){
     await page.setViewportSize({width,height:844});await page.waitForTimeout(100);
     assert(await screen.evaluate(e=>e.scrollWidth<=e.clientWidth));

@@ -317,7 +317,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   gap: 16px;
 }
-.image-hardware-list .image-hardware { display: flex; flex-direction: column; gap: 14px; }
+.image-hardware-list .image-hardware { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
 .image-hardware :is(h3,p) { margin: 0; }
 .image-hardware > strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 .image-hardware > a:last-child { margin-top: auto; }

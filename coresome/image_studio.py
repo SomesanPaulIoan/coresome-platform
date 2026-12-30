@@ -28,9 +28,11 @@ SDXL = "sdxl-base-1.0"
 PINS = {FLUX: ("flux2-klein-4b-fp8", "5b4408e59397a4a37ccb46afe426d8ed86379441"),
         SDXL: (SDXL, "462165984030d82259a11f4367a4eed129e94a7b")}
 MAGIC = b"CORESI01"
+NATIVE_KLEIN = ((1536,1536),(1536,1024),(1024,1536),(2048,2048))
 MAX_PIXELS = 4096**2
 MAX_SOURCE = 16 * 1024**2
 MAX_ASSET = 68 * 1024**2
+MAX_MASTER = 268 * 1024**2
 MAX_PROJECT = 512 * 1024
 ADJUST = {"brightness", "exposure", "contrast", "saturation", "temperature", "tint", "vibrance",
           "highlights", "shadows", "whites", "blacks", "sharpness", "gamma", "vignette", "noise"}
@@ -141,7 +143,7 @@ def validate_project(doc):
             if asset.get(k):
                 refs.add(key(asset[k], 64))
         for dim in ("width", "height"):
-            scalar(asset.get(dim), 16, 4096, integer=True)
+            scalar(asset.get(dim), 16, 8192, integer=True)
         string(asset.get("collection", ""))
         require(isinstance(asset.get("settings", {}), dict))
     require(isinstance(doc.get("settings", {}), dict))
@@ -149,12 +151,12 @@ def validate_project(doc):
     return refs
 
 
-def decode(raw):
-    require(0 < len(raw) <= MAX_ASSET)
+def decode(raw, *, master=False):
+    require(0 < len(raw) <= (MAX_MASTER if master else MAX_ASSET))
     from PIL import Image
     try:
         with Image.open(io.BytesIO(raw), formats=["PNG"]) as image:
-            require(min(image.size) >= 16 and max(image.size) <= 4096 and image.n_frames == 1)
+            require(min(image.size) >= 16 and max(image.size) <= (8192 if master else 4096) and image.n_frames == 1)
             image.load()
             return image.convert("RGBA")
     except (OSError, Image.DecompressionBombError) as error:
@@ -266,6 +268,102 @@ def finish_mask(source, generated, mask, area=None):
     return composite(source,result,soft)
 
 
+def neural_size(size, edge):
+    """Match the long edge without stretching the image. No silent truncation."""
+    w, h = size
+    scalar(edge, max(size), min(8192, max(size)*8), integer=True)
+    target = tuple(round(n*edge/max(size)) for n in size)
+    require(min(w,h) >= 16 and max(w,h) <= 2048 and min(target) >= 16,
+            "For neural enlargement use a source between 16 and 2048 pixels per side.")
+    return target
+
+
+def tiled_enhance(source, edge, restore=False, strength=45, *, device="cuda", tile=None,
+                  check=lambda: None, progress=lambda done, total: None):
+    """Still-image inference with CPU assembly. Caller controls the qualified edge."""
+    from PIL import Image
+    import torch
+    if __package__:
+        from . import creator_inference as engine
+    else:
+        import creator_inference as engine
+    target = neural_size(source.size, edge)
+    require(type(restore) is bool and (restore or target != source.size))
+    scalar(strength, 1, 100, integer=True)
+    check()
+    if tile is None:
+        free = torch.cuda.mem_get_info()[0] if device == "cuda" else 0
+        tile = 384 if free > 3*1024**3 else 192 if free > 1024**3 else 96
+    scalar(tile, 32, 512, integer=True)
+    # A two-stage enlargement uses Detail at both stages. Intermediate long edge
+    # never exceeds 2048. No model is loaded from the project or the network.
+    sizes = [target]
+    if edge > max(source.size)*4:
+        sizes.insert(0, neural_size(source.size, (edge+3)//4))
+    source = source.convert("RGBA")
+    rgb = source.convert("RGB")
+    stats = {"passes":len(sizes), "retries":0, "tiles":0}
+    total = sum(w*h for w,h in [source.size]+sizes[:-1])
+    done = 0
+    for index, size in enumerate(sizes):
+        scale = 1 if rgb.size == size else 4
+        pins = {}
+        if scale == 4:
+            pins[engine.DETAIL] = None
+        if restore and index == 0:
+            pins[engine.NOISE] = None
+        runner = engine.Engine(pins, device=device, tile=tile, check=check)
+        surface = Image.new("RGB", tuple(n*scale for n in rgb.size))
+        def infer(x, y, r, b):
+            # Pooling + four convolutions need 5px per model. The extra overlap
+            # covers interpolation. Keep only the valid centers, including corners.
+            a, t = max(0, x-16), max(0, y-16)
+            patch = rgb.crop((a, t, min(rgb.width,r+16), min(rgb.height,b+16)))
+            predicted = runner.render(patch)
+            box = tuple(i*scale for i in (x-a,y-t,r-a,b-t))
+            core = predicted.crop(box)
+            if strength < 100:
+                base = patch.resize(predicted.size, Image.Resampling.BICUBIC)
+                core = Image.blend(base.crop(box), core, strength/100)
+            surface.paste(core, (x*scale,y*scale))
+        def visit(x, y, r, b):
+            nonlocal done, tile
+            check()
+            try:
+                infer(x,y,r,b)
+            except torch.cuda.OutOfMemoryError:
+                if max(r-x,b-y) <= 48:
+                    raise ValueError("Insufficient GPU memory for the minimum tile.")
+            else:
+                stats["tiles"] += 1
+                done += (r-x)*(b-y)
+                progress(done,total)
+                return
+            # Leave the exception scope to release the failed prediction's tensors.
+            torch.cuda.empty_cache()
+            stats["retries"] += 1
+            tile = max(32, min(tile, max(r-x,b-y)//2))
+            runner.tile = tile
+            for top in range(y,b,tile):
+                for left in range(x,r,tile):
+                    visit(left,top,min(r,left+tile),min(b,top+tile))
+        y = 0
+        while y < rgb.height:
+            bottom = min(y+tile,rgb.height)
+            x = 0
+            while x < rgb.width:
+                right = min(x+tile,rgb.width)
+                visit(x,y,right,bottom)
+                x = right
+            y = bottom
+        check()
+        rgb = surface.resize(size,Image.Resampling.LANCZOS) if surface.size != size else surface
+        del surface, runner
+    stats["final_tile"] = tile
+    rgb.putalpha(source.getchannel("A").resize(target, Image.Resampling.LANCZOS))
+    return rgb, stats
+
+
 def enhance(source, factor, restore, *, device="cuda", check=lambda: None):
     if __package__:
         from . import creator_inference as engine
@@ -343,8 +441,8 @@ class Store:
         require(len(data) <= limit)
         return data
 
-    def save_image(self, image):
-        require(min(image.size) >= 16 and max(image.size) <= 4096)
+    def save_image(self, image, *, master=False):
+        require(min(image.size) >= 16 and max(image.size) <= (8192 if master else 4096))
         raw = png(image)
         digest = hashlib.sha256(raw).hexdigest()
         self.store_png(digest, raw, image)
@@ -352,7 +450,14 @@ class Store:
 
     def store_png(self, digest, raw, image):
         self.write(digest+".png", raw)
-        thumb = image.copy()
+        if max(image.size)>4096:
+            # Store a bounded review copy only. The original remains the asset ID.
+            preview=image.copy()
+            preview.thumbnail((1536,1536))
+            self.write(digest+".preview.png", png(preview))
+            thumb=preview
+        else:
+            thumb = image.copy()
         thumb.thumbnail((240, 240))
         self.write(digest+".thumb.png", png(thumb))
 
@@ -435,6 +540,12 @@ class Store:
         if operation in ("inpaint", "expand"):
             body["mask"] = key(data.get("mask"), 64)
         if operation == "enhance":
+            if "edge" in data:
+                require("photo" in self.features and "factor" not in data and type(data.get("restore")) is bool,
+                        "The selected enhancement method is unavailable.")
+                edge=scalar(data["edge"],16,8192 if "ultra" in self.features else 4096,integer=True)
+                intensity=scalar(data.get("intensity",45),1,100,integer=True)
+                return dict(body, edge=edge, intensity=intensity, restore=data["restore"])
             require(type(data.get("restore")) is bool and type(data.get("factor")) is int and data["factor"] in (1,2,4))
             require(data["restore"] or data["factor"] > 1)
             return dict(body, factor=data["factor"], restore=data["restore"])
@@ -442,8 +553,12 @@ class Store:
         require(model in self.models and model in PINS, "This model is unavailable on this rental.")
         prompt = string(data.get("prompt"), 2000).strip()
         require(prompt, "Describe the image or change first.")
-        w, h, _ = self.runtime.creator_capabilities.dimensions(model, data)
-        require(w*h <= 1024**2, "Use a canvas of at most 1,048,576 pixels.")
+        dims = (data.get("width"),data.get("height"))
+        if model==FLUX and operation=="generate" and "large" in self.features and dims in NATIVE_KLEIN:
+            w,h=(scalar(n,1024,2048,integer=True) for n in dims)
+        else:
+            w, h, _ = self.runtime.creator_capabilities.dimensions(model, data)
+            require(w*h <= 1024**2, "Use up to 1,048,576 pixels for this model and operation.")
         if operation in ("expand", "inpaint"):
             require(model == SDXL, "Masked editing needs SDXL.")
             if operation == "inpaint":
@@ -561,6 +676,12 @@ class Store:
         if job.get("cancel"):
             raise InterruptedError
         if op == "enhance":
+            edge=s.get("edge")
+            if edge is not None:
+                target=neural_size(source.size,edge)
+                require(edge>max(source.size) or s["restore"], "Choose a larger size or reduce noise.")
+                require(shutil.disk_usage(self.root).free > target[0]*target[1]*12+2**26,
+                        "Free space for the enhanced file and its temporary copy.")
             self.unload(job)
             job["state"] = "enhancing"
             # One isolated process releases CUDA allocations on completion or cancellation.
@@ -568,21 +689,31 @@ class Store:
                 stage = Path(tmp)
                 (stage/"source.png").write_bytes(png(source))
                 with subprocess.Popen([sys.executable, "-I", str(Path(__file__).resolve()), tmp,
-                                       str(s["factor"]), str(int(s["restore"]))], stdout=subprocess.DEVNULL,
+                                       str(s.get("factor",0)),str(int(s["restore"])),str(edge or 0),
+                                       str(s.get("intensity",100))], stdout=subprocess.PIPE,
                                       stderr=subprocess.DEVNULL) as child:
+                    os.set_blocking(child.stdout.fileno(),False)
                     try:
                         end = time.monotonic()+180
                         while child.poll() is None:
                             if job.get("cancel"):
                                 raise InterruptedError
                             require(time.monotonic() < end, "Enhancement timed out.")
+                            # Only the trusted child writes a byte per measured percentage.
+                            values=child.stdout.read(1024)
+                            if values and values[-1]<=100:
+                                job["inference_percent"]=values[-1]
                             time.sleep(.2)
                     finally:
                         if child.poll() is None:
                             child.kill()
                 require(child.returncode == 0, "Enhancement failed. Try a smaller image.")
                 with media.open_owned(stage, "result.png") as f:
-                    return self.save_image(decode(f.read(MAX_ASSET+1)))
+                    master=bool(edge and edge>4096)
+                    output=decode(f.read((MAX_MASTER if master else MAX_ASSET)+1),master=master)
+                    require(output.size == (target if edge else tuple(n*s["factor"] for n in source.size)),
+                            "The enhancement output dimensions changed.")
+                    return self.save_image(output,master=master)
         model = s["model"]
         if self.resident != model:
             self.unload(job)
@@ -621,7 +752,18 @@ class Store:
                     params["image_name"] = stage(patch)
                 else:
                     params["image_name"] = stage(source.convert("RGB"))
-            _, graph = app._comfy_workflow(params)
+            if s["width"]*s["height"]>1024**2:
+                require("large" in self.features and op=="generate" and model==FLUX and
+                        (s["width"],s["height"]) in NATIVE_KLEIN)
+                # Reuse the reviewed fixed graph, including its exact model files.
+                # Set the latent AND scheduler inputs before sampling. No post-resize.
+                _,graph=app._comfy_workflow(dict(params,width=1024,height=1024))
+                for node in ("66","62"):
+                    graph[node]["inputs"].update(width=s["width"],height=s["height"])
+                graph["65"]["class_type"]="VAEDecodeTiled"
+                graph["65"]["inputs"].update(tile_size=512,overlap=64,temporal_size=64,temporal_overlap=8)
+            else:
+                _,graph=app._comfy_workflow(params)
             if mask:
                 inverse = engine_mask.copy()
                 inverse.putalpha(engine_mask.getchannel("A").point(lambda x: 255-x))
@@ -682,7 +824,7 @@ class Store:
             for digest in sorted(validate_project(doc)):
                 with media.open_owned(self.root, digest+".png") as source:
                     size = os.fstat(source.fileno()).st_size
-                    scalar(size, 1, MAX_ASSET, integer=True)
+                    scalar(size, 1, MAX_MASTER, integer=True)
                     files.append([digest, size])
             total = sum(size for _, size in files)
             manifest = encode(dict(kind="image-v1", project=doc, files=files))
@@ -747,14 +889,18 @@ class Store:
         files = content["files"]
         require(isinstance(files, list) and all(isinstance(item, list) and len(item)==2 for item in files)
                 and [item[0] for item in files] == refs)
-        size = sum(scalar(n, 1, MAX_ASSET, integer=True) for _, n in files)
+        masters={a["src"]: (a["width"],a["height"]) for a in content["project"]["assets"]
+                 if max(a["width"],a["height"])>4096}
+        size = sum(scalar(n, 1, MAX_MASTER if digest in masters else MAX_ASSET, integer=True) for digest,n in files)
         require(size <= portable.LIMIT and stream.tell()+size == os.fstat(stream.fileno()).st_size)
         if restore:
             require(shutil.disk_usage(self.root).free > size+2**26, "Free space before importing.")
         for digest, n in files:
             raw = stream.read(n)
             require(len(raw) == n and hashlib.sha256(raw).hexdigest() == digest)
-            image = decode(raw)
+            image = decode(raw,master=digest in masters)
+            if digest in masters:
+                require(image.size==masters[digest], "Invalid master dimensions.")
             if restore:
                 self.store_png(digest, raw, image)
         return content["project"]
@@ -770,7 +916,7 @@ class Store:
             with os.fdopen(fd, "wb") as target:
                 with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_STORED) as archive:
                     for idx, digest in enumerate(images):
-                        raw = self.read(key(digest, 64)+".png", MAX_ASSET)
+                        raw = self.read(key(digest, 64)+".png", MAX_MASTER)
                         require(hashlib.sha256(raw).hexdigest() == digest)
                         total += len(raw)
                         require(total <= portable.LIMIT, "Select a smaller batch.")
@@ -787,11 +933,11 @@ class Store:
             return handler._json(200, self.snapshot())
         if route.startswith("projects/"):
             return handler._json(200, self.project(route[9:]))
-        match = re.fullmatch(r"(media|thumb)/([a-f0-9]{64})", route)
+        match = re.fullmatch(r"(media|thumb|preview)/([a-f0-9]{64})", route)
         if match:
-            name = match[2]+(".png" if match[1]=="media" else ".thumb.png")
+            name = match[2]+{"media":".png","thumb":".thumb.png","preview":".preview.png"}[match[1]]
             with media.open_owned(self.root, name) as stream:
-                require(os.fstat(stream.fileno()).st_size <= MAX_ASSET)
+                require(os.fstat(stream.fileno()).st_size <= (MAX_MASTER if match[1]=="media" else MAX_ASSET))
                 return handler._serve_stream(stream, name)
         raise FileNotFoundError
 
@@ -826,6 +972,13 @@ class Store:
 if __name__ == "__main__":
     root = Path(sys.argv[1])
     with media.open_owned(root, "source.png") as stream:
-        result, _ = enhance(decode(stream.read(MAX_ASSET+1)), int(sys.argv[2]), bool(int(sys.argv[3])))
+        source=decode(stream.read(MAX_ASSET+1))
+        restore=bool(int(sys.argv[3]))
+        if len(sys.argv)>4 and int(sys.argv[4]):
+            def report(done,total):
+                os.write(1,bytes([done*100//total]))
+            result,_=tiled_enhance(source,int(sys.argv[4]),restore,int(sys.argv[5]),progress=report)
+        else:
+            result,_=enhance(source,int(sys.argv[2]),restore)
     with (root/"result.png").open("xb") as stream:
         stream.write(png(result))

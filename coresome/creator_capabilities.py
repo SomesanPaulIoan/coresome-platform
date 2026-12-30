@@ -570,7 +570,12 @@ def image_contract(config, user_id, host, model, count, contract):
             or contract.get("gpu_model") not in policy.get("devices", [])
             or contract.get("cache_revisions") != {"flux2-klein-4b-fp8": IMAGE_PINS["flux2-klein-4b-fp8"]}):
         return contract
-    features = [s for s in ("inpaint", "remove", "expand", "enhance") if s in policy.get("features", [])]
+    features = [s for s in ("inpaint", "remove", "expand", "enhance", "large", "photo", "ultra") if s in policy.get("features", [])]
+    # The first installed Rig 1 helper has a separate, smaller operation set.
+    if host!="rig3" and "large" in features:
+        features.remove("large")
+    if host!="rig3" or "enhance" not in features or "photo" not in features:
+        features=[s for s in features if s not in ("photo","ultra")]
     portable = config.get("creator_portability") or {}
     if portable.get("enabled") is True and policy.get("signed_projects") is True:
         features.append("portable")
@@ -589,5 +594,5 @@ def image_runtime_config(host, spec):
         return {}
     return {"image_studio": IMAGE_RELEASE, "image_models": ["flux2-klein-4b", "sdxl-base-1.0"],
             "image_device": contract["gpu_model"],
-            "image_features": [s for s in ("inpaint", "remove", "expand", "enhance", "portable")
-                               if s in contract.get("image_features", [])]}
+            "image_features": [s for s in ("inpaint", "remove", "expand", "enhance", "large", "photo", "ultra", "portable")
+                               if s in contract.get("image_features", []) and (host=="rig3" or s not in ("large","photo","ultra"))]}

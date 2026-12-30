@@ -53,6 +53,8 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   const url=(src,thumb=false)=>base+"/proxy"+api+(thumb?"thumb/":"media/")+src;
   const feature=id=>meta.image_studio.features.includes(id);
+  const master=a=>a&&Math.max(a.width,a.height)>4096;
+  const pixels=(w,h)=>w+" × "+h+" px · "+(w*h/1e6).toFixed(2)+" MP";
   const imageCache=new Map();
   function image(src){
     if(!/^[a-f0-9]{64}$/.test(src))throw new Error("Missing image reference.");
@@ -151,6 +153,10 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
   stage.setAttribute("aria-label","Canvas. Drag layers to position them or use arrow keys.");
   const plane=el("div",stage,undefined,"plane"), before=el("canvas",plane), after=el("canvas",plane),
     overlay=el("canvas",plane),grid=el("div",plane,undefined,"grid"),divider=el("div",plane,undefined,"divider");
+  const proof=document.createElement("img");
+  proof.alt="Enhanced original";proof.className="proof";proof.draggable=false;proof.hidden=true;
+  proof.onerror=()=>notify("Preview unavailable. Download the original PNG from Assets.",true);
+  plane.insertBefore(proof,overlay);
   grid.hidden=true;
   const empty=el("div",stage,undefined,"empty");
   el("div",empty,"✧","star");el("h2",empty,"Create. Edit. Imagine.");
@@ -199,8 +205,8 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     doc=entry.doc;selected=entry.selected;title.value=doc.title;changed();
     await loadMask();panel(tool);draw();film();
   }
-  function reset(){fit=true;panX=panY=0;position();}
-  function magnify(ratio){fit=false;zoom=clamp(zoom*ratio,.04,10);position();}
+  function reset(){const changed=!fit;fit=true;panX=panY=0;if(changed)draw();else position();}
+  function magnify(ratio){const changed=fit;fit=false;zoom=clamp(zoom*ratio,.04,10);if(changed)draw();else position();}
   function endPreview(){
     if(!preview)return;
     preview=null;comparison=null;view="After";draw();
@@ -213,12 +219,14 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     plane.style.width=w*zoom+"px";plane.style.height=h*zoom+"px";
     plane.style.transform="translate(calc(-50% + "+panX+"px),calc(-50% + "+panY+"px))";
     plane.classList.toggle("side",side);
-    before.hidden=view==="After";after.hidden=view==="Before";
+    before.hidden=view==="After";after.hidden=view==="Before"||master(preview);
+    proof.hidden=!master(preview)||view==="Before";
     after.style.clipPath=view==="Split"?"inset(0 0 0 "+split+"%)":"";
+    proof.style.clipPath=after.style.clipPath;
     divider.hidden=range.hidden=view!=="Split";divider.style.left=split+"%";
     overlay.hidden=!["Retouch","Background"].includes(tool)||view!=="After";
     dimensions.textContent=(view!=="After"&&original?"Before "+original.naturalWidth+" × "+original.naturalHeight+"   /   ":"")+
-      visible.width+" × "+visible.height+" px"+(preview?" · Preview":"");
+      pixels(visible.width,visible.height)+(preview?" · Preview":"");
   }
   function draw(){
     const stamp=++paintSeq;
@@ -229,6 +237,20 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     position();
     requestAnimationFrame(()=>action(async()=>{
       if(stamp!==paintSeq)return;
+      if(master(preview)){
+        // Keep the 8K original out of the layer renderer. Load it directly only
+        // during full-resolution inspection, with one shared pan and zoom.
+        const href=fit?base+"/proxy"+api+"preview/"+preview.src:url(preview.src);
+        if(proof.getAttribute("src")!==href)proof.src=href;
+        if(view!=="After"&&(comparison||doc.original)){
+          const src=await image(comparison||doc.original);
+          if(stamp!==paintSeq)return;
+          original=src;before.width=src.width;before.height=src.height;
+          before.getContext("2d").drawImage(src,0,0);
+        }
+        position();return;
+      }
+      proof.removeAttribute("src");
       const snapshot=preview?{width:preview.width,height:preview.height,
         layers:[layer("image",preview.name,preview.width,preview.height,{src:preview.src})]}:copy(doc);
       const c=await render(snapshot,image,{scale:fit?Math.min(1,1536/Math.max(snapshot.width,snapshot.height)):1,stale:()=>stamp!==paintSeq});
@@ -266,6 +288,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     if(project===doc)edit(()=>doc.mask=result.src,false);
   }
   function addImage(a,replace=false,below=false){
+    if(master(a))throw new Error("Open this full-size output in Compare. Edit its source and enhance again to make changes.");
     const l=layer("image",a.name,a.width,a.height,{src:a.src});
     if(replace||!doc.layers.length){
       doc.layers=[];doc.width=a.width;doc.height=a.height;doc.original=a.parent||a.src;
@@ -322,7 +345,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     const [x,y]=coordinates(e);stage.setPointerCapture(e.pointerId);
     drag={x,y,px:e.clientX,py:e.clientY,kind:"pan",panX,panY};
     if(e.target===divider){drag.kind="split";return;}
-    if(space||canvasMode==="Pan"||view!=="After")return;
+    if(space||preview||canvasMode==="Pan"||view!=="After")return;
     if(["Retouch","Background"].includes(tool)){
       drag.kind="mask";drag.last=[x,y];
       if(brush==="Rectangle")drag.base=mask.getContext("2d").getImageData(0,0,mask.width,mask.height);
@@ -379,6 +402,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
       pick(parent,"Model",s.model,meta.models.map(m=>[m.id,m.name+(m.state==="ready"?"":" · unavailable")]),
         v=>{s.model=v;changed();panel(tool);});
     }else el("strong",parent,"SDXL Base 1.0 · masked editing");
+    const large=feature("large")&&model===flux&&operation==="generate";
     const modelRow=meta.models.find(m=>m.id===model);
     hint(parent,!modelRow||modelRow.state!=="ready"?"Unavailable here. Choose a mounted model.":
       (model===flux?"Fast concepts and instruction edits · FP8 · 4 steps":"Photographs and composition control · SDXL")+
@@ -389,6 +413,15 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     field(parent,operation==="generate"?"Prompt":"Describe your change",s.prompt,v=>{s.prompt=v;changed();},
       {area:true,live:true,maxLength:2000,placeholder:operation==="generate"?"Describe a subject, setting and light…":"What should change?"});
     if(!masked){
+      if(large&&s.width===s.height){
+        const sizes={"Fast":768,"Balanced":1024,"High Quality":1536,"Maximum Quality":2048};
+        const name=Object.keys(sizes).find(k=>sizes[k]===s.width)||"Custom";
+        pick(parent,"Quality",name,[...Object.keys(sizes),...(name==="Custom"?[name]:[])],v=>{
+          if(!sizes[v])return;
+          s.width=s.height=sizes[v];s.ratio="1:1";changed();panel(tool);
+        });
+        hint(parent,"Four sampling steps at each native size. Large canvases can alter the composition.");
+      }
       const shape=row(parent);
       pick(shape,"Aspect ratio",s.ratio,[...Object.keys(shapes),"Custom"],v=>{
         s.ratio=v;if(shapes[v])[s.width,s.height]=shapes[v];changed();panel(tool);
@@ -398,14 +431,15 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
         const dims=row(parent);
         for(const [k,name] of [["width","Width"],["height","Height"]])number(dims,name,s[k],v=>{s[k]=v;changed();panel(tool);},512,1536,64);
       }
-      if(model===xl)pick(parent,"Quality",s.quality,["Fast","Balanced","Maximum Quality","Custom"],v=>{
-        s.quality=v;s.steps=({"Fast":12,"Balanced":25,"Maximum Quality":40})[v]||s.steps;changed();panel(tool);
+      if(model===xl)pick(parent,"Quality",s.quality,["Fast","Balanced","High Quality","Maximum Quality","Custom"],v=>{
+        s.quality=v;s.steps=({"Fast":12,"Balanced":25,"High Quality":32,"Maximum Quality":40})[v]||s.steps;changed();panel(tool);
       });
       if(operation==="edit"&&model===xl){
         slider(parent,"Strength",Math.round(s.strength*100),10,100,v=>{s.strength=v/100;changed();});
         button(parent,"Preserve composition",()=>{s.strength=.32;changed();panel(tool);});
       }
     }
+    if(!masked&&model===xl)hint(parent,s.steps+" steps · Euler · normal schedule. More steps take longer and may change details.");
     const advanced=el("details",parent);el("summary",advanced,"Advanced settings");
     field(advanced,"Seed",s.seed,v=>{s.seed=v;changed();},{placeholder:"Random",maxLength:10});
     if(model===xl){
@@ -419,7 +453,18 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     const go=button(parent,label+" · "+(masked?doc.width:s.width)+" × "+(masked?doc.height:s.height),
       b=>submit(operation,b),"primary wide");
     go.disabled=modelRow?.state!=="ready"||(operation!=="generate"&&!doc.layers.length);
-    if(!masked)hint(parent,"512–1536 px in steps of 64, up to 1,048,576 pixels. Jobs run one at a time.");
+    if(!masked){
+      hint(parent,large?"Standard sizes plus 1536 × 1024, 1024 × 1536 and larger square presets. Jobs run one at a time.":
+        "512–1536 px in steps of 64, up to 1,048,576 pixels. Jobs run one at a time.");
+      const prior=savedJobs.filter(j=>j.state==="complete"&&j.settings.model===model&&j.settings.operation===operation&&
+        j.settings.steps===(model===flux?4:s.steps)&&j.settings.width===s.width&&j.settings.height===s.height)
+        .map(j=>j.finished-j.started).sort((a,b)=>a-b);
+      if(prior.length>=3){
+        const sec=prior[Math.floor(prior.length/2)];
+        hint(parent,"Recent median "+sec.toFixed(1)+" s per image"+(rate!=null?
+          " · $"+(rate*sec/3600).toFixed(5)+" processing equivalent":"")+". A model change can take longer.");
+      }
+    }
     if(operation==="inpaint"&&feature("remove"))button(parent,"Remove object",b=>submit(operation,b,
       "Seamless natural continuation of the surrounding background, matching light and surface, empty space",{remove:true}));
   }
@@ -430,7 +475,9 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     const w=masked?doc.width:s.width,h=masked?doc.height:s.height;
     if(operation!=="enhance"){
       if(!(prompt||s.prompt).trim())throw new Error("Write a prompt first.");
-      if(!Number.isInteger(w)||!Number.isInteger(h)||w%64||h%64||Math.max(w,h)>1536||Math.min(w,h)<512||w*h>1024**2)
+      const extended=feature("large")&&model===flux&&operation==="generate"&&
+        ["1536x1536","1536x1024","1024x1536","2048x2048"].includes(w+"x"+h);
+      if(!extended&&(!Number.isInteger(w)||!Number.isInteger(h)||w%64||h%64||Math.max(w,h)>1536||Math.min(w,h)<512||w*h>1024**2))
         throw new Error("Choose dimensions aligned to 64 pixels within the model limits.");
       if(s.seed!==""&&(!/^\d+$/.test(s.seed)||Number(s.seed)>4294967295))throw new Error("Enter a seed from 0 to 4294967295.");
     }
@@ -483,7 +530,13 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
   }
   function jobPanel(parent){
     if(!savedJobs.length)hint(parent,"No images queued for this project.");
-    if(preview)button(parent,"End preview",()=>{endPreview();panel(tool);});
+    if(preview){
+      hint(parent,pixels(preview.width,preview.height));
+      const inspect=row(parent);
+      for(const level of [1,2,4])button(inspect,level*100+"%",()=>{fit=false;zoom=level;draw();});
+      button(parent,"Download full PNG",()=>download(url(preview.src),preview.name+".png"));
+      button(parent,"End preview",()=>{endPreview();panel(tool);});
+    }
     for(const job of savedJobs.slice().reverse()){
       const s=job.settings, r=el("div",parent,undefined,"job");
       el("strong",r,(s.model?modelName(s.model):"Coresome Detail / Noise")+" · "+job.state);
@@ -491,11 +544,16 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
       if(Number.isFinite(seconds))hint(r,seconds.toFixed(1)+" s"+(rate!=null?" · $"+(rate*seconds/3600).toFixed(5)+" processing equivalent":""));
       hint(r,job.error||s.prompt||s.operation);
       if(job.warning)hint(r,job.warning);
+      if(job.state==="enhancing"&&Number.isInteger(job.inference_percent))
+        hint(r,job.inference_percent===100?"Encoding output…":"Neural inference · "+job.inference_percent+"%");
+      if(job.output)hint(r,pixels(job.output.width,job.output.height));
       if(job.output){
         const a=doc.assets.find(a=>a.job===job.id);
         const thumb=el("img",r);thumb.src=url(job.output.src,true);thumb.alt=s.operation+" preview";thumb.loading="lazy";
         if(a){
-          const actions=row(r);button(actions,"Use result",()=>applyResult(a));
+          const actions=row(r);
+          if(!master(a))button(actions,"Use result",()=>applyResult(a));
+          else button(actions,"Full PNG",()=>download(url(a.src),a.name+".png"));
           button(actions,"Compare",()=>{preview=a;comparison=a.source||doc.original;view="Split";reset();draw();panel(tool);});
           button(actions,"Discard",()=>edit(()=>{doc.assets=doc.assets.filter(v=>v.job!==job.id);film();}));
         }
@@ -514,12 +572,12 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
       savedJobs=data.jobs.filter(j=>j.settings.project===doc.id);
       const active=savedJobs.filter(j=>!["complete","cancelled","failed"].includes(j.state));
       queueBtn.textContent="Queue"+(active.length?" · "+active.length:"");
-      const stamp=JSON.stringify(savedJobs.map(j=>[j.id,j.state]));
+      const stamp=JSON.stringify(savedJobs.map(j=>[j.id,j.state,j.inference_percent]));
       for(const j of savedJobs){
         if(!j.output||(doc.seen||[]).includes(j.id))continue;
         if(doc.assets.length>=256)throw new Error("Project full. Make room for the completed images.");
         const s=j.settings,a={...j.output,job:j.id,name:(s.model?modelName(s.model):"Enhanced")+" "+(doc.assets.length+1),
-          settings:s,parent:s.source,source:s.source,mask:s.mask,created:j.finished*1000};
+          settings:s,seconds:j.finished-j.started,parent:s.source,source:s.source,mask:s.mask,created:j.finished*1000};
         doc.seen=[...(doc.seen||[]).slice(-127),j.id];doc.assets.push(a);
         if(!doc.layers.length){addImage(a,true);draw();}
         changed();film();notify("Image ready · open Queue to review");
@@ -528,7 +586,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
         queueStamp=stamp;
         if(tool==="Queue")panel(tool);
         if(active.length)notify((active[0].settings.model?modelName(active[0].settings.model):"Enhancement")+" · "+
-            active[0].state+" · "+active.length+" remaining");
+            active[0].state+(active[0].inference_percent!=null?" · inference "+active[0].inference_percent+"%":"")+" · "+active.length+" remaining");
         else if(savedJobs.at(-1)?.error)notify(savedJobs.at(-1).error,true);
       }
     }finally{polling=false;}
@@ -612,7 +670,60 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
   }
   function enhancePanel(p){
     const l=current();
-    if(feature("enhance")){
+    if(feature("enhance")&&feature("photo")&&doc.layers.length){
+      const large=Math.max(doc.width,doc.height),square=doc.width===doc.height;
+      const limit=Math.min(feature("ultra")?8192:4096,large*8);
+      el("strong",p,"Neural enlargement");
+      hint(p,"Source · "+pixels(doc.width,doc.height));
+      if(large<=2048){
+        const settings={edge:large*2,restore:false,intensity:45};
+        const choices=[["2","2×"],["4","4×"],["1","Original size"],
+          ["1920","HD"],[square?"2048":"2560","2K"],[square?"4096":"3840","4K"],
+          [square?"8192":"7680","8K"]].filter(([k])=>Number(k)<=4?large*Number(k)<=limit:Number(k)>large&&Number(k)<=limit);
+        const method=pick(p,"Method","Preserve",["Preserve","Detail"],v=>{
+          settings.intensity=v==="Preserve"?45:100;
+          amount.value=settings.intensity;amount.dispatchEvent(new Event("input"));update();
+        });
+        const amount=slider(p,"Strength",45,1,100,v=>{settings.intensity=v;update();},true);
+        hint(p,"Preserve blends in less neural detail. Detail can accentuate grain, skin texture and text edges.");
+        const shape=pick(p,"AI scale","2",[...choices,["custom","Custom long edge"]],v=>{
+          custom.parentElement.hidden=v!=="custom";
+          settings.edge=v==="custom"?Number(custom.value):Number(v)<=4?large*Number(v):Number(v);
+          update();
+        });
+        const custom=number(p,"Long edge in pixels",settings.edge,v=>{settings.edge=Math.round(v);update();},large,limit);
+        custom.parentElement.hidden=true;
+        field(p,"Reduce mild noise",false,v=>{settings.restore=v;update();},{type:"checkbox"});
+        const size=el("strong",p),time=el("p",p,"","hint");
+        const go=button(p,"Enhance composition",b=>submit("enhance",b,null,settings),"primary wide");
+        function update(){
+          const w=Math.round(doc.width*settings.edge/large),h=Math.round(doc.height*settings.edge/large);
+          size.textContent="Output · "+pixels(w,h);
+          go.disabled=settings.edge===large&&!settings.restore;
+          const previous=savedJobs.filter(j=>j.state==="complete"&&j.settings.operation==="enhance"&&
+            j.settings.edge===settings.edge&&j.settings.restore===settings.restore&&j.settings.intensity===settings.intensity&&
+            j.settings.source===current()?.src).map(j=>j.finished-j.started).sort((a,b)=>a-b);
+          const seconds=previous[Math.floor(previous.length/2)];
+          time.textContent=go.disabled?"Select noise reduction for original size.":settings.edge>4096?
+            "Review at full size in Queue. Download the original PNG or save the project. Layers remain at source size.":
+            "The original stays in Assets.";
+          if(previous.length>=2)time.textContent+=" Recent median "+seconds.toFixed(1)+" s"+
+            (rate!=null?" · $"+(rate*seconds/3600).toFixed(5)+" processing equivalent":"")+".";
+        }
+        update();
+        if(doc.width*doc.height<=1024**2&&Math.min(doc.width,doc.height)>=512&&
+           !(doc.width%64||doc.height%64)&&Math.max(doc.width,doc.height)<=1536&&
+           meta.models.some(m=>m.id===xl&&m.state==="ready")){
+          const creative=el("details",p);el("summary",creative,"Creative refinement");
+          hint(creative,"SDXL can invent texture, faces or lettering. Review this separate variation before enlarging it.");
+          button(creative,"Set up SDXL variation",()=>{
+            Object.assign(doc.settings,{model:xl,width:doc.width,height:doc.height,steps:25,strength:.22,
+              ratio:"Custom",quality:"Balanced",count:1,variations:"",prompt:"Preserve the composition and lighting. Refine fine surface textures."});
+            changed();panel("Edit with AI");
+          });
+        }
+      }else hint(p,"Open the source image up to 2048 px per side for another enhancement.");
+    }else if(feature("enhance")){
       const options={factor:2,restore:false};
       pick(p,"AI scale","2",[["1","Original size"],["2","2× Detail"],["4","4× Detail"]],v=>options.factor=Number(v));
       field(p,"Reduce mild noise",false,v=>options.restore=v,{type:"checkbox"});
@@ -704,6 +815,13 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
       hint(details,a.width+" × "+a.height+(a.settings?.model?" · "+modelName(a.settings.model)+" · seed "+a.settings.seed+" · "+a.settings.steps+" steps":""));
       if(a.settings?.prompt)hint(details,a.settings.prompt);
       const opts=row(details);
+      if(master(a)){
+        hint(details,"Full-size neural output. Adjust the source composition to make a new version.");
+        button(opts,"Inspect",()=>{preview=a;comparison=a.source||doc.original;view="Split";reset();draw();panel("Queue");});
+        button(opts,"Download full PNG",()=>download(url(a.src),a.name+".png"));
+        button(opts,a.favorite?"Unfavorite":"Favorite",()=>edit(()=>a.favorite=!a.favorite));
+        return;
+      }
       button(opts,"Open",()=>{edit(()=>addImage(a,true));panel("Layers");});
       button(opts,"As layer",()=>{edit(()=>addImage(a));panel("Layers");});
       button(opts,"As backdrop",()=>{edit(()=>addImage(a,false,true));panel("Layers");});
@@ -724,7 +842,9 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     const size=number(batch,"Maximum long edge",1024,()=>{},16,4096);
     let cancel=false;
     const run=async kind=>{
-      const sources=chosen();if(!sources.length||sources.length>12)throw new Error("Select 1–12 images.");
+      const sources=chosen();
+      if(sources.some(master))throw new Error("Use source images for processing. Full-size outputs can be downloaded as a ZIP.");
+      if(!sources.length||sources.length>12)throw new Error("Select 1–12 images.");
       cancel=false;
       for(const [index,a] of sources.entries()){
         if(cancel)break;
@@ -904,7 +1024,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     if(e.key==="+"||e.key==="=")magnify(1.25);
     if(e.key==="-")magnify(.8);
     const l=current();
-    if(l&&!l.locked&&e.key.startsWith("Arrow")){
+    if(!preview&&l&&!l.locked&&e.key.startsWith("Arrow")){
       e.preventDefault();const step=e.shiftKey?10:1;
       edit(()=>{l.x+=step*((e.key==="ArrowRight")-(e.key==="ArrowLeft"));l.y+=step*((e.key==="ArrowDown")-(e.key==="ArrowUp"));});
     }

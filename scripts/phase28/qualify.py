@@ -38,7 +38,18 @@ def exercise(args, bridge, tmp):
     h,boards = inventory()
     storage=h["storage"]
     assert h["status"]=="ONLINE" and h["operator_state"]=="NORMAL" and h["scheduling_enabled"]
-    assert all(g["state"]=="MINING" and not g.get("instance_id") and not g.get("orphaned_local_claim") for g in boards)
+    def inspection_holds(devices):
+        # A board fenced for physical inspection stays untouched. A change to
+        # its identity, isolation state, cap or claim is a reconciliation error.
+        return {g["uuid"]:g["thermal"]["cap"] for g in devices
+                if g["state"]=="AVAILABLE" and (g.get("thermal") or {}).get("blocked") is True
+                and g["thermal"].get("isolate") is True and g["thermal"].get("status")=="inspection"}
+    held=inspection_holds(boards)
+    def reconciled(devices):
+        return inspection_holds(devices)==held and all(
+            (g["state"]=="MINING" or g["uuid"] in held)
+            and not g.get("instance_id") and not g.get("orphaned_local_claim") for g in devices)
+    assert reconciled(boards) and len(held)<=1
     assert storage["cpu_policy_version"]==2 and storage["included_workspace_gib_per_gpu"]>=5
     current = {e["cache_id"]:e["revision"] for e in h["model_cache"]["entries"] if e["state"]=="ready"}
     assert pins.items() <= current.items()
@@ -48,7 +59,8 @@ def exercise(args, bridge, tmp):
     uid=selected["uuid"]
     before=host_snapshot(rig,AUDIT)
     unaffected={k:v for k,v in before["miners"].items() if k!=miner_name(uid)}
-    assert len(unaffected)==len(boards)-1
+    assert uid not in held and set(before["miners"])=={miner_name(g["uuid"]) for g in boards if g["uuid"] not in held}
+    assert len(unaffected)==len(boards)-len(held)-1
     previous=[r for r in api("usage")["intervals"] if r["name"].startswith("image28-")]
     assert not any(r["stopped_at"] is None for r in previous)
     assert sum(float(r["billable_seconds"]) for r in previous)+900 <= 7200
@@ -72,11 +84,22 @@ def exercise(args, bridge, tmp):
     helpers={p.name:p.read_text() for p in (ROOT/"coresome").glob("creator_*.py")}
     for name in ("application_server.py","image_studio.py"):
         helpers[name]=(ROOT/"coresome"/name).read_text()
-    script=f"expected={uid!r}\nmodels={models!r}\nhelpers={helpers!r}\n"+Path(__file__).with_name("probe.py").read_text()
+    probe=Path(__file__).with_name("quality_probe.py" if args.quality else "probe.py")
+    corpus=json.loads(probe.with_name("corpus.json").read_text())
+    archive=""
+    if args.quality in ("enhance","matrix"):
+        raw=args.source.read_bytes()
+        assert hashlib.sha256(raw).hexdigest()=="82cae86c1b10302ceca31350fa758a71084245a23c81fad26d7f83bd72087fc4"
+        archive=base64.b64encode(raw).decode()
+    if args.quality=="corpus":
+        assert models[0]==studio.FLUX
+    script=(f"expected={uid!r}\nmodels={models!r}\nhelpers={helpers!r}\n"
+            f"mode={args.quality!r}\ncorpus={corpus!r}\narchive={archive!r}\n"+probe.read_text())
     compile(script,"probe","exec")
     report=dict(rig=rig,gpu=gpu,cores=cpu,ram_gib=ram,ssd_gib=disk,registry_digest=digest,local_image=image_id,
-                caches=pins,probe_sha256=hashlib.sha256(Path(__file__).with_name("probe.py").read_bytes()).hexdigest(),
+                caches=pins,probe_sha256=hashlib.sha256(probe.read_bytes()).hexdigest(),
                 helper_sha256=hashlib.sha256(helpers["image_studio.py"].encode()).hexdigest())
+    report.update(isolated_siblings=len(held),device_alias=hashlib.sha256(uid.encode()).hexdigest()[:16])
     def save():
         (args.output/"report.json").write_text(json.dumps(report,indent=2)+"\n")
     save()
@@ -107,6 +130,10 @@ def exercise(args, bridge, tmp):
                 raw=base64.b64decode(images[row["label"]],validate=True)
                 assert hashlib.sha256(raw).hexdigest()==row["sha256"]
                 (args.output/(row["label"]+".png")).write_bytes(raw)
+                if row.get("overview_sha256"):
+                    raw=base64.b64decode(images[row["label"]+"-overview"],validate=True)
+                    assert hashlib.sha256(raw).hexdigest()==row["overview_sha256"]
+                    (args.output/(row["label"]+"-overview.png")).write_bytes(raw)
         print("Completed",len(images),"images",flush=True)
     finally:
         if api(path)["status"]!="TERMINATED":
@@ -115,8 +142,7 @@ def exercise(args, bridge, tmp):
         assert closed["storage_state"]=="RELEASED"
         def restored():
             host,devices=inventory()
-            return all(g["state"]=="MINING" and not g.get("instance_id") and not g.get("orphaned_local_claim")
-                       for g in devices)
+            return reconciled(devices)
         wait_for(restored,timeout=180,interval=4,label="Mining recovery")
         after=host_snapshot(rig,AUDIT)
         assert unaffected.items()<=after["miners"].items() and set(before["miners"])==set(after["miners"])
@@ -134,6 +160,8 @@ if __name__=="__main__":
     parser.add_argument("profile",choices=CASES)
     parser.add_argument("output",type=Path)
     parser.add_argument("--attended-internal-trial",action="store_true",required=True)
+    parser.add_argument("--quality",choices=("native","enhance","corpus","matrix"))
+    parser.add_argument("--source",type=Path)
     args=parser.parse_args()
     if not __debug__:
         parser.error("Assertions are required")

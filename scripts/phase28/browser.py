@@ -48,7 +48,7 @@ if __name__=="__main__":
     os.environ.update(CORESOME_COMFY_PROFILE="image",CORESOME_APPLICATION_KIND="comfyui",
                       CORESOME_SELECTED_MODEL_ID=app.creator_capabilities.IMAGE_PRIMARY)
     app._application_config=lambda:dict(image_studio=app.creator_capabilities.IMAGE_RELEASE,image_device="Browser QA",
-                                        image_features=["inpaint","expand","enhance"],image_models=[studio.FLUX,studio.SDXL])
+                                        image_features=["inpaint","expand","enhance","photo","ultra","large"],image_models=[studio.FLUX,studio.SDXL])
     app._healthy=lambda:False
     for browser in args.browsers:
         with tempfile.TemporaryDirectory() as work:

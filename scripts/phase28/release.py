@@ -17,16 +17,19 @@ from scripts.phase26_1.release import restart
 from scripts.phase26_4.release import healthy, protected
 from coresome.creator_capabilities import IMAGE_PRIMARY,IMAGE_RELEASE
 
-WEB="refinement-web-8c01dd56fea3"
-GATEWAY="studio-playback-4fde3e92f796"
+WEB="image28-web-e052809f7f57"
+GATEWAY="image28-workspace-e052809f7f57"
 BACK=("commercial/service.py","coresome/creator_capabilities.py")
 FRONT=("gateway/server.py","gateway/static/application.js","gateway/static/image-studio.js",
        "gateway/static/image-render.js","gateway/static/image-studio.css")
 PREVIOUS={
-    BACK[0]:"6083d8cfb0ed614edf8af8477653c769451c47d7b72948974cd0b8c251ed3fcf",
-    BACK[1]:"956628979566a574ef9678ff0f911db4454c5af1ad001fecbe7a0d918525a4aa",
-    FRONT[0]:"0188eb9040cfdd28ab60a6d4ef1ee99e4fe1742f2b4dbf2e96cf270ee312c6f2",
-    FRONT[1]:"d7df1b95b50cfb7185f278268cb4f65b4d34c6dcc9a0c60c04ca5716c6562983",
+    "commercial/service.py":"f069af9438ab16170930bbc59c575c47d4b7f4f35e12ffb942175606049cc0db",
+    "coresome/creator_capabilities.py":"e5938f89253066af0d11656cf35b531d0714c9ed568c6cbee6afbf1c97e32338",
+    "gateway/server.py":"17c90651f31671468bd638dab016036e0a377f8f3c13378719027822c0d28717",
+    "gateway/static/application.js":"30f934b7ec1b5f2f3b2cb58d53f1e8e1bba51e826d3b3ed53f8acdaa8d853495",
+    "gateway/static/image-studio.js":"71a1f79baf6b1c2d49613a54b01adf996a03f1d7ca5079eb54c360b0bdf430b8",
+    "gateway/static/image-render.js":"714ccfbb6f204f1efec35157f142e4cb04352c5e878893e4ec09947ba71dbdcd",
+    "gateway/static/image-studio.css":"568160702be3455b5a3f2aed1f6086401abc5d2b8331a002146f5899ed2bb8f2",
 }
 
 
@@ -79,7 +82,7 @@ def run(revision,action,devices,features):
     initial=action in ("check","deploy")
     if (prev.name,gateway.name)!=((WEB,GATEWAY) if initial else (web,edge)):
         raise RuntimeError("Reconcile the production release first")
-    if initial and digest(prev/"web/dist/index.html")!="60bc7ca1ada2822f895af51b8010bde2a6bc7ee35a9274e8b3dd038b190ee239":
+    if initial and digest(prev/"web/dist/index.html")!="69032c8b9f74358325359f8250f81710ae801999728ecb205e7ce5796429746b":
         raise RuntimeError("The live frontend changed")
     hashes={k:digest(ROOT/k) for k in BACK+FRONT}
     for path,sha in (PREVIOUS if initial else hashes).items():
@@ -89,12 +92,16 @@ def run(revision,action,devices,features):
         raise RuntimeError("License drift")
     old=CONFIG.read_bytes()
     settings=json.loads(old)
-    if initial and "image_studio" in settings:
-        raise RuntimeError("Reconcile the existing policy")
-    if not initial:
-        current=settings.pop("image_studio")
-        if current.get("release")!=IMAGE_RELEASE or set(current.get("temporary",[]))!=set(qa_policy()["allow_account_ids"]):
-            raise RuntimeError("Unexpected policy change")
+    current=settings.pop("image_studio")
+    if (current.get("release")!=IMAGE_RELEASE or set(current.get("temporary",[]))!=set(qa_policy()["allow_account_ids"])
+            or set(current.get("allow_account_ids",[]))!=set(current["temporary"])):
+        raise RuntimeError("Unexpected policy change")
+    if "large" in features and ("5080" not in devices or action=="founder"):
+        raise RuntimeError("Large native canvases are restricted to hardware QA")
+    if "ultra" in features and (action=="founder" or "photo" not in features):
+        raise RuntimeError("8K is restricted to the reviewed QA workflow")
+    if "photo" in features and ("5080" not in devices or "enhance" not in features):
+        raise RuntimeError("The new enhancement runtime requires its own qualified host")
     if (settings.get("creator_portability") or {}).get("enabled") is not True:
         raise RuntimeError("Portable project gate closed")
     scope=grant("deploy" if initial else action,devices,features)
@@ -162,7 +169,7 @@ if __name__=="__main__":
     p.add_argument("revision")
     p.add_argument("action",choices=["check","deploy","founder","close"])
     p.add_argument("--devices",nargs="+",choices=["4080","4080s","5080"],default=[])
-    p.add_argument("--features",nargs="+",choices=["inpaint","remove","expand","enhance"],default=[])
+    p.add_argument("--features",nargs="+",choices=["inpaint","remove","expand","enhance","large","photo","ultra"],default=[])
     a=p.parse_args()
     if os.geteuid() or not re.fullmatch("[a-f0-9]{12}",a.revision) or ROOT.parent!=Path("/root"):
         p.error("Use a committed release and the authorized release operator.")

@@ -7,9 +7,11 @@ import {join,resolve} from "node:path";
 import {createInterface} from "node:readline";
 import {setTimeout as wait} from "node:timers/promises";
 import assert from "node:assert/strict";
-const [, , directory,gpu,mode]=process.argv;
+const [, , directory,gpu,mode,reference]=process.argv;
+const video=gpu==="4090"&&mode==="--attended-internal-qa"&&reference;
+if(reference)assert(video&&reference.endsWith(".png"));
 const out=resolve(directory), site="https://coresome.eu",label="image28-"+randomUUID().slice(0,12);
-const rate={"4080":.18,"4080 SUPER":.20,"5080":.27}[gpu];
+const rate=video?.35:{"4080":.18,"4080 SUPER":.20,"5080":.27}[gpu];
 assert(rate&&["--review","--attended-internal-qa"].includes(mode));
 const address=process.env.CORESOME_CHROME_HOST_RESOLVER;
 assert(!address||/^\d{1,3}(\.\d{1,3}){3}$/.test(address));
@@ -171,19 +173,105 @@ async function attend(){
     }
   }finally{clearTimeout(deadline);input.close()}
 }
+async function videoAcceptance(){
+  const {review}=await import("./phase271-quote.mjs");
+  const source=readFileSync(reference);
+  const existing=JSON.parse(readFileSync(join(resolve(reference,".."),"receipt.json")));
+  const hash=createHash("sha256").update(source).digest("hex");
+  assert(existing.production&&existing.final_state==="TERMINATED"&&existing.logout&&
+    existing.files.some(f=>f.sha256===hash&&f.name==="caribbean-edit.png"));
+  report.reference_sha256=hash;
+  receipt("video quote");
+  const q=await review(page,"RTX 4090",1,.35);
+  assert(q.reviewedModel==="comfyui-video-wan22-ti2v-5b"&&q.template_id==="comfyui-video");
+  report.signed=true;
+  await page.locator("#deployment-name").fill(label);
+  const start=page.getByRole("button",{name:"Deploy instance",exact:true});
+  await expect(start).toBeEnabled();
+  assert(q.signature_expires_at>Date.now()/1000+5);
+  receipt("video confirm");
+  const event=page.waitForResponse(r=>r.url()===site+"/api/v1/instances"&&r.request().method()==="POST");
+  submitted=true;await start.click();
+  const response=await event,body=response.request().postDataJSON();
+  assert(body.name===label&&body.expected_quote_signature===q.quote_signature&&body.model_id===q.reviewedModel);
+  report.decision=response.status();assert(response.ok());id=(await response.json()).id;
+  assert(id&&!prior.includes(id));report.launches++;
+  receipt("video provision");report.provision_seconds=await status("READY");
+  const row=await mine();assert(row.template_id==="comfyui-video"&&row.gpu.count===1&&row.gpu.model.endsWith("RTX 4090"));
+  receipt("open video");
+  const action=page.locator(".workspace-action-primary").filter({hasText:/Creator Studio|Video Generation|ComfyUI/i}).first();
+  await expect(action).toBeEnabled({timeout:60000});
+  [studio]=await Promise.all([context.waitForEvent("page"),action.click()]);
+  studio.setDefaultTimeout(45000);
+  await studio.locator("#comfy-form:visible,.cut-nav:visible").first().waitFor({timeout:80000});
+  assert.equal(new URL(studio.url()).origin,"https://jupyter.coresome.eu");
+  await studio.screenshot({path:safe("video-open.png")});
+  report.editor=await studio.locator(".cut-nav").isVisible()?"timeline":"guided";
+  const prompt="A steady camera on a tranquil Caribbean beach. Small wavelets ripple onto the sand. The palm fronds sway lightly. A white sailboat drifts gently in the distance. Natural sunlight and realistic motion.";
+  let link;
+  if(report.editor==="timeline"){
+    const room=studio.locator(".cut"),nav=room.locator(".cut-nav");
+    const go=name=>nav.getByRole("button",{name,exact:true}).click();
+    await go("Generate");
+    await room.getByRole("combobox",{name:"Creation",exact:true}).selectOption("image");
+    await room.getByRole("combobox",{name:"Generation model",exact:true}).selectOption("wan22-ti2v-5b");
+    const left=room.locator(".cut-left");
+    await left.locator('.cut-ref .creator-reference input[type="file"]').setInputFiles(reference);
+    await expect(left.locator(".creator-reference figcaption")).toContainText("1024 × 1024");
+    await left.getByLabel("Prompt",{exact:true}).fill(prompt);
+    await studio.screenshot({path:safe("video-reference.png")});
+    receipt("generate first-frame clip");
+    const started=Date.now();
+    const [post]=await Promise.all([
+      studio.waitForResponse(r=>r.request().method()==="POST"&&new URL(r.url()).pathname.endsWith("/creator/jobs")),
+      left.getByRole("button",{name:"Animate image",exact:true}).click()
+    ]);
+    assert(post.ok());
+    await go("Media");
+    link=room.locator(".cut-asset").getByRole("link",{name:"Download"}).first();
+    await link.waitFor({timeout:480000});
+    report.video_seconds=(Date.now()-started)/1000;
+    await studio.screenshot({path:safe("video-result.png")});
+  }else{
+  receipt("upload first frame");
+  const input=id=>studio.locator("#comfy-"+id);
+  await input("workflow").selectOption("image_to_video");
+  await input("model").selectOption("wan22-ti2v-5b");
+  await input("image").setInputFiles(reference);
+  await input("prompt").fill(prompt);
+  await input("length").selectOption("49");
+  await expect(input("run")).toBeEnabled();
+  await studio.screenshot({path:safe("video-reference.png")});
+  receipt("generate video");
+  const startTime=Date.now();
+  await input("run").click();
+  link=studio.locator("#result-panel a.download");
+  try{await link.waitFor({timeout:480000})}catch(e){await studio.screenshot({path:safe("video-decision.png")});throw e}
+  report.video_seconds=(Date.now()-startTime)/1000;
+  await studio.screenshot({path:safe("video-result.png")});
+  }
+  const [file]=await Promise.all([studio.waitForEvent("download",{timeout:90000}),link.click()]);
+  const name="caribbean.mp4";
+  await file.saveAs(safe(name));
+  const raw=readFileSync(safe(name));assert(raw.length>10000&&raw.subarray(4,8).toString()==="ftyp");
+  report.files.push({name,bytes:raw.length,sha256:createHash("sha256").update(raw).digest("hex")});
+  receipt("video saved");
+}
 try{
   await customer(signIn,"b");
   context=await browser.newContext({storageState:await auth.storageState(),viewport:{width:1440,height:950},
     acceptDownloads:true,...(mode==="--review"?{}:{recordVideo:{dir:join(out,"private-capture"),size:{width:1440,height:950}}})});
   await auth.close();
   page=await context.newPage();page.setDefaultTimeout(40000);
-  await page.goto(site+"/apps/image");
+  await page.goto(site+(video?"/apps/video":"/apps/image"));
   receipt("account");
   const rows=(await get("instances")).instances;
   assert(rows.every(r=>["FAILED","TERMINATED"].includes(r.status)));
   prior=rows.map(r=>r.id);
   const balance=await get("billing/summary");credit=Number(balance.balance_usd);
   assert(Number(balance.open_usage_usd)===0&&Number(balance.available_after_open_usage_usd)>1&&credit>1);
+  if(video)await videoAcceptance();
+  else{
   receipt("hardware");
   const choice=page.locator(".image-hardware").filter({has:page.getByRole("heading",{name:"1 × RTX "+gpu,exact:true})});
   await expect(choice).toBeVisible({timeout:50000});
@@ -219,6 +307,7 @@ try{
     const r=await mine();assert(r.template_id===q.template_id&&r.gpu.count===1&&r.gpu.model.endsWith("RTX "+gpu));
     receipt("open");
     await open();receipt("ready for attended review");await attend();
+  }
   }
 }catch(e){
   report.failed_stage=stage;

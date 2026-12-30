@@ -263,3 +263,52 @@ class ImageWorkspaceTests(unittest.TestCase):
         for data in (b"not an image",studio.png(Image.new("RGB",(4097,16)))):
             with self.assertRaises(ValueError):
                 studio.media.decode_reference(io.BytesIO(data))
+
+    def test_quality_gate_is_independent_of_standard_enhancement(self):
+        request=dict(operation="enhance",project=self.doc["id"],source=self.asset["src"],
+                     edge=4096,restore=False,intensity=45)
+        self.store.features=frozenset(["enhance"])
+        with self.assertRaises(ValueError):
+            self.store.validate_request(request)
+        self.store.features=frozenset(["enhance","photo"])
+        self.assertEqual(self.store.validate_request(request)["edge"],4096)
+        for changes in (dict(edge=8192),dict(factor=4),dict(intensity=0),dict(intensity=1.5),
+                        dict(edge=True),dict(restore=1),dict(edge=-1)):
+            with self.assertRaises(ValueError):
+                self.store.validate_request(dict(request,**changes))
+        self.store.features=frozenset(["enhance","photo","ultra"])
+        self.assertEqual(self.store.validate_request(dict(request,edge=8192))["edge"],8192)
+
+    def test_master_is_bound_to_archive_and_separate_from_upload_path(self):
+        im=Image.new("RGBA",(7680,32),(0,0,50,180))
+        with self.assertRaises(ValueError):
+            self.store.save_image(im)
+        with self.assertRaises(ValueError):
+            studio.decode(studio.png(im))
+        a=dict(self.store.save_image(im,master=True),name="Neural enlargement",source=self.asset["src"])
+        with Image.open(self.store.root/(a["src"]+".preview.png")) as preview:
+            self.assertEqual(preview.width,1536)
+        self.doc["assets"].append(a)
+        body=self.store.save(self.doc)
+        digest=self.store.archive(body,"prepare")["digest"]
+        receipt=dict(digest=digest,seal=project_receipt(os.urandom(32),"owner",digest))
+        name=self.store.archive({**body,**receipt},"export")["filename"]
+        shutil.copyfile(self.base/"output"/name,self.base/"input"/name)
+        restored=self.store.archive(dict(file=name,confirm=True,**receipt),"import")
+        self.assertEqual(self.store.project(restored["id"])["assets"][-1],a)
+        with zipfile.ZipFile(self.base/"output"/self.store.bundle({"images":[a["src"]]})["filename"]) as z:
+            self.assertEqual(studio.decode(z.read("image-001.png"),master=True).tobytes(),im.tobytes())
+
+    def test_native_large_generation_is_klein_only_and_not_a_free_form_graph(self):
+        for size in studio.NATIVE_KLEIN:
+            req=dict(self.request,width=size[0],height=size[1])
+            with self.assertRaises(ValueError):
+                self.store.validate_request(req)
+        self.store.features=frozenset(["large"])
+        for size in studio.NATIVE_KLEIN:
+            req=dict(self.request,width=size[0],height=size[1])
+            self.assertEqual(self.store.validate_request(req)["width"],size[0])
+            for change in (dict(model=studio.SDXL),dict(operation="edit",source=self.asset["src"]),
+                           dict(width=float(size[0])),dict(height=3072)):
+                with self.assertRaises(ValueError):
+                    self.store.validate_request(dict(req,**change))
