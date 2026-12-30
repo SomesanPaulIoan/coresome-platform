@@ -86,6 +86,32 @@ async function checkPlayer(page, engine) {
   return sources;
 }
 
+async function checkMenuAnchors(page) {
+  const primary = ["infrastructure", "apps", "gpu-cloud", "pricing", "showcase", "docs"];
+  const menu = page.locator(".mobile-menu-button");
+  const original = await page.locator("main.home").elementHandle();
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const mobile = await menu.isVisible();
+    const nav = page.locator(mobile ? ".mobile-nav" : ".desktop-nav");
+    const sections = mobile ? [...primary, "benchmarks", "status", "about", "faq", "support"] : primary;
+    for (const id of sections) {
+      if (mobile) await menu.click();
+      const link = nav.locator(`[href="#${id}"]`);
+      await link.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(id => {
+        const top = document.getElementById(id)?.getBoundingClientRect().top;
+        const header = document.querySelector(".site-header").getBoundingClientRect();
+        return location.hash === "#" + id && top >= header.bottom - 2 && top <= header.bottom + 40;
+      }, id, { timeout: 5000 });
+      assert.equal(new URL(page.url()).pathname, "/");
+      assert(await original.evaluate(el => el.isConnected), "Homepage remounted at " + id);
+      assert.equal(await menu.getAttribute("aria-expanded"), "false");
+    }
+  }
+}
+
 async function keyboard(page) {
   const menu = page.locator(".mobile-menu-button");
   await menu.focus();
@@ -93,10 +119,7 @@ async function keyboard(page) {
   await page.keyboard.press("Escape");
   assert.equal(await menu.getAttribute("aria-expanded"), "false");
   assert.ok(await menu.evaluate(el => document.activeElement === el));
-  await menu.click();
-  await page.locator('.mobile-nav [href="#infrastructure"]').click();
-  await page.waitForFunction(() => Math.abs(document.getElementById("infrastructure").getBoundingClientRect().top - 64) < 3);
-  assert.equal(await menu.getAttribute("aria-expanded"), "false");
+  await checkMenuAnchors(page);
   await page.locator(".film-grid summary").focus();
   await page.keyboard.press("Space");
   assert.match(await page.locator(".film-grid details[open]").innerText(), /832 × 480.*upscaled/s);

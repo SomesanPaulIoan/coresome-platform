@@ -505,17 +505,23 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
     ["/docs", "Docs"],
     ["/status", "Status"]
   ];
+  function menuLink(to: string, label: string, section = to.slice(1)) {
+    if (home) {
+      return <a key={to} href={`#${section}`} onClick={() => setMobileOpen(false)}>{label}</a>;
+    }
+    return <Link key={to} to={to} aria-current={pathname === to ? "page" : undefined}
+      className={pathname === to || pathname.startsWith(to + "/") ? "active" : ""}>{label}</Link>;
+  }
+  const navigation = <>
+    {marketing && <a href={home ? "#infrastructure" : "/#infrastructure"} onClick={() => setMobileOpen(false)}>Infrastructure</a>}
+    {primary.map(([to, label]) => menuLink(to, label))}
+  </>;
   return (
     <header className={marketing ? "site-header home-header" : requestAccess ? "site-header product-header" : "site-header"}>
       <div className="container header-inner">
         <Logo />
         <nav className="desktop-nav" aria-label="Primary navigation">
-          {marketing && <a href={home ? "#infrastructure" : "/#infrastructure"} onClick={() => setMobileOpen(false)}>Infrastructure</a>}
-          {primary.map(([to, label]) => (
-            <Link key={to} to={to} aria-current={pathname === to ? "page" : undefined} className={pathname === to || pathname.startsWith(to + "/") ? "active" : ""}>
-              {label}
-            </Link>
-          ))}
+          {navigation}
         </nav>
         <div className="header-actions">
           <ThemeToggle />
@@ -545,18 +551,14 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
       </div>
       {mobileOpen && (
         <nav className="mobile-nav" aria-label="Mobile navigation">
-          {marketing && <a href={home ? "#infrastructure" : "/#infrastructure"} onClick={() => setMobileOpen(false)}>Infrastructure</a>}
-          {primary.map(([to, label]) => (
-            <Link key={to} to={to}>
-              {label}
-            </Link>
-          ))}
-          {marketing && <><Link to="/docs/compute-benchmarks">Benchmarks</Link><Link to="/status">Status</Link></>}
+          {navigation}
+          {marketing && menuLink("/docs/compute-benchmarks", "Benchmarks", "benchmarks")}
+          {marketing && menuLink("/status", "Status")}
           {!authenticated && requestAccess && <Link to="/register">Use invitation</Link>}
           {!authenticated && <Link to="/login">Sign in</Link>}
-          <Link to="/about">About</Link>
-          <Link to="/faq">FAQ</Link>
-          <Link to="/contact">Support</Link>
+          {menuLink("/about", "About")}
+          {menuLink("/faq", "FAQ")}
+          {menuLink("/contact", "Support", "support")}
         </nav>
       )}
     </header>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
-  ArrowRight, ArrowUpRight, AudioLines, BrainCircuit, Clapperboard,
-  Code2, GraduationCap, SlidersHorizontal,
+  Activity, ArrowRight, ArrowUpRight, AudioLines, BookOpen, BrainCircuit, ChartNoAxesCombined,
+  CircleHelp, Clapperboard, Code2, GraduationCap, LifeBuoy, SlidersHorizontal,
 } from "lucide-react";
 import { formatUsd } from "../api";
 import { Link } from "../router";
@@ -95,7 +95,7 @@ function Studio({ play, rates }: Play & { rates: Rates }) {
 
 function Films({ play }: Play) {
   return (
-    <section className="home-films home-width home-section" aria-labelledby="films-title">
+    <section id="showcase" tabIndex={-1} className="home-films home-width home-section" aria-labelledby="films-title">
       <p className="home-overline">Screening room</p>
       <div className="home-heading"><h2 id="films-title">Made on Coresome.</h2>
         <button className="home-link reel-control" onClick={()=>play("reel")}><PlayIcon/> Watch the showreel</button></div>
@@ -140,7 +140,7 @@ const tools = [
 
 function Applications({play}: Play) {
   return (
-    <section className="home-apps" aria-labelledby="apps-title">
+    <section id="apps" tabIndex={-1} className="home-apps" aria-labelledby="apps-title">
       <div className="home-width home-section">
         <div className="home-heading">
           <div><p className="home-overline">AI applications</p><h2 id="apps-title">What will you build?</h2></div>
@@ -172,8 +172,30 @@ function Applications({play}: Play) {
   );
 }
 
+const resources = [
+  { title: "Quickstart", path: "/docs/quickstart", icon: BookOpen, copy: "Choose a GPU, launch an instance and connect to your workspace." },
+  { title: "Creator Studio", path: "/docs/creator-studio-projects", icon: Clapperboard, copy: "Create a project, arrange clips and export your first video." },
+  { id: "benchmarks", title: "Benchmarks", path: "/docs/compute-benchmarks", icon: ChartNoAxesCombined, copy: "Compare measured results for inference, training and generation." },
+  { id: "faq", title: "Frequently asked questions", path: "/faq", icon: CircleHelp, copy: "Find answers about access, pricing and storage." },
+  { id: "status", title: "Service status", path: "/status", icon: Activity, copy: "Check the current health of Coresome services." },
+  { id: "support", title: "Support", path: "/contact", icon: LifeBuoy, copy: "Get help with your account or a deployment." },
+];
+
+function Documentation() {
+  return <section id="docs" tabIndex={-1} className="home-width home-section" aria-labelledby="docs-title">
+    <div className="home-heading">
+      <div><p className="home-overline">Documentation</p><h2 id="docs-title">Guides and support.</h2></div>
+      <Link className="home-link" to="/docs">Browse all docs <ArrowRight /></Link>
+    </div>
+    <div className="home-tools">
+      {resources.map(({ id, title, path, icon: Icon, copy }) =>
+        <Link key={path} id={id} to={path}><Icon /><div><h3>{title}</h3><p>{copy}</p></div><ArrowUpRight /></Link>)}
+    </div>
+  </section>;
+}
+
 export function Why() {
-  return <section className="why home-width home-section"><p className="home-overline">Why Coresome</p>
+  return <section id="about" tabIndex={-1} className="why home-width home-section"><p className="home-overline">Why Coresome</p>
     <h2>Infrastructure you can build on.</h2><div>
       <article><h3>One fleet, two ways in.</h3><p>We own and operate the servers in Romania. Use an integrated app or choose your developer environment on the same fleet.</p></article>
       <article><h3>Know what you rent.</h3><p>See the hourly rate and included resources before deploying. Each selected GPU is dedicated to your instance.</p></article>
@@ -195,6 +217,7 @@ export function LandingPage() {
       <Studio play={setClip} rates={rates} />
       <Films play={setClip} />
       <Applications play={setClip} />
+      <Documentation />
       <Why />
       <section className="home-final" aria-labelledby="beta-title">
         <div className="home-width">
