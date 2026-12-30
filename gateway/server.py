@@ -2315,7 +2315,7 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == base + "/application-theme-init.js":
                 self._serve_application_asset("application-theme-init.js")
                 return
-            if parsed.path in {base + "/image-studio.js", base + "/image-render.js", base + "/image-studio.css"}:
+            if parsed.path in {base + "/image-studio.js", base + "/image-export.js", base + "/image-render.js", base + "/image-studio.css"}:
                 self._serve_application_asset(parsed.path.rsplit("/", 1)[-1])
                 return
             if parsed.path == base + "/creator-editor.js":
@@ -2397,11 +2397,12 @@ class Handler(BaseHTTPRequestHandler):
         body = b""
         if not upgrade and self.command in {"POST", "PUT", "PATCH"}:
             maximum = int(self.config.get("application_upload_max_bytes", 32 * 1024 * 1024))
-            if parsed.path in {prefix + "api/creator/references/upload", prefix + "api/creator/image/upload"}:
+            rendering = parsed.path.startswith(prefix + "api/creator/image/render/")
+            if rendering or parsed.path in {prefix + "api/creator/references/upload", prefix + "api/creator/image/upload"}:
                 if not self.runtime.acquire_upload():
                     raise ServiceClientError(429, "Too many uploads in progress")
                 try:
-                    body = self._read_body(min(maximum, 16 * 1024 * 1024))
+                    body = self._read_body(min(maximum, (4 if rendering else 16) * 1024 * 1024))
                 finally:
                     self.runtime.release_upload()
             elif parsed.path in {prefix + "api/chat/stream", prefix + "api/chat/history", prefix + "api/chat/history/clear"}:
@@ -2994,9 +2995,35 @@ class Handler(BaseHTTPRequestHandler):
         }
         for name, value in self.headers.items():
             lower = name.casefold()
-            if lower.startswith("x-coresome-") or lower == "x-project-receipt" or lower in hop_by_hop:
+            if lower.startswith("x-coresome-") or lower in {"x-project-receipt", "x-image-export-seconds"} or lower in hop_by_hop:
                 continue
             lines.append(f"{name}: {value}")
+        if target_path == "/api/creator/image/exports/start" and self.command == "POST":
+            try:
+                seconds = json.loads(body)["seconds"]
+                if type(seconds) is not int or not 0 <= seconds <= 100_000:
+                    raise ValueError
+            except (KeyError, TypeError, ValueError, RecursionError) as error:
+                raise ServiceClientError(400, "Invalid export duration") from error
+            if seconds:
+                details = self.runtime.commercial.authorize(
+                    str(session["authorization_id"]), creator_budget=True, seconds=seconds,
+                )
+                if (not details.get("active") or details.get("user_id") != session["user_id"]
+                        or details.get("deployment_id") != session["deployment_id"]
+                        or details.get("workspace_path_id") != path_id
+                        or details.get("application_kind") != "comfyui"):
+                    raise ServiceClientError(404, "Workspace access ended")
+                budget = details.get("creator_budget") or {}
+                remaining = budget.get("estimated_remaining_seconds")
+                cost = budget.get("estimated_cost_usd")
+                credit = budget.get("available_credit_usd")
+                if (type(remaining) not in (int, float) or type(cost) not in (int, float)
+                        or type(credit) not in (int, float) or not (remaining >= seconds and 0 < cost <= credit)):
+                    raise ServiceClientError(409, "Insufficient rental credit. Choose fewer images or Original resolution.")
+                # Browser-supplied export headers were stripped above. The
+                # workspace requires this exact duration from its own saved plan.
+                lines.append(f"X-Image-Export-Seconds: {seconds}")
         if decoded.startswith("/api/creator/portable/"):
             operation = target_path.removeprefix("/api/creator/portable/")
             key_file = self.config.get("creator_transfer_key_file")

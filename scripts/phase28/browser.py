@@ -18,13 +18,13 @@ from PIL import Image
 class Editor(Fixture):
     def do_GET(self):
         path = urllib.parse.urlsplit(self.path)
-        if path.path in ("/app/image-studio.js","/app/image-studio.css","/app/image-render.js"):
+        if path.path in ("/app/image-studio.js","/app/image-export.js","/app/image-studio.css","/app/image-render.js"):
             target = ROOT/"gateway/static"/Path(path.path).name
             with target.open("rb") as stream:
                 return self._serve_stream(stream,target.name)
         if path.path == "/app/files/download":
             name = urllib.parse.parse_qs(path.query)["path"][0].split("/")[-1]
-            if name.endswith(".zip"):
+            if name.endswith((".zip",".png",".jpeg",".tiff",".webp",".csproject")):
                 with media.open_owned(app.COMFY_BASE,"output",name) as stream:
                     return self._serve_stream(stream,name,download=True)
         if path.path == "/app/proxy/api/meta":

@@ -188,3 +188,87 @@ details[open]>summary{margin-bottom:8px}
 @media(max-width:370px){
   .top .mark{display:none}
 }
+
+/* The native dialog owns focus and isolates shortcuts from the editor. */
+.exporter{background:var(--panel);color:var(--ink);border:1px solid var(--stroke);border-radius:19px;
+  width:min(740px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 32px);padding:0;
+  box-shadow:0 24px 96px #0005,0 4px 20px #0002;overflow:hidden}
+.exporter[open]{display:flex;flex-direction:column}
+.exporter::backdrop{background:rgb(6 10 18 / .57);backdrop-filter:blur(4px)}
+.ex-head,.ex-controls,.ex-actions,.ex-checks,.ex-recent>div>div{display:flex;align-items:center;gap:10px}
+.ex-head,.ex-footer{flex:none;padding:15px 23px}
+.ex-head{border-bottom:1px solid var(--stroke)}
+.ex-head h2{font-size:21px}
+.ex-head span,.ex-single strong,.ex-gallery strong,.ex-gallery small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.ex-head span{border-left:1px solid var(--stroke);padding-left:12px;color:var(--low)}
+.ex-head .icon{margin-left:auto;background:none;border-color:transparent;font-size:23px}
+.ex-scroll{overflow:auto;overscroll-behavior:contain;padding:20px 23px;scrollbar-width:thin}
+.exporter fieldset{border:0;margin:0;padding:0}
+.ex-options,.ex-main,.ex-pair,.ex-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ex-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ex-options label{position:relative;cursor:pointer;flex-direction:row;align-items:center;gap:12px;
+  border:1px solid var(--stroke);border-radius:11px;padding:12px 14px;min-height:68px}
+.ex-options svg{width:21px;height:21px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.ex-options strong{display:block;color:var(--ink);font-size:13px;font-weight:650}
+.exporter small{font-size:11.5px;font-weight:450;color:var(--low)}
+.ex-options input{order:1;flex:none;width:15px;min-height:15px;margin:0 0 0 auto;accent-color:#2872fb}
+.ex-options label:has(:checked),.ex-gallery label:has(:checked){background:var(--wash);border-color:var(--accent);color:var(--accent)}
+.ex-options label:has(:disabled:not(:checked)){opacity:.65;cursor:default}
+.ex-options label:has(:focus-visible),.ex-gallery label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.ex-main{gap:23px;margin-top:20px;align-items:start}
+.ex-left,.ex-single,.ex-batch,.ex-settings,.ex-portable{display:flex;flex-direction:column;gap:12px}
+.ex-single{gap:5px;text-align:center}
+.ex-single canvas{display:block;width:100%;height:218px;border-radius:12px;object-fit:contain;margin-bottom:5px;
+  background:repeating-conic-gradient(var(--check) 0% 25%,var(--check2) 25% 50%) 0 0/19px 19px}
+.ex-left{align-self:center}
+.ex-checks{flex-wrap:wrap;justify-content:space-between;gap:5px}
+.ex-actions{font-size:12px;gap:7px;min-height:28px}
+.ex-actions strong,.ex-controls strong{margin-right:auto;font-size:12px;font-weight:600;overflow-wrap:anywhere}
+.ex-actions button,.ex-recent button{background:transparent;color:var(--accent);border-color:transparent;min-height:28px;padding:3px;white-space:nowrap}
+.ex-gallery{grid-template-columns:1fr;max-height:224px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  align-content:start;gap:5px;padding:4px;margin:-4px}
+.ex-gallery label{display:flex;align-items:center;flex-direction:row;gap:9px;cursor:pointer;border:1px solid var(--stroke);border-radius:9px;padding:6px 9px}
+.ex-gallery img{width:40px;height:38px;border-radius:5px;flex-shrink:0;object-fit:cover}
+.ex-gallery strong{font-size:12px;color:var(--ink);font-weight:550}
+.ex-gallery input,.ex-checks input{flex-shrink:0}
+.ex-gallery input:disabled{opacity:.7}
+.ex-settings{gap:10px}
+.ex-settings select,.ex-settings input{min-height:34px;padding-block:6px}
+.ex-settings input[type=range],.ex-settings input[type=checkbox]{min-height:20px;padding:0}
+.ex-settings label{gap:4px}
+.ex-settings .check{gap:8px}
+.ex-settings .hint,.ex-portable p{line-height:1.5}
+.ex-portable{padding:18px;border-radius:12px;margin-top:20px;background:var(--sub);gap:7px}
+.ex-recent{margin-top:16px;padding:12px 0 0;border-bottom:0}
+.ex-recent[open]{gap:0}
+.ex-recent summary{font-size:12px;color:var(--low)}
+.ex-recent>div{max-height:135px;overflow:auto;scrollbar-width:thin}
+.ex-recent>div>div{justify-content:space-between;font-size:12px;overflow-wrap:anywhere}
+.ex-recent button{flex:none}
+.ex-footer{border-top:1px solid var(--stroke);background:var(--base)}
+.ex-footer progress{width:100%;height:7px;accent-color:#397ff4;margin:0 0 13px}
+.ex-message{max-height:14dvh;overflow:auto;white-space:pre-line;font-size:12px;line-height:1.55;color:var(--low);margin-bottom:11px}
+.ex-error{color:#ffa7ac}
+:host([data-theme=light]) .ex-error{color:#a41625}
+.ex-controls button{flex-shrink:0}
+@media(max-width:640px){
+  .exporter{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:14px}
+  .ex-head,.ex-footer,.ex-scroll{padding:12px 14px}
+  .ex-head h2{font-size:18px}
+  .ex-main{grid-template-columns:1fr;gap:15px;margin-top:15px}
+  .ex-options{gap:6px}
+  .ex-options label{padding:9px;align-items:flex-start;gap:4px;min-height:64px}
+  .ex-options svg{display:none}
+  .ex-options strong{font-size:12px}
+  .ex-options small{font-size:10.5px}
+  .ex-options input{width:13px;margin-top:2px}
+  .ex-single canvas{height:130px}
+  .ex-gallery{max-height:167px}
+  .ex-controls{flex-wrap:wrap;gap:8px}
+  .ex-controls strong{width:100%}
+  .ex-controls .primary{flex:1;padding-inline:8px}
+}
+@media(max-height:500px){
+  .ex-head,.ex-footer{padding-block:7px}
+  .ex-message{max-height:12dvh}
+}

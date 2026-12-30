@@ -13,6 +13,7 @@ import tempfile
 import threading
 import time
 import uuid
+import unicodedata
 from pathlib import Path
 
 if __package__:
@@ -518,6 +519,396 @@ def enhance(source, factor, restore, *, device="cuda", check=lambda: None):
     return result, runner.metrics
 
 
+def export_name(name):
+    """Portable path component, also safe in the workspace download header."""
+    stem = re.sub(r"\.(png|jpe?g|webp|tiff?|zip)$", "", string(name), flags=re.I)
+    stem = re.sub(r"[^\w. -]+", "_", unicodedata.normalize("NFC", stem)).strip(" ._-")
+    stem = stem[:80].encode("utf-8")[:140].decode("utf-8", "ignore").rstrip(" .")
+    if re.fullmatch(r"(con|prn|aux|nul|com\d|lpt\d)(\..*)?", stem, re.I):
+        stem = "image-" + stem
+    return stem or "image"
+
+
+def export_size(width, height, resolution):
+    if resolution == "original":
+        return width, height
+    require(resolution in ("4k", "8k"))
+    edge = (4096 if width == height else 3840) * (2 if resolution == "8k" else 1)
+    longest = max(width, height)
+    minimum = edge // (4 if edge > 4096 else 8)
+    require(min(width, height) >= 16 and longest >= minimum,
+            f"{resolution.upper()} needs a long edge of at least {minimum} px. Choose a lower resolution.")
+    require(longest <= edge and (longest <= 4096 or longest == edge),
+            f"Already larger than the supported source for {resolution.upper()}. Choose Original or exclude it.")
+    return tuple(round(n * edge / longest) for n in (width, height))
+
+
+class ImageExports:
+    """One bounded writer per rental. Resolve runs on the existing serial inference worker."""
+    def __init__(self, store):
+        self.store = store
+        self.lock = threading.RLock()
+        self.renders = {}
+        self.partial = None
+        self.plans = {}
+        self.active = None
+        self.reaper = None
+
+    def expire(self):
+        # Abandoned uploads and unconfirmed plans own only unnamed files. A
+        # running job holds its own references, independent of the dialog.
+        with self.lock:
+            now = time.monotonic()
+            self.renders = {k: v for k, v in self.renders.items() if v[2] > now}
+            self.plans = {k: v for k, v in self.plans.items() if v["expires"] > now}
+            if self.partial and self.partial[2] <= now:
+                self.partial[1].close()
+                self.partial = None
+            self.reaper = None
+            if self.partial or self.renders or self.plans:
+                self.schedule_expiry()
+
+    def schedule_expiry(self):
+        if not self.reaper:
+            self.reaper = threading.Timer(60, self.expire)
+            self.reaper.daemon = True
+            self.reaper.start()
+
+    def revision(self, body):
+        doc = self.store.project(key(body.get("project")))
+        require(doc["version"] == body.get("version"), "Project changed. Reopen Export to review it.")
+        return doc
+
+    def render(self, route, chunk):
+        # Only accept newly rendered bytes. Never let a browser nominate an arbitrary
+        # workspace digest as the flattened version of a different project's sheet.
+        _, project, version, view, upload, offset, end = route.split("/")
+        doc = self.revision(dict(project=project, version=int(version)))
+        sheet = doc if view == "active" else doc.get("views", {}).get(view)
+        require(sheet and sheet["layers"], "This composition is no longer available.")
+        tag = (project, doc["version"], view, upload)
+        with self.lock:
+            if offset == "0":
+                if self.partial:
+                    self.partial[1].close()
+                self.space(MAX_ASSET + 2**26)
+                self.partial = tag, tempfile.TemporaryFile(dir=self.store.root), time.monotonic() + 300
+                self.schedule_expiry()
+            require(self.partial and self.partial[0] == tag, "Another upload interrupted this render. Retry.")
+            stream = self.partial[1]
+            require(stream.tell() == int(offset) and 0 < len(chunk) <= MAX_ASSET - stream.tell())
+            stream.write(chunk)
+            if end == "more":
+                return dict(offset=stream.tell())
+            self.partial = None
+        with stream:
+            stream.seek(0)
+            image = decode(stream.read(MAX_ASSET + 1))
+            require(image.size == (sheet["width"], sheet["height"]), "The canvas dimensions changed.")
+            raw = png(image)
+        # Keep the canonical digest for prior Resolve matches without adding
+        # flattened copies or thumbnails to the project's permanent media.
+        staged = tempfile.TemporaryFile(dir=self.store.root)
+        staged.write(raw)
+        staged.flush()
+        item = dict(src=hashlib.sha256(raw).hexdigest(), width=image.width, height=image.height, staged=staged)
+        with self.lock:
+            self.renders[upload] = tag, item, time.monotonic() + 900
+            self.schedule_expiry()
+            while len(self.renders) > 384:
+                self.renders.pop(next(iter(self.renders)))
+        return dict(render=upload)
+
+    def history(self, project):
+        try:
+            return parse(self.store.read(key(project) + ".exports", 2**20))
+        except FileNotFoundError:
+            return {"files": [], "masters": {}}
+
+    def remember(self, project, *, file=None, master=None):
+        with self.lock:
+            data = self.history(project)
+            if file:
+                data["files"] = [file] + [f for f in data["files"] if f["filename"] != file["filename"]][:29]
+            if master:
+                data["masters"][master[0]] = master[1]
+                if len(data["masters"]) > 1024:
+                    oldest = min(data["masters"], key=lambda k: data["masters"][k]["created"])
+                    del data["masters"][oldest]
+            self.store.write(project + ".exports", encode(data))
+
+    def status(self, project, cancel=None):
+        self.store.project(project)
+        with self.lock:
+            job = self.active
+            current = None
+            if job and job["project"] == project:
+                if cancel and job["id"] == cancel and job["state"] in ("processing", "packaging"):
+                    job["stop"].set()
+                current = {k: v for k, v in job.items() if k != "stop"}
+                inference = self.store.export_task
+                if inference:
+                    current["inference"] = inference.get("inference_percent", 0)
+            elif cancel:
+                raise FileNotFoundError
+            files = self.history(project)["files"]
+            with portable._directory(self.store.base, "output") as output:
+                names = set(os.listdir(output))
+            return dict(current=current, files=[f for f in files if f["filename"] in names])
+
+    def source(self, doc, selector):
+        if type(selector) is int:
+            scalar(selector, 0, len(doc["assets"]) - 1, integer=True)
+            return {k: doc["assets"][selector][k] for k in ("name", "width", "height", "src")}
+        require(isinstance(selector, dict) and set(selector) == {"render", "view"})
+        view, token = selector["view"], key(selector["render"])
+        with self.lock:
+            tag, item, _ = self.renders.get(token, (None, None, None))
+        require(tag == (doc["id"], doc["version"], view, token), "Render expired. Prepare the composition again.")
+        asset_id = doc.get("activeAsset") if view == "active" else view
+        name = next((a["name"] for a in doc["assets"] if asset_id and a.get("assetId") == asset_id), doc["title"])
+        return dict(item, name=export_name(name) + " - edited")
+
+    def plan(self, body):
+        from PIL import features
+        doc = self.revision(body)
+        project = doc["id"]
+        fmt, res = body.get("format"), body.get("resolution")
+        require(fmt in ("png", "jpeg", "webp", "tiff") and res in ("original", "4k", "8k"))
+        require(fmt != "webp" or features.check("webp"), "WebP encoding is unavailable. Choose another format.")
+        options = dict(format=fmt, quality=scalar(body.get("quality"), 1, 100, integer=True),
+                       compression=body.get("compression"), alpha=body.get("alpha"))
+        require(type(options["alpha"]) is bool and options["compression"] in ("standard", "fast", "small", "raw"))
+        items, batch = body.get("items"), body.get("batch")
+        require(type(batch) is bool and isinstance(items, list) and 1 <= len(items) <= (513 if batch else 1))
+        cache = self.history(project)["masters"]
+        with self.store.lock:
+            jobs = [dict(j) for j in self.store.jobs.values() if j["settings"]["project"] == project]
+        for job in jobs:
+            s = job["settings"]
+            if (s["operation"] == "enhance" and s.get("profile") == "preserve" and s.get("intensity") == 90
+                    and s.get("restore") is False and job["state"] == "complete"):
+                cache[s["source"] + ":" + str(s["edge"])] = job["output"]
+        # A stored master can be carried by a signed import or a saved copy.
+        # Only use assets that belong to this exact project and match the recipe.
+        for asset in doc["assets"]:
+            s = asset.get("settings", {})
+            if (s.get("operation") == "enhance" and s.get("profile") == "preserve" and s.get("intensity") == 90
+                    and s.get("restore") is False and asset.get("source") and s.get("source") == asset["source"]
+                    and s.get("edge") == max(asset["width"], asset["height"])):
+                cache[asset["source"] + ":" + str(s["edge"])] = asset
+        rows, used, pending, problems = [], set(), {}, []
+        reserved = peak = 0
+        with self.store.directory() as directory:
+            present = set(os.listdir(directory))
+        for selector in items:
+            source = self.source(doc, selector)
+            stem = export_name(source["name"])
+            name, number = stem, 1
+            while name.casefold() in used:
+                number += 1
+                name = f"{stem} ({number})"
+            used.add(name.casefold())
+            size = source["width"], source["height"]
+            try:
+                target = export_size(*size, res)
+                if "staged" not in source:
+                    require(source["src"] + ".png" in present, "Restore the missing source or exclude this image.")
+                    self.check_dimensions(source["src"], size)
+            except ValueError as exc:
+                problems.append(f"{name} ({size[0]} × {size[1]}) — {exc}")
+                continue
+            edge = max(target)
+            recipe = source["src"] + ":" + str(edge)
+            output = source["src"]
+            pixels = target[0] * target[1]
+            if target != size:
+                master = cache.get(recipe, {})
+                if ((master.get("width"), master.get("height")) == target
+                        and key(master.get("src"), 64) + ".png" in present):
+                    output = master["src"]
+                    self.check_dimensions(output, target)
+                else:
+                    output = None
+                    if recipe not in pending:
+                        pending[recipe] = dict(source=source["src"], edge=edge, staged=source.get("staged"))
+                        reserved += 5 * pixels + 1024**2
+                        peak = max(peak, 12 * pixels + 2**26)
+            rows.append(dict(name=name + "." + fmt, src=output, recipe=recipe, size=target,
+                             staged=source.get("staged") if size == target else None))
+            reserved += 6 * pixels + 65536
+            peak = max(peak, 6 * pixels + 65536)
+        if problems:
+            return dict(problems=problems)
+        if pending:
+            require({"enhance", "photo", "resolve"} <= self.store.features
+                    and (res != "8k" or "ultra" in self.store.features),
+                    "This rental does not support the requested Resolve size. Choose Original or a lower resolution.")
+            require(not self.store.queue_warning, self.store.queue_warning)
+            require(all(j["state"] in ("failed", "cancelled", "complete") for j in jobs),
+                    "Wait for this project’s existing jobs to finish, then check for matching masters again.")
+        # Allow the qualified 180-second worker timeout per unique new inference.
+        seconds = 180 * len(pending)
+        need = reserved + peak + 256 * 1024**2
+        self.space(need)
+        uid = uuid.uuid4().hex
+        filename = export_name(body.get("name") or doc["title"]) + "-" + uid[:12] + "." + ("zip" if batch else fmt)
+        info = dict(id=uid, project=project, version=doc["version"], count=len(rows), new=len(pending),
+                    seconds=seconds, required=need, filename=filename)
+        with self.lock:
+            self.plans[uid] = dict(info=info, options=options, rows=rows, pending=pending,
+                                   batch=batch, expires=time.monotonic() + 300)
+            for selector in items:
+                if isinstance(selector, dict):
+                    self.renders.pop(selector["render"], None)
+            self.schedule_expiry()
+            while len(self.plans) > 8 or sum(len(p["rows"]) for p in self.plans.values()) > 1024:
+                self.plans.pop(next(iter(self.plans)))
+        return info
+
+    def check_dimensions(self, digest, size):
+        from PIL import Image
+        try:
+            with media.open_owned(self.store.root, key(digest, 64) + ".png") as source:
+                with Image.open(source, formats=["PNG"]) as image:
+                    require(image.size == size and image.n_frames == 1, "Restore the source with its original dimensions.")
+        except (OSError, Image.DecompressionBombError) as error:
+            raise ValueError("Restore the missing or unreadable image.") from error
+
+    def space(self, need):
+        require(shutil.disk_usage(self.store.root).free > need,
+                f"Allow {need / 1024**3:.2f} GiB of free workspace storage. Choose fewer images or a smaller size.")
+
+    def start(self, body, approved):
+        uid, project = key(body.get("id")), key(body.get("project"))
+        with self.lock:
+            if self.active and self.active["project"] == project and self.active["id"] == uid:
+                return dict(id=uid)
+            plan = self.plans.get(uid)
+            require(plan and plan["info"]["project"] == project and time.monotonic() < plan["expires"],
+                    "Export plan expired. Review the selection and retry.")
+            info = plan["info"]
+            self.revision(info)
+            require(not self.active or self.active["state"] not in ("processing", "packaging"),
+                    "Another export is running. Wait for it to finish.")
+            require(not info["seconds"] or approved == str(info["seconds"]), "Check available rental credit again.")
+            self.space(info["required"])
+            if plan["pending"]:
+                cache = self.history(project)["masters"]
+                with self.store.directory() as directory:
+                    present = set(os.listdir(directory))
+                require(not any(k in cache and key(cache[k]["src"], 64) + ".png" in present for k in plan["pending"]),
+                        "New masters are ready. Review this export again.")
+            job = dict(info, state="processing", done=0, stop=threading.Event())
+            self.active = job
+            del self.plans[uid]
+            threading.Thread(target=self.process, args=(job, plan), daemon=True).start()
+            return dict(id=uid)
+
+    def resolve(self, job, request):
+        store = self.store
+        settings = store.validate_request(dict(request, operation="enhance", project=job["project"],
+                                               profile="preserve", intensity=90, restore=False))
+        task = dict(id=uuid.uuid4().hex, settings=settings, state="queued",
+                    event=threading.Event(), staged=request["staged"])
+        with store.lock:
+            require(store.export_task is None)
+            store.export_task = task
+            store.wake_worker()
+        while not task["event"].wait(.2):
+            if job["stop"].is_set():
+                task["cancel"] = True
+        if task["state"] == "cancelled":
+            raise InterruptedError
+        require(task["state"] == "complete", task.get("error", "Resolve failed. Retry this export."))
+        return task["output"]
+
+    @staticmethod
+    def check(job):
+        if job["stop"].is_set():
+            raise InterruptedError
+
+    def process(self, job, plan):
+        try:
+            results = {}
+            for recipe, request in plan["pending"].items():
+                self.check(job)
+                output = self.resolve(job, request)
+                results[recipe] = output["src"]
+                self.remember(job["project"], master=(recipe, dict(output, created=time.time())))
+                job["done"] += 1
+            for row in plan["rows"]:
+                if not row["src"]:
+                    row["src"] = results[row["recipe"]]
+            job.update(state="packaging", done=0)
+            self.package(job, plan)
+        except InterruptedError:
+            job["state"] = "cancelled"
+        except Exception as error:
+            job.update(state="failed", error=str(error) if type(error) is ValueError else
+                       "Export failed. Check source files and free workspace storage, then retry.")
+
+    def package(self, job, plan):
+        import zipfile
+        with portable._directory(self.store.base, "output") as directory:
+            fd = os.open(".", os.O_TMPFILE | os.O_RDWR, 0o600, dir_fd=directory)
+            with os.fdopen(fd, "w+b") as target:
+                container = zipfile.ZipFile(target, "w", allowZip64=True) if plan["batch"] else contextlib.nullcontext()
+                with container as archive:
+                    for row in plan["rows"]:
+                        self.check(job)
+                        with tempfile.TemporaryFile(dir=self.store.root) as encoded:
+                            self.encode(row, plan["options"], encoded)
+                            encoded.seek(0)
+                            dest = archive.open(row["name"], "w") if archive else contextlib.nullcontext(target)
+                            with dest as stream:
+                                while block := encoded.read(1024**2):
+                                    self.check(job)
+                                    stream.write(block)
+                        job["done"] += 1
+                target.flush()
+                os.fsync(fd)
+                with self.lock:
+                    self.check(job)
+                    os.link(f"/proc/self/fd/{fd}", job["filename"], dst_dir_fd=directory, follow_symlinks=True)
+                    os.fsync(directory)
+                    job.update(state="complete", bytes=target.tell())
+                    self.remember(job["project"], file={k: job[k] for k in ("id", "filename", "count", "bytes")})
+
+    def encode(self, row, options, stream):
+        from PIL import Image
+        fmt, compression = options["format"], options["compression"]
+        file = row["staged"]
+        if file:
+            file.seek(0)
+        with (contextlib.nullcontext(file) if file else
+              media.open_owned(self.store.root, key(row["src"], 64) + ".png")) as source:
+            size = os.fstat(source.fileno()).st_size
+            scalar(size, 1, MAX_MASTER, integer=True)
+            direct = fmt == "png" and options["alpha"] and compression == "standard"
+            digest = portable._copy(source, size, stream if direct else None)
+            require(digest == row["src"] and not source.read(1), "Source media changed. Restore it and retry.")
+            source.seek(0)
+            with Image.open(source, formats=["PNG"]) as image:
+                require(image.size == row["size"] and image.n_frames == 1, "Image dimensions changed.")
+                if direct:
+                    return
+                image.load()
+                image.info.clear()
+                if fmt == "jpeg" or not options["alpha"]:
+                    opaque = Image.new("RGB", image.size, "white")
+                    opaque.paste(image, mask=image.getchannel("A") if "A" in image.getbands() else None)
+                    image = opaque
+                if fmt == "png":
+                    image.save(stream, "PNG", compress_level={"small": 9, "fast": 1}.get(compression, 3))
+                elif fmt == "tiff":
+                    image.save(stream, "TIFF", compression="raw" if compression == "raw" else "tiff_deflate")
+                elif fmt == "webp":
+                    image.save(stream, "WEBP", lossless=compression == "small", quality=options["quality"], exact=True)
+                else:
+                    image.save(stream, "JPEG", quality=options["quality"], subsampling=0)
+
+
 class Store:
     def __init__(self, base, runtime, models, *, features=()):
         self.base = Path(base)
@@ -531,6 +922,8 @@ class Store:
         self.io_slots = threading.BoundedSemaphore(2)
         self.jobs = {}
         self.worker = None
+        self.export_task = None
+        self.exports = ImageExports(self)
         self.resident = None
         self.verified = set()
         self.queue_warning = None
@@ -747,10 +1140,13 @@ class Store:
             except Exception:
                 del self.jobs[uid]
                 raise
-            if self.worker is None:
-                self.worker = threading.Thread(target=self.process, daemon=True)
-                self.worker.start()
+            self.wake_worker()
             return job
+
+    def wake_worker(self):
+        if self.worker is None:
+            self.worker = threading.Thread(target=self.process, daemon=True)
+            self.worker.start()
 
     def cancel(self, uid):
         with self.lock:
@@ -767,7 +1163,7 @@ class Store:
     def process(self):
         while True:
             with self.lock:
-                job = next((j for j in self.jobs.values() if j["state"] == "queued"), None)
+                job = next((j for j in self.jobs.values() if j["state"] == "queued"), self.export_task)
                 if job is None:
                     self.worker = None
                     return
@@ -788,10 +1184,14 @@ class Store:
             finally:
                 with self.lock:
                     job.update(finished=time.time())
-                    try:
-                        self.persist()
-                    except OSError:
-                        job["warning"] = "Could not save queue history. Check workspace space."
+                    if job is self.export_task:
+                        self.export_task = None
+                        job["event"].set()
+                    else:
+                        try:
+                            self.persist()
+                        except OSError:
+                            job["warning"] = "Could not save queue history. Check workspace space."
 
     def call(self, path, data=None):
         status, response = self.runtime._upstream_json(path, method="POST" if data is not None else "GET",
@@ -844,7 +1244,13 @@ class Store:
     def run(self, job):
         s = job["settings"]
         op = s["operation"]
-        source = self.image(s["source"]) if "source" in s else None
+        if job.get("staged"):
+            raw = os.pread(job["staged"].fileno(), MAX_ASSET + 1, 0)
+            require(hashlib.sha256(raw).hexdigest() == s["source"], "The rendered composition changed.")
+            source = decode(raw)
+            del raw
+        else:
+            source = self.image(s["source"]) if "source" in s else None
         mask = self.image(s["mask"]) if "mask" in s else None
         if job.get("cancel"):
             raise InterruptedError
@@ -1028,6 +1434,7 @@ class Store:
                 try:
                     with media.open_owned(self.base, "output", filename) as old:
                         self._inspect(old, body, False)
+                    self.exports.remember(doc["id"], file=dict(filename=filename, count=len(doc["assets"]), id=expected))
                     return dict(filename=filename)
                 except FileNotFoundError:
                     pass
@@ -1042,6 +1449,7 @@ class Store:
                     target.flush()
                     os.fsync(fd)
                     os.link(f"/proc/self/fd/{fd}", filename, dst_dir_fd=output, follow_symlinks=True)
+            self.exports.remember(doc["id"], file=dict(filename=filename, count=len(doc["assets"]), id=expected))
             return dict(filename=filename)
         require(operation in ("inspect", "import"))
         name = string(body.get("file"), 180)
@@ -1116,6 +1524,8 @@ class Store:
         return dict(filename=filename)
 
     def get(self, handler, route):
+        if re.fullmatch(r"exports/[a-f0-9]{32}", route):
+            return handler._json(200, self.exports.status(route[8:]))
         if route == "projects":
             return handler._json(200, {"projects": self.list_projects()})
         if route == "queue":
@@ -1131,6 +1541,9 @@ class Store:
         raise FileNotFoundError
 
     def post(self, handler, route):
+        if re.fullmatch(r"render/[a-f0-9]{32}/[0-9]{1,10}/(active|composition|[a-f0-9]{32})/[a-f0-9]{32}/[0-9]{1,9}/(more|end)", route):
+            with self.io_slots:
+                return handler._json(201, self.exports.render(route, handler._body(4 * 1024**2)))
         if route == "upload":
             with self.io_slots:
                 raw = handler._body(MAX_SOURCE)
@@ -1138,6 +1551,12 @@ class Store:
                 return handler._json(201, self.save_image(image))
         body = parse(handler._body(MAX_PROJECT))
         require(isinstance(body, dict))
+        if route == "exports/plan":
+            return handler._json(200, self.exports.plan(body))
+        if route == "exports/start":
+            return handler._json(202, self.exports.start(body, handler.headers.get("X-Image-Export-Seconds")))
+        if route == "exports/cancel":
+            return handler._json(200, self.exports.status(key(body.get("project")), key(body.get("id"))))
         if route == "import":
             with self.io_slots:
                 file = string(body.get("name"), 180)
@@ -1153,6 +1572,9 @@ class Store:
         if route == "cancel":
             return handler._json(200, self.cancel(body.get("id")))
         if route == "zip":
+            doc = self.exports.revision(body)
+            allowed = {a["src"] for a in doc["assets"]}
+            require(isinstance(body.get("images"), list) and all(key(d, 64) in allowed for d in body["images"]))
             with self.io_slots:
                 return handler._json(200, self.bundle(body))
         raise FileNotFoundError

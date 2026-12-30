@@ -53,11 +53,8 @@ try{
   await input("Long edge in pixels").fill("3584");
   await input("Long edge in pixels").press("Tab");
   await expect(screen.getByText("Output · 3584 × 3584 px · 12.85 MP")).toBeVisible();
-  await click("Export");
   for(const ext of ["png","jpeg","webp","tiff"]){
-    if(ext==="webp"&&!await page.evaluate(()=>document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp"))){
-      console.log("WebP encode unavailable on "+engine);continue;
-    }
+    await click("Export");
     await input("Format").selectOption(ext);
     const [download]=await Promise.all([page.waitForEvent("download"),click("Download image")]);
     await download.saveAs(join(out,engine+"."+ext));

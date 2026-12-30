@@ -1,4 +1,5 @@
-import {canvas, load, render, blob, tiff, clamp, point, backdrop, refine, adjustments} from "./image-render.js";
+import {exportDialog} from "./image-export.js";
+import {canvas, load, render, blob, clamp, point, backdrop, refine, adjustments} from "./image-render.js";
 
 const uid = () => crypto.randomUUID().replaceAll("-","");
 const copy = v => structuredClone(v);
@@ -150,7 +151,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
   button(top,"Save",()=>save(),"saveBtn");
   const theme=button(top,"◐",()=>document.getElementById("theme-toggle").click(),"icon");
   theme.setAttribute("aria-label","Switch color theme");
-  button(top,"Export",()=>panel("Export"),"primary");
+  button(top,"Export",openExport,"primary").setAttribute("aria-haspopup","dialog");
   const rail=el("nav",screen,undefined,"rail");rail.setAttribute("aria-label","Creative tools");
   for(const [name,path] of Object.entries(tools)){
     const b=button(rail,"",()=>panel(name));
@@ -1026,7 +1027,8 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
   }
   async function zip(items){
     if(!items.length)throw new Error("Select at least one image.");
-    const result=await post("zip",{images:items.map(a=>a.src)});
+    await save();
+    const result=await post("zip",{project:doc.id,version:doc.version,images:items.map(a=>a.src)});
     download(fileDownloadUrl(roots.output+"/"+result.filename,false),result.filename);
   }
   function assetsPanel(p){
@@ -1217,13 +1219,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     });
     hint(p,"Stop keeps your encrypted workspace on this host. Terminate permanently removes its projects and media. Download your files first.");
     if(feature("portable")){
-      button(p,"Export editable project",async()=>{
-        await save();
-        const body={id:doc.id,version:doc.version};
-        const plan=await post("prepare",body,true);
-        const result=await post("export",{...body,digest:plan.digest},true);
-        download(fileDownloadUrl(roots.output+"/"+result.filename,false),result.filename);
-      });
+      button(p,"Export editable project",async()=>{await save();downloadFile(await signedProject(doc));});
       field(p,"Import signed project",null,async(_,input)=>{
         const file=input.files[0];if(!file)return;
         const head=new TextDecoder().decode(await file.slice(0,72).arrayBuffer());
@@ -1243,62 +1239,29 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
       b.disabled=project.damaged||project.id===doc.id;
     }
   }
-  function exportPanel(p){
-    let format="png", quality=96,transparent=true,width=doc.width,height=doc.height,aspect=true,scope="Composition";
-    const input=activeAsset();
-    if(input)hint(p,describeAsset(input)+" · "+input.name+" · "+pixels(input.width,input.height));
-    hint(p,"Changing the export size uses conventional resizing. For neural enlargement, use Enhance.");
-    const name=field(p,"Filename",doc.title,()=>{},{maxLength:100});
-    pick(p,"Preset","High quality",["Web optimized","Social media","High quality","Maximum quality","Transparent background"],v=>{
-      format=v==="Web optimized"?(types.some(([id])=>id==="webp")?"webp":"jpeg"):v==="Social media"?"jpeg":"png";formats.value=format;
-      quality=v==="Web optimized"?82:v==="Social media"?92:100;q.value=quality;
-      width=v==="Social media"?Math.min(doc.width,1080):doc.width;height=Math.round(doc.height*width/doc.width);
-      w.value=width;h.value=height;alpha.checked=transparent=format!=="jpeg";sync();
-    });
-    const types=[["png","PNG"],["jpeg","JPEG"],["tiff","TIFF · 8-bit lossless"]];
-    if(canvas(1,1).toDataURL("image/webp").startsWith("data:image/webp"))types.push(["webp","WebP"]);
-    const formats=pick(p,"Format",format,types,v=>{format=v;sync();});
-    pick(p,"Include",scope,["Composition","Selected layer"],v=>scope=v);
-    const dims=row(p);
-    const w=number(dims,"Width",width,v=>{width=Math.round(v);if(aspect)h.value=height=Math.round(width*doc.height/doc.width);},16);
-    const h=number(dims,"Height",height,v=>{height=Math.round(v);if(aspect)w.value=width=Math.round(height*doc.width/doc.height);},16);
-    field(p,"Lock aspect ratio",true,v=>aspect=v,{type:"checkbox"});
-    const alpha=field(p,"Keep transparency",true,v=>transparent=v,{type:"checkbox"});
-    const q=slider(p,"Quality",quality,1,100,v=>quality=v);
-    const summary=hint(p,"");
-    function describe(){summary.textContent=pixels(width,height)+(format==="tiff"?" · "+(width*height*(transparent?4:3)/1048576).toFixed(1)+" MiB":"");}
-    for(const input of [w,h,alpha])input.addEventListener("change",describe);
-    function sync(){describe();q.parentElement.hidden=["png","tiff"].includes(format);alpha.parentElement.hidden=format==="jpeg";q.dispatchEvent(new Event("input"));}
-    sync();
-    hint(p,"Exports use original assets, browser sRGB and no source metadata. Opaque areas behind transparent pixels are white.");
-    button(p,"Download image",async b=>{
-      if(decoding)throw new Error("Wait for the image to open before exporting.");
-      if(!doc.layers.length||scope==="Selected layer"&&(!current()||current().hidden))throw new Error("Select visible artwork.");
-      if(Math.min(width,height)<16||Math.max(width,height)>4096)throw new Error("Choose a size from 16 to 4096 px per side.");
-      b.disabled=true;
-      try{
-        const c=await render(sheet(),image,{only:scope==="Selected layer"?selected:null,
-          background:format==="jpeg"||!transparent?"#ffffff":null});
-        const out=canvas(width,height),ctx=out.getContext("2d");ctx.imageSmoothingQuality="high";ctx.drawImage(c,0,0,width,height);
-        const data=format==="tiff"?tiff(out,transparent):await blob(out,"image/"+format,quality/100);
-        const href=URL.createObjectURL(data);
-        try{
-          const decoded=format==="tiff"?out:await load(href);
-          if(decoded.width!==width||decoded.height!==height)throw new Error("Export dimensions changed.");
-          download(href,(name.value.replace(/[^\w .-]/g,"_").trim()||"image")+"."+format);
-          notify("Exported "+width+" × "+height+" · "+format.toUpperCase());
-        }finally{setTimeout(()=>URL.revokeObjectURL(href),60000);}
-      }finally{b.disabled=false;}
-    },"primary wide");
-    const source=activeAsset()?.src||doc.original;
-    if(source)button(p,"Download source PNG",()=>download(url(source),"source.png"),"wide");
-    button(p,"Manage editable projects",()=>panel("Projects"));
-    el("h3",p,"Creator Studio Video");
-    hint(p,"Download a PNG. In an existing image-to-video workspace, choose the PNG as a first frame or overlay. Each workspace has its own hourly rate.");
+  function downloadFile(filename){
+    if(!/^[\p{L}\p{N}][\p{L}\p{N}._ ()-]{0,179}$/u.test(filename))throw new Error("Invalid export filename.");
+    download(fileDownloadUrl(roots.output+"/"+filename,false),filename);
+  }
+  async function signedProject(project){
+    const body={id:project.id,version:project.version};
+    const plan=await post("prepare",body,true);
+    return (await post("export",{...body,digest:plan.digest},true)).filename;
+  }
+  async function openExport(){
+    if(busy||decoding||drag)throw new Error("Wait for the active image to open before exporting.");
+    const intent=activation, project=doc;
+    await save();
+    if(decoding||intent!==activation||project!==doc)throw new Error("The active image changed. Open Export again.");
+    if(screen.querySelector("dialog[open]"))return;
+    const snapshot=copy(doc), state=draft;
+    exportDialog({screen,doc:snapshot,selection,stage:preview?proof:after,base,feature,image,url,post,get,request,
+      downloadFile,signed:()=>signedProject(snapshot),el,button,field,pick,hint,slider,notify,
+      valid:()=>doc===project&&state===draft&&intent===activation&&doc.version===snapshot.version});
   }
   function panel(name){
     if(tool!==name)inspector.scrollTop=0;
-    if(!preview&&view!=="After"&&["Edit with AI","Export","Background","Retouch","Layers","Canvas","Enhance"].includes(name)){
+    if(!preview&&view!=="After"&&["Edit with AI","Background","Retouch","Layers","Canvas","Enhance"].includes(name)){
       view="After";comparison=null;draw();
     }
     tool=name;
@@ -1359,10 +1322,10 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     if(name==="Assets")assetsPanel(p);
     if(name==="Projects")action(()=>projectPanel(p));
     if(name==="Queue")jobPanel(p);
-    if(name==="Export")exportPanel(p);
     position();
   }
   window.addEventListener("keydown",e=>{
+    if(screen.querySelector("dialog[open]"))return;
     const ctrl=e.ctrlKey||e.metaKey;
     if(ctrl&&e.key.toLowerCase()==="s"){e.preventDefault();action(save);return;}
     if(["INPUT","TEXTAREA","SELECT"].includes(root.activeElement?.tagName))return;

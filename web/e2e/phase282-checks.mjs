@@ -142,8 +142,8 @@ export async function tour(qa){
   for(const i of [1,11,18])await screen().locator(".tile input").nth(i).check();
   await capture("selected.zip",()=>button("ZIP selected").click());
   await capture("all.zip",()=>button("ZIP all").click());
-  await act("Export");
   for(const format of ["png","jpeg","webp","tiff"]){
+    await act("Export");
     await act(["pick","Format",format]);await capture("active."+format,()=>button("Download image").click());
   }
   receipt("four exports");
@@ -176,10 +176,11 @@ export async function masters(qa){
     await act(["screen","queue-"+edge]);
     await open(0);await act("Export");
     await act(["screen","export-"+edge]);
-    await capture("master-"+edge+".png",()=>button(edge===4096?"Download source PNG":"Download full PNG").click());
+    await capture("master-"+edge+".png",()=>button("Download image").click());
     assert.equal(report.files.at(-1).sha256,await src(0));
     assert.deepEqual(report.files.at(-1).size,[edge,edge]);
     if(edge===4096){
+      await act("Export");
       await capture("composition-4096.png",()=>button("Download image").click());
     }else{
       await act("100%");
