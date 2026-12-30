@@ -724,6 +724,35 @@ def _creator_controls(model):
     return controls
 
 
+IMAGES = None
+
+
+def _image_enabled():
+    return (_kind() == "comfyui" and _comfy_profile() == "image"
+            and os.environ.get("CORESOME_SELECTED_MODEL_ID") == creator_capabilities.IMAGE_PRIMARY
+            and _application_config().get("image_studio") == creator_capabilities.IMAGE_RELEASE)
+
+
+def _images():
+    global IMAGES
+    if not _image_enabled():
+        raise FileNotFoundError
+    with STATE_LOCK:
+        if IMAGES is None:
+            if __package__:
+                from . import image_studio
+            else:
+                sys.path.insert(0, str(Path(__file__).resolve().parent))
+                try:
+                    import image_studio
+                finally:
+                    sys.path.pop(0)
+            config = _application_config()
+            IMAGES = image_studio.Store(COMFY_BASE, sys.modules[__name__], config["image_models"],
+                                        features=config["image_features"])
+        return IMAGES
+
+
 def _creator() -> CreatorQueue:
     global CREATOR
     if not _creator_selected():
@@ -1817,6 +1846,19 @@ def _meta() -> dict[str, Any]:
             "storage": {"total_bytes": usage.total, "used_bytes": usage.used, "free_bytes": usage.free},
         }
     if _kind() == "comfyui":
+        if _image_enabled():
+            studio = _images()
+            models = []
+            for model in studio.models:
+                manifest = COMFY_MODELS[model]
+                state = _comfy_model_state(model)
+                available = state.get("source") == "shared-cache" and state.get("state") == "ready"
+                models.append(dict(id=model, name=manifest["name"], state="ready" if available else "unavailable",
+                                   required_vram_gb=manifest["required_vram_gb"], workflows=manifest["workflows"]))
+            return dict(kind="comfyui", name="Coresome Image Studio", profile="image", models=models,
+                        upstream_healthy=_healthy(), selected_model_id=_selected_comfy_model_id(),
+                        image_studio=dict(features=sorted(studio.features), device=_application_config()["image_device"]),
+                        storage=dict(free_bytes=usage.free, total_bytes=usage.total))
         if _qwen_image_selected():
             model = creator_qwen_image.MODEL
             ready = creator_qwen_image.cache_ready()
@@ -1980,6 +2022,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._get_training(parsed.path)
                 return
             if parsed.path.startswith("/api/creator/"):
+                if parsed.path.startswith("/api/creator/image/"):
+                    return _images().get(self, parsed.path.removeprefix("/api/creator/image/"))
                 self._get_creator(parsed)
                 return
             if parsed.path == "/api/meta":
@@ -2035,8 +2079,19 @@ class Handler(BaseHTTPRequestHandler):
                 self._post_training(parsed.path)
                 return
             if parsed.path.startswith("/api/creator/"):
+                if parsed.path.startswith("/api/creator/image/"):
+                    return _images().post(self, parsed.path.removeprefix("/api/creator/image/"))
+                if parsed.path.startswith("/api/creator/portable/") and _image_enabled():
+                    body = self._json_body()
+                    body["seal"] = self.headers.get("X-Project-Receipt")
+                    store = _images()
+                    with store.io_slots:
+                        result = store.archive(body, parsed.path.removeprefix("/api/creator/portable/"))
+                    return self._json(200, result)
                 self._post_creator(parsed.path)
                 return
+            if _image_enabled() and parsed.path in {"/api/generate", "/api/models/download", "/api/upload"}:
+                raise ValueError("Use the Image Studio queue for this rental.")
             if _creator_selected() and (_creator_model() != creator_capabilities.WAN or _application_config().get("creator_device")) and parsed.path in {
                 "/api/upload", "/api/models/download", "/api/generate",
             }:

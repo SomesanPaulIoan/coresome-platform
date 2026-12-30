@@ -118,6 +118,8 @@ def qualified_scope(host, spec):
 
 
 def runtime_config(host, spec):
+    if (spec.get("template_qualification") or {}).get("image_studio"):
+        return image_runtime_config(host, spec)
     scope = _qualified_scope(host, spec)
     if scope is None:
         return {}
@@ -522,3 +524,70 @@ def studio_comparison(package, ready, granted):
             "models": [{key: row[key] for key in fields} for row in rows],
             "music": True, "effects": True, "studio_package": True,
             **({"editor": EDITOR_RELEASE} if granted else {})}
+
+
+IMAGE_RELEASE = "image-28.1"
+IMAGE_PRIMARY = "comfyui-image-flux2-klein-4b"
+IMAGE_PINS = {
+    "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+    "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b",
+}
+IMAGE_DEVICES = {
+    ("rig1", "NVIDIA GeForce RTX 4080"): WAN_IMAGE,
+    ("rig1", "NVIDIA GeForce RTX 4080 SUPER"): WAN_IMAGE,
+    ("rig3", "NVIDIA GeForce RTX 5080"): CLASSIC_CREATIVE_IMAGE,
+}
+
+
+def _image_scope(host, model, contract):
+    identity = IMAGE_DEVICES.get((host, contract.get("gpu_model")))
+    return (identity and model == IMAGE_PRIMARY and contract.get("template_id") == "comfyui-image"
+            and contract.get("gpu_count") == 1 and contract.get("image_digest") == identity
+            and contract.get("registry_digest") == WAN_IMAGE and _signed_creative_runtime(contract)
+            and contract.get("cuda_version") == "12.8" and contract.get("template_version") == "phase5s")
+
+
+def image_access(config, user_id):
+    import time
+    policy = config.get("image_studio")
+    if not isinstance(policy, dict) or policy.get("release") != IMAGE_RELEASE or not user_id:
+        return False
+    accounts = policy.get("allow_account_ids")
+    if not isinstance(accounts, list) or user_id not in accounts:
+        return False
+    temporary = policy.get("temporary", [])
+    expiry = policy.get("expires", 0)
+    return isinstance(temporary, list) and (user_id not in temporary or
+            (type(expiry) is int and time.time() < expiry))
+
+
+def image_contract(config, user_id, host, model, count, contract):
+    policy = config.get("image_studio")
+    if not image_access(config, user_id):
+        return contract
+    if (count != 1 or not profile_enabled(policy, user_id, host, model, count)
+            or policy.get("release") != IMAGE_RELEASE or not _image_scope(host, model, contract)
+            or contract.get("gpu_model") not in policy.get("devices", [])
+            or contract.get("cache_revisions") != {"flux2-klein-4b-fp8": IMAGE_PINS["flux2-klein-4b-fp8"]}):
+        return contract
+    features = [s for s in ("inpaint", "remove", "expand", "enhance") if s in policy.get("features", [])]
+    portable = config.get("creator_portability") or {}
+    if portable.get("enabled") is True and policy.get("signed_projects") is True:
+        features.append("portable")
+    return {**contract, "image_studio": IMAGE_RELEASE, "image_features": features,
+            "cache_revisions": dict(IMAGE_PINS)}
+
+
+def image_runtime_config(host, spec):
+    contract = spec.get("template_qualification") or {}
+    mounts = {m["cache_id"]:m.get("revision") for m in spec.get("model_cache_mounts") or ()}
+    if (contract.get("image_studio") != IMAGE_RELEASE or not _image_scope(host, spec.get("model_id"), contract)
+            or spec.get("image_id") != contract["image_digest"] or len(spec.get("gpu_uuids") or []) != 1
+            or mounts != IMAGE_PINS or contract.get("cache_revisions") != mounts
+            or int(spec.get("memory_mb") or 0) < 16384
+            or int(spec.get("vcpus") or 0) < int(contract.get("min_vcpus") or 1)):
+        return {}
+    return {"image_studio": IMAGE_RELEASE, "image_models": ["flux2-klein-4b", "sdxl-base-1.0"],
+            "image_device": contract["gpu_model"],
+            "image_features": [s for s in ("inpaint", "remove", "expand", "enhance", "portable")
+                               if s in contract.get("image_features", [])]}

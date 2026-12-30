@@ -26,7 +26,7 @@ from coresome.alerting import (
 )
 from coresome.common import utc_iso
 from coresome.creator_capabilities import (
-    catalog_workspace, compact_workspace, complete_studio_package, editor_contract,
+    catalog_workspace, compact_workspace, complete_studio_package, editor_contract, image_contract, image_access,
     profile_enabled, studio_comparison, studio_package,
 )
 from coresome.inference_profiles import inference_enabled_for, matched_profile
@@ -4627,6 +4627,16 @@ class CommercialService:
                 unavailable.append(structural_decision.reason)
                 continue
             grant = None
+            image_bundle = None
+            if studio_user and config["template_id"] == "comfyui-image":
+                image_grant = image_contract(self.config, studio_user, config["host_id"], model["id"], count,
+                                             structural_decision.contract(dict(template)))
+                if image_grant.get("image_studio") and all(
+                    self._model_cache_entry_ready(host_cache.get(k), rev)
+                    for k, rev in image_grant["cache_revisions"].items()
+                ):
+                    image_bundle = dict(release=image_grant["image_studio"], features=image_grant["image_features"],
+                                        models=["FLUX.2 Klein 4B", "SDXL Base 1.0"])
             if studio_user and config["template_id"] == "comfyui-video":
                 grant = editor_contract(self.config, studio_user, config["host_id"], model["id"], count,
                                         structural_decision.contract(dict(template)))
@@ -4720,6 +4730,7 @@ class CommercialService:
                     "id": f"{config['id']}:{offer['id']}",
                     "configuration_id": config["id"],
                     **({"creative_workspace": studio} if studio else {}),
+                    **({"image_workspace": image_bundle} if image_bundle else {}),
                     "template_id": config["template_id"],
                     "template_name": template.get("name"),
                     "offer_id": offer["id"],
@@ -10348,7 +10359,7 @@ class CommercialService:
                     s.expires_at AS session_expires_at,
                     d.infra_instance_id, d.workspace_path_id, d.name AS deployment_name,
                     d.status AS deployment_status,
-                    d.capabilities_json, d.template_id, d.pricing_json
+                    d.capabilities_json, d.template_id, d.pricing_json, d.qualification_json
                 FROM workspace_sessions w
                 JOIN users u ON u.id = w.user_id
                 JOIN sessions s ON s.token_hash = w.session_hash
@@ -10445,7 +10456,15 @@ class CommercialService:
                 "application_kind": row["application_kind"],
                 "expires_at": row["expires_at"],
             }
-            if creator_budget and row["template_id"] == "comfyui-video" and row["application_kind"] == "comfyui":
+            if (row["template_id"] == "comfyui-image" and row["application_kind"] == "comfyui"
+                    and image_access(self.config, row["user_id"])
+                    and self.config["image_studio"].get("signed_projects") is True
+                    and (self.config.get("creator_portability") or {}).get("enabled") is True):
+                grant = json.loads(row["qualification_json"] or "{}")
+                if (grant.get("image_studio") == self.config["image_studio"]["release"]
+                        and "portable" in grant.get("image_features", [])):
+                    response["image_portability"] = True
+            if creator_budget and row["template_id"] in {"comfyui-video", "comfyui-image"} and row["application_kind"] == "comfyui":
                 response["creator_budget"] = self._creator_budget(
                     connection, row["user_id"], row["deployment_id"], seconds,
                 )
@@ -11660,6 +11679,12 @@ class CommercialService:
             model_configuration_id = str(
                 payload.get("model_configuration_id") or ""
             ).strip()
+            image_release = payload.get("image_studio_release")
+            if image_release is not None and (not isinstance(image_release, str) or not image_release
+                    or template_id != "comfyui-image" or not model_configuration_id):
+                raise ValidationError("Select an exact Image Studio workspace.")
+            if image_release and payload.get("sdxl_terms") != "openrail++-m-2023-07-26":
+                raise ValidationError("Review and accept the SDXL use restrictions.")
             require_studio = payload.get("require_creator_studio", False)
             if not isinstance(require_studio, bool) or (require_studio and (
                     template_id != "comfyui-video" or not model_id or not model_configuration_id)):
@@ -12535,6 +12560,21 @@ class CommercialService:
                             "Managed inference uses the qualified runtime environment. Remove custom deployment variables.",
                         )
                     qualification_contract = {**qualification_contract, "managed_inference": True}
+                if image_release:
+                    qualification_contract = image_contract(
+                        self.config, user["id"], offer["host_id"], model_id, gpu_count, qualification_contract,
+                    )
+                    if qualification_contract.get("image_studio") != image_release:
+                        raise ServiceError(409, "MODEL_CONFIGURATION_UNAVAILABLE",
+                                           "Image Studio access changed. Review the current hardware and models.")
+                    pinned = qualification_contract["cache_revisions"]
+                    model_cache_ids = list(pinned)
+                    self._require_model_cache(overview, offer["host_id"], model_cache_ids, pinned)
+                    model_snapshot["configuration"] = {
+                        **model_snapshot["configuration"], "cache_ids": model_cache_ids,
+                        "image_studio": image_release, "image_features": qualification_contract["image_features"],
+                        "sdxl_terms": payload["sdxl_terms"], "terms_accepted_at": self._now(),
+                    }
                 if template_id == "comfyui-video":
                     qualification_contract = _portable_project_contract(
                         self.config, user["id"], offer["host_id"], model_id, gpu_count, qualification_contract,

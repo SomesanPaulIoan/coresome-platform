@@ -284,6 +284,7 @@ export type ApplicationCatalogResponse = {
 };
 
 export type ModelConfiguration = {
+  image_workspace?: { release: string; models: string[]; features: string[] };
   creative_workspace?: {
     studio_package?: boolean;
     hardware_available?: boolean;

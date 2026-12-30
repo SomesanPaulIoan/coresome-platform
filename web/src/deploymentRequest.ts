@@ -3,7 +3,7 @@ import type { PricingQuote } from "./types";
 
 export function submitQuotedDeployment({
   quote, offerId, template, count, model, configuration, gpuModel, automaticName,
-  requireStudio = false, idempotencyKey, sshKey = "", env = {},
+  requireStudio = false, imageStudioRelease, idempotencyKey, sshKey = "", env = {},
 }: {
   quote: PricingQuote;
   offerId: string;
@@ -13,6 +13,7 @@ export function submitQuotedDeployment({
   configuration?: string;
   gpuModel?: string;
   requireStudio?: boolean;
+  imageStudioRelease?: string;
   automaticName: { name: string; suggestedName: string; reservationToken: string };
   idempotencyKey: string;
   sshKey?: string;
@@ -33,6 +34,7 @@ export function submitQuotedDeployment({
       model_id: model,
       model_configuration_id: configuration,
       ...(requireStudio ? { require_creator_studio: true } : {}),
+      ...(imageStudioRelease ? { image_studio_release: imageStudioRelease, sdxl_terms: "openrail++-m-2023-07-26" } : {}),
       gpu_model: gpuModel,
       ssh_key_id: sshKey,
       env,

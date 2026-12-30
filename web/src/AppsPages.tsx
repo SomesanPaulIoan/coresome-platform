@@ -623,13 +623,43 @@ function CreativeWorkspaces({ options, busy, user }: {
   </section>;
 }
 
+function ImageHardware({ option, configuration }: { option: Option; configuration: Configuration }) {
+  const { hardware, model } = configuration;
+  const bundle = model!.image_workspace!;
+  const params = new URLSearchParams({
+    template_id: "comfyui-image", gpu_count: "1", offer_id: hardware.offer_id,
+    storage_gb: String(model!.included_storage_gib), model_configuration_id: model!.configuration_id!,
+  });
+  const available = hardware.available && option.status === "available";
+  const lookup = useApi<PricingQuote>(available ? "/api/v1/public/pricing/quote?" + params : null);
+  const q = lookup.data;
+  const quote = available && q?.quote_signature && q.template_id === "comfyui-image" &&
+    q.configuration.gpu_count === 1 && q.offer_id === hardware.offer_id &&
+    q.gpu_model === hardware.gpu_model && q.model_configuration_id === model!.configuration_id &&
+    (q.signature_expires_at ?? 0) * 1000 > Date.now() ? q : undefined;
+  return <Card className="image-hardware">
+    <h3>{hardwareName(configuration)}</h3>
+    <strong>{quote ? formatUsd(quote.totals.per_hour_usd, 2) + "/hr" :
+      !available ? "At capacity" : lookup.loading ? "Checking rate…" : "Rate unavailable"}</strong>
+    <HardwareDetails configuration={configuration} quote={quote} />
+    <p>{bundle.models.join(" · ")}</p>
+    <p>Generate · Edit from a reference · Layers and masks
+      {bundle.features.includes("inpaint") && " · Inpaint"}
+      {bundle.features.includes("expand") && " · Expand"}
+      {bundle.features.includes("enhance") && " · Enhance"}</p>
+    {quote ? <LinkButton to={reviewUrl(option, configuration) + "&imageStudio=" + encodeURIComponent(bundle.release)}>
+      Review {hardwareName(configuration)} <ArrowRight size={16} /></LinkButton>
+      : available && <Button variant="secondary" disabled={lookup.loading} onClick={lookup.reload}>Refresh rate</Button>}
+  </Card>;
+}
+
 export function AppsCatalogPage({ user }: { user: User | null }) {
   const { pathname, query } = useRouter();
   const [, , categoryPath, modelPath] = pathname.split("/");
   const modelKey = modelPath || (categoryPath === "video" ? null : query.get("model"));
   const studio = !modelKey && (categoryPath === "video" || (!categoryPath &&
     (query.get("category") === "video" || query.get("app") === "comfyui-video")));
-  const catalog = useAppsCatalog(user?.can_deploy && studio, studio);
+  const catalog = useAppsCatalog(user?.can_deploy && (studio || categoryPath === "image" || query.get("category") === "image"), studio);
   const selected = catalog.options.find((option) => option.id === modelKey && (!categoryPath || option.category.id === categoryPath));
   const linkedApp = catalog.options.find((item) => item.app.id === query.get("app"));
   const category = categories.find((item) =>
@@ -644,6 +674,11 @@ export function AppsCatalogPage({ user }: { user: User | null }) {
   const matches = (item: Option) => [optionName(item), item.category.title, interfaceName(item), item.model?.family, shortDescription(item), item.app.name]
     .join(" ").toLowerCase().includes(search.trim().toLowerCase());
   const shown = (category ? options : catalog.options).filter(matches);
+  const imageRows = category?.id === "image" && !selected && !search ? options.flatMap(option =>
+    option.configurations.filter(c => c.model?.image_workspace && c.model.configuration_id &&
+      c.hardware.gpu_count === 1 && c.model.gpu_model === c.hardware.gpu_model)
+      .map(configuration => ({ option, configuration }))).sort((a,b) =>
+        a.configuration.hardware.hourly_usd - b.configuration.hardware.hourly_usd) : [];
   const visual = shown.filter(o => examples[o.id]);
   const remaining = shown.filter(o => !examples[o.id]);
   const [sort, setSort] = useState<SetupSort>("availability");
@@ -663,8 +698,8 @@ export function AppsCatalogPage({ user }: { user: User | null }) {
         {selected && <Link to={`/apps/${category.id}`}>{category.title} {category.id === "development" ? "environments" : "models"}</Link>}
       </nav>}
       <div ref={heading} className="apps-page-heading">
-        <PageHeader title={selected ? optionName(selected) : category ? category.title : "Explore AI applications"}
-          description={studio ? "Both tiers include the full editor. Choose your model inside Studio." : selected ? shortDescription(selected) : category ? category.description : "Choose a task, compare models and launch on a dedicated GPU."} />
+        <PageHeader title={imageRows.length ? "Coresome Image Studio" : selected ? optionName(selected) : category ? category.title : "Explore AI applications"}
+          description={imageRows.length ? "Choose one GPU. Switch between included models inside the same rental." : studio ? "Both tiers include the full editor. Choose your model inside Studio." : selected ? shortDescription(selected) : category ? category.description : "Choose a task, compare models and launch on a dedicated GPU."} />
         {studio && <Button variant="secondary" disabled={catalog.loading} onClick={catalog.reload}>
           <RefreshCw size={15}/> Check availability</Button>}
         {(!category || catalog.ready) && !selected && !studio && <div className="model-search">
@@ -678,6 +713,12 @@ export function AppsCatalogPage({ user }: { user: User | null }) {
       {!category && !search && (catalog.ready || !catalog.error) && <Discovery options={catalog.options} busy={!catalog.ready} />}
       {catalog.ready && category?.id === "video" && !selected &&
         <CreativeWorkspaces user={user} options={options} busy={catalog.loading}/>}
+      {imageRows.length > 0 && <section aria-label="Image Studio hardware">
+        <div className="image-hardware-list">{imageRows.map(row =>
+          <ImageHardware key={row.configuration.key} {...row} />)}</div>
+        <p>Billing covers all Ready time, including editing. Stop retains the workspace. Terminate deletes it.</p>
+        <h2>Individual model workspaces</h2>
+      </section>}
       {catalog.ready && category?.id !== "video" && (category || search) && !selected && <section className="apps-stage apps-models" aria-label={`${category?.title ?? "Search"} choices`}>
         {!shown.length && <p>No matches. Try a model family or clear your search.</p>}
         {visual.length > 0 && <div className="model-gallery">{visual.map(option => <ModelCard key={option.id} option={option}/>)}</div>}
@@ -725,12 +766,16 @@ export function AppsCatalogPage({ user }: { user: User | null }) {
 export function AppDeployPage({ user }: { user: User | null }) {
   const { query, navigate, location } = useRouter();
   const studio = query.get("view") === "studio";
-  const catalog = useAppsCatalog(user?.can_deploy && !!query.get("model")?.startsWith("comfyui-video-"), studio);
+  const imageRelease = query.get("imageStudio");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  useEffect(() => setAcceptedTerms(false), [imageRelease, location]);
+  const catalog = useAppsCatalog(user?.can_deploy && (imageRelease !== null || !!query.get("model")?.startsWith("comfyui-video-")), studio);
   const option = catalog.options.find((item) => item.id === query.get("model") && item.app.id === query.get("app"));
   const configuration = option?.configurations.find((item) => item.key === query.get("selection"));
   const template = configuration?.model?.template_id ?? option?.app.id ?? "";
   const bundle = configuration?.model?.creative_workspace;
   const available = configuration?.hardware.available === true && option?.status === "available"
+    && (imageRelease === null || (!studio && !!imageRelease && configuration?.model?.image_workspace?.release === imageRelease))
     && (!studio || Boolean(bundle?.studio_package && bundle.editor));
   const quoteParams = new URLSearchParams({
     template_id: template,
@@ -747,7 +792,7 @@ export function AppDeployPage({ user }: { user: User | null }) {
     && candidateQuote.offer_id === configuration?.hardware.offer_id
     && candidateQuote.configuration.gpu_count === configuration?.hardware.gpu_count
     && (!legacyGpu || candidateQuote.gpu_model === legacyGpu)
-    && (option?.category.id !== "video" || candidateQuote.gpu_model === configuration?.hardware.gpu_model)
+    && ((option?.category.id !== "video" && !imageRelease) || candidateQuote.gpu_model === configuration?.hardware.gpu_model)
     && (candidateQuote.model_configuration_id ?? "") === (configuration?.model?.configuration_id ?? "")
     ? candidateQuote : null;
   const summary = useContext(WalletContext);
@@ -771,6 +816,7 @@ export function AppDeployPage({ user }: { user: User | null }) {
   const inFlight = useRef(false);
 
   async function deploy() {
+    if (imageRelease && !acceptedTerms) return;
     if (!user?.can_deploy || !option || !configuration || !available || !quote?.quote_signature || expiry <= Date.now() || lookup.loading || inFlight.current || !automaticName.name.trim() || !automaticName.reservationToken) return;
     inFlight.current = true;
     setBusy(true);
@@ -780,7 +826,7 @@ export function AppDeployPage({ user }: { user: User | null }) {
         quote, offerId: configuration.hardware.offer_id, template,
         count: configuration.hardware.gpu_count, model: option.model?.id,
         configuration: configuration.model?.configuration_id, automaticName,
-        gpuModel: legacyGpu, requireStudio: studio,
+        gpuModel: legacyGpu, requireStudio: studio, imageStudioRelease: imageRelease ?? undefined,
         idempotencyKey: submissionKey,
       });
       navigate(`/dashboard/instances/${result.id}`);
@@ -798,7 +844,7 @@ export function AppDeployPage({ user }: { user: User | null }) {
   }
 
   const legacyApp = catalog.options.find((item) => item.app.id === query.get("app"));
-  const back = option?.category.id === "video" ? "/apps/video" : option ? optionsUrl(option) : legacyApp ? appCategoryUrl(legacyApp.app.id) : "/apps";
+  const back = imageRelease ? "/apps/image" : option?.category.id === "video" ? "/apps/video" : option ? optionsUrl(option) : legacyApp ? appCategoryUrl(legacyApp.app.id) : "/apps";
   return <main className="app-page apps-page app-journey">
     <div className="app-page-container apps-review">
       <Link to={back}><ArrowLeft size={16} /> {option ? "Other configurations" : "Browse applications"}</Link>
@@ -814,7 +860,8 @@ export function AppDeployPage({ user }: { user: User | null }) {
         <div className="review-summary">
         <div className="review-heading">
           {examples[option.id] && <img src={examples[option.id].src} alt={examples[option.id].alt} />}
-          {studio ? <h2>Creator Studio {bundle?.tier}</h2> :
+          {imageRelease ? <div><h2>Coresome Image Studio</h2><p>{configuration.model?.image_workspace?.models.join(" · ")}</p></div>
+          : studio ? <h2>Creator Studio {bundle?.tier}</h2> :
             <div><p>{option.category.title} · {interfaceName(option, configuration)}</p><h2>{optionName(option)}</h2></div>}
         </div>
         <h3>{hardwareName(configuration)}</h3>
@@ -854,7 +901,12 @@ export function AppDeployPage({ user }: { user: User | null }) {
         {candidateQuote && !quote && <ErrorState title="Deployment quote changed" message="Refresh to review a quote for this configuration." retry={lookup.reload} />}
         {automaticName.error && <ErrorState title="Instance name unavailable" message={automaticName.error} retry={automaticName.retry} />}
         {expired && <ErrorState title="Quote expired" message="Refresh and review the current rate before launching." retry={lookup.reload}/>}
-        {user?.can_deploy && <Button disabled={busy || expired || lookup.loading || !quote?.quote_signature || !automaticName.name.trim() || !automaticName.reservationToken} onClick={() => void deploy()}>
+        {imageRelease && quote && <label className="image-terms">
+          <input type="checkbox" checked={acceptedTerms} onChange={event => setAcceptedTerms(event.target.checked)} />
+          <span>I agree to the <a target="_blank" rel="noopener noreferrer" href="/licenses/sdxl-base-1.0.txt">SDXL license</a>,
+            including the use restrictions in paragraph 5 and Attachment A. I will require anyone I give access to follow these restrictions.</span>
+        </label>}
+        {user?.can_deploy && <Button disabled={!!imageRelease && !acceptedTerms || busy || expired || lookup.loading || !quote?.quote_signature || !automaticName.name.trim() || !automaticName.reservationToken} onClick={() => void deploy()}>
           <Rocket size={16} />{busy ? "Submitting…" : quote && studio ? `Confirm and launch · ${formatUsd(quote.totals.per_hour_usd)}/hr` : quote ? `Launch ${option.category.id === "video" ? "workspace" : "application"} · ${formatUsd(quote.totals.per_hour_usd,4)}/hr` : "Launch application"}
         </Button>}
         </div>

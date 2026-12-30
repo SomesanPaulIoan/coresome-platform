@@ -2315,6 +2315,9 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == base + "/application-theme-init.js":
                 self._serve_application_asset("application-theme-init.js")
                 return
+            if parsed.path in {base + "/image-studio.js", base + "/image-render.js", base + "/image-studio.css"}:
+                self._serve_application_asset(parsed.path.rsplit("/", 1)[-1])
+                return
             if parsed.path == base + "/creator-editor.js":
                 self._serve_application_asset("creator-editor.js")
                 return
@@ -2394,7 +2397,7 @@ class Handler(BaseHTTPRequestHandler):
         body = b""
         if not upgrade and self.command in {"POST", "PUT", "PATCH"}:
             maximum = int(self.config.get("application_upload_max_bytes", 32 * 1024 * 1024))
-            if parsed.path == prefix + "api/creator/references/upload":
+            if parsed.path in {prefix + "api/creator/references/upload", prefix + "api/creator/image/upload"}:
                 if not self.runtime.acquire_upload():
                     raise ServiceClientError(429, "Too many uploads in progress")
                 try:
@@ -2409,6 +2412,8 @@ class Handler(BaseHTTPRequestHandler):
                 if session.get("application_kind") != "training":
                     raise ServiceClientError(404, "Training is unavailable in this workspace")
                 body = self._read_body(min(maximum, 16384))
+            elif parsed.path.startswith(prefix + "api/creator/image/"):
+                body = self._read_body(min(maximum, 512 * 1024))
             elif parsed.path.startswith(prefix + "api/creator/portable/"):
                 body = self._read_body(min(maximum, 4096))
             else:
@@ -2998,13 +3003,16 @@ class Handler(BaseHTTPRequestHandler):
             settings = self.config.get("creator_portability")
             accounts = settings.get("allow_account_ids") if isinstance(settings, dict) else None
             if (not isinstance(accounts, list) or settings.get("enabled") is not True
-                    or not session.get("user_id") or session["user_id"] not in accounts
+                    or not session.get("user_id")
                     or not key_file or session.get("application_kind") != "comfyui"
                     or operation not in {"prepare", "export", "inspect", "import"} or upgrade
                     or self.command != "POST" or len(body) > 4096 or parsed.query or parsed.fragment):
                 raise ServiceClientError(404, "Project transfer unavailable")
-            if not self.runtime.authorize(session, force=True)["active"]:
+            authorized = self.runtime.authorize(session, force=True)
+            if not authorized["active"]:
                 raise ServiceClientError(403, "Workspace access ended")
+            if session["user_id"] not in accounts and authorized.get("image_portability") is not True:
+                raise ServiceClientError(404, "Project transfer unavailable")
             try:
                 key = _project_receipt_key(key_file)
             except (OSError, TypeError, ValueError) as error:
@@ -3032,6 +3040,7 @@ class Handler(BaseHTTPRequestHandler):
         content_type = {
             ".html": "text/html; charset=utf-8",
             ".js": "application/javascript; charset=utf-8",
+            ".css": "text/css; charset=utf-8",
             ".svg": "image/svg+xml",
             ".png": "image/png",
             ".ico": "image/x-icon",

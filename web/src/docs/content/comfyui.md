@@ -22,6 +22,54 @@ The catalog distinguishes shared-cache models from customer-downloaded checkpoin
 
 The image application has passed one-GPU qualification on its marketed scopes. Advanced profiles such as FLUX.2 Klein 4B FP8 are shown only on the exact GPU/host combination recorded in the live [model catalog](/docs/model-catalog). Do not assume the same model fits a 16 GB GPU because it fits a 24 GB GPU.
 
+## Coresome Image Studio
+
+Image Studio is a restricted workspace. If your account has access, [Image Generation](/apps/image) shows a hardware selector above the individual models. Existing single-model rentals keep their original tools. The instructions below cover the controls available for each rental. A missing control means the corresponding workflow is unavailable.
+
+### Choose hardware and start
+
+Pick a listed GPU and check its memory, included vCPUs, RAM and SSD. Each offer belongs to a specific host. Compare the signed hourly total and the stopped rate before launch. The original 4080 and the 4080 SUPER have separate offers. Access to one model on a GPU does not imply access to the full editor there.
+
+Read the linked SDXL license and its use restrictions before confirming the rental. Open the image application from the dashboard when it reaches **Ready**. All Ready time counts, including time spent reviewing, editing and waiting between jobs. The processing cost beside a job is an estimate based on its duration. It is part of the rental, never an extra charge.
+
+### Generate and switch models
+
+Under **Generate**, describe your subject, lighting, framing and background. Choose a starting point or write your own prompt. Check the exact dimensions and try one image first. FLUX.2 Klein 4B FP8 runs four steps. For SDXL Base 1.0, Fast, Balanced and Maximum Quality run 12, 25 and 40 steps. More steps take longer and may change details. Use **Advanced settings** to specify a seed. Leaving it blank chooses one at random.
+
+Select the second included model in the same inspector. The next job releases the previous model before loading the new one. Your composition stays open. Model changes do not create another instance. The first job after switching can take longer. For comparable results, keep dimensions and prompt fixed. The same seed need not reproduce the same picture across models or hardware.
+
+Set **Images** for up to eight variations. Enter optional prompt variations on separate lines. The queue runs one image at a time. Open **Queue** to cancel, retry or compare a completed image. Successful results are kept in **Assets**. Use **Use result** to put one on the canvas. Save a copy before opening another composition.
+
+### Edit a photograph or product
+
+Import an authorized still PNG, JPEG or WebP up to 16 MiB and 4096 pixels per side. Under **Edit with AI**, the current composition supplies one reference. For a different source, choose **As reference** in Assets. Describe a single change. Match the source aspect ratio to avoid a centered crop. With SDXL, lower Strength to keep more of the composition. Check lettering, faces and product details at actual size.
+
+For product photography, keep the original photograph on its own layer. **Background** can select a simple connected backdrop by color. Check the pink selection closely around glass, hair, shadows and fine edges. Correct it using the eraser or brush. Grow, shrink or feather it before **Apply as layer cutout**. The cutout mask remains editable. Add a solid backdrop or generate a setting, choose its thumbnail and select **As backdrop**. Adjust the product layer’s position and shadow.
+
+Under **Retouch**, paint the region at any zoom. Where masked generation is enabled, describe what should replace the selection. Compare the output, then use or discard it. Leave room around the subject and soften the boundary. If the result clips an object or introduces a seam, keep the original. Generative expansion and automatic object removal are under evaluation. Resizing the canvas alone creates space without generating content.
+
+### Layers, inspection and restoration
+
+Use **Layers** for images, text and shapes. Set a font, size, weight, alignment and color for exact text. Drag a layer or nudge it with arrow keys. Use the same move group to reposition several layers together. Hide, duplicate, lock or reorder layers as needed. Under **Canvas**, change crop offsets and dimensions. **Scale all** also resizes the content.
+
+Use **Enhance** for non-destructive exposure, contrast, temperature, noise and sharpness controls. Start with small adjustments. On eligible rentals, use **Reduce mild noise** at original size for photographs up to 1536 pixels per side. Detail scaling accepts sources up to 1024 pixels per side. Check texture, eyes, edges, shadows and text before accepting an enhancement. It cannot recover evidence of details absent from the source.
+
+Choose **Compare** for a split view, side by side or a single version. Drag the divider to examine the same area. Use **1:1** for actual pixels, hold Space to pan and press 0 to fit. Use Ctrl or Command with Z to undo and Shift with the same shortcut to redo.
+
+### Keep the project and deliver files
+
+Use **Projects** to reopen a composition or save a copy. Wait for **Saved** before closing the tab or stopping. Ctrl or Command with S saves now. Undo history is local to your editing session. If a second tab saves first, make a copy of your changes. **Stop** releases compute and keeps encrypted local storage under your quoted terms. **Terminate** permanently removes the workspace. Closing the tab leaves the rental running.
+
+Choose **Export** for the full composition, a selected layer or a normalized source PNG. Choose PNG for transparency, JPEG for opaque photography or WebP where supported. Confirm the pixel dimensions. Keep your original file separately if you need camera metadata or the original color profile. Use **Assets** to search by prompt, mark favorites, organize collections and download a selection as a ZIP.
+
+If **Export editable project** is available, download the signed project before terminating. In another eligible workspace on the same account, select the archive under Projects, inspect the title and confirm import. Keep the original archive until you check the imported media. A missing asset, mismatched account or damaged archive requires the original media or a fresh export.
+
+To use an image in Creator Studio Video, download a PNG. In an existing compatible video workspace, upload the PNG as a first frame, still or overlay. For a return trip, import a downloaded still into Image Studio. Each rental has its own files and billing.
+
+### Recover from an interruption
+
+Check Queue before resubmitting. A restart can interrupt processing. Reopen the project and retry failed jobs individually. For a memory error, reduce dimensions and retry once the engine is idle. For storage errors, download the project and remove only files you know are expendable. If a cache or model is unavailable, choose another listed model or contact support. No automatic substitution occurs.
+
 ## Step-by-step instructions
 
 ### 1. Deploy and open the workspace

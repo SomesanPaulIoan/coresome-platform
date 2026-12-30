@@ -1,0 +1,831 @@
+"""Image Studio v1. One private media store and serial worker per encrypted workspace."""
+import contextlib
+import hashlib
+import hmac
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import uuid
+from pathlib import Path
+
+if __package__:
+    from . import creator_media as media, creator_portability as portable
+else:
+    if __name__ == "__main__":
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import creator_media as media
+    import creator_portability as portable
+
+FLUX = "flux2-klein-4b"
+SDXL = "sdxl-base-1.0"
+PINS = {FLUX: ("flux2-klein-4b-fp8", "5b4408e59397a4a37ccb46afe426d8ed86379441"),
+        SDXL: (SDXL, "462165984030d82259a11f4367a4eed129e94a7b")}
+MAGIC = b"CORESI01"
+MAX_PIXELS = 4096**2
+MAX_SOURCE = 16 * 1024**2
+MAX_ASSET = 68 * 1024**2
+MAX_PROJECT = 512 * 1024
+ADJUST = {"brightness", "exposure", "contrast", "saturation", "temperature", "tint", "vibrance",
+          "highlights", "shadows", "whites", "blacks", "sharpness", "gamma", "vignette", "noise"}
+BLENDS = {"source-over", "multiply", "screen", "overlay", "soft-light", "darken", "lighten", "difference"}
+
+
+def require(ok, message="Invalid Image Studio project."):
+    if not ok:
+        raise ValueError(message)
+
+
+def key(value, length=32):
+    require(isinstance(value, str) and re.fullmatch("[a-f0-9]{%d}" % length, value), "Invalid media or project ID.")
+    return value
+
+
+def scalar(value, low, high, *, integer=False):
+    require((type(value) is int or (not integer and type(value) is float)) and low <= value <= high,
+            "Value outside the supported range.")
+    return value
+
+
+def string(value, limit=120):
+    require(isinstance(value, str) and len(value) <= limit and "\x00" not in value)
+    return value
+
+
+def encode(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+
+
+def parse(raw):
+    def fields(pairs):
+        record = dict(pairs)
+        require(len(record) == len(pairs), "Duplicate field.")
+        return record
+    try:
+        return json.loads(raw, object_pairs_hook=fields)
+    except (RecursionError, UnicodeError, json.JSONDecodeError) as error:
+        raise ValueError("Unreadable Image Studio data.") from error
+
+
+def remove_owned(fd, name, identity):
+    # A workspace user can replace an intermediate while a job is running.
+    with contextlib.suppress(FileNotFoundError):
+        if os.path.samestat(identity, os.stat(name, dir_fd=fd, follow_symlinks=False)):
+            os.unlink(name, dir_fd=fd)
+
+
+def validate_project(doc):
+    require(isinstance(doc, dict) and doc.get("schema") == 1, "Unsupported project version. Keep the original file.")
+    key(doc.get("id"))
+    require(string(doc.get("title")).strip(), "Enter a project name.")
+    scalar(doc.get("version"), 0, 2**31, integer=True)
+    for dim in ("width", "height"):
+        scalar(doc.get(dim), 16, 4096, integer=True)
+    if "saved" in doc:
+        scalar(doc["saved"], 0, 2**40)
+    seen = doc.get("seen", [])
+    require(isinstance(seen, list) and len(seen) <= 128)
+    for job in seen:
+        key(job)
+    refs = set()
+    for field in ("mask", "original"):
+        if doc.get(field):
+            refs.add(key(doc[field], 64))
+    layers, assets = doc.get("layers"), doc.get("assets")
+    require(isinstance(layers, list) and len(layers) <= 48 and isinstance(assets, list) and len(assets) <= 256,
+            "Keep up to 48 layers and 256 images in a project.")
+    ids = set()
+    for layer in layers:
+        require(isinstance(layer, dict) and layer.get("type") in ("image", "text", "shape"),
+                "This project contains an unsupported layer.")
+        uid = key(layer.get("id"))
+        require(uid not in ids)
+        ids.add(uid)
+        for k in ("name", "group"):
+            string(layer.get(k, ""))
+        for k in ("x", "y", "angle"):
+            scalar(layer.get(k), -32768, 32768)
+        for k in ("w", "h"):
+            scalar(layer.get(k), 1, 16384)
+        scalar(layer.get("opacity"), 0, 1)
+        scalar(layer.get("shadow", 0), 0, 100)
+        require(layer.get("blend") in BLENDS)
+        if layer["type"] == "image":
+            refs.add(key(layer.get("src"), 64))
+        else:
+            require(re.fullmatch("#[0-9A-Fa-f]{6}", string(layer.get("color"))))
+            if layer["type"] == "text":
+                string(layer.get("text"), 2000)
+                require(layer.get("font") in ("sans-serif", "serif", "monospace", "system-ui"))
+                require(layer.get("align") in ("left", "center", "right"))
+                scalar(layer.get("size"), 4, 1024)
+            else:
+                require(layer.get("shape") in ("rectangle", "ellipse"))
+        if layer.get("mask"):
+            refs.add(key(layer["mask"], 64))
+        settings = layer.get("adjust", {})
+        require(isinstance(settings, dict) and set(settings) <= ADJUST)
+        for value in settings.values():
+            scalar(value, -100, 100)
+    for asset in assets:
+        require(isinstance(asset, dict))
+        refs.add(key(asset.get("src"), 64))
+        string(asset.get("name"))
+        for k in ("parent", "mask", "source"):
+            if asset.get(k):
+                refs.add(key(asset[k], 64))
+        for dim in ("width", "height"):
+            scalar(asset.get(dim), 16, 4096, integer=True)
+        string(asset.get("collection", ""))
+        require(isinstance(asset.get("settings", {}), dict))
+    require(isinstance(doc.get("settings", {}), dict))
+    require(len(encode(doc)) <= MAX_PROJECT and len(refs) <= 512, "This project is full. Start another project.")
+    return refs
+
+
+def decode(raw):
+    require(0 < len(raw) <= MAX_ASSET)
+    from PIL import Image
+    try:
+        with Image.open(io.BytesIO(raw), formats=["PNG"]) as image:
+            require(min(image.size) >= 16 and max(image.size) <= 4096 and image.n_frames == 1)
+            image.load()
+            return image.convert("RGBA")
+    except (OSError, Image.DecompressionBombError) as error:
+        raise ValueError("Invalid project image.") from error
+
+
+def png(image):
+    stream = io.BytesIO()
+    image.info.clear()
+    image.save(stream, format="PNG", compress_level=3)
+    return stream.getvalue()
+
+
+def composite(source, generated, mask):
+    from PIL import Image
+    require(source.size == mask.size == generated.size, "Mask and image dimensions must agree.")
+    return Image.composite(generated.convert("RGBA"), source, mask.getchannel("A"))
+
+
+def masked_graph(graph, mask_name):
+    # LoadImage returns inverse alpha. Feed its mask into the standard VAE
+    # inpaint node, then composite with the original, unexpanded mask.
+    graph["201"] = {"class_type": "LoadImage", "inputs": {"image": mask_name}}
+    graph["202"] = {"class_type": "VAEEncodeForInpaint", "inputs": {
+        "pixels": ["12", 0], "vae": ["4", 2], "mask": ["201", 1], "grow_mask_by": 12}}
+    graph["3"]["inputs"]["latent_image"] = ["202", 0]
+
+
+def extended_input(source, mask):
+    """Continue edge color and structure into a rectangular expansion before latent denoising."""
+    from PIL import Image, ImageChops, ImageOps
+    alpha = mask.getchannel("A")
+    bounds = ImageOps.invert(alpha).getbbox()
+    require(bounds, "Keep part of the original canvas.")
+    left, top, right, bottom = bounds
+    check = Image.new("L", source.size, 255)
+    check.paste(0, bounds)
+    require(not ImageChops.difference(check, alpha).getbbox(), "Use a rectangular extension mask.")
+    result = source.convert("RGB")
+    w, h = source.size
+    require(right-left >= max(64, left, w-right) and bottom-top >= max(64, top, h-bottom),
+            "Extend by at most the source width or height on each side.")
+    if left:
+        result.paste(ImageOps.mirror(result.crop((left, top, 2*left, bottom))), (0, top))
+    if right < w:
+        result.paste(ImageOps.mirror(result.crop((2*right-w, top, right, bottom))), (right, top))
+    if top:
+        result.paste(ImageOps.flip(result.crop((0, top, w, 2*top))), (0, 0))
+    if bottom < h:
+        result.paste(ImageOps.flip(result.crop((0, 2*bottom-h, w, bottom))), (0, bottom))
+    return result
+
+
+def localized_input(source, mask):
+    """Give the sampler the selected region and surrounding context at full working resolution."""
+    from PIL import Image
+    bounds = mask.getchannel("A").getbbox()
+    require(bounds, "Paint the area to replace.")
+    left, top, right, bottom = bounds
+    width, height = source.size
+    scale = min(1., max(.35, 2.45*(right-left)/width, 2.45*(bottom-top)/height))
+    w,h = round(width*scale), round(height*scale)
+    x = max(0, min(width-w, (left+right-w)//2))
+    y = max(0, min(height-h, (top+bottom-h)//2))
+    area = (x,y,x+w,y+h)
+    return (source.convert("RGB").crop(area).resize(source.size, Image.Resampling.LANCZOS),
+            mask.crop(area).resize(source.size, Image.Resampling.BILINEAR), area)
+
+
+def background_seed(source, mask):
+    """Interpolate concealed pixels from visible neighbours at progressively finer scales."""
+    from PIL import Image, ImageOps, ImageFilter
+    field = source.convert("RGBA")
+    field.putalpha(ImageOps.invert(mask.getchannel("A")))
+    require(field.getchannel("A").getbbox(), "Leave some surroundings visible.")
+    pyramid = [field]
+    while min(field.size) > 4:
+        field = field.resize(tuple(max(1, n//2) for n in field.size), Image.Resampling.BOX)
+        pyramid.append(field)
+    base = pyramid.pop()
+    while pyramid:
+        level = pyramid.pop()
+        base = base.resize(level.size, Image.Resampling.BILINEAR).filter(ImageFilter.GaussianBlur(1))
+        base = Image.composite(level, base, level.getchannel("A"))
+        base.putalpha(255)
+    return base.convert("RGB")
+
+
+def finish_mask(source, generated, mask, area=None):
+    """Blend just inside the selection. Pixels of the protected region stay byte-identical."""
+    from PIL import Image, ImageFilter, ImageChops
+    if area is not None:
+        result = source.copy()
+        x,y,r,b = area
+        result.paste(generated.resize((r-x,b-y),Image.Resampling.LANCZOS), (x,y))
+        prior = source
+        radius = 3
+    else:
+        result = generated
+        prior = extended_input(source, mask).convert("RGBA")
+        radius = 9
+    alpha = mask.getchannel("A")
+    inner = alpha.filter(ImageFilter.GaussianBlur(radius)).point(lambda n: max(0, 2*n-255))
+    if area is None:
+        result = Image.composite(result,prior,inner)
+        return composite(source,result,mask)
+    soft = mask.copy()
+    soft.putalpha(ImageChops.darker(alpha,inner) if alpha.getextrema()[1]==255 else alpha)
+    return composite(source,result,soft)
+
+
+def enhance(source, factor, restore, *, device="cuda", check=lambda: None):
+    if __package__:
+        from . import creator_inference as engine
+    else:
+        import creator_inference as engine
+    from PIL import Image
+    require(factor in (1, 2, 4) and (restore or factor > 1))
+    require(max(source.size) <= (1024 if factor > 1 else 1536), "Reduce the enhancement source size.")
+    pins = {}
+    if factor > 1:
+        pins[engine.DETAIL] = None
+    if restore:
+        pins[engine.NOISE] = None
+    runner = engine.Engine(pins, device=device, tile=256, check=check)
+    result = runner.render(source.convert("RGB"))
+    size = tuple(n * factor for n in source.size)
+    result = result.resize(size, Image.Resampling.LANCZOS)
+    result.putalpha(source.getchannel("A").resize(size, Image.Resampling.LANCZOS))
+    return result, runner.metrics
+
+
+class Store:
+    def __init__(self, base, runtime, models, *, features=()):
+        self.base = Path(base)
+        self.root = self.base.parent / ".coresome-images"
+        self.root.mkdir(mode=0o700, exist_ok=True)
+        require(not self.root.is_symlink() and self.root.is_dir())
+        self.runtime = runtime
+        self.models = tuple(models)
+        self.features = frozenset(features)
+        self.lock = threading.RLock()
+        self.io_slots = threading.BoundedSemaphore(2)
+        self.jobs = {}
+        self.worker = None
+        self.resident = None
+        self.verified = set()
+        self.queue_warning = None
+        try:
+            self.recover()
+        except (ValueError, KeyError, TypeError, OSError):
+            self.jobs.clear()
+            self.queue_warning = "Queue history could not be read. Restore queue.json or move it aside and restart."
+
+    @contextlib.contextmanager
+    def directory(self):
+        fd = os.open(self.root, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY)
+        try:
+            yield fd
+        finally:
+            os.close(fd)
+
+    @contextlib.contextmanager
+    def publish(self, name):
+        with self.directory() as fd:
+            part = "." + uuid.uuid4().hex
+            handle = os.open(part, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600, dir_fd=fd)
+            try:
+                with os.fdopen(handle, "wb") as stream:
+                    yield stream
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                os.replace(part, name, src_dir_fd=fd, dst_dir_fd=fd)
+                os.fsync(fd)
+            finally:
+                with contextlib.suppress(FileNotFoundError):
+                    os.unlink(part, dir_fd=fd)
+
+    def write(self, name, raw):
+        with self.publish(name) as stream:
+            stream.write(raw)
+
+    def read(self, name, limit=MAX_PROJECT):
+        with media.open_owned(self.root, name) as stream:
+            data = stream.read(limit+1)
+        require(len(data) <= limit)
+        return data
+
+    def save_image(self, image):
+        require(min(image.size) >= 16 and max(image.size) <= 4096)
+        raw = png(image)
+        digest = hashlib.sha256(raw).hexdigest()
+        self.store_png(digest, raw, image)
+        return dict(src=digest, width=image.width, height=image.height)
+
+    def store_png(self, digest, raw, image):
+        self.write(digest+".png", raw)
+        thumb = image.copy()
+        thumb.thumbnail((240, 240))
+        self.write(digest+".thumb.png", png(thumb))
+
+    def image(self, digest):
+        data = self.read(key(digest, 64)+".png", MAX_ASSET)
+        require(hashlib.sha256(data).hexdigest() == digest, "This image has changed on disk.")
+        return decode(data)
+
+    def list_projects(self):
+        with self.directory() as fd:
+            names = [name for name in os.listdir(fd) if re.fullmatch(r"[0-9a-f]{32}\.project", name)]
+        rows = []
+        for name in names:
+            try:
+                doc = self.project(name[:-8])
+                rows.append({k:doc[k] for k in ("id", "title", "version", "saved")})
+            except (OSError, KeyError, ValueError, TypeError):
+                rows.append(dict(id=name[:-8], title="Unreadable project", saved=0, damaged=True))
+        return sorted(rows, key=lambda row: -row["saved"])
+
+    def project(self, uid):
+        doc = parse(self.read(key(uid)+".project"))
+        refs = validate_project(doc)
+        require(doc["id"] == uid)
+        with self.directory() as fd:
+            doc["missing"] = sorted(refs - {p[:-4] for p in os.listdir(fd) if re.fullmatch("[a-f0-9]{64}\\.png", p)})
+        return doc
+
+    def save(self, body):
+        with self.lock:
+            doc = dict(body)
+            doc.pop("missing", None)
+            validate_project(doc)
+            try:
+                old = self.project(doc["id"])
+            except FileNotFoundError:
+                require(len(self.list_projects()) < 128, "Project limit reached.")
+                old = {"version": 0}
+            if old["version"] != doc["version"]:
+                raise self.runtime.CreatorConflict("Another tab saved this project. Save a copy or reopen it.")
+            doc.update(version=doc["version"]+1, saved=time.time())
+            validate_project(doc)
+            self.write(doc["id"]+".project", encode(doc))
+            return {k:doc[k] for k in ("id", "version", "saved")}
+
+    def recover(self):
+        try:
+            saved = parse(self.read("queue.json", 2**21))
+        except FileNotFoundError:
+            return
+        require(isinstance(saved, list) and len(saved) <= 128)
+        for job in saved:
+            key(job["id"])
+            key(job["settings"]["project"])
+            require(job["id"] not in self.jobs)
+            if job.get("output"):
+                key(job["output"]["src"], 64)
+            if job["state"] not in ("complete", "failed", "cancelled"):
+                job.update(state="failed", error="Workspace restarted. Review and retry this image.")
+            self.jobs[job["id"]] = job
+
+    def snapshot(self):
+        with self.lock:
+            return dict(jobs=[dict(j) for j in self.jobs.values()], resident=self.resident, warning=self.queue_warning)
+
+    def persist(self):
+        self.write("queue.json", encode(list(self.jobs.values())))
+
+    def validate_request(self, data):
+        require(isinstance(data, dict))
+        project = key(data.get("project"))
+        self.project(project)
+        operation = data.get("operation")
+        require(operation in ("generate", "edit", "inpaint", "expand", "enhance"), "Unsupported image operation.")
+        if operation in ("inpaint", "expand", "enhance"):
+            require(operation in self.features, "This operation is unavailable on this rental.")
+        body = dict(operation=operation, project=project)
+        if operation != "generate":
+            body["source"] = key(data.get("source"), 64)
+        if operation in ("inpaint", "expand"):
+            body["mask"] = key(data.get("mask"), 64)
+        if operation == "enhance":
+            require(type(data.get("restore")) is bool and type(data.get("factor")) is int and data["factor"] in (1,2,4))
+            require(data["restore"] or data["factor"] > 1)
+            return dict(body, factor=data["factor"], restore=data["restore"])
+        model = data.get("model")
+        require(model in self.models and model in PINS, "This model is unavailable on this rental.")
+        prompt = string(data.get("prompt"), 2000).strip()
+        require(prompt, "Describe the image or change first.")
+        w, h, _ = self.runtime.creator_capabilities.dimensions(model, data)
+        require(w*h <= 1024**2, "Use a canvas of at most 1,048,576 pixels.")
+        if operation in ("expand", "inpaint"):
+            require(model == SDXL, "Masked editing needs SDXL.")
+            if operation == "inpaint":
+                require(type(data.get("remove", False)) is bool)
+                require(not data.get("remove") or "remove" in self.features, "Object removal is unavailable.")
+                body["remove"] = data.get("remove", False)
+        body.update(model=model, prompt=prompt, width=w, height=h, seed=scalar(data.get("seed"), 0, 2**32-1, integer=True),
+                    steps=scalar(data.get("steps"), 4, 4 if model == FLUX else 40, integer=True))
+        if model == SDXL:
+            body.update(negative=string(data.get("negative",""), 2000), cfg=scalar(data.get("cfg", 7), 1, 15))
+            if operation != "generate":
+                body.update(strength=scalar(data.get("strength", .65), .1, 1))
+        else:
+            require(not (set(data) & {"negative", "cfg", "strength"}), "These controls require SDXL.")
+        return body
+
+    def submit(self, body):
+        require(not self.queue_warning, self.queue_warning)
+        uid = key(body.get("id"))
+        settings = self.validate_request(body)
+        with self.lock:
+            if uid in self.jobs:
+                job = self.jobs[uid]
+                require(job["settings"] == settings, "This request ID was already used.")
+                return job
+            require(sum(j["state"] not in ("complete","failed","cancelled") for j in self.jobs.values()) < 12,
+                    "The queue is full. Wait for a job to finish.")
+            while len(self.jobs) >= 128:
+                del self.jobs[next(k for k, j in self.jobs.items() if j["state"] in ("complete","failed","cancelled"))]
+            job = dict(id=uid, settings=settings, state="queued", created=time.time())
+            self.jobs[uid] = job
+            try:
+                self.persist()
+            except Exception:
+                del self.jobs[uid]
+                raise
+            if self.worker is None:
+                self.worker = threading.Thread(target=self.process, daemon=True)
+                self.worker.start()
+            return job
+
+    def cancel(self, uid):
+        with self.lock:
+            job = self.jobs.get(key(uid))
+            if not job:
+                raise FileNotFoundError
+            if job["state"] == "queued":
+                job.update(state="cancelled", finished=time.time())
+            elif job["state"] not in ("complete","failed","cancelled"):
+                job["cancel"] = True
+            self.persist()
+            return job
+
+    def process(self):
+        while True:
+            with self.lock:
+                job = next((j for j in self.jobs.values() if j["state"] == "queued"), None)
+                if job is None:
+                    self.worker = None
+                    return
+                job.update(state="preparing", started=time.time())
+            try:
+                require(shutil.disk_usage(self.root).free > 256*1024**2, "Free some workspace storage first.")
+                result = self.run(job)
+                with self.lock:
+                    if job.get("cancel"):
+                        raise InterruptedError
+                    job.update(state="complete", output=result)
+            except InterruptedError:
+                job.update(state="cancelled")
+            except Exception as error:
+                self.resident = None
+                job.update(state="failed", error=str(error) if type(error) is ValueError else
+                           "Processing failed. Check free space and model availability, then retry a smaller image.")
+            finally:
+                with self.lock:
+                    job.update(finished=time.time())
+                    try:
+                        self.persist()
+                    except OSError:
+                        job["warning"] = "Could not save queue history. Check workspace space."
+
+    def call(self, path, data=None):
+        status, response = self.runtime._upstream_json(path, method="POST" if data is not None else "GET",
+                                                       payload=data, timeout=30)
+        require(status == 200, "The image engine could not complete this request.")
+        return response
+
+    def unload(self, job):
+        job["state"] = "releasing memory"
+        queue = self.call("/queue")
+        require(not queue.get("queue_running") and not queue.get("queue_pending"), "The GPU is already busy.")
+        self.call("/free", {"unload_models": True, "free_memory": True})
+        self.resident = None
+
+    def verify(self, model):
+        app = self.runtime
+        files = app._comfy_shared_files(model)
+        pins = app.COMFY_MODELS[model]["files"]
+        require(files and len(files) == len(pins), "Model cache is incomplete.")
+        for (path, dest), pin in zip(files, pins):
+            require(path.is_file() and os.statvfs(path).f_flag & os.ST_RDONLY and path.stat().st_size == pin["size"]
+                    and (app.COMFY_BASE/dest).is_symlink() and (app.COMFY_BASE/dest).resolve() == path,
+                    "The verified read-only model is missing. Reopen this workspace.")
+            identity = (path, path.stat().st_ino, path.stat().st_mtime_ns, pin["sha256"])
+            if identity not in self.verified:
+                require(app._sha256_file(path) == pin["sha256"], "Model integrity check failed.")
+                self.verified.add(identity)
+
+    def run(self, job):
+        s = job["settings"]
+        op = s["operation"]
+        source = self.image(s["source"]) if "source" in s else None
+        mask = self.image(s["mask"]) if "mask" in s else None
+        if job.get("cancel"):
+            raise InterruptedError
+        if op == "enhance":
+            self.unload(job)
+            job["state"] = "enhancing"
+            # One isolated process releases CUDA allocations on completion or cancellation.
+            with tempfile.TemporaryDirectory(dir=self.root) as tmp:
+                stage = Path(tmp)
+                (stage/"source.png").write_bytes(png(source))
+                with subprocess.Popen([sys.executable, "-I", str(Path(__file__).resolve()), tmp,
+                                       str(s["factor"]), str(int(s["restore"]))], stdout=subprocess.DEVNULL,
+                                      stderr=subprocess.DEVNULL) as child:
+                    try:
+                        end = time.monotonic()+180
+                        while child.poll() is None:
+                            if job.get("cancel"):
+                                raise InterruptedError
+                            require(time.monotonic() < end, "Enhancement timed out.")
+                            time.sleep(.2)
+                    finally:
+                        if child.poll() is None:
+                            child.kill()
+                require(child.returncode == 0, "Enhancement failed. Try a smaller image.")
+                with media.open_owned(stage, "result.png") as f:
+                    return self.save_image(decode(f.read(MAX_ASSET+1)))
+        model = s["model"]
+        if self.resident != model:
+            self.unload(job)
+        job["state"] = "checking model"
+        self.verify(model)
+        app = self.runtime
+        params = dict(model_id=model, workflow="text_to_image" if op=="generate" else "image_to_image",
+                      width=s["width"], height=s["height"], steps=s["steps"], seed=s["seed"], prompt=s["prompt"],
+                      negative_prompt=s.get("negative",""), cfg=s.get("cfg",7), denoise=s.get("strength",1))
+        with contextlib.ExitStack() as stack:
+            def stage(image):
+                name = "studio-"+uuid.uuid4().hex+".png"
+                fd = os.open(self.base/"input", os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY)
+                stack.callback(os.close, fd)
+                with os.fdopen(os.open(name, os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW, 0o600, dir_fd=fd), "wb") as f:
+                    stack.callback(remove_owned, fd, name, os.fstat(f.fileno()))
+                    f.write(png(image))
+                return name
+            area = None
+            engine_mask = mask
+            if source:
+                if mask:
+                    require(source.size == mask.size == (s["width"],s["height"]) and mask.getchannel("A").getbbox(),
+                            "Paint a mask on a matching native canvas first.")
+                if op == "expand":
+                    params["denoise"] = .94
+                    params["image_name"] = stage(extended_input(source, mask))
+                    from PIL import ImageFilter
+                    engine_mask = mask.copy()
+                    engine_mask.putalpha(mask.getchannel("A").filter(ImageFilter.MaxFilter(17)))
+                elif op == "inpaint":
+                    patch,engine_mask,area = localized_input(source,mask)
+                    if s.get("remove"):
+                        patch = background_seed(patch,engine_mask)
+                        params["denoise"] = .34
+                    params["image_name"] = stage(patch)
+                else:
+                    params["image_name"] = stage(source.convert("RGB"))
+            _, graph = app._comfy_workflow(params)
+            if mask:
+                inverse = engine_mask.copy()
+                inverse.putalpha(engine_mask.getchannel("A").point(lambda x: 255-x))
+                masked_graph(graph, stage(inverse))
+                if op == "expand" or s.get("remove"):
+                    graph["202"] = {"class_type": "SetLatentNoiseMask", "inputs": {
+                        "samples": ["11", 0], "mask": ["201", 1]}}
+            if job.get("cancel"):
+                raise InterruptedError
+            job["state"] = "loading and sampling" if self.resident != model else "sampling"
+            graph["9"]["inputs"]["filename_prefix"] = "studio-"+job["id"]
+            start = time.monotonic()
+            pid = self.call("/prompt", {"prompt":graph, "client_id":job["id"]}).get("prompt_id")
+            require(isinstance(pid,str) and re.fullmatch("[a-f0-9-]{32,36}",pid))
+            interrupted = False
+            while True:
+                if job.get("cancel") or time.monotonic()-start > 300:
+                    if not interrupted:
+                        self.call("/queue", {"delete":[pid]})
+                        active = self.call("/queue").get("queue_running", [])
+                        if any(row[1] == pid for row in active):
+                            self.call("/interrupt", {"prompt_id": pid})
+                        interrupted = True
+                    queue = self.call("/queue")
+                    if not any(row[1] == pid for row in queue["queue_running"]+queue["queue_pending"]):
+                        self.resident = None
+                        if job.get("cancel"):
+                            raise InterruptedError
+                        raise ValueError("Generation timed out.")
+                    require(time.monotonic()-start < 340, "The engine is still stopping.")
+                item = self.call("/history/"+pid).get(pid)
+                if item:
+                    require(item.get("status",{}).get("status_str") == "success",
+                            "Generation failed. Try a smaller size. Memory will be released before retrying.")
+                    output, = item["outputs"]["9"]["images"]
+                    filename = output["filename"]
+                    require(output.get("type") == "output" and not output.get("subfolder")
+                            and re.fullmatch("studio-"+job["id"]+"_[0-9]+_?\\.png", filename))
+                    directory = stack.enter_context(portable._directory(self.base, "output"))
+                    with media.open_owned(self.base, "output", filename) as stream:
+                        identity = os.fstat(stream.fileno())
+                        generated = decode(stream.read(MAX_ASSET+1))
+                    require(generated.size == (s["width"],s["height"]))
+                    self.resident = model
+                    result = self.save_image(finish_mask(source, generated, mask, area) if mask else generated)
+                    # Only this job's private intermediary. The canonical output is immutable.
+                    remove_owned(directory, filename, identity)
+                    return result
+                time.sleep(.3)
+
+    def archive(self, body, operation):
+        require("portable" in self.features, "Transfer is unavailable for this account.")
+        if operation in ("prepare", "export"):
+            doc = self.project(body.get("id"))
+            require(doc["version"] == body.get("version") and not doc.pop("missing"),
+                    "Save the current revision and restore missing media first.")
+            files = []
+            for digest in sorted(validate_project(doc)):
+                with media.open_owned(self.root, digest+".png") as source:
+                    size = os.fstat(source.fileno()).st_size
+                    scalar(size, 1, MAX_ASSET, integer=True)
+                    files.append([digest, size])
+            total = sum(size for _, size in files)
+            manifest = encode(dict(kind="image-v1", project=doc, files=files))
+            require(total <= portable.LIMIT and len(manifest) <= portable.MANIFEST_LIMIT, "Project exceeds transfer limits.")
+            fingerprint = hashlib.sha256(manifest).hexdigest()
+            if operation == "prepare":
+                return dict(digest=fingerprint, files=len(files), bytes=total)
+            expected, seal = portable._envelope(body)
+            require(expected == fingerprint, "Project changed. Review the current revision.")
+            filename = "image-"+expected+".csproject"
+            with portable._directory(self.base, "output") as output:
+                try:
+                    with media.open_owned(self.base, "output", filename) as old:
+                        self._inspect(old, body, False)
+                    return dict(filename=filename)
+                except FileNotFoundError:
+                    pass
+                require(shutil.disk_usage(self.root).free > total+2**24, "Free space before exporting.")
+                fd = os.open(".", os.O_TMPFILE | os.O_WRONLY, 0o600, dir_fd=output)
+                with os.fdopen(fd, "wb") as target:
+                    target.write(portable.HEADER.pack(MAGIC, expected.encode(), seal.encode(), len(manifest)))
+                    target.write(manifest)
+                    for digest, size in files:
+                        with media.open_owned(self.root, digest+".png") as src:
+                            require(portable._copy(src, size, target) == digest and not src.read(1))
+                    target.flush()
+                    os.fsync(fd)
+                    os.link(f"/proc/self/fd/{fd}", filename, dst_dir_fd=output, follow_symlinks=True)
+            return dict(filename=filename)
+        require(operation in ("inspect", "import"))
+        name = string(body.get("file"), 180)
+        require(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9. _-]*\.csproject", name))
+        restore = operation == "import"
+        require(not restore or body.get("confirm") is True)
+        with media.open_owned(self.base, "input", name) as source:
+            doc = self._inspect(source, body, restore)
+        if not restore:
+            return dict(title=doc["title"], images=len(doc["assets"]))
+        # A retry cannot overwrite subsequent edits or create a second restored project.
+        uid = hashlib.sha256(b"image-import-v1:" + body["digest"].encode()).hexdigest()[:32]
+        with self.lock:
+            try:
+                current = self.project(uid)
+            except FileNotFoundError:
+                doc.update(id=uid, version=0, imported_from=body["digest"])
+                return self.save(doc)
+            require(current.get("imported_from") == body["digest"], "Import name conflict.")
+            return {k: current[k] for k in ("id", "version", "saved")}
+
+    def _inspect(self, stream, body, restore):
+        expected, seal = portable._envelope(body)
+        header = stream.read(portable.HEADER.size)
+        require(len(header) == portable.HEADER.size)
+        magic, digest, signature, length = portable.HEADER.unpack(header)
+        require(magic == MAGIC and digest == expected.encode() and hmac.compare_digest(signature, seal.encode())
+                and length <= portable.MANIFEST_LIMIT, "Check the account and project signature.")
+        manifest = stream.read(length)
+        require(hashlib.sha256(manifest).hexdigest() == expected)
+        content = parse(manifest)
+        require(isinstance(content, dict) and set(content) == {"kind", "project", "files"} and content["kind"] == "image-v1")
+        refs = sorted(validate_project(content["project"]))
+        files = content["files"]
+        require(isinstance(files, list) and all(isinstance(item, list) and len(item)==2 for item in files)
+                and [item[0] for item in files] == refs)
+        size = sum(scalar(n, 1, MAX_ASSET, integer=True) for _, n in files)
+        require(size <= portable.LIMIT and stream.tell()+size == os.fstat(stream.fileno()).st_size)
+        if restore:
+            require(shutil.disk_usage(self.root).free > size+2**26, "Free space before importing.")
+        for digest, n in files:
+            raw = stream.read(n)
+            require(len(raw) == n and hashlib.sha256(raw).hexdigest() == digest)
+            image = decode(raw)
+            if restore:
+                self.store_png(digest, raw, image)
+        return content["project"]
+
+    def bundle(self, body):
+        import zipfile
+        images = body.get("images")
+        require(isinstance(images, list) and 1 <= len(images) <= 64)
+        filename = "images-"+uuid.uuid4().hex+".zip"
+        total = 0
+        with portable._directory(self.base, "output") as output:
+            fd = os.open(".", os.O_TMPFILE | os.O_WRONLY, 0o600, dir_fd=output)
+            with os.fdopen(fd, "wb") as target:
+                with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_STORED) as archive:
+                    for idx, digest in enumerate(images):
+                        raw = self.read(key(digest, 64)+".png", MAX_ASSET)
+                        require(hashlib.sha256(raw).hexdigest() == digest)
+                        total += len(raw)
+                        require(total <= portable.LIMIT, "Select a smaller batch.")
+                        archive.writestr(f"image-{idx+1:03}.png", raw)
+                target.flush()
+                os.fsync(fd)
+                os.link(f"/proc/self/fd/{fd}", filename, dst_dir_fd=output, follow_symlinks=True)
+        return dict(filename=filename)
+
+    def get(self, handler, route):
+        if route == "projects":
+            return handler._json(200, {"projects": self.list_projects()})
+        if route == "queue":
+            return handler._json(200, self.snapshot())
+        if route.startswith("projects/"):
+            return handler._json(200, self.project(route[9:]))
+        match = re.fullmatch(r"(media|thumb)/([a-f0-9]{64})", route)
+        if match:
+            name = match[2]+(".png" if match[1]=="media" else ".thumb.png")
+            with media.open_owned(self.root, name) as stream:
+                require(os.fstat(stream.fileno()).st_size <= MAX_ASSET)
+                return handler._serve_stream(stream, name)
+        raise FileNotFoundError
+
+    def post(self, handler, route):
+        if route == "upload":
+            with self.io_slots:
+                raw = handler._body(MAX_SOURCE)
+                image = media.decode_reference(io.BytesIO(raw), alpha=True)
+                return handler._json(201, self.save_image(image))
+        body = parse(handler._body(MAX_PROJECT))
+        require(isinstance(body, dict))
+        if route == "import":
+            with self.io_slots:
+                file = string(body.get("name"), 180)
+                require(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._ -]*\.(?:png|jpe?g|webp)", file, flags=re.I))
+                require(body.get("folder") in ("input", "output"))
+                with media.open_owned(self.base, body["folder"], file) as stream:
+                    image = media.decode_reference(stream, alpha=True)
+                return handler._json(201, self.save_image(image))
+        if route == "projects/save":
+            return handler._json(200, self.save(body))
+        if route == "jobs":
+            return handler._json(202, self.submit(body))
+        if route == "cancel":
+            return handler._json(200, self.cancel(body.get("id")))
+        if route == "zip":
+            with self.io_slots:
+                return handler._json(200, self.bundle(body))
+        raise FileNotFoundError
+
+
+if __name__ == "__main__":
+    root = Path(sys.argv[1])
+    with media.open_owned(root, "source.png") as stream:
+        result, _ = enhance(decode(stream.read(MAX_ASSET+1)), int(sys.argv[2]), bool(int(sys.argv[3])))
+    with (root/"result.png").open("xb") as stream:
+        stream.write(png(result))

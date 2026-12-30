@@ -659,6 +659,16 @@
       FILE_ROOTS = meta.kind === "audio" ? AUDIO_FILE_ROOTS : meta.kind === "training" ? TRAINING_FILE_ROOTS : COMFY_FILE_ROOTS;
       $("app-name").textContent = meta.name || "Application workspace";
       document.title = `${meta.name || "Application workspace"} · Coresome`;
+      if (meta.image_studio && meta.profile === "image" && meta.kind === "comfyui") {
+        if (!window.imageStudio) {
+          const {mount} = await import("./image-studio.js");
+          window.imageStudio = await mount({base, meta, request:sendRequest, fileDownloadUrl, fileRequest,
+                                           uploadFile:uploadFileChunked, roots:FILE_ROOTS});
+        }
+        $("status").textContent = meta.upstream_healthy ? "Ready" : "Starting";
+        if (!meta.upstream_healthy) pollTimer = setTimeout(refresh, 3000);
+        return;
+      }
       $("headline").textContent = meta.kind === "audio"
         ? "Transcribe audio with timestamps"
         : meta.kind === "comfyui"

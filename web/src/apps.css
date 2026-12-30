@@ -311,3 +311,16 @@
     .creator-tiers .tier-copy { grid-row:span 5; grid-template-rows:subgrid }
   }
 }
+
+.image-hardware-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 16px;
+}
+.image-hardware-list .image-hardware { display: flex; flex-direction: column; gap: 14px; }
+.image-hardware :is(h3,p) { margin: 0; }
+.image-hardware > strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.image-hardware > a:last-child { margin-top: auto; }
+.image-terms { display: flex; gap: .65rem; font-size: .88rem; line-height: 1.5; align-items: flex-start; }
+.image-terms input { flex: 0 0 auto; margin-top: .2rem; }
+.image-terms a { text-decoration: underline; }
