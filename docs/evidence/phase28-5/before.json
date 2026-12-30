@@ -1,0 +1,38 @@
+{
+  "mode": "before",
+  "engine": "chrome",
+  "version": "158.0.8127.107",
+  "checks": [
+    [
+      "image",
+      "light",
+      "reproduced"
+    ],
+    [
+      "video",
+      "light",
+      "reproduced"
+    ],
+    [
+      "standalone",
+      "light",
+      "reproduced"
+    ],
+    [
+      "image",
+      "dark",
+      "reproduced"
+    ],
+    [
+      "video",
+      "dark",
+      "reproduced"
+    ],
+    [
+      "standalone",
+      "dark",
+      "reproduced"
+    ]
+  ],
+  "errors": []
+}

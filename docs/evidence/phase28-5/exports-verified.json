@@ -1,0 +1,215 @@
+{
+  "backend": "isolated workspace",
+  "hardware": "CPU Resolve plus recorded GPU masters",
+  "runs": [
+    {
+      "edge": 3840,
+      "source": "ef3f01fe906876decb2e848a5e00fc301aa63ad09de7cb80a475c7e366d88bd8",
+      "passes": 2,
+      "tiles": 83,
+      "retries": 0,
+      "model": "resolve-2x-1",
+      "profile": "preserve",
+      "overlap": 21,
+      "final_tile": 256
+    }
+  ],
+  "signed_recovery": true,
+  "wrong_owner_rejected": true,
+  "decoded": {
+    "layered.png": {
+      "bytes": 2216998,
+      "sha256": "07e1f49acc7c2ed4941157cc356f8509d9eb1e31a016d0e6a739cf2d9c3c5e1c",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "PNG"
+    },
+    "redownload.png": {
+      "bytes": 2216998,
+      "sha256": "07e1f49acc7c2ed4941157cc356f8509d9eb1e31a016d0e6a739cf2d9c3c5e1c",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "PNG"
+    },
+    "cutout.png": {
+      "bytes": 1100133,
+      "sha256": "ac5c1fff4aa5e65ff1fa90fc810549166372cd07773f4f615aac7ef2385b1513",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "PNG"
+    },
+    "cutout.jpeg": {
+      "bytes": 142668,
+      "sha256": "954c74f53bbbdcb0cadfa62911f6e600c81c20f2651eb2260263851c3868b497",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "JPEG",
+      "channel_mae": [
+        0.32157325744628906,
+        0.24894428253173828,
+        0.4017362594604492
+      ]
+    },
+    "cutout.webp": {
+      "bytes": 569034,
+      "sha256": "bbbe34e52a8b153977fae0651383b9c42bc427a1fea6770efef6bc26edb75bd6",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "WEBP"
+    },
+    "cutout.tiff": {
+      "bytes": 1054450,
+      "sha256": "fc3029a847a76ffca2f5064ecc742475d673e519e88fa8e77845a2e0191f6c0d",
+      "size": [
+        1024,
+        1024
+      ],
+      "format": "TIFF"
+    },
+    "selected.zip": {
+      "bytes": 3316774,
+      "sha256": "56debdc129cef805159bbc9f07bc38f54d62e2f2fbab9bf1f190b0f74e6f7ae4",
+      "members": 2
+    },
+    "collection.zip": {
+      "bytes": 8235917,
+      "sha256": "2b6a264290cba6cc34b83e5d10b9aaeee30d580874ea15fbd3f90993bdaa8b1b",
+      "members": 5
+    },
+    "summer.csproject": {
+      "bytes": 6039737,
+      "sha256": "e629da7e316ab83c4ff93f5eb3b99a198c06d98ce9b88dadde549d1faa49a880"
+    },
+    "neural.zip": {
+      "bytes": 14718148,
+      "sha256": "4ae7f23406685604db21ad37954669ac92c9fc72fbb1004e9edc0edf97a143da",
+      "members": 1
+    },
+    "resolve-4096.png": {
+      "bytes": 27932845,
+      "sha256": "2ac8e60d6730e8121654ad70346d444f4122af4d5081b7a69b8ca63db7f3f5cc",
+      "size": [
+        4096,
+        4096
+      ],
+      "format": "PNG"
+    },
+    "resolve-8192.png": {
+      "bytes": 83524865,
+      "sha256": "27c5c73efdf4fed4f22b69c17ac16ab2ce44a9ec517617fc30f01944da18a75b",
+      "size": [
+        8192,
+        8192
+      ],
+      "format": "PNG"
+    },
+    "inspected.png": {
+      "bytes": 83524865,
+      "sha256": "27c5c73efdf4fed4f22b69c17ac16ab2ce44a9ec517617fc30f01944da18a75b",
+      "size": [
+        8192,
+        8192
+      ],
+      "format": "PNG"
+    },
+    "batch-1.zip": {
+      "bytes": 25729,
+      "sha256": "2467b45ff2273bd0d354a2e53647c75ed59b7395c98ed957effce21e5b807311",
+      "members": 1
+    },
+    "batch-10.zip": {
+      "bytes": 256624,
+      "sha256": "5452afd04e8cd1d4cf9fece18abf5fdb8f2e9e5435368ff246089ee1a4a5289b",
+      "members": 10
+    },
+    "batch-50.zip": {
+      "bytes": 1328014,
+      "sha256": "09d58f91b72d4c16a6573ff7c2f075db62a183a25a6e4471e122d8067292dd63",
+      "members": 50
+    },
+    "batch-100.zip": {
+      "bytes": 2708518,
+      "sha256": "d4f27ca668ddc442fc92443f99bd3cd9e4e082998bd5b7c3ca399974f03fb911",
+      "members": 100
+    },
+    "retry.zip": {
+      "bytes": 549657720,
+      "sha256": "14f8d789f19f9b3940110d9f53f63b04536b8ba69bb08850bb19275c9b50eee2",
+      "members": 100
+    }
+  },
+  "engine": "chrome",
+  "version": "158.0.8127.107",
+  "downloads": [
+    "layered.png",
+    "redownload.png",
+    "cutout.png",
+    "cutout.jpeg",
+    "cutout.webp",
+    "cutout.tiff",
+    "selected.zip",
+    "collection.zip",
+    "summer.csproject",
+    "neural.zip",
+    "resolve-4096.png",
+    "resolve-8192.png",
+    "inspected.png",
+    "batch-1.zip",
+    "batch-10.zip",
+    "batch-50.zip",
+    "batch-100.zip",
+    "retry.zip"
+  ],
+  "axe": [
+    {
+      "state": "current",
+      "violations": []
+    },
+    {
+      "state": "light",
+      "violations": []
+    },
+    {
+      "state": "selected",
+      "violations": []
+    },
+    {
+      "state": "mobile",
+      "violations": []
+    }
+  ],
+  "errors": [],
+  "views": [
+    {
+      "width": 1024,
+      "fit": true
+    },
+    {
+      "width": 768,
+      "fit": true
+    },
+    {
+      "width": 600,
+      "fit": true
+    },
+    {
+      "width": 390,
+      "fit": true
+    },
+    {
+      "width": 320,
+      "fit": true
+    }
+  ],
+  "canvas": "cb6b2405c812d25c37504f303d3f85b42b226b736b8ec9af9582868626c1f104"
+}

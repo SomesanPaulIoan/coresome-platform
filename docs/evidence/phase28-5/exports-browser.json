@@ -1,0 +1,66 @@
+{
+  "engine": "chrome",
+  "version": "158.0.8127.107",
+  "downloads": [
+    "layered.png",
+    "redownload.png",
+    "cutout.png",
+    "cutout.jpeg",
+    "cutout.webp",
+    "cutout.tiff",
+    "selected.zip",
+    "collection.zip",
+    "summer.csproject",
+    "neural.zip",
+    "resolve-4096.png",
+    "resolve-8192.png",
+    "inspected.png",
+    "batch-1.zip",
+    "batch-10.zip",
+    "batch-50.zip",
+    "batch-100.zip",
+    "retry.zip"
+  ],
+  "axe": [
+    {
+      "state": "current",
+      "violations": []
+    },
+    {
+      "state": "light",
+      "violations": []
+    },
+    {
+      "state": "selected",
+      "violations": []
+    },
+    {
+      "state": "mobile",
+      "violations": []
+    }
+  ],
+  "errors": [],
+  "views": [
+    {
+      "width": 1024,
+      "fit": true
+    },
+    {
+      "width": 768,
+      "fit": true
+    },
+    {
+      "width": 600,
+      "fit": true
+    },
+    {
+      "width": 390,
+      "fit": true
+    },
+    {
+      "width": 320,
+      "fit": true
+    }
+  ],
+  "canvas": "cb6b2405c812d25c37504f303d3f85b42b226b736b8ec9af9582868626c1f104"
+}

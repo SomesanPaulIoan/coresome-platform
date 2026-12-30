@@ -1,17 +1,17 @@
 // Test real compiled pages against the same transitions on disposable service projections.
 // No requests may reach the network. The previous build is expected to reproduce the bug.
-import {chromium, firefox, expect} from "@playwright/test";
+import {chromium, firefox, webkit, expect} from "@playwright/test";
 import {mkdirSync, readFileSync, writeFileSync, existsSync} from "node:fs";
 import {resolve, join} from "node:path";
 import assert from "node:assert/strict";
 const [, , mode, engine, dist, fixture, out] = process.argv;
 const before = mode === "before", root = resolve(dist);
-assert(["before","after"].includes(mode) && ["chrome","firefox"].includes(engine));
+assert(["before","after"].includes(mode) && ["chrome","firefox","webkit"].includes(engine));
 const records = JSON.parse(readFileSync(fixture));
 const catalog = JSON.parse(readFileSync(process.argv[7]));
 const packages = catalog.models.flatMap(model=>model.configurations.map(row=>({model,row})));
 assert(packages.length && packages.every(p=>p.row.creative_workspace.editor));
-const browser = engine==="chrome" ? await chromium.launch({channel:"chrome",args:["--disable-gpu"]}) : await firefox.launch();
+const browser = engine==="chrome" ? await chromium.launch({channel:"chrome",args:["--disable-gpu"]}) : await ({firefox,webkit})[engine].launch();
 const page = await browser.newPage({viewport:{width:1440,height:940}});
 page.setDefaultTimeout(5000);
 const origin="https://studio.test";
@@ -111,6 +111,10 @@ async function check(kind,status,t){
     await expect(launch).toBeDisabled();
     await expect(page.locator(".instance-page")).not.toContainText(/Instance ready|Starting application|Application ready/i);
     if(status!=="STOPPED") await expect(page.locator(".workspace-action:enabled")).toHaveCount(0);
+    else if(current.workspace.files_without_compute){
+      await expect(page.locator(".workspace-action").filter({hasText:"File Manager"})).toBeEnabled();
+      await expect(page.locator(".workspace-action").filter({hasText:"Terminal"})).toBeDisabled();
+    }
   }
   if(kind!=="standalone") await expect(page.locator(".instance-page")).not.toContainText(/ComfyUI|FLUX\.2 Klein|Wan 2\.2 TI2V/);
   if(status==="TERMINATING"||status==="TERMINATED") await expect(page.getByRole("button",{name:"Terminate",exact:true})).toHaveCount(0);
@@ -182,6 +186,13 @@ try{
       await change(kind,"READY","dark");
     }
     await visit("image","READY","light");
+    const unavailable=structuredClone(current);
+    unavailable.workspace.application.available=false;
+    await event("snapshot",{event_cursor:++cursor,instances:[unavailable]});
+    await expect(launch).toBeDisabled();
+    await expect(launch).toContainText("Application unavailable");
+    await event("snapshot",{event_cursor:++cursor,instances:[current]});
+    await expect(launch).toBeEnabled();
     await page.getByRole("button",{name:"Terminate",exact:true}).click();
     await page.locator(".confirm-check input").check();
     await page.locator("#terminate-name").fill(current.name);

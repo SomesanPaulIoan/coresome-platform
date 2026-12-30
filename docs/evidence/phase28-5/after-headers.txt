@@ -1,0 +1,6 @@
+image light Coresome Image Studio Coresome Image Studio
+image dark Coresome Image Studio Coresome Image Studio
+video light Coresome Creator Studio Coresome Creator Studio
+video dark Coresome Creator Studio Coresome Creator Studio
+standalone light ComfyUI ComfyUI
+standalone dark ComfyUI ComfyUI
