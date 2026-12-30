@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from .common import run, utc_now
+from . import cpu_pressure
 
 
 GPU_QUERY_FIELDS = ",".join(
@@ -467,11 +468,13 @@ def collect_host_inventory(config: dict[str, Any]) -> dict[str, Any]:
         if key:
             physical_slot_groups.setdefault(key, []).append(gpu["uuid"])
     memory_total_mb = _memory_total_mb()
+    threads = min(os.cpu_count() or 1, len(os.sched_getaffinity(0)))
     return {
         "hostname": socket.gethostname(),
         "agent_version": config.get("agent_version", "unknown"),
         "cpu_model": _cpu_model(),
-        "cpu_threads": os.cpu_count() or 1,
+        "cpu_threads": threads,
+        "cpu_pressure": cpu_pressure.sample(threads),
         "memory_total_mb": memory_total_mb,
         "memory_available_mb": _memory_available_mb(memory_total_mb),
         "cpu_load_1m": _load_1m(),

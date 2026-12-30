@@ -3972,7 +3972,7 @@ class InstancesManager:
             )
         return metrics
 
-    def docker_storage_usage(self) -> dict[str, int]:
+    def _docker_breakdown(self) -> dict[str, int]:
         result = self._docker(
             "system",
             "df",
@@ -4002,6 +4002,16 @@ class InstancesManager:
                 values["volumes_bytes"] = size
             elif kind == "build cache":
                 values["build_cache_bytes"] = size
+        return values
+
+    def docker_storage_usage(self) -> dict[str, int]:
+        # Only the diagnostic breakdown is expensive. Capacity, physical
+        # backing, outstanding allocations and filesystem free space stay live.
+        now = time.monotonic()
+        if now >= getattr(self, "_docker_next_sample", 0):
+            self._docker_sizes = self._docker_breakdown()
+            self._docker_next_sample = now + 300
+        values = self._docker_sizes.copy()
         docker_root = Path(
             self.config.get("docker_root", "/var/lib/docker")
         )
