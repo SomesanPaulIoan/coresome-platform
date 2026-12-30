@@ -9,6 +9,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -130,7 +131,7 @@ def verify_agent_backup(controller):
 
 
 def activate(bridge, remote, controller, audit, archive, before, after, *, rig=HOST, baseline=BASE_VERSION,
-             version=VERSION, miner_count=6, feature="Wan Blackwell", on_switch=None):
+             version=VERSION, miner_count=6, feature="Wan Blackwell", on_switch=None, verify_power_change=None):
     host, busy = status(bridge, rig)
     if busy or host["operator_state"] != "NORMAL" or host["agent_version"] != baseline:
         raise RuntimeError("The target host is in use or the baseline changed.")
@@ -143,6 +144,7 @@ def activate(bridge, remote, controller, audit, archive, before, after, *, rig=H
     try:
         if status(bridge, rig)[1]:
             raise RuntimeError("An allocation arrived before the update fence.")
+        started = time.time()
         initial = host_snapshot(rig, audit)
         if len(initial["miners"]) != miner_count:
             raise RuntimeError("The target host is not fully restored from its qualification.")
@@ -154,10 +156,15 @@ def activate(bridge, remote, controller, audit, archive, before, after, *, rig=H
         verify_remote(remote, version, after)
         if on_switch:
             on_switch(remote, version)
-        if host_snapshot(rig, audit) != initial:
+        final = host_snapshot(rig, audit)
+        if final["miners"] != initial["miners"]:
+            raise RuntimeError("Miner or power state changed during the fenced rollout.")
+        unchanged = final["power_limits"] == initial["power_limits"]
+        if not unchanged and (verify_power_change is None or not verify_power_change(
+                remote, initial["power_limits"], final["power_limits"], started)):
             raise RuntimeError("Miner or power state changed during the fenced rollout.")
         return {"release": version, "baseline": baseline, "agent_online": True, "rig": rig,
-                "archive_sha256": wan.digest(archive), "uninterrupted_miners": miner_count, "power_limits_unchanged": True}
+                "archive_sha256": wan.digest(archive), "uninterrupted_miners": miner_count, "power_limits_unchanged": unchanged}
     except BaseException:
         if changing:
             restore_scheduling = False

@@ -114,3 +114,25 @@ class Emergency(unittest.TestCase):
                            step(self.base, 10, 52, xid=32, xid_count=2)):
             self.assertIn("Recurrent", next_error["reason"])
             self.assertTrue(next_error["inspection"])
+
+
+class Rollout(unittest.TestCase):
+    def test_only_documented_steps_with_the_same_inventory_and_verified_caps(self):
+        from scripts.thermal_recovery.release import verified_steps
+
+        before, after = {"a": 150, "b": 320}, {"a": 160, "b": 320}
+        rows = {k: dict(role="mining", blocked=False, isolate=False, sample_at=24,
+                        requested=w, enforced=w, cap=w, minimum=150, baseline=320)
+                for k, w in after.items()}
+        self.assertFalse(verified_steps(before, after, 10, 25, rows))
+        rows["a"]["changes"] = [{"from": 150, "to": 160, "at": 18}]
+        self.assertTrue(verified_steps(before, after, 10, 25, rows))
+        self.assertFalse(verified_steps(before, after, 19, 25, rows))
+        self.assertFalse(verified_steps(before, after, 10, 40, rows))
+        self.assertFalse(verified_steps(before, dict(after, c=150), 10, 25, rows))
+        for key, value in (("role", "ai"), ("blocked", True), ("isolate", True),
+                           ("enforced", 151), ("baseline", 150), ("requested", 161)):
+            self.assertFalse(verified_steps(before, after, 10, 25,
+                                            dict(rows, a={**rows["a"], key: value})))
+        rows["a"]["changes"][0]["from"] = 145
+        self.assertFalse(verified_steps(before, after, 10, 25, rows))
