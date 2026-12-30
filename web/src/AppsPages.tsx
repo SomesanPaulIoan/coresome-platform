@@ -4,6 +4,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft, ArrowRight, AudioLines, BrainCircuit, Clapperboard, Code2, Film, Mic2,
   GraduationCap, Image, Play, Pause, Search, MapPin, RefreshCw, Rocket,
+  ChevronDown, Eraser, Expand, Cpu, ImagePlus, Layers, ScanLine, ScanSearch, Sparkles,
 } from "lucide-react";
 import { api, ApiError, formatUsd, newIdempotencyKey } from "./api";
 import { Button, Card, ErrorState, LinkButton, LoadingBlock, PageHeader } from "./components";
@@ -623,125 +624,166 @@ function CreativeWorkspaces({ options, busy, user }: {
   </section>;
 }
 
-type ImageOffer = { option: Option; configuration: Configuration };
-const portfolio = [
-  ["caribbean", "Caribbean shallows", "FLUX.2 Klein · 2048 × 2048 native"],
-  ["ambre", "Ambre", "Product cutout, generated set and editable type"],
-  ["villa", "Glass house", "Architectural visualization · FLUX.2 Klein"],
-  ["alpine", "First light", "Landscape · FLUX.2 Klein"],
-  ["portrait", "Window light", "Generated portrait · FLUX.2 Klein"],
-  ["lucerne", "Lucerne", "Restored photochrom · Library of Congress"],
-];
-const generators = [
-  {name:"FLUX.2 Klein 4B", image:"alpine-680", description:"Explore ideas in four steps or change an image with a prompt.", spec:"Generate and edit · up to 2048² native for generation"},
-  {name:"SDXL Base 1.0", image:"sdxl-424", description:"Control composition and refine selected areas with a painted mask.", spec:"Generate, edit and extend · up to 1,048,576 pixels"},
-  {name:"Z-Image Turbo", image:"set-424", description:"Draft photographic scenes and studio settings in nine steps.", spec:"Generation only · 1024 × 1024 native"},
-  {name:"Klein Base 4B", image:"base-424", description:"Explore a longer, 50-step alternative to the four-step Klein model.", spec:"Generation only · 1024 × 1024 native"},
-];
-function ImageIntro({ eligible, user }: { eligible:boolean; user:User|null }) {
-  const [index, setIndex] = useState(0);
-  const [image, name, credit] = portfolio[index];
-  return <section className="is-intro" aria-label="Coresome Image Studio">
-    <div className="is-intro-copy">
-      <span className="is-eyebrow"><Image size={17} /> Coresome Image Studio</span>
-      <h1>Create without limits.</h1>
-      <p>Generate, edit and enhance professional images in one workspace. Switch between included AI models without starting another rental.</p>
-      <div className="is-tools"><span>Prompt editing</span><span>Background removal</span><span>Object retouching</span><span>Layers &amp; masks</span><span>Canvas expansion</span></div>
-      <small>Generate up to 2048 × 2048 natively with Klein. Enhance eligible images up to 8K with Coresome Resolve.</small>
-      {!eligible && <div className="is-gate">{user ? "Image Studio requires approved Founding Beta access." :
-        <Link to="/login?next=%2Fapps%2Fimage">Sign in to check Founding Beta access →</Link>}</div>}
-    </div>
-    <div className="is-portfolio">
-      <figure>
-        <img key={image} className={"is-art is-"+image} src={"/studio282/"+image+"-680.webp"} alt={name} />
-        <figcaption aria-live="polite"><strong>{name}</strong>
-          {image==="lucerne"?<a href="https://www.loc.gov/pictures/item/2001703039/" target="_blank" rel="noopener noreferrer">{credit} ↗</a>:<span>{credit}</span>}
-        </figcaption>
-      </figure>
-      <div role="group" aria-label="Production examples">
-        {portfolio.map(([id,title],i)=><button type="button" key={id} aria-label={"Show "+title} aria-pressed={i===index} onClick={()=>setIndex(i)}>
-          <img alt="" src={"/studio282/"+id+"-192.webp"} width="72" height="48" loading="lazy" /></button>)}
-      </div>
-    </div>
-  </section>;
+type ImageOffer = {
+  option: Option;
+  configuration: Configuration;
+  model: ModelConfiguration;
+  bundle: NonNullable<ModelConfiguration["image_workspace"]>;
+  available: boolean;
+};
+
+function imageOffers(options: Option[]) {
+  return options.flatMap(option => option.configurations.flatMap<ImageOffer>(configuration => {
+    const model = configuration.model;
+    if (option.status === "not_qualified" || !model?.configuration_id || !model.image_workspace?.release ||
+        model.template_id !== "comfyui-image" || model.gpu_count !== 1 || model.gpu_model !== configuration.hardware.gpu_model) return [];
+    return [{ option, configuration, model, bundle: model.image_workspace,
+      available: model.available === true && option.status === "available" }];
+  })).sort((a, b) => a.model.hourly_usd - b.model.hourly_usd ||
+    b.model.included_storage_gib - a.model.included_storage_gib || a.model.id.localeCompare(b.model.id));
 }
 
-function StudioModels({ groups }: {groups: Map<string,ImageOffer[]>}) {
-  return <section className="is-catalog" aria-labelledby="is-models">
-    <h2 id="is-models">Models inside Image Studio</h2>
-    <p>Choose your model in Generate. The editor keeps your project open while the next model loads.</p>
-    <div className="is-model-grid">{generators.map(model=>{
-      const devices = Array.from(groups).filter(([,rows])=>rows.some(r=>r.configuration.model!.image_workspace!.models.includes(model.name)))
-        .map(([name])=>name.replace(/^NVIDIA GeForce RTX /,""));
-      return devices.length ? <article key={model.name}>
-        <img src={"/studio282/"+model.image+".webp"} alt={model.name+" production example"} loading="lazy" width="424" height="260"/>
-        <div><h3>{model.name==="Klein Base 4B"?"FLUX.2 Klein Base 4B":model.name}</h3>
-        <p>{model.description}</p><small>{model.spec}</small>
-        <strong>RTX {devices.join(" · ")}</strong></div>
-      </article>:null;
-    })}</div>
-  </section>;
+function preferredOffer(offers: ImageOffer[]) {
+  return offers.find(row => row.available) ?? offers[0];
 }
 
-function ImageHardware({ offers, minimum, maximum }: { offers: ImageOffer[]; minimum:number; maximum:number }) {
-  const [picked, setPicked] = useState("");
-  const dialog=useRef<HTMLDialogElement>(null);
-  const ranked = [...offers].sort((a,b) => Number(b.configuration.hardware.available) - Number(a.configuration.hardware.available)
-    || b.configuration.model!.image_workspace!.models.length - a.configuration.model!.image_workspace!.models.length
-    || b.configuration.model!.included_storage_gib - a.configuration.model!.included_storage_gib);
-  const selection=ranked.find(row => row.configuration.key === picked);
-  const { option, configuration } = selection ?? ranked[0];
-  const { hardware, model } = configuration;
-  const bundle = model!.image_workspace!;
-  const params = new URLSearchParams({
-    template_id: "comfyui-image", gpu_count: "1", offer_id: hardware.offer_id,
-    storage_gb: String(model!.included_storage_gib), model_configuration_id: model!.configuration_id!,
-  });
-  const available = hardware.available && option.status === "available" && (!picked || !!selection);
-  const lookup = useApi<PricingQuote>(available ? "/api/v1/public/pricing/quote?" + params : null);
+function ImageTools({ bundle }: { bundle?: ImageOffer["bundle"] }) {
+  const has = (feature: string) => !bundle || bundle.features.includes(feature);
+  return <div className="is-tools">
+    <h2>Creative tools</h2>
+    <ul>
+      <li><Sparkles />Multi-model AI image generation</li>
+      <li><ImagePlus />Reference-based image editing</li>
+      {has("inpaint") && <li><Eraser />{has("remove") ? "Retouching and object removal" : "Retouching"}</li>}
+      {has("segment") && <li><ScanLine />Automatic background removal</li>}
+      <li><Layers />Layers and masks</li>
+      {has("expand") && <li><Expand />Canvas expansion</li>}
+      {has("enhance") && <li><ScanSearch />Neural enhancement{has("ultra") && " up to 8K for eligible images"}</li>}
+    </ul>
+  </div>;
+}
+
+function ImageConfiguration({ offers, refresh, refreshing }: {
+  offers: ImageOffer[]; refresh: () => void; refreshing: boolean;
+}) {
+  const groups = new Map<string, ImageOffer[]>();
+  for (const row of offers) {
+    const family = row.model.gpu_model;
+    groups.set(family, [...(groups.get(family) ?? []), row]);
+  }
+  // Pin the exact offer and placement across catalog polling, including capacity loss.
+  const [picked, setPicked] = useState(() => preferredOffer(offers).model.id);
+  const selected = offers.find(row => row.model.id === picked);
+  const model = selected?.model;
+  const packages = groups.get(model?.gpu_model ?? "") ?? [];
+  const varies = (key: keyof ModelConfiguration) => packages.some(row => row.model[key] !== model?.[key]);
+  const params = model?.configuration_id && selected?.available ? new URLSearchParams({
+    template_id: "comfyui-image", gpu_count: "1", offer_id: model.offer_id,
+    storage_gb: String(model.included_storage_gib), model_configuration_id: model.configuration_id,
+  }) : null;
+  const lookup = useApi<PricingQuote>(params ? "/api/v1/public/pricing/quote?" + params : null,
+    [model?.hourly_usd, model?.included_vcpus, model?.included_memory_gib, selected?.bundle.release]);
   const q = lookup.data;
-  const quote = available && q?.quote_signature && q.template_id === "comfyui-image" &&
-    q.configuration.gpu_count === 1 && q.offer_id === hardware.offer_id &&
-    q.gpu_model === hardware.gpu_model && q.model_configuration_id === model!.configuration_id &&
-    (q.signature_expires_at ?? 0) * 1000 > Date.now() ? q : undefined;
-  const price=quote?.totals.per_hour_usd;
-  const tag=hardware.vram_per_gpu_gb>minimum && hardware.vram_per_gpu_gb===maximum ? "More VRAM":
-    bundle.models.length>2 ? "Expanded models" : "Core models";
-  const config=quote?.configuration;
-  const missing=!!picked&&!selection;
-  return <Card className="image-hardware">
-    <div className="is-topline"><span>{tag}</span><span className={available?"is-free":""}>{missing?"Changed":available?"Available":"At capacity"}</span></div>
-    <h3>{hardwareName(configuration)}</h3>
-    <div className="is-price">{price!=null?<><strong>{formatUsd(price,2)}</strong> / hour</>:
-      !available ? <><strong>{formatUsd(hardware.hourly_usd,2)}</strong> / hour · listed</> : lookup.loading ? "Checking rate…" : "Rate unavailable"}</div>
-    <dl className="is-specs">{[
-      ["VRAM",hardware.vram_per_gpu_gb+" GiB"],["vCPU",config?.vcpus??model!.included_vcpus],
-      ["RAM",(config?.memory_gib??model!.included_memory_gib)+" GiB"],["SSD",(config?.storage_gib??model!.included_storage_gib)>0?(config?.storage_gib??model!.included_storage_gib)+" GiB":"—"]
-    ].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    <span className="is-included">{bundle.models.length} models{bundle.features.includes("enhance") && (bundle.features.includes("ultra")?" · AI up to 8K":" · AI enhancement")}</span>
-    <small className="is-location"><MapPin size={14}/>{hardware.location}</small>
-    {ranked.length > 1 && <>
-      <button type="button" className="is-packages" aria-haspopup="dialog" onClick={()=>dialog.current?.showModal()}>
-        Compare {ranked.length} packages <ArrowRight size={14}/></button>
-      <dialog ref={dialog} className="is-dialog" aria-label="Hardware packages">
-        <div><h3>{hardwareName(configuration)} packages</h3><button type="button" onClick={()=>dialog.current?.close()} aria-label="Close packages">×</button></div>
-        <p>CPU, memory and storage are included. Choose the combination that fits your project.</p>
-        {ranked.map(({ configuration:c })=><button type="button" className="is-package" key={c.key}
-          aria-pressed={c.key===configuration.key&&!missing} disabled={!c.hardware.available}
-          onClick={()=>{setPicked(c.key);dialog.current?.close();}}>
-          <strong>{c.model!.included_vcpus} vCPU · {c.model!.included_memory_gib} GiB RAM · {c.model!.included_storage_gib?c.model!.included_storage_gib+" GiB SSD":"SSD pending"}</strong>
-          <span>{c.hardware.location} · {c.hardware.available?formatUsd(c.hardware.hourly_usd,2)+"/hr":"At capacity"}</span>
-          <small>{c.model!.image_workspace!.models.join(" · ")}</small>
-        </button>)}
-      </dialog>
-    </>}
-    <div className="is-action">
-      {missing?<Button variant="secondary" onClick={()=>setPicked("")}>Check other packages</Button>
-        :quote?<LinkButton to={reviewUrl(option, configuration) + "&imageStudio=" + encodeURIComponent(bundle.release)}
-          aria-label={"Review rental for "+hardwareName(configuration)}>Review rental <ArrowRight size={15}/></LinkButton>
-        :<Button variant="secondary" disabled={!available||lookup.loading} onClick={lookup.reload}>{!available?"At capacity":lookup.loading?"Checking…":"Refresh rate"}</Button>}
+  const expiry = (q?.signature_expires_at ?? 0) * 1000;
+  useEffect(() => {
+    if (expiry <= Date.now()) return;
+    const timer = window.setTimeout(lookup.reload, expiry - Date.now() + 10);
+    return () => window.clearTimeout(timer);
+  }, [expiry, lookup.reload]);
+  const quote = selected?.available && model && !lookup.loading && q?.quote_signature && expiry > Date.now() &&
+    q.template_id === model.template_id && q.offer_id === model.offer_id && q.configuration.gpu_count === model.gpu_count &&
+    q.gpu_model === model.gpu_model && q.model_configuration_id === model.configuration_id &&
+    Number.isFinite(q.totals.per_hour_usd) ? q : undefined;
+  const spec = quote?.configuration;
+  const status = !selected ? "Package changed" : !selected.available ? "At capacity" :
+    quote ? "Available" : lookup.loading ? "Checking…" : "Quote unavailable";
+  const retry = !quote && !lookup.loading;
+  return <>
+    <ImageTools bundle={selected?.bundle}/>
+    <div className="is-config">
+      <div className="is-label">
+        <label htmlFor="image-gpu">Hardware</label>
+        <span role="status" className={quote ? "studio-ready" : ""}>{status}</span>
+      </div>
+      <div className="is-picker">
+        <select id="image-gpu" value={model?.gpu_model ?? ""}
+          onChange={event => setPicked(preferredOffer(groups.get(event.target.value)!).model.id)}>
+          {!selected && <option value="" disabled>Choose hardware</option>}
+          {Array.from(groups, ([family, rows]) => {
+            const row = selected && family === model?.gpu_model ? selected : preferredOffer(rows);
+            const rate = row === selected && quote ? quote.totals.per_hour_usd : row.model.hourly_usd;
+            return <option key={family} value={family}>
+              {hardwareName(row.configuration)} — {formatUsd(rate, 4)}/hr{!rows.some(r => r.available) && " · At capacity"}
+            </option>;
+          })}
+        </select>
+        <div aria-hidden="true"><Cpu size={20}/>{selected ? hardwareName(selected.configuration) : "Choose hardware"}<ChevronDown size={18}/></div>
+      </div>
+      {packages.length > 1 && <label className="is-package">Package
+        <select value={picked} onChange={event => setPicked(event.target.value)}>
+          {packages.map(({ model: item, available }) => <option key={item.id} value={item.id}>
+            {item.included_vcpus} vCPU · {item.included_storage_gib} GiB SSD
+            {varies("included_memory_gib") && " · " + item.included_memory_gib + " GiB RAM"}
+            {varies("location") && " · " + item.location}
+            {varies("hourly_usd") && " · " + formatUsd(item.hourly_usd, 4) + "/hr"}
+            {!available && " · At capacity"}
+          </option>)}
+        </select>
+      </label>}
+      {model && selected && <div className="is-summary" aria-live="polite">
+        <dl>{[
+          ["VRAM", model.vram_per_gpu_gb + " GiB"], ["vCPUs", spec?.vcpus ?? model.included_vcpus],
+          ["RAM", (spec?.memory_gib ?? model.included_memory_gib) + " GiB"],
+          ["SSD", (spec?.storage_gib ?? model.included_storage_gib) + " GiB"],
+        ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+        <p className="is-location"><MapPin size={15}/>{model.location}</p>
+        <p className="is-included"><strong>Included AI models</strong>{selected.bundle.models.join(" · ")}</p>
+      </div>}
+      {retry && <p className="is-retry">
+        {!selected ? "This package is no longer listed. Choose another configuration." :
+          !selected.available ? model?.availability_reason || "Choose another GPU or check again later." :
+          "A current signed rate is required."}
+        <button type="button" disabled={refreshing} onClick={() => { refresh(); lookup.reload(); }}>Check again</button>
+      </p>}
+      <div className="is-action">
+        <div className="is-price" aria-live="polite">
+          {quote && <><strong>{formatUsd(quote.totals.per_hour_usd, 4)}</strong>/hr</>}
+        </div>
+        {selected && quote ?
+          <LinkButton to={reviewUrl(selected.option, selected.configuration) + "&imageStudio=" + encodeURIComponent(selected.bundle.release)}>
+            Launch Image Studio <ArrowRight size={17}/>
+          </LinkButton> : <Button disabled>Launch Image Studio <ArrowRight size={17}/></Button>}
+      </div>
+      <p className="is-terms">All Ready time is billed, including editing and idle time.</p>
     </div>
-  </Card>;
+  </>;
+}
+
+function ImageListing({ options, user, catalog }: {
+  options: Option[]; user: User | null; catalog: ReturnType<typeof useAppsCatalog>;
+}) {
+  const offers = imageOffers(options);
+  return <article className="is-product" aria-labelledby="image-studio-name">
+    <header className="is-banner">
+      <img src="/studio282/alpine-680.webp" alt="Sunrise on a glacier in the Alps, generated in Coresome Image Studio" />
+      <h1 id="image-studio-name">Coresome Image Studio</h1>
+      <p>Generate, edit and enhance stunning images. One creative workspace, multiple AI models.</p>
+    </header>
+    <div className="is-body">
+      {offers.length ? <ImageConfiguration offers={offers} refresh={catalog.reload} refreshing={catalog.loading}/> : <>
+        <ImageTools/>
+        <div className="is-gate">
+          {catalog.error ? <ErrorState title="Hardware unavailable" message={catalog.error.message} retry={catalog.reload}/> :
+            !catalog.ready ? <LoadingBlock label="Checking hardware availability"/> : <>
+              <p>{user ? "No qualified Image Studio packages are available for this account right now." :
+                "Image Studio is available to approved Founding Beta accounts."}</p>
+              {!user ? <LinkButton to="/login?next=%2Fapps%2Fimage">Sign in to check access <ArrowRight size={16}/></LinkButton>
+                : <Button variant="secondary" disabled={catalog.loading} onClick={catalog.reload}>Check availability</Button>}
+            </>}
+        </div>
+      </>}
+    </div>
+  </article>;
 }
 
 export function AppsCatalogPage({ user }: { user: User | null }) {
@@ -765,18 +807,7 @@ export function AppsCatalogPage({ user }: { user: User | null }) {
   const matches = (item: Option) => [optionName(item), item.category.title, interfaceName(item), item.model?.family, shortDescription(item), item.app.name]
     .join(" ").toLowerCase().includes(search.trim().toLowerCase());
   const shown = (category ? options : catalog.options).filter(matches);
-  const imageHome = category?.id==="image"&&!selected;
-  const imageRows = imageHome ? options.flatMap(option =>
-    option.configurations.filter(c => c.model?.image_workspace && c.model.configuration_id &&
-      c.hardware.gpu_count === 1 && c.model.gpu_model === c.hardware.gpu_model)
-      .map(configuration => ({ option, configuration }))).sort((a,b) =>
-        a.configuration.hardware.hourly_usd - b.configuration.hardware.hourly_usd) : [];
-  const imageGroups = new Map<string, ImageOffer[]>();
-  for (const row of imageRows) {
-    const device = row.configuration.hardware.gpu_model;
-    imageGroups.set(device, [...(imageGroups.get(device) ?? []), row]);
-  }
-  const vram=imageRows.map(row=>row.configuration.hardware.vram_per_gpu_gb);
+  const imageHome = category?.id === "image" && !selected && (!modelKey || catalog.ready);
   const visual = shown.filter(o => examples[o.id]);
   const remaining = shown.filter(o => !examples[o.id]);
   const [sort, setSort] = useState<SetupSort>("availability");
@@ -790,17 +821,17 @@ export function AppsCatalogPage({ user }: { user: User | null }) {
   }, [category?.id, selected?.id]);
 
   return <main className="app-page apps-page app-journey">
-    <div className={studio ? "app-page-container studio-page" : imageHome?"app-page-container image-entry":"app-page-container"}>
+    <div className={studio ? "app-page-container studio-page" : imageHome ? "app-page-container image-entry" : "app-page-container"}>
       {category && <nav className="apps-breadcrumb" aria-label="Apps navigation">
         <Link to="/apps"><ArrowLeft size={16} /> All applications</Link>
-        {selected && <Link to={`/apps/${category.id}`}>{category.title} {category.id === "development" ? "environments" : "models"}</Link>}
+        {selected && <Link to={`/apps/${category.id}`}>{category.id === "image" ? "Image Studio" : category.title + (category.id === "development" ? " environments" : " models")}</Link>}
       </nav>}
-      {imageHome && catalog.ready && <div ref={heading} className="is-landing">
-        <ImageIntro eligible={!!imageGroups.size} user={user}/>
+      {imageHome && <div ref={heading}>
+        <ImageListing options={options} user={user} catalog={catalog}/>
       </div>}
       {!imageHome && <div ref={heading} className="apps-page-heading">
-        <PageHeader title={imageRows.length ? "Coresome Image Studio" : selected ? optionName(selected) : category ? category.title : "Explore AI applications"}
-          description={imageRows.length ? "Choose one GPU. Switch between included models inside the same rental." : studio ? "Both tiers include the full editor. Choose your model inside Studio." : selected ? shortDescription(selected) : category ? category.description : "Choose a task, compare models and launch on a dedicated GPU."} />
+        <PageHeader title={selected ? optionName(selected) : category ? category.title : "Explore AI applications"}
+          description={studio ? "Both tiers include the full editor. Choose your model inside Studio." : selected ? shortDescription(selected) : category ? category.description : "Choose a task, compare models and launch on a dedicated GPU."} />
         {studio && <Button variant="secondary" disabled={catalog.loading} onClick={catalog.reload}>
           <RefreshCw size={15}/> Check availability</Button>}
         {(!category || catalog.ready) && !selected && !studio && <div className="model-search">
@@ -809,37 +840,17 @@ export function AppsCatalogPage({ user }: { user: User | null }) {
           <span role="status">{search && catalog.ready && quantity(shown.length, "result")}</span>
         </div>}
       </div>}
-      {catalog.error && <ErrorState title="Applications unavailable" message={catalog.error.message} retry={catalog.reload} />}
-      {!catalog.ready && !catalog.error && (category || search) && <LoadingBlock label="Checking applications and model availability" />}
+      {!imageHome && catalog.error && <ErrorState title="Applications unavailable" message={catalog.error.message} retry={catalog.reload} />}
+      {!imageHome && !catalog.ready && !catalog.error && (category || search) && <LoadingBlock label="Checking applications and model availability" />}
       {!category && !search && (catalog.ready || !catalog.error) && <Discovery options={catalog.options} busy={!catalog.ready} />}
       {catalog.ready && category?.id === "video" && !selected &&
         <CreativeWorkspaces user={user} options={options} busy={catalog.loading}/>}
-      {imageGroups.size>0 && <>
-        <section className="is-hardware" aria-label="Image Studio hardware">
-          <div className="is-section-heading">
-            <div><h2>Choose your GPU</h2><p>One dedicated GPU per workspace. All editing time counts while Ready.</p></div>
-            <div><Link to="/dashboard/instances">My workspaces</Link>
-              <Button variant="secondary" disabled={catalog.loading} onClick={catalog.reload}><RefreshCw size={14} /> Refresh</Button></div>
-          </div>
-          <div className="image-hardware-list">{Array.from(imageGroups, ([device, offers]) =>
-            <ImageHardware key={device} offers={offers} minimum={Math.min(...vram)} maximum={Math.max(...vram)} />)}</div>
-          <p>Stop releases compute and retains your workspace under the quoted storage terms. Terminate deletes your files.</p>
-        </section>
-        <StudioModels groups={imageGroups}/>
-      </>}
-      {imageHome && catalog.ready && <div className="is-section-heading is-specialists">
-        <div><h2>Specialist model workspaces</h2>
-          <p>Each opens a separate guided workflow with its own hardware and rental. Qwen uses a multi-GPU setup. Unqualified models cannot be launched.</p></div>
-        <div className="model-search"><Search size={16} aria-hidden="true"/>
-          <input type="search" aria-label="Search specialist workspaces" placeholder="Find a specialist model" value={search} onChange={e=>setSearch(e.target.value)}/>
-        </div>
-      </div>}
-      {catalog.ready && category?.id !== "video" && (category || search) && !selected && <section className="apps-stage apps-models" aria-label={`${category?.title ?? "Search"} choices`}>
+      {catalog.ready && !imageHome && category?.id !== "video" && (category || search) && !selected && <section className="apps-stage apps-models" aria-label={`${category?.title ?? "Search"} choices`}>
         {!shown.length && <p>No matches. Try a model family or clear your search.</p>}
         {visual.length > 0 && <div className="model-gallery">{visual.map(option => <ModelCard key={option.id} option={option}/>)}</div>}
         {remaining.map(option => <ModelCard key={option.id} option={option}/>)}
       </section>}
-      {catalog.ready && !selected && <Link className="catalog-guide" to="/docs/model-catalog">Model catalog and technical specifications <ArrowRight size={14}/></Link>}
+      {catalog.ready && !imageHome && !selected && <Link className="catalog-guide" to="/docs/model-catalog">Model catalog and technical specifications <ArrowRight size={14}/></Link>}
       {catalog.ready && category && selected && <section className="apps-stage" aria-labelledby="apps-configs">
         <div className="apps-section-heading">
           <div><h2 id="apps-configs">Choose a setup</h2>
@@ -983,7 +994,7 @@ export function AppDeployPage({ user }: { user: User | null }) {
       {!catalog.ready && !catalog.error && <LoadingBlock label="Checking GPU availability" />}
       {catalog.ready && (!option || !configuration || !available) && <Card className="apps-empty">
         <h2 aria-live="polite">{studio ? "This workspace is no longer available." : option?.status === "not_qualified" ? statusLabel(option) + "." : option ? "Temporarily out of capacity." : "Choose an application model"}</h2>
-        <p>{studio ? bundle?.hardware_reason || "Return to Creator Studio to check hardware availability and account access." : option ? "Return to the model to check for another compatible setup." : "Choose what you want to do and select a model to see available setups."}</p>
+        <p>{imageRelease ? "Return to Image Studio to check available hardware and account access." : studio ? bundle?.hardware_reason || "Return to Creator Studio to check hardware availability and account access." : option ? "Return to the model to check for another compatible setup." : "Choose what you want to do and select a model to see available setups."}</p>
         <LinkButton to={back}>View options <ArrowRight size={16} /></LinkButton>
       </Card>}
       {option && configuration && available && <Card className="apps-hardware">
@@ -1017,14 +1028,14 @@ export function AppDeployPage({ user }: { user: User | null }) {
         ) && <p role="status">The available package changed. Review the current resources and signed price before launching.</p>}
         </div>
         <div className="review-total">
-        {quote && <div className="apps-review-price"><span>Hourly total</span><strong>{formatUsd(quote.totals.per_hour_usd, studio || imageRelease ? 2 : 4)}/hr</strong>
+        {quote && <div className="apps-review-price"><span>Hourly total</span><strong>{formatUsd(quote.totals.per_hour_usd, studio ? 2 : 4)}/hr</strong>
           {wallet && <>
             <span>Available credit <b>{formatUsd(wallet.available_after_open_usage_usd, 4)}</b></span>
             {estimate !== null && <span>Estimated runtime <b>{estimate < 1 ? "Under 1 min" : Math.floor(estimate / 60) + "h " + estimate % 60 + "m"}</b></span>}
             <small>Includes {formatUsd(wallet.current_spending_rate_usd, 4)}/hr in current usage, pending charges and eligible credit expirations. Changes in usage affect this estimate.</small>
           </>}
           {user?.can_deploy && !wallet && <small>Credit estimate unavailable. Check your billing overview.</small>}
-          <p>Provisioning is free. Billing covers the full Ready interval{imageRelease?", including idle time and editing":""}. Stop releases compute.</p>
+          <p>Provisioning is free. Billing covers the full Ready interval{imageRelease?", including idle time and editing":""}. Stop releases compute{imageRelease && " and retains your workspace under the quoted storage terms"}.</p>
           <p>{quote.stopped_totals.per_hour_usd === 0 ? "$0 ongoing charge when stopped under the current workspace retention policy." : `${formatUsd(quote.stopped_totals.per_hour_usd, 6)}/hr when stopped.`}</p>
           <p>Terminate permanently deletes the workspace.</p>
           {user?.can_deploy && <label className="field">Instance name
@@ -1044,7 +1055,7 @@ export function AppDeployPage({ user }: { user: User | null }) {
             including the use restrictions in paragraph 5 and Attachment A. I will require anyone I give access to follow these restrictions.</span>
         </label>}
         {user?.can_deploy && <Button disabled={!!imageRelease && !acceptedTerms || busy || expired || lookup.loading || !quote?.quote_signature || !automaticName.name.trim() || !automaticName.reservationToken} onClick={() => void deploy()}>
-          <Rocket size={16} />{busy ? "Submitting…" : quote && imageRelease ? `Launch Image Studio — ${formatUsd(quote.totals.per_hour_usd,2)}/hr` : quote && studio ? `Confirm and launch · ${formatUsd(quote.totals.per_hour_usd)}/hr` : quote ? `Launch ${option.category.id === "video" ? "workspace" : "application"} · ${formatUsd(quote.totals.per_hour_usd,4)}/hr` : "Launch application"}
+          <Rocket size={16} />{busy ? "Submitting…" : quote && imageRelease ? `Launch Image Studio — ${formatUsd(quote.totals.per_hour_usd,4)}/hr` : quote && studio ? `Confirm and launch · ${formatUsd(quote.totals.per_hour_usd)}/hr` : quote ? `Launch ${option.category.id === "video" ? "workspace" : "application"} · ${formatUsd(quote.totals.per_hour_usd,4)}/hr` : "Launch application"}
         </Button>}
         </div>
       </Card>}

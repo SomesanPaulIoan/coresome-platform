@@ -24,11 +24,11 @@ The image application has passed one-GPU qualification on its marketed scopes. A
 
 ## Coresome Image Studio
 
-Image Studio is a restricted workspace. If your account has access, [Image Generation](/apps/image) shows a hardware selector above the individual models. Existing single-model rentals keep their original tools. The instructions below cover the controls available for each rental. A missing control means the corresponding workflow is unavailable.
+Image Studio is a restricted workspace. If your account has access, [Image Generation](/apps/image) shows the available hardware for one creative workspace. Existing single-model rentals keep their original tools. The instructions below cover the controls available for each rental. A missing control means the corresponding workflow is unavailable.
 
 ### Choose hardware and start
 
-Pick a listed GPU and check its memory, included vCPUs, RAM and SSD. Use **Compare packages** to check locations, included models and resources. Choose **Review rental**. If the offer changes, review the updated terms before launching. **Specialist model workspaces** open separately and can have different hardware and tools. Each offer belongs to a specific host. Compare the signed hourly total and the stopped rate before launch. The original 4080 and the 4080 SUPER have separate offers. Access to one model on a GPU does not imply access to the full editor there.
+Choose **Hardware** and, when offered, a **Package**. Check the GPU memory, included vCPUs, RAM, SSD, location and models. Choose **Launch Image Studio** to review the signed hourly total and the stopped rate before confirming. If the offer changes, review the updated terms. Standalone model deployments remain available through their existing links and can have different hardware and tools. Each offer belongs to a specific host. Access to one model on a GPU does not imply access to the full editor there.
 
 Read the linked SDXL license and its use restrictions before confirming the rental. Open the image application from the dashboard when it reaches **Ready**. All Ready time counts, including time spent reviewing, editing and waiting between jobs. The processing cost beside a job is an estimate based on its duration. It is part of the rental, never an extra charge.
 
