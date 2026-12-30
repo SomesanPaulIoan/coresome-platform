@@ -126,3 +126,37 @@ Firefox and WebKit kept the homepage mounted while following anchors and
 navigating browser history at 1440 and 390 px. WebKit can shift the initial
 scroll position as fonts and prices load. All six directly opened sections
 had visible content below the sticky header after loading at both widths.
+
+## Theme synchronization, 30 December 2026
+
+With two Coresome tabs open in Chrome, a theme change could immediately
+reverse across the site. The receiving tab read the previous preference
+while the two storage keys were being updated and wrote it back. In
+Chrome, Firefox and WebKit, a second failure occurred when an existing
+preference could be read but new writes failed. The page changed once,
+then the icon and subsequent clicks continued using the stale value.
+
+The [theme handler](../web/src/theme.ts) now renders incoming changes
+without writing them back. It saves the primary preference before the
+legacy value. The switch follows the theme displayed in the document.
+A late session response respects a newer selection from either tab.
+Guest preferences survive reload when storage is writable.
+
+The [regression suite](../web/e2e/phase20-theme.mjs) covers both failure
+modes, keyboard input, reload, navigation and delayed session responses.
+Account writes were tested with local fixtures. An isolated build passed
+TypeScript checks and the homepage suite across 16 layouts and three
+videos. Chrome and Firefox also ran six switches with a mix of old and
+new tabs. The existing homepage artwork and colors were preserved.
+
+Static release `refinement-web-8c01dd56fea3` retained
+`refinement-web-0b8cbd54f865` for rollback. The 124 baseline files matched
+the live release before activation. All 21 publication checks passed with
+nine healthy services, zero active instances or GPU claims, no service
+restarts and unchanged protected sites, finances and public gallery.
+
+On production, Chrome, Firefox and WebKit each passed at 1440 and 390 px.
+Five switches per run synchronized the homepage, Pricing and Docs tabs.
+Checks covered menu and page colors, accessible labels, favicon, browser
+color scheme and reload. The keyboard and two-tab guest tests also passed
+on the live site. The same two-tab test timed out on the prior build.
