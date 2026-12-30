@@ -44,6 +44,14 @@ try {
   await wait("You're one step closer to Coresome.");
   await shot("confirmation");await pause(1500);
   await follow("/early-access","verify");await pause();await btn("Verify email");await wait("Email verified.");await shot("verified");await pause();
+  stage="captured owner notification";
+  for(let n=0;n<60&&!fs.existsSync(t+"fixture-owner.html");n++) await pause(100);
+  await p.goto("about:blank");
+  await p.setContent(fs.readFileSync(t+"fixture-owner.html","utf8"));
+  await wait("New verified Founding Beta request");
+  assert.equal(await p.locator("a[href*='#']").count(),0);
+  await p.getByText(email,{exact:true}).waitFor();
+  await shot("owner-email");await pause(2400);
   await owner();await admin("early-access");
   await p.getByLabel("Search requests").fill("qa-beta");
   await p.route("**/early-access/search",async route=>{await pause(450);await route.continue()});

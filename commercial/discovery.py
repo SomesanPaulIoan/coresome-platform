@@ -135,7 +135,26 @@ class Discovery:
             ).fetchone()
         return token if valid else None
 
-    def links(self, kind, rid):
+    @staticmethod
+    def notification_owner(db):
+        # A configurable notification inbox alone cannot authorize lead access.
+        return db.execute(
+            """SELECT u.email FROM discovery_owner o JOIN users u ON u.id=o.user_id
+               JOIN founder_notification_settings f ON f.id=1 AND lower(f.recipient_email)=lower(u.email)
+               WHERE u.role='admin' AND u.status='APPROVED' AND u.email_verified=1
+               AND u.mfa_enrolled_at IS NOT NULL AND f.enabled=1"""
+        ).fetchone()
+
+    def notify_owner(self, db, rid):
+        owner = self.notification_owner(db)
+        if owner and self.app.transactional_email.queue_account_email(
+            db, user_id=None, recipient_email=owner["email"], identity="contact",
+            template="conversation", variables={"early_owner_request": rid},
+            deduplication_key=f"early:{rid}:owner", now=self.app._now(),
+        ):
+            self.audit(db, "owner_notification_queued", rid)
+
+    def links(self, kind, rid, *, recipient=None):
         # Resolve one-time fragments only at send time. No raw bearer in the durable outbox.
         with closing(self.app._connection()) as db:
             row = db.execute(
@@ -149,6 +168,14 @@ class Discovery:
                 return None
             if kind == "early_verify" and row["verified_at"]:
                 return None
+            if kind == "early_owner":
+                owner = self.notification_owner(db)
+                if not owner or owner["email"] != recipient or not row["verified_at"]:
+                    return None
+                # Resolve contact details only in memory. Never include a bearer link
+                # or project notes in mail the owner may quote in a personal reply.
+                return {"display_name": " ".join(row["name"].split()),
+                        "applicant_email": normalize_email(row["email"])}
             if kind == "early_issued":
                 invite = db.execute(
                     """SELECT promo_valid_days FROM invitations WHERE code_hash=? AND email=?
@@ -254,6 +281,7 @@ class Discovery:
                     (now, now, now + 90 * DAY, rid),
                 )
                 self.deliver(db, rid, row["email"], "confirmed")
+                self.notify_owner(db, rid)
                 self.audit(db, "verified", rid)
             else:
                 self.purge(db, row, "withdrawn")
@@ -269,7 +297,7 @@ class Discovery:
                 (now, row["invite_hash"]),
             )
         # Redact our correspondence only. Independent account, finance and campaign records remain intact.
-        for kind in ("verify", "confirmed", "approved", "issued"):
+        for kind in ("verify", "confirmed", "approved", "issued", "owner"):
             db.execute(
                 """UPDATE transactional_email_outbox SET recipient_email='removed@invalid.invalid',
                 variables_json='{}',last_error=NULL,next_attempt_at=NULL,

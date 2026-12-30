@@ -36,6 +36,13 @@ def run(fixture, private):
             with delivery:
                 mail.process_due()
                 for message in mail._transport_override.messages:
+                    if message["Subject"] == "New verified Founding Beta request":
+                        assert message["To"] == fixture.admin["email"]
+                        assert message["Reply-To"] == "qa-beta@example.test"
+                        preview = private / "fixture-owner.html"
+                        if not preview.exists():
+                            preview.write_text(message.get_body(preferencelist=("html",)).get_content())
+                        continue
                     if message["To"] != "qa-beta@example.test":
                         continue
                     body = message.get_body(preferencelist=("plain",)).get_content()
@@ -61,6 +68,8 @@ def run(fixture, private):
                 assert [tuple(row) for row in rows] == [("GRANT", 1_000_000_000)]
                 assert db.execute("SELECT COUNT(*) FROM early_requests").fetchone()[0] == 0
                 assert not db.execute("SELECT 1 FROM deployments").fetchone()
+                assert sum(m["Subject"] == "New verified Founding Beta request"
+                           for m in mail._transport_override.messages) == 1
         finally:
             server.shutdown()
             thread.join()

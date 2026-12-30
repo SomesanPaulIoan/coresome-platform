@@ -20,6 +20,10 @@ def owner_fixture(f):
             (f.service._now(), f.admin["id"]),
         )
         db.execute("INSERT INTO discovery_owner VALUES(1,?)", (f.admin["id"],))
+        db.execute(
+            "UPDATE founder_notification_settings SET recipient_email=(SELECT email FROM users WHERE id=?) WHERE id=1",
+            (f.admin["id"],),
+        )
     mail = f.service.transactional_email
     mail.config.update(enabled=True, suppress_test_recipient_domains=False)
     mail._transport_override = CaptureTransport()
@@ -200,7 +204,7 @@ class DiscoveryTests(unittest.TestCase):
         self.transition("invited", campaign=self.campaign, authorize_campaign=True)
         with self.assertRaises(ServiceError):
             self.transition("invited", authorize_campaign=True)
-        self.assertEqual(self.mail.process_due()["account_sent"], 3)
+        self.assertEqual(self.mail.process_due()["account_sent"], 4)
         link = self.d.invitation(rid)
         with closing(self.s._connection()) as db:
             self.assertEqual(
@@ -277,6 +281,62 @@ class DiscoveryTests(unittest.TestCase):
             self.assertEqual(self.s.promotions.active_balance_units(db, user["id"]), 900_000_000)
             self.assertEqual([tuple(r) for r in db.execute("SELECT user_id,amount_units FROM real_credit_ledger ORDER BY id")], prior)
         self.assertFalse(self.d.overview(self.owner, {})["campaigns"])
+
+    def test_verified_request_notifies_only_the_owner_once_with_reply_to(self):
+        self.body.update(name="Alex <Beta>", project="Keep these notes private")
+        rid = self.submit()
+        self.assertEqual(self.mail.process_due()["account_sent"], 1)
+        self.assertEqual(self.mail._transport_override.messages[0]["To"], self.body["email"])
+        self.submit()
+        verify = self.d.links("early_verify", rid)["verify"]
+        self.d.process_link({"action": "verify", "code": verify}, "ip")
+        with self.assertRaises(ServiceError):
+            self.d.process_link({"action": "verify", "code": verify}, "ip")
+        with self.d.transaction() as db:
+            owner = self.d.notification_owner(db)["email"]
+            rows = db.execute("SELECT * FROM transactional_email_outbox WHERE deduplication_key LIKE 'early:%:owner'").fetchall()
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["identity"], "contact")
+            self.assertEqual(json.loads(rows[0]["variables_json"]), {"early_owner_request": rid})
+            self.assertNotIn(self.body["email"], str(dict(rows[0])))
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM invitations").fetchone()[0], 0)
+        self.assertEqual(self.mail.process_due()["account_sent"], 2)
+        self.assertEqual(self.mail.process_due()["account_sent"], 0)
+        alerts = [m for m in self.mail._transport_override.messages if m["To"] == owner]
+        self.assertEqual(len(alerts), 1)
+        msg = alerts[0]
+        self.assertEqual(msg["Reply-To"], self.body["email"])
+        self.assertFalse(msg["Cc"] or msg["Bcc"])
+        plain = msg.get_body(preferencelist=("plain",)).get_content()
+        self.assertIn(self.body["name"], plain)
+        self.assertIn(self.body["email"], plain)
+        self.assertIn("/admin?tab=early-access", plain)
+        self.assertIn("Alex &lt;Beta&gt;", msg.get_body(preferencelist=("html",)).get_content())
+        for value in (self.body["project"], verify, "#withdraw", "#invite", "#token"):
+            self.assertNotIn(value, plain)
+
+    def test_owner_delivery_rechecks_authorization_and_withdrawal(self):
+        rid = self.submit()
+        links = self.d.links("early_verify", rid)
+        self.d.process_link({"action": "verify", "code": links["verify"]}, "ip")
+        with self.d.transaction() as db:
+            owner = self.d.notification_owner(db)["email"]
+            db.execute("UPDATE founder_notification_settings SET enabled=0 WHERE id=1")
+        self.assertIsNone(self.d.links("early_owner", rid, recipient=owner))
+        with self.d.transaction() as db:
+            db.execute("UPDATE founder_notification_settings SET enabled=1,recipient_email='other@example.test' WHERE id=1")
+        self.assertIsNone(self.d.links("early_owner", rid, recipient=owner))
+        self.assertIsNone(self.d.links("early_owner", rid, recipient="other@example.test"))
+        with self.d.transaction() as db:
+            db.execute("UPDATE founder_notification_settings SET recipient_email=? WHERE id=1", (owner,))
+        self.assertIsNotNone(self.d.links("early_owner", rid, recipient=owner))
+        self.d.process_link({"action": "withdraw", "code": links["withdraw"]}, "ip")
+        self.assertIsNone(self.d.links("early_owner", rid, recipient=owner))
+        self.assertEqual(self.mail.process_due()["account_sent"], 0)
+        with self.d.transaction() as db:
+            row = db.execute("SELECT * FROM transactional_email_outbox WHERE deduplication_key LIKE 'early:%:owner'").fetchone()
+            self.assertEqual(row["status"], "CANCELLED")
+            self.assertEqual(row["variables_json"], "{}")
 
     def test_outage_and_expiry(self):
         self.submit()

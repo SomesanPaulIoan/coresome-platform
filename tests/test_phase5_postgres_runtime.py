@@ -1443,7 +1443,11 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         with concurrent.futures.ThreadPoolExecutor(2) as pool:
             self.assertEqual(sum(pool.map(issue,range(2))),1)
         self.assertEqual(d.overview(auth,{})["sources"][0]["invitations"],1)
-        self.assertEqual(service.transactional_email.process_due()["account_sent"],3)
+        self.assertEqual(service.transactional_email.process_due()["account_sent"],4)
+        notices = [m for m in service.transactional_email._transport_override.messages
+                   if m["Subject"] == "New verified Founding Beta request"]
+        self.assertEqual(len(notices), 1)
+        self.assertEqual(notices[0]["Reply-To"], data["email"])
         registration = dict(
             email=data["email"], display_name="Isolated beta",
             password=password, confirm_password=password, invite_code=d.invitation(rid),

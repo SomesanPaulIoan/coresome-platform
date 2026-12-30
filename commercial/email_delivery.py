@@ -832,12 +832,25 @@ class TransactionalEmailService:
             transport = self._transport_override or SMTPTransport(smtp)
             try:
                 variables = json.loads(row["variables_json"] or "{}")
+                reply_to = str(row["reply_to"] or "") or None
                 if row["template"] == "email_verification" and variables.get("pending_welcome") is True:
                     token = self.welcome_activation(row["user_id"], row["recipient_email"])
                     if not token:
                         self._cancel_account(row["id"], now, "welcome_verification_inactive")
                         continue
                     variables["token"] = token
+                owner_notice = row["template"] == "conversation" and "early_owner_request" in variables
+                if owner_notice:
+                    rid = variables["early_owner_request"]
+                    if row["identity"] != "contact" or row["deduplication_key"] != f"early:{rid}:owner":
+                        self._cancel_account(row["id"], now, "invalid_owner_notice")
+                        continue
+                    contact = self.early_links("early_owner", rid, recipient=row["recipient_email"])
+                    if not contact:
+                        self._cancel_account(row["id"], now, "early_request_inactive")
+                        continue
+                    variables.update(contact)
+                    reply_to = contact["applicant_email"]
                 if str(row["template"]).startswith("early_"):
                     links = self.early_links(row["template"], variables["request"])
                     if not links:
@@ -856,7 +869,7 @@ class TransactionalEmailService:
                 )
                 auto_submitted = (
                     None
-                    if str(row["template"]) in MANUAL_CONVERSATION_TEMPLATES
+                    if str(row["template"]) in MANUAL_CONVERSATION_TEMPLATES and not owner_notice
                     else "auto-replied"
                     if str(row["template"]) in AUTO_REPLY_TEMPLATES
                     else "auto-generated"
@@ -899,7 +912,7 @@ class TransactionalEmailService:
                         or str(row["identity"]) == "billing"
                         else None
                     ),
-                    reply_to=str(row["reply_to"] or "") or None,
+                    reply_to=reply_to,
                     in_reply_to=str(row["in_reply_to"] or "") or None,
                     references_header=str(row["references_header"] or "") or None,
                     message_id=str(row["message_id"] or "") or None,

@@ -172,6 +172,14 @@ def render_template(template: str, variables: dict[str, Any], *, base_url: str) 
                 html_body,
             ),
         )
+    if template == "conversation" and "early_owner_request" in variables:
+        title = "New verified Founding Beta request"
+        intro = f"{name} verified their email and requested Early Access."
+        address = str(variables.get("applicant_email") or "")
+        note = "Reply to this email to write to them directly. You can review their request and issue an invitation separately in Coresome."
+        review = base_url.rstrip("/") + "/admin?tab=early-access"
+        body = f"<p>{html.escape(address)}</p><p>{html.escape(note)}</p>" + _button(review, "Review requests")
+        return RenderedEmail(title, f"{intro}\n{address}\n\n{note}\n{review}", _brand_shell(title, intro, body))
     if template in {"early_verify", "early_confirmed", "early_approved", "early_issued"}:
         title, intro, label = {
             "early_verify": (
