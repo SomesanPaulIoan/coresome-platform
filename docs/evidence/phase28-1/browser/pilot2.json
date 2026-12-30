@@ -1,0 +1,11 @@
+{
+  "gpu": "4090",
+  "rate": 0.35,
+  "launches": 0,
+  "files": [],
+  "unexpected": [],
+  "operations": [],
+  "production": true,
+  "failed_stage": "hardware",
+  "logout": true
+}

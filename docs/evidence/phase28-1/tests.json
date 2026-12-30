@@ -1,0 +1,69 @@
+{
+  "backend": {
+    "tests": 846,
+    "seconds": 345.595,
+    "postgresql": true,
+    "status": "OK"
+  },
+  "focused": 37,
+  "builds": [
+    "commercial",
+    "workspace"
+  ],
+  "engines": [
+    {
+      "engine": "chrome",
+      "version": "158.0.8127.107",
+      "audits": {
+        "layers": [],
+        "light": [],
+        "mobile": []
+      },
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "version": "141.0",
+      "audits": {
+        "layers": [],
+        "light": [],
+        "mobile": []
+      },
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "version": "26.0",
+      "audits": {
+        "layers": [],
+        "light": [],
+        "mobile": []
+      },
+      "errors": []
+    }
+  ],
+  "npm_audit": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 10,
+      "dev": 119,
+      "optional": 54,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 128
+    }
+  },
+  "device_lab": false,
+  "independent_review": false,
+  "qa_revocation": [
+    "Former QA a no Studio grant",
+    "Former QA b no Studio grant"
+  ]
+}

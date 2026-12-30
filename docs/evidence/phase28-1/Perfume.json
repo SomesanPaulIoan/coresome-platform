@@ -1,0 +1,113 @@
+{
+  "project": "Perfume",
+  "archive_sha256": "29b42166859ec3296caff9ed84059ce679105c2ea459d08066c524fab2886d69",
+  "layers": [
+    "image",
+    "image",
+    "image",
+    "text",
+    "text"
+  ],
+  "images": [
+    {
+      "file": "Perfume-composition.png",
+      "pixels": [
+        2048,
+        2048
+      ],
+      "channels": "RGBA",
+      "bytes": 4165628,
+      "sha256": "0d97b988027037871d02d555fb4b1e0f9b3da8164bb2b31b6e8ec26415323ccc"
+    },
+    {
+      "file": "Perfume-4k.png",
+      "pixels": [
+        4096,
+        4096
+      ],
+      "channels": "RGBA",
+      "bytes": 8347328,
+      "sha256": "8f133889ab3b929ffc7f18571c03cece8ce3ff4a086f0682eb140883ae7de4d2"
+    },
+    {
+      "file": "Perfume-8k.png",
+      "pixels": [
+        8192,
+        8192
+      ],
+      "channels": "RGBA",
+      "bytes": 21162855,
+      "sha256": "78c634c9377bb0351829e11b3f9885964e067127abd268ddc410fe7ce50dc6ee"
+    }
+  ],
+  "jobs": [
+    {
+      "sha256": "90ac71730084d328b91942ec644eaf0f3dd9f8be57d549ebd8354e8874c9104d",
+      "width": 2048,
+      "height": 2048,
+      "seconds": 24.31106162071228,
+      "settings": {
+        "height": 2048,
+        "model": "flux2-klein-4b",
+        "operation": "generate",
+        "prompt": "Luxury product photography, an unbranded faceted clear crystal perfume bottle filled with warm amber perfume and a heavy brushed bronze cylindrical cap, blank glass without any writing, subtle refraction, on pale warm ivory seamless studio background with soft natural contact shadow. Straight on centered composition. Entire bottle visible including the cap, standing upright, bottle occupies lower middle half of the frame with ample empty background above it. Crisp commercial photograph, elegant French fragrance campaign.",
+        "seed": 280264,
+        "steps": 4,
+        "width": 2048
+      }
+    },
+    {
+      "sha256": "72b8c7421c75196dd7cf65271b1649779453c241b851dd0b2dff2c6168d4f7bd",
+      "width": 2048,
+      "height": 2048,
+      "seconds": 6.131157398223877,
+      "settings": {
+        "operation": "segment",
+        "source": "90ac71730084d328b91942ec644eaf0f3dd9f8be57d549ebd8354e8874c9104d"
+      }
+    },
+    {
+      "sha256": "fb58a7f058bcdbd4a6f9be0764236a7f38b365e55b5edf1475a78dc7cd44365a",
+      "width": 1024,
+      "height": 1024,
+      "seconds": 20.324923276901245,
+      "settings": {
+        "height": 1024,
+        "model": "z-image-turbo-bf16",
+        "operation": "generate",
+        "prompt": "An empty luxury perfume photography studio set, no bottle, no product, no objects, no lettering. Warm alabaster limestone tabletop in lower quarter against a soft seamless beautifully backlit honey cream plaster wall, dappled faint shadows of an olive branch at extreme right edge, clean empty central space. A gentle diagonal streak of golden sunlight from the left. Near frontal, straight on, subdued tonal palette, serene, premium minimalist art direction.",
+        "seed": 281881,
+        "steps": 9,
+        "width": 1024
+      }
+    },
+    {
+      "sha256": "8f133889ab3b929ffc7f18571c03cece8ce3ff4a086f0682eb140883ae7de4d2",
+      "width": 4096,
+      "height": 4096,
+      "seconds": 6.823894262313843,
+      "settings": {
+        "edge": 4096,
+        "intensity": 90,
+        "operation": "enhance",
+        "profile": "product",
+        "restore": false,
+        "source": "00b432c382de6fc786c6a929a7cd1a2c8150c24b15362a7d461fe654fb3bd698"
+      }
+    },
+    {
+      "sha256": "78c634c9377bb0351829e11b3f9885964e067127abd268ddc410fe7ce50dc6ee",
+      "width": 8192,
+      "height": 8192,
+      "seconds": 15.178812026977539,
+      "settings": {
+        "edge": 8192,
+        "intensity": 90,
+        "operation": "enhance",
+        "profile": "product",
+        "restore": false,
+        "source": "00b432c382de6fc786c6a929a7cd1a2c8150c24b15362a7d461fe654fb3bd698"
+      }
+    }
+  ]
+}

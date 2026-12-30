@@ -1,0 +1,84 @@
+{
+  "project": "Villa",
+  "archive_sha256": "c92c588a68ae4926215f8e7f8305405be67be68dc2c87b38b2914ed27d071b77",
+  "layers": [
+    "image"
+  ],
+  "images": [
+    {
+      "file": "Villa-native.png",
+      "pixels": [
+        2048,
+        2048
+      ],
+      "channels": "RGBA",
+      "bytes": 9037849,
+      "sha256": "7594b38a935aded207ec347f0bd351cb44889a03caf38a6619ac80e1b5fd390f"
+    },
+    {
+      "file": "Villa-4k.png",
+      "pixels": [
+        4096,
+        4096
+      ],
+      "channels": "RGBA",
+      "bytes": 27932029,
+      "sha256": "81a2a68ab619d51315baa74318486b10d43610b50294f03a9d9df1b627ba8ff9"
+    },
+    {
+      "file": "Villa-8k.png",
+      "pixels": [
+        8192,
+        8192
+      ],
+      "channels": "RGBA",
+      "bytes": 83524734,
+      "sha256": "2b0246a8b7a2668ec8569c8536e95ee61e1785db01f61a7d13b5283547034fb5"
+    }
+  ],
+  "jobs": [
+    {
+      "sha256": "7594b38a935aded207ec347f0bd351cb44889a03caf38a6619ac80e1b5fd390f",
+      "width": 2048,
+      "height": 2048,
+      "seconds": 16.98518967628479,
+      "settings": {
+        "height": 2048,
+        "model": "flux2-klein-4b",
+        "operation": "generate",
+        "prompt": "Architecture editorial for an international design magazine. A single modern minimalist courtyard villa cut into a low rocky Mediterranean hillside. Long cantilever of honey travertine over full height glazing, black mullions and warm timber slats, the blue tiled reflecting pool in the foreground, a single mature olive tree casts lace shadows on limestone paving, raking summer sunlight. Eye level photograph, carefully corrected verticals, warm natural colors, believable construction details",
+        "seed": 280155,
+        "steps": 4,
+        "width": 2048
+      }
+    },
+    {
+      "sha256": "81a2a68ab619d51315baa74318486b10d43610b50294f03a9d9df1b627ba8ff9",
+      "width": 4096,
+      "height": 4096,
+      "seconds": 10.25516414642334,
+      "settings": {
+        "edge": 4096,
+        "intensity": 90,
+        "operation": "enhance",
+        "profile": "preserve",
+        "restore": false,
+        "source": "7594b38a935aded207ec347f0bd351cb44889a03caf38a6619ac80e1b5fd390f"
+      }
+    },
+    {
+      "sha256": "2b0246a8b7a2668ec8569c8536e95ee61e1785db01f61a7d13b5283547034fb5",
+      "width": 8192,
+      "height": 8192,
+      "seconds": 27.844271183013916,
+      "settings": {
+        "edge": 8192,
+        "intensity": 90,
+        "operation": "enhance",
+        "profile": "preserve",
+        "restore": false,
+        "source": "7594b38a935aded207ec347f0bd351cb44889a03caf38a6619ac80e1b5fd390f"
+      }
+    }
+  ]
+}

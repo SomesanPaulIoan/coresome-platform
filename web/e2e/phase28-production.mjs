@@ -218,7 +218,7 @@ async function videoAcceptance(){
   await expect(start).toBeEnabled();
   assert(q.signature_expires_at>Date.now()/1000+5);
   receipt("video confirm");
-  const event=page.waitForResponse(r=>r.url()===site+"/api/v1/instances"&&r.request().method()==="POST");
+  const event=page.waitForResponse(r=>r.url()===site+"/api/v1/instances"&&r.request().method()==="POST",{timeout:125000});
   submitted=true;await start.click();
   const response=await event,body=response.request().postDataJSON();
   assert(body.name===label&&body.expected_quote_signature===q.quote_signature&&body.model_id===q.reviewedModel);
@@ -364,7 +364,7 @@ try{
     await expect(start).toBeEnabled();
     assert(q.signature_expires_at>Date.now()/1000+4);
     receipt("confirm");
-    const deployed=page.waitForResponse(r=>r.url()===site+"/api/v1/instances"&&r.request().method()==="POST");
+    const deployed=page.waitForResponse(r=>r.url()===site+"/api/v1/instances"&&r.request().method()==="POST",{timeout:125000});
     submitted=true;await start.click();
     const res=await deployed,body=res.request().postDataJSON();
     assert(body.expected_quote_signature===q.quote_signature&&body.name===label&&body.image_studio_release==="image-28.2");

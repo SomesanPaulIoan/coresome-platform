@@ -1,0 +1,84 @@
+{
+  "project": "Alpine",
+  "archive_sha256": "b89a5c4f10cbf069d0e9bfd5fe9c786f5b98ab5bc453abb6028cc74c9419c3fd",
+  "layers": [
+    "image"
+  ],
+  "images": [
+    {
+      "file": "Alpine-native.png",
+      "pixels": [
+        2048,
+        2048
+      ],
+      "channels": "RGBA",
+      "bytes": 8706042,
+      "sha256": "0271d310f2647f1dd6e97937b1d3e546f608442e451822cbe4f7c215b780df0b"
+    },
+    {
+      "file": "Alpine-4k.png",
+      "pixels": [
+        4096,
+        4096
+      ],
+      "channels": "RGBA",
+      "bytes": 27305418,
+      "sha256": "bb569b98e1f8e525eb2c92053418d69e7b07dd22b7a4ed4c0c8b9691347350c5"
+    },
+    {
+      "file": "Alpine-8k.png",
+      "pixels": [
+        8192,
+        8192
+      ],
+      "channels": "RGBA",
+      "bytes": 81275223,
+      "sha256": "a3e3ee3e3c32a6170004d57d6276af058cfb4e29f96b2e48cb67b1730292fe25"
+    }
+  ],
+  "jobs": [
+    {
+      "sha256": "0271d310f2647f1dd6e97937b1d3e546f608442e451822cbe4f7c215b780df0b",
+      "width": 2048,
+      "height": 2048,
+      "seconds": 17.127082586288452,
+      "settings": {
+        "height": 2048,
+        "model": "flux2-klein-4b",
+        "operation": "generate",
+        "prompt": "Natural alpine photography at first sunrise, upper Engadine Switzerland, broad ridge of rugged snow draped granite peaks and an intricate cold blue glacier, warm soft alpenglow only on the high spires, mist in the valley, foreground of dark larch trees along an ice blue lake, crisp individual rocks, long lens, deep atmospheric perspective, realistic luminous fine art print, clear sky",
+        "seed": 280101,
+        "steps": 4,
+        "width": 2048
+      }
+    },
+    {
+      "sha256": "bb569b98e1f8e525eb2c92053418d69e7b07dd22b7a4ed4c0c8b9691347350c5",
+      "width": 4096,
+      "height": 4096,
+      "seconds": 10.150691509246826,
+      "settings": {
+        "edge": 4096,
+        "intensity": 90,
+        "operation": "enhance",
+        "profile": "landscape",
+        "restore": false,
+        "source": "0271d310f2647f1dd6e97937b1d3e546f608442e451822cbe4f7c215b780df0b"
+      }
+    },
+    {
+      "sha256": "a3e3ee3e3c32a6170004d57d6276af058cfb4e29f96b2e48cb67b1730292fe25",
+      "width": 8192,
+      "height": 8192,
+      "seconds": 27.31493878364563,
+      "settings": {
+        "edge": 8192,
+        "intensity": 90,
+        "operation": "enhance",
+        "profile": "landscape",
+        "restore": false,
+        "source": "0271d310f2647f1dd6e97937b1d3e546f608442e451822cbe4f7c215b780df0b"
+      }
+    }
+  ]
+}

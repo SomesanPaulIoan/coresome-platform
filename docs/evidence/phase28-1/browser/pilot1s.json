@@ -1,0 +1,188 @@
+{
+  "gpu": "4080 SUPER",
+  "rate": 0.2,
+  "launches": 1,
+  "files": [
+    {
+      "name": "Portrait-cutout.png",
+      "bytes": 7923563,
+      "sha256": "c8af1b02c6ba9ae34b9703d2c736ee14010c0723e548323ed0508dabc8d20a5e",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "name": "Portrait-studio-8k.png",
+      "bytes": 41275261,
+      "sha256": "be135d366c8c3b61468c923b51899209b02a4b0899f627ba0cd8f03b84fc7d79",
+      "size": [
+        8192,
+        8192
+      ]
+    },
+    {
+      "name": "Window.csproject",
+      "bytes": 61921646,
+      "sha256": "362fa6e45eb77ea1f9e0352881f04c6d52f4598c58b737040e2ed832e480658c"
+    }
+  ],
+  "unexpected": [],
+  "operations": [
+    {
+      "op": "field",
+      "when": "2026-12-30T18:26:26.306Z"
+    },
+    {
+      "op": "upload",
+      "when": "2026-12-30T18:26:26.333Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:26:35.133Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:26:35.250Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T18:26:35.597Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:26:35.667Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:26:40.767Z"
+    },
+    {
+      "op": "complete",
+      "when": "2026-12-30T18:26:43.704Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:26:45.104Z"
+    },
+    {
+      "op": "image",
+      "when": "2026-12-30T18:26:47.014Z"
+    },
+    {
+      "op": "job",
+      "when": "2026-12-30T18:26:47.197Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:26:48.497Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:26:48.532Z"
+    },
+    {
+      "op": "color",
+      "when": "2026-12-30T18:26:48.552Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:26:48.653Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:26:49.853Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T18:26:50.114Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:26:50.196Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T18:26:50.207Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T18:26:50.215Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T18:26:50.466Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:26:50.584Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:26:56.184Z"
+    },
+    {
+      "op": "complete",
+      "when": "2026-12-30T18:27:13.165Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:27:14.665Z"
+    },
+    {
+      "op": "image",
+      "when": "2026-12-30T18:27:25.598Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:27:25.733Z"
+    },
+    {
+      "op": "saved",
+      "when": "2026-12-30T18:27:25.827Z"
+    },
+    {
+      "op": "download",
+      "when": "2026-12-30T18:27:39.858Z"
+    }
+  ],
+  "production": true,
+  "signed": true,
+  "package": {
+    "vcpus": 10,
+    "ram": 16384,
+    "ssd": 327,
+    "profile": "mc-flux2-klein-rig1-4080-super-1g",
+    "price": 0.2
+  },
+  "decision": 202,
+  "provision_seconds": 84,
+  "models": [
+    "FLUX.2 Klein 4B",
+    "Stable Diffusion XL Base 1.0"
+  ],
+  "results": [
+    {
+      "at": "2026-12-30T18:26:43.704Z",
+      "info": [
+        "BiRefNet Lite · complete",
+        "5.8 s · $0.00032 processing equivalent",
+        "segment",
+        "2048 × 2048 px · 4.19 MP"
+      ]
+    },
+    {
+      "at": "2026-12-30T18:27:13.165Z",
+      "info": [
+        "Resolve · portrait · complete",
+        "19.3 s · $0.00107 processing equivalent",
+        "enhance",
+        "8192 × 8192 px · 67.11 MP"
+      ]
+    }
+  ],
+  "final_state": "TERMINATED",
+  "open_usage_usd": 0,
+  "internal_credit_delta_usd": 0.00619754,
+  "logout": true
+}

@@ -1,0 +1,82 @@
+{
+  "release": "image281-web-3524dc2eaa8a",
+  "gateway": "image281-workspace-3524dc2eaa8a",
+  "owner_mfa_enrolled": true,
+  "approved_owners": 1,
+  "active_beta_accounts": 2,
+  "temporary_accounts": 0,
+  "denied_qa": 2,
+  "anonymous_denied": true,
+  "approved_placements": {
+    "mc-flux2-klein-rig1-4080-1g": {
+      "gpu": "NVIDIA GeForce RTX 4080",
+      "models": [
+        "FLUX.2 Klein 4B",
+        "SDXL Base 1.0"
+      ],
+      "available": true,
+      "hourly_usd": 0.18,
+      "ram_gib": 16,
+      "vcpus": 10,
+      "ssd": 327
+    },
+    "mc-flux2-klein-rig1-4080-super-1g": {
+      "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+      "models": [
+        "FLUX.2 Klein 4B",
+        "SDXL Base 1.0"
+      ],
+      "available": true,
+      "hourly_usd": 0.2,
+      "ram_gib": 16,
+      "vcpus": 10,
+      "ssd": 327
+    },
+    "mc-image281-rig4-5080-1g": {
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "models": [
+        "FLUX.2 Klein 4B",
+        "SDXL Base 1.0",
+        "Z-Image Turbo",
+        "Klein Base 4B"
+      ],
+      "available": true,
+      "hourly_usd": 0.27,
+      "ram_gib": 16,
+      "vcpus": 8,
+      "ssd": 217
+    },
+    "mc-phase3d-comfyui-image-flux2-klein-4b-rig3-5080-single": {
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "models": [
+        "FLUX.2 Klein 4B",
+        "SDXL Base 1.0",
+        "Z-Image Turbo",
+        "Klein Base 4B"
+      ],
+      "available": true,
+      "hourly_usd": 0.27,
+      "ram_gib": 16,
+      "vcpus": 7,
+      "ssd": 173
+    },
+    "mc-image281-rig2-4090-1g": {
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "models": [
+        "FLUX.2 Klein 4B",
+        "SDXL Base 1.0",
+        "Z-Image Turbo",
+        "Klein Base 4B"
+      ],
+      "available": true,
+      "hourly_usd": 0.35,
+      "ram_gib": 20,
+      "vcpus": 8,
+      "ssd": 139
+    }
+  },
+  "services": 9,
+  "protected_count": 4,
+  "digests_match": true,
+  "public_checks": true
+}

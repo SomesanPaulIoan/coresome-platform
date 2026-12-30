@@ -1,0 +1,84 @@
+{
+  "project": "Portrait",
+  "archive_sha256": "3e01c7ba2b8867932df8a3d0d63e874ccd8f6e857b43276f9960213a12d19469",
+  "layers": [
+    "image"
+  ],
+  "images": [
+    {
+      "file": "Portrait-native.png",
+      "pixels": [
+        2048,
+        2048
+      ],
+      "channels": "RGBA",
+      "bytes": 7795228,
+      "sha256": "7c145b66140b4051ae1d299a774137f979ae79939955222e695b4bdfefb004db"
+    },
+    {
+      "file": "Portrait-4k.png",
+      "pixels": [
+        4096,
+        4096
+      ],
+      "channels": "RGBA",
+      "bytes": 22802140,
+      "sha256": "c2291e2d1273679b8e58a614d074d17cdaf516ad97a6bff96e11659640c57647"
+    },
+    {
+      "file": "Portrait-8k.png",
+      "pixels": [
+        8192,
+        8192
+      ],
+      "channels": "RGBA",
+      "bytes": 65629482,
+      "sha256": "428b2bea9e69db5f71b1809f0eb0ae4bacab01a5206c743abebfdc872888a6f9"
+    }
+  ],
+  "jobs": [
+    {
+      "sha256": "7c145b66140b4051ae1d299a774137f979ae79939955222e695b4bdfefb004db",
+      "width": 2048,
+      "height": 2048,
+      "seconds": 16.995713710784912,
+      "settings": {
+        "height": 2048,
+        "model": "flux2-klein-4b",
+        "operation": "generate",
+        "prompt": "Portrait photograph of a 40 year old woman textile designer with dark wavy chestnut hair, dark grey eyes and faint freckles wearing an indigo linen studio apron over an ecru blouse, looking calmly into the camera, gentle closed mouth smile, medium close portrait, diffuse north facing window light, natural unretouched skin texture, catchlights, candid editorial portrait, 85mm lens, softly blurred warm grey atelier wall, authentic documentary color",
+        "seed": 280225,
+        "steps": 4,
+        "width": 2048
+      }
+    },
+    {
+      "sha256": "c2291e2d1273679b8e58a614d074d17cdaf516ad97a6bff96e11659640c57647",
+      "width": 4096,
+      "height": 4096,
+      "seconds": 10.277800798416138,
+      "settings": {
+        "edge": 4096,
+        "intensity": 90,
+        "operation": "enhance",
+        "profile": "portrait",
+        "restore": false,
+        "source": "7c145b66140b4051ae1d299a774137f979ae79939955222e695b4bdfefb004db"
+      }
+    },
+    {
+      "sha256": "428b2bea9e69db5f71b1809f0eb0ae4bacab01a5206c743abebfdc872888a6f9",
+      "width": 8192,
+      "height": 8192,
+      "seconds": 27.91268253326416,
+      "settings": {
+        "edge": 8192,
+        "intensity": 90,
+        "operation": "enhance",
+        "profile": "portrait",
+        "restore": false,
+        "source": "7c145b66140b4051ae1d299a774137f979ae79939955222e695b4bdfefb004db"
+      }
+    }
+  ]
+}

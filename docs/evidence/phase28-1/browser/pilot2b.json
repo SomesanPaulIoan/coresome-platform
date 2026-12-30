@@ -1,0 +1,1245 @@
+{
+  "gpu": "4090",
+  "rate": 0.35,
+  "launches": 1,
+  "files": [
+    {
+      "name": "Perfume-native.png",
+      "bytes": 5439936,
+      "sha256": "90ac71730084d328b91942ec644eaf0f3dd9f8be57d549ebd8354e8874c9104d",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "name": "Perfume-cutout.png",
+      "bytes": 5453042,
+      "sha256": "72b8c7421c75196dd7cf65271b1649779453c241b851dd0b2dff2c6168d4f7bd",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "name": "Perfume-set.png",
+      "bytes": 1097344,
+      "sha256": "fb58a7f058bcdbd4a6f9be0764236a7f38b365e55b5edf1475a78dc7cd44365a",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "Perfume-composition.png",
+      "bytes": 4165628,
+      "sha256": "0d97b988027037871d02d555fb4b1e0f9b3da8164bb2b31b6e8ec26415323ccc",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "name": "Perfume-4k.png",
+      "bytes": 8347328,
+      "sha256": "8f133889ab3b929ffc7f18571c03cece8ce3ff4a086f0682eb140883ae7de4d2",
+      "size": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "name": "Perfume-8k.png",
+      "bytes": 21162855,
+      "sha256": "78c634c9377bb0351829e11b3f9885964e067127abd268ddc410fe7ce50dc6ee",
+      "size": [
+        8192,
+        8192
+      ]
+    },
+    {
+      "name": "Perfume.csproject",
+      "bytes": 44898940,
+      "sha256": "29b42166859ec3296caff9ed84059ce679105c2ea459d08066c524fab2886d69"
+    },
+    {
+      "name": "Klein-base.png",
+      "bytes": 2125825,
+      "sha256": "7a4e674ac44f543e4c7b130f6ea7f39afa9479ae77af166379d14a735d9ff894",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "SDXL.png",
+      "bytes": 2494186,
+      "sha256": "6b2d174041d4d6dd74e6e1e6288e73025dbbf8a66c0c61d4e84a72dfa4e977e1",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "Boat-removal.png",
+      "bytes": 2123238,
+      "sha256": "ba1904e8a8efb5695d00b1d112f2d9ff56f975541f6528da290be498aa17fbca",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "Boat-removal-soft.png",
+      "bytes": 2123102,
+      "sha256": "4bb4770a67c7a3aeb64eee24d6f17e4a16ac19ec8cb6991f36e32bdff6531bb3",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "Boat-inpaint.png",
+      "bytes": 2121782,
+      "sha256": "79a3742fd00cdf0bf7df8f7f6bbb54ddefff475ad34ffaa48d56180cb1b53d23",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "Island-extended.png",
+      "bytes": 1725872,
+      "sha256": "583d84d0005de9b3019cff644ab4e5ba1074439803de1acaceae5aeb8abff5a2",
+      "size": [
+        1152,
+        768
+      ]
+    },
+    {
+      "name": "Coastal.csproject",
+      "bytes": 16417204,
+      "sha256": "5ee5c3700effe5d36673d4490c33670923fc2468ffbdad04e131f934df143d71"
+    },
+    {
+      "name": "Klein-evening.png",
+      "bytes": 2076244,
+      "sha256": "1a187918c09b870f3d4f02a1af46c49f51ecd3b7ffd5b808c4dfcf72986741e0",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "Evening.tiff",
+      "bytes": 4194498,
+      "sha256": "af9fc185dcfff16536293d2ec9ce23c2a7344b095d2787e5aa42b82f13db3564"
+    },
+    {
+      "name": "Evening.csproject",
+      "bytes": 18494196,
+      "sha256": "3d3a686cc834fd001a933575120f272ecf0b3f4104dfaf24c7dcf1e5742802e0"
+    }
+  ],
+  "unexpected": [],
+  "operations": [
+    {
+      "op": "field",
+      "when": "2026-12-30T17:50:32.408Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:50:32.432Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T17:50:32.448Z"
+    },
+    {
+      "op": "details",
+      "when": "2026-12-30T17:50:32.513Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:50:32.556Z"
+    },
+    {
+      "op": "submit",
+      "when": "2026-12-30T17:50:32.583Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:50:37.485Z"
+    },
+    {
+      "op": "complete",
+      "when": "2026-12-30T17:51:00.489Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:51:04.290Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:51:04.617Z"
+    },
+    {
+      "op": "image",
+      "when": "2026-12-30T17:51:05.720Z"
+    },
+    {
+      "op": "status",
+      "when": "2026-12-30T17:51:06.557Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:51:08.735Z"
+    },
+    {
+      "op": "submit",
+      "when": "2026-12-30T17:51:08.895Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:51:13.195Z"
+    },
+    {
+      "op": "complete",
+      "when": "2026-12-30T17:51:16.147Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:51:18.547Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:51:18.860Z"
+    },
+    {
+      "op": "image",
+      "when": "2026-12-30T17:51:20.468Z"
+    },
+    {
+      "op": "job",
+      "when": "2026-12-30T17:52:05.771Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:52:05.868Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T17:52:05.893Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:52:05.938Z"
+    },
+    {
+      "op": "details",
+      "when": "2026-12-30T17:52:06.006Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:52:06.034Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:52:06.238Z"
+    },
+    {
+      "op": "submit",
+      "when": "2026-12-30T17:52:06.295Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:52:11.794Z"
+    },
+    {
+      "op": "complete",
+      "when": "2026-12-30T17:52:29.789Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:52:32.089Z"
+    },
+    {
+      "op": "image",
+      "when": "2026-12-30T17:52:33.024Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:52:33.111Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:52:33.337Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:52:50.116Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:52:50.916Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:53:06.687Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:53:07.337Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:53:07.634Z"
+    },
+    {
+      "op": "thumb",
+      "when": "2026-12-30T17:53:16.266Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:53:16.296Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:53:16.407Z"
+    },
+    {
+      "op": "status",
+      "when": "2026-12-30T17:53:21.354Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:54:00.063Z"
+    },
+    {
+      "op": "drag",
+      "when": "2026-12-30T17:54:02.298Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:54:02.365Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:54:02.387Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:54:02.513Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:54:02.535Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:54:02.663Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T17:54:02.674Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:54:02.798Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T17:54:02.818Z"
+    },
+    {
+      "op": "tick",
+      "when": "2026-12-30T17:54:02.951Z"
+    },
+    {
+      "op": "color",
+      "when": "2026-12-30T17:54:02.963Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:54:02.984Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:54:03.131Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:54:03.152Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:54:03.293Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T17:54:03.302Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:54:03.437Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T17:54:03.447Z"
+    },
+    {
+      "op": "tick",
+      "when": "2026-12-30T17:54:03.599Z"
+    },
+    {
+      "op": "color",
+      "when": "2026-12-30T17:54:03.722Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:54:03.740Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:54:05.439Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:54:05.748Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:54:05.817Z"
+    },
+    {
+      "op": "download",
+      "when": "2026-12-30T17:54:06.444Z"
+    },
+    {
+      "op": "status",
+      "when": "2026-12-30T17:54:07.239Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:54:17.289Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T17:54:17.301Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T17:54:17.311Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:54:18.210Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:54:18.491Z"
+    },
+    {
+      "op": "submit",
+      "when": "2026-12-30T17:54:18.729Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:54:24.530Z"
+    },
+    {
+      "op": "complete",
+      "when": "2026-12-30T17:54:34.491Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:54:36.141Z"
+    },
+    {
+      "op": "job",
+      "when": "2026-12-30T17:54:36.179Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:54:40.679Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:54:41.009Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:54:41.090Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:54:41.640Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:54:42.039Z"
+    },
+    {
+      "op": "download",
+      "when": "2026-12-30T17:54:43.078Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:54:43.346Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:54:43.444Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T17:54:43.453Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T17:54:43.460Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:54:44.361Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:54:44.657Z"
+    },
+    {
+      "op": "submit",
+      "when": "2026-12-30T17:54:44.906Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:54:50.706Z"
+    },
+    {
+      "op": "complete",
+      "when": "2026-12-30T17:55:04.682Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:55:06.332Z"
+    },
+    {
+      "op": "job",
+      "when": "2026-12-30T17:55:06.360Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:55:14.060Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:55:14.368Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:55:14.420Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:55:14.971Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:55:15.348Z"
+    },
+    {
+      "op": "download",
+      "when": "2026-12-30T17:55:18.247Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:55:19.252Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:55:19.786Z"
+    },
+    {
+      "op": "saved",
+      "when": "2026-12-30T17:55:19.861Z"
+    },
+    {
+      "op": "download",
+      "when": "2026-12-30T17:55:32.396Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:55:33.255Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:55:33.392Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:55:35.093Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:55:35.127Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T17:55:35.148Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:55:35.175Z"
+    },
+    {
+      "op": "details",
+      "when": "2026-12-30T17:55:35.235Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:55:35.260Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:55:35.385Z"
+    },
+    {
+      "op": "submit",
+      "when": "2026-12-30T17:55:35.417Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:55:41.417Z"
+    },
+    {
+      "op": "complete",
+      "when": "2026-12-30T17:56:20.486Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:56:22.936Z"
+    },
+    {
+      "op": "image",
+      "when": "2026-12-30T17:56:23.854Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:56:23.937Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T17:56:23.959Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T17:56:23.973Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:56:24.006Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:56:24.285Z"
+    },
+    {
+      "op": "submit",
+      "when": "2026-12-30T17:56:24.333Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:56:29.533Z"
+    },
+    {
+      "op": "complete",
+      "when": "2026-12-30T17:56:44.509Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:56:46.909Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:56:47.203Z"
+    },
+    {
+      "op": "image",
+      "when": "2026-12-30T17:56:48.107Z"
+    },
+    {
+      "op": "thumb",
+      "when": "2026-12-30T17:56:48.176Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:56:48.218Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:56:49.918Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:56:50.186Z"
+    },
+    {
+      "op": "status",
+      "when": "2026-12-30T17:56:50.974Z"
+    },
+    {
+      "op": "thumb",
+      "when": "2026-12-30T17:57:05.988Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:57:06.053Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:57:07.653Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:57:07.913Z"
+    },
+    {
+      "op": "thumb",
+      "when": "2026-12-30T17:57:07.970Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:57:08.101Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:57:08.175Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T17:57:08.183Z"
+    },
+    {
+      "op": "drag",
+      "when": "2026-12-30T17:57:08.786Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:57:10.286Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:57:10.583Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:57:10.656Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:57:15.155Z"
+    },
+    {
+      "op": "complete",
+      "when": "2026-12-30T17:57:19.099Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:57:20.099Z"
+    },
+    {
+      "op": "image",
+      "when": "2026-12-30T17:57:21.373Z"
+    },
+    {
+      "op": "job",
+      "when": "2026-12-30T17:57:21.434Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:57:21.544Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:57:21.793Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:57:38.729Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:57:38.841Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:57:52.221Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:57:53.121Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T17:57:53.130Z"
+    },
+    {
+      "op": "drag",
+      "when": "2026-12-30T17:57:53.777Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:57:54.677Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:57:54.704Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:57:54.870Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:57:56.370Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:57:56.398Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:58:00.598Z"
+    },
+    {
+      "op": "complete",
+      "when": "2026-12-30T17:58:05.524Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:58:07.024Z"
+    },
+    {
+      "op": "image",
+      "when": "2026-12-30T17:58:08.218Z"
+    },
+    {
+      "op": "status",
+      "when": "2026-12-30T17:58:09.035Z"
+    },
+    {
+      "op": "status",
+      "when": "2026-12-30T17:58:09.840Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:58:24.317Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:58:24.448Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:58:25.098Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T17:58:25.138Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:58:25.159Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:58:25.183Z"
+    },
+    {
+      "op": "drag",
+      "when": "2026-12-30T17:58:25.751Z"
+    },
+    {
+      "op": "drag",
+      "when": "2026-12-30T17:58:26.714Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:58:28.415Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:58:28.441Z"
+    },
+    {
+      "op": "submit",
+      "when": "2026-12-30T17:58:28.529Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:58:32.729Z"
+    },
+    {
+      "op": "complete",
+      "when": "2026-12-30T17:58:35.662Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:58:37.163Z"
+    },
+    {
+      "op": "image",
+      "when": "2026-12-30T17:58:38.398Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:58:38.484Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:58:38.514Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:58:38.531Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:58:38.655Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:58:39.556Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:58:39.581Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:58:39.606Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:58:39.666Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:58:40.766Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:58:40.791Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:58:41.046Z"
+    },
+    {
+      "op": "submit",
+      "when": "2026-12-30T17:58:41.095Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:58:46.295Z"
+    },
+    {
+      "op": "complete",
+      "when": "2026-12-30T17:58:51.232Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:58:52.832Z"
+    },
+    {
+      "op": "image",
+      "when": "2026-12-30T17:58:53.980Z"
+    },
+    {
+      "op": "job",
+      "when": "2026-12-30T17:58:54.038Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:58:54.103Z"
+    },
+    {
+      "op": "saved",
+      "when": "2026-12-30T17:58:55.049Z"
+    },
+    {
+      "op": "download",
+      "when": "2026-12-30T17:58:57.869Z"
+    },
+    {
+      "op": "status",
+      "when": "2026-12-30T17:58:58.740Z"
+    },
+    {
+      "op": "thumb",
+      "when": "2026-12-30T17:59:11.350Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:59:11.534Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T17:59:11.544Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:59:11.588Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:59:11.623Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:59:11.937Z"
+    },
+    {
+      "op": "submit",
+      "when": "2026-12-30T17:59:11.978Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:59:17.478Z"
+    },
+    {
+      "op": "complete",
+      "when": "2026-12-30T17:59:22.411Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:59:24.711Z"
+    },
+    {
+      "op": "image",
+      "when": "2026-12-30T17:59:25.865Z"
+    },
+    {
+      "op": "job",
+      "when": "2026-12-30T17:59:25.983Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:59:26.078Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T17:59:26.338Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:59:27.938Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:59:28.229Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:59:28.278Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T17:59:28.287Z"
+    },
+    {
+      "op": "download",
+      "when": "2026-12-30T17:59:28.698Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:59:28.787Z"
+    },
+    {
+      "op": "saved",
+      "when": "2026-12-30T17:59:28.855Z"
+    },
+    {
+      "op": "download",
+      "when": "2026-12-30T17:59:31.660Z"
+    },
+    {
+      "op": "status",
+      "when": "2026-12-30T17:59:36.759Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:59:44.999Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:59:46.699Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:59:46.973Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T17:59:47.043Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:59:48.143Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:59:48.445Z"
+    },
+    {
+      "op": "viewport",
+      "when": "2026-12-30T17:59:48.456Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T17:59:49.706Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T17:59:49.815Z"
+    },
+    {
+      "op": "viewport",
+      "when": "2026-12-30T17:59:49.825Z"
+    },
+    {
+      "op": "saved",
+      "when": "2026-12-30T17:59:49.913Z"
+    }
+  ],
+  "production": true,
+  "signed": true,
+  "package": {
+    "vcpus": 8,
+    "ram": 20480,
+    "price": 0.35
+  },
+  "decision": 202,
+  "provision_seconds": 105,
+  "models": [
+    "FLUX.2 Klein 4B",
+    "Stable Diffusion XL Base 1.0",
+    "Z-Image Turbo",
+    "FLUX.2 Klein Base"
+  ],
+  "results": [
+    {
+      "at": "2026-12-30T17:51:00.489Z",
+      "info": [
+        "FLUX.2 Klein 4B · complete",
+        "24.3 s · $0.00236 processing equivalent",
+        "Luxury product photography, an unbranded faceted clear crystal perfume bottle filled with warm amber perfume and a heavy brushed bronze cylindrical cap, blank glass without any writing, subtle refraction, on pale warm ivory seamless studio background with soft natural contact shadow. Straight on centered composition. Entire bottle visible including the cap, standing upright, bottle occupies lower middle half of the frame with ample empty background above it. Crisp commercial photograph, elegant French fragrance campaign.",
+        "2048 × 2048 px · 4.19 MP"
+      ]
+    },
+    {
+      "at": "2026-12-30T17:51:16.147Z",
+      "info": [
+        "BiRefNet Lite · complete",
+        "6.1 s · $0.00060 processing equivalent",
+        "segment",
+        "2048 × 2048 px · 4.19 MP"
+      ]
+    },
+    {
+      "at": "2026-12-30T17:52:29.789Z",
+      "info": [
+        "Z-Image Turbo · complete",
+        "20.3 s · $0.00198 processing equivalent",
+        "An empty luxury perfume photography studio set, no bottle, no product, no objects, no lettering. Warm alabaster limestone tabletop in lower quarter against a soft seamless beautifully backlit honey cream plaster wall, dappled faint shadows of an olive branch at extreme right edge, clean empty central space. A gentle diagonal streak of golden sunlight from the left. Near frontal, straight on, subdued tonal palette, serene, premium minimalist art direction.",
+        "1024 × 1024 px · 1.05 MP"
+      ]
+    },
+    {
+      "at": "2026-12-30T17:54:34.491Z",
+      "info": [
+        "Resolve · product · complete",
+        "6.8 s · $0.00066 processing equivalent",
+        "enhance",
+        "4096 × 4096 px · 16.78 MP"
+      ]
+    },
+    {
+      "at": "2026-12-30T17:55:04.682Z",
+      "info": [
+        "Resolve · product · complete",
+        "15.2 s · $0.00148 processing equivalent",
+        "enhance",
+        "8192 × 8192 px · 67.11 MP"
+      ]
+    },
+    {
+      "at": "2026-12-30T17:56:20.486Z",
+      "info": [
+        "FLUX.2 Klein Base · complete",
+        "42.8 s · $0.00416 processing equivalent",
+        "Editorial aerial photograph of a remote Caribbean cove in Saint Lucia, a steep emerald headland covered with thousands of distinct palms, a white crescent of coral sand, two tiny moored sailboats floating over rippled transparent turquoise shallows, dramatic headland receding into deep blue sea, early morning side light, sea spray, natural color documentary film, fine detail, restrained highlights, vertical aerial perspective",
+        "1024 × 1024 px · 1.05 MP"
+      ]
+    },
+    {
+      "at": "2026-12-30T17:56:44.509Z",
+      "info": [
+        "Stable Diffusion XL Base 1.0 · complete",
+        "4.8 s · $0.00047 processing equivalent",
+        "Editorial aerial photograph of a remote Caribbean cove in Saint Lucia, a steep emerald headland covered with thousands of distinct palms, a white crescent of coral sand, two tiny moored sailboats floating over rippled transparent turquoise shallows, dramatic headland receding into deep blue sea, early morning side light, sea spray, natural color documentary film, fine detail, restrained highlights, vertical aerial perspective",
+        "1024 × 1024 px · 1.05 MP"
+      ]
+    },
+    {
+      "at": "2026-12-30T17:57:19.099Z",
+      "info": [
+        "Stable Diffusion XL Base 1.0 · complete",
+        "5.5 s · $0.00054 processing equivalent",
+        "Seamless natural continuation of the surrounding background, matching light and surface, empty space",
+        "1024 × 1024 px · 1.05 MP"
+      ]
+    },
+    {
+      "at": "2026-12-30T17:58:05.524Z",
+      "info": [
+        "Stable Diffusion XL Base 1.0 · complete",
+        "5.3 s · $0.00052 processing equivalent",
+        "Seamless natural continuation of the surrounding background, matching light and surface, empty space",
+        "1024 × 1024 px · 1.05 MP"
+      ]
+    },
+    {
+      "at": "2026-12-30T17:58:35.661Z",
+      "info": [
+        "Stable Diffusion XL Base 1.0 · complete",
+        "5.7 s · $0.00055 processing equivalent",
+        "Empty turquoise shallow sea. Natural small ripples and the pale sand of the adjacent empty shoreline.",
+        "1024 × 1024 px · 1.05 MP"
+      ]
+    },
+    {
+      "at": "2026-12-30T17:58:51.232Z",
+      "info": [
+        "Stable Diffusion XL Base 1.0 · complete",
+        "5.9 s · $0.00057 processing equivalent",
+        "Wide angle photo of a tropical island with rainforest mountains, vast empty turquoise sea on both sides, a pale blue sky, uninterrupted horizon and natural afternoon light",
+        "1152 × 768 px · 0.88 MP"
+      ]
+    },
+    {
+      "at": "2026-12-30T17:59:22.411Z",
+      "info": [
+        "FLUX.2 Klein 4B · complete",
+        "5.7 s · $0.00055 processing equivalent",
+        "Shift to late evening sun after a rainstorm, golden water and pink clouds. Preserve the island, framing and both sailboats.",
+        "1024 × 1024 px · 1.05 MP"
+      ]
+    }
+  ],
+  "final_state": "TERMINATED",
+  "open_usage_usd": 0.057583,
+  "internal_credit_delta_usd": 0.05758265,
+  "reconcile_required": true,
+  "logout": true
+}

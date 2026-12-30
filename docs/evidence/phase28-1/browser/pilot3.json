@@ -1,0 +1,317 @@
+{
+  "gpu": "5080",
+  "rate": 0.27,
+  "launches": 1,
+  "files": [
+    {
+      "name": "Boat-removal.png",
+      "bytes": 2115787,
+      "sha256": "fbb2e3544d3b28f2130557422fa07d195a2bc6aa869974dddea88e9e798b2237",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "Island-extended.png",
+      "bytes": 1660145,
+      "sha256": "472de8671de8466ab79b8e96d361c631f2639f38197c486625f3259800de87bd",
+      "size": [
+        1152,
+        768
+      ]
+    },
+    {
+      "name": "Coastal.csproject",
+      "bytes": 7118943,
+      "sha256": "e91df800bf62516442e03001d1c1fc548f45f4532a228beb2c9b69dd51bcd792"
+    },
+    {
+      "name": "Wide-4k.png",
+      "bytes": 12151698,
+      "sha256": "54f31190b7de0dba0d4a2a55b1185ca8ad27f3e55773dbdd13cae8a4fc91de6a",
+      "size": [
+        3840,
+        2560
+      ]
+    },
+    {
+      "name": "Coastal-wide.csproject",
+      "bytes": 19271365,
+      "sha256": "0d2ef984f70309cfe60a6d74aef53f92eba33a0863a76d36001bdba8513d3449"
+    }
+  ],
+  "unexpected": [],
+  "operations": [
+    {
+      "op": "click",
+      "when": "2026-12-30T18:12:54.749Z"
+    },
+    {
+      "op": "import",
+      "when": "2026-12-30T18:12:54.773Z"
+    },
+    {
+      "op": "confirmImport",
+      "when": "2026-12-30T18:12:59.694Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:13:04.194Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T18:13:04.585Z"
+    },
+    {
+      "op": "saved",
+      "when": "2026-12-30T18:13:04.682Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:13:19.332Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:13:19.459Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:13:21.059Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T18:13:21.095Z"
+    },
+    {
+      "op": "upload",
+      "when": "2026-12-30T18:13:21.114Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:13:23.714Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:13:23.762Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T18:13:23.772Z"
+    },
+    {
+      "op": "drag",
+      "when": "2026-12-30T18:13:24.381Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:13:25.882Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T18:13:26.191Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:13:26.245Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:13:31.445Z"
+    },
+    {
+      "op": "complete",
+      "when": "2026-12-30T18:13:44.423Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:13:45.823Z"
+    },
+    {
+      "op": "image",
+      "when": "2026-12-30T18:13:46.946Z"
+    },
+    {
+      "op": "job",
+      "when": "2026-12-30T18:13:56.730Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:13:56.846Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T18:13:56.877Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T18:13:56.895Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:13:56.988Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:13:57.888Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T18:13:57.918Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T18:13:57.941Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:13:58.025Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:13:59.325Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T18:13:59.360Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T18:13:59.606Z"
+    },
+    {
+      "op": "submit",
+      "when": "2026-12-30T18:13:59.665Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:14:04.865Z"
+    },
+    {
+      "op": "complete",
+      "when": "2026-12-30T18:14:15.821Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:14:17.421Z"
+    },
+    {
+      "op": "image",
+      "when": "2026-12-30T18:14:18.776Z"
+    },
+    {
+      "op": "job",
+      "when": "2026-12-30T18:14:18.858Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:14:18.944Z"
+    },
+    {
+      "op": "saved",
+      "when": "2026-12-30T18:14:19.898Z"
+    },
+    {
+      "op": "download",
+      "when": "2026-12-30T18:14:21.623Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:14:34.767Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T18:14:34.777Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T18:14:34.787Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T18:14:35.184Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:14:35.238Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:14:41.038Z"
+    },
+    {
+      "op": "complete",
+      "when": "2026-12-30T18:14:46.979Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:14:48.580Z"
+    },
+    {
+      "op": "image",
+      "when": "2026-12-30T18:14:50.892Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:14:50.963Z"
+    },
+    {
+      "op": "saved",
+      "when": "2026-12-30T18:14:51.067Z"
+    },
+    {
+      "op": "download",
+      "when": "2026-12-30T18:14:53.265Z"
+    }
+  ],
+  "production": true,
+  "signed": true,
+  "package": {
+    "vcpus": 7,
+    "ram": 16384,
+    "ssd": 173,
+    "profile": "mc-phase3d-comfyui-image-flux2-klein-4b-rig3-5080-single",
+    "price": 0.27
+  },
+  "decision": 202,
+  "provision_seconds": 85,
+  "models": [
+    "FLUX.2 Klein 4B",
+    "Stable Diffusion XL Base 1.0",
+    "Z-Image Turbo",
+    "FLUX.2 Klein Base"
+  ],
+  "results": [
+    {
+      "at": "2026-12-30T18:13:44.422Z",
+      "info": [
+        "Stable Diffusion XL Base 1.0 · complete",
+        "14.7 s · $0.00110 processing equivalent",
+        "Seamless natural continuation of the surrounding background, matching light and surface, empty space",
+        "1024 × 1024 px · 1.05 MP"
+      ]
+    },
+    {
+      "at": "2026-12-30T18:14:15.821Z",
+      "info": [
+        "Stable Diffusion XL Base 1.0 · complete",
+        "5.8 s · $0.00043 processing equivalent",
+        "Wide angle photo of a tropical island with rainforest mountains, vast empty turquoise sea on both sides, a pale blue sky, uninterrupted horizon and natural afternoon light",
+        "1152 × 768 px · 0.88 MP"
+      ]
+    },
+    {
+      "at": "2026-12-30T18:14:46.979Z",
+      "info": [
+        "Resolve · landscape · complete",
+        "7.2 s · $0.00054 processing equivalent",
+        "enhance",
+        "3840 × 2560 px · 9.83 MP"
+      ]
+    }
+  ],
+  "final_state": "TERMINATED",
+  "open_usage_usd": 0,
+  "internal_credit_delta_usd": 0.01129755,
+  "logout": true
+}

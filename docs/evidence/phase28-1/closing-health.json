@@ -1,0 +1,402 @@
+{
+  "observed": {
+    "utc": "2026-12-30T18:41:58.315760+00:00",
+    "boards": {
+      "6625af26edadbe3a": {
+        "host": "rig1",
+        "gpu": "NVIDIA GeForce RTX 4080",
+        "miner": "641822292eaeee49",
+        "watts": "244.87",
+        "limit": "245.00",
+        "temperature": "73",
+        "pcie": [
+          "3",
+          "16"
+        ],
+        "claimed": false,
+        "orphan": false,
+        "eligible": true,
+        "shares": 10357,
+        "hashrate": 196480000000000.0,
+        "thermal": "protecting"
+      },
+      "cf1e9164e91a2844": {
+        "host": "rig1",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "miner": null,
+        "watts": "14.49",
+        "limit": "150.00",
+        "temperature": "49",
+        "pcie": [
+          "1",
+          "16"
+        ],
+        "claimed": false,
+        "orphan": false,
+        "eligible": false,
+        "shares": 10310,
+        "hashrate": 0.0,
+        "thermal": "inspection"
+      },
+      "cbfb8f72f4942915": {
+        "host": "rig1",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "miner": "62f09197ffffd7a2",
+        "watts": "318.45",
+        "limit": "320.00",
+        "temperature": "70",
+        "pcie": [
+          "3",
+          "8"
+        ],
+        "claimed": false,
+        "orphan": false,
+        "eligible": true,
+        "shares": 10295,
+        "hashrate": 222230000000000.0,
+        "thermal": "healthy"
+      },
+      "b00c679f97adfa7c": {
+        "host": "rig1",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "miner": "729eaac0d488f9a7",
+        "watts": "309.31",
+        "limit": "310.00",
+        "temperature": "73",
+        "pcie": [
+          "3",
+          "8"
+        ],
+        "claimed": false,
+        "orphan": false,
+        "eligible": true,
+        "shares": 10631,
+        "hashrate": 218360000000000.0,
+        "thermal": "protecting"
+      },
+      "74d03a90e62a3ae9": {
+        "host": "rig2",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "miner": "7530fa8dec20134b",
+        "watts": "255.20",
+        "limit": "255.00",
+        "temperature": "69",
+        "pcie": [
+          "4",
+          "8"
+        ],
+        "claimed": false,
+        "orphan": false,
+        "eligible": true,
+        "shares": 9800,
+        "hashrate": 261480000000000.03,
+        "thermal": "protecting"
+      },
+      "408ba247e05d1df7": {
+        "host": "rig2",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "miner": "ecaa52ab04b8c9de",
+        "watts": "285.03",
+        "limit": "285.00",
+        "temperature": "72",
+        "pcie": [
+          "4",
+          "16"
+        ],
+        "claimed": false,
+        "orphan": false,
+        "eligible": true,
+        "shares": 9752,
+        "hashrate": 287000000000000.0,
+        "thermal": "protecting"
+      },
+      "ec074a8c3c5a9c66": {
+        "host": "rig2",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "miner": "a5d5b3d87c01c4ea",
+        "watts": "234.85",
+        "limit": "235.00",
+        "temperature": "63",
+        "pcie": [
+          "3",
+          "16"
+        ],
+        "claimed": false,
+        "orphan": false,
+        "eligible": true,
+        "shares": 9850,
+        "hashrate": 243900000000000.0,
+        "thermal": "protecting"
+      },
+      "95cc03f1ddc913c9": {
+        "host": "rig2",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "miner": "36db801f7a3043c9",
+        "watts": "264.83",
+        "limit": "265.00",
+        "temperature": "63",
+        "pcie": [
+          "4",
+          "16"
+        ],
+        "claimed": false,
+        "orphan": false,
+        "eligible": true,
+        "shares": 9410,
+        "hashrate": 267640000000000.0,
+        "thermal": "protecting"
+      },
+      "eb204fe27ab5f14a": {
+        "host": "rig2",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "miner": "627ccb4c5b8595db",
+        "watts": "319.71",
+        "limit": "320.00",
+        "temperature": "63",
+        "pcie": [
+          "4",
+          "16"
+        ],
+        "claimed": false,
+        "orphan": false,
+        "eligible": true,
+        "shares": 10197,
+        "hashrate": 311060000000000.0,
+        "thermal": "healthy"
+      },
+      "cec39a988eba4ba3": {
+        "host": "rig3",
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "miner": "e953eeb4ae4e1b59",
+        "watts": "297.46",
+        "limit": "320.00",
+        "temperature": "74",
+        "pcie": [
+          "3",
+          "16"
+        ],
+        "claimed": false,
+        "orphan": false,
+        "eligible": true,
+        "shares": 9942,
+        "hashrate": 226480000000000.0,
+        "thermal": "healthy"
+      },
+      "b3bdfdbcfb1116bf": {
+        "host": "rig3",
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "miner": "0fe87460e9d9935c",
+        "watts": "252.05",
+        "limit": "252.00",
+        "temperature": "75",
+        "pcie": [
+          "3",
+          "16"
+        ],
+        "claimed": false,
+        "orphan": false,
+        "eligible": true,
+        "shares": 10218,
+        "hashrate": 215390000000000.0,
+        "thermal": "protecting"
+      },
+      "f3e32df89faa9180": {
+        "host": "rig3",
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "miner": "b7f9315bbd1080c1",
+        "watts": "311.69",
+        "limit": "320.00",
+        "temperature": "69",
+        "pcie": [
+          "3",
+          "8"
+        ],
+        "claimed": false,
+        "orphan": false,
+        "eligible": true,
+        "shares": 9912,
+        "hashrate": 231650000000000.0,
+        "thermal": "healthy"
+      },
+      "8ed215b8c659505c": {
+        "host": "rig3",
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "miner": "32c1152412c27fcb",
+        "watts": "320.29",
+        "limit": "320.00",
+        "temperature": "74",
+        "pcie": [
+          "3",
+          "8"
+        ],
+        "claimed": false,
+        "orphan": false,
+        "eligible": true,
+        "shares": 10189,
+        "hashrate": 229710000000000.0,
+        "thermal": "healthy"
+      },
+      "a1b3d11aacd7eb7b": {
+        "host": "rig3",
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "miner": "232ef6e01e8aeb4b",
+        "watts": "252.12",
+        "limit": "252.00",
+        "temperature": "78",
+        "pcie": [
+          "3",
+          "8"
+        ],
+        "claimed": false,
+        "orphan": false,
+        "eligible": true,
+        "shares": 9999,
+        "hashrate": 215080000000000.0,
+        "thermal": "protecting"
+      },
+      "d6ade9ff3bed2e60": {
+        "host": "rig3",
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "miner": "eda5629cb1010760",
+        "watts": "270.01",
+        "limit": "270.00",
+        "temperature": "73",
+        "pcie": [
+          "3",
+          "8"
+        ],
+        "claimed": false,
+        "orphan": false,
+        "eligible": true,
+        "shares": 10368,
+        "hashrate": 217900000000000.0,
+        "thermal": "protecting"
+      },
+      "b43690be920288dd": {
+        "host": "rig4",
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "miner": "bd7bd4481e72bc9e",
+        "watts": "319.99",
+        "limit": "320.00",
+        "temperature": "73",
+        "pcie": [
+          "3",
+          "16"
+        ],
+        "claimed": false,
+        "orphan": false,
+        "eligible": true,
+        "shares": 10603,
+        "hashrate": 230460000000000.0,
+        "thermal": "healthy"
+      },
+      "cf8d9f4cb6d73c20": {
+        "host": "rig4",
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "miner": "a62a84bd944144b1",
+        "watts": "319.99",
+        "limit": "320.00",
+        "temperature": "73",
+        "pcie": [
+          "3",
+          "16"
+        ],
+        "claimed": false,
+        "orphan": false,
+        "eligible": true,
+        "shares": 10496,
+        "hashrate": 237850000000000.0,
+        "thermal": "healthy"
+      },
+      "2f87dc3562e06545": {
+        "host": "rig4",
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "miner": "3bcaaf49a20f1ced",
+        "watts": "249.90",
+        "limit": "250.00",
+        "temperature": "63",
+        "pcie": [
+          "2",
+          "16"
+        ],
+        "claimed": false,
+        "orphan": false,
+        "eligible": true,
+        "shares": 10197,
+        "hashrate": 211180000000000.0,
+        "thermal": "healthy"
+      },
+      "5f49bb856eaae02e": {
+        "host": "rig4",
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "miner": "48b25884efc25a7e",
+        "watts": "320.01",
+        "limit": "320.00",
+        "temperature": "71",
+        "pcie": [
+          "3",
+          "8"
+        ],
+        "claimed": false,
+        "orphan": false,
+        "eligible": true,
+        "shares": 10792,
+        "hashrate": 236700000000000.0,
+        "thermal": "healthy"
+      },
+      "1dbdbf32aa019ed7": {
+        "host": "rig4",
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "miner": "c9c37fb6ef3b19ba",
+        "watts": "319.99",
+        "limit": "320.00",
+        "temperature": "72",
+        "pcie": [
+          "3",
+          "16"
+        ],
+        "claimed": false,
+        "orphan": false,
+        "eligible": true,
+        "shares": 10560,
+        "hashrate": 231000000000000.0,
+        "thermal": "healthy"
+      }
+    }
+  },
+  "closed_instances": 38,
+  "unreleased_storage": 0,
+  "unclosed_usage": 0,
+  "used_device_counts": {
+    "cbfb8f72f4942915": 6,
+    "cec39a988eba4ba3": 3,
+    "95cc03f1ddc913c9": 6,
+    "6625af26edadbe3a": 6,
+    "2f87dc3562e06545": 7,
+    "f3e32df89faa9180": 5,
+    "ec074a8c3c5a9c66": 2,
+    "1dbdbf32aa019ed7": 1,
+    "eb204fe27ab5f14a": 2
+  },
+  "changed_miners": [
+    "1dbdbf32aa019ed7",
+    "2f87dc3562e06545",
+    "6625af26edadbe3a",
+    "95cc03f1ddc913c9",
+    "cbfb8f72f4942915",
+    "cec39a988eba4ba3",
+    "eb204fe27ab5f14a",
+    "ec074a8c3c5a9c66",
+    "f3e32df89faa9180"
+  ],
+  "unrelated_changes": 0,
+  "inspection": [
+    "cf1e9164e91a2844"
+  ],
+  "kernel_events": {
+    "rig1": 0,
+    "rig2": 0,
+    "rig3": 0,
+    "rig4": 0
+  }
+}

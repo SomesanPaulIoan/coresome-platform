@@ -1,0 +1,45 @@
+{
+  "project": "Lucerne",
+  "archive_sha256": "49f153b28a07dde3d4ef4e617a8718166b999947cf963f3ee2daa617555f98d6",
+  "layers": [
+    "image"
+  ],
+  "images": [
+    {
+      "file": "Alps.jpg",
+      "pixels": [
+        1024,
+        775
+      ],
+      "channels": "RGB",
+      "bytes": 212828,
+      "sha256": "82cae86c1b10302ceca31350fa758a71084245a23c81fad26d7f83bd72087fc4"
+    },
+    {
+      "file": "Lucerne-4k.png",
+      "pixels": [
+        4096,
+        3100
+      ],
+      "channels": "RGBA",
+      "bytes": 16662081,
+      "sha256": "81e92036935b57ab8e9de0d7ee314e9a67b4e992ae74a4acc0ee1dffcc479657"
+    }
+  ],
+  "jobs": [
+    {
+      "sha256": "81e92036935b57ab8e9de0d7ee314e9a67b4e992ae74a4acc0ee1dffcc479657",
+      "width": 4096,
+      "height": 3100,
+      "seconds": 7.428112745285034,
+      "settings": {
+        "edge": 4096,
+        "intensity": 68,
+        "operation": "enhance",
+        "profile": "restore",
+        "restore": false,
+        "source": "574af332bf1d85c803f42a8ec8e98f0dd586ba8c82776bc78a2d3a865fe8c5f0"
+      }
+    }
+  ]
+}

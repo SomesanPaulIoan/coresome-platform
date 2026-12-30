@@ -1,0 +1,37 @@
+{
+  "owner_mfa_verified": true,
+  "scope": "image-28.1",
+  "approved_owners": 1,
+  "temporary_accounts": 0,
+  "denied_qa": 2,
+  "signed_projects": true,
+  "devices": [
+    "NVIDIA GeForce RTX 4080",
+    "NVIDIA GeForce RTX 4080 SUPER",
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "features": [
+    "inpaint",
+    "enhance",
+    "large",
+    "photo"
+  ],
+  "profiles": [
+    {
+      "host": "rig1",
+      "model": "comfyui-image-flux2-klein-4b",
+      "gpu_count": 1
+    },
+    {
+      "host": "rig3",
+      "model": "comfyui-image-flux2-klein-4b",
+      "gpu_count": 1
+    }
+  ],
+  "services": 9,
+  "protected_count": 4,
+  "release": "image28-web-92998605ad4c",
+  "gateway": "image28-workspace-92998605ad4c",
+  "digests_match": true,
+  "public_checks": true
+}

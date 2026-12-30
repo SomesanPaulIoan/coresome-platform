@@ -1,0 +1,16 @@
+{
+  "gpu": "5080",
+  "rate": 0.27,
+  "launches": 0,
+  "files": [],
+  "unexpected": [],
+  "operations": [],
+  "production": true,
+  "signed": true,
+  "package": {
+    "vcpus": 8,
+    "ram": 16384,
+    "price": 0.27
+  },
+  "logout": true
+}

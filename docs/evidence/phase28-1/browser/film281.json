@@ -1,0 +1,44 @@
+{
+  "gpu": "4090",
+  "rate": 0.35,
+  "launches": 1,
+  "files": [
+    {
+      "name": "caribbean.mp4",
+      "bytes": 926813,
+      "sha256": "6573b2cac3aaa1dc88627e39f46446be5bb06285873f018d216c035336dbb8fc"
+    }
+  ],
+  "unexpected": [],
+  "operations": [],
+  "production": true,
+  "source_pixels": [
+    2048,
+    2048
+  ],
+  "reference_sha256": "4de9f3de08e88bfb5ef9566319c211bbcf3dfbcee2e28dee47ed88a012fad272",
+  "signed": true,
+  "package": {
+    "vcpus": 8,
+    "ram": 20480,
+    "ssd": 139,
+    "profile": "mc-phase3d-comfyui-video-wan22-ti2v-5b-rig2-4090-single",
+    "price": 0.35
+  },
+  "decision": 202,
+  "provision_seconds": 99,
+  "editor": "simple",
+  "first_frame_verified": true,
+  "clip": {
+    "width": 832,
+    "height": 480,
+    "frames": 49,
+    "fit": "crop",
+    "prompt": "A steady camera on a tranquil Caribbean beach. Small wavelets ripple onto the sand. The palm fronds sway lightly. A white sailboat drifts gently in the distance. Natural sunlight and realistic motion."
+  },
+  "video_seconds": 46.325,
+  "final_state": "TERMINATED",
+  "open_usage_usd": 0,
+  "internal_credit_delta_usd": 0.00938279,
+  "logout": true
+}

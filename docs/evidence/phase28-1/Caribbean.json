@@ -1,0 +1,84 @@
+{
+  "project": "Caribbean",
+  "archive_sha256": "1919d2c7b3823654839e32654901fdea72d99f6d0ffeeb0ce8dfb515933206c0",
+  "layers": [
+    "image"
+  ],
+  "images": [
+    {
+      "file": "Caribbean-native.png",
+      "pixels": [
+        2048,
+        2048
+      ],
+      "channels": "RGBA",
+      "bytes": 8742148,
+      "sha256": "4de9f3de08e88bfb5ef9566319c211bbcf3dfbcee2e28dee47ed88a012fad272"
+    },
+    {
+      "file": "Caribbean-4k.png",
+      "pixels": [
+        4096,
+        4096
+      ],
+      "channels": "RGBA",
+      "bytes": 28020127,
+      "sha256": "25e43350452a5a9ee19ed45cbe648fbe0d48a680b76975c4ff623b8008eb2043"
+    },
+    {
+      "file": "Caribbean-master-8k.png",
+      "pixels": [
+        8192,
+        8192
+      ],
+      "channels": "RGBA",
+      "bytes": 84406768,
+      "sha256": "b63e457e223a6109b89156bf74f2ba6f434bb565bec32142a6e185c6606c8f3f"
+    }
+  ],
+  "jobs": [
+    {
+      "sha256": "4de9f3de08e88bfb5ef9566319c211bbcf3dfbcee2e28dee47ed88a012fad272",
+      "width": 2048,
+      "height": 2048,
+      "seconds": 27.265654802322388,
+      "settings": {
+        "height": 2048,
+        "model": "flux2-klein-4b",
+        "operation": "generate",
+        "prompt": "Editorial aerial photograph of a remote Caribbean cove in Saint Lucia, a steep emerald headland covered with thousands of distinct palms, a white crescent of coral sand, two tiny moored sailboats floating over rippled transparent turquoise shallows, dramatic headland receding into deep blue sea, early morning side light, sea spray, natural color documentary film, fine detail, restrained highlights, vertical aerial perspective",
+        "seed": 281015,
+        "steps": 4,
+        "width": 2048
+      }
+    },
+    {
+      "sha256": "25e43350452a5a9ee19ed45cbe648fbe0d48a680b76975c4ff623b8008eb2043",
+      "width": 4096,
+      "height": 4096,
+      "seconds": 10.493950128555298,
+      "settings": {
+        "edge": 4096,
+        "intensity": 90,
+        "operation": "enhance",
+        "profile": "preserve",
+        "restore": false,
+        "source": "4de9f3de08e88bfb5ef9566319c211bbcf3dfbcee2e28dee47ed88a012fad272"
+      }
+    },
+    {
+      "sha256": "b63e457e223a6109b89156bf74f2ba6f434bb565bec32142a6e185c6606c8f3f",
+      "width": 8192,
+      "height": 8192,
+      "seconds": 28.569368362426758,
+      "settings": {
+        "edge": 8192,
+        "intensity": 90,
+        "operation": "enhance",
+        "profile": "preserve",
+        "restore": false,
+        "source": "4de9f3de08e88bfb5ef9566319c211bbcf3dfbcee2e28dee47ed88a012fad272"
+      }
+    }
+  ]
+}

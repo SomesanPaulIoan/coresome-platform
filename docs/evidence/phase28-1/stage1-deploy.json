@@ -1,0 +1,112 @@
+{
+  "action": "deploy",
+  "sha256": {
+    "commercial/service.py": "ad6136eb0c6e76406f24aff19f363cd475aa42234fef7311f41c6e1b305a9026",
+    "coresome/creator_capabilities.py": "f779ce3beceb73650e8e83e0122bcbe35501df32c763b94601886ea6388822e2",
+    "gateway/server.py": "17c90651f31671468bd638dab016036e0a377f8f3c13378719027822c0d28717",
+    "gateway/static/application.js": "30f934b7ec1b5f2f3b2cb58d53f1e8e1bba51e826d3b3ed53f8acdaa8d853495",
+    "gateway/static/image-studio.js": "f32f50aff24e980225661c980df5c9218a53e20d1df0a621c1325f50150bc492",
+    "gateway/static/image-render.js": "15ffec933f77ba9aad472c87ac749d05b67926fd92a5fd49dae76039d6258d08",
+    "gateway/static/image-studio.css": "1abc74877db60756b40933d7c58b5172f38435b6c84d9a1d6e5b42ecd468e1dc"
+  },
+  "services": 9,
+  "previous": "image28-web-92998605ad4c",
+  "previous_gateway": "image28-workspace-92998605ad4c",
+  "backup": {
+    "verified_at": "2026-12-30T17:32:23Z",
+    "backup_sha256": "8afc220436f8f2af9c1b2420a1057efea703c67008d71ddb7c333ccd462c4446",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "devices": [
+    "NVIDIA GeForce RTX 4080",
+    "NVIDIA GeForce RTX 4080 SUPER",
+    "NVIDIA GeForce RTX 4090",
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "features": [
+    "inpaint",
+    "remove",
+    "expand",
+    "enhance",
+    "large",
+    "photo",
+    "ultra",
+    "segment",
+    "resolve",
+    "zimage",
+    "base"
+  ],
+  "qualified": {
+    "rig2/NVIDIA GeForce RTX 4090": [
+      "inpaint",
+      "remove",
+      "expand",
+      "enhance",
+      "large",
+      "photo",
+      "ultra",
+      "segment",
+      "resolve",
+      "zimage",
+      "base"
+    ],
+    "rig4/NVIDIA GeForce RTX 5080": [
+      "inpaint",
+      "remove",
+      "expand",
+      "enhance",
+      "large",
+      "photo",
+      "ultra",
+      "segment",
+      "resolve",
+      "zimage",
+      "base"
+    ],
+    "rig1/NVIDIA GeForce RTX 4080": [
+      "inpaint",
+      "remove",
+      "expand",
+      "enhance",
+      "large",
+      "photo",
+      "ultra",
+      "segment",
+      "resolve"
+    ],
+    "rig1/NVIDIA GeForce RTX 4080 SUPER": [
+      "inpaint",
+      "remove",
+      "expand",
+      "enhance",
+      "large",
+      "photo",
+      "ultra",
+      "segment",
+      "resolve"
+    ],
+    "rig3/NVIDIA GeForce RTX 5080": [
+      "inpaint",
+      "remove",
+      "expand",
+      "enhance",
+      "large",
+      "photo",
+      "ultra",
+      "segment",
+      "resolve",
+      "zimage",
+      "base"
+    ]
+  },
+  "scope": "internal QA",
+  "expires": 1798657877,
+  "release": "image281-web-3524dc2eaa8a",
+  "gateway": "image281-workspace-3524dc2eaa8a",
+  "protected_unchanged": true,
+  "public_checks": true,
+  "migrations": 0,
+  "qa_grants": 2,
+  "active_beta_accounts": 0
+}

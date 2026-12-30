@@ -1,0 +1,16 @@
+{
+  "host": "rig2",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "count": 1,
+  "before": 1,
+  "after": 0,
+  "backup": {
+    "verified_at": "2026-12-30T17:32:23Z",
+    "backup_sha256": "8afc220436f8f2af9c1b2420a1057efea703c67008d71ddb7c333ccd462c4446",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "eligible": true,
+  "public": false,
+  "restarts": 0
+}

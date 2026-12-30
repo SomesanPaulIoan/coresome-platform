@@ -1,0 +1,84 @@
+{
+  "revision": "3524dc2eaa8a",
+  "billing_closed": true,
+  "isolation_verified": true,
+  "qualified": {
+    "rig2/NVIDIA GeForce RTX 4090": [
+      "inpaint",
+      "remove",
+      "expand",
+      "enhance",
+      "large",
+      "photo",
+      "ultra",
+      "segment",
+      "resolve",
+      "zimage",
+      "base"
+    ],
+    "rig4/NVIDIA GeForce RTX 5080": [
+      "inpaint",
+      "remove",
+      "expand",
+      "enhance",
+      "large",
+      "photo",
+      "ultra",
+      "segment",
+      "resolve",
+      "zimage",
+      "base"
+    ],
+    "rig1/NVIDIA GeForce RTX 4080": [
+      "inpaint",
+      "remove",
+      "expand",
+      "enhance",
+      "large",
+      "photo",
+      "ultra",
+      "segment",
+      "resolve"
+    ],
+    "rig1/NVIDIA GeForce RTX 4080 SUPER": [
+      "inpaint",
+      "remove",
+      "expand",
+      "enhance",
+      "large",
+      "photo",
+      "ultra",
+      "segment",
+      "resolve"
+    ],
+    "rig3/NVIDIA GeForce RTX 5080": [
+      "inpaint",
+      "remove",
+      "expand",
+      "enhance",
+      "large",
+      "photo",
+      "ultra",
+      "segment",
+      "resolve",
+      "zimage",
+      "base"
+    ]
+  },
+  "operations": "0cd603b920f612e8c23ee001ef562d1e0a5ab500ae3298364c6e3e5c0747960e",
+  "authenticated": {
+    "pilot4": "d1fe725957326c875eb7e6f1208beb8e22d9b66594c58ea6d255f69d435a0794",
+    "pilot2b": "2ee8ba733047066d6d3c1397acb4046e9c5230c4a624f60d68fb2b86240141ce",
+    "film281": "bbb92cd102b73f66b3d6a047985174c3f992c82e56fb9be48310a87eacd4daf3",
+    "pilot3": "2b774ec1399236e8a40df7fb50f0a35bc68a9c628f591d837fe972cbb4c41e21",
+    "pilot1": "aedea8649fa065105b9ec9693fa0ea2c00f62d390866ba364adac2d1e8bc18ba",
+    "retouch3": "f839e27876d1a62006295d25c1d697df8e878f21893d9dcea29eeb81bf8641b6",
+    "pilot1s": "c03d71372b539dbf91796adffe6992de5c9d74a829d497e5f172b9a34c192c26"
+  },
+  "agents": {
+    "1": "d557661cf7599ebd58fd58b582b1e5e141ef86a5a35768ae7269d2c966771391",
+    "2": "b056d04112b1994cae6d49aef4c7739b5d040ad1bc3560274a489626be0ad0f9",
+    "3": "bd5f89d50ceed6c25281cc6d9252c704b060d9ef63c95588f14ad3cda57dfea3",
+    "4": "0269761d85c94155e424a2975238264b386934ee530069f4aa6180e44e920eec"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "Preserve": {
+    "top": {
+      "name": "Preserve-8k.png",
+      "bytes": 84405915,
+      "sha256": "424f867569fbca0790cba0f1acdcdda0a3a88e53e5e390c63b202de477f27a50",
+      "size": [
+        8192,
+        8192
+      ]
+    },
+    "source": "4de9f3de08e88bfb5ef9566319c211bbcf3dfbcee2e28dee47ed88a012fad272",
+    "project": "d8b304cac7710c917d847f22ccbd165bc5a724fc11cb3e0ecb8576d54f769c8f"
+  },
+  "Window": {
+    "top": {
+      "name": "Portrait-studio-8k.png",
+      "bytes": 41275261,
+      "sha256": "be135d366c8c3b61468c923b51899209b02a4b0899f627ba0cd8f03b84fc7d79",
+      "size": [
+        8192,
+        8192
+      ]
+    },
+    "source": "7c145b66140b4051ae1d299a774137f979ae79939955222e695b4bdfefb004db",
+    "project": "362fa6e45eb77ea1f9e0352881f04c6d52f4598c58b737040e2ed832e480658c"
+  },
+  "Coastal-wide": {
+    "top": {
+      "name": "Wide-4k.png",
+      "bytes": 12239391,
+      "sha256": "24d0caf1e91b43bed828382d514cd7e201782c5d4200fd59a021605b8fc038c0",
+      "size": [
+        3840,
+        2560
+      ]
+    },
+    "source": "7a4e674ac44f543e4c7b130f6ea7f39afa9479ae77af166379d14a735d9ff894",
+    "project": "b9c604fe6d248f10c878fa99f3a436867d1029790ea634ed7abb9e2bbcd6c6e9"
+  },
+  "Portrait": {
+    "unaltered_rgb": true,
+    "partial_alpha": 174548
+  },
+  "Perfume": {
+    "unaltered_rgb": true,
+    "partial_alpha": 30956
+  },
+  "repairs": {
+    "changed_bounds": [
+      271,
+      730,
+      371,
+      860
+    ]
+  }
+}

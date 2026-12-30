@@ -1,0 +1,22 @@
+{
+  "gpu": "5080",
+  "rate": 0.27,
+  "launches": 0,
+  "files": [],
+  "unexpected": [],
+  "operations": [],
+  "production": true,
+  "signed": true,
+  "package": {
+    "vcpus": 7,
+    "ram": 16384,
+    "ssd": 173,
+    "profile": "mc-phase3d-comfyui-image-flux2-klein-4b-rig3-5080-single",
+    "price": 0.27
+  },
+  "failed_stage": "confirm",
+  "final_state": "TERMINATED",
+  "open_usage_usd": 0,
+  "internal_credit_delta_usd": 0,
+  "logout": true
+}

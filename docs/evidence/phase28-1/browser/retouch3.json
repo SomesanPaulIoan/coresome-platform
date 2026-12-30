@@ -1,0 +1,281 @@
+{
+  "gpu": "5080",
+  "rate": 0.27,
+  "launches": 1,
+  "files": [
+    {
+      "name": "Boat-removal.png",
+      "bytes": 2122467,
+      "sha256": "4b7b1a0ed8941937488216526a644cee64eb00744bc50cfbb4cb32f875fb0e03",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "Island-extended.png",
+      "bytes": 1671023,
+      "sha256": "49604a78dc973aff0df4cc77885d4956eb83e51f99b0fdb28b3b75146d1bc62e",
+      "size": [
+        1152,
+        768
+      ]
+    },
+    {
+      "name": "Coastal.csproject",
+      "bytes": 7139733,
+      "sha256": "a09e1d0181b415e430eaed5cdb4197a7b8f40f009f4e78b2ff0cc844ace12a7d"
+    },
+    {
+      "name": "Wide-4k.png",
+      "bytes": 12239391,
+      "sha256": "24d0caf1e91b43bed828382d514cd7e201782c5d4200fd59a021605b8fc038c0",
+      "size": [
+        3840,
+        2560
+      ]
+    },
+    {
+      "name": "Coastal-wide.csproject",
+      "bytes": 19379846,
+      "sha256": "b9c604fe6d248f10c878fa99f3a436867d1029790ea634ed7abb9e2bbcd6c6e9"
+    }
+  ],
+  "unexpected": [],
+  "operations": [
+    {
+      "op": "field",
+      "when": "2026-12-30T18:25:57.331Z"
+    },
+    {
+      "op": "upload",
+      "when": "2026-12-30T18:25:57.358Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:25:59.958Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:26:00.015Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T18:26:00.021Z"
+    },
+    {
+      "op": "drag",
+      "when": "2026-12-30T18:26:00.623Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:26:02.123Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T18:26:02.397Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:26:02.463Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:26:07.662Z"
+    },
+    {
+      "op": "complete",
+      "when": "2026-12-30T18:26:19.633Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:26:21.033Z"
+    },
+    {
+      "op": "image",
+      "when": "2026-12-30T18:26:22.249Z"
+    },
+    {
+      "op": "job",
+      "when": "2026-12-30T18:26:22.332Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:26:22.450Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T18:26:22.497Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T18:26:22.535Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:26:22.640Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:26:23.540Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T18:26:23.564Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T18:26:23.584Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:26:23.649Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:26:24.949Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T18:26:24.975Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T18:26:25.227Z"
+    },
+    {
+      "op": "submit",
+      "when": "2026-12-30T18:26:25.279Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:26:30.480Z"
+    },
+    {
+      "op": "complete",
+      "when": "2026-12-30T18:26:34.404Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:26:36.004Z"
+    },
+    {
+      "op": "image",
+      "when": "2026-12-30T18:26:37.264Z"
+    },
+    {
+      "op": "job",
+      "when": "2026-12-30T18:26:37.341Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:26:37.409Z"
+    },
+    {
+      "op": "saved",
+      "when": "2026-12-30T18:26:38.343Z"
+    },
+    {
+      "op": "download",
+      "when": "2026-12-30T18:26:40.951Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:26:53.406Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T18:26:53.416Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T18:26:53.422Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T18:26:53.782Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:26:53.824Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:26:59.624Z"
+    },
+    {
+      "op": "complete",
+      "when": "2026-12-30T18:27:05.565Z"
+    },
+    {
+      "op": "wait",
+      "when": "2026-12-30T18:27:07.166Z"
+    },
+    {
+      "op": "image",
+      "when": "2026-12-30T18:27:09.579Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T18:27:09.670Z"
+    },
+    {
+      "op": "saved",
+      "when": "2026-12-30T18:27:09.740Z"
+    },
+    {
+      "op": "download",
+      "when": "2026-12-30T18:27:12.012Z"
+    }
+  ],
+  "production": true,
+  "signed": true,
+  "package": {
+    "vcpus": 7,
+    "ram": 16384,
+    "ssd": 173,
+    "profile": "mc-phase3d-comfyui-image-flux2-klein-4b-rig3-5080-single",
+    "price": 0.27
+  },
+  "decision": 202,
+  "provision_seconds": 86,
+  "models": [
+    "FLUX.2 Klein 4B",
+    "Stable Diffusion XL Base 1.0",
+    "Z-Image Turbo",
+    "FLUX.2 Klein Base"
+  ],
+  "results": [
+    {
+      "at": "2026-12-30T18:26:19.633Z",
+      "info": [
+        "Stable Diffusion XL Base 1.0 · complete",
+        "14.6 s · $0.00110 processing equivalent",
+        "Seamless natural continuation of the surrounding background, matching light and surface, empty space",
+        "1024 × 1024 px · 1.05 MP"
+      ]
+    },
+    {
+      "at": "2026-12-30T18:26:34.404Z",
+      "info": [
+        "Stable Diffusion XL Base 1.0 · complete",
+        "5.9 s · $0.00044 processing equivalent",
+        "Wide angle photo of a tropical island with rainforest mountains, vast empty turquoise sea on both sides, a pale blue sky, uninterrupted horizon and natural afternoon light",
+        "1152 × 768 px · 0.88 MP"
+      ]
+    },
+    {
+      "at": "2026-12-30T18:27:05.565Z",
+      "info": [
+        "Resolve · landscape · complete",
+        "7.3 s · $0.00054 processing equivalent",
+        "enhance",
+        "3840 × 2560 px · 9.83 MP"
+      ]
+    }
+  ],
+  "final_state": "TERMINATED",
+  "open_usage_usd": 0,
+  "internal_credit_delta_usd": 0.00797482,
+  "logout": true
+}

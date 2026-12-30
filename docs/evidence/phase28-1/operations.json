@@ -1,0 +1,429 @@
+{
+  "qa_credit_usd": "0.15881806",
+  "remaining_usd": "3.64433844",
+  "opening_usd": "3.80315650",
+  "qa_ready_seconds": 1987.269604921341,
+  "engineering_job_seconds": 2263.1,
+  "engineering_ready_seconds": 3735.4549028873444,
+  "engineering_equivalent": 0.27095628,
+  "engineering_outcomes": {
+    "complete": 301
+  },
+  "usage": [
+    {
+      "started_at": 1798655174.7789254,
+      "stopped_at": 1798655286.334687,
+      "billable_seconds": 111.55576157569885,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00619754,
+      "account": "B",
+      "internal_credit": 0.00619754
+    },
+    {
+      "started_at": 1798655146.6119616,
+      "stopped_at": 1798655252.9428852,
+      "billable_seconds": 106.3309235572815,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00797482,
+      "account": "A",
+      "internal_credit": 0.00797482
+    },
+    {
+      "started_at": 1798654942.5715904,
+      "stopped_at": 1798655001.6205137,
+      "billable_seconds": 59.04892325401306,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.0032805,
+      "trial": "grain1sb"
+    },
+    {
+      "started_at": 1798654858.0077145,
+      "stopped_at": 1798654911.7947698,
+      "billable_seconds": 53.787055253982544,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.0052293,
+      "trial": "grain2"
+    },
+    {
+      "started_at": 1798654755.2801592,
+      "stopped_at": 1798654826.4857557,
+      "billable_seconds": 71.20559644699097,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00356028,
+      "trial": "grain1"
+    },
+    {
+      "started_at": 1798654692.4087706,
+      "stopped_at": 1798654747.0066235,
+      "billable_seconds": 54.59785294532776,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00409484,
+      "trial": "grain4b"
+    },
+    {
+      "started_at": 1798654645.9335418,
+      "stopped_at": 1798654701.7612133,
+      "billable_seconds": 55.82767152786255,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00418708,
+      "trial": "grain3"
+    },
+    {
+      "started_at": 1798654525.7151308,
+      "stopped_at": 1798654667.4362962,
+      "billable_seconds": 141.72116541862488,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00708606,
+      "account": "B",
+      "internal_credit": 0.00708606
+    },
+    {
+      "started_at": 1798654362.022075,
+      "stopped_at": 1798654512.6560318,
+      "billable_seconds": 150.6339569091797,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.01129755,
+      "account": "A",
+      "internal_credit": 0.01129755
+    },
+    {
+      "started_at": 1798654303.121554,
+      "stopped_at": 1798654399.6302123,
+      "billable_seconds": 96.50865840911865,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00938279,
+      "account": "B",
+      "internal_credit": 0.00938279
+    },
+    {
+      "started_at": 1798654243.6841314,
+      "stopped_at": 1798654314.9075031,
+      "billable_seconds": 71.22337174415588,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00356117,
+      "trial": "fix1"
+    },
+    {
+      "started_at": 1798654093.2113583,
+      "stopped_at": 1798654147.1897323,
+      "billable_seconds": 53.978374004364014,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.0052479,
+      "trial": "fix2"
+    },
+    {
+      "started_at": 1798654092.5638068,
+      "stopped_at": 1798654154.1580334,
+      "billable_seconds": 61.594226598739624,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00461957,
+      "trial": "fix4"
+    },
+    {
+      "started_at": 1798654088.8021245,
+      "stopped_at": 1798654153.7183967,
+      "billable_seconds": 64.91627216339111,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00360646,
+      "trial": "fix1s"
+    },
+    {
+      "started_at": 1798653896.544684,
+      "stopped_at": 1798653945.8987286,
+      "billable_seconds": 49.354044675827026,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00370155,
+      "trial": "fix3"
+    },
+    {
+      "started_at": 1798653551.777348,
+      "stopped_at": 1798653606.8157494,
+      "billable_seconds": 55.03840136528015,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00412788,
+      "account": "B",
+      "internal_credit": 0.00412788
+    },
+    {
+      "started_at": 1798653003.703228,
+      "stopped_at": 1798653604.0194983,
+      "billable_seconds": 600.3162703514099,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.05836408,
+      "account": "A",
+      "internal_credit": 0.05836408
+    },
+    {
+      "started_at": 1798652741.7002726,
+      "stopped_at": 1798653466.86474,
+      "billable_seconds": 725.1644673347473,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.05438734,
+      "account": "B",
+      "internal_credit": 0.05438734
+    },
+    {
+      "started_at": 1798652278.5789824,
+      "stopped_at": 1798652414.9029944,
+      "billable_seconds": 136.32401204109192,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00757356,
+      "trial": "cycle1s"
+    },
+    {
+      "started_at": 1798652067.7391582,
+      "stopped_at": 1798652182.3147256,
+      "billable_seconds": 114.57556748390198,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00859317,
+      "trial": "cycle3"
+    },
+    {
+      "started_at": 1798652062.7155182,
+      "stopped_at": 1798652191.9393005,
+      "billable_seconds": 129.2237823009491,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00646119,
+      "trial": "cycle1"
+    },
+    {
+      "started_at": 1798651796.1733809,
+      "stopped_at": 1798651906.8083746,
+      "billable_seconds": 110.6349937915802,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.01075618,
+      "trial": "cycle2b"
+    },
+    {
+      "started_at": 1798651343.5462909,
+      "stopped_at": 1798651630.6114163,
+      "billable_seconds": 287.06512546539307,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.02152988,
+      "trial": "models3"
+    },
+    {
+      "started_at": 1798651340.7911935,
+      "stopped_at": 1798651628.9866395,
+      "billable_seconds": 288.1954460144043,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.02161466,
+      "trial": "compact4"
+    },
+    {
+      "started_at": 1798651268.4574904,
+      "stopped_at": 1798651527.8577101,
+      "billable_seconds": 259.4002196788788,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.02521947,
+      "trial": "models2"
+    },
+    {
+      "started_at": 1798651233.3195164,
+      "stopped_at": 1798651482.3440804,
+      "billable_seconds": 249.02456402778625,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.01245123,
+      "trial": "master1"
+    },
+    {
+      "started_at": 1798651123.9900005,
+      "stopped_at": 1798651232.0503042,
+      "billable_seconds": 108.06030368804932,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00810452,
+      "trial": "cycle4"
+    },
+    {
+      "started_at": 1798650959.1075408,
+      "stopped_at": 1798651084.7910855,
+      "billable_seconds": 125.6835446357727,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00698242,
+      "trial": "edit1"
+    },
+    {
+      "started_at": 1798650845.7887623,
+      "stopped_at": 1798651027.2134326,
+      "billable_seconds": 181.4246702194214,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.01360685,
+      "trial": "r5080b"
+    },
+    {
+      "started_at": 1798650616.9943836,
+      "stopped_at": 1798650795.009164,
+      "billable_seconds": 178.01478052139282,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00988971,
+      "trial": "r4080s"
+    },
+    {
+      "started_at": 1798650606.9958832,
+      "stopped_at": 1798650740.2177153,
+      "billable_seconds": 133.22183203697205,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00999164,
+      "trial": "native4"
+    },
+    {
+      "started_at": 1798650388.379978,
+      "stopped_at": 1798650490.9940495,
+      "billable_seconds": 102.61407160758972,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00769606,
+      "trial": "models4"
+    },
+    {
+      "started_at": 1798650353.1701581,
+      "stopped_at": 1798650519.3596332,
+      "billable_seconds": 166.18947505950928,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.01615731,
+      "trial": "r4090"
+    },
+    {
+      "started_at": 1798650327.537441,
+      "stopped_at": 1798650504.75015,
+      "billable_seconds": 177.21270895004272,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.00886064,
+      "trial": "r4080a"
+    },
+    {
+      "started_at": 1798650165.667372,
+      "stopped_at": 1798650338.2282445,
+      "billable_seconds": 172.56087255477905,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.01294207,
+      "trial": "r5080"
+    },
+    {
+      "started_at": 1798650136.3298414,
+      "stopped_at": 1798650249.6788142,
+      "billable_seconds": 113.3489727973938,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.01102004,
+      "trial": "native4090"
+    },
+    {
+      "started_at": 1798649855.727394,
+      "stopped_at": 1798649962.8739655,
+      "billable_seconds": 107.14657139778137,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "instance_status": "TERMINATED",
+      "equivalent": 0.01041703,
+      "trial": "cycle4090"
+    }
+  ]
+}

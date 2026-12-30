@@ -1,0 +1,14 @@
+{
+  "backup": {
+    "verified_at": "2026-12-30T16:48:15Z",
+    "backup_sha256": "b87b8a76f5aa00e38925f2e06124ca2c632a9ebf1cd51d8f382ca4dbcc81be34",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "before": 249108103168,
+  "required": 12451817860,
+  "sync": true,
+  "after": 257698037760,
+  "uninterrupted": 5,
+  "submitted_at": 1798649394.8744428
+}

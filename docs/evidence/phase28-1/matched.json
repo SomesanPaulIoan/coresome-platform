@@ -1,0 +1,442 @@
+[
+  {
+    "name": "portrait",
+    "scale": 2,
+    "source_sha256": "69c7ea2402ae95db3d7135a44cb063400f870c6b65fa6ac85bec8b28154afe92",
+    "lanczos": {
+      "mae": 1.44,
+      "psnr": 39.6704,
+      "gradient_mae": 1.9284
+    },
+    "detail": {
+      "mae": 1.3889,
+      "psnr": 40.1675,
+      "gradient_mae": 1.8847
+    },
+    "resolve": {
+      "mae": 1.3471,
+      "psnr": 40.4185,
+      "gradient_mae": 1.8628
+    }
+  },
+  {
+    "name": "portrait",
+    "scale": 4,
+    "source_sha256": "69c7ea2402ae95db3d7135a44cb063400f870c6b65fa6ac85bec8b28154afe92",
+    "lanczos": {
+      "mae": 2.5188,
+      "psnr": 34.6113,
+      "gradient_mae": 2.4561
+    },
+    "detail": {
+      "mae": 2.4026,
+      "psnr": 35.0396,
+      "gradient_mae": 2.4124
+    },
+    "resolve": {
+      "mae": 2.3904,
+      "psnr": 35.2143,
+      "gradient_mae": 2.4607
+    }
+  },
+  {
+    "name": "fashion",
+    "scale": 2,
+    "source_sha256": "024138915558c2f9f71e8634848cad72a84ebba53ab4310bbd2e50f686f35821",
+    "lanczos": {
+      "mae": 5.0683,
+      "psnr": 29.6471,
+      "gradient_mae": 6.2957
+    },
+    "detail": {
+      "mae": 4.8232,
+      "psnr": 30.045,
+      "gradient_mae": 6.0978
+    },
+    "resolve": {
+      "mae": 4.9001,
+      "psnr": 29.8527,
+      "gradient_mae": 6.2749
+    }
+  },
+  {
+    "name": "fashion",
+    "scale": 4,
+    "source_sha256": "024138915558c2f9f71e8634848cad72a84ebba53ab4310bbd2e50f686f35821",
+    "lanczos": {
+      "mae": 9.2069,
+      "psnr": 24.5616,
+      "gradient_mae": 9.0769
+    },
+    "detail": {
+      "mae": 8.9098,
+      "psnr": 24.7492,
+      "gradient_mae": 8.9514
+    },
+    "resolve": {
+      "mae": 8.8194,
+      "psnr": 24.8366,
+      "gradient_mae": 8.9235
+    }
+  },
+  {
+    "name": "automotive",
+    "scale": 2,
+    "source_sha256": "9296f020ecb50658be912511bc9543d4e2946ad76b9dba46b67f04b39525aff7",
+    "lanczos": {
+      "mae": 4.1169,
+      "psnr": 29.9961,
+      "gradient_mae": 4.9605
+    },
+    "detail": {
+      "mae": 3.5201,
+      "psnr": 31.2827,
+      "gradient_mae": 4.4275
+    },
+    "resolve": {
+      "mae": 3.2959,
+      "psnr": 31.8439,
+      "gradient_mae": 4.2424
+    }
+  },
+  {
+    "name": "automotive",
+    "scale": 4,
+    "source_sha256": "9296f020ecb50658be912511bc9543d4e2946ad76b9dba46b67f04b39525aff7",
+    "lanczos": {
+      "mae": 6.8418,
+      "psnr": 25.5228,
+      "gradient_mae": 6.1133
+    },
+    "detail": {
+      "mae": 6.2096,
+      "psnr": 26.1397,
+      "gradient_mae": 5.8729
+    },
+    "resolve": {
+      "mae": 6.0389,
+      "psnr": 26.432,
+      "gradient_mae": 5.8284
+    }
+  },
+  {
+    "name": "beach",
+    "scale": 2,
+    "source_sha256": "cc6de1469a126d4089a5b4fcaea27b147146fae98910cc7522f8030d83e5440d",
+    "lanczos": {
+      "mae": 6.2527,
+      "psnr": 28.8857,
+      "gradient_mae": 8.2776
+    },
+    "detail": {
+      "mae": 5.9842,
+      "psnr": 29.3022,
+      "gradient_mae": 8.0419
+    },
+    "resolve": {
+      "mae": 5.8804,
+      "psnr": 29.4585,
+      "gradient_mae": 7.9913
+    }
+  },
+  {
+    "name": "beach",
+    "scale": 4,
+    "source_sha256": "cc6de1469a126d4089a5b4fcaea27b147146fae98910cc7522f8030d83e5440d",
+    "lanczos": {
+      "mae": 8.8645,
+      "psnr": 25.5472,
+      "gradient_mae": 9.791
+    },
+    "detail": {
+      "mae": 8.7415,
+      "psnr": 25.6677,
+      "gradient_mae": 9.7478
+    },
+    "resolve": {
+      "mae": 8.6805,
+      "psnr": 25.7388,
+      "gradient_mae": 9.746
+    }
+  },
+  {
+    "name": "architecture",
+    "scale": 2,
+    "source_sha256": "99f2ddcfbd380ce252be80bd79b20c5724120d5b30f6895312b0665f3328c9f6",
+    "lanczos": {
+      "mae": 8.3242,
+      "psnr": 26.302,
+      "gradient_mae": 9.493
+    },
+    "detail": {
+      "mae": 7.7023,
+      "psnr": 26.8996,
+      "gradient_mae": 8.9691
+    },
+    "resolve": {
+      "mae": 7.4665,
+      "psnr": 27.1339,
+      "gradient_mae": 8.7959
+    }
+  },
+  {
+    "name": "architecture",
+    "scale": 4,
+    "source_sha256": "99f2ddcfbd380ce252be80bd79b20c5724120d5b30f6895312b0665f3328c9f6",
+    "lanczos": {
+      "mae": 12.5696,
+      "psnr": 22.746,
+      "gradient_mae": 11.1768
+    },
+    "detail": {
+      "mae": 11.9893,
+      "psnr": 23.1002,
+      "gradient_mae": 11.0106
+    },
+    "resolve": {
+      "mae": 11.7709,
+      "psnr": 23.2602,
+      "gradient_mae": 10.8996
+    }
+  },
+  {
+    "name": "wildlife",
+    "scale": 2,
+    "source_sha256": "f1047c542cb59ef377e30f6038d16ee6fca1905d9e95590d5d14fc25b9e16e5d",
+    "lanczos": {
+      "mae": 3.9291,
+      "psnr": 30.4416,
+      "gradient_mae": 5.0396
+    },
+    "detail": {
+      "mae": 3.6933,
+      "psnr": 30.9841,
+      "gradient_mae": 4.8359
+    },
+    "resolve": {
+      "mae": 3.5962,
+      "psnr": 31.1733,
+      "gradient_mae": 4.7889
+    }
+  },
+  {
+    "name": "wildlife",
+    "scale": 4,
+    "source_sha256": "f1047c542cb59ef377e30f6038d16ee6fca1905d9e95590d5d14fc25b9e16e5d",
+    "lanczos": {
+      "mae": 6.3104,
+      "psnr": 26.8538,
+      "gradient_mae": 6.3327
+    },
+    "detail": {
+      "mae": 6.2002,
+      "psnr": 26.9576,
+      "gradient_mae": 6.3029
+    },
+    "resolve": {
+      "mae": 6.1779,
+      "psnr": 27.0035,
+      "gradient_mae": 6.3426
+    }
+  },
+  {
+    "name": "typography",
+    "scale": 2,
+    "source_sha256": "01a56e14378c8583c25e543be0db8287ccd1f575bc515748d2a5050c0438f814",
+    "lanczos": {
+      "mae": 5.0492,
+      "psnr": 30.6615,
+      "gradient_mae": 5.8747
+    },
+    "detail": {
+      "mae": 4.3779,
+      "psnr": 32.2796,
+      "gradient_mae": 5.2643
+    },
+    "resolve": {
+      "mae": 4.1812,
+      "psnr": 32.8731,
+      "gradient_mae": 5.1273
+    }
+  },
+  {
+    "name": "typography",
+    "scale": 4,
+    "source_sha256": "01a56e14378c8583c25e543be0db8287ccd1f575bc515748d2a5050c0438f814",
+    "lanczos": {
+      "mae": 8.4939,
+      "psnr": 25.5212,
+      "gradient_mae": 7.8234
+    },
+    "detail": {
+      "mae": 7.3988,
+      "psnr": 26.8548,
+      "gradient_mae": 7.3881
+    },
+    "resolve": {
+      "mae": 7.0282,
+      "psnr": 27.7951,
+      "gradient_mae": 7.124
+    }
+  },
+  {
+    "name": "packaging",
+    "scale": 2,
+    "source_sha256": "7c689aff935397b7a6ef60a91c6e227de4eaa2b2a1286cf98781824978361294",
+    "lanczos": {
+      "mae": 2.2555,
+      "psnr": 31.3784,
+      "gradient_mae": 2.4648
+    },
+    "detail": {
+      "mae": 1.7815,
+      "psnr": 33.4772,
+      "gradient_mae": 2.0248
+    },
+    "resolve": {
+      "mae": 1.5591,
+      "psnr": 34.6743,
+      "gradient_mae": 1.8231
+    }
+  },
+  {
+    "name": "packaging",
+    "scale": 4,
+    "source_sha256": "7c689aff935397b7a6ef60a91c6e227de4eaa2b2a1286cf98781824978361294",
+    "lanczos": {
+      "mae": 4.3159,
+      "psnr": 25.7976,
+      "gradient_mae": 3.3507
+    },
+    "detail": {
+      "mae": 3.7312,
+      "psnr": 26.6708,
+      "gradient_mae": 3.1264
+    },
+    "resolve": {
+      "mae": 3.4866,
+      "psnr": 27.2736,
+      "gradient_mae": 2.9939
+    }
+  },
+  {
+    "name": "alps",
+    "scale": 2,
+    "source_sha256": "2c4c43113a474e5a09bc41e0efda9056e9bb3d4c2129a77a699381eb8400e68d",
+    "lanczos": {
+      "mae": 6.3719,
+      "psnr": 27.5477,
+      "gradient_mae": 8.6015
+    },
+    "detail": {
+      "mae": 5.8631,
+      "psnr": 28.2268,
+      "gradient_mae": 8.0841
+    },
+    "resolve": {
+      "mae": 5.6278,
+      "psnr": 28.5719,
+      "gradient_mae": 7.8745
+    }
+  },
+  {
+    "name": "alps",
+    "scale": 4,
+    "source_sha256": "2c4c43113a474e5a09bc41e0efda9056e9bb3d4c2129a77a699381eb8400e68d",
+    "lanczos": {
+      "mae": 9.746,
+      "psnr": 23.6803,
+      "gradient_mae": 10.3079
+    },
+    "detail": {
+      "mae": 9.3252,
+      "psnr": 23.9422,
+      "gradient_mae": 10.1418
+    },
+    "resolve": {
+      "mae": 9.1297,
+      "psnr": 24.1105,
+      "gradient_mae": 10.0871
+    }
+  },
+  {
+    "name": "night",
+    "scale": 2,
+    "source_sha256": "24d760906b1d2ef3dc122bec8e4c238165947ea4757442a21cb9a8a51cc31ab0",
+    "lanczos": {
+      "mae": 2.5467,
+      "psnr": 33.4191,
+      "gradient_mae": 3.1796
+    },
+    "detail": {
+      "mae": 2.3686,
+      "psnr": 34.1026,
+      "gradient_mae": 3.0305
+    },
+    "resolve": {
+      "mae": 2.3317,
+      "psnr": 34.2477,
+      "gradient_mae": 3.0169
+    }
+  },
+  {
+    "name": "night",
+    "scale": 4,
+    "source_sha256": "24d760906b1d2ef3dc122bec8e4c238165947ea4757442a21cb9a8a51cc31ab0",
+    "lanczos": {
+      "mae": 4.3872,
+      "psnr": 28.3675,
+      "gradient_mae": 4.0255
+    },
+    "detail": {
+      "mae": 4.2195,
+      "psnr": 28.6274,
+      "gradient_mae": 3.9743
+    },
+    "resolve": {
+      "mae": 4.287,
+      "psnr": 28.5909,
+      "gradient_mae": 4.0519
+    }
+  },
+  {
+    "name": "perfume",
+    "scale": 2,
+    "source_sha256": "ae2e416caa95eaa318c80ec661d9b7bbb827bbdd17414f25890b0cb5a8cde52c",
+    "lanczos": {
+      "mae": 3.2215,
+      "psnr": 30.8435,
+      "gradient_mae": 3.4335
+    },
+    "detail": {
+      "mae": 2.7993,
+      "psnr": 32.0436,
+      "gradient_mae": 3.1247
+    },
+    "resolve": {
+      "mae": 2.7282,
+      "psnr": 32.1416,
+      "gradient_mae": 3.0935
+    }
+  },
+  {
+    "name": "perfume",
+    "scale": 4,
+    "source_sha256": "ae2e416caa95eaa318c80ec661d9b7bbb827bbdd17414f25890b0cb5a8cde52c",
+    "lanczos": {
+      "mae": 5.5302,
+      "psnr": 25.7406,
+      "gradient_mae": 4.3362
+    },
+    "detail": {
+      "mae": 5.3187,
+      "psnr": 25.9883,
+      "gradient_mae": 4.2916
+    },
+    "resolve": {
+      "mae": 5.2791,
+      "psnr": 25.9374,
+      "gradient_mae": 4.3153
+    }
+  }
+]

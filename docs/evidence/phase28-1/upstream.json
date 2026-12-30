@@ -1,0 +1,38 @@
+{
+  "manifests": [
+    {
+      "cache_id": "birefnet-lite",
+      "errors": [],
+      "large_files_checked_against_upstream": 1,
+      "manifest": "birefnet-lite.json",
+      "model_id": "ZhengPeng7/BiRefNet_lite",
+      "ok": true,
+      "revision": "2ae66b9b0d60c56f52edeb37328a1fa5e425bfcc",
+      "small_files_downloaded_and_hashed": 0,
+      "source_type": "huggingface"
+    },
+    {
+      "cache_id": "flux2-klein-base-4b",
+      "errors": [],
+      "large_files_checked_against_upstream": 1,
+      "manifest": "flux2-klein-base-4b.json",
+      "model_id": "black-forest-labs/FLUX.2-klein-base-4B",
+      "ok": true,
+      "revision": "a3b4f4849157f664bdbc776fd7453c2783562f4d",
+      "small_files_downloaded_and_hashed": 0,
+      "source_type": "huggingface"
+    },
+    {
+      "cache_id": "z-image-turbo-bf16",
+      "errors": [],
+      "large_files_checked_against_upstream": 2,
+      "manifest": "z-image-turbo-bf16.json",
+      "model_id": "Comfy-Org/Z-Image-Turbo",
+      "ok": true,
+      "revision": "6fc90a3b1b653e935a0d175e260736de25b84df5",
+      "small_files_downloaded_and_hashed": 0,
+      "source_type": "huggingface"
+    }
+  ],
+  "ok": true
+}
