@@ -1,0 +1,678 @@
+{
+  "pilot1": {
+    "gpu": "4080 SUPER",
+    "rate": 0.2,
+    "launches": 1,
+    "files": [
+      {
+        "name": "product-native.zip",
+        "bytes": 5199762,
+        "sha256": "1450756c5a76b390c46b6ce44e3dec2991e22fd699cbd220650146fcfe37de5a"
+      },
+      {
+        "name": "perfume-layers.csproject",
+        "bytes": 8894070,
+        "sha256": "59eb789deb29f766e44fe58129d2f485bb9b7b5ce688a3d6e108931b45c5b1b1"
+      },
+      {
+        "name": "perfume-composite-native.png",
+        "bytes": 2110215,
+        "sha256": "986370a073d29657375023b6803d0c13f9832743b7cf93257e826c2cdd271f84",
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "perfume-4x.png",
+        "bytes": 22029582,
+        "sha256": "1e1a31a472740ec989d6c0891cfa887afbbf6a77c88034217c05e28634d01caf",
+        "size": [
+          4096,
+          4096
+        ]
+      },
+      {
+        "name": "perfume.csproject",
+        "bytes": 26215705,
+        "sha256": "fc74e5f39e4c8aa645a7b8a0d161d5b063721c6987e34e76714c6b06ad14e407"
+      },
+      {
+        "name": "caribbean-pair.zip",
+        "bytes": 3873228,
+        "sha256": "6c65b6ce49bc9ea4347fd0cacc18a8a074a0dc9dfa14c3d115ab83370b12a9db"
+      },
+      {
+        "name": "caribbean-native.png",
+        "bytes": 2438365,
+        "sha256": "d1fde11bfc66c9ce758e46a9a2bae9c2eea69cf863312f9bf0d802122cb63a95",
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "caribbean-edit.png",
+        "bytes": 2379346,
+        "sha256": "74ae33c84314d79c5a36990e9b44a7e3dc1018129fba0894052a16f0d4928ad9",
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "caribbean-4x.png",
+        "bytes": 24925873,
+        "sha256": "dbae55db9a73fc908c13dd6fc55a8e241ea28c5ce2075113a68066785c8da875",
+        "size": [
+          4096,
+          4096
+        ]
+      },
+      {
+        "name": "caribbean.csproject",
+        "bytes": 27795988,
+        "sha256": "b25f5207b5fd09af3f6fc5cb88f3da2c73d3bb5bb0ad856bf096640fde139394"
+      },
+      {
+        "name": "alpine-native.png",
+        "bytes": 2435397,
+        "sha256": "4ca5a0acf3792dcddaa67b11f5067de84980a184583a15009330a966ac48ec40",
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "alpine-4x.png",
+        "bytes": 26995978,
+        "sha256": "b14ca2d6e7a35c8fe153a0b04cf872be916022717ae87db6fcf2403c1408c4d7",
+        "size": [
+          4096,
+          4096
+        ]
+      },
+      {
+        "name": "alpine.csproject",
+        "bytes": 23787958,
+        "sha256": "5cdb50bb9a912d8add88e39490ed8914d36fa98a7ed4e491dc6e6ebe4ecab6c8"
+      },
+      {
+        "name": "villa-native.png",
+        "bytes": 2308826,
+        "sha256": "e6487baa312a3c8b26f79789ea8f02c6e3a2f0e07ecb10cff32203a2c85b1d9b",
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "villa-4x.png",
+        "bytes": 24409531,
+        "sha256": "046ba7595f9c3fe0037d63940fd5f0aaecd7ebba7dd218d382d488a141073536",
+        "size": [
+          4096,
+          4096
+        ]
+      },
+      {
+        "name": "villa.csproject",
+        "bytes": 20973415,
+        "sha256": "e7062612298afb1fc7bc6f6ac10db53f14ec1ebb088a3f0675673e041f09c5ee"
+      },
+      {
+        "name": "portrait-native.png",
+        "bytes": 2067093,
+        "sha256": "55e55a471929042ea647e135a6b751b9ab1906a2b62888775b190209cb03e41f",
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "portrait-4x.png",
+        "bytes": 20531845,
+        "sha256": "4fd51a0d0dfe55c77cc49e0ab138fbdaf03997b23c58ee4a12827f12a2715be0",
+        "size": [
+          4096,
+          4096
+        ]
+      },
+      {
+        "name": "portrait.csproject",
+        "bytes": 18092277,
+        "sha256": "42e7d82c870a74ecb3a2dcee64d144dea012d47eb8eb7e031fb91ddc2848a7d8"
+      },
+      {
+        "name": "lucerne-original.png",
+        "bytes": 1795890,
+        "sha256": "36e1328d1a67bc98e4fb280c5d5f4a1e960c1eabcb955dac8e7deef92789639c",
+        "size": [
+          1024,
+          775
+        ]
+      },
+      {
+        "name": "lucerne-4x.png",
+        "bytes": 20056856,
+        "sha256": "a59ae595d99d5f17f6255be08217fe3cd73d839ce1959eb85e0aa449c34f75ac",
+        "size": [
+          4096,
+          3100
+        ]
+      },
+      {
+        "name": "lucerne.csproject",
+        "bytes": 17717295,
+        "sha256": "e6bb9b64cb4f9a0f0765a2430964020f5b1c51eac46a3ae26e56f6859221f9ab"
+      },
+      {
+        "name": "recovered.png",
+        "bytes": 2110215,
+        "sha256": "986370a073d29657375023b6803d0c13f9832743b7cf93257e826c2cdd271f84",
+        "size": [
+          1024,
+          1024
+        ]
+      }
+    ],
+    "unexpected": [],
+    "production": true,
+    "signed": true,
+    "decision": 202,
+    "provision_seconds": 78,
+    "models": [
+      "FLUX.2 Klein 4B",
+      "Stable Diffusion XL Base 1.0"
+    ],
+    "stop_seconds": 27,
+    "start_seconds": 81,
+    "recovered": true,
+    "final_state": "TERMINATED",
+    "open_usage_usd": 0,
+    "internal_credit_delta_usd": 0.03741838,
+    "logout": true,
+    "action_counts": {
+      "field": 42,
+      "details": 6,
+      "submit": 9,
+      "wait": 61,
+      "jobs": 20,
+      "click": 68,
+      "status": 22,
+      "screen": 22,
+      "download": 23,
+      "thumb": 2,
+      "slider": 4,
+      "drag": 3,
+      "pick": 10,
+      "tick": 4,
+      "color": 3,
+      "job": 16,
+      "upload": 1,
+      "viewport": 2,
+      "import": 1,
+      "confirmImport": 1,
+      "reload": 1,
+      "cycle": 1
+    }
+  },
+  "pilot2": {
+    "gpu": "5080",
+    "rate": 0.27,
+    "launches": 1,
+    "files": [
+      {
+        "name": "transfer.png",
+        "bytes": 2110215,
+        "sha256": "986370a073d29657375023b6803d0c13f9832743b7cf93257e826c2cdd271f84",
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "caribbean-2048.png",
+        "bytes": 9464044,
+        "sha256": "ddb4522e871523e439dac9aaeac55121afcfa9ba7907d0a95007301b94be65be",
+        "size": [
+          2048,
+          2048
+        ]
+      },
+      {
+        "name": "caribbean-8k.png",
+        "bytes": 76842253,
+        "sha256": "714f8830bf9802e8a0618339abee92c7b3c92e4d89d7fa35cc67892c34eb9211",
+        "size": [
+          8192,
+          8192
+        ]
+      },
+      {
+        "name": "caribbean-4k.png",
+        "bytes": 27018538,
+        "sha256": "ed4d83f2429934bfb1c4a39f84684314a06ba90a985dac079d0c389d8fc37ca9",
+        "size": [
+          4096,
+          4096
+        ]
+      },
+      {
+        "name": "caribbean-high.csproject",
+        "bytes": 112336243,
+        "sha256": "7851d12e0e04bc339c893277cd82d0f6a790a2f34cc51bffc6299cf94253895c"
+      },
+      {
+        "name": "alpine-2048.png",
+        "bytes": 9283103,
+        "sha256": "cdbfe4390d5e1d375579943dcfad21a29cbe533a303c3ec8d51e3789936971e6",
+        "size": [
+          2048,
+          2048
+        ]
+      },
+      {
+        "name": "alpine-8k.png",
+        "bytes": 75764335,
+        "sha256": "d54ac1fd5628b8035ed9848f73b84bbda7cb04f7c2250fc90f5a0ed3f6b7ce46",
+        "size": [
+          8192,
+          8192
+        ]
+      },
+      {
+        "name": "alpine-4k.png",
+        "bytes": 26408489,
+        "sha256": "f8695b2a8f8c8878589900e35b61407822b5c8511888101386fbc8f826aa765f",
+        "size": [
+          4096,
+          4096
+        ]
+      },
+      {
+        "name": "alpine-high.csproject",
+        "bytes": 110547584,
+        "sha256": "2a4d79a35cb30e79d32199296213127cc106f0767222b50d2e22e5dbc6325221"
+      },
+      {
+        "name": "villa-2048.png",
+        "bytes": 9617685,
+        "sha256": "d7017a6aa84069e3478839f9be799ada60e21b2b45443c4f430c11f1ff34f945",
+        "size": [
+          2048,
+          2048
+        ]
+      },
+      {
+        "name": "villa-8k.png",
+        "bytes": 75302885,
+        "sha256": "5d9a31040517481b945b3ddab83888a6fd509c00fb7feed1eeb2945ec9871425",
+        "size": [
+          8192,
+          8192
+        ]
+      },
+      {
+        "name": "villa-4k.png",
+        "bytes": 26094599,
+        "sha256": "d39dbac487d8582cc78bf8101747decfcbc21090ed2fbea2cd76bf6ca35fbe25",
+        "size": [
+          4096,
+          4096
+        ]
+      },
+      {
+        "name": "villa-high.csproject",
+        "bytes": 109897540,
+        "sha256": "380104a2b79ce91e819435c88a4919895713b6f2cd9ba6d47672e83f7db3e603"
+      },
+      {
+        "name": "portrait-2048.png",
+        "bytes": 7855678,
+        "sha256": "8b976337cc6ec4f2b3189c7dfeb68ac86f0702a9c34fb9dc6e66b4ee1fa0a7b0",
+        "size": [
+          2048,
+          2048
+        ]
+      },
+      {
+        "name": "portrait-8k.png",
+        "bytes": 55121932,
+        "sha256": "8db3fcf19c54dd11abfd63f99602b9cb5b5ee053362e8f85225c1d1a5b00ad91",
+        "size": [
+          8192,
+          8192
+        ]
+      },
+      {
+        "name": "portrait-4k.png",
+        "bytes": 20776728,
+        "sha256": "0171f371ee6f945615fdc96302ec9ca005110e8ecd3b8d43b50f605c31371ef5",
+        "size": [
+          4096,
+          4096
+        ]
+      },
+      {
+        "name": "portrait-high.csproject",
+        "bytes": 82789540,
+        "sha256": "9b57f8cdffc9c4151831f6941edccee7a5a708d4b32c42da521dfa799751a71a"
+      },
+      {
+        "name": "perfume-before.png",
+        "bytes": 2110215,
+        "sha256": "986370a073d29657375023b6803d0c13f9832743b7cf93257e826c2cdd271f84",
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "perfume-8k.png",
+        "bytes": 45423137,
+        "sha256": "46face818f0182c611ac6990e9b6d62fb6332689d4cd9581b2ade9686202b6f1",
+        "size": [
+          8192,
+          8192
+        ]
+      },
+      {
+        "name": "perfume-4k.png",
+        "bytes": 15835591,
+        "sha256": "2862fbee10782d2015ee3b9a279e3dce1867ee5c837182a5ccfc4e0275f7f3ab",
+        "size": [
+          4096,
+          4096
+        ]
+      },
+      {
+        "name": "perfume-high.csproject",
+        "bytes": 70154247,
+        "sha256": "3b93007f27dc6af9fa9793b6df04cf743f89e9df54acf594fc3e223d93fe1b41"
+      },
+      {
+        "name": "lucerne-before.png",
+        "bytes": 1795890,
+        "sha256": "36e1328d1a67bc98e4fb280c5d5f4a1e960c1eabcb955dac8e7deef92789639c",
+        "size": [
+          1024,
+          775
+        ]
+      },
+      {
+        "name": "lucerne-8k.png",
+        "bytes": 48144974,
+        "sha256": "9a667237a9300ab0da58dbf2dd2035919310bd3b8b195bc182e1fcf1389bb526",
+        "size": [
+          8192,
+          6200
+        ]
+      },
+      {
+        "name": "lucerne-4k.png",
+        "bytes": 15981851,
+        "sha256": "64c9a7b30a81044187524a262f81b2b59c2f8d2d0b4ccd92af326aa7a612c0ee",
+        "size": [
+          4096,
+          3100
+        ]
+      },
+      {
+        "name": "lucerne-high.csproject",
+        "bytes": 65720175,
+        "sha256": "24d91ac737da40b65e16fe659db95576534ce22f91a280838faa183c36f7e432"
+      },
+      {
+        "name": "creative-variation.png",
+        "bytes": 1795545,
+        "sha256": "0e1d78b8e2fabf7fea3a190c30802cb0ea2195ad0fd5c0cb01e3984d8eadc9ca",
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "creative-4k.png",
+        "bytes": 16857998,
+        "sha256": "a1adea06a80acd7357f7a08801cbd28a747dd9294514af36340907b9f9fdd89b",
+        "size": [
+          4096,
+          4096
+        ]
+      },
+      {
+        "name": "creative.csproject",
+        "bytes": 88809545,
+        "sha256": "1f52272a1aa11ed3de917829bf2bf38e79abffe721975e6740f014688b7a4fc5"
+      },
+      {
+        "name": "retry-2k.png",
+        "bytes": 5615590,
+        "sha256": "0c709257ad21c0f18d12b8073035de40ca3fb399c47fff32208887df78d767f6",
+        "size": [
+          2048,
+          2048
+        ]
+      }
+    ],
+    "unexpected": [],
+    "production": true,
+    "signed": true,
+    "decision": 202,
+    "provision_seconds": 85,
+    "models": [
+      "FLUX.2 Klein 4B",
+      "Stable Diffusion XL Base 1.0"
+    ],
+    "final_state": "TERMINATED",
+    "open_usage_usd": 0,
+    "internal_credit_delta_usd": 0.05845083,
+    "logout": true,
+    "action_counts": {
+      "click": 86,
+      "import": 1,
+      "wait": 69,
+      "confirmImport": 1,
+      "screen": 42,
+      "download": 29,
+      "field": 15,
+      "pick": 20,
+      "details": 6,
+      "submit": 5,
+      "jobs": 19,
+      "status": 16,
+      "job": 18,
+      "upload": 1,
+      "tick": 2
+    },
+    "verified_cross_rig_export": true,
+    "verified_projects": {
+      "caribbean": [
+        {
+          "seconds": 26.47075891494751,
+          "equivalent_usd": 0.00198531,
+          "width": 2048,
+          "height": 2048,
+          "operation": "generate"
+        },
+        {
+          "seconds": 28.926961421966553,
+          "equivalent_usd": 0.00216952,
+          "width": 8192,
+          "height": 8192,
+          "operation": "enhance"
+        },
+        {
+          "seconds": 14.416208982467651,
+          "equivalent_usd": 0.00108122,
+          "width": 4096,
+          "height": 4096,
+          "operation": "enhance"
+        }
+      ],
+      "alpine": [
+        {
+          "seconds": 16.371077060699463,
+          "equivalent_usd": 0.00122783,
+          "width": 2048,
+          "height": 2048,
+          "operation": "generate"
+        },
+        {
+          "seconds": 29.516754627227783,
+          "equivalent_usd": 0.00221376,
+          "width": 8192,
+          "height": 8192,
+          "operation": "enhance"
+        },
+        {
+          "seconds": 14.325129985809326,
+          "equivalent_usd": 0.00107438,
+          "width": 4096,
+          "height": 4096,
+          "operation": "enhance"
+        }
+      ],
+      "portrait": [
+        {
+          "seconds": 16.08379888534546,
+          "equivalent_usd": 0.00120628,
+          "width": 2048,
+          "height": 2048,
+          "operation": "generate"
+        },
+        {
+          "seconds": 26.53544282913208,
+          "equivalent_usd": 0.00199016,
+          "width": 8192,
+          "height": 8192,
+          "operation": "enhance"
+        },
+        {
+          "seconds": 13.992017269134521,
+          "equivalent_usd": 0.0010494,
+          "width": 4096,
+          "height": 4096,
+          "operation": "enhance"
+        }
+      ],
+      "villa": [
+        {
+          "seconds": 16.162050485610962,
+          "equivalent_usd": 0.00121215,
+          "width": 2048,
+          "height": 2048,
+          "operation": "generate"
+        },
+        {
+          "seconds": 28.138106107711792,
+          "equivalent_usd": 0.00211036,
+          "width": 8192,
+          "height": 8192,
+          "operation": "enhance"
+        },
+        {
+          "seconds": 14.10826325416565,
+          "equivalent_usd": 0.00105812,
+          "width": 4096,
+          "height": 4096,
+          "operation": "enhance"
+        }
+      ],
+      "perfume": [
+        {
+          "seconds": 25.584392070770264,
+          "equivalent_usd": 0.00191883,
+          "width": 8192,
+          "height": 8192,
+          "operation": "enhance"
+        },
+        {
+          "seconds": 9.35874080657959,
+          "equivalent_usd": 0.00070191,
+          "width": 4096,
+          "height": 4096,
+          "operation": "enhance"
+        }
+      ],
+      "lucerne": [
+        {
+          "seconds": 20.58477807044983,
+          "equivalent_usd": 0.00154386,
+          "width": 8192,
+          "height": 6200,
+          "operation": "enhance"
+        },
+        {
+          "seconds": 7.603980779647827,
+          "equivalent_usd": 0.0005703,
+          "width": 4096,
+          "height": 3100,
+          "operation": "enhance"
+        }
+      ]
+    }
+  },
+  "film1": {
+    "gpu": "4090",
+    "rate": 0.35,
+    "launches": 1,
+    "files": [],
+    "unexpected": [],
+    "production": true,
+    "reference_sha256": "74ae33c84314d79c5a36990e9b44a7e3dc1018129fba0894052a16f0d4928ad9",
+    "signed": true,
+    "decision": 202,
+    "provision_seconds": 98,
+    "failed_stage": "open video",
+    "final_state": "TERMINATED",
+    "open_usage_usd": 0,
+    "internal_credit_delta_usd": 0.01126163,
+    "logout": true,
+    "action_counts": {}
+  },
+  "film2": {
+    "gpu": "4090",
+    "rate": 0.35,
+    "launches": 1,
+    "files": [
+      {
+        "name": "caribbean.mp4",
+        "bytes": 295268,
+        "sha256": "1fbd057e38124a43e882ca4a6328bf3b9c8f15ef13a8601b076b1ef190e899a0"
+      }
+    ],
+    "unexpected": [],
+    "production": true,
+    "reference_sha256": "74ae33c84314d79c5a36990e9b44a7e3dc1018129fba0894052a16f0d4928ad9",
+    "signed": true,
+    "decision": 202,
+    "provision_seconds": 83,
+    "editor": "simple",
+    "first_frame_verified": true,
+    "clip": {
+      "width": 832,
+      "height": 480,
+      "frames": 49,
+      "fit": "crop",
+      "prompt": "A steady camera on a tranquil Caribbean beach. Small wavelets ripple onto the sand. The palm fronds sway lightly. A white sailboat drifts gently in the distance. Natural sunlight and realistic motion."
+    },
+    "video_seconds": 38.907,
+    "final_state": "TERMINATED",
+    "open_usage_usd": 0,
+    "internal_credit_delta_usd": 0.00687737,
+    "logout": true,
+    "action_counts": {},
+    "decode": {
+      "codec": "h264",
+      "rate": "24",
+      "width": 480,
+      "height": 480,
+      "frames": 49,
+      "seconds": 2.0416666666666665,
+      "distinct_y_planes": 49,
+      "audio": 0
+    }
+  }
+}

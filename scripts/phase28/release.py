@@ -72,6 +72,24 @@ def check_pages():
         raise RuntimeError("SDXL license is unavailable")
 
 
+def validate_scope(revision,action,devices,features,current):
+    if action=="founder":
+        # The four 2048 production scenes and the 1536 portrait, landscape
+        # and square trials apply only to this build's Rig 3 Klein workflow.
+        if revision!="92998605ad4c":
+            raise RuntimeError("Review the installed Image Studio build before promotion")
+        requested={"NVIDIA GeForce RTX "+d.replace("s"," SUPER") for d in devices}
+        if not requested.issubset(current["devices"]) or not set(features).issubset(
+                set(current["features"]) & {"inpaint","enhance","large","photo"}):
+            raise RuntimeError("Promotion exceeds the reviewed QA scope")
+    if "large" in features and "5080" not in devices:
+        raise RuntimeError("Large native canvases require the qualified 5080 profile")
+    if "ultra" in features and (action=="founder" or "photo" not in features):
+        raise RuntimeError("8K is restricted to the reviewed QA workflow")
+    if "photo" in features and ("5080" not in devices or "enhance" not in features):
+        raise RuntimeError("The new enhancement runtime requires its own qualified host")
+
+
 def run(revision,action,devices,features):
     if (ROOT/"revision").read_text()[:12]!=revision:
         raise RuntimeError("Source revision changed")
@@ -96,12 +114,7 @@ def run(revision,action,devices,features):
     if (current.get("release")!=IMAGE_RELEASE or set(current.get("temporary",[]))!=set(qa_policy()["allow_account_ids"])
             or set(current.get("allow_account_ids",[]))!=set(current["temporary"])):
         raise RuntimeError("Unexpected policy change")
-    if "large" in features and ("5080" not in devices or action=="founder"):
-        raise RuntimeError("Large native canvases are restricted to hardware QA")
-    if "ultra" in features and (action=="founder" or "photo" not in features):
-        raise RuntimeError("8K is restricted to the reviewed QA workflow")
-    if "photo" in features and ("5080" not in devices or "enhance" not in features):
-        raise RuntimeError("The new enhancement runtime requires its own qualified host")
+    validate_scope(revision,action,devices,features,current)
     if (settings.get("creator_portability") or {}).get("enabled") is not True:
         raise RuntimeError("Portable project gate closed")
     scope=grant("deploy" if initial else action,devices,features)

@@ -203,13 +203,45 @@ async function videoAcceptance(){
   await expect(action).toBeEnabled({timeout:60000});
   [studio]=await Promise.all([context.waitForEvent("page"),action.click()]);
   studio.setDefaultTimeout(45000);
-  await studio.locator("#comfy-form:visible,.cut-nav:visible").first().waitFor({timeout:80000});
+  await studio.locator("#comfy-form:visible,.cut-nav:visible,#creator-simple:visible").first().waitFor({timeout:80000});
   assert.equal(new URL(studio.url()).origin,"https://jupyter.coresome.eu");
   await studio.screenshot({path:safe("video-open.png")});
-  report.editor=await studio.locator(".cut-nav").isVisible()?"timeline":"guided";
+  report.editor=await studio.locator(".cut-nav").isVisible()?"timeline":
+    await studio.locator("#creator-simple").isVisible()?"simple":"guided";
   const prompt="A steady camera on a tranquil Caribbean beach. Small wavelets ripple onto the sand. The palm fronds sway lightly. A white sailboat drifts gently in the distance. Natural sunlight and realistic motion.";
   let link;
-  if(report.editor==="timeline"){
+  if(report.editor==="simple"){
+    receipt("upload Creator Studio first frame");
+    const form=studio.locator("#creator-simple");
+    const square=form.locator(".creator-aspects button").filter({hasText:"1:1"});
+    if(await square.isVisible())await square.click();
+    const [imported]=await Promise.all([
+      studio.waitForResponse(r=>r.request().method()==="POST"&&new URL(r.url()).pathname.endsWith("/creator/references/import")),
+      form.locator('#creator-simple-reference input[type="file"]').setInputFiles(reference)
+    ]);
+    assert(imported.ok());
+    const ref=await imported.json();
+    assert.equal(ref.width,1024);assert.equal(ref.height,1024);
+    await expect(form.locator("figcaption")).toContainText("1024 × 1024");
+    await form.locator("#creator-prompt").fill(prompt);
+    await studio.screenshot({path:safe("video-reference.png")});
+    receipt("generate Creator Studio clip");
+    const started=Date.now();
+    const [job]=await Promise.all([
+      studio.waitForResponse(r=>r.request().method()==="POST"&&new URL(r.url()).pathname.endsWith("/creator/jobs")),
+      form.locator("#creator-generate").click()
+    ]);
+    const submitted=job.request().postDataJSON();
+    assert(job.ok()&&ref.id&&submitted.reference===ref.id);
+    report.first_frame_verified=true;
+    report.clip={width:submitted.width,height:submitted.height,frames:submitted.length,fit:submitted.fit,prompt};
+    link=studio.locator("#creator-preview-actions").getByRole("link",{name:"Download MP4",exact:true});
+    try{await link.waitFor({timeout:480000})}catch(e){await studio.screenshot({path:safe("video-decision.png")});throw e}
+    report.video_seconds=(Date.now()-started)/1000;
+    await studio.screenshot({path:safe("video-result.png")});
+    const frame=studio.locator('#creator-preview-actions a[download="last-frame.png"]');
+    if(await frame.isVisible())await capture("video-last-frame.png",()=>frame.click());
+  }else if(report.editor==="timeline"){
     const room=studio.locator(".cut"),nav=room.locator(".cut-nav");
     const go=name=>nav.getByRole("button",{name,exact:true}).click();
     await go("Generate");

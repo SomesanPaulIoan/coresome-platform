@@ -62,6 +62,24 @@ class CapabilityTests(unittest.TestCase):
         spec["model_cache_mounts"][1]["revision"] = "drift"
         self.assertFalse(caps.runtime_config("rig1",spec))
 
+    def test_promotion_cannot_expand_the_production_trials(self):
+        from scripts.phase28.release import validate_scope
+        current=dict(devices=["NVIDIA GeForce RTX 5080","NVIDIA GeForce RTX 4080"],
+                     features=["enhance","photo","large","ultra","remove","expand"])
+        def verify(devices, features, revision="92998605ad4c"):
+            validate_scope(revision,"founder",devices,features,current)
+        verify(["4080","5080"],["enhance","photo","large"])
+        for devices, features in [
+                (["4080"],["large"]), (["5080"],["photo"]), (["5080"],["inpaint"]),
+                (["4080s"],["enhance"]), (["5080"],["enhance","photo","ultra"]),
+                (["5080"],["remove"]), (["5080"],["expand"])]:
+            with self.subTest(devices=devices,features=features), self.assertRaises(RuntimeError):
+                verify(devices,features)
+        with self.assertRaises(RuntimeError):
+            verify(["5080"],["large"],"other-build")
+        self.config["image_studio"]["features"]=current["features"][:3]
+        self.assertEqual(self.grant()["image_features"],["enhance"])
+
 
 class ImageWorkspaceTests(unittest.TestCase):
     def setUp(self):

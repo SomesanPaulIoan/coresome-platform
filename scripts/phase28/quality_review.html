@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Image Studio · Detail review</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(1650px,96%);color:#eaf0f6;background:#131518;font:15px/1.48 system-ui}
+header,footer,nav,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:18px 0;justify-content:space-between}strong{font-size:19px}
+small,p,footer{color:#afb6c1}nav{padding:14px 0;border-block:1px solid #33383d}
+button{color:inherit;font:inherit;background:#262a30;border:1px solid #424852;padding:9px 14px;border-radius:7px;cursor:pointer}
+button[aria-pressed=true]{background:#e8effb;color:#111419}button:hover{border-color:white}
+main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:30px;padding:20px 0}
+#proof{width:100%;height:auto}h1{font-size:22px;line-height:1.2;margin:8px 0 16px}
+a{color:#94c5ff;text-underline-offset:4px}aside a{display:block;margin:10px 0}
+#cost{font-size:14px;font-variant-numeric:tabular-nums}#cost div{border-top:1px solid #33383d;padding:8px 0}
+footer{padding:20px 0;border-top:1px solid #33383d}
+@media(max-width:850px){main{grid-template-columns:1fr;gap:12px}nav{gap:6px}button{font-size:13px;padding:8px}article{overflow:auto}#proof{min-width:850px}}
+</style>
+<header><strong>Coresome　/　Image Studio</strong><small>PRIVATE QUALITY REVIEW　·　RTX 5080　·　30 DEC 2026</small></header>
+<nav aria-label="Select project"></nav>
+<main><aside><h1></h1><p id="method"></p><div id="cost"></div><div id="links"></div>
+<p>Processing equivalents use the signed $0.27/hour rate. Billing covers the complete Ready interval. The 8K trials remain private.</p></aside>
+<article><div class="tools"><a id="sheet">Open detail sheet at original scale</a><small>All crops cover the same field of view within each row.</small></div>
+<img id="proof" alt="Matching native, enhanced and browser-resized crops"></article></main>
+<footer><a href="workspace-0.webm">Authenticated workspace recording</a><a href="hardware.png">Hardware</a>
+<span>Editable projects are bound to the QA owner. The PNG files can be viewed separately.</span></footer>
+<script>
+const data=/*DATA*/{},one=q=>document.querySelector(q);
+function show(k){
+ const {title,jobs}=data[k],original=["perfume","lucerne"].includes(k);
+ one("h1").textContent=title;
+ one("#method").textContent=(original?(k==="lucerne"?"1024 × 775 archival photochrom, Library of Congress LC-DIG-ppmsc-07206. Mild noise correction.":"1024 × 1024 layered campaign from the signed project."):"Native 2048 × 2048 generation using FLUX.2 Klein 4B.")+" Coresome Detail at 45% strength. Inspect for artifacts before use.";
+ one("#proof").src=one("#sheet").href="Crops/"+k+".png";
+ one("#cost").replaceChildren();one("#links").replaceChildren();
+ for(const j of jobs){
+   const d=document.createElement("div");
+   d.textContent=j.width+" × "+j.height+" · "+j.seconds.toFixed(2)+" s · $"+j.equivalent_usd.toFixed(5);
+   one("#cost").append(d)
+ }
+ for(const [text,name] of [["Source PNG",original?"-before.png":"-2048.png"],["4K neural PNG","-4k.png"],["8K neural PNG","-8k.png"],["Project","-high.csproject"],["Provenance",".json"],["Studio comparison","-8k-fit.png"]]){
+   const a=document.createElement("a");a.href=k+name;a.textContent=text;one("#links").append(a)
+ }
+ for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-pressed",b.dataset.key===k);
+}
+for(const [k,{title}] of Object.entries(data)){
+ const b=document.createElement("button");b.textContent=title;b.dataset.key=k;b.onclick=()=>show(k);one("nav").append(b);
+}
+show(Object.keys(data)[0])
+</script></html>
