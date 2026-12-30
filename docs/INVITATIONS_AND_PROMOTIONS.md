@@ -40,6 +40,19 @@ acknowledgement through the administration interface after MFA step-up.
 
 ## Early Access welcome offer
 
+Each new request sends the applicant a verification link. Confirming it
+queues one **New verified Founding Beta request** email from the commercial
+contact mailbox. The pinned owner can select **Reply** to write to the
+verified applicant, or open **Review requests** to manage access. A personal
+reply has no effect on approval, invitations or credit.
+
+The founder notifications master switch must be enabled and the configured
+recipient must match the verified, approved, MFA-enrolled owner. The service
+rechecks this at delivery. The outbox resolves the applicant's name and
+reply address only when sending. It omits free text, authentication links
+and internal notes. Withdrawal cancels pending owner mail. An email already
+delivered to the owner's mailbox cannot be recalled by deleting the request.
+
 1. In **Invitations & promotions → Settings**, set the approved lifetime
    **Face-value limit (USD)**. The cap covers all prior grants at original value,
    including spent, expired and reversed credit. Set the optional invitation and

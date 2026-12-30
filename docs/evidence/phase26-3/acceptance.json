@@ -1,0 +1,110 @@
+{
+  "revision": "3e5eb3b73ca3",
+  "backend": {
+    "passed": 800,
+    "seconds": 104.352,
+    "skipped": 0,
+    "postgresql": 18
+  },
+  "isolated_browser": {
+    "smtp": "in-memory capture",
+    "owner_mfa_session": true,
+    "owner_notification_count": 1,
+    "verified_reply_to": true,
+    "authenticated_customer_billing": true,
+    "paid_usd": 0,
+    "promotional_usd": 10,
+    "ledger_rows": 1,
+    "grant_units": 1000000000,
+    "retained_requests_after_deletion": 0,
+    "deployments": 0
+  },
+  "isolated": {
+    "homepage": {
+      "chrome": {
+        "layouts": 16,
+        "videos": 3
+      },
+      "firefox": {
+        "layouts": 6,
+        "videos": 3
+      },
+      "webkit": {
+        "layouts": 6,
+        "videos": 3
+      }
+    },
+    "routes": 0,
+    "page_layouts": 80,
+    "checks": [
+      "category filters and edited showreel",
+      "project provenance, sharing and playback",
+      "only name and email required, optional project",
+      "keyboard developer examples",
+      "unauthenticated owner actions denied, optional measurement off",
+      "muted single pass, pause/resume and poster return",
+      "mobile poster",
+      "save-data poster",
+      "reduced poster",
+      "offline poster",
+      "6 published projects, metadata, assets and sitemap"
+    ],
+    "package_examples": 2,
+    "cta_paths": [
+      "/apps",
+      "/apps/video",
+      "/apps/image",
+      "/apps/llm",
+      "/apps/training",
+      "/apps/development",
+      "/apps/audio",
+      "/pricing",
+      "/gpus",
+      "/gpu-cloud",
+      "/showcase/light-over-the-ridge"
+    ],
+    "share_pages": 6,
+    "axe_scans": 31,
+    "axe_violations": 0
+  },
+  "production_anonymous": {
+    "homepage": {
+      "chrome": {
+        "layouts": 16,
+        "videos": 3
+      }
+    },
+    "routes": 39,
+    "page_layouts": 80,
+    "checks": [
+      "category filters and edited showreel",
+      "project provenance, sharing and playback",
+      "only name and email required, optional project",
+      "keyboard developer examples",
+      "unauthenticated owner actions denied, optional measurement off",
+      "muted single pass, pause/resume and poster return",
+      "mobile poster",
+      "save-data poster",
+      "reduced poster",
+      "offline poster",
+      "6 published projects, metadata, assets and sitemap"
+    ],
+    "package_examples": 2,
+    "cta_paths": [
+      "/apps",
+      "/apps/video",
+      "/apps/image",
+      "/apps/llm",
+      "/apps/training",
+      "/apps/development",
+      "/apps/audio",
+      "/pricing",
+      "/gpus",
+      "/gpu-cloud",
+      "/showcase/light-over-the-ridge"
+    ],
+    "share_pages": 6,
+    "axe_scans": 31,
+    "axe_violations": 0
+  }
+}
