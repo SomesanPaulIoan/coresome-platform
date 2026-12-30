@@ -182,3 +182,23 @@ class EdgeContinuity(unittest.TestCase):
         self.assertEqual(result.crop((128,0,512,512)).tobytes(),original.crop((128,0,512,512)).tobytes())
         self.assertEqual(result.getpixel((0,193))[:3],(18,126,144))
         self.assertEqual(result.getpixel((127,193)),original.getpixel((128,193)))
+
+    def test_texture_tracks_selected_axis_without_copying_the_object(self):
+        import numpy as np
+        rng=np.random.default_rng(42)
+        image=np.zeros((180,240,3),dtype="uint8")
+        image[:]=np.array([60,135,190],dtype="uint8")
+        image[:90, :, 1]=202
+        image+=rng.integers(0,20,size=image.shape,dtype="uint8")
+        src=Image.fromarray(image).convert("RGBA")
+        src.paste("red",(94,55,145,124))
+        mask=Image.new("RGBA",src.size)
+        mask.paste("white",(90,52,149,128))
+        for mode in (None,Image.Transpose.TRANSPOSE):
+            a,b=(src,mask) if mode is None else (src.transpose(mode),mask.transpose(mode))
+            result=studio.repair_context(a,Image.new("RGBA",a.size,"teal"),b)
+            if mode is not None:
+                result=result.transpose(mode)
+            pixels=np.asarray(result)[60:80,98:140,0]
+            self.assertGreater(float(pixels.std()),3.)
+            self.assertLess(float(pixels.max()),105.)

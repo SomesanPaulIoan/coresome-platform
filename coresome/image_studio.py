@@ -287,23 +287,43 @@ def repair_context(original, generated, mask):
         a=left.mean(1,keepdims=True)
         z=right.mean(1,keepdims=True)
         mismatch=np.abs(a[start:end]-z[start:end]).mean()
-        span=hi-lo
-        # Bias only the low frequencies. Avoid copying a nearby object.
-        t=np.linspace(0,1,span,dtype=np.float32)[None,:,None]
-        fill=(1-t)*a[start:end]+t*z[start:end]
-        candidates.append((float(mismatch),np.moveaxis(fill,1,axis)))
+        candidates.append((float(mismatch),axis,lo,hi,start,end))
     if not candidates:
         return edge_match(original,generated,mask)
-    mismatch,fill=min(candidates,key=lambda pair:pair[0])
+    mismatch,axis,lo,hi,start,end=min(candidates)
     if mismatch>48:
         return edge_match(original,generated,mask)
+    field=np.moveaxis(source,axis,1)[start:end]
+    span=hi-lo
+    # Keep a pool from either side. Sample only unselected pixels in the
+    # same scanline, so fine grain follows the shoreline or shelf edge.
+    depth=min(lo,field.shape[1]-hi,max(12,min(96,span)))
+    left,right=field[:,lo-depth:lo],field[:,hi:hi+depth]
+    a,z=left[:,-min(20,depth):].mean(1,keepdims=True),right[:,:20].mean(1,keepdims=True)
+    t=np.linspace(0,1,span,dtype=np.float32)[None,:,None]
+    fill=(1-t)*a+t*z
+    # Reject structures and large lighting changes from the context strips.
+    # Preserve RMS energy during the crossfade rather than smearing it.
+    def grain(strip):
+        residual=strip-strip.mean(1,keepdims=True)
+        return np.clip(residual,-18,18)
+    k=np.arange(span)
+    u=grain(left)[:,(-k-1)%depth]
+    v=grain(right)[:,(span-k-1)%depth]
+    residual=((1-t)*u+t*v)/np.hypot(1-t,t)
+    residual=np.moveaxis(residual,1,axis)
+    fill=np.moveaxis(fill,1,axis)
     patch=generated.crop(bounds).convert("RGB")
     signal=np.asarray(patch,dtype=np.float32)
     low=np.asarray(patch.filter(ImageFilter.GaussianBlur(4)),dtype=np.float32)
     # On a smooth background strong decoder bias reads as a colored stamp.
     # Keep neural texture and a bounded share of the predicted shading.
     accent=np.clip(low-fill,-22,22)*min(.55,.055+mismatch/100)
-    output=fill+accent+np.clip(signal-low,-36,36)
+    detail=np.clip(signal-low,-36,36)
+    def energy(x):
+        return float(np.abs(np.diff(x,axis=axis)).mean()) if span>1 else 0
+    blend=np.clip(1.-energy(detail)/(.1+energy(residual)),0,.98)
+    output=fill+accent+detail+blend*residual
     corrected=generated.copy()
     corrected.paste(Image.fromarray(np.rint(output).clip(0,255).astype("uint8")),bounds)
     return corrected
@@ -350,7 +370,6 @@ def finish_mask(source, generated, mask, area=None, *, remove=False):
         if remove:
             patch=repair_context(source.crop(area),patch,mask.crop(area))
         result.paste(patch, (x,y))
-        prior = source
         radius = 3
     else:
         return extension_blend(source,generated,mask)

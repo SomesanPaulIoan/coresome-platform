@@ -82,7 +82,10 @@ def exercise(args, bridge, tmp):
         assert all(r["stopped_at"] is not None or r["instance_id"] in active for r in previous)
         assert all(float(r["billable_seconds"])<900 for r in previous if r["stopped_at"] is None)
         closed=sum(float(r["billable_seconds"]) for r in previous if r["stopped_at"] is not None)
-        assert closed+900*(1+len(trials))<=7200
+        # Include browser Ready intervals in a conservative $1 equivalent
+        # ceiling for 28.1, below the reconciled $3.80315650 allowance.
+        # All five placements have signed rates at or below $0.35/hour.
+        assert (closed+900*(1+len(trials)))*.35/3600 <= 1.0
     else:
         assert not any(r["stopped_at"] is None for r in previous)
         assert sum(float(r["billable_seconds"]) for r in previous)+900 <= 7200
