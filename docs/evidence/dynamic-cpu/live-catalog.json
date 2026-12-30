@@ -1,0 +1,165 @@
+{
+  "checked_at": "2026-12-30T13:49:40Z",
+  "available": 20,
+  "qualified": 20,
+  "offers": [
+    {
+      "model": "NVIDIA GeForce RTX 5080",
+      "location": "Bistrița, Romania",
+      "gpus": 6,
+      "full": {
+        "cpu": 42,
+        "ram_gib": 96,
+        "ssd_gib": 1056,
+        "hourly": 1.62,
+        "minimum": 12,
+        "maximum": 43
+      },
+      "single": {
+        "cpu": 7,
+        "ram_gib": 16,
+        "ssd_gib": 176,
+        "hourly": 0.27,
+        "minimum": 2,
+        "maximum": 33
+      },
+      "variants": {
+        "4": 0.27,
+        "6": 0.27,
+        "8": 0.27,
+        "12": 0.27
+      },
+      "applications": [
+        {
+          "template": "comfyui-image",
+          "cpu": 7,
+          "ram_gib": 16,
+          "ssd_gib": 176,
+          "hourly": 0.27,
+          "minimum": 7,
+          "maximum": 33
+        }
+      ],
+      "model_configurations_available": 11
+    },
+    {
+      "model": "NVIDIA GeForce RTX 4090",
+      "location": "Bistrița, Romania",
+      "gpus": 5,
+      "full": {
+        "cpu": 40,
+        "ram_gib": 100,
+        "ssd_gib": 580,
+        "hourly": 1.75,
+        "minimum": 10,
+        "maximum": 42
+      },
+      "single": {
+        "cpu": 8,
+        "ram_gib": 20,
+        "ssd_gib": 116,
+        "hourly": 0.35,
+        "minimum": 2,
+        "maximum": 34
+      },
+      "variants": {
+        "4": 0.35,
+        "6": 0.35,
+        "8": 0.35,
+        "12": 0.35
+      },
+      "applications": [
+        {
+          "template": "comfyui-video",
+          "cpu": 8,
+          "ram_gib": 20,
+          "ssd_gib": 116,
+          "hourly": 0.35,
+          "minimum": 8,
+          "maximum": 34
+        }
+      ],
+      "model_configurations_available": 9
+    },
+    {
+      "model": "NVIDIA GeForce RTX 5080",
+      "location": "Năsăud, Romania",
+      "gpus": 5,
+      "full": {
+        "cpu": 40,
+        "ram_gib": 80,
+        "ssd_gib": 1105,
+        "hourly": 1.35,
+        "minimum": 10,
+        "maximum": 43
+      },
+      "single": {
+        "cpu": 8,
+        "ram_gib": 16,
+        "ssd_gib": 221,
+        "hourly": 0.27,
+        "minimum": 2,
+        "maximum": 35
+      },
+      "variants": {
+        "4": 0.27,
+        "6": 0.27,
+        "8": 0.27,
+        "12": 0.27
+      },
+      "applications": [
+        {
+          "template": "comfyui-image",
+          "cpu": 32,
+          "ram_gib": 64,
+          "ssd_gib": 884,
+          "hourly": 1.08,
+          "minimum": 32,
+          "maximum": 41
+        }
+      ],
+      "model_configurations_available": 10
+    },
+    {
+      "model": "RTX 4080 Series",
+      "location": "Bistrița, Romania",
+      "gpus": 4,
+      "full": {
+        "cpu": 28,
+        "ram_gib": 64,
+        "ssd_gib": 980,
+        "hourly": 0.78,
+        "minimum": 8,
+        "maximum": 31
+      },
+      "single": {
+        "cpu": 7,
+        "ram_gib": 16,
+        "ssd_gib": 245,
+        "hourly": 0.18,
+        "minimum": 2,
+        "maximum": 25
+      },
+      "variants": {
+        "4": 0.18,
+        "6": 0.18,
+        "8": 0.18,
+        "12": 0.18
+      },
+      "applications": [
+        {
+          "template": "comfyui-image",
+          "cpu": 7,
+          "ram_gib": 16,
+          "ssd_gib": 245,
+          "hourly": 0.18,
+          "minimum": 7,
+          "maximum": 25
+        }
+      ],
+      "model_configurations_available": 13
+    }
+  ],
+  "finished_at": "2026-12-30T13:50:27Z",
+  "confirmed_available": 20
+}

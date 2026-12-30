@@ -1,0 +1,237 @@
+{
+  "at": "2026-12-30T13:49:49Z",
+  "rigs": {
+    "rig1": {
+      "installed": 4,
+      "healthy": 4,
+      "qualified": 4,
+      "rented": 0,
+      "threads": 36,
+      "reserved_cpu": 0,
+      "allocatable_cpu": 31,
+      "pressure": {
+        "cpu_some": 0.01,
+        "io_full": 1.54,
+        "iowait": 0.0,
+        "memory_full": 0.0,
+        "state": "ready",
+        "utilization": 1.15,
+        "window_s": 65.0
+      },
+      "restrictions": [],
+      "configurations": [
+        {
+          "count": 1,
+          "minimum": 2,
+          "balanced": 7,
+          "maximum": 25
+        },
+        {
+          "count": 2,
+          "minimum": 4,
+          "balanced": 14,
+          "maximum": 27
+        },
+        {
+          "count": 3,
+          "minimum": 6,
+          "balanced": 21,
+          "maximum": 29
+        },
+        {
+          "count": 4,
+          "minimum": 8,
+          "balanced": 28,
+          "maximum": 31
+        }
+      ],
+      "available": 4,
+      "free_ram_mib": 115764,
+      "ssd_gib_per_gpu": 245,
+      "measured_load_1m": 1.3349609375,
+      "agent": "0.4.67-cpu-rig1",
+      "mining": 4,
+      "blocked": 0
+    },
+    "rig2": {
+      "installed": 5,
+      "healthy": 5,
+      "qualified": 5,
+      "rented": 0,
+      "threads": 48,
+      "reserved_cpu": 0,
+      "allocatable_cpu": 42,
+      "pressure": {
+        "cpu_some": 5.65,
+        "io_full": 0.69,
+        "iowait": 0.0,
+        "memory_full": 0.0,
+        "state": "ready",
+        "utilization": 3.05,
+        "window_s": 60.0
+      },
+      "restrictions": [],
+      "configurations": [
+        {
+          "count": 1,
+          "minimum": 2,
+          "balanced": 8,
+          "maximum": 34
+        },
+        {
+          "count": 2,
+          "minimum": 4,
+          "balanced": 16,
+          "maximum": 36
+        },
+        {
+          "count": 3,
+          "minimum": 6,
+          "balanced": 24,
+          "maximum": 38
+        },
+        {
+          "count": 4,
+          "minimum": 8,
+          "balanced": 32,
+          "maximum": 40
+        },
+        {
+          "count": 5,
+          "minimum": 10,
+          "balanced": 40,
+          "maximum": 42
+        }
+      ],
+      "available": 5,
+      "free_ram_mib": 111544,
+      "ssd_gib_per_gpu": 116,
+      "measured_load_1m": 3.1513671875,
+      "agent": "0.4.67-cpu-rig2",
+      "mining": 5,
+      "blocked": 0
+    },
+    "rig3": {
+      "installed": 6,
+      "healthy": 6,
+      "qualified": 6,
+      "rented": 0,
+      "threads": 48,
+      "reserved_cpu": 0,
+      "allocatable_cpu": 43,
+      "pressure": {
+        "cpu_some": 0.0,
+        "io_full": 0.18,
+        "iowait": 0.01,
+        "memory_full": 0.0,
+        "state": "ready",
+        "utilization": 1.11,
+        "window_s": 60.0
+      },
+      "restrictions": [],
+      "configurations": [
+        {
+          "count": 1,
+          "minimum": 2,
+          "balanced": 7,
+          "maximum": 33
+        },
+        {
+          "count": 2,
+          "minimum": 4,
+          "balanced": 14,
+          "maximum": 35
+        },
+        {
+          "count": 3,
+          "minimum": 6,
+          "balanced": 21,
+          "maximum": 37
+        },
+        {
+          "count": 4,
+          "minimum": 8,
+          "balanced": 28,
+          "maximum": 39
+        },
+        {
+          "count": 5,
+          "minimum": 10,
+          "balanced": 35,
+          "maximum": 41
+        },
+        {
+          "count": 6,
+          "minimum": 12,
+          "balanced": 42,
+          "maximum": 43
+        }
+      ],
+      "available": 6,
+      "free_ram_mib": 112706,
+      "ssd_gib_per_gpu": 176,
+      "measured_load_1m": 0.283203125,
+      "agent": "0.4.67-cpu-rig3",
+      "mining": 6,
+      "blocked": 0
+    },
+    "rig4": {
+      "installed": 5,
+      "healthy": 5,
+      "qualified": 5,
+      "rented": 0,
+      "threads": 48,
+      "reserved_cpu": 0,
+      "allocatable_cpu": 43,
+      "pressure": {
+        "cpu_some": 0.0,
+        "io_full": 0.0,
+        "iowait": 0.0,
+        "memory_full": 0.0,
+        "state": "ready",
+        "utilization": 0.87,
+        "window_s": 60.0
+      },
+      "restrictions": [],
+      "configurations": [
+        {
+          "count": 1,
+          "minimum": 2,
+          "balanced": 8,
+          "maximum": 35
+        },
+        {
+          "count": 2,
+          "minimum": 4,
+          "balanced": 16,
+          "maximum": 37
+        },
+        {
+          "count": 3,
+          "minimum": 6,
+          "balanced": 24,
+          "maximum": 39
+        },
+        {
+          "count": 4,
+          "minimum": 8,
+          "balanced": 32,
+          "maximum": 41
+        },
+        {
+          "count": 5,
+          "minimum": 10,
+          "balanced": 40,
+          "maximum": 43
+        }
+      ],
+      "available": 5,
+      "free_ram_mib": 113097,
+      "ssd_gib_per_gpu": 221,
+      "measured_load_1m": 0.3427734375,
+      "agent": "0.4.67-cpu-rig4",
+      "mining": 5,
+      "blocked": 0
+    }
+  }
+}

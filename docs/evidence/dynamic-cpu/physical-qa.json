@@ -1,0 +1,175 @@
+{
+  "runs": [
+    {
+      "host": "rig1",
+      "observations": [],
+      "restored_gpus": 4,
+      "template": "ubuntu-cuda",
+      "released_instances": 2,
+      "interrupted_test": "Workspace telemetry temporarily unavailable during provisioning. Both reserved instances released before READY."
+    },
+    {
+      "host": "rig1",
+      "observations": [
+        {
+          "cpu": 4.0,
+          "ram": 17179869184,
+          "correct_predictions": 65536,
+          "retained": false,
+          "exact_uuid_set": true,
+          "gpus": 1,
+          "ssd_gib": 245
+        },
+        {
+          "cpu": 6.0,
+          "ram": 17179869184,
+          "correct_predictions": 65536,
+          "retained": false,
+          "exact_uuid_set": true,
+          "gpus": 1,
+          "ssd_gib": 245
+        },
+        {
+          "cpu": 8.0,
+          "ram": 17179869184,
+          "correct_predictions": 65536,
+          "retained": false,
+          "exact_uuid_set": true,
+          "gpus": 1,
+          "ssd_gib": 246
+        },
+        {
+          "cpu": 12.0,
+          "ram": 17179869184,
+          "correct_predictions": 65536,
+          "retained": false,
+          "exact_uuid_set": true,
+          "gpus": 1,
+          "ssd_gib": 246
+        }
+      ],
+      "simultaneous_sessions": 4,
+      "untouched_miners": 0,
+      "unrelated_unchanged": true,
+      "reserved_vcpus": 30,
+      "remaining_vcpus": 1,
+      "restart": {
+        "cpu": 4.0,
+        "ram": 17179869184,
+        "correct_predictions": 65536,
+        "retained": true,
+        "exact_uuid_set": true,
+        "gpus": 1,
+        "ssd_gib": 245
+      },
+      "restored_gpus": 4,
+      "template": "ubuntu-cuda",
+      "released_instances": 4
+    },
+    {
+      "host": "rig2",
+      "observations": [
+        {
+          "cpu": 16.0,
+          "ram": 85899345920,
+          "correct_predictions": 262144,
+          "retained": false,
+          "exact_uuid_set": true,
+          "gpus": 4,
+          "ssd_gib": 576
+        }
+      ],
+      "simultaneous_sessions": 1,
+      "untouched_miners": 1,
+      "unrelated_unchanged": true,
+      "reserved_vcpus": 16,
+      "remaining_vcpus": 0,
+      "template": "ubuntu-cuda",
+      "released_instances": 1,
+      "restoration_check": "Initial check timed out under CPU stall pressure. Verified 5/5 independently and repeated with PyTorch on the corrected release."
+    },
+    {
+      "host": "rig2",
+      "template": "pytorch-cuda",
+      "observations": [
+        {
+          "cpu": 16.0,
+          "ram": 85899345920,
+          "correct_predictions": 262144,
+          "retained": false,
+          "held_out_accuracy": [
+            0.98047,
+            0.97754,
+            0.97461,
+            0.97656
+          ],
+          "exact_uuid_set": true,
+          "gpus": 4,
+          "ssd_gib": 464
+        }
+      ],
+      "simultaneous_sessions": 1,
+      "untouched_miners": 1,
+      "unrelated_unchanged": true,
+      "reserved_vcpus": 16,
+      "remaining_vcpus": 26,
+      "restored_gpus": 5,
+      "released_instances": 1
+    },
+    {
+      "host": "rig3",
+      "observations": [
+        {
+          "cpu": 4.0,
+          "ram": 17179869184,
+          "correct_predictions": 65536,
+          "retained": false,
+          "exact_uuid_set": true,
+          "gpus": 1,
+          "ssd_gib": 176
+        }
+      ],
+      "simultaneous_sessions": 1,
+      "untouched_miners": 5,
+      "unrelated_unchanged": true,
+      "reserved_vcpus": 4,
+      "remaining_vcpus": 39,
+      "restored_gpus": 6,
+      "template": "ubuntu-cuda",
+      "released_instances": 1
+    },
+    {
+      "host": "rig4",
+      "observations": [
+        {
+          "cpu": 4.0,
+          "ram": 17179869184,
+          "correct_predictions": 65536,
+          "retained": false,
+          "exact_uuid_set": true,
+          "gpus": 1,
+          "ssd_gib": 221
+        }
+      ],
+      "simultaneous_sessions": 1,
+      "untouched_miners": 4,
+      "unrelated_unchanged": true,
+      "reserved_vcpus": 4,
+      "remaining_vcpus": 39,
+      "restored_gpus": 5,
+      "template": "ubuntu-cuda",
+      "released_instances": 1
+    }
+  ],
+  "usage_check": [
+    "qa1 2 allocations 0 intervals 0 open [('TERMINATED', 'RELEASED'), ('TERMINATED', 'RELEASED')]",
+    "qa1mixed 4 allocations 5 intervals 0 open [('TERMINATED', 'RELEASED'), ('TERMINATED', 'RELEASED'), ('TERMINATED', 'RELEASED'), ('TERMINATED', 'RELEASED')]",
+    "qa2 1 allocations 1 intervals 0 open [('TERMINATED', 'RELEASED')]",
+    "qa2torch 1 allocations 1 intervals 0 open [('TERMINATED', 'RELEASED')]",
+    "qa3 1 allocations 1 intervals 0 open [('TERMINATED', 'RELEASED')]",
+    "qa4 1 allocations 1 intervals 0 open [('TERMINATED', 'RELEASED')]",
+    "2026-12-30T13:48:41Z {'allocations': 10, 'intervals': 9, 'open': 0} active GPUs 0"
+  ],
+  "active_instances": 0,
+  "gpu_claims": 0
+}

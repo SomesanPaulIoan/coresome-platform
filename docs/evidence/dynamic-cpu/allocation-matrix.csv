@@ -1,0 +1,5 @@
+Timestamp UTC,Rig,GPU family,Installed GPUs,Healthy GPUs,Qualified GPUs,Available GPUs,Rented GPUs,CPU threads,CPU utilization (%),Reserved vCPUs,Allocatable vCPUs,Balanced vCPUs per GPU,Minimum vCPUs for 1 CUDA GPU,Maximum vCPUs for 1 CUDA GPU,RAM GiB per GPU,Local SSD GiB per GPU,Full host quote vCPUs,Full host RAM GiB,Full host SSD GiB,Full host USD per hour
+2026-12-30T13:49:49Z,rig1,RTX 4080 Series,4,4,4,4,0,36,1.15,0,31,7,2,25,16,245,28,64,980,0.78
+2026-12-30T13:49:49Z,rig2,NVIDIA GeForce RTX 4090,5,5,5,5,0,48,3.05,0,42,8,2,34,20,116,40,100,580,1.75
+2026-12-30T13:49:49Z,rig3,NVIDIA GeForce RTX 5080,6,6,6,6,0,48,1.11,0,43,7,2,33,16,176,42,96,1056,1.62
+2026-12-30T13:49:49Z,rig4,NVIDIA GeForce RTX 5080,5,5,5,5,0,48,0.87,0,43,8,2,35,16,221,40,80,1105,1.35

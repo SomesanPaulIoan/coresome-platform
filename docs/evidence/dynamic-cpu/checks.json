@@ -1,0 +1,163 @@
+{
+  "agents": {
+    "rig1": {
+      "release": "0.4.67-cpu-rig1",
+      "activated": true,
+      "agent_online": true,
+      "uninterrupted_miners": 4,
+      "power_limits_unchanged": true
+    },
+    "rig2": {
+      "release": "0.4.67-cpu-rig2",
+      "activated": true,
+      "agent_online": true,
+      "uninterrupted_miners": 5,
+      "power_limits_unchanged": true
+    },
+    "rig3": {
+      "release": "0.4.67-cpu-rig3",
+      "activated": true,
+      "agent_online": true,
+      "uninterrupted_miners": 6,
+      "power_limits_unchanged": true
+    },
+    "rig4": {
+      "release": "0.4.67-cpu-rig4",
+      "activated": true,
+      "agent_online": true,
+      "uninterrupted_miners": 5,
+      "power_limits_unchanged": true
+    }
+  },
+  "services": {
+    "controller-release": {
+      "services": 9,
+      "previous": "thermal-7654c90f88fe",
+      "before": {
+        "hosts": 4,
+        "gpus": 20,
+        "mining": 20,
+        "claims": 0,
+        "active": 0
+      },
+      "activated": true,
+      "release": "cpu-982d8d838a94",
+      "after": {
+        "hosts": 4,
+        "gpus": 20,
+        "mining": 20,
+        "claims": 0,
+        "active": 0
+      },
+      "financial_records_unchanged": true
+    },
+    "commercial-release": {
+      "services": 9,
+      "previous": "refinement-web-638323b503e9",
+      "before": {
+        "hosts": 4,
+        "gpus": 20,
+        "mining": 20,
+        "claims": 0,
+        "active": 0
+      },
+      "activated": true,
+      "public": {
+        "pages": 5,
+        "projects": 6,
+        "assets": 8,
+        "protected_sites": 2,
+        "admin_denied": true
+      },
+      "release": "cpu-982d8d838a94",
+      "after": {
+        "hosts": 4,
+        "gpus": 20,
+        "mining": 20,
+        "claims": 0,
+        "active": 0
+      },
+      "financial_records_unchanged": true
+    },
+    "controller2": {
+      "services": 9,
+      "previous": "cpu-982d8d838a94",
+      "before": {
+        "hosts": 4,
+        "gpus": 20,
+        "mining": 20,
+        "claims": 0,
+        "active": 0
+      },
+      "activated": true,
+      "release": "cpu-ca5b08d3f888",
+      "after": {
+        "hosts": 4,
+        "gpus": 20,
+        "mining": 20,
+        "claims": 0,
+        "active": 0
+      },
+      "financial_records_unchanged": true
+    },
+    "commercial2": {
+      "services": 9,
+      "previous": "refinement-web-74f6593cc296",
+      "before": {
+        "hosts": 4,
+        "gpus": 20,
+        "mining": 20,
+        "claims": 0,
+        "active": 0
+      },
+      "activated": true,
+      "public": {
+        "pages": 5,
+        "projects": 6,
+        "assets": 8,
+        "protected_sites": 2,
+        "admin_denied": true
+      },
+      "release": "cpu-ca5b08d3f888",
+      "after": {
+        "hosts": 4,
+        "gpus": 20,
+        "mining": 20,
+        "claims": 0,
+        "active": 0
+      },
+      "financial_records_unchanged": true
+    }
+  },
+  "backend_tests": 812,
+  "browser_fixture_checks": {
+    "hardware_and_price_filters_match_the_same_configuration": true,
+    "model_catalog_opens_exact_configuration": true,
+    "fixed_and_arbitrary_count_controls": true,
+    "resource_summary_fits": true,
+    "dynamic_cpu_selection": true,
+    "three_step_deployment_and_automatic_name": true,
+    "sse_automatic_reconnect": true,
+    "sse_event_driven_ready": true,
+    "navigation_cleanup": true,
+    "no_page_errors": true,
+    "polling_fallback_transitional": true,
+    "polling_fallback_stable": true
+  },
+  "ops_browser_check": "ADMIN_NAVIGATION_LOCAL_OK operations=true support=true history=true same_tab=true unauthorized=true cache_desktop_mobile=true",
+  "static": {
+    "previous": "cpu-ca5b08d3f888",
+    "services": 9,
+    "work": {
+      "gpu_claims": 0,
+      "active_instances": 0
+    },
+    "release": "refinement-web-0b8cbd54f865",
+    "rollback_release": "cpu-ca5b08d3f888",
+    "sites_and_financial_state_preserved": true,
+    "service_restarts": [],
+    "published_gallery_unchanged": true,
+    "gateway_idle_at_start": true,
+    "public_checks_passed": 21
+  }
+}
