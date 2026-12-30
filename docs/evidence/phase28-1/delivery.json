@@ -1,0 +1,58 @@
+{
+  "release": "image-28.2",
+  "assembly_commit": "80e06f5913dc457e874b27721e6acd19469a51e9",
+  "sha256sums": "8d6a82c13e5dc251b6ba633531f3d8cb7ba090bca7f777aebc4cdf0d4a1b433e",
+  "archives": [
+    {
+      "file": "coresome-phase28-1-highlights.zip",
+      "bytes": 20567237,
+      "sha256": "793d44d92989d619d1928119c1717e1e90ac5bc5963f1f808b7293a7ac596e9a",
+      "entries": 56,
+      "counts": {
+        "Masters": 0,
+        "Studio": 6,
+        "Compare": 18,
+        "Recordings": 0,
+        "Projects": 0,
+        "Presentation": 3
+      }
+    },
+    {
+      "file": "coresome-phase28-1-marketing.zip",
+      "bytes": 894492272,
+      "sha256": "7a62388858d391542a7f80148fca7b558d6f513ac516e595a637bdaef5f69d35",
+      "entries": 179,
+      "counts": {
+        "Masters": 31,
+        "Studio": 39,
+        "Compare": 18,
+        "Recordings": 8,
+        "Projects": 0,
+        "Presentation": 3
+      }
+    },
+    {
+      "file": "coresome-phase28-1-complete.zip",
+      "bytes": 2218084223,
+      "sha256": "b0916fa9a5964a6eb756a9889038b56524f442ffd247963c05b5be4e9d5bdc58",
+      "entries": 677,
+      "counts": {
+        "Masters": 31,
+        "Studio": 39,
+        "Compare": 18,
+        "Recordings": 8,
+        "Projects": 11,
+        "Presentation": 3
+      }
+    }
+  ],
+  "verification": [
+    "Per-file SHA-256",
+    "ZIP CRC",
+    "Case-insensitive paths",
+    "Gallery links",
+    "Local report links",
+    "Full master SHA-256 against project provenance in marketing and complete",
+    "External shasum -a 256 -c"
+  ]
+}
