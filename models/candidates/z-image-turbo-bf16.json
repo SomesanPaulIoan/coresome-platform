@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "cache_id": "z-image-turbo-bf16",
+  "model_id": "Comfy-Org/Z-Image-Turbo",
+  "revision": "6fc90a3b1b653e935a0d175e260736de25b84df5",
+  "visibility": "public",
+  "requires_token": false,
+  "license": {
+    "spdx": "Apache-2.0",
+    "redistribution_allowed": true,
+    "reviewed_by": "Coresome platform engineering",
+    "source": "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo"
+  },
+  "manifest_budget_gib": 12,
+  "total_bytes": 12645170788,
+  "files": [
+    {
+      "path": "diffusion_models/z_image_turbo_bf16.safetensors",
+      "remote": "split_files/diffusion_models/z_image_turbo_bf16.safetensors",
+      "sha256": "2407613050b809ffdff18a4ac99af83ea6b95443ecebdf80e064a79c825574a6",
+      "size_bytes": 12309866400
+    },
+    {
+      "path": "vae/ae.safetensors",
+      "remote": "split_files/vae/ae.safetensors",
+      "sha256": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38",
+      "size_bytes": 335304388
+    }
+  ]
+}

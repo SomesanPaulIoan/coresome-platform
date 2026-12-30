@@ -25,8 +25,17 @@ CASES = {"4080": ("rig1","RTX 4080"), "4080s": ("rig1","RTX 4080 SUPER"),
 
 def exercise(args, bridge, tmp):
     rig, gpu = CASES[args.profile]
-    models = [studio.SDXL] if rig=="rig2" else [studio.FLUX,studio.SDXL]
+    prefix = "image281-" if args.phase281 else "image28-"
+    models = [studio.SDXL] if rig=="rig2" and not args.phase281 else [studio.FLUX,studio.SDXL]
     pins = dict(studio.PINS[m] for m in models)
+    if args.quality=="resolve":
+        from coresome import creator_subject as subject
+        assert args.phase281
+        pins[subject.CACHE]=subject.REVISION
+    if args.quality=="models":
+        from coresome import creator_image_models as extra
+        assert args.phase281 and rig in ("rig2","rig3","rig4")
+        pins.update(extra.PINS)
     digest = caps.WAN_IMAGE
     image_id = digest if rig in ("rig1","rig2") else caps.CLASSIC_CREATIVE_IMAGE
     def api(route, method="GET", **kw):
@@ -61,12 +70,25 @@ def exercise(args, bridge, tmp):
     unaffected={k:v for k,v in before["miners"].items() if k!=miner_name(uid)}
     assert uid not in held and set(before["miners"])=={miner_name(g["uuid"]) for g in boards if g["uuid"] not in held}
     assert len(unaffected)==len(boards)-len(held)-1
-    previous=[r for r in api("usage")["intervals"] if r["name"].startswith("image28-")]
-    assert not any(r["stopped_at"] is None for r in previous)
-    assert sum(float(r["billable_seconds"]) for r in previous)+900 <= 7200
+    previous=[r for r in api("usage")["intervals"] if r["name"].startswith(prefix)]
+    if args.phase281:
+        # Count provisioning too. Reserve each attended canary's full timeout,
+        # even if no billable interval has been opened yet. Never share a rig.
+        live=[i for i in api("overview")["instances"] if i["status"] not in ("TERMINATED","FAILED")]
+        trials=[i for i in live if i["name"].startswith(prefix)]
+        assert all(i["host_id"]!=rig for i in live)
+        assert len({i["host_id"] for i in trials})==len(trials)
+        active={i["id"] for i in trials}
+        assert all(r["stopped_at"] is not None or r["instance_id"] in active for r in previous)
+        assert all(float(r["billable_seconds"])<900 for r in previous if r["stopped_at"] is None)
+        closed=sum(float(r["billable_seconds"]) for r in previous if r["stopped_at"] is not None)
+        assert closed+900*(1+len(trials))<=7200
+    else:
+        assert not any(r["stopped_at"] is None for r in previous)
+        assert sum(float(r["billable_seconds"]) for r in previous)+900 <= 7200
     key=tmp/"probe"
     subprocess.run(["ssh-keygen","-q","-t","ed25519","-N","","-f",str(key)],check=True)
-    label="image28-"+uuid.uuid4().hex[:12]
+    label=prefix+uuid.uuid4().hex[:12]
     image="100.106.202.56:9500/phase20/comfyui-remediated@"+digest
     contract=dict(qualification_id="image-studio-"+label,template_id="comfyui-image",template_version="phase5s",
                   image=image,registry_digest=digest,image_digest=image_id,gpu_count=1,gpu_model=selected["model"],
@@ -74,6 +96,11 @@ def exercise(args, bridge, tmp):
                   cuda_version="12.8",allow_shared_pcie=True,allow_shared_iommu=True,require_same_numa=False,
                   signature_required=True,sbom_required=True,cache_revisions=pins)
     cpu=storage["included_vcpus_per_gpu"]
+    if args.minimum_cpu:
+        from coresome.included_resources import CPU_FLOOR
+        assert args.phase281 and cpu>=CPU_FLOOR and storage["cpu_policy_version"]==2
+        cpu=CPU_FLOOR
+        contract["min_vcpus"]=cpu
     ram=included_system_ram_gib(rig,selected["model"],selected["vram_mb"],True)
     disk=storage["included_workspace_gib_per_gpu"]
     body={k:storage[k] for k in ("included_resources_effective_at","adaptive_cpu_effective_at","included_system_ram_effective_at")}
@@ -91,6 +118,14 @@ def exercise(args, bridge, tmp):
         raw=args.source.read_bytes()
         assert hashlib.sha256(raw).hexdigest()=="82cae86c1b10302ceca31350fa758a71084245a23c81fad26d7f83bd72087fc4"
         archive=base64.b64encode(raw).decode()
+    if args.quality=="resolve":
+        folder=ROOT/"scripts/phase28_1"
+        helpers["physical.py"]=(folder/"physical.py").read_text()
+        archive={}
+        for name,(file,sha) in json.loads((folder/"inputs.json").read_bytes()).items():
+            data=(args.source/file).read_bytes()
+            assert hashlib.sha256(data).hexdigest()==sha
+            archive[name]=base64.b64encode(data).decode()
     if args.quality in ("corpus","framing"):
         assert models[0]==studio.FLUX
     script=(f"expected={uid!r}\nmodels={models!r}\nhelpers={helpers!r}\n"
@@ -99,6 +134,9 @@ def exercise(args, bridge, tmp):
     report=dict(rig=rig,gpu=gpu,cores=cpu,ram_gib=ram,ssd_gib=disk,registry_digest=digest,local_image=image_id,
                 caches=pins,probe_sha256=hashlib.sha256(probe.read_bytes()).hexdigest(),
                 helper_sha256=hashlib.sha256(helpers["image_studio.py"].encode()).hexdigest())
+    report.update(driver=selected["driver_version"],vram_mib=selected["vram_mb"],
+                  cuda=contract["cuda_version"],cpu_policy_version=storage["cpu_policy_version"],
+                  runtime_sha256={k:hashlib.sha256(v.encode()).hexdigest() for k,v in helpers.items()})
     report.update(isolated_siblings=len(held),device_alias=hashlib.sha256(uid.encode()).hexdigest()[:16])
     def save():
         (args.output/"report.json").write_text(json.dumps(report,indent=2)+"\n")
@@ -160,8 +198,10 @@ if __name__=="__main__":
     parser.add_argument("profile",choices=CASES)
     parser.add_argument("output",type=Path)
     parser.add_argument("--attended-internal-trial",action="store_true",required=True)
-    parser.add_argument("--quality",choices=("native","enhance","corpus","framing","matrix"))
+    parser.add_argument("--quality",choices=("native","enhance","corpus","framing","matrix","resolve","models"))
+    parser.add_argument("--phase281",action="store_true",help="Use the new dual-cache 4090 profile and audited 28.1 allowance")
     parser.add_argument("--source",type=Path)
+    parser.add_argument("--minimum-cpu",action="store_true",help="Exercise the allocator’s guaranteed floor")
     args=parser.parse_args()
     if not __debug__:
         parser.error("Assertions are required")

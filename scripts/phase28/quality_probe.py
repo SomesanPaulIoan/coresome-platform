@@ -82,13 +82,23 @@ def measure(label, operation, run, **settings):
 
 def generate(model,w,h,prompt,seed,steps):
     def generate_one(check,row):
-        if q.resident != model:
+        import creator_image_models as extra
+        if model in extra.PINS:
+            if q.resident != model:
+                q.unload({})
+                q.verify(studio.FLUX)
+                extra.links(app,model,q.verified)
+            g=extra.graph(app,model,w,h,prompt,seed,compact=board=="RTX 5080")
+        else:
+            g=None
+        if g is None and q.resident != model:
             q.unload({})
             q.verify(model)
-        _,g=app._comfy_workflow(dict(model_id=model,workflow="text_to_image",width=1024,height=1024,
+        if g is None:
+            _,g=app._comfy_workflow(dict(model_id=model,workflow="text_to_image",width=1024,height=1024,
                                      prompt=prompt,seed=seed,steps=steps,cfg=7,negative_prompt=""))
         assert w*h<=4096**2 and w%64==0 and h%64==0 and min(w,h)>=512
-        for node in (("66","62") if model==studio.FLUX else ("5",)):
+        for node in (("66","62") if model==studio.FLUX else () if model in extra.PINS else ("5",)):
             g[node]["inputs"].update(width=w,height=h)
         if max(w,h)>1024:
             decoder=g["65" if model==studio.FLUX else "8"]
@@ -131,6 +141,23 @@ with tempfile.TemporaryDirectory(dir="/workspace") as folder:
         time.sleep(2)
     assert app._healthy()
     q=studio.Store(app.COMFY_BASE,app,models)
+    if mode=="models":
+        import creator_image_models as extra
+        for model in (extra.ZIMAGE,extra.BASE):
+            for name in ("perfume","portrait","beach","architecture","typography"):
+                if time.monotonic()>deadline-(105 if model==extra.BASE else 60):
+                    break
+                prompt,seed=corpus[name]
+                steps=50 if model==extra.BASE else 9
+                im=measure(model+"-"+name,"native",generate(model,1024,1024,prompt,seed,steps),
+                           model=model,prompt=prompt,seed=seed,steps=steps,
+                           weights="FP8 e4m3fn" if board=="RTX 5080" else "BF16")
+                ceiling=23000 if board=="RTX 4090" else 15750
+                if im is None or report["runs"][-1]["peak_mib_c_w"][0]>ceiling:
+                    break
+    if mode=="resolve":
+        import physical
+        physical.run(app,studio,q,archive,measure,board,deadline)
     if mode in ("native","matrix"):
         for model in models:
             for w,h in [(1536,1536),(1536,1024),(1024,1536),(2048,2048)]:

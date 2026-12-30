@@ -12,7 +12,10 @@ sys.path.insert(0,str(ROOT))
 from scripts.phase21_2.reserve_candidate import INSTALL, CONTROLLER, ControlBridge, request_ok, ssh_base, HOSTS
 from coresome.model_cache import validate_manifest
 
-TARGETS = {"wan2.2-ti2v-5b":("rig1","rig3"),"wan2.2-i2v-a14b-fp8":("rig2",),
+TARGETS = {"birefnet-lite": ("rig1", "rig2", "rig3", "rig4"),
+           "flux2-klein-base-4b": ("rig2", "rig3", "rig4"),
+           "z-image-turbo-bf16": ("rig2", "rig3", "rig4"),
+           "wan2.2-ti2v-5b":("rig1","rig3"),"wan2.2-i2v-a14b-fp8":("rig2",),
            "ace-step-1.5-turbo":("rig1","rig2","rig3")}
 
 

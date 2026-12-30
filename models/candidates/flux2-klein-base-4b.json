@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "cache_id": "flux2-klein-base-4b",
+  "model_id": "black-forest-labs/FLUX.2-klein-base-4B",
+  "revision": "a3b4f4849157f664bdbc776fd7453c2783562f4d",
+  "visibility": "public",
+  "requires_token": false,
+  "license": {
+    "spdx": "Apache-2.0",
+    "redistribution_allowed": true,
+    "reviewed_by": "Coresome platform engineering",
+    "source": "https://huggingface.co/black-forest-labs/FLUX.2-klein-base-4B"
+  },
+  "manifest_budget_gib": 8,
+  "total_bytes": 7751105712,
+  "files": [
+    {
+      "path": "diffusion_models/flux-2-klein-base-4b.safetensors",
+      "remote": "flux-2-klein-base-4b.safetensors",
+      "sha256": "9c5fed22b76baea749d88fc2abe3ad53245e7b21a0d353a762665eea00043b92",
+      "size_bytes": 7751105712
+    }
+  ]
+}

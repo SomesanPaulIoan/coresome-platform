@@ -1,0 +1,38 @@
+{
+  "perfume": [
+    "Qualification/Corpus/perfume.png",
+    "ae2e416caa95eaa318c80ec661d9b7bbb827bbdd17414f25890b0cb5a8cde52c"
+  ],
+  "portrait": [
+    "Qualification/Corpus/portrait.png",
+    "69c7ea2402ae95db3d7135a44cb063400f870c6b65fa6ac85bec8b28154afe92"
+  ],
+  "wildlife": [
+    "Qualification/Corpus/wildlife.png",
+    "f1047c542cb59ef377e30f6038d16ee6fca1905d9e95590d5d14fc25b9e16e5d"
+  ],
+  "automotive": [
+    "Qualification/Corpus/automotive.png",
+    "9296f020ecb50658be912511bc9543d4e2946ad76b9dba46b67f04b39525aff7"
+  ],
+  "alpine": [
+    "Detail/alpine-2048.png",
+    "cdbfe4390d5e1d375579943dcfad21a29cbe533a303c3ec8d51e3789936971e6"
+  ],
+  "head": [
+    "Detail/portrait-2048.png",
+    "8b976337cc6ec4f2b3189c7dfeb68ac86f0702a9c34fb9dc6e66b4ee1fa0a7b0"
+  ],
+  "water": [
+    "Detail/caribbean-2048.png",
+    "ddb4522e871523e439dac9aaeac55121afcfa9ba7907d0a95007301b94be65be"
+  ],
+  "building": [
+    "Detail/villa-2048.png",
+    "d7017a6aa84069e3478839f9be799ada60e21b2b45443c4f430c11f1ff34f945"
+  ],
+  "photo": [
+    "Originals/alps.jpg",
+    "82cae86c1b10302ceca31350fa758a71084245a23c81fad26d7f83bd72087fc4"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "cache_id": "birefnet-lite",
+  "model_id": "ZhengPeng7/BiRefNet_lite",
+  "revision": "2ae66b9b0d60c56f52edeb37328a1fa5e425bfcc",
+  "visibility": "public",
+  "requires_token": false,
+  "license": {
+    "spdx": "MIT",
+    "redistribution_allowed": true,
+    "reviewed_by": "Coresome platform engineering",
+    "source": "https://huggingface.co/ZhengPeng7/BiRefNet_lite"
+  },
+  "manifest_budget_gib": 1,
+  "total_bytes": 177634392,
+  "files": [
+    {
+      "path": "segmentation/model.safetensors",
+      "remote": "model.safetensors",
+      "sha256": "4417d89795250e698c3cb0ae8df15743810065f646f48a694fdfa7ca052d0815",
+      "size_bytes": 177634392
+    }
+  ]
+}
