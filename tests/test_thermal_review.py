@@ -108,6 +108,31 @@ class Controller(unittest.TestCase):
         self.assertTrue(h.allowed(self.other, new=True))
         self.assertEqual(self.rows[self.other]["requested"], 320)
 
+    def test_automatic_return_only_after_verified_cooling_and_new_load_window(self):
+        self.rows[self.u].update(core=80)
+        self.tick()
+        h.stop.assert_called_once_with(self.u, self.owners.pop(self.u))
+        self.assertEqual(self.rows[self.u]["requested"], 250)
+        self.assertFalse(h.allowed(self.u))
+        self.rows[self.u].update(core=54, draw=14)
+        for _ in range(60):
+            self.tick()
+            self.assertFalse(h.allowed(self.u))
+        with mock.patch.object(h, "_run", side_effect=["enabled", "inactive", "allow-miner", ""]) as run:
+            self.tick()
+            run.assert_called_with("/usr/bin/systemctl", "--no-block", "start",
+                                   "coresome-miner@" + self.u + ".service")
+        self.assertTrue(h.allowed(self.u))
+        self.assertFalse(h.allowed(self.u, new=True))
+        self.owners[self.u] = {"role": "mining", "container": "1" * 64}
+        self.rows[self.u].update(core=73, draw=249)
+        for _ in range(60):
+            self.tick()
+            self.assertFalse(h.allowed(self.u, new=True))
+        self.tick()
+        self.assertTrue(h.allowed(self.u, new=True))
+        self.assertEqual(self.rows[self.u]["requested"], 250)
+
     def trip(self, **kw):
         self.rows[self.u].update(dict({"core": 83, "margin": 4}, **kw))
         self.tick()

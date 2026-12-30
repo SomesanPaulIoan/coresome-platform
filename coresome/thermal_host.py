@@ -20,6 +20,7 @@ from . import thermal_review as review
 from .common import atomic_write_json, load_json
 from .power_profiles import UUID, policy
 from .thermal_policy import CEILING, STALE, STABLE_SECONDS, board_ceiling, decide, limits
+from .thermal_recovery import CORE_STOP
 from .thermal_sensors import query, set_limit
 
 LOG = logging.getLogger("thermal")
@@ -250,6 +251,10 @@ def stop(uuid, owner):
             "stop",
             "coresome-miner@" + uuid + ".service",
         )
+        # Normal container shutdown may take tens of seconds under load.
+        # Shorten grace only after rechecking the immutable ID and both labels.
+        if owner.get("container"):
+            stop_container(uuid, owner)
     return False
 
 
@@ -258,6 +263,10 @@ def abort_miner(uuid, owner):
     if not UUID.fullmatch(uuid):
         raise ValueError("Invalid trial device")
     stop(uuid, {"role": "mining"})
+    stop_container(uuid, owner)
+
+
+def stop_container(uuid, owner):
     ident = owner.get("container")
     if owner.get("role") != "mining" or not re.fullmatch("[a-f0-9]{64}", ident or ""):
         return
@@ -307,6 +316,7 @@ def sensors(previous, wall):
                 dev = by_bus.get(match[1].lower())
                 if dev is not None:
                     dev["xid"] = int(match[2])
+                    dev["xid_count"] = dev.get("xid_count", 0) + 1
         return rows
     except Exception as exc:
         LOG.error("Sensor collection failed (%s)", type(exc).__name__)
@@ -527,7 +537,8 @@ def tick(*, boot=False, watchdog=False):
                 changing, kind, reason = True, "persistent", "Still hot after reduction"
             if s["blocked"]:
                 s.setdefault("blocked_at", wall)
-                if wall - s["blocked_at"] > 900 and wall - s.get("review_alert", 0) > 3600:
+                if (not s["isolate"] and wall - s["blocked_at"] > 900
+                        and wall - s.get("review_alert", 0) > 3600):
                     s["review_alert"] = wall
                     changing, kind, reason = (
                         True,
@@ -601,6 +612,8 @@ def tick(*, boot=False, watchdog=False):
                 sample_at=wall,
                 role=role,
                 limits=limits(configured.get(u, {})),
+                core_stop=min(CORE_STOP, limits(configured.get(u, {}))["critical"],
+                              r.get("core_max") or CORE_STOP, r.get("slowdown_max") or CORE_STOP),
                 cool_seconds=round(max(0, now - s.get("cool", now))),
                 cooling_advisory=bool(s.get("maintenance")),
                 admission_seconds=round(
@@ -653,6 +666,28 @@ def tick(*, boot=False, watchdog=False):
         else:
             current["checkpoint"] = previous["checkpoint"]
         atomic_write_json(RUNTIME / "state.json", current)
+        if not boot and not watchdog:
+            for uid, state in states.items():
+                if state.get("resume_miner") and not state["isolate"] and not state.get("inspection"):
+                    try:
+                        resume_miner(cfg, uid)
+                    except Exception:
+                        LOG.error("Automatic miner recovery refused for %s", uid)
+
+
+def resume_miner(cfg, uid):
+    """Only resume a miner stopped by this controller, through normal admission."""
+    if not UUID.fullmatch(uid) or not ENABLED.exists():
+        return
+    unit = "coresome-miner@" + uid + ".service"
+    def prop(name):
+        return _run("/usr/bin/systemctl", "show", unit, "--property=" + name, "--value").strip()
+
+    if (prop("UnitFileState") != "enabled" or prop("ActiveState") != "inactive"
+            or "allow-miner" not in prop("ExecCondition") or uid in ownership(cfg)
+            or not allowed(uid)):
+        return
+    _run("/usr/bin/systemctl", "--no-block", "start", unit)
 
 
 def fallback():

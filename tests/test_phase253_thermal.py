@@ -78,7 +78,7 @@ class Feedback(unittest.TestCase):
         self.assertEqual(s["cap"], 300)
 
     def test_urgent_and_recovery(self):
-        for kw in [dict(core=81), dict(margin=0), dict(sw=True), dict(brake=True)]:
+        for kw in [dict(core=79), dict(margin=0), dict(sw=True), dict(brake=True)]:
             s = sample({}, 0, **kw)
             self.assertTrue(s["blocked"])
             self.assertLessEqual(s["cap"], 300)
@@ -425,7 +425,7 @@ class Escalation(unittest.TestCase):
     def test_hot_episode_cooldown_and_maintenance(self):
         state = {}
         for t in range(0, 945, 5):
-            state = sample(state, t, 81 if t in (0, 315, 630) else 70)
+            state = sample(state, t, 79 if t in (0, 315, 630) else 70)
         self.assertTrue(state["maintenance"])
         self.assertEqual(state["status"], "protecting")
         self.assertFalse(state["blocked"])
@@ -495,13 +495,14 @@ class Escalation(unittest.TestCase):
     def test_fast_rise_reacts_before_declining_temperature(self):
         warm = cooling = sample({}, 0, 77)
         for t in range(5, 35, 5):
-            warm = sample(warm, t, 77 + t // 10)
+            warm = sample(warm, t, 77 + t // 15)
             cooling = sample(cooling, t, 77 if t < 15 else 76)
         self.assertLess(warm["cap"], cooling["cap"])
         self.assertEqual(cooling["cap"], 310)
-        self.assertGreater(warm["cap"], 280)
+        self.assertEqual(warm["cap"], 280)
         self.assertEqual(sample({}, 0, 75)["cap"], 320)
-        self.assertEqual(sample({}, 0, 80)["cap"], 310)
+        self.assertEqual(sample({}, 0, 80)["cap"], 150)
+        self.assertTrue(sample({}, 0, 80)["isolate"])
         self.assertTrue(sample({}, 0, 55, memory=94)["blocked"])
 
     def test_previous_cool_time_does_not_authorize_recovery_after_loss(self):

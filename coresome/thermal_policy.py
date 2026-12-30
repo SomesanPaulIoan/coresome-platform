@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import math
 
+from .thermal_recovery import CORE_STOP, driver_incident, protect
+
 DEFAULTS = {
     "recover": 72,
     "target": 75,
@@ -111,10 +113,12 @@ def decide(
         high = CEILING
         cap = min(cap, CEILING)
     if reset:
+        s.pop("last_core_stop", None)
         s.pop("episodes", None)
         s.pop("lost_since", None)
     if gap:
         for key in (
+            "fan_stopped_since",
             "cool",
             "hw_since",
             "slow_since",
@@ -125,7 +129,7 @@ def decide(
             s.pop(key, None)
         s["last_change"] = now if old else now - 60
     prev = s.get("status", "healthy")
-    for key in ("core", "memory", "hotspot", "margin", "sw", "hw", "brake"):
+    for key in ("core", "memory", "hotspot", "margin", "sw", "hw", "brake", "min_fan_rpm", "fan"):
         if key in ("sw", "hw", "brake"):
             if isinstance(sensor.get(key), bool):
                 s["has_" + key] = True
@@ -133,7 +137,7 @@ def decide(
         if number(sensor.get(key)):
             s["has_" + key] = True
     lost = any(
-        s.get("has_" + k) and not number(sensor.get(k)) for k in ("memory", "hotspot", "margin")
+        s.get("has_" + k) and not number(sensor.get(k)) for k in ("memory", "hotspot", "margin", "min_fan_rpm", "fan")
     ) or any(
         s.get("has_" + k) and not isinstance(sensor.get(k), bool) for k in ("sw", "hw", "brake")
     )
@@ -153,6 +157,7 @@ def decide(
         s.pop("lost_since", None)
         s.pop("lost_count", None)
     if not valid:
+        s.pop("resume_miner", None)
         s.setdefault("lost_since", now)
         s["lost_count"] = s.get("lost_count", 0) + 1
         s.pop("cool", None)
@@ -168,8 +173,10 @@ def decide(
             or s["lost_count"] >= 3
             or now - s["lost_since"] >= 10,
         )
-        if s["isolate"]:
-            s["inspection"] = True
+        if (s["isolate"] or s.get("inspection") or s.get("cooldown")
+                or sensor.get("xid") or (number(core) and core >= CORE_STOP)):
+            s.update(inspection=True, isolate=True)
+            s.pop("cooldown", None)
         s["cap"] = cap if ok else old.get("cap", min(baseline, CEILING))
         return s
 
@@ -182,7 +189,7 @@ def decide(
 
     critical = threshold("slowdown_max", threshold("core_max", cfg["critical"]))
     mem_max = threshold("memory_max", cfg["memory"])
-    danger = min(cfg["urgent"], critical - 2)
+    danger = min(cfg["urgent"], critical - 2, CORE_STOP - 2)
     target = min(cfg["target"], danger - 3)
     cool = min(cfg["recover"], target - 2)
     margins = [critical - core]
@@ -263,13 +270,27 @@ def decide(
         s["urgent_latch"] = False
     if steady >= 3600:
         s["maintenance"] = False
+    # A missing fan response at operating temperature is independent of
+    # a recoverable core-only trip. Allow for normal zero-RPM startup.
+    stalled = False
+    no_fan = sensor.get("fan") == 0 or sensor.get("min_fan_rpm") == 0
+    if role in ("ai", "mining") and core >= 65 and no_fan:
+        s.setdefault("fan_stopped_since", now)
+        if now - s["fan_stopped_since"] >= 15:
+            stalled = hot = True
+    else:
+        s.pop("fan_stopped_since", None)
+    if sensor.get("xid"):
+        s["last_xid"] = sensor["xid"]
     if hot or sensor.get("xid") or s.get("inspection"):
         s.update(
             inspection=True,
             status="critical" if hot else "inspection",
             reason=(
-                "Driver Xid"
+                driver_incident(old, sensor)
                 if sensor.get("xid")
+                else "Missing fan response"
+                if stalled
                 else "Critical sensor or persistent slowdown"
                 if hot
                 else "Physical inspection required"
@@ -290,7 +311,9 @@ def decide(
         )
         if (prev != "urgent" and not old.get("urgent_latch")) or now - s["last_change"] >= 15:
             cap = max(low, cap - (30 if trend >= 2 or hw or brake else 20))
-        if now - s["danger_since"] >= 120 and cap == low:
+        if (now - s["danger_since"] >= 120 and cap == low
+                and (brake or slow or min(margins) <= 2
+                     or (number(margin) and margin <= cfg["margin"]))):
             s.update(
                 status="critical",
                 reason="No relief at minimum power",
@@ -325,6 +348,11 @@ def decide(
     if cap != old.get("cap", current) or current != cap:
         s["last_change"] = now
     s.update(cap=cap, blocked=bool(s.get("inspection") or s.get("urgent_latch")))
+    protect(old, s, sensor, now, role, safe=safe,
+            fault=brake or slow or recent_slowdown or min(margins[1:], default=7) < 6
+            or (core >= CORE_STOP and no_fan)
+            or (number(margin) and margin <= cfg["margin"]),
+            minimum=low, reset=reset)
     return s
 
 
@@ -351,6 +379,7 @@ def projection(record, now, *, host_id=None, uuid=None, model=None):
         record.get("status") not in {"healthy", "recovering", "protecting"}
         or record.get("isolate") is not False
         or not number(record.get("core"))
+        or record["core"] >= CORE_STOP
         or not all(
             number(record.get(k))
             for k in ("cap", "enforced", "requested", "baseline", "minimum", "maximum")

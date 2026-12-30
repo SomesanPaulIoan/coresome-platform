@@ -74,6 +74,26 @@ def query(fields=COLUMNS, *, uuid=None):
     return records
 
 
+class _FanSpeed(ct.Structure):
+    _fields_ = [("version", ct.c_uint), ("fan", ct.c_uint), ("speed", ct.c_uint)]
+
+
+def slowest_fan(lib, device):
+    """Use the lowest physical tachometer reading, independent of requested duty."""
+    if not hasattr(lib, "nvmlDeviceGetFanSpeedRPM") or not hasattr(lib, "nvmlDeviceGetNumFans"):
+        return None
+    count = ct.c_uint()
+    if lib.nvmlDeviceGetNumFans(device, ct.byref(count)) or not 1 <= count.value <= 16:
+        return None
+    values = []
+    for channel in range(count.value):
+        speed = _FanSpeed(ct.sizeof(_FanSpeed) | (1 << 24), channel, 0)
+        if lib.nvmlDeviceGetFanSpeedRPM(device, ct.byref(speed)) or speed.speed > 30000:
+            return None
+        values.append(speed.speed)
+    return min(values)
+
+
 def thresholds(records):
     lib = ct.CDLL("libnvidia-ml.so.1")
     if lib.nvmlInit_v2():
@@ -90,6 +110,7 @@ def thresholds(records):
                 item[key] = value.value if result == 0 and 1 <= value.value <= 150 else None
                 if result not in (0, 3, 13):
                     item["failure"] = "NVML threshold query failed"
+            item["min_fan_rpm"] = slowest_fan(lib, dev)
             # NVML exposes no portable hotspot reading on this fleet.
             item["hotspot"] = None
     finally:
