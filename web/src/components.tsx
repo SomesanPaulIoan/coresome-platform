@@ -529,7 +529,7 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
                 Sign in
               </Link>
               <LinkButton to={requestAccess ? "/early-access" : "/register"} size="sm">
-                {requestAccess ? "Get started with $10" : "Use invitation"}
+                {requestAccess ? "Request early access" : "Use invitation"}
               </LinkButton>
             </>
           )}
