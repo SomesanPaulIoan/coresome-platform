@@ -107,3 +107,22 @@ and mobile widths. No application was submitted. The live refinement suite
 passed for 12 paths, two GPU packages and six gallery pages. Local runs
 can see different storage values between catalog requests, and a plain
 Vite preview lacks the server-rendered gallery metadata.
+
+## Homepage navigation, 30 December 2026
+
+All six primary navigation links on the [homepage](https://coresome.eu/)
+now scroll to sections in the current document. The mobile menu closes
+after selection. Guides and support are under [Docs](https://coresome.eu/#docs).
+Account actions still open their dedicated forms. Other pages retain their
+existing navigation.
+
+Static release `refinement-web-74f6593cc296` used `cpu-982d8d838a94` as its
+baseline and rollback target. The rollout waited for zero active instances
+and GPU claims. All 21 publication checks passed with nine healthy services,
+no restarts and unchanged protected sites, financial state and public gallery.
+
+The live Chrome suite passed 16 layouts and three playback checks. Chrome,
+Firefox and WebKit kept the homepage mounted while following anchors and
+navigating browser history at 1440 and 390 px. WebKit can shift the initial
+scroll position as fonts and prices load. All six directly opened sections
+had visible content below the sticky header after loading at both widths.
