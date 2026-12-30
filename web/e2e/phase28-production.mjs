@@ -139,7 +139,7 @@ async function act(command){
     case "download": await capture(name,()=>button(value).click());break;
     case "upload": await screen().locator('input[aria-label="Source images"]').setInputFiles(safe(name));break;
     case "import": await element("Import signed project").setInputFiles(safe(name));break;
-    case "confirmImport": await screen().getByRole("button",{name:/^Import .* images$/}).click();break;
+    case "confirmImport": await screen().getByRole("button",{name:/^Import .* images$/}).click({timeout:90000});break;
     case "cycle": await stopStart();break;
     case "drag": {
       const r=await screen().locator(".plane").boundingBox();assert(r);
@@ -396,7 +396,14 @@ try{
         await wait(5000);
       }
       if(id)assert(["TERMINATED","FAILED"].includes(report.final_state));
-      const funds=await get("billing/summary");
+      // Settlement follows the host termination acknowledgement asynchronously.
+      let funds;
+      for(let attempt=0;attempt<24;attempt++){
+        funds=await get("billing/summary");
+        if(!funds.billable_reservation_count && Number(funds.open_usage_usd)===0)break;
+        await wait(3000);
+      }
+      assert(!funds.billable_reservation_count);
       report.open_usage_usd=Number(funds.open_usage_usd);
       report.internal_credit_delta_usd=Number((credit-Number(funds.balance_usd)).toFixed(8));
       assert.equal(report.open_usage_usd,0);

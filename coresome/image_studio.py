@@ -263,6 +263,83 @@ def edge_match(original, prediction, mask, radius=18):
     return corrected.convert("RGBA")
 
 
+def repair_context(original, generated, mask):
+    """Match lines and texture across a small selection without sampling its contents."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+
+    alpha=mask.getchannel("A")
+    bounds=alpha.getbbox()
+    if not bounds:
+        return edge_match(original,generated,mask)
+    x,y,r,b=bounds
+    # Compare visible parallel strips just beyond either side of the hole.
+    # This keeps a horizon, shadow gradient or shelf edge in registration.
+    source=np.asarray(original.convert("RGB"),dtype=np.float32)
+    candidates=[]
+    for axis,lo,hi in ((1,x,r),(0,y,b)):
+        field=np.moveaxis(source,axis,1)
+        if lo<8 or hi+8>field.shape[1]:
+            continue
+        left=field[:,lo-8:lo]
+        right=field[:,hi:hi+8]
+        start,end=(y,b) if axis else (x,r)
+        a=left.mean(1,keepdims=True)
+        z=right.mean(1,keepdims=True)
+        mismatch=np.abs(a[start:end]-z[start:end]).mean()
+        span=hi-lo
+        # Bias only the low frequencies. Avoid copying a nearby object.
+        t=np.linspace(0,1,span,dtype=np.float32)[None,:,None]
+        fill=(1-t)*a[start:end]+t*z[start:end]
+        candidates.append((float(mismatch),np.moveaxis(fill,1,axis)))
+    if not candidates:
+        return edge_match(original,generated,mask)
+    mismatch,fill=min(candidates,key=lambda pair:pair[0])
+    if mismatch>48:
+        return edge_match(original,generated,mask)
+    patch=generated.crop(bounds).convert("RGB")
+    signal=np.asarray(patch,dtype=np.float32)
+    low=np.asarray(patch.filter(ImageFilter.GaussianBlur(4)),dtype=np.float32)
+    # On a smooth background strong decoder bias reads as a colored stamp.
+    # Keep neural texture and a bounded share of the predicted shading.
+    accent=np.clip(low-fill,-22,22)*min(.55,.055+mismatch/100)
+    output=fill+accent+np.clip(signal-low,-36,36)
+    corrected=generated.copy()
+    corrected.paste(Image.fromarray(np.rint(output).clip(0,255).astype("uint8")),bounds)
+    return corrected
+
+
+def extension_blend(source,generated,mask):
+    """Extend structure through the seam, then introduce the sampler's distant detail."""
+    import numpy as np
+    from PIL import Image, ImageFilter, ImageOps
+
+    prior=extended_input(source,mask)
+    left,top,right,bottom=ImageOps.invert(mask.getchannel("A")).getbbox()
+    height,width=source.height,source.width
+    yy,xx=np.ogrid[:height,:width]
+    dx=np.maximum(0,np.maximum(left-xx,xx-right+1))
+    dy=np.maximum(0,np.maximum(top-yy,yy-bottom+1))
+    distance=np.hypot(dx,dy)
+    # A wider transition for lighting than for fine detail. The available
+    # margin sets the transition range, so even narrow strips receive detail.
+    span=np.maximum(np.where(xx<left,left,np.where(xx>=right,width-right,0)),
+                    np.where(yy<top,top,np.where(yy>=bottom,height-bottom,0)))
+    def smooth(w):
+        t=np.minimum(1,distance/np.maximum(1,np.minimum(w,span)))
+        return (t*t*(3-2*t)).astype(np.float32)[:,:,None]
+    fine=smooth(36)
+    tone=smooth(108)
+    base=np.asarray(prior,dtype=np.float32)
+    patch=generated.convert("RGB")
+    delta=np.asarray(patch,dtype=np.float32)-base
+    blur=ImageFilter.GaussianBlur(6)
+    slow=np.asarray(patch.filter(blur),dtype=np.float32)-np.asarray(prior.filter(blur),dtype=np.float32)
+    blended=base+tone*slow+fine*(delta-slow)
+    result=Image.fromarray(np.rint(blended).clip(0,255).astype("uint8"))
+    return composite(source,result,mask)
+
+
 def finish_mask(source, generated, mask, area=None, *, remove=False):
     """Blend just inside the selection. Pixels of the protected region stay byte-identical."""
     from PIL import Image, ImageFilter, ImageChops
@@ -271,29 +348,14 @@ def finish_mask(source, generated, mask, area=None, *, remove=False):
         x,y,r,b = area
         patch=generated.resize((r-x,b-y),Image.Resampling.LANCZOS)
         if remove:
-            patch=edge_match(source.crop(area),patch,mask.crop(area))
+            patch=repair_context(source.crop(area),patch,mask.crop(area))
         result.paste(patch, (x,y))
         prior = source
         radius = 3
     else:
-        result = edge_match(source,generated,mask,24)
-        prior = extended_input(source, mask).convert("RGBA")
-        radius = 9
+        return extension_blend(source,generated,mask)
     alpha = mask.getchannel("A")
     inner = alpha.filter(ImageFilter.GaussianBlur(radius)).point(lambda n: max(0, 2*n-255))
-    if area is None:
-        # Blend a longer transition for color than for detail. Keep native
-        # texture close to the seam without mirroring entire objects.
-        band=alpha.filter(ImageFilter.GaussianBlur(24)).point(lambda n:max(0,2*n-255))
-        blur=ImageFilter.GaussianBlur(8)
-        low=Image.composite(result.filter(blur),prior.filter(blur),band)
-        detail=Image.composite(result,prior,inner)
-        residual=ImageChops.subtract(detail.convert("RGB"),detail.filter(blur).convert("RGB"),2,128)
-        result=low.convert("RGB")
-        for _ in range(2):
-            result=ImageChops.add(result,residual,1,-128)
-        result=result.convert("RGBA")
-        return composite(source,result,mask)
     soft = mask.copy()
     soft.putalpha(ImageChops.darker(alpha,inner) if alpha.getextrema()[1]==255 else alpha)
     return composite(source,result,soft)
@@ -823,7 +885,7 @@ class Store:
                     require(source.size == mask.size == (s["width"],s["height"]) and mask.getchannel("A").getbbox(),
                             "Paint a mask on a matching native canvas first.")
                 if op == "expand":
-                    params["denoise"] = .76
+                    params["denoise"] = .48
                     params["image_name"] = stage(extended_input(source, mask))
                     from PIL import ImageFilter
                     engine_mask = mask.copy()

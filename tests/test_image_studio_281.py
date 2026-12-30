@@ -158,3 +158,27 @@ class Resolve(unittest.TestCase):
             _,stats=sr.resolve(source,128,device="cpu",tile=128)
             self.assertEqual(stats["retries"],1)
             self.assertEqual(stats["final_tile"],64)
+
+
+class EdgeContinuity(unittest.TestCase):
+    def test_patch_preserves_horizontal_shoreline_and_excludes_object(self):
+        im=Image.new("RGBA",(512,512),"#057679")
+        im.paste("#ffe8b0",(0,0,512,250))
+        original=im.copy()
+        im.paste("red",(234,239,282,260))
+        mask=Image.new("RGBA",im.size)
+        mask.paste("white",(216,210,302,282))
+        _,_,area=studio.localized_input(im,mask)
+        result=studio.finish_mask(im,Image.new("RGBA",im.size,"#56a49c"),mask,area,remove=True)
+        for y in (237,248,250,258):
+            self.assertLess(max(abs(a-b) for a,b in zip(result.getpixel((251,y)),original.getpixel((251,y)))),6)
+        self.assertEqual(result.crop((0,0,212,512)).tobytes(),im.crop((0,0,212,512)).tobytes())
+
+    def test_extension_interior_and_no_premature_transition(self):
+        original=Image.new("RGBA",(640,512),"#947643")
+        mask=Image.new("RGBA",original.size,"white")
+        mask.paste((0,0,0,0),(128,0,512,512))
+        result=studio.finish_mask(original,Image.new("RGB",original.size,"#127e90"),mask)
+        self.assertEqual(result.crop((128,0,512,512)).tobytes(),original.crop((128,0,512,512)).tobytes())
+        self.assertEqual(result.getpixel((0,193))[:3],(18,126,144))
+        self.assertEqual(result.getpixel((127,193)),original.getpixel((128,193)))

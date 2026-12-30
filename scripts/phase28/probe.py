@@ -54,6 +54,8 @@ with tempfile.TemporaryDirectory(dir="/workspace") as folder:
         if model:
             request.update(model=model, steps=4 if model==studio.FLUX else 25,
                            seed=28041+index, width=1024, height=1024)
+            if mode=="repair":
+                request.update(width=options.get("width",1024),height=options.get("height",1024),seed=281015+index)
             request.setdefault("prompt",prompts[index])
         peak=sample()
         start=time.monotonic()
@@ -76,11 +78,43 @@ with tempfile.TemporaryDirectory(dir="/workspace") as folder:
             return None
         image=q.image(job["output"]["src"])
         raw=studio.png(image)
-        assert min(image.size)>=1024 and image.convert("L").getextrema()[1]-image.convert("L").getextrema()[0]>30
+        assert min(image.size)>=(768 if mode=="repair" else 1024) and image.convert("L").getextrema()[1]-image.convert("L").getextrema()[0]>30
         row.update(sha256=hashlib.sha256(raw).hexdigest(), size=image.size)
         report["images"][label]=base64.b64encode(raw).decode()
         report["peak_bytes"]=max(report["peak_bytes"],int(Path("/sys/fs/cgroup/memory.peak").read_text()))
         return job["output"]["src"]
+    if mode=="repair":
+        import io
+        from PIL import ImageChops
+        data=base64.b64decode(archive,validate=True)
+        report["source_sha256"]=hashlib.sha256(data).hexdigest()
+        source=Image.open(io.BytesIO(data)).convert("RGBA")
+        assert source.size==(1024,1024)
+        src=q.save_image(source)["src"]
+        for i,bounds in enumerate(((271,730,371,861),(654,734,746,852))):
+            mask=Image.new("RGBA",source.size)
+            mask.paste("white",bounds)
+            output=run("erase-"+str(i),"inpaint",studio.SDXL,index=i,source=src,
+                       mask=q.save_image(mask)["src"],strength=1,remove=True,
+                       prompt="Seamless natural continuation of the surrounding background, matching light and surface, empty space")
+            result=q.image(output)
+            delta=ImageChops.difference(source,result).convert("RGB")
+            assert delta.getbbox()
+            delta.paste("black",bounds)
+            assert not delta.getbbox()
+        report["unchanged_outside_mask"]=True
+        for i in range(2):
+            canvas=Image.new("RGBA",(1152,768))
+            canvas.paste(source.resize((768,768),Image.Resampling.LANCZOS),(192,0))
+            border=Image.new("RGBA",canvas.size,"white")
+            border.paste((0,0,0,0),(192,0,960,768))
+            extended=run("extend-"+str(i),"expand",studio.SDXL,index=i,source=q.save_image(canvas)["src"],
+                         mask=q.save_image(border)["src"],strength=1,width=1152,height=768,
+                         prompt="Wide angle photo of a tropical island with rainforest mountains, vast empty turquoise sea on both sides, a pale blue sky, uninterrupted horizon and natural afternoon light")
+            assert q.image(extended).crop((192,0,960,768)).tobytes()==canvas.crop((192,0,960,768)).tobytes()
+        report["preserved_center"]=True
+        print("CORESOME_QUALIFICATION_JSON="+json.dumps(report))
+        raise SystemExit(0)
     initial=models[0]
     bottle=run("product",model=initial)
     if bottle:

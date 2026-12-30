@@ -111,12 +111,17 @@ def exercise(args, bridge, tmp):
     helpers={p.name:p.read_text() for p in (ROOT/"coresome").glob("creator_*.py")}
     for name in ("application_server.py","image_studio.py"):
         helpers[name]=(ROOT/"coresome"/name).read_text()
-    probe=Path(__file__).with_name("quality_probe.py" if args.quality else "probe.py")
+    probe=Path(__file__).with_name("quality_probe.py" if args.quality and args.quality!="repair" else "probe.py")
     corpus=json.loads(probe.with_name("corpus.json").read_text())
     archive=""
     if args.quality in ("enhance","matrix"):
         raw=args.source.read_bytes()
         assert hashlib.sha256(raw).hexdigest()=="82cae86c1b10302ceca31350fa758a71084245a23c81fad26d7f83bd72087fc4"
+        archive=base64.b64encode(raw).decode()
+    if args.quality=="repair":
+        assert args.phase281
+        raw=args.source.read_bytes()
+        assert hashlib.sha256(raw).hexdigest()=="7a4e674ac44f543e4c7b130f6ea7f39afa9479ae77af166379d14a735d9ff894"
         archive=base64.b64encode(raw).decode()
     if args.quality=="resolve":
         folder=ROOT/"scripts/phase28_1"
@@ -198,7 +203,7 @@ if __name__=="__main__":
     parser.add_argument("profile",choices=CASES)
     parser.add_argument("output",type=Path)
     parser.add_argument("--attended-internal-trial",action="store_true",required=True)
-    parser.add_argument("--quality",choices=("native","enhance","corpus","framing","matrix","resolve","models"))
+    parser.add_argument("--quality",choices=("native","enhance","corpus","framing","matrix","resolve","models","repair"))
     parser.add_argument("--phase281",action="store_true",help="Use the new dual-cache 4090 profile and audited 28.1 allowance")
     parser.add_argument("--source",type=Path)
     parser.add_argument("--minimum-cpu",action="store_true",help="Exercise the allocator’s guaranteed floor")
