@@ -144,10 +144,10 @@ def verify_host(bridge,rig):
     return len(expected),excluded
 
 
-def execute(rig,commit,expected):
+def execute(rig,commit,expected,prepare_package=prepare):
     remote=[] if rig=="rig2" else ssh_base(AUDIT,*HOSTS[rig])
     with tempfile.TemporaryDirectory(prefix="coresome-281-") as name:
-        archive,previous,version,before,after=prepare(Path(name),rig,remote,commit)
+        archive,previous,version,before,after=prepare_package(Path(name),rig,remote,commit)
         record=dict(rig=rig,source=commit,release=version,baseline=previous,archive_sha256=old.digest(archive),
                     changed_sha256=after,activated=False)
         if not expected:

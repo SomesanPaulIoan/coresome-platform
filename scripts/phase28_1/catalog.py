@@ -71,7 +71,7 @@ def build_rows(source,host):
             "allow_shared_iommu", "require_same_numa", "evidence_json", "validated_at", "updated_at", "active",
         ), (scope, "creative-" + scope, "comfyui-image", host, gpu, 1, "580.178.04", "581.0.0", "12.8", "phase5s",
             2, ram, 20 * 1024**3, IMAGE, WAN_IMAGE, local, json.dumps({CACHE: revision}),
-            1, 1, 1, proof, now, now, 0), "configuration_id"),
+            1, 1, int(host!="rig2"), proof, now, now, 0), "configuration_id"),
     ], proof
 
 
@@ -91,7 +91,7 @@ def transaction(root,enable):
           AND r.evidence_json=c.qualification_json AND r.runtime_image={sql_value(IMAGE)}
           AND r.gpu_model=c.gpu_model AND c.host_id=r.host_id AND r.gpu_count=1 AND c.gpu_count=1
           AND r.min_vcpus=2 AND c.minimum_vcpus=2 AND c.minimum_memory_mb=r.min_memory_mb
-          AND r.registry_digest={sql_value(WAN_IMAGE)} AND r.require_same_numa=1)
+          AND r.registry_digest={sql_value(WAN_IMAGE)} AND r.require_same_numa=CASE WHEN r.host_id='rig2' THEN 0 ELSE 1 END)
         THEN RAISE EXCEPTION 'Catalog scope changed'; END IF;
         END $guard$;
         UPDATE model_configurations SET active={int(enable)} WHERE id={key};
