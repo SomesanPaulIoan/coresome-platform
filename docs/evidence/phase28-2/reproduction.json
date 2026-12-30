@@ -1,0 +1,47 @@
+[
+  {
+    "name": "before-import",
+    "details": "Caribbean-native.png",
+    "pixels": [
+      1536,
+      1536,
+      "8020711d9ffde030181cbc9e92a77c971eb11e4be0bd61918ba43fcb77413906"
+    ],
+    "thumbs": [
+      "4de9f3de08e88bfb5ef9566319c211bbcf3dfbcee2e28dee47ed88a012fad272",
+      "7c145b66140b4051ae1d299a774137f979ae79939955222e695b4bdfefb004db",
+      "0271d310f2647f1dd6e97937b1d3e546f608442e451822cbe4f7c215b780df0b",
+      "7594b38a935aded207ec347f0bd351cb44889a03caf38a6619ac80e1b5fd390f"
+    ]
+  },
+  {
+    "name": "before-strip",
+    "details": "Caribbean-native.png",
+    "pixels": [
+      1536,
+      1536,
+      "8020711d9ffde030181cbc9e92a77c971eb11e4be0bd61918ba43fcb77413906"
+    ],
+    "thumbs": [
+      "4de9f3de08e88bfb5ef9566319c211bbcf3dfbcee2e28dee47ed88a012fad272",
+      "7c145b66140b4051ae1d299a774137f979ae79939955222e695b4bdfefb004db",
+      "0271d310f2647f1dd6e97937b1d3e546f608442e451822cbe4f7c215b780df0b",
+      "7594b38a935aded207ec347f0bd351cb44889a03caf38a6619ac80e1b5fd390f"
+    ]
+  },
+  {
+    "name": "before-assets",
+    "details": "Portrait-native.png",
+    "pixels": [
+      1536,
+      1536,
+      "8020711d9ffde030181cbc9e92a77c971eb11e4be0bd61918ba43fcb77413906"
+    ],
+    "thumbs": [
+      "4de9f3de08e88bfb5ef9566319c211bbcf3dfbcee2e28dee47ed88a012fad272",
+      "7c145b66140b4051ae1d299a774137f979ae79939955222e695b4bdfefb004db",
+      "0271d310f2647f1dd6e97937b1d3e546f608442e451822cbe4f7c215b780df0b",
+      "7594b38a935aded207ec347f0bd351cb44889a03caf38a6619ac80e1b5fd390f"
+    ]
+  }
+]

@@ -136,8 +136,15 @@ def validate_project(doc):
         require(isinstance(settings, dict) and set(settings) <= ADJUST)
         for value in settings.values():
             scalar(value, -100, 100)
+    # Asset identity is distinct from content identity. Two jobs may legitimately
+    # produce identical PNGs. Legacy projects acquire IDs on their next edit.
+    asset_ids = set()
     for asset in assets:
         require(isinstance(asset, dict))
+        if "assetId" in asset:
+            ident = key(asset["assetId"])
+            require(ident not in asset_ids, "Duplicate asset ID.")
+            asset_ids.add(ident)
         refs.add(key(asset.get("src"), 64))
         string(asset.get("name"))
         for k in ("parent", "mask", "source"):
@@ -147,6 +154,20 @@ def validate_project(doc):
             scalar(asset.get(dim), 16, 8192, integer=True)
         string(asset.get("collection", ""))
         require(isinstance(asset.get("settings", {}), dict))
+    for field in ("activeAsset", "inspectAsset"):
+        if doc.get(field) is not None:
+            require(key(doc[field]) in asset_ids, "Unknown active image.")
+    # Inactive compositions share the project budget and signature. Only
+    # canvas properties are accepted, never a nested project or file path.
+    views = doc.get("views", {})
+    require(isinstance(views, dict) and len(views) <= len(assets)+1)
+    for ident, view in views.items():
+        require(ident == "composition" or key(ident) in asset_ids)
+        require(isinstance(view, dict) and set(view) <= {
+            "width", "height", "layers", "original", "mask", "selected"})
+        if view.get("selected") is not None:
+            key(view["selected"])
+        refs.update(validate_project(dict(view, schema=1, id=doc["id"], title=doc["title"], version=0, assets=[])))
     require(isinstance(doc.get("settings", {}), dict))
     require(len(encode(doc)) <= MAX_PROJECT and len(refs) <= 512, "This project is full. Start another project.")
     return refs
@@ -1076,7 +1097,7 @@ class Store:
     def bundle(self, body):
         import zipfile
         images = body.get("images")
-        require(isinstance(images, list) and 1 <= len(images) <= 64)
+        require(isinstance(images, list) and 1 <= len(images) <= 256)
         filename = "images-"+uuid.uuid4().hex+".zip"
         total = 0
         with portable._directory(self.base, "output") as output:
