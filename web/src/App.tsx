@@ -91,7 +91,7 @@ function AppFrame() {
   useEffect(()=>{
     const titles:Record<string,string> = {
       "/":"European GPU Cloud & AI Applications","/gpu-cloud":"European GPU cloud for developers",
-      "/gpus":"Dedicated GPU rental in Europe","/early-access":"Request Early Access","/about":"About our European infrastructure",
+      "/gpus":"Dedicated GPU rental in Europe","/early-access":"Founding Beta · Your first $10 are on us.","/about":"About our European infrastructure",
       "/apps":"AI applications","/apps/video":"Creator Studio · AI video generation","/showcase":"Made on Coresome",
       "/pricing":"GPU Cloud pricing","/apps/llm":"LLM inference hosting","/apps/training":"AI training infrastructure",
       "/apps/development":"PyTorch GPU cloud and CUDA development",

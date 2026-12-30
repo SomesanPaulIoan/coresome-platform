@@ -155,6 +155,7 @@ export function AuthPage({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [pendingVerification, setPendingVerification] = useState(false);
   const [complete, setComplete] = useState(false);
   const [mfaRequired, setMfaRequired] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
@@ -169,9 +170,13 @@ export function AuthPage({
   const resetPasswordValid = passwordMeetsRequirements(form.new_password);
 
   useEffect(() => {
-    const token = query.get("token");
-    if (token) setForm((current) => ({ ...current, token }));
-  }, [query]);
+    const fragment = mode === "verify" && new URLSearchParams(location.hash.slice(1)).get("token");
+    const token = fragment || query.get("token");
+    if (token) {
+      setForm((current) => ({ ...current, token }));
+      history.replaceState(null, "", location.pathname);
+    }
+  }, [query, mode]);
 
   useEffect(() => {
     if (mode !== "register" || !window.location.hash) return;
@@ -276,7 +281,7 @@ export function AuthPage({
           setBusy(false);
           return;
         }
-        const result = await api<{ message: string }>(
+        const result = await api<{ message: string; pending_verification?: boolean }>(
           "/api/v1/auth/register",
           {
             method: "POST",
@@ -294,6 +299,7 @@ export function AuthPage({
           }
         );
         setMessage(result.message);
+        setPendingVerification(result.pending_verification === true);
         setComplete(true);
         return;
       }
@@ -316,11 +322,11 @@ export function AuthPage({
         return;
       }
       if (mode === "verify") {
-        await api("/api/v1/auth/verify-email", {
+        const result = await api<{welcome_credit_usd?:number}>("/api/v1/auth/verify-email", {
           method: "POST",
           body: { token: form.token }
         });
-        setMessage("Email verified.");
+        setMessage(result.welcome_credit_usd === 10 ? "Your $10 in complimentary compute credits are ready." : "Email verified.");
         setComplete(true);
       }
     } catch (caught) {
@@ -386,7 +392,7 @@ export function AuthPage({
             <div className="auth-complete">
               <CheckCircle2 size={36} />
               <h1>
-                {mode === "register" ? "Account activated" : mode === "verify" ? "Email verified" : "Done"}
+                {mode === "register" ? (pendingVerification ? "Check your inbox" : "Account activated") : mode === "verify" ? "Email verified" : "Done"}
               </h1>
               <p>{message}</p>
               <Button onClick={() => navigate("/login")}>
@@ -400,7 +406,7 @@ export function AuthPage({
               <p className="auth-description">{copy.description}</p>
               {mode === "register" && (
                 <Notice tone="info" title="Coresome Founding Beta">
-                  Registration activates your account and adds the credit automatically. Verify your email before launching compute.
+                  Use your invitation email address. Verify your account email before using your compute credits.
                 </Notice>
               )}
               {error && (
@@ -453,6 +459,7 @@ export function AuthPage({
                       <div className="input-with-icon">
                         <KeyRound size={16} />
                         <input
+                          type="password"
                           id="auth-invite"
                           name="invite_code"
                           autoComplete="off"
@@ -572,6 +579,7 @@ export function AuthPage({
                     <div className="input-with-icon">
                       <KeyRound size={16} />
                       <input
+                        type="password"
                         id="auth-token"
                         name="token"
                         autoComplete="off"

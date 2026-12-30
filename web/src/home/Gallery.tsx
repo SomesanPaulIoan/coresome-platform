@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, Copy, Play, Headphones } from "lucide-react";
 import { Link } from "../router";
 import { useApi } from "../hooks";
-import { accessPath } from "./interest";
 import { formatUsd } from "../api";
 import { Screening } from "./Media";
 
@@ -49,7 +48,7 @@ export function ProjectView({p,preview=false}:{p:Project;preview?:boolean}) {
       </div>}
       {!preview && <div className="home-actions">
         <Link to={p.product} className="home-button">Explore {productNames[p.product] ?? "the application"} <ArrowRight/></Link>
-        <Link to={accessPath(p.product)} className="home-link">Request Early Access</Link>
+        <Link to="/early-access" className="home-link">Request access &amp; claim $10</Link>
       </div>}
       <dl>{Object.entries(labels).map(([key,label])=>p[key] && <div key={key}><dt>{label}</dt><dd>{p[key]}</dd></div>)}</dl>
       {!preview && <>

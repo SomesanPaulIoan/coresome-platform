@@ -1,9 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { Button, Card, Notice } from "../components";
-import { profiles, purposes } from "./EarlyAccess";
 import { ProjectView, type Project } from "./Gallery";
 import { useApi } from "../hooks";
+
+// Read historical requests without asking new customers for these fields.
+const profiles: Record<string,string> = {
+  developer:"Independent AI developer", researcher:"Machine learning researcher", startup:"AI startup",
+  software:"Software development company", inference:"Professional inference customer", training:"AI training customer",
+  creator:"Creator, agency or filmmaker", other:"Other",
+};
+const purposes: Record<string,string> = {video:"AI video and creative production",image:"Image generation",
+  inference:"LLM inference",training:"Model training",development:"GPU development",other:"Other"};
 
 type Lead = {
   id:string; revision:number; email:string|null; name:string; profile:string; purpose:string; company:string;
@@ -11,7 +19,7 @@ type Lead = {
   created_at:number; duplicate_count:number; used_at:number|null; revoked_at:number|null; invitation_expires:number|null;
 };
 type Overview = {
-  requests:Lead[];count:number; totals:Record<string,number>; campaigns:{id:string;name:string}[];
+  requests:Lead[];count:number; totals:Record<string,number>; campaigns:{id:string;name:string;slots:number}[];
   sources:{source:string;requests:number;verified:number;invitations:number;redeemed:number}[];
   measurement:boolean; events:{event:string;channel:string;hits:number}[];
 };
@@ -59,7 +67,7 @@ function EarlyAdmin({report}:{report:boolean}) {
   }
   if(!data) return <p role="status">{error||"Loading access requests…"}</p>;
   if(report) return <div className="discovery-admin"><Card>
-    <h2>Request conversions</h2><p>Current retained requests by the source applicants selected. Counts fall when records expire or are withdrawn.</p>
+    <h2>Request conversions</h2><p>Retained requests, including historical referral sources. Counts fall when records expire or are withdrawn.</p>
     <div className="owner-scroll"><table><thead><tr>{["Source","Requests","Verified","Invitations","Redeemed"].map(x=><th key={x}>{x}</th>)}</tr></thead>
       <tbody>{data.sources.map(s=><tr key={s.source}><td>{s.source||"Unspecified"}</td><td>{s.requests}</td><td>{s.verified}</td><td>{s.invitations}</td><td>{s.redeemed}</td></tr>)}</tbody></table></div>
       {!data.sources.length && <p>No requests yet.</p>}</Card>
@@ -86,18 +94,23 @@ function EarlyAdmin({report}:{report:boolean}) {
     </Card>
     {r&&<Card><h2>{r.name||"Withdrawn request"}</h2><p>{r.email} {r.company}</p>
       <p>{statusNames[r.state]} · {r.duplicate_count} duplicate submissions</p>
-      {r.state!=="withdrawn"&&<><h3>{purposes[r.purpose]}</h3><p>{profiles[r.profile]} {r.requirements}</p><p>{r.project}</p>
+      {r.state!=="withdrawn"&&<>{r.purpose&&<h3>{purposes[r.purpose]}</h3>}
+        {(r.profile||r.requirements)&&<p>{profiles[r.profile]} {r.requirements}</p>}
+        {r.project&&<p>{r.project}</p>}
         <p>Source · {r.source||"Unspecified"} · Mail · {r.mail_status||"No delivery"}</p>
         {r.invitation_expires&&<p>{r.used_at?"Redeemed":r.revoked_at?"Revoked":r.invitation_expires*1000<Date.now()?"Expired":"Awaiting redemption"}</p>}
         <label>Internal review notes<textarea maxLength={1000} rows={3} value={notes} onChange={e=>note(e.target.value)}/></label>
+        {["review","approved"].includes(r.state) && !data.campaigns.length && <Notice tone="info">
+          No funded invitations available. Check activation, redemption controls and the face-value limit in Promotions.
+        </Notice>}
         <div className="owner-actions"><Button disabled={busy} onClick={()=>change("notes")} variant="secondary">Save notes</Button>
           {r.state==="verified"&&<Button onClick={()=>change("review")}>Start review</Button>}
-          {r.state==="review"&&<Button onClick={()=>change("approved")}>Approve request</Button>}
+          {r.state==="review"&&<Button disabled={!data.campaigns.length} onClick={()=>change("approved")}>Approve request</Button>}
           {["verified","review","approved"].includes(r.state)&&<Button variant="secondary" onClick={()=>change("declined")}>Decline</Button>}
         </div>
         {r.state==="approved"&&<><label>Invitation campaign<select value={campaign} onChange={e=>{choose(e.target.value);ask("");}}>
-          <option value="">Choose an active campaign</option>{data.campaigns.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-          <p>Separate owner authorization is required. The selected campaign grants $10 in promotional credit only upon successful registration.</p>
+          <option value="">Choose an active campaign</option>{data.campaigns.map(c=><option key={c.id} value={c.id}>{c.name} · {c.slots} available</option>)}</select></label>
+          <p>Authorize one $10 grant for this new customer. The credit becomes available when they redeem the invitation and verify their account email.</p>
           <Button disabled={!campaign||busy} onClick={()=>change("invited")}>Issue invitation</Button></>}
         <hr/></>}
       <div className="owner-actions">{r.state!=="withdrawn"&&<Button variant="secondary" onClick={()=>change("withdrawn")}>Mark withdrawn</Button>}

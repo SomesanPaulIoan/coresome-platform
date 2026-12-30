@@ -1,7 +1,7 @@
 """Run the browser lifecycle against disposable fixtures and a capture-only mail transport."""
-from contextlib import closing
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 import subprocess
@@ -25,15 +25,24 @@ def run(fixture, private):
         db.execute("UPDATE users SET mfa_secret=?,password_hash=? WHERE id=?",
                    (secret, hash_password(password), fixture.admin["id"]))
 
+    # Exercise the actual outbox renderer. Only the local, capture-only transport
+    # sees the one-time fragments, never the browser recording or test logs.
+    mail = service.transactional_email
+    delivery = threading.Lock()
+
     class Local(Handler):
         def do_POST(self):
             super().do_POST()
-            if self.path == "/api/v1/public/early-access":
-                with closing(service._connection()) as db:
-                    row = db.execute("SELECT id FROM early_requests WHERE state='new'").fetchone()
-                if row:
-                    code = discovery.links("early_verify", row["id"])["verify"]
-                    (private / "fixture-verify").write_text(code)
+            with delivery:
+                mail.process_due()
+                for message in mail._transport_override.messages:
+                    if message["To"] != "qa-beta@example.test":
+                        continue
+                    body = message.get_body(preferencelist=("plain",)).get_content()
+                    for kind, code in re.findall(r"#(verify|withdraw|invite|token)=([a-zA-Z0-9._-]+)", body):
+                        path = private / ("fixture-" + kind)
+                        if not path.exists():
+                            path.write_text(code)
 
     with CommercialHTTPServer(("127.0.0.1", 0), Local, {"service": service, "config": config}) as server:
         origin = "http://127.0.0.1:" + str(server.server_port)
@@ -46,7 +55,12 @@ def run(fixture, private):
         thread.start()
         try:
             subprocess.run(["node", "web/e2e/discovery-owner.mjs", origin, str(private)],
-                           cwd=ROOT, timeout=150, check=True)
+                           cwd=ROOT, timeout=180, check=True)
+            with discovery.transaction() as db:
+                rows = db.execute("SELECT entry_type,amount_units FROM promotional_credit_ledger").fetchall()
+                assert [tuple(row) for row in rows] == [("GRANT", 1_000_000_000)]
+                assert db.execute("SELECT COUNT(*) FROM early_requests").fetchone()[0] == 0
+                assert not db.execute("SELECT 1 FROM deployments").fetchone()
         finally:
             server.shutdown()
             thread.join()

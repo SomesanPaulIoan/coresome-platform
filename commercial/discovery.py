@@ -11,18 +11,6 @@ from .promotions import PromotionError
 from .service import ServiceError
 
 DAY = 86400
-USES = ("video", "image", "inference", "training", "development", "other")
-PROFILES = (
-    "developer",
-    "researcher",
-    "startup",
-    "software",
-    "inference",
-    "training",
-    "creator",
-    "other",
-    "",
-)
 SOURCES = ("linkedin", "search", "referral", "other", "")
 EVENTS = ("home", "studio", "cloud", "project", "video", "pricing")
 TRANSITIONS = {
@@ -132,6 +120,21 @@ class Discovery:
                 "Email is unavailable. Try again later or contact support.",
             )
 
+    def activation_token(self, user_id):
+        return self.code("welcome-account", user_id)
+
+    def activation_link(self, user_id, recipient):
+        token = self.activation_token(user_id)
+        with closing(self.app._connection()) as db:
+            valid = db.execute(
+                """SELECT 1 FROM account_tokens t JOIN users u ON u.id=t.user_id
+                   WHERE t.user_id=? AND u.email=? AND u.status='APPROVED' AND u.email_verified=0
+                   AND t.purpose='verify_email' AND t.token_hash=? AND t.used_at IS NULL
+                   AND t.expires_at>?""",
+                (user_id, recipient, token_hash(token), self.app._now()),
+            ).fetchone()
+        return token if valid else None
+
     def links(self, kind, rid):
         # Resolve one-time fragments only at send time. No raw bearer in the durable outbox.
         with closing(self.app._connection()) as db:
@@ -148,7 +151,7 @@ class Discovery:
                 return None
             if kind == "early_issued":
                 invite = db.execute(
-                    """SELECT 1 FROM invitations WHERE code_hash=? AND email=?
+                    """SELECT promo_valid_days FROM invitations WHERE code_hash=? AND email=?
                         AND revoked_at IS NULL AND used_at IS NULL AND expires_at>?""",
                     (row["invite_hash"], row["email"], self.app._now()),
                 ).fetchone()
@@ -158,6 +161,7 @@ class Discovery:
             "verify": rid + "." + self.code("verify", rid),
             "withdraw": rid + "." + self.code("withdraw", rid),
             "invite": self.invitation(rid),
+            "valid_days": int(invite[0]) if kind == "early_issued" else None,
         }
 
     def invitation(self, rid):
@@ -187,37 +191,24 @@ class Discovery:
                 400, "INVALID_EMAIL", "Enter a valid email address."
             ) from error
         name = text(body, "name", 80, True)
-        company = text(body, "company", 100)
         project = text(body, "project", 600)
-        requirements = text(body, "requirements", 180)
-        if len(name) < 2 or re.search(
-            r"https?://|www\.", " ".join((name, company, requirements, project)), re.I
-        ):
+        if len(name) < 2 or re.search(r"https?://|www\.", name + " " + project, re.I):
             raise ServiceError(
-                400,
-                "INVALID_REQUEST",
-                "Enter a name and describe your plans without links.",
+                400, "INVALID_REQUEST",
+                "Use at least two characters for your name and leave out links.",
             )
-        purpose = choice(body, "purpose", USES)
-        profile = choice(body, "profile", PROFILES)
-        source = choice(body, "source", SOURCES)
         rid = secrets.token_hex(16)
         with self.transaction() as db:
             # One immutable original per address. Never overwrite another person's request.
             created = db.execute(
                 """INSERT INTO early_requests(id,email,name,company,purpose,profile,
                 requirements,project,source,state,created_at,updated_at,expires_at)
-                VALUES (?,?,?,?,?,?,?,?,?,'new',?,?,?) ON CONFLICT(email) DO NOTHING""",
+                VALUES (?,?,?,'','','','',?,'','new',?,?,?) ON CONFLICT(email) DO NOTHING""",
                 (
                     rid,
                     email,
                     name,
-                    company,
-                    purpose,
-                    profile,
-                    requirements,
                     project,
-                    source,
                     now,
                     now,
                     now + DAY,
@@ -315,6 +306,16 @@ class Discovery:
             )
         self.next_cleanup = now + 300
 
+    def welcome_campaigns(self, db):
+        campaigns = []
+        for campaign in db.execute(
+            "SELECT * FROM promotion_campaigns WHERE enabled=1 AND archived_at IS NULL ORDER BY name"
+        ).fetchall():
+            slots = self.app.promotions.welcome_slots(db, campaign, self.app._now())
+            if slots:
+                campaigns.append(dict(id=campaign["id"], name=campaign["name"], slots=slots))
+        return campaigns
+
     def review(self, auth, body):
         actor = self.owner(auth)
         rid, action = text(body, "id", 32, True), text(body, "action", 16, True)
@@ -344,7 +345,18 @@ class Discovery:
                 )
             expiry = row["expires_at"]
             invite = row["invite_hash"]
+            if action in ("approved", "invited"):
+                if not row["verified_at"] or db.execute(
+                    "SELECT 1 FROM users WHERE email=?", (row["email"],)
+                ).fetchone():
+                    raise ServiceError(
+                        409, "INELIGIBLE", "A verified request from a new customer is required."
+                    )
             if action == "approved":
+                if not self.welcome_campaigns(db):
+                    raise ServiceError(
+                        409, "WELCOME_UNAVAILABLE", "Configure an active, funded campaign before approval."
+                    )
                 self.deliver(db, rid, row["email"], "approved")
             if action == "declined":
                 expiry = min(expiry, now + 14 * DAY)
@@ -361,12 +373,6 @@ class Discovery:
                         409, "CONFIRM_TERMS", "Authorize the campaign terms separately."
                     )
                 if db.execute(
-                    "SELECT 1 FROM users WHERE email=?", (row["email"],)
-                ).fetchone():
-                    raise ServiceError(
-                        409, "ACCOUNT_EXISTS", "This address already has an account."
-                    )
-                if db.execute(
                     """SELECT 1 FROM invitations WHERE email=? AND expires_at>?
                         AND used_at IS NULL AND revoked_at IS NULL""",
                     (row["email"], now),
@@ -378,10 +384,6 @@ class Discovery:
                     "SELECT 1 FROM promotion_access_controls WHERE id=1 AND redemptions_enabled=1"
                 ).fetchone():
                     raise ServiceError(409, "SUSPENDED", "Redemptions are suspended.")
-                db.execute(
-                    "SELECT id FROM promotion_campaigns WHERE id=?" + self.lock,
-                    (campaign,),
-                ).fetchone()
                 try:
                     batch = self.app.promotions.issue_batch(
                         db,
@@ -489,11 +491,7 @@ class Discovery:
                 count=db.execute(
                     "SELECT COUNT(*) FROM early_requests r " + where, params
                 ).fetchone()[0],
-                campaigns=[
-                    dict(r)
-                    for r in db.execute("""SELECT id,name FROM promotion_campaigns
-                    WHERE enabled=1 AND archived_at IS NULL ORDER BY name""").fetchall()
-                ],
+                campaigns=self.welcome_campaigns(db),
                 totals={
                     r[0]: r[1]
                     for r in db.execute(

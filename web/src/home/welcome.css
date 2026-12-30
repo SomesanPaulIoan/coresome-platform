@@ -1,0 +1,92 @@
+.home.welcome {
+  isolation:isolate; position:relative; overflow:clip; display:grid; align-items:center;
+  min-height:clamp(710px, calc(100svh - 76px), 965px);
+  padding-block:clamp(68px,7vw,110px) clamp(92px,10vw,160px);
+  background:radial-gradient(ellipse at 29% 99%, #064bce29, transparent 48%),
+             radial-gradient(ellipse at 78% 39%, #1c51951c, transparent 44%), var(--paper);
+  --card-bg:#0e1623; --field:#090f1a; --field-edge:#54657f; --hint:#9aaac1;
+}
+[data-theme="light"] .home.welcome {
+  --card-bg:#fff; --field:#fbfcff; --field-edge:#8493aa; --hint:#586983;
+  background:radial-gradient(ellipse at 26% 101%, #cfe1ff, transparent 48%),
+             radial-gradient(ellipse at 78% 39%, #ebf3ff, transparent 45%), #f8faff;
+}
+.welcome-ridge {position:absolute; z-index:-1; pointer-events:none; width:100%; overflow:hidden; height:clamp(220px,19vw,385px);bottom:-2%;left:0}
+.welcome-ridge svg {width:93%;height:100%;margin-left:-8%}
+[data-theme="light"] .welcome-ridge {opacity:.72}
+.early-layout {max-width:1160px; display:grid; grid-template-columns:1.04fr 1fr; gap:8%; align-items:start}
+.early-layout section {margin-top:clamp(15px,2.4vw,47px)}
+.home .early-layout h1, .home .welcome-message h1 {
+  font:650 clamp(3.2rem,5.75vw,5.75rem)/1.055 var(--display);
+  letter-spacing:-.051em; word-spacing:.045em;
+}
+.early-layout h1 span {color:var(--signal);background:linear-gradient(115deg,#89d5ff,#4786ff 90%); background-clip:text;-webkit-text-fill-color:transparent}
+[data-theme="light"] .early-layout h1 span {background-image:linear-gradient(120deg,#0d75ed,#114cd2)}
+.home .early-layout .home-overline {margin-bottom:24px}
+.home .early-layout section>p:not(.home-overline) {font-size:clamp(1rem,1.22vw,1.17rem);line-height:1.68;max-width:45ch}
+.home .early-layout section>p.welcome-intro {margin:30px 0 9px;color:var(--ink);font-weight:550;font-size:clamp(1.05rem,1.42vw,1.3rem)}
+.early-card, .welcome-message form {display:grid;min-width:0;gap:21px}
+.early-card {
+  background:var(--card-bg); border:1px solid var(--line);border-radius:20px;
+  padding:clamp(26px,3vw,42px); box-shadow:0 24px 70px -24px #0009, inset 0 1px #ffffff08;
+}
+[data-theme="light"] .early-card {box-shadow:0 24px 65px -24px #265ca638, 0 4px 12px #253c6106}
+.early-card label:not([hidden]) {display:grid;gap:9px;min-width:0;font-size:.92rem;font-weight:550}
+.early-card label span {display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.early-card small {font-size:.8rem;color:var(--quiet); font-weight:400}
+.early-card :is(input,textarea) {
+  min-width:0;width:100%;margin:0;color:var(--ink);background:var(--field);font:inherit;font-weight:400;
+  font-size:1rem;line-height:1.5;border:1px solid var(--field-edge);border-radius:9px;
+  padding:12px 15px;scroll-margin-block:96px;
+}
+.early-card textarea {resize:vertical;min-height:96px}
+.early-card :is(input,textarea)::placeholder {color:var(--hint);opacity:1;font-size:.95rem}
+.early-card :is(input,textarea):focus {outline:2px solid var(--signal);outline-offset:2px}
+.home .early-card .home-button {background:#0b5de1;color:#fff;width:100%;min-height:54px;font-size:1rem;border-radius:9px;padding:10px}
+.home .early-card .home-button:hover {background:#094ec2}
+.home .early-card button:disabled {opacity:.64;cursor:progress}
+.early-card [role="alert"] {border-inline-start:3px solid #ef7040;padding-left:14px}
+.early-card a:not(.home-link), .early-card p button {color:var(--signal);text-decoration:underline;text-underline-offset:3px}
+.welcome-privacy {color:var(--quiet);font-size:.785rem;line-height:1.55}
+.welcome-privacy>p {text-align:center}
+.welcome-privacy>div {display:flex;justify-content:center;align-items:start;gap:10px 24px;flex-wrap:wrap;margin-top:12px}
+.welcome-privacy summary {display:flex;gap:6px;align-items:center;cursor:pointer}
+.welcome-privacy summary::-webkit-details-marker {display:none}
+.welcome-privacy summary:hover {color:var(--ink)}
+.welcome-privacy details[open] svg:last-child {transform:rotate(180deg)}
+.welcome-privacy details[open] p {margin-top:10px}
+.home .welcome-message {width:min(90%,560px);margin-inline:auto;gap:18px;outline:none}
+.welcome-message>svg {color:var(--signal)}
+.home .welcome-message h1 {font-size:clamp(2rem,4vw,3rem);line-height:1.12;letter-spacing:-.044em}
+.home .welcome-message .welcome-help {font-size:.875rem}
+@media (max-width:940px) {
+  .home.welcome {padding:40px 0 100px;min-height:0}
+  .early-layout {max-width:580px;grid-template-columns:1fr;gap:30px}
+  .early-layout section {margin:0}
+  .home .early-layout .home-overline {margin-bottom:14px}
+  .home .early-layout section>p.welcome-intro {margin:18px 0 5px}
+  .home .early-layout h1 {font-size:clamp(2.9rem,11.8vw,4.2rem)}
+  .welcome-ridge {bottom:-45px}
+  .welcome-ridge svg {width:160%;margin-left:-22%}
+}
+@media (max-width:550px) {
+  .home.welcome {padding:32px 0 80px}
+  .welcome .early-layout {width:90%;gap:24px}
+  .home .early-layout section>p:not(.home-overline) {font-size:.955rem;line-height:1.55}
+  .home .early-layout section>p.welcome-intro {font-size:1rem}
+  .early-card {border-radius:15px;gap:16px;padding:22px 18px}
+  .early-card label:not([hidden]) {gap:7px;font-size:.87rem}
+  .early-card :is(input,textarea) {padding:10px 12px}
+  .early-card :is(input,textarea)::placeholder {font-size:.9rem}
+  .early-card textarea {min-height:94px}
+  .home .early-card .home-button {min-height:50px;font-size:.94rem;gap:8px}
+  .welcome-privacy>div {column-gap:13px}
+}
+@media (max-width:365px) {
+  .home .early-card .home-button {font-size:.875rem;gap:6px;padding-inline:6px}
+  .home .early-card .home-button svg {display:none}
+}
+@media (forced-colors:active) {
+  .early-layout h1 span {-webkit-text-fill-color:currentColor}
+  .welcome-ridge {display:none}
+}

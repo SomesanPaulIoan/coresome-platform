@@ -4,7 +4,6 @@ import { Link } from "../router";
 import { formatUsd } from "../api";
 import { useApi } from "../hooks";
 import type { ModelCatalogResponse } from "../types";
-import { accessPath } from "./interest";
 import { examples } from "./configurations";
 import { Benchmarks } from "./Benchmarks";
 import { fleet, models } from "./Infrastructure";
@@ -131,7 +130,7 @@ export function Cloud({ full=false, ...pricing }: Rates & {full?:boolean}) {
     {full && <nav className="quicksteps" aria-label="GPU quickstart">{steps.map(([name,url],i)=>
       <Link to={url} key={url}><span>0{i+1}</span>{name}<ArrowUpRight size={15}/></Link>)}</nav>}
     <p className="home-note">Your encrypted workspace persists across Stop and Start under the <Link to="/storage-retention-policy">retention policy</Link>. Current packages retain included storage at no charge while stopped. Earlier quotes keep their accepted terms. Availability is checked at configuration and restart.</p>
-    {full && <div className="home-actions"><Link to={accessPath("/gpu-cloud")} className="home-button">Request Early Access <ArrowRight/></Link><Link to="/register" className="home-link">Use invitation</Link><Link to="/login" className="home-link">Sign in</Link></div>}
+    {full && <div className="home-actions"><Link to="/early-access" className="home-button">Request access &amp; claim $10 <ArrowRight/></Link><Link to="/register" className="home-link">Use invitation</Link><Link to="/login" className="home-link">Sign in</Link></div>}
   </section>;
 }
 

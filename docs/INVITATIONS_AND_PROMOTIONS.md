@@ -3,9 +3,9 @@
 ## Status
 
 - **IMPLEMENTED AND VALIDATED** for the invitation-only Coresome Founding Beta.
-- **DEPLOYED** on 2026-12-25 from commit `0135213` in migration
-  `postgres:026_founding_beta_invitations`; campaign activation remains pending
-  the owner's MFA-protected acknowledgement and credential-hygiene confirmation.
+- **Initial deployment** on 2026-12-25 used commit `0135213` and migration
+  `postgres:026_founding_beta_invitations`. Phase 26.3 adds the Early Access
+  welcome offer with the same campaign and ledger tables.
 - **CAMPAIGN**: `founding-beta-001`, named **Coresome Founding Beta**.
 - **PUBLIC REGISTRATION**: invitation-only.
 - **UNRESTRICTED PUBLIC LAUNCH**: remains blocked.
@@ -17,7 +17,8 @@
 The administration interface is available at `https://coresome.eu/admin` and
 does not require a Tailscale client. It uses the existing administrator session,
 exact-Origin and CSRF controls, enrolled MFA, and fresh MFA step-up for every
-sensitive write. Invitations are never sent or distributed automatically.
+sensitive promotion write. Only an explicit owner decision can send an
+Early Access invitation. Manual batch distribution stays with the operator.
 
 ## Activation requirements
 
@@ -34,9 +35,34 @@ records all of the following in the append-only
 - independent audit status `SCHEDULED_NOT_COMPLETED`;
 - unrestricted public launch state `false`.
 
-Deployment prepares the campaign and migration but does not activate it or
-create invitations. The owner completes the acknowledgement through the public
-administration interface after MFA step-up.
+Deployment leaves campaign controls unchanged. The owner completes the
+acknowledgement through the administration interface after MFA step-up.
+
+## Early Access welcome offer
+
+1. In **Invitations & promotions → Settings**, set the approved lifetime
+   **Face-value limit (USD)**. The cap covers all prior grants at original value,
+   including spent, expired and reversed credit. Set the optional invitation and
+   redemption ceilings here too. A blank budget blocks new Early Access approvals
+   and invitations. Requests and email confirmation remain available.
+2. In **Early Access**, review the verified request. Only an approved new
+   customer can receive an email-bound invitation. Select a funded campaign,
+   check available slots, then separately authorize the seven-day invitation.
+   The service rechecks capacity at issue under a campaign lock. It counts
+   all live invitations, pending activations and previous grants.
+3. Registration consumes the one-time invitation and reserves its funded
+   slot. An account verification email is queued in that transaction.
+   The request, review, issuance and registration each create zero credit.
+4. Account verification checks the approved customer, matching email, campaign
+   and emergency controls. Token consumption, account activation, the unique
+   USD 10 promotional grant, ledger entry and audit event commit together.
+   The invitation's credit validity period starts then. A paused campaign
+   leaves the verification token unused. An expired token still requires
+   account support and the reservation remains counted.
+5. Monitor **Awaiting verification**, redemptions, grants and outstanding
+   exposure. Withdrawing or deleting a request cancels any unused invitation.
+   An already claimed invitation and any financial history belong to the
+   account and survive removal of the request.
 
 ## Data model
 
@@ -66,21 +92,22 @@ does not enter paid revenue, invoices or payment orders.
 - Every campaign code grants exactly USD 10.00.
 - Default invitation validity is 30 days. Each generation may choose a
   different 1–365 day expiration; the campaign stores its reusable default.
-- Default promotional credit validity is 30 days after redemption, configurable
+- Default promotional credit validity is 30 days after grant, configurable
   per campaign within the existing policy range.
-- Codes use 192 bits of cryptographic randomness, are unique, and are stored
-  only as SHA-256 hashes.
+- Manual codes use 192 bits of cryptographic randomness. Early Access uses
+  purpose-separated keyed codes derived from random identifiers. The database
+  stores only hashes of codes.
 - Codes may be generic or bound to an optional email address and include an
   internal recipient label or note.
 - A code is single-use, revocable before use and unusable while expired or
   while its campaign is paused.
-- Registration applies the invitation and creates its promotional grant in one database transaction.
-  PostgreSQL row locks and unique grant constraints preserve exactly-once
+- Manual and previously issued batches keep their grant at registration.
+  New Early Access batches carry the server-owned `grant_on_verification`
+  flag. PostgreSQL row locks and unique grant constraints preserve exactly-once
   behavior under concurrent attempts.
 - A valid invitation is the approval decision for a new registration. The
-  account, invitation-redemption record and promotional grant are committed or
-  rolled back together; the new account is `APPROVED` but remains unable to
-  deploy until email verification succeeds. Invalid, expired, revoked,
+  account and invitation claim commit together. The new account is `APPROVED`
+  but remains unable to deploy until email verification succeeds. Invalid, expired, revoked,
   email-mismatched or already redeemed invitations cannot authorize approval.
 - Historical `PENDING` accounts are not rewritten. Only a new account created
   from a valid invitation receives automatic approval.
@@ -142,7 +169,7 @@ Open `https://coresome.eu/admin` and choose **Invitations & promotions**.
    optional for generic codes; add an internal label and choose expiration.
 5. Review the calculated face value before submission. Copy each code, link or
    complete personalized message, preview the rendered message, or download the
-   newly generated codes as CSV. Coresome never sends or posts messages.
+   newly generated codes as CSV. Distribute manual batches privately.
 6. Use **Invitations & history** to search by recipient, label, note or batch,
    filter by status, inspect redemption/grant/expiry history and revoke unused
    codes.
@@ -176,7 +203,8 @@ This is not a campaign ceiling.
 | `POST /api/v1/admin/promotions/invitations/{id}/revoke` | Revoke an unused invitation |
 | `PUT /api/v1/admin/promotions/controls` | Audited emergency controls |
 | `GET /api/v1/admin/promotions/export` | Audited campaign analytics CSV |
-| `POST /api/v1/auth/register` | Atomically create an invited account and apply its grant |
+| `POST /api/v1/auth/register` | Atomically create an invited account and claim its invitation |
+| `POST /api/v1/auth/verify-email` | Verify the account and post any reserved Early Access grant |
 
 The legacy `/api/v1/admin/invites` route returns HTTP 410 so administration
 cannot bypass the fixed `$10.00` campaign workflow.

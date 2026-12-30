@@ -67,8 +67,10 @@ try{
     if(id==="early-access"){
       await p.locator("form button.home-button").click();
       assert.equal(await p.locator("input[name=name]").evaluate(el=>el.matches(":invalid")),true);
-      assert.equal(await p.locator("select[name=profile] option").count(),9);
-      result.checks.push("required controls and developer profiles");
+      assert.deepEqual(await p.locator("form :required").evaluateAll(fields=>fields.map(f=>f.name)),["name","email"]);
+      assert.equal(await p.locator("form textarea[name=project]:optional").count(),1);
+      assert.equal(await p.locator("form select").count(),0);
+      result.checks.push("only name and email required, optional project");
     }
     if(id==="compute"){
       for (const button of await p.locator(".demo-controls button").all()){

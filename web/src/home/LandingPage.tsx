@@ -199,10 +199,10 @@ export function LandingPage() {
       <section className="home-final" aria-labelledby="beta-title">
         <div className="home-width">
           <p className="home-overline">Founding Beta</p>
-          <h2 id="beta-title">Bring your first project.</h2>
-          <p>Explore the apps and hardware now. You’ll need an invitation and a verified email to launch a workspace.</p>
+          <h2 id="beta-title">Get started with $10 in free compute credits.</h2>
+          <p>Join the Founding Beta. Approved new customers receive credit when they activate their account.</p>
           <div className="home-actions">
-            <Link className="home-button" to="/early-access">Request Early Access <ArrowRight /></Link>
+            <Link className="home-button" to="/early-access">Request access &amp; claim $10 <ArrowRight /></Link>
             <Link to="/register" className="home-link">Use invitation</Link>
             <Link className="home-link" to="/login">Sign in <ArrowUpRight /></Link>
           </div>

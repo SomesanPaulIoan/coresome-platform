@@ -634,6 +634,8 @@ export function AdminPromotionsPanel() {
                   </div>
                   <div className="promotion-ledger-line">
                     <span>Real net paid sales <strong>{formatUsd(campaign.real_revenue_usd, 2)}</strong></span>
+                    <span>Face-value limit <strong>{campaign.face_value_limit_usd == null ? "Unset" : formatUsd(campaign.face_value_limit_usd, 2)}</strong></span>
+                    <span>Awaiting verification <strong>{campaign.pending_activations ?? 0}</strong></span>
                     <span>Invitation limit <strong>{campaign.invitation_limit == null ? "Unlimited" : campaign.invitation_limit.toLocaleString()}</strong></span>
                     <span>Redemption limit <strong>{campaign.redemption_limit == null ? "Unlimited" : campaign.redemption_limit.toLocaleString()}</strong></span>
                   </div>
@@ -678,7 +680,7 @@ export function AdminPromotionsPanel() {
         </>
       )}
 
-      <Modal open={createOpen} title="Create promotional campaign" description="Codes always grant $10.00. Limits are optional and can be left blank for unrestricted invitation generation." onClose={() => setCreateOpen(false)}>
+      <Modal open={createOpen} title="Create promotional campaign" description="Codes always grant $10.00. Early Access requires a face-value limit. Only approved new customers can redeem welcome invitations." onClose={() => setCreateOpen(false)}>
         <form className="stack-form" onSubmit={createCampaign}>
           <Field label="Campaign identifier" htmlFor="promo-identifier" hint="Lowercase letters, numbers and hyphens. Leave blank to generate an internal identifier."><input id="promo-identifier" maxLength={64} pattern="[a-z0-9][a-z0-9-]{2,63}" value={identifier} onChange={(event) => setIdentifier(event.target.value.toLowerCase())} /></Field>
           <Field label="Campaign name" htmlFor="promo-name"><input id="promo-name" maxLength={120} required value={name} onChange={(event) => setName(event.target.value)} /></Field>
@@ -698,7 +700,7 @@ export function AdminPromotionsPanel() {
         </form>
       </Modal>
 
-      <Modal open={Boolean(settingsCampaign)} title={`Campaign settings — ${settingsCampaign?.name ?? ""}`} description="Credit amount and campaign expiry terms are immutable for audit. Optional limits may be changed without exceeding issued or granted records." onClose={() => setSettingsCampaign(null)}>
+      <Modal open={Boolean(settingsCampaign)} title={`Campaign settings — ${settingsCampaign?.name ?? ""}`} description="Credit amount and campaign expiry terms are immutable for audit. Set a USD face-value limit to fund Early Access. The limit includes past grants and pending activations." onClose={() => setSettingsCampaign(null)}>
         <form className="stack-form" onSubmit={saveSettings}>
           <Field label="Campaign name" htmlFor="settings-name"><input id="settings-name" maxLength={120} required value={settingsName} onChange={(event) => setSettingsName(event.target.value)} /></Field>
           <Field label="Internal notes" htmlFor="settings-notes"><textarea id="settings-notes" rows={3} maxLength={2000} value={settingsNotes} onChange={(event) => setSettingsNotes(event.target.value)} /></Field>

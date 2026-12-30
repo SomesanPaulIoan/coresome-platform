@@ -1419,8 +1419,9 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         auth = service.authenticate(service.login(dict(email=admin["email"],password=password))["session_token"])
         fixture = SimpleNamespace(service=service,admin=admin,admin_auth=auth)
         d = owner_fixture(fixture)
+        funded = campaign(fixture)
         with patch.object(service,"_now",return_value=time.time()-5):
-            data = dict(name="Applicant",email="internal@example.test",purpose="development",**d.challenge("probe"))
+            data = dict(name="Applicant",email="internal@example.test",**d.challenge("probe"))
         with concurrent.futures.ThreadPoolExecutor(4) as pool:
             outcomes = list(pool.map(lambda _:d.submit(data,"probe"),range(4)))
         self.assertTrue(all(x["accepted"] for x in outcomes))
@@ -1432,7 +1433,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         d.process_link(dict(action="verify",code=d.links("early_verify",rid)["verify"]),"probe")
         for rev,action in [(2,"review"),(3,"approved")]:
             d.review(auth,dict(id=rid,action=action,revision=rev))
-        body = dict(id=rid,action="invited",revision=4,campaign=campaign(fixture),authorize_campaign=True)
+        body = dict(id=rid,action="invited",revision=4,campaign=funded,authorize_campaign=True)
         def issue(_):
             try:
                 return d.review(auth,body)["success"]
@@ -1443,6 +1444,32 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
             self.assertEqual(sum(pool.map(issue,range(2))),1)
         self.assertEqual(d.overview(auth,{})["sources"][0]["invitations"],1)
         self.assertEqual(service.transactional_email.process_due()["account_sent"],3)
+        registration = dict(
+            email=data["email"], display_name="Isolated beta",
+            password=password, confirm_password=password, invite_code=d.invitation(rid),
+            accept_terms=True, acknowledge_privacy=True,
+            terms_version=service.config["billing"]["terms_version"],
+            privacy_version=service.config["billing"]["privacy_version"],
+        )
+        self.assertTrue(service.register(registration)["pending_verification"])
+        with d.transaction() as db:
+            token = d.activation_token(db.execute("SELECT id FROM users WHERE email=?", (data["email"],)).fetchone()[0])
+        with self.assertRaises(ServiceError):
+            service.register(registration)
+        with d.transaction() as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM promotional_credit_grants").fetchone()[0], 0)
+
+        def activate(_):
+            try:
+                return service.verify_email({"token": token})["welcome_credit_usd"]
+            except ServiceError as error:
+                self.assertEqual(error.code, "INVALID_TOKEN")
+                return 0
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            self.assertEqual(sum(pool.map(activate, range(4))), 10)
+        with d.transaction() as db:
+            ledger = db.execute("SELECT COUNT(*) AS n, SUM(amount_units) AS units FROM promotional_credit_ledger").fetchone()
+            self.assertEqual((ledger["n"], ledger["units"]), (1, 1_000_000_000))
         d.review(auth,dict(id=rid,revision=5,action="withdrawn"))
         d.cleanup()
         self.assertEqual(d.overview(auth,{})["requests"][0]["state"],"withdrawn")

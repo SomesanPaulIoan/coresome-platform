@@ -336,6 +336,73 @@ class PromotionPlatform:
             now=now,
         )
 
+    def _campaign_for_write(self, connection, campaign_id):
+        # Serialize even different codes competing for the last funded slot.
+        lock = " FOR UPDATE" if self.database.backend == "postgresql" else ""
+        return connection.execute(
+            "SELECT * FROM promotion_campaigns WHERE id = ?" + lock, (campaign_id,)
+        ).fetchone()
+
+    @staticmethod
+    def _pending(connection, campaign_id):
+        # A claimed invitation remains committed until account verification.
+        # This survives deletion of the enquiry and never creates spendable credit.
+        return int(connection.execute(
+            """SELECT COUNT(*) FROM invitations i
+               WHERE i.campaign_id=? AND i.used_at IS NOT NULL AND i.revoked_at IS NULL
+               AND NOT EXISTS (SELECT 1 FROM promotional_credit_grants g
+                               WHERE g.user_id=i.used_by AND g.invitation_hash=i.code_hash)""",
+            (campaign_id,),
+        ).fetchone()[0])
+
+    @staticmethod
+    def _unclaimed_welcome(connection, campaign_id, now):
+        # A request cannot be removed without cancelling its unused invitation.
+        return int(connection.execute(
+            """SELECT COUNT(*) FROM invitations i JOIN early_requests r ON r.invite_hash=i.code_hash
+               WHERE i.campaign_id=? AND i.used_at IS NULL AND i.revoked_at IS NULL AND i.expires_at>?""",
+            (campaign_id, now),
+        ).fetchone()[0])
+
+    @staticmethod
+    def _welcome_batch(connection, invitation):
+        if not invitation["batch_id"]:
+            return False
+        batch = connection.execute(
+            "SELECT metadata_json FROM promotion_batches WHERE id=? AND campaign_id=?",
+            (invitation["batch_id"], invitation["campaign_id"]),
+        ).fetchone()
+        return bool(batch and json.loads(batch[0]).get("grant_on_verification") is True)
+
+    def welcome_slots(self, connection, campaign, now):
+        """Conservative issuance headroom, including all still-valid invitation promises."""
+        if (not campaign["enabled"] or campaign["archived_at"] is not None
+                or campaign["credit_units"] != FOUNDING_BETA_CREDIT_UNITS
+                or campaign["face_value_limit_units"] is None):
+            return 0
+        if not connection.execute(
+            """SELECT 1 FROM beta_activation_acknowledgements a, promotion_access_controls c
+               WHERE a.campaign_id=? AND a.scope='RESTRICTED_BETA'
+               AND c.id=1 AND c.redemptions_enabled=1""", (campaign["id"],)
+        ).fetchone():
+            return 0
+        invites = connection.execute(
+            """SELECT COUNT(*) AS issued, COUNT(CASE WHEN used_at IS NULL AND revoked_at IS NULL
+               AND expires_at>? THEN 1 END) AS available FROM invitations WHERE campaign_id=?""",
+            (now, campaign["id"]),
+        ).fetchone()
+        grants = connection.execute(
+            "SELECT COUNT(*) AS granted, COALESCE(SUM(initial_units),0) AS units FROM promotional_credit_grants WHERE campaign_id=?",
+            (campaign["id"],),
+        ).fetchone()
+        reserved = int(invites["available"]) + self._pending(connection, campaign["id"])
+        slots = (int(campaign["face_value_limit_units"]) - int(grants["units"])) // FOUNDING_BETA_CREDIT_UNITS - reserved
+        if campaign["redemption_limit"] is not None:
+            slots = min(slots, int(campaign["redemption_limit"]) - int(grants["granted"]) - reserved)
+        if campaign["invitation_limit"] is not None:
+            slots = min(slots, int(campaign["invitation_limit"]) - int(invites["issued"]))
+        return max(0, slots)
+
     def update_campaign(
         self,
         connection: Any,
@@ -344,9 +411,7 @@ class PromotionPlatform:
         *,
         now: float,
     ) -> dict[str, Any]:
-        row = connection.execute(
-            "SELECT * FROM promotion_campaigns WHERE id = ?", (campaign_id,)
-        ).fetchone()
+        row = self._campaign_for_write(connection, campaign_id)
         if row is None:
             raise PromotionError(404, "CAMPAIGN_NOT_FOUND", "Promotion campaign not found")
         if row["archived_at"] is not None:
@@ -401,6 +466,9 @@ class PromotionPlatform:
                     "The invitation limit cannot be lower than the number already issued",
                     details={"issued_invitations": issued},
                 )
+        committed = self._pending(connection, campaign_id) + self._unclaimed_welcome(connection, campaign_id, now)
+        if committed and face_value_limit_units is None:
+            raise PromotionError(409, "WELCOME_BUDGET_REQUIRED", "Keep a budget for outstanding welcome invitations")
         if redemption_limit is not None:
             redeemed = int(
                 connection.execute(
@@ -408,11 +476,11 @@ class PromotionPlatform:
                     (campaign_id,),
                 ).fetchone()[0]
             )
-            if redemption_limit < redeemed:
+            if redemption_limit < redeemed + committed:
                 raise PromotionError(
                     409,
                     "CAMPAIGN_REDEMPTION_LIMIT_BELOW_REDEEMED",
-                    "The redemption limit cannot be lower than the number already redeemed",
+                    "The redemption limit cannot be lower than grants and outstanding welcome invitations",
                     details={"successful_redemptions": redeemed},
                 )
         if face_value_limit_units is not None:
@@ -423,11 +491,11 @@ class PromotionPlatform:
                     (campaign_id,),
                 ).fetchone()[0]
             )
-            if face_value_limit_units < granted_units:
+            if face_value_limit_units < granted_units + committed * FOUNDING_BETA_CREDIT_UNITS:
                 raise PromotionError(
                     409,
                     "CAMPAIGN_FACE_VALUE_LIMIT_BELOW_GRANTED",
-                    "The promotional face-value limit cannot be lower than credit already granted",
+                    "The promotional face-value limit cannot be lower than grants and outstanding welcome invitations",
                     details={"granted_face_value_units": granted_units},
                 )
         connection.execute(
@@ -474,13 +542,16 @@ class PromotionPlatform:
         delivery_code: str | None = None,
     ) -> dict[str, Any]:
         campaign_id = str(payload.get("campaign_id") or "").strip()
-        campaign = connection.execute(
-            "SELECT * FROM promotion_campaigns WHERE id = ?", (campaign_id,)
-        ).fetchone()
+        campaign = self._campaign_for_write(connection, campaign_id)
         if campaign is None:
             raise PromotionError(404, "CAMPAIGN_NOT_FOUND", "Promotion campaign not found")
         if not campaign["enabled"] or campaign["archived_at"] is not None:
             raise PromotionError(409, "CAMPAIGN_NOT_ACTIVE", "Enable the campaign before generating invitation links")
+        if delivery_code and not self.welcome_slots(connection, campaign, now):
+            raise PromotionError(
+                409, "WELCOME_UNAVAILABLE",
+                "Choose an active Founding Beta campaign with a funded $10 slot in Promotions.",
+            )
         label = _text(payload.get("label") or "Invitation batch", "Batch label", minimum=2, maximum=120)
         invitation_days = _integer(
             payload.get(
@@ -584,6 +655,7 @@ class PromotionPlatform:
                 now,
                 json.dumps(
                     {
+                        "grant_on_verification": bool(delivery_code),
                         "credit_units": int(campaign["credit_units"]),
                         "invitation_expires_days": invitation_days,
                         "face_value_units": face_value_units,
@@ -732,9 +804,43 @@ class PromotionPlatform:
                 "INVITATION_UNAVAILABLE",
                 "This invitation is invalid, expired, revoked, or already redeemed",
             )
-        campaign = connection.execute(
-            "SELECT * FROM promotion_campaigns WHERE id = ?", (campaign_id,)
+        welcome = self._welcome_batch(connection, invitation)
+        result = self._apply_invitation(
+            connection, invitation, user_id=user_id, now=now, defer=welcome,
+        )
+        if result.get("granted") or result.get("pending_verification"):
+            claimed = connection.execute(
+                """UPDATE invitations SET used_by = ?, used_at = ?
+                   WHERE code_hash = ? AND used_at IS NULL AND revoked_at IS NULL""",
+                (user_id, now, invitation["code_hash"]),
+            )
+            if claimed.rowcount != 1:
+                raise PromotionError(409, "INVITATION_UNAVAILABLE", "This invitation is unavailable")
+        return result
+
+    def activate_welcome(self, connection, user_id, now):
+        # Called in the same transaction that consumes the account verification token.
+        invitation = connection.execute(
+            """SELECT i.* FROM invitations i JOIN users u ON u.id=i.used_by
+               WHERE i.used_by=? AND i.used_at IS NOT NULL AND i.campaign_id IS NOT NULL
+               AND NOT EXISTS (SELECT 1 FROM promotional_credit_grants WHERE user_id=u.id)""",
+            (user_id,),
         ).fetchone()
+        if not invitation or not self._welcome_batch(connection, invitation):
+            return None
+        if invitation["revoked_at"] is not None or not connection.execute(
+            """SELECT 1 FROM users WHERE id=? AND email=? AND role='customer'
+               AND status='APPROVED' AND email_verified=1""",
+            (user_id, invitation["email"]),
+        ).fetchone():
+            raise PromotionError(409, "WELCOME_INELIGIBLE", "Account is not eligible for activation")
+        return invitation, self._apply_invitation(
+            connection, invitation, user_id=user_id, now=now, activating=True,
+        )
+
+    def _apply_invitation(self, connection, invitation, *, user_id, now, defer=False, activating=False):
+        campaign_id = invitation["campaign_id"]
+        campaign = self._campaign_for_write(connection, campaign_id)
         if (
             campaign is None
             or not campaign["enabled"]
@@ -754,6 +860,8 @@ class PromotionPlatform:
                 "INVITATION_REDEMPTIONS_SUSPENDED",
                 "New invitation redemptions are temporarily suspended",
             )
+        if (defer or activating) and campaign["face_value_limit_units"] is None:
+            raise PromotionError(409, "WELCOME_UNAVAILABLE", "Welcome credit is temporarily unavailable")
         units = int(invitation["promo_credit_units"] or 0)
         valid_days = int(invitation["promo_valid_days"] or 0)
         if units <= 0 or valid_days <= 0:
@@ -786,10 +894,14 @@ class PromotionPlatform:
             """,
             (campaign_id,),
         ).fetchone()
+        # An activation consumes its own reserved slot, never another customer's.
+        pending = self._pending(connection, campaign_id) - int(activating)
+        if not (activating or defer):
+            pending += self._unclaimed_welcome(connection, campaign_id, now)
         redemption_limit = campaign["redemption_limit"]
         if (
             redemption_limit is not None
-            and int(grant_totals["total"] or 0) >= int(redemption_limit)
+            and int(grant_totals["total"] or 0) + pending >= int(redemption_limit)
         ):
             raise PromotionError(
                 409,
@@ -802,7 +914,7 @@ class PromotionPlatform:
             )
         face_value_limit_units = campaign["face_value_limit_units"]
         if face_value_limit_units is not None and (
-            int(grant_totals["units"] or 0) + units
+            int(grant_totals["units"] or 0) + (pending + 1) * units
             > int(face_value_limit_units)
         ):
             raise PromotionError(
@@ -814,6 +926,8 @@ class PromotionPlatform:
                     "granted_face_value_units": int(grant_totals["units"] or 0),
                 },
             )
+        if defer:
+            return {"pending_verification": True, "granted": False, "campaign_id": campaign_id}
         invitation_hash = str(invitation["code_hash"])
         grant_id = f"promo-{uuid.uuid4()}"
         expires_at = now + valid_days * 86_400
@@ -840,19 +954,6 @@ class PromotionPlatform:
             created_by="promotion_redemption",
             now=now,
         )
-        claimed = connection.execute(
-            """
-            UPDATE invitations SET used_by = ?, used_at = ?
-            WHERE code_hash = ? AND used_at IS NULL AND revoked_at IS NULL
-            """,
-            (user_id, now, invitation_hash),
-        )
-        if claimed.rowcount != 1:
-            raise PromotionError(
-                409,
-                "INVITATION_UNAVAILABLE",
-                "This invitation is invalid, expired, revoked, or already redeemed",
-            )
         return {
             "granted": True,
             "grant_id": grant_id,
@@ -1685,8 +1786,10 @@ class PromotionPlatform:
         invitation_total = int(invitation_counts["total"] or 0)
         redeemed_total = int(invitation_counts["redeemed"] or 0)
         remaining_credit_units = int(grant_counts["remaining_units"] or 0)
+        pending = self._pending(connection, row["id"])
         outstanding_exposure_units = (
             int(invitation_counts["available_face_value_units"] or 0)
+            + pending * FOUNDING_BETA_CREDIT_UNITS
             + remaining_credit_units
         )
         base.update(
@@ -1709,9 +1812,10 @@ class PromotionPlatform:
                     int(approved or 0) / invitation_total,
                     6,
                 ) if invitation_total else 0.0,
+                "pending_activations": pending,
                 "grants": int(grant_counts["grants"] or 0),
                 "redemptions_remaining": (
-                    max(0, redemption_limit - int(grant_counts["grants"] or 0))
+                    max(0, redemption_limit - pending - int(grant_counts["grants"] or 0))
                     if redemption_limit is not None
                     else None
                 ),
@@ -1727,7 +1831,8 @@ class PromotionPlatform:
                             max(
                                 0,
                                 face_value_limit_units
-                                - int(grant_counts["initial_units"] or 0),
+                                - int(grant_counts["initial_units"] or 0)
+                                - pending * FOUNDING_BETA_CREDIT_UNITS,
                             )
                         )
                     )

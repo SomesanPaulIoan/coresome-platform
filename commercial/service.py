@@ -274,6 +274,7 @@ class CommercialService:
         from .discovery import Discovery
         self.discovery = Discovery(self, signing_material)
         self.transactional_email.early_links = self.discovery.links
+        self.transactional_email.welcome_activation = self.discovery.activation_link
         self.founder_notifications = FounderNotificationService(
             self.database,
             self.transactional_email,
@@ -548,6 +549,7 @@ class CommercialService:
             if re.fullmatch(r"[0-9a-f]{64}", ip_hash or "")
             else token_hash(email)
         )
+        pending_welcome = False
         connection = self._connection()
         try:
             with self.database.transaction(connection):
@@ -608,15 +610,16 @@ class CommercialService:
                         )
                     except PromotionError as error:
                         self._raise_promotion(error)
-                    if invite["campaign_id"] is not None and (
-                        promotion is None or not promotion.get("granted")
+                    pending_welcome = bool(promotion and promotion.get("pending_verification"))
+                    if invite["campaign_id"] is not None and not (
+                        pending_welcome or (promotion and promotion.get("granted"))
                     ):
                         raise ServiceError(
                             409,
                             "INVITATION_UNAVAILABLE",
                             "This invitation is invalid, expired, revoked, or already redeemed",
                         )
-                    verification = new_token()
+                    verification = self.discovery.activation_token(user_id) if pending_welcome else new_token()
                     verification_ttl = max(
                         300,
                         min(
@@ -632,17 +635,20 @@ class CommercialService:
                         """,
                         (token_hash(verification), user_id, now, now + verification_ttl),
                     )
-                    self._queue_account_notification(
+                    queued = self._queue_account_notification(
                         connection,
                         {"id": user_id, "email": email, "display_name": display_name},
                         template="email_verification",
                         variables={
                             "display_name": display_name,
-                            "token": verification,
+                            **({"pending_welcome": True} if pending_welcome else {"token": verification}),
+                            "verification_ttl": verification_ttl,
                         },
                         deduplication_key=f"verify_email:{user_id}",
                         now=now,
                     )
+                    if pending_welcome and not queued:
+                        raise ServiceError(503, "MAIL_UNAVAILABLE", "Please try again when verification email is available.")
                     if invite["campaign_id"] is None:
                         # The legacy internal-invite API remains available only
                         # to isolated operator tooling. Public campaign
@@ -690,23 +696,6 @@ class CommercialService:
                         },
                         now=now,
                     )
-                    if promotion and promotion.get("granted"):
-                        self._audit(
-                            connection,
-                            "promotion.granted",
-                            actor_user_id=user_id,
-                            actor_role="customer",
-                            target_type="promotional_grant",
-                            target_id=str(promotion["grant_id"]),
-                            ip_hash=ip_hash,
-                            user_agent=user_agent,
-                            detail={
-                                "campaign_id": promotion["campaign_id"],
-                                "credit_exact_usd": promotion["credit_exact_usd"],
-                                "expires_at": promotion["expires_at"],
-                            },
-                            now=now,
-                        )
                     self.founder_notifications.capture_registration(
                         connection,
                         user_id=user_id,
@@ -715,13 +704,7 @@ class CommercialService:
                         now=now,
                     )
                     if promotion and promotion.get("granted"):
-                        self.founder_notifications.capture_invitation_redemption(
-                            connection,
-                            user_id=user_id,
-                            invitation=invite,
-                            promotion=promotion,
-                            now=now,
-                        )
+                        self._record_grant(connection, user_id, invite, promotion, ip_hash, user_agent, now)
                     connection.execute(
                         "DELETE FROM auth_rate_limits WHERE key = ?",
                         (registration_rate_key,),
@@ -745,6 +728,11 @@ class CommercialService:
             raise
         finally:
             connection.close()
+        if pending_welcome:
+            return {
+                "accepted": True, "pending_verification": True,
+                "message": "Check your inbox. Verify your account email to activate your $10 in complimentary compute credits.",
+            }
         # Avoid account enumeration. A valid invitation is the approval
         # decision; email verification remains a separate security gate.
         return {
@@ -755,6 +743,31 @@ class CommercialService:
                 "eligible GPU deployment."
             ),
         }
+
+    def _record_grant(self, connection, user_id, invite, promotion, ip_hash, user_agent, now):
+        self._audit(
+            connection,
+            "promotion.granted",
+            actor_user_id=user_id,
+            actor_role="customer",
+            target_type="promotional_grant",
+            target_id=str(promotion["grant_id"]),
+            ip_hash=ip_hash,
+            user_agent=user_agent,
+            detail={
+                "campaign_id": promotion["campaign_id"],
+                "credit_exact_usd": promotion["credit_exact_usd"],
+                "expires_at": promotion["expires_at"],
+            },
+            now=now,
+        )
+        self.founder_notifications.capture_invitation_redemption(
+            connection,
+            user_id=user_id,
+            invitation=invite,
+            promotion=promotion,
+            now=now,
+        )
 
     def _rate_limit_check(
         self, connection: sqlite3.Connection, key: str, now: float
@@ -1328,14 +1341,23 @@ class CommercialService:
                     raise ServiceError(
                         400, "INVALID_TOKEN", "Verification token is invalid"
                     )
-                connection.execute(
-                    "UPDATE account_tokens SET used_at = ? WHERE token_hash = ?",
+                consumed = connection.execute(
+                    "UPDATE account_tokens SET used_at = ? WHERE token_hash = ? AND used_at IS NULL",
                     (now, token_hash(token)),
                 )
+                if consumed.rowcount != 1:
+                    raise ServiceError(400, "INVALID_TOKEN", "Verification token is invalid")
                 connection.execute(
                     "UPDATE users SET email_verified = 1, updated_at = ? WHERE id = ?",
                     (now, row["user_id"]),
                 )
+                try:
+                    welcome = self.promotions.activate_welcome(connection, row["user_id"], now)
+                except PromotionError as error:
+                    self._raise_promotion(error)
+                if welcome:
+                    invite, promotion = welcome
+                    self._record_grant(connection, row["user_id"], invite, promotion, ip_hash, user_agent, now)
                 self._audit(
                     connection,
                     "account.email_verified",
@@ -1352,7 +1374,7 @@ class CommercialService:
                     user_id=row["user_id"],
                     recipient_email=row["email"],
                     template="welcome",
-                    variables={"display_name": row["display_name"]},
+                    variables={"display_name": row["display_name"], "welcome_credit": bool(welcome)},
                     deduplication_key="welcome:" + str(row["user_id"]),
                     now=now,
                 )
@@ -1372,7 +1394,7 @@ class CommercialService:
                 )
         finally:
             connection.close()
-        return {"verified": True}
+        return {"verified": True, **({"welcome_credit_usd": 10} if welcome else {})}
 
     def _admin_mfa_account(
         self, connection: sqlite3.Connection, email: str

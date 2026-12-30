@@ -77,39 +77,36 @@ try {
   await page.locator(".multi-examples b").filter({hasText:"$"}).nth(1).waitFor();
   await scan("expanded benchmarks");
   await screenshot("gpu-cloud-settings");
-  for (const [path,interest] of [["/apps",""],["/apps/video","video"],["/apps/image","image"],["/apps/llm","inference"],
-      ["/apps/training","training"],["/apps/development","development"],["/apps/audio",""],["/pricing",""],
-      ["/gpus","development"],["/gpu-cloud","development"],["/showcase/light-over-the-ridge","video"]]){
+  for (const path of ["/apps","/apps/video","/apps/image","/apps/llm","/apps/training","/apps/development",
+      "/apps/audio","/pricing","/gpus","/gpu-cloud","/showcase/light-over-the-ridge"]){
     await visit(path);
     for(const width of [1440,1120,1024,820,768,390,366,360,320]){
       await page.setViewportSize({width,height:844});
       assert(await page.locator(".header-inner").evaluate(el=>el.scrollWidth<=el.clientWidth+1),path+" header "+width);
     }
     const cta=path.startsWith("/showcase/") ? page.locator(".project-view") : page.locator(".header-actions");
-    await cta.getByRole("link",{name:"Request Early Access"}).click();
-    assert.equal(new URL(page.url()).search,interest ? "?use="+interest : "");
-    assert.equal(await page.locator("[name=purpose]").inputValue(),interest);
-    assert.equal(await page.locator("form :is(input,textarea,select):visible").count(),3);
-    results.interests.push([path,interest]);
+    await cta.getByRole("link",{name:path.startsWith("/showcase/") ? "Request access & claim $10" : "Get started with $10"}).click();
+    assert.equal(new URL(page.url()).pathname,"/early-access");
+    assert.equal(new URL(page.url()).search,"");
+    await page.locator("[name=project]").waitFor();
+    assert.deepEqual(await page.locator("form :is(input,textarea,select):visible").evaluateAll(els=>els.map(e=>e.name)),["name","email","project"]);
+    results.interests.push(path);
   }
   await visit("/early-access?use=constructor");
-  assert.equal(await page.locator("[name=purpose]").inputValue(),"");
-  for(const [width,theme] of [[1440,"dark"],[768,"light"],[390,"dark"],[360,"light"]]){
+  assert.equal(await page.locator("[name=project]").inputValue(),"");
+  for(const [width,theme] of [[1440,"dark"],[768,"light"],[390,"dark"],[360,"light"],[320,"dark"]]){
     await page.setViewportSize({width,height:900});
     if((await page.locator("html").getAttribute("data-theme"))!==theme)await page.locator(".theme-toggle").click();
-    await page.locator("[name=purpose]").selectOption("training");
-    const toggle=page.locator(".early-details summary");
+    await page.locator("[name=project]").fill("CUDA training");
+    const toggle=page.locator(".welcome-privacy summary");
     await toggle.focus();await page.keyboard.press("Space");
-    assert.equal(await page.locator(".early-details :is(input,textarea,select):visible").count(),5);
-    assert.equal(await page.locator(".early-details :required").count(),0);
+    assert.match(await page.locator("details[open] p").innerText(),/24 hours.*90 days/);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    await scan("optional fields "+width);
-    await screenshot("early-access-expanded-"+theme+"-"+width);
-    await page.locator("[name=requirements]").fill("24 GiB");
+    await scan("privacy "+width);
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
+    await screenshot("early-access-privacy-"+theme+"-"+width);
     await toggle.click();
-    await page.locator("[name=purpose]").selectOption("video");
-    assert.equal(await page.locator("form").evaluate(e=>new FormData(e).get("requirements")),"24 GiB");
-    await page.locator("[name=requirements]").evaluate(el=>{el.value="";});
+    assert.equal(await page.locator("form").evaluate(e=>new FormData(e).get("project")),"CUDA training");
   }
   const projects=(await get("showcase")).projects;
   for(const p of projects) {

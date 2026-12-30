@@ -1,4 +1,3 @@
-import { accessPath } from "./home/interest";
 import { Activity } from "./Activity";
 import React, { useEffect, useId, useRef } from "react";
 import {
@@ -529,8 +528,8 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
               <Link className="header-login" to="/login">
                 Sign in
               </Link>
-              <LinkButton to={requestAccess ? accessPath(pathname) : "/register"} size="sm">
-                {requestAccess ? "Request Early Access" : "Use invitation"}
+              <LinkButton to={requestAccess ? "/early-access" : "/register"} size="sm">
+                {requestAccess ? "Get started with $10" : "Use invitation"}
               </LinkButton>
             </>
           )}
@@ -565,7 +564,6 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
 }
 
 export function SiteFooter() {
-  const { pathname } = useRouter();
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
@@ -591,7 +589,7 @@ export function SiteFooter() {
         </div>
         <div>
           <h2>Company</h2>
-          <Link to={accessPath(pathname)}>Request Early Access</Link>
+          <Link to="/early-access">Request Early Access</Link>
           <Link to="/register">Use invitation</Link>
           <Link to="/about">About</Link>
           <Link to="/faq">FAQ</Link>

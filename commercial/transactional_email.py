@@ -174,25 +174,61 @@ def render_template(template: str, variables: dict[str, Any], *, base_url: str) 
         )
     if template in {"early_verify", "early_confirmed", "early_approved", "early_issued"}:
         title, intro, label = {
-            "early_verify": ("Verify your early access request", "Confirm your address within 24 hours so we can review your request. If you did not request access, ignore this email.", "Verify email"),
-            "early_confirmed": ("Your request is confirmed", "Your email is verified. We’ll review your project for Founding Beta. This does not create an account, reserve hardware or start billing.", ""),
-            "early_approved": ("Your request has been approved", "We’ve approved your request for a Founding Beta invitation. The invitation will arrive separately. No account or credit has been created.", ""),
-            "early_issued": ("Your Coresome invitation", "Use this email address to register within seven days. The invitation works once. Account verification and Founding Beta terms apply.", "Use invitation"),
+            "early_verify": (
+                "One step closer to Coresome",
+                "Verify your email within 24 hours so we can review your Founding Beta request. "
+                "Eligible new customers receive $10 in complimentary compute credits after approval, "
+                "invitation redemption and account verification. If you didn’t request access, ignore this email.",
+                "Verify email",
+            ),
+            "early_confirmed": (
+                "Your Founding Beta request is confirmed",
+                "Thanks for verifying your email. We’ll review your request and email you if approved. "
+                "Your $10 in complimentary compute credits will be available once you activate your invited account.",
+                "",
+            ),
+            "early_approved": (
+                "Your Founding Beta request is approved",
+                "We’d love to welcome you to Coresome. Look for your separate invitation, then register "
+                "and verify your account to receive $10 in complimentary compute credits.",
+                "",
+            ),
+            "early_issued": (
+                "Your Coresome invitation and $10 welcome offer",
+                "Use this one-time invitation within seven days of issue. Register with this address "
+                "and verify your account email to unlock $10 in complimentary compute credits. "
+                "Use them for eligible Coresome workloads. Credits have no cash value.",
+                "Use invitation",
+            ),
         }[template]
+        if template == "early_issued" and variables.get("valid_days"):
+            intro += f" Credits expire {int(variables['valid_days'])} days after activation."
         origin = base_url.rstrip("/")
         link = (origin + "/register#invite=" + variables.get("invite", "") if template == "early_issued"
                 else origin + "/early-access#verify=" + variables.get("verify", ""))
         withdraw = origin + "/early-access#withdraw=" + variables.get("withdraw", "")
-        body = (_button(link, label) if label else "") + '<p><a href="' + html.escape(withdraw) + '">Withdraw this request</a></p>'
-        return RenderedEmail(title, intro + ("\n" + link if label else "") + "\nWithdraw this request\n" + withdraw,
-                             _brand_shell(title, intro, body))
+        terms = origin + "/legal/en/promotional-credit-invitation-terms"
+        body = (_button(link, label) if label else "") + (
+            f'<p><a href="{html.escape(terms)}">Offer terms</a> · '
+            f'<a href="{html.escape(withdraw)}">Withdraw this request</a></p>'
+        )
+        return RenderedEmail(
+            title, intro + ("\n" + link if label else "") + f"\nOffer terms: {terms}\nWithdraw this request\n{withdraw}",
+            _brand_shell(title, intro, body),
+        )
     if template == "email_verification":
         token = str(variables.get("token") or "")
-        link = f"{base_url.rstrip('/')}/verify-email?token={token}"
+        welcome = variables.get("pending_welcome") is True
+        link = base_url.rstrip("/") + "/verify-email" + ("#token=" if welcome else "?token=") + token
+        intro = f"Hello {name}, verify your Coresome email address using this one-time link."
+        if welcome:
+            intro += " This activates your $10 in complimentary compute credits for eligible workloads."
+        ttl = int(variables.get("verification_ttl", 3600))
+        expiry = "This one-time link expires in one hour." if ttl == 3600 else f"This link expires in {ttl} seconds."
         return RenderedEmail(
             "Verify your Coresome email address",
-            f"Hello {name},\n\nVerify your Coresome email address using this one-time link:\n{link}\n\nThe link expires in one hour.",
-            _brand_shell("Verify your email", f"Hello {name}, confirm the email address associated with your Coresome account.", _button(link, "Verify email") + '<p style="color:#66758c;font-size:12px">This one-time link expires in one hour.</p>'),
+            f"{intro}\n{link}\n\n{expiry}",
+            _brand_shell("Verify your email", intro, _button(link, "Verify email") + f'<p>{expiry}</p>'),
         )
     if template == "password_reset":
         token = str(variables.get("token") or "")
@@ -203,6 +239,13 @@ def render_template(template: str, variables: dict[str, Any], *, base_url: str) 
             _brand_shell("Reset your password", f"Hello {name}, a password reset was requested for your Coresome account.", _button(link, "Reset password") + '<p style="color:#66758c;font-size:12px">The link expires in one hour. Coresome staff will never ask you to share it.</p>'),
         )
     if template == "welcome":
+        if variables.get("welcome_credit") is True:
+            intro = f"Hello {name}, your $10 in complimentary compute credits are ready."
+            detail = "Sign in to see your expiry date and explore eligible workloads. Credits have no cash value."
+            return RenderedEmail(
+                "Welcome to Coresome", intro + "\n" + detail,
+                _brand_shell("Welcome to Coresome", intro, f"<p>{detail}</p>" + _button(base_url.rstrip("/") + "/login", "Sign in")),
+            )
         return RenderedEmail(
             "Welcome to Coresome",
             f"Hello {name},\n\nYour Coresome email is verified. You can now sign in to access your dashboard, review any service credit and launch eligible compute.",

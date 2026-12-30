@@ -1,68 +1,131 @@
-// Only called by scripts/phase26_1/verify_owner.py. Never target a real mailbox or account.
+// Disposable commercial server and capture-only email in scripts/phase26_1/verify_owner.py.
 import {chromium} from "@playwright/test";
+import {randomBytes} from "node:crypto";
 import fs from "node:fs";
 import assert from "node:assert/strict";
+
 const base=process.argv[2], t=process.argv[3]+"/";
 assert.match(base,/^http:\/\/127\.0\.0\.1:\d+$/);
 const out=(process.env.OWNER_EVIDENCE||t+"workflow")+"/";
 fs.mkdirSync(out,{recursive:true});
-(async()=>{
-const browser=await chromium.launch({channel:'chrome',args:['--disable-gpu']});
-let stage='start';
-try {
-const ctx=await browser.newContext({viewport:{width:1440,height:960},recordVideo:{dir:t+'video',size:{width:1440,height:960}}});
-let p=await ctx.newPage(); p.setDefaultTimeout(5000);
-const btn=name=>p.getByRole('button',{name,exact:true}).click();
-const shot=async n=>{await p.waitForTimeout(500);await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await p.waitForTimeout(280);await p.screenshot({path:out+n+'.png',fullPage:true})};
+const browser=await chromium.launch({channel:"chrome",args:["--disable-gpu"]});
+const ctx=await browser.newContext({viewport:{width:1440,height:960},recordVideo:{dir:t+"video",size:{width:1440,height:960}}});
+const p=await ctx.newPage();
+p.setDefaultTimeout(7500);
+const btn=name=>p.getByRole("button",{name,exact:true}).click();
+const pause=(ms=900)=>p.waitForTimeout(ms);
+const shot=async n=>{await pause(600);await p.screenshot({path:out+n+".png",fullPage:true});};
+let stage="start";
 const wait=async s=>{stage=s;await p.getByText(s,{exact:true}).first().waitFor();console.log(s)};
-async function apply(invalid){
-await p.goto(base+'/early-access',{waitUntil:'networkidle'});
-const optional=p.locator('.early-details summary');
-assert.equal(await p.locator('form :is(input,textarea,select):visible').count(),3);
-await p.waitForTimeout(1000);
-await p.locator('[name=name]').pressSequentially('Internal QA',{delay:65});
-await p.locator('[name=email]').pressSequentially('qa-owner@example.test',{delay:48});
-await p.locator('[name=purpose]').selectOption('development');
-await p.waitForTimeout(650);
-await optional.focus();await p.keyboard.press('Enter');
-await p.waitForTimeout(750);
-await p.locator('[name=profile]').selectOption('startup');
-await p.locator('[name=source]').selectOption('linkedin');
-await p.locator('[name=requirements]').fill('Four RTX 4090 GPUs');
-await p.waitForTimeout(1100);
-if(invalid){
- await p.locator('[name=project]').fill('https://example.test');
- await p.locator('form .home-button').click();
- await p.locator('form [role=alert]').waitFor();await shot('validation');await p.waitForTimeout(1200);
+const email="qa-beta@example.test";
+const password=randomBytes(24).toString("base64url")+"7aA!";
+const owner=async()=>{
+  await ctx.clearCookies();
+  await ctx.addCookies(Object.entries(JSON.parse(fs.readFileSync(t+"fixture-auth"))).map(([name,value])=>({name,value,url:base+"/"})));
+};
+const admin=async tab=>{stage=tab;await p.goto(base+"/admin?tab="+tab,{waitUntil:"networkidle"})};
+async function follow(route, kind) {
+  stage="captured mail "+kind;
+  for(let n=0;n<60&&!fs.existsSync(t+"fixture-"+kind);n++) await pause(100);
+  const code=fs.readFileSync(t+"fixture-"+kind,"utf8");
+  assert(code.length>20);
+  await p.goto("about:blank");
+  await p.goto(base+route+"#"+kind+"="+code,{waitUntil:"networkidle"});
+  assert(!new URL(p.url()).hash);
 }
-await p.locator('[name=project]').fill('Test a distributed PyTorch workload.');
-await p.waitForTimeout(900);await p.locator('form .home-button').click();await wait('Check your inbox.');await shot('confirmation');
-}
-await apply(true);await p.waitForTimeout(1000);
-const v=p.video();await ctx.close();await v.saveAs(out+'request.webm');
-const c=await browser.newContext({viewport:{width:1440,height:960}});p=await c.newPage();p.setDefaultTimeout(5000);await apply(false);
-stage='verify';await p.goto('about:blank');await p.goto(base+'/early-access#verify='+fs.readFileSync(t+'fixture-verify','utf8'),{waitUntil:'networkidle'});
-assert(!new URL(p.url()).hash);await btn('Verify email');await wait('Email verified.');await shot('verified');
-await c.addCookies(Object.entries(JSON.parse(fs.readFileSync(t+'fixture-auth'))).map(([name,value])=>({name,value,url:base+'/'})));
-const admin=async tab=>{stage=tab;await p.goto(base+'/admin?tab='+tab,{waitUntil:'networkidle'})};
-await admin('early-access');await p.getByLabel('Search requests').fill('qa-owner');await p.route('**/early-access/search',async route=>{
-  await new Promise(resolve=>setTimeout(resolve,450));await route.continue();
-});
-await btn('Search');
-await p.locator('fieldset[aria-busy=true]').waitFor();
-assert(await p.getByLabel('Internal review notes').isDisabled());
-await p.locator('fieldset[aria-busy=false]').waitFor();
-await wait('Start review');
-await p.getByLabel('Internal review notes').fill('Internal workflow demonstration.');await btn('Save notes');await wait('Request updated.');await p.locator('fieldset[aria-busy=false]').waitFor();
-assert.equal(await p.getByLabel('Internal review notes').inputValue(),'Internal workflow demonstration.');
-await btn('Start review');
-await wait('Approve request');await shot('owner-review');await btn('Approve request');await btn('Confirm action');await wait('Issue invitation');
-await p.getByLabel('Invitation campaign').selectOption({index:1});await btn('Issue invitation');await shot('owner-authorize');await btn('Confirm action');await wait('Invitation created and queued for delivery.');await shot('owner-invited');
-await admin('conversions');await wait('Request conversions');await shot('owner-conversions');
-await admin('early-access');await btn('Mark withdrawn');await btn('Confirm action');await wait('Withdrawn request');await btn('Delete request');await btn('Confirm action');await wait('0 requests');
-await admin('showcase');await p.locator('button.owner-item').filter({hasText:'First Light'}).click();await btn('Save draft');await wait('Draft saved privately.');await shot('owner-gallery');await btn('Preview draft');await p.locator('.owner-preview').waitFor();await shot('owner-preview');await btn('Close preview');await btn('Unpublish');await wait('Project removed from the gallery.');
-assert.equal((await p.request.get(base+'/showcase/first-light')).status(),404);
-await p.locator('.owner-rights input').check();await btn('Publish project');await wait('Project published.');assert.equal((await p.request.get(base+'/showcase/first-light')).status(),200);
-console.log('PASS');
-}catch(e){console.error(stage,e.name);process.exitCode=1}finally{await browser.close()}
-})()
+try {
+  await p.goto(base+"/early-access",{waitUntil:"networkidle"});
+  assert.deepEqual(await p.locator("form :is(input,textarea,select):visible").evaluateAll(els=>els.map(e=>e.name)),["name","email","project"]);
+  await pause();
+  await p.locator("[name=name]").pressSequentially("Alex Morgan",{delay:70});
+  await p.locator("[name=email]").pressSequentially(email,{delay:50});
+  await pause();
+  await btn("Request access & claim $10");
+  await wait("You're one step closer to Coresome.");
+  await shot("confirmation");await pause(1500);
+  await follow("/early-access","verify");await pause();await btn("Verify email");await wait("Email verified.");await shot("verified");await pause();
+  await owner();await admin("early-access");
+  await p.getByLabel("Search requests").fill("qa-beta");
+  await p.route("**/early-access/search",async route=>{await pause(450);await route.continue()});
+  await btn("Search");
+  await p.locator("fieldset[aria-busy=true]").waitFor();
+  assert(await p.getByLabel("Internal review notes").isDisabled());
+  await p.locator("fieldset[aria-busy=false]").waitFor();
+  await wait("Start review");
+  await p.getByLabel("Internal review notes").fill("Isolated onboarding check");
+  await btn("Save notes");await wait("Request updated.");await p.locator("fieldset[aria-busy=false]").waitFor();
+  assert.equal(await p.getByLabel("Internal review notes").inputValue(),"Isolated onboarding check");
+  await btn("Start review");await wait("Approve request");await shot("owner-review");
+  await btn("Approve request");await pause();await btn("Confirm action");await wait("Issue invitation");
+  await p.getByLabel("Invitation campaign").selectOption({index:1});await btn("Issue invitation");
+  await p.getByRole("group",{name:"Confirm action"}).scrollIntoViewIfNeeded();
+  await shot("owner-authorize");await pause();await btn("Confirm action");
+  await wait("Invitation created and queued for delivery.");await shot("owner-invited");await pause();
+  await ctx.clearCookies();
+  await follow("/register","invite");
+  assert.equal(await p.locator("#auth-invite").getAttribute("type"),"password");
+  assert((await p.locator("#auth-invite").inputValue()).length>20);
+  await p.locator("#auth-email").fill(email);await p.locator("#auth-name").fill("Alex Morgan");
+  await pause();
+  for (const box of await p.locator(".auth-legal-consent input").all()) await box.check();
+  await p.locator("#auth-password").fill(password);
+  await p.locator("#auth-confirm-password").fill(password);
+  await pause();await btn("Create account");await wait("Check your inbox");await pause(1800);
+  await follow("/verify-email","token");
+  assert.equal(await p.locator("#auth-token").getAttribute("type"),"password");
+  await pause();await btn("Verify email");await wait("Your $10 in complimentary compute credits are ready.");
+  await shot("activated");await pause();
+  stage="customer login";
+  await p.goto(base+"/login?next=/dashboard/billing");
+  await p.locator("#auth-email").fill(email);await p.locator("#auth-password").fill(password);
+  await pause();await btn("Sign in");
+  await wait("Promotional credit");
+  const summary=await (await p.request.get(base+"/api/v1/billing/summary")).json();
+  assert.equal(summary.promotional_balance_usd,10);
+  assert.equal(summary.paid_balance_usd,0);
+  await pause(1800);
+  await p.getByText("Promotional credit",{exact:true}).first().evaluate(e=>e.scrollIntoView({block:"start"}));
+  await p.getByText(/remaining from a .* grant/).first().waitFor();
+  await pause(2600);
+  await ctx.clearCookies();
+  await follow("/early-access","withdraw");await pause();await btn("Withdraw request");await wait("Request withdrawn.");await pause(1400);
+  await owner();await admin("early-access");await wait("Withdrawn request");
+  await btn("Delete request");await pause();await btn("Confirm action");await wait("0 requests");await pause(1400);
+  const video=p.video();
+  await ctx.close();await video.saveAs(out+"onboarding.webm");
+
+  // Separate mobile replay covers optional text, rejection, retry and deletion.
+  const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true});
+  mobile.setDefaultTimeout(7500);
+  stage="mobile";
+  await mobile.goto(base+"/early-access",{waitUntil:"networkidle"});
+  await mobile.locator("[name=name]").fill("Riley Parker");
+  await mobile.locator("[name=email]").fill("qa-mobile@example.test");
+  await mobile.locator("[name=project]").fill("https://example.test");
+  await mobile.waitForTimeout(1100);
+  await mobile.locator("form .home-button").click();
+  await mobile.locator("form [role=alert]").waitFor();
+  await mobile.locator("[name=project]").fill("AI video and model training.");
+  await mobile.waitForTimeout(1200);
+  await mobile.locator("form .home-button").click();
+  await mobile.getByText("You're one step closer to Coresome.").waitFor();
+  await mobile.screenshot({path:out+"mobile-confirmation.png",fullPage:true});
+  await mobile.context().addCookies(Object.entries(JSON.parse(fs.readFileSync(t+"fixture-auth"))).map(([name,value])=>({name,value,url:base+"/"})));
+  await mobile.goto(base+"/admin?tab=early-access");
+  await mobile.getByText("AI video and model training.").waitFor();
+  for(const name of ["Delete request","Confirm action"]) await mobile.getByRole("button",{name,exact:true}).click();
+  await mobile.getByText("0 requests",{exact:true}).waitFor();
+  await mobile.setViewportSize({width:1440,height:960});
+  await mobile.goto(base+"/admin?tab=conversions");await mobile.getByText("Request conversions",{exact:true}).waitFor();
+  stage="gallery";
+  await mobile.goto(base+"/admin?tab=showcase");
+  const click=name=>mobile.getByRole("button",{name,exact:true}).click();
+  await mobile.locator("button.owner-item").filter({hasText:"First Light"}).click();
+  await click("Save draft");await mobile.getByText("Draft saved privately.").waitFor();
+  await click("Preview draft");await mobile.locator(".owner-preview").waitFor();await click("Close preview");
+  await click("Unpublish");await mobile.getByText("Project removed from the gallery.").waitFor();
+  assert.equal((await mobile.request.get(base+"/showcase/first-light")).status(),404);
+  await mobile.locator(".owner-rights input").check();await click("Publish project");await mobile.getByText("Project published.").waitFor();
+  assert.equal((await mobile.request.get(base+"/showcase/first-light")).status(),200);
+  console.log("PASS");
+} catch(e) {console.error(stage,e.name);process.exitCode=1} finally {await browser.close()}

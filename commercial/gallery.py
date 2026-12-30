@@ -365,8 +365,8 @@ PAGES = {
         "gallery",
     ),
     "/early-access": (
-        "Request Early Access",
-        "Apply for Founding Beta access to Coresome GPU Cloud and AI applications.",
+        "Founding Beta · Your first $10 are on us.",
+        "Join the Coresome Founding Beta. Eligible new customers receive $10 in complimentary compute credits when they activate an approved account.",
         "home",
     ),
     "/about": (

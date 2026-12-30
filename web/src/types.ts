@@ -1007,6 +1007,7 @@ export type PromotionCampaign = {
   redemption_rate: number;
   conversion_rate: number;
   grants: number;
+  pending_activations?: number;
   redemptions_remaining: number | null;
   face_value_issued_usd: number;
   outstanding_promotional_exposure_usd: number;

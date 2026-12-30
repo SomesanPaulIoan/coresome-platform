@@ -832,6 +832,12 @@ class TransactionalEmailService:
             transport = self._transport_override or SMTPTransport(smtp)
             try:
                 variables = json.loads(row["variables_json"] or "{}")
+                if row["template"] == "email_verification" and variables.get("pending_welcome") is True:
+                    token = self.welcome_activation(row["user_id"], row["recipient_email"])
+                    if not token:
+                        self._cancel_account(row["id"], now, "welcome_verification_inactive")
+                        continue
+                    variables["token"] = token
                 if str(row["template"]).startswith("early_"):
                     links = self.early_links(row["template"], variables["request"])
                     if not links:
