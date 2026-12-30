@@ -74,6 +74,10 @@
   align-items: start;
   gap: clamp(20px, 4vw, 50px);
 }
+.deployment-main {
+  min-width: 0;
+  padding: clamp(14px, 2vw, 24px);
+}
 .deployment-main > h2,
 .deployment-summary > h2 {
   margin: 0 0 16px;
@@ -215,7 +219,9 @@
 .deployment-summary dd {
   margin: 0;
   font-weight: 650;
-  white-space: nowrap;
+  min-width: 0;
+  text-align: right;
+  text-wrap: pretty;
 }
 .deployment-price {
   padding-top: 12px;
@@ -310,6 +316,14 @@
   }
   .deployment-summary dl > div {
     font-size: .8rem;
+  }
+}
+@media (max-width: 600px) {
+  .deployment-summary dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .deployment-summary dl > div {
+    padding: 3px 0;
   }
 }
 @media (max-width: 540px) {

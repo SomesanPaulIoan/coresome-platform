@@ -377,6 +377,17 @@ try {
   await page.waitForFunction(() => document.querySelector("#deployment-cpu")?.value === "12");
   assert.match(await page.getByLabel("Configuration summary").innerText(), /Included vCPU\s*12/);
   await capture(page, "review-desktop-dark");
+  for (const width of [320, 390, 600, 768, 900, 1080, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.ok(await page.locator(".deployment-summary").evaluate(panel => {
+      const bounds = panel.getBoundingClientRect();
+      return [...panel.querySelectorAll("dt,dd")].every(cell => {
+        const rect = cell.getBoundingClientRect();
+        return rect.left >= bounds.left && rect.right <= bounds.right && cell.scrollWidth <= cell.clientWidth + 1;
+      });
+    }), `Resource summary overflows at ${width}px`);
+  }
+  result.checks.resource_summary_fits = true;
   await page.setViewportSize({ width: 390, height: 844 });
   for (const palette of ["dark", "light"]) {
     await setTheme(page, palette);
