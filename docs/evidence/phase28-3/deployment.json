@@ -1,0 +1,37 @@
+{
+  "action": "deploy",
+  "source": "21bccbeccc02473f25a4cbf55155b5314bc3feaf",
+  "previous": "image282-web-c94754a4af63",
+  "gateway": "image282-workspace-c94754a4af63",
+  "backup": {
+    "verified_at": "2026-12-30T20:55:24Z",
+    "backup_sha256": "ea99ccd6feb68044f3d427f6146c80a27d4ea16797984e6b53f2bc525fd1a621",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "assets": {
+    "index.html": "412055cd297f0c5919dac2df5345b71a8bacb4215f2a2ef3c6b423f76765754b",
+    "assets/index-DnSi-4Go.js": "ec6b262b3065a3d0110ef2634a12dc116e13c3272e91654be862ae03a224c6ca",
+    "assets/AppsPages-Dj1GCwu9.js": "8052acd685456d91b076aa9f2a7cdb10350a141d71641dec84cd6a6af2a718ab",
+    "assets/AppsPages-CrSzg6K3.css": "6cfd28f91f9bbacb950814a92484af0fbf548cae14ac2f1e9edc2c91fb885403",
+    "studio282/alpine-680.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+    "licenses/sdxl-base-1.0.txt": "604f4a75d1165e9d2f3de35a98b8f2b8a2e81c108b1fca1bb2618e1ddc5af732"
+  },
+  "previous_assets": {
+    "index.html": "35fde4f8b7524af268c332504f76161bcfc1b3649a3ba5a35d2bc43999aae0ec",
+    "assets/index-DZb1xdVz.js": "b6b5409566e69d344e4b09c3010edecd48c73b62c3031dc5b64df0698ac8927b",
+    "assets/AppsPages-DDm6P87d.js": "e948953126aabd7595f38dc726129e8bea097f1e78159095eaaa60af8ca2a5e8",
+    "assets/AppsPages-jMC0rI3u.css": "550a3a0af027668dcf550efa1ed0bb5efa38b80a5246eb5064dc9f3017da0f4b",
+    "studio282/alpine-680.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+    "licenses/sdxl-base-1.0.txt": "604f4a75d1165e9d2f3de35a98b8f2b8a2e81c108b1fca1bb2618e1ddc5af732"
+  },
+  "release": "image283-web-21bccbeccc02",
+  "protected_unchanged": true,
+  "settings_unchanged": true,
+  "runtime_hashes_unchanged": true,
+  "services": 9,
+  "restarts": [],
+  "migrations": 0,
+  "public_bytes_match": true,
+  "utc": "2026-12-30T21:03:52.302135+00:00"
+}

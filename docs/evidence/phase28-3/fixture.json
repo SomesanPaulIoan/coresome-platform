@@ -1,0 +1,186 @@
+[
+  {
+    "id": "choice-0",
+    "configuration_id": "config-0",
+    "offer_id": "offer-0",
+    "template_id": "comfyui-image",
+    "gpu_model": "NVIDIA GeForce RTX 4080",
+    "gpu_count": 1,
+    "location": "Bistrița, Romania",
+    "vram_per_gpu_gb": 16.0,
+    "hourly_usd": 0.18,
+    "included_vcpus": 7,
+    "included_memory_gib": 16,
+    "included_storage_gib": 245,
+    "image_workspace": {
+      "release": "image-28.2",
+      "features": [
+        "inpaint",
+        "remove",
+        "expand",
+        "enhance",
+        "large",
+        "photo",
+        "resolve",
+        "ultra",
+        "segment",
+        "portable"
+      ],
+      "models": [
+        "FLUX.2 Klein 4B",
+        "SDXL Base 1.0"
+      ]
+    },
+    "available": true
+  },
+  {
+    "id": "choice-1",
+    "configuration_id": "config-1",
+    "offer_id": "offer-1",
+    "template_id": "comfyui-image",
+    "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+    "gpu_count": 1,
+    "location": "Bistrița, Romania",
+    "vram_per_gpu_gb": 16.0,
+    "hourly_usd": 0.2,
+    "included_vcpus": 7,
+    "included_memory_gib": 16,
+    "included_storage_gib": 245,
+    "image_workspace": {
+      "release": "image-28.2",
+      "features": [
+        "inpaint",
+        "remove",
+        "expand",
+        "enhance",
+        "large",
+        "photo",
+        "resolve",
+        "ultra",
+        "segment",
+        "portable"
+      ],
+      "models": [
+        "FLUX.2 Klein 4B",
+        "SDXL Base 1.0"
+      ]
+    },
+    "available": true
+  },
+  {
+    "id": "choice-2",
+    "configuration_id": "config-2",
+    "offer_id": "offer-2",
+    "template_id": "comfyui-image",
+    "gpu_model": "NVIDIA GeForce RTX 5080",
+    "gpu_count": 1,
+    "location": "Năsăud, Romania",
+    "vram_per_gpu_gb": 15.9,
+    "hourly_usd": 0.27,
+    "included_vcpus": 8,
+    "included_memory_gib": 16,
+    "included_storage_gib": 217,
+    "image_workspace": {
+      "release": "image-28.2",
+      "features": [
+        "inpaint",
+        "remove",
+        "expand",
+        "enhance",
+        "large",
+        "photo",
+        "resolve",
+        "ultra",
+        "segment",
+        "zimage",
+        "base",
+        "compact",
+        "portable"
+      ],
+      "models": [
+        "FLUX.2 Klein 4B",
+        "SDXL Base 1.0",
+        "Z-Image Turbo",
+        "Klein Base 4B"
+      ]
+    },
+    "available": true
+  },
+  {
+    "id": "choice-3",
+    "configuration_id": "config-3",
+    "offer_id": "offer-3",
+    "template_id": "comfyui-image",
+    "gpu_model": "NVIDIA GeForce RTX 5080",
+    "gpu_count": 1,
+    "location": "Bistrița, Romania",
+    "vram_per_gpu_gb": 15.9,
+    "hourly_usd": 0.27,
+    "included_vcpus": 7,
+    "included_memory_gib": 16,
+    "included_storage_gib": 173,
+    "image_workspace": {
+      "release": "image-28.2",
+      "features": [
+        "inpaint",
+        "remove",
+        "expand",
+        "enhance",
+        "large",
+        "photo",
+        "resolve",
+        "ultra",
+        "segment",
+        "zimage",
+        "base",
+        "compact",
+        "portable"
+      ],
+      "models": [
+        "FLUX.2 Klein 4B",
+        "SDXL Base 1.0",
+        "Z-Image Turbo",
+        "Klein Base 4B"
+      ]
+    },
+    "available": true
+  },
+  {
+    "id": "choice-4",
+    "configuration_id": "config-4",
+    "offer_id": "offer-4",
+    "template_id": "comfyui-image",
+    "gpu_model": "NVIDIA GeForce RTX 4090",
+    "gpu_count": 1,
+    "location": "Bistrița, Romania",
+    "vram_per_gpu_gb": 24.0,
+    "hourly_usd": 0.35,
+    "included_vcpus": 8,
+    "included_memory_gib": 20,
+    "included_storage_gib": 137,
+    "image_workspace": {
+      "release": "image-28.2",
+      "features": [
+        "inpaint",
+        "remove",
+        "expand",
+        "enhance",
+        "large",
+        "photo",
+        "resolve",
+        "ultra",
+        "segment",
+        "zimage",
+        "base",
+        "portable"
+      ],
+      "models": [
+        "FLUX.2 Klein 4B",
+        "SDXL Base 1.0",
+        "Z-Image Turbo",
+        "Klein Base 4B"
+      ]
+    },
+    "available": true
+  }
+]

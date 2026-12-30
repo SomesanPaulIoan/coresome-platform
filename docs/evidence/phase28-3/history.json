@@ -1,0 +1,55 @@
+{
+  "mode": "Archived HTML and retained production assets in an isolated browser. Identical catalog fixture, no live session, quoting disabled.",
+  "result": [
+    {
+      "version": "28.1",
+      "viewport": 1366,
+      "entry": "/assets/index-C_AM7o5H.js",
+      "assets": [
+        "/assets/AppsPages-j7yKpfoE.js",
+        "/assets/AppsPages-D1LM3YKv.css"
+      ],
+      "width": 1054,
+      "products": 0,
+      "hardwareCards": 4,
+      "cardsPerRow": [
+        3,
+        1
+      ],
+      "selectors": 0,
+      "specialistHeading": "Individual model workspaces"
+    },
+    {
+      "version": "28.2",
+      "viewport": 1366,
+      "entry": "/assets/index-DZb1xdVz.js",
+      "assets": [
+        "/assets/AppsPages-DDm6P87d.js",
+        "/assets/AppsPages-jMC0rI3u.css"
+      ],
+      "width": 1054,
+      "products": 0,
+      "hardwareCards": 4,
+      "cardsPerRow": [
+        4
+      ],
+      "selectors": 0,
+      "specialistHeading": "Specialist model workspaces"
+    },
+    {
+      "version": "28.3",
+      "viewport": 1366,
+      "entry": "/assets/index-DnSi-4Go.js",
+      "assets": [
+        "/assets/AppsPages-Dj1GCwu9.js",
+        "/assets/AppsPages-CrSzg6K3.css"
+      ],
+      "width": 950,
+      "products": 1,
+      "hardwareCards": 0,
+      "cardsPerRow": [],
+      "selectors": 1,
+      "specialistHeading": null
+    }
+  ]
+}

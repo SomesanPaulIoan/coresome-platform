@@ -1,0 +1,61 @@
+{
+  "site": "https://coresome.eu/apps/image",
+  "version": "158.0.8127.107",
+  "specialists": [
+    {
+      "path": "/apps/image/comfyui-image-flux2-klein-4b",
+      "status": 200,
+      "setup": true
+    },
+    {
+      "path": "/apps/image/comfyui-image-qwen-image-2512-fp8",
+      "status": 200,
+      "setup": true
+    },
+    {
+      "path": "/apps/image/comfyui-image-sd15",
+      "status": 200,
+      "setup": true
+    },
+    {
+      "path": "/apps/image/comfyui-image-sdxl-base-1.0",
+      "status": 200,
+      "setup": true
+    },
+    {
+      "path": "/apps/image/comfyui-image-flux-schnell",
+      "status": 200,
+      "setup": true
+    }
+  ],
+  "visits": [
+    {
+      "label": "signed-out",
+      "assets": [
+        "/assets/AppsPages-Dj1GCwu9.js",
+        "/assets/AppsPages-CrSzg6K3.css"
+      ],
+      "http": 200,
+      "catalog": "public/models",
+      "gate": true,
+      "products": 1,
+      "specialistCards": 0
+    },
+    {
+      "label": "signed-in-no-entitlement",
+      "assets": [
+        "/assets/AppsPages-Dj1GCwu9.js",
+        "/assets/AppsPages-CrSzg6K3.css"
+      ],
+      "http": 200,
+      "catalog": "workspace/models",
+      "gate": true,
+      "products": 1,
+      "specialistCards": 0
+    }
+  ],
+  "errors": [],
+  "provisionRequests": 0,
+  "success": true,
+  "logout": true
+}

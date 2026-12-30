@@ -1,4 +1,5 @@
 """Read-only founder/cohort comparison. Emit only the listing fields, never session or user data."""
+import argparse
 import json
 from pathlib import Path
 import sys
@@ -16,7 +17,7 @@ from commercial.config import load_config
 from scripts.phase25_3.studio_audit import ReadOnlyCatalog
 
 
-def compare():
+def compare(*, include_models=False):
     settings = json.loads(CONFIG.read_bytes())
     policy = settings["image_studio"]
     approved = owner() + cohort(settings)
@@ -30,7 +31,7 @@ def compare():
     fields = ("id", "configuration_id", "offer_id", "template_id", "gpu_model", "gpu_count",
               "location", "vram_per_gpu_gb", "hourly_usd", "included_vcpus", "included_memory_gib",
               "included_storage_gib", "image_workspace", "available")
-    baseline = None
+    baseline = image_models = projection = None
     for uid in approved + negative + [None]:
         # Same catalog builder and same scheduler snapshot for every account. Never issue a session.
         models = reader._public_models(overview, offers, studio_user=uid)["models"]
@@ -43,8 +44,22 @@ def compare():
         if not rows or len(rows) != len(policy["qualified"]) or (baseline is not None and rows != baseline):
             raise RuntimeError("Review founder and cohort package differences")
         baseline = rows
-    return baseline
+        if include_models:
+            # Exercise the actual model hierarchy without exporting account or host metadata.
+            keys = ("id", "template_id", "compatibility_status", "deployable", "compatible", "name", "family")
+            projection = [
+                {**{k: model[k] for k in keys if k in model},
+                 "configurations": [{k: row[k] for k in fields if k in row} for row in model["configurations"]]}
+                for model in models
+            ]
+            images = [m for m in projection if m["template_id"] == "comfyui-image"]
+            if image_models is not None and images != image_models:
+                raise RuntimeError("Review account-specific Image Studio model differences")
+            image_models = images
+    return {"models": projection} if include_models else baseline
 
 
 if __name__ == "__main__":
-    print(json.dumps(compare(), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--models", action="store_true", help="Include the model hierarchy for browser replay")
+    print(json.dumps(compare(include_models=parser.parse_args().models), indent=2))

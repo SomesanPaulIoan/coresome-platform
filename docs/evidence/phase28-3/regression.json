@@ -1,0 +1,118 @@
+{
+  "image_studio_python_tests": 32,
+  "skipped": 0,
+  "build": [
+    "TypeScript",
+    "commercial Vite",
+    "workspace Vite"
+  ],
+  "commercial_rebuild_byte_identical": true,
+  "docs": {
+    "articles": 41,
+    "sections": 350,
+    "example_blocks": 62,
+    "browser_checks": 15
+  },
+  "editor": {
+    "browser": "158.0.8127.107",
+    "canvases": 20,
+    "rapid": 67,
+    "delayed_mask": true,
+    "passed": true
+  },
+  "candidate": [
+    {
+      "browser": "chrome",
+      "version": "158.0.8127.107",
+      "package_reviews": 5,
+      "layouts": 36,
+      "scans": 8,
+      "widths": [
+        320,
+        390,
+        600,
+        768,
+        820,
+        1024,
+        1120,
+        1366,
+        1600
+      ],
+      "violations": 0,
+      "provision_requests": 0,
+      "guards": [
+        "unsigned",
+        "expired",
+        "mismatch",
+        "conflict",
+        "out-of-order responses",
+        "capacity loss and recovery",
+        "withdrawn package",
+        "price, features and resources updated",
+        "price and capacity changes at confirmation"
+      ]
+    },
+    {
+      "browser": "firefox",
+      "version": "141.0",
+      "package_reviews": 5,
+      "layouts": 36,
+      "scans": 8,
+      "widths": [
+        320,
+        390,
+        600,
+        768,
+        820,
+        1024,
+        1120,
+        1366,
+        1600
+      ],
+      "violations": 0,
+      "provision_requests": 0,
+      "guards": [
+        "unsigned",
+        "expired",
+        "mismatch",
+        "conflict",
+        "out-of-order responses",
+        "capacity loss and recovery",
+        "withdrawn package",
+        "price, features and resources updated",
+        "price and capacity changes at confirmation"
+      ]
+    },
+    {
+      "browser": "webkit",
+      "version": "26.0",
+      "package_reviews": 5,
+      "layouts": 36,
+      "scans": 8,
+      "widths": [
+        320,
+        390,
+        600,
+        768,
+        820,
+        1024,
+        1120,
+        1366,
+        1600
+      ],
+      "violations": 0,
+      "provision_requests": 0,
+      "guards": [
+        "unsigned",
+        "expired",
+        "mismatch",
+        "conflict",
+        "out-of-order responses",
+        "capacity loss and recovery",
+        "withdrawn package",
+        "price, features and resources updated",
+        "price and capacity changes at confirmation"
+      ]
+    }
+  ]
+}

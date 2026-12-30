@@ -12,7 +12,11 @@ assert(["candidate", "live", "replay"].includes(mode));
 assert(["chrome", "firefox", "webkit"].includes(engine));
 const site = "https://coresome.eu", live = mode === "live", candidate = mode === "candidate";
 const origin = live ? site : "https://listing.test";
-const expected = JSON.parse(readFileSync(catalogFile)).sort((a,b) =>
+const catalog = JSON.parse(readFileSync(catalogFile));
+const hierarchy = mode === "replay" && !!catalog.models;
+const role = hierarchy ? (process.argv[6] ?? "admin") : "admin";
+assert(["admin","customer"].includes(role));
+const expected = (hierarchy ? catalog.models.flatMap(m=>m.configurations.filter(r=>r.image_workspace)) : catalog).sort((a,b) =>
   a.hourly_usd-b.hourly_usd || b.included_storage_gib-a.included_storage_gib);
 let rows = structuredClone(expected);
 const families = [...new Set(rows.map(r => r.gpu_model))];
@@ -34,8 +38,23 @@ const accept = review.locator(".image-terms input");
 const confirm = review.locator(".review-total button.button").filter({hasText:"Launch Image Studio"});
 const price = n => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:4}).format(n);
 const gpu = r => "1 × "+r.gpu_model.replace(/^NVIDIA GeForce /,"");
-const user = {role:"admin",status:"APPROVED",email_verified:true,can_deploy:true,display_name:"Layout test"};
+if (hierarchy) report.projection = {role, models:catalog.models.length,
+  configurations:catalog.models.reduce((count,m)=>count+m.configurations.length,0)};
+const user = {role,status:"APPROVED",email_verified:true,can_deploy:true,display_name:"Layout test"};
 let fault = "", loggedIn = false;
+const signed = new Map();
+// The signed resources can change after the catalog read, even for the same placement.
+function resources(row) {
+  if (candidate) return row;
+  const q = signed.get(row.configuration_id);
+  assert(q && q.offer === row.offer_id && q.gpu === row.gpu_model && q.count === row.gpu_count && q.fresh);
+  return {...row, included_vcpus:q.vcpus, included_memory_gib:q.ram, included_storage_gib:q.ssd, hourly_usd:q.rate};
+}
+function observeQuote(q) {
+  signed.set(q.model_configuration_id, {offer:q.offer_id, gpu:q.gpu_model, count:q.configuration.gpu_count,
+    fresh:!!q.quote_signature && q.signature_expires_at>Date.now()/1000 && q.template_id==="comfyui-image",
+    rate:q.totals.per_hour_usd, vcpus:q.configuration.vcpus, ram:q.configuration.memory_gib, ssd:q.configuration.storage_gib});
+}
 function quote(row) {
   return {...row, model_configuration_id:row.configuration_id, quote_signature:"fixture",
     signature_expires_at:Date.now()/1000+120,
@@ -49,6 +68,11 @@ async function isolated(route) {
   if (path === "/api/v1/auth/session") return route.fulfill({json:{authenticated:true,user}});
   if (path === "/api/v1/instance-names") return route.fulfill({json:{name:"image-studio",reservation_token:"fixture"}});
   if (request.method() !== "GET") return route.fulfill({json:{}});
+  if (hierarchy && path === "/api/v1/public/apps") return route.fulfill({response:await page.request.get(site+path)});
+  if (hierarchy && path.endsWith("/models")) {
+    assert.equal(path,"/api/v1/workspace/models");
+    return route.fulfill({json:catalog});
+  }
   if (path.endsWith("/apps")) return route.fulfill({json:{apps:[{id:"comfyui-image"}]}});
   if (path.endsWith("/models")) return route.fulfill({json:{models:[{
     id:"comfyui-image-flux2-klein-4b",template_id:"comfyui-image",compatibility_status:"available",
@@ -58,7 +82,11 @@ async function isolated(route) {
     const row = rows.find(r => r.configuration_id === url.searchParams.get("model_configuration_id"));
     assert(row && row.offer_id === url.searchParams.get("offer_id") && url.searchParams.get("gpu_count")==="1" &&
       url.searchParams.get("template_id")===row.template_id && Number(url.searchParams.get("storage_gb"))===row.included_storage_gib);
-    if (!candidate) return route.fulfill({response:await page.request.get(site+path+url.search)});
+    if (!candidate) {
+      const response=await page.request.get(site+path+url.search);
+      if (response.ok()) observeQuote(await response.json());
+      return route.fulfill({response});
+    }
     const q = quote(row), inject = fault;
     fault = "";
     if (inject==="conflict") return route.fulfill({status:409,json:{error:"NO_CAPACITY",message:"Capacity changed."}});
@@ -128,12 +156,14 @@ async function choose(row) {
   assert.equal(url.searchParams.get("selection"),row.id);
   assert.equal(url.searchParams.get("imageStudio"),row.image_workspace.release);
   assert.equal(url.searchParams.get("app"),row.template_id);
+  row=resources(row);
   await expect(card.locator(".is-price")).toHaveText(price(row.hourly_usd)+"/hr");
   await expect(card.locator(".is-summary dd")).toHaveText([row.vram_per_gpu_gb+" GiB",String(row.included_vcpus),
     row.included_memory_gib+" GiB",row.included_storage_gib+" GiB"]);
   await expect(card.locator(".is-location")).toHaveText(row.location);
   await expect(card.locator(".is-included")).toHaveText("Included AI models"+row.image_workspace.models.join(" · "));
   await expect(card.getByRole("status")).toHaveText("Available");
+  return row;
 }
 async function refresh() {
   const done=page.waitForResponse(r=>r.url().endsWith("/workspace/models"));
@@ -199,7 +229,13 @@ async function failures() {
 }
 try {
   page.on("pageerror",error=>report.errors.push(error.name));
-  if (live) { await customer(page,"a");loggedIn=true; }
+  if (live) {
+    await customer(page,"a");loggedIn=true;
+    page.on("response",async response=>{
+      if (response.ok() && response.url().startsWith(site+"/api/v1/public/pricing/quote?"))
+        await response.json().then(observeQuote).catch(()=>{});
+    });
+  }
   else await page.route("**/*",isolated);
   await page.route("**/api/v1/instances**",r=>{
     if (r.request().method()==="POST"){report.provisionRequests++;return r.abort();}
@@ -231,12 +267,13 @@ try {
     await expect(picker).toHaveValue(families[1]);
     report.keyboard=true;
   }
-  for(const [i,row] of expected.entries()) {
-    await choose(row);
+  for(const [i,offer] of expected.entries()) {
+    const listing=await choose(offer);
     await theme(i%2?"dark":"light");
     await capture("package-"+(i+1));
     await launch.click();
     await expect(accept).toBeVisible({timeout:40000});
+    const row=resources(offer);
     assert.equal(new URL(page.url()).searchParams.get("selection"),row.id);
     await expect(review.locator(".review-summary h2")).toHaveText("Coresome Image Studio");
     await expect(review.locator(".review-summary>h3")).toHaveText(gpu(row));
@@ -257,9 +294,10 @@ try {
     await expect(confirm).toBeDisabled();
     report.packages.push({gpu:gpu(row),location:row.location,rate:row.hourly_usd,vcpus:row.included_vcpus,
       ram:row.included_memory_gib,storage:row.included_storage_gib,vram:row.vram_per_gpu_gb,models:row.image_workspace.models,
+      listingVcpus:listing.included_vcpus,listingSsd:listing.included_storage_gib,
       exactSelection:true,licenseRequired:true});
     if (i===expected.length-1) await layouts(review,"confirmation");
-    await review.locator('a[href="/apps/image"]').first().click();
+    if (candidate || i<expected.length-1) await review.locator('a[href="/apps/image"]').first().click();
   }
   if(candidate) await failures();
   assert.equal(report.provisionRequests,0);
@@ -271,6 +309,7 @@ try {
   process.exitCode=1;
 } finally {
   if (loggedIn) await logout(page);
+  if (!live) await page.unrouteAll({behavior:"wait"});
   save();
   await browser.close();
 }

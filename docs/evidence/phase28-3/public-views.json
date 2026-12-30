@@ -1,0 +1,67 @@
+{
+  "site": "https://coresome.eu/apps/image",
+  "authenticated": false,
+  "views": [
+    {
+      "name": "public-desktop-dark",
+      "assets": [
+        "/assets/AppsPages-Dj1GCwu9.js",
+        "/assets/AppsPages-CrSzg6K3.css"
+      ],
+      "doc": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 1491
+      },
+      "products": 1,
+      "features": 7,
+      "specialistCards": 0
+    },
+    {
+      "name": "public-desktop-light",
+      "assets": [
+        "/assets/AppsPages-Dj1GCwu9.js",
+        "/assets/AppsPages-CrSzg6K3.css"
+      ],
+      "doc": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 1491
+      },
+      "products": 1,
+      "features": 7,
+      "specialistCards": 0
+    },
+    {
+      "name": "public-mobile-dark",
+      "assets": [
+        "/assets/AppsPages-Dj1GCwu9.js",
+        "/assets/AppsPages-CrSzg6K3.css"
+      ],
+      "doc": {
+        "width": 390,
+        "scrollWidth": 390,
+        "height": 2038
+      },
+      "products": 1,
+      "features": 7,
+      "specialistCards": 0
+    },
+    {
+      "name": "public-mobile-light",
+      "assets": [
+        "/assets/AppsPages-Dj1GCwu9.js",
+        "/assets/AppsPages-CrSzg6K3.css"
+      ],
+      "doc": {
+        "width": 390,
+        "scrollWidth": 390,
+        "height": 2038
+      },
+      "products": 1,
+      "features": 7,
+      "specialistCards": 0
+    }
+  ],
+  "errors": []
+}

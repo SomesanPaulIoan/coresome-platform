@@ -1,0 +1,149 @@
+{
+  "scope": "Document and asset responses only. Separate settled DOM observations are in route.json.",
+  "observations": [
+    {
+      "visit": "before-anonymous",
+      "service_workers": 0,
+      "responses": [
+        {
+          "path": "/apps/image",
+          "cache": "no-store",
+          "status": 200,
+          "sha256": "35fde4f8b7524af268c332504f76161bcfc1b3649a3ba5a35d2bc43999aae0ec"
+        },
+        {
+          "path": "/assets/index-B9y3xGUB.css",
+          "cache": "public, max-age=31536000, immutable",
+          "status": 200,
+          "sha256": "7560df99bfb4e873ff56555695b7399553f5372e1dbae77c7f63b7edd8a39d42"
+        },
+        {
+          "path": "/assets/index-DZb1xdVz.js",
+          "cache": "public, max-age=31536000, immutable",
+          "status": 200,
+          "sha256": "b6b5409566e69d344e4b09c3010edecd48c73b62c3031dc5b64df0698ac8927b"
+        },
+        {
+          "path": "/assets/AppsPages-jMC0rI3u.css",
+          "cache": "public, max-age=31536000, immutable",
+          "status": 200,
+          "sha256": "550a3a0af027668dcf550efa1ed0bb5efa38b80a5246eb5064dc9f3017da0f4b"
+        },
+        {
+          "path": "/assets/AppsPages-DDm6P87d.js",
+          "cache": "public, max-age=31536000, immutable",
+          "status": 200,
+          "sha256": "e948953126aabd7595f38dc726129e8bea097f1e78159095eaaa60af8ca2a5e8"
+        }
+      ]
+    },
+    {
+      "visit": "before-authenticated",
+      "service_workers": 0,
+      "responses": [
+        {
+          "path": "/apps/image",
+          "cache": "no-store",
+          "status": 200,
+          "sha256": "35fde4f8b7524af268c332504f76161bcfc1b3649a3ba5a35d2bc43999aae0ec"
+        },
+        {
+          "path": "/assets/index-DZb1xdVz.js",
+          "cache": "public, max-age=31536000, immutable",
+          "status": 200,
+          "sha256": "b6b5409566e69d344e4b09c3010edecd48c73b62c3031dc5b64df0698ac8927b"
+        },
+        {
+          "path": "/assets/index-B9y3xGUB.css",
+          "cache": "public, max-age=31536000, immutable",
+          "status": 200,
+          "sha256": "7560df99bfb4e873ff56555695b7399553f5372e1dbae77c7f63b7edd8a39d42"
+        },
+        {
+          "path": "/assets/AppsPages-DDm6P87d.js",
+          "cache": "public, max-age=31536000, immutable",
+          "status": 200,
+          "sha256": "e948953126aabd7595f38dc726129e8bea097f1e78159095eaaa60af8ca2a5e8"
+        },
+        {
+          "path": "/assets/AppsPages-jMC0rI3u.css",
+          "cache": "public, max-age=31536000, immutable",
+          "status": 200,
+          "sha256": "550a3a0af027668dcf550efa1ed0bb5efa38b80a5246eb5064dc9f3017da0f4b"
+        }
+      ]
+    },
+    {
+      "visit": "after-warm-anonymous",
+      "service_workers": 0,
+      "responses": [
+        {
+          "path": "/assets/index-B9y3xGUB.css",
+          "cache": "public, max-age=31536000, immutable",
+          "status": 200,
+          "sha256": "7560df99bfb4e873ff56555695b7399553f5372e1dbae77c7f63b7edd8a39d42"
+        },
+        {
+          "path": "/apps/image",
+          "cache": "no-store",
+          "status": 200,
+          "sha256": "412055cd297f0c5919dac2df5345b71a8bacb4215f2a2ef3c6b423f76765754b"
+        },
+        {
+          "path": "/assets/index-DnSi-4Go.js",
+          "cache": "public, max-age=31536000, immutable",
+          "status": 200,
+          "sha256": "ec6b262b3065a3d0110ef2634a12dc116e13c3272e91654be862ae03a224c6ca"
+        },
+        {
+          "path": "/assets/AppsPages-CrSzg6K3.css",
+          "cache": "public, max-age=31536000, immutable",
+          "status": 200,
+          "sha256": "6cfd28f91f9bbacb950814a92484af0fbf548cae14ac2f1e9edc2c91fb885403"
+        },
+        {
+          "path": "/assets/AppsPages-Dj1GCwu9.js",
+          "cache": "public, max-age=31536000, immutable",
+          "status": 200,
+          "sha256": "8052acd685456d91b076aa9f2a7cdb10350a141d71641dec84cd6a6af2a718ab"
+        }
+      ]
+    },
+    {
+      "visit": "after-warm-authenticated",
+      "service_workers": 0,
+      "responses": [
+        {
+          "path": "/apps/image",
+          "cache": "no-store",
+          "status": 200,
+          "sha256": "412055cd297f0c5919dac2df5345b71a8bacb4215f2a2ef3c6b423f76765754b"
+        },
+        {
+          "path": "/assets/index-DnSi-4Go.js",
+          "cache": "public, max-age=31536000, immutable",
+          "status": 200,
+          "sha256": "ec6b262b3065a3d0110ef2634a12dc116e13c3272e91654be862ae03a224c6ca"
+        },
+        {
+          "path": "/assets/index-B9y3xGUB.css",
+          "cache": "public, max-age=31536000, immutable",
+          "status": 200,
+          "sha256": "7560df99bfb4e873ff56555695b7399553f5372e1dbae77c7f63b7edd8a39d42"
+        },
+        {
+          "path": "/assets/AppsPages-Dj1GCwu9.js",
+          "cache": "public, max-age=31536000, immutable",
+          "status": 200,
+          "sha256": "8052acd685456d91b076aa9f2a7cdb10350a141d71641dec84cd6a6af2a718ab"
+        },
+        {
+          "path": "/assets/AppsPages-CrSzg6K3.css",
+          "cache": "public, max-age=31536000, immutable",
+          "status": 200,
+          "sha256": "6cfd28f91f9bbacb950814a92484af0fbf548cae14ac2f1e9edc2c91fb885403"
+        }
+      ]
+    }
+  ]
+}
