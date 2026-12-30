@@ -8,9 +8,10 @@ import {createInterface} from "node:readline";
 import {setTimeout as wait} from "node:timers/promises";
 import assert from "node:assert/strict";
 const [, , directory,gpu,mode,reference]=process.argv;
+const phase282=process.env.IMAGE_STUDIO_282;
 const video=gpu==="4090"&&mode==="--attended-internal-qa"&&reference;
 if(reference)assert(video&&reference.endsWith(".png"));
-const out=resolve(directory), site="https://coresome.eu",label="image281-"+randomUUID().slice(0,12);
+const out=resolve(directory), site="https://coresome.eu",label=(phase282?"image282-":"image281-")+randomUUID().slice(0,12);
 const rate=video?.35:{"4080":.18,"4080 SUPER":.20,"5080":.27,"4090":.35}[gpu];
 assert(rate&&["--review","--attended-internal-qa"].includes(mode));
 const address=process.env.CORESOME_CHROME_HOST_RESOLVER;
@@ -337,10 +338,19 @@ try{
   receipt("hardware");
   const choice=page.locator(".image-hardware").filter({has:page.getByRole("heading",{name:"1 × RTX "+gpu,exact:true})});
   await expect(choice).toBeVisible({timeout:50000});
+  if(phase282){
+    await expect(page.locator(".image-hardware")).toHaveCount(4);
+    await expect(choice.getByRole("link",{name:/Review/})).toBeVisible({timeout:30000});
+    await page.locator(".app-journey .app-page-container").screenshot({path:safe("discovery.png")});
+  }
   if(process.env.IMAGE_STUDIO_PACKAGE){
     assert(gpu==="5080"&&/^[01]$/.test(process.env.IMAGE_STUDIO_PACKAGE));
     const packages=choice.getByLabel("Available packages");
     if(await packages.count())await packages.selectOption({index:Number(process.env.IMAGE_STUDIO_PACKAGE)});
+    else{
+      await choice.locator(".is-packages").click();
+      await choice.locator(".is-package").nth(Number(process.env.IMAGE_STUDIO_PACKAGE)).click();
+    }
   }
   await expect(choice.getByRole("link",{name:/Review/})).toBeVisible({timeout:50000});
   await page.locator(".image-hardware-list").screenshot({path:safe("hardware.png")});
@@ -349,15 +359,17 @@ try{
   const q=await (await signed).json();
   assert(q.quote_signature&&q.signature_expires_at>Date.now()/1000+15&&q.gpu_model==="NVIDIA GeForce RTX "+gpu);
   assert(q.configuration.gpu_count===1&&q.template_id==="comfyui-image"&&q.totals.per_hour_usd===rate);
-  if(gpu==="5080"&&process.env.IMAGE_STUDIO_PACKAGE==="1")assert(q.model_configuration_id.includes("rig3"));
+  if(gpu==="5080"&&process.env.IMAGE_STUDIO_PACKAGE)
+    assert(q.model_configuration_id.includes(process.env.IMAGE_STUDIO_PACKAGE==="1"?"rig3":"rig4"));
   await expect(page.locator(".review-summary h2")).toHaveText("Coresome Image Studio");
   report.signed=true;
   report.package={vcpus:q.configuration.vcpus,ram:q.configuration.memory_mb,ssd:q.configuration.storage_gib,
     profile:q.model_configuration_id,price:q.totals.per_hour_usd};
-  const start=page.getByRole("button",{name:/Launch application/});
+  const start=page.getByRole("button",{name:/Launch application|Launch Image Studio/});
   await expect(page.locator(".image-terms input")).toBeVisible();
   await expect(start).toBeDisabled();
   await page.locator(".review-summary").screenshot({path:safe("review.png")});
+  if(phase282)await page.locator(".app-journey .app-page-container").screenshot({path:safe("confirmation.png")});
   if(mode!=="--review"){
     await page.getByLabel("Instance name").fill(label);
     await page.locator(".image-terms input").check();
@@ -376,11 +388,20 @@ try{
     report.provision_seconds=await status("READY");
     const r=await mine();assert(r.template_id===q.template_id&&r.gpu.count===1&&r.gpu.model.endsWith("RTX "+gpu));
     receipt("open");
-    await open();receipt("ready for attended review");await attend();
+    await open();receipt("ready for attended review");
+    if(phase282){
+      const check=await import("./phase282-checks.mjs");
+      await check[phase282]({studio,screen,element,button,report,receipt,safe,capture,stopStart,act});
+      receipt("passed");
+    }else await attend();
   }
   }
 }catch(e){
   report.failed_stage=stage;
+  if(phase282){
+    if(studio&&!studio.isClosed())await studio.screenshot({path:safe("failed-editor.png")}).catch(()=>{});
+    console.log("QA step",e.name,e.stack?.split("\n").filter(l=>l.includes("phase282-checks.mjs:")).map(l=>l.slice(-12)));
+  }
   console.error("Acceptance interrupted",stage,e.name,e.stack?.split("\n").filter(l=>l.includes("phase28-production.mjs:")).map(l=>l.slice(-10)));
   process.exitCode=1;
 }finally{

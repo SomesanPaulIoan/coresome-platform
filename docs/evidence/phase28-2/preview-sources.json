@@ -1,0 +1,92 @@
+{
+  "alpine-192.webp": {
+    "source": "Alpine-native.png",
+    "source_sha256": "0271d310f2647f1dd6e97937b1d3e546f608442e451822cbe4f7c215b780df0b",
+    "bytes": 7180,
+    "sha256": "1a75d45e68629529d12ee968f0502a856890dfc9697452001372581d948d527a"
+  },
+  "alpine-680.webp": {
+    "source": "Alpine-native.png",
+    "source_sha256": "0271d310f2647f1dd6e97937b1d3e546f608442e451822cbe4f7c215b780df0b",
+    "bytes": 104176,
+    "sha256": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe"
+  },
+  "caribbean-192.webp": {
+    "source": "Caribbean-native.png",
+    "source_sha256": "4de9f3de08e88bfb5ef9566319c211bbcf3dfbcee2e28dee47ed88a012fad272",
+    "bytes": 8388,
+    "sha256": "b7eb1b0b3d17bbf78e0f5144616b7b3d25f2f40f03d6cae9de5fc8a468fe59e8"
+  },
+  "caribbean-680.webp": {
+    "source": "Caribbean-native.png",
+    "source_sha256": "4de9f3de08e88bfb5ef9566319c211bbcf3dfbcee2e28dee47ed88a012fad272",
+    "bytes": 120686,
+    "sha256": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409"
+  },
+  "ambre-192.webp": {
+    "source": "Perfume-composition.png",
+    "source_sha256": "0d97b988027037871d02d555fb4b1e0f9b3da8164bb2b31b6e8ec26415323ccc",
+    "bytes": 3092,
+    "sha256": "5b39fa2bb77411bca60ed164ca55c0d6607a8f2bc9aa38da1b78a07f5931b6cf"
+  },
+  "ambre-680.webp": {
+    "source": "Perfume-composition.png",
+    "source_sha256": "0d97b988027037871d02d555fb4b1e0f9b3da8164bb2b31b6e8ec26415323ccc",
+    "bytes": 26506,
+    "sha256": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69"
+  },
+  "villa-192.webp": {
+    "source": "Villa-native.png",
+    "source_sha256": "7594b38a935aded207ec347f0bd351cb44889a03caf38a6619ac80e1b5fd390f",
+    "bytes": 9670,
+    "sha256": "fcbfc87244d8e84599e3dd9de44337e82f44e0813571a3e308b17ef264e83ef0"
+  },
+  "villa-680.webp": {
+    "source": "Villa-native.png",
+    "source_sha256": "7594b38a935aded207ec347f0bd351cb44889a03caf38a6619ac80e1b5fd390f",
+    "bytes": 132246,
+    "sha256": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2"
+  },
+  "portrait-192.webp": {
+    "source": "Portrait-native.png",
+    "source_sha256": "7c145b66140b4051ae1d299a774137f979ae79939955222e695b4bdfefb004db",
+    "bytes": 5520,
+    "sha256": "0c005b7776cb79953fd0188ae2d95674aaa491a6b91efe33d6d2ba4b367ce3b3"
+  },
+  "portrait-680.webp": {
+    "source": "Portrait-native.png",
+    "source_sha256": "7c145b66140b4051ae1d299a774137f979ae79939955222e695b4bdfefb004db",
+    "bytes": 42866,
+    "sha256": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b"
+  },
+  "lucerne-192.webp": {
+    "source": "Lucerne-4k.png",
+    "source_sha256": "81e92036935b57ab8e9de0d7ee314e9a67b4e992ae74a4acc0ee1dffcc479657",
+    "bytes": 5904,
+    "sha256": "c63524985053f6b32942da2637481d5923970de95d7bec660ba00cc7d496a0a4"
+  },
+  "lucerne-680.webp": {
+    "source": "Lucerne-4k.png",
+    "source_sha256": "81e92036935b57ab8e9de0d7ee314e9a67b4e992ae74a4acc0ee1dffcc479657",
+    "bytes": 106852,
+    "sha256": "7640b4e995ac16260ad7e6a64eb9cf058c6a5812b4344e6d7e460c69d62fd7d0"
+  },
+  "base-424.webp": {
+    "source": "Klein-base.png",
+    "source_sha256": "7a4e674ac44f543e4c7b130f6ea7f39afa9479ae77af166379d14a735d9ff894",
+    "bytes": 30354,
+    "sha256": "69b578d9746ea2c90f8d8a3e6490e1efad2a3e333705ac94753d742c75670cfd"
+  },
+  "sdxl-424.webp": {
+    "source": "SDXL.png",
+    "source_sha256": "6b2d174041d4d6dd74e6e1e6288e73025dbbf8a66c0c61d4e84a72dfa4e977e1",
+    "bytes": 32658,
+    "sha256": "690e77ca1ca175e5ebf225ecc17589a2ef4b9d00dd6f4dc10cf36af6e8198d09"
+  },
+  "set-424.webp": {
+    "source": "Perfume-set.png",
+    "source_sha256": "fb58a7f058bcdbd4a6f9be0764236a7f38b365e55b5edf1475a78dc7cd44365a",
+    "bytes": 6104,
+    "sha256": "a6d83f72a1e47a4133698a0a242b4062e738389a17242da83bc5a57a86939348"
+  }
+}
