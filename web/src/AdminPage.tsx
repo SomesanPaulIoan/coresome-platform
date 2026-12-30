@@ -93,6 +93,9 @@ export function AdminPage({ user }: { user: User }) {
     requestedTab && ADMIN_TAB_IDS.includes(requestedTab)
       ? requestedTab
       : "fleet";
+  React.useEffect(()=>{
+    if(tab==="accounts")setSearch(query.get("customer")??"");
+  },[tab,query]);
   const discovery = discoveryTabs[tab as keyof typeof discoveryTabs];
   const supportView = tab === "support";
   const notificationsView = tab === "notifications";
@@ -332,7 +335,7 @@ export function AdminPage({ user }: { user: User }) {
   }
 
   return (
-    <main className="page admin-page">
+    <main className={`page admin-page${tab==="early-access"?" ea-page":""}`}>
       <div className="container">
         <PageHeader
           eyebrow="Coresome administration"
@@ -347,7 +350,7 @@ export function AdminPage({ user }: { user: User }) {
                   ? "Invitations & promotions"
                 : "Operations")
           }
-          description={discovery ? "Owner review and publication. Changes require current administrator MFA." :
+          description={tab==="early-access" ? undefined : discovery ? "Owner review and publication. Changes require current administrator MFA." :
             supportView
               ? "Review, reply to, assign and close customer support tickets."
               : notificationsView

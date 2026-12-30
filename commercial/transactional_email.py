@@ -81,6 +81,64 @@ def _html_paragraphs(value: object, limit: int = 10_000) -> str:
     return f'<p style="line-height:1.65">{escaped}</p>'
 
 
+def _welcome_invitation(variables: dict[str, Any], base_url: str) -> RenderedEmail:
+    origin = base_url.rstrip("/")
+    subject = "Welcome to Coresome — Your first $10 are on us!"
+    name = str(variables.get("first_name") or "there")
+    expires = variables.get("invitation_expires")
+    expiry = ("This one-time invitation expires on " +
+              datetime.fromtimestamp(float(expires), timezone.utc).strftime("%d %B %Y at %H:%M UTC") + "."
+              if expires else "This one-time invitation expires seven days after issue.")
+    validity = (f" Credits expire {int(variables['valid_days'])} days after activation."
+                if variables.get("valid_days") else "")
+    invite = variables.get("invite")
+    preview = variables.get("preview") or not invite
+    link = "" if preview else origin + "/register#invite=" + invite
+    withdraw = "" if preview else origin + "/early-access#withdraw=" + variables["withdraw"]
+    terms = origin + "/legal/en/promotional-credit-invitation-terms"
+    greeting = f"Hi {name},"
+    intro = "We're happy to welcome you to Coresome!"
+    approved = "Your Founding Beta access has been approved, and we're excited to see what you'll build with our platform."
+    gift = "As a welcome gift, we're giving you $10 in complimentary compute credits to explore Coresome."
+    create = "Create your account using the secure invitation link below."
+    activate = "Your $10 welcome credit will be added automatically once your account is activated."
+    projects = "Whether you're creating AI videos, generating images, training models or running professional GPU workloads, we're here to help bring your ideas to life."
+    reply = "If you have any questions, simply reply to this email."
+    detail = "Use this email address and verify your new account. Credit applies to eligible workloads and has no cash value." + validity
+    signature = "Welcome aboard!\n\nPaul Someșan\nFounder, Coresome\n" + origin
+    plain = "\n\n".join([greeting, intro, approved, gift, create, "Activate your account\n" + link,
+                         expiry, activate, projects, reply, signature, detail, "Support · support@coresome.eu",
+                         "Offer terms\n" + terms])
+    if withdraw:
+        plain += "\n\nWithdraw this request\n" + withdraw
+    esc = html.escape
+    cta = ('<span' if preview else f'<a href="{esc(link)}"') + (
+        ' style="display:inline-block;background:#095bea;color:white;font-size:16px;font-weight:bold;'
+        'text-decoration:none;padding:14px 26px;border-radius:9px">Activate your account'
+    ) + ('</span>' if preview else '</a>')
+    opt_out = f' · <a style="color:#275495" href="{esc(withdraw)}">Withdraw request</a>' if withdraw else ""
+    markup = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(subject)}</title>
+<style>@media(max-width:520px){{.pad{{padding:24px 20px!important}}.banner{{font-size:30px!important}}.frame{{padding:0!important}}}}</style></head>
+<body style="background:#eff3f9;margin:0;color:#233854;font:16px/1.55 Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="frame" align="center" style="padding:28px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:592px;background:#fff;border-radius:18px;text-align:left">
+<tr><td class="pad" bgcolor="#081423" style="border-radius:16px 16px 0 0;padding:30px 38px;color:white;background:#081423 linear-gradient(120deg,#081423,#113068)">
+<div style="font-size:21px;font-weight:bold;letter-spacing:-.7px">Coresome<span style="color:#87baff">.eu</span></div>
+<div style="color:#9fcaff;letter-spacing:2px;font:bold 11px Arial;margin:26px 0 9px">FOUNDING BETA</div>
+<div class="banner" style="font:bold 36px/1.14 Arial;letter-spacing:-1.3px">Your first <span style="color:#86c0ff">$10</span> are on us!</div></td></tr>
+<tr><td class="pad" style="padding:30px 38px 20px;overflow-wrap:anywhere">
+<p style="margin-top:0;font-weight:bold;color:#0c1a31">{esc(greeting)}</p>
+<p>{esc(intro)}</p><p>{esc(approved)}</p><p>{esc(gift)}</p><p>{esc(create)}</p>
+<div style="margin:22px 0 8px">{cta}</div><div style="font-size:13px;color:#516581">{esc(expiry)}</div>
+<p style="font-weight:bold;color:#102852">{esc(activate)}</p><p>{esc(projects)}</p><p>{esc(reply)}</p>
+<p>Welcome aboard!</p><p><strong style="color:#10213e">Paul Someșan</strong><br>Founder, Coresome<br><a style="color:#0958cf" href="{esc(origin)}">{esc(origin)}</a></p>
+</td></tr><tr><td class="pad" style="border-top:1px solid #e1e9f4;padding:20px 38px 26px;font-size:13px;color:#526682">
+{esc(detail)}<br><a style="color:#275495" href="mailto:support@coresome.eu">support@coresome.eu</a> · <a style="color:#275495" href="{esc(terms)}">Offer terms</a>{opt_out}
+</td></tr></table></td></tr></table></body></html>"""
+    return RenderedEmail(subject, plain, markup)
+
+
 def render_template(template: str, variables: dict[str, Any], *, base_url: str) -> RenderedEmail:
     name = str(variables.get("display_name") or "Coresome customer").strip()[:120]
     if template == "invoice_delivery":
@@ -180,7 +238,9 @@ def render_template(template: str, variables: dict[str, Any], *, base_url: str) 
         review = base_url.rstrip("/") + "/admin?tab=early-access"
         body = f"<p>{html.escape(address)}</p><p>{html.escape(note)}</p>" + _button(review, "Review requests")
         return RenderedEmail(title, f"{intro}\n{address}\n\n{note}\n{review}", _brand_shell(title, intro, body))
-    if template in {"early_verify", "early_confirmed", "early_approved", "early_issued"}:
+    if template == "early_issued":
+        return _welcome_invitation(variables, base_url)
+    if template in {"early_verify", "early_confirmed", "early_approved"}:
         title, intro, label = {
             "early_verify": (
                 "One step closer to Coresome",
@@ -201,19 +261,9 @@ def render_template(template: str, variables: dict[str, Any], *, base_url: str) 
                 "and verify your account to receive $10 in complimentary compute credits.",
                 "",
             ),
-            "early_issued": (
-                "Your Coresome invitation and $10 welcome offer",
-                "Use this one-time invitation within seven days of issue. Register with this address "
-                "and verify your account email to unlock $10 in complimentary compute credits. "
-                "Use them for eligible Coresome workloads. Credits have no cash value.",
-                "Use invitation",
-            ),
         }[template]
-        if template == "early_issued" and variables.get("valid_days"):
-            intro += f" Credits expire {int(variables['valid_days'])} days after activation."
         origin = base_url.rstrip("/")
-        link = (origin + "/register#invite=" + variables.get("invite", "") if template == "early_issued"
-                else origin + "/early-access#verify=" + variables.get("verify", ""))
+        link = origin + "/early-access#verify=" + variables.get("verify", "")
         withdraw = origin + "/early-access#withdraw=" + variables.get("withdraw", "")
         terms = origin + "/legal/en/promotional-credit-invitation-terms"
         body = (_button(link, label) if label else "") + (

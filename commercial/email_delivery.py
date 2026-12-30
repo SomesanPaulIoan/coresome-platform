@@ -852,7 +852,7 @@ class TransactionalEmailService:
                     variables.update(contact)
                     reply_to = contact["applicant_email"]
                 if str(row["template"]).startswith("early_"):
-                    links = self.early_links(row["template"], variables["request"])
+                    links = self.early_links(row["template"], variables["request"], mail_key=row["deduplication_key"])
                     if not links:
                         self._cancel_account(row["id"], now, "early_request_inactive")
                         continue

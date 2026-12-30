@@ -33,7 +33,7 @@ function Privacy() {
       <details>
         <summary><ShieldCheck size={16}/> How we use your details <ChevronDown size={14}/></summary>
         <p>ZECE LA GRILE S.R.L. uses your details to verify, review and answer your request. No newsletter.
-          Unverified requests expire after 24 hours. We keep verified requests for up to 90 days after verification.
+          Unverified requests expire 24 hours after the latest verification email is requested. We keep verified requests for up to 90 days after verification.
           Withdraw through your email link or <Link to="/contact">contact support</Link>. We remove your details on withdrawal
           and keep the redacted request for seven days. Separate security, invitation and account records follow our Privacy Policy.</p>
       </details>
@@ -50,6 +50,23 @@ export default function EarlyAccess() {
     return code ? {action, code} : null;
   });
   const challenge = useApi<{challenge:string}>(link ? null : endpoint);
+  const [address,setAddress] = useState("");
+  const [cooldown,setCooldown] = useState(0);
+  const [resent,setResent] = useState("");
+  useEffect(()=>{
+    if(!cooldown)return;
+    const timer=setTimeout(()=>setCooldown(n=>Math.max(0,n-1)),1000);
+    return ()=>clearTimeout(timer);
+  },[cooldown]);
+  async function resend(){
+    if(!address||busy||cooldown)return;
+    setBusy(true);
+    try{
+      await api(endpoint+"/resend",{method:"POST",body:{email:address}});
+      setResent("If your request is still awaiting verification, check your inbox for the latest link.");
+    }catch{setResent("Please wait a minute before trying again.");}
+    finally{setCooldown(60);setBusy(false);}
+  }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, finish] = useState(false);
@@ -60,11 +77,13 @@ export default function EarlyAccess() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
+    const email = String(new FormData(event.currentTarget).get("email")??"");
     const body = link ?? {...Object.fromEntries(new FormData(event.currentTarget)), challenge:challenge.data?.challenge};
     setBusy(true);
     setError("");
     try {
       await api(endpoint + (link ? "/confirm" : ""), {method:"POST", body});
+      if(!link){setAddress(email);setCooldown(60);}
       finish(true);
     } catch (e) {
       setError(e instanceof ApiError && e.status ? e.message : "We couldn’t submit the form. Check your connection and try again.");
@@ -88,7 +107,9 @@ export default function EarlyAccess() {
         <p>{withdrawal ? "Your request details have been removed. Any unused invitation has been cancelled."
           : link ? "Thanks for confirming your email. We’ll review your request and contact you by email."
           : "Check your inbox to verify your email. Once your access is approved, we'll send your invitation and welcome you with $10 in complimentary compute credits."}</p>
-        {!link && <p className="welcome-help">Your verification link expires in 24 hours. If you already requested access, use the original email.</p>}
+        {!link && <><p className="welcome-help">Use your latest verification link within 24 hours.</p>
+          <button type="button" className="welcome-resend" disabled={busy||cooldown>0} onClick={resend}>Resend verification email{cooldown>0?` (${cooldown}s)`:""}</button>
+          {resent&&<p role="status" className="welcome-help">{resent}</p>}</>}
         <Link className="home-link" to="/contact">Contact support <ArrowRight/></Link>
       </> : <form onSubmit={submit}>
         <p>{withdrawal ? "This removes your request details and cancels any unused invitation. Existing accounts, balances and projects are unaffected."

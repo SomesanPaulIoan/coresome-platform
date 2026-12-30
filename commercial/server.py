@@ -1085,7 +1085,8 @@ class Handler(BaseHTTPRequestHandler):
                 return
             self._check_origin()
             if method == "POST" and path in (
-                "/api/v1/public/early-access", "/api/v1/public/early-access/confirm", "/api/v1/public/interaction"
+                "/api/v1/public/early-access", "/api/v1/public/early-access/confirm", "/api/v1/public/interaction",
+                "/api/v1/public/early-access/resend", "/api/v1/public/early-access/invitation"
             ):
                 if not self.headers.get("Origin") or self.headers.get_content_type() != "application/json":
                     raise ServiceError(403, "ORIGIN_REQUIRED", "Use the Coresome website.")
@@ -1095,6 +1096,8 @@ class Handler(BaseHTTPRequestHandler):
                 discovery = self.service.discovery
                 action = {"/api/v1/public/early-access": discovery.submit,
                           "/api/v1/public/early-access/confirm": discovery.process_link,
+                          "/api/v1/public/early-access/resend": discovery.resend_verification,
+                          "/api/v1/public/early-access/invitation": discovery.invitation_details,
                           "/api/v1/public/interaction": discovery.event}[path]
                 self.send_json(202, action(self.read_json(), self._client_ip_hash()))
                 return

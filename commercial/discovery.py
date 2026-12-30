@@ -7,17 +7,13 @@ import secrets
 from datetime import datetime, timezone
 
 from .security import normalize_email, ValidationError, token_hash
-from .promotions import PromotionError
+from .promotions import FOUNDING_BETA_CAMPAIGN_ID, PromotionError
 from .service import ServiceError
 
 DAY = 86400
 SOURCES = ("linkedin", "search", "referral", "other", "")
 EVENTS = ("home", "studio", "cloud", "project", "video", "pricing")
-TRANSITIONS = {
-    "verified": ("review", "declined"),
-    "review": ("approved", "declined"),
-    "approved": ("invited", "declined"),
-}
+REVIEWABLE = ("verified", "review", "approved")
 
 
 def text(data, field, limit, required=False):
@@ -103,14 +99,14 @@ class Discovery:
         stamp = str(int(self.app._now()))
         return {"challenge": stamp + "." + self.code("form", stamp + "/" + ip)}
 
-    def deliver(self, db, rid, email, kind):
+    def deliver(self, db, rid, email, kind, *, retry=False):
         queued = self.app.transactional_email.queue_account_email(
             db,
             user_id=None,
             recipient_email=email,
             template="early_" + kind,
             variables={"request": rid},
-            deduplication_key=f"early:{rid}:{kind}",
+            deduplication_key=f"early:{rid}:{kind}" + (":" + secrets.token_hex(16) if retry else ""),
             now=self.app._now(),
         )
         if not queued:
@@ -119,6 +115,87 @@ class Discovery:
                 "MAIL_UNAVAILABLE",
                 "Email is unavailable. Try again later or contact support.",
             )
+
+    @staticmethod
+    def latest_mail(db, rid, kind, *, lock=""):
+        return db.execute(
+            """SELECT status,created_at,deduplication_key FROM transactional_email_outbox
+               WHERE deduplication_key LIKE ? AND user_id IS NULL
+               ORDER BY created_at DESC, deduplication_key DESC LIMIT 1""" + lock,
+            (f"early:{rid}:{kind}%",),
+        ).fetchone()
+
+    def verification_signature(self, db, rid):
+        mail = self.latest_mail(db, rid, "verify")
+        key = mail["deduplication_key"] if mail else ""
+        # Preserve outstanding original links. Each resend has a fresh random generation.
+        return self.code("verify", key if key.startswith(f"early:{rid}:verify:") else rid)
+
+    @staticmethod
+    def cancel_mail(db, rid, kind):
+        db.execute(
+            """UPDATE transactional_email_outbox SET status='CANCELLED',variables_json='{}',
+               next_attempt_at=NULL,locked_until=NULL WHERE user_id IS NULL
+               AND deduplication_key LIKE ? AND status NOT IN ('SENT','CANCELLED')""",
+            (f"early:{rid}:{kind}%",),
+        )
+
+    def resend_verification(self, body, ip):
+        accepted = {"accepted": True}
+        with self.transaction() as db:
+            self.limit(db, "resend/" + ip, 6)
+            self.limit(db, "all-resends", 120)
+        try:
+            email = normalize_email(body.get("email"))
+        except ValidationError:
+            return accepted
+        # A transport outage must not reveal that the address is on the list
+        # or invalidate the applicant's previous working link.
+        try:
+            self._replace_verification(email)
+        except ServiceError as error:
+            if error.code != "MAIL_UNAVAILABLE":
+                raise
+        return accepted
+
+    def _replace_verification(self, email):
+        now = self.app._now()
+        with self.transaction() as db:
+            row = db.execute(
+                "SELECT * FROM early_requests WHERE email=? AND state='new' AND expires_at>?" + self.lock,
+                (email, now),
+            ).fetchone()
+            if not row:
+                return
+            rid = row["id"]
+            latest = self.latest_mail(db, rid, "verify", lock=self.lock)
+            count = db.execute(
+                "SELECT COUNT(*) FROM transactional_email_outbox WHERE deduplication_key LIKE ?",
+                (f"early:{rid}:verify:%",),
+            ).fetchone()[0]
+            if count >= 3 or (latest and now - latest["created_at"] < 60):
+                return
+            self.cancel_mail(db, rid, "verify")
+            self.deliver(db, rid, email, "verify", retry=True)
+            db.execute("UPDATE early_requests SET expires_at=?,updated_at=?,revision=revision+1 WHERE id=?",
+                       (now + DAY, now, rid))
+            self.audit(db, "verification_resent", rid)
+
+    def invitation_details(self, body, ip):
+        # Possession of an unexpired, signed, email-bound invitation is required.
+        with self.transaction() as db:
+            self.limit(db, "invitation/" + ip, 30)
+            code = text(body, "invite", 100)
+            row = db.execute(
+                """SELECT r.id,r.email,r.name FROM early_requests r
+                   JOIN invitations i ON i.code_hash=r.invite_hash AND i.email=r.email
+                   WHERE i.code_hash=? AND i.used_at IS NULL AND i.revoked_at IS NULL
+                   AND r.state='invited' AND r.verified_at IS NOT NULL AND i.expires_at>?
+                   AND r.expires_at>?""", (token_hash(code), self.app._now(), self.app._now()),
+            ).fetchone()
+            if not row or not hmac.compare_digest(self.invitation(row["id"]), code):
+                return {"bound": False}
+            return {"bound": True, "email": row["email"], "name": row["name"]}
 
     def activation_token(self, user_id):
         return self.code("welcome-account", user_id)
@@ -154,7 +231,7 @@ class Discovery:
         ):
             self.audit(db, "owner_notification_queued", rid)
 
-    def links(self, kind, rid, *, recipient=None):
+    def links(self, kind, rid, *, recipient=None, mail_key=None):
         # Resolve one-time fragments only at send time. No raw bearer in the durable outbox.
         with closing(self.app._connection()) as db:
             row = db.execute(
@@ -176,16 +253,23 @@ class Discovery:
                 # or project notes in mail the owner may quote in a personal reply.
                 return {"display_name": " ".join(row["name"].split()),
                         "applicant_email": normalize_email(row["email"])}
+            if mail_key and kind in ("early_verify", "early_issued"):
+                latest = self.latest_mail(db, rid, kind.removeprefix("early_"))
+                if not latest or latest["deduplication_key"] != mail_key:
+                    return None
+            signature = self.verification_signature(db, rid) if kind == "early_verify" else None
             if kind == "early_issued":
                 invite = db.execute(
-                    """SELECT promo_valid_days FROM invitations WHERE code_hash=? AND email=?
+                    """SELECT promo_valid_days,expires_at FROM invitations WHERE code_hash=? AND email=?
                         AND revoked_at IS NULL AND used_at IS NULL AND expires_at>?""",
                     (row["invite_hash"], row["email"], self.app._now()),
                 ).fetchone()
                 if not invite or row["invite_hash"] != token_hash(self.invitation(rid)):
                     return None
         return {
-            "verify": rid + "." + self.code("verify", rid),
+            "verify": rid + "." + signature if signature else "",
+            "first_name": row["name"].split()[0] if row["name"] else "",
+            "invitation_expires": invite["expires_at"] if kind == "early_issued" else None,
             "withdraw": rid + "." + self.code("withdraw", rid),
             "invite": self.invitation(rid),
             "valid_days": int(invite[0]) if kind == "early_issued" else None,
@@ -263,7 +347,6 @@ class Discovery:
         if (
             not re.fullmatch("[a-f0-9]{32}", rid)
             or not re.fullmatch("[a-f0-9]{64}", sig)
-            or not hmac.compare_digest(sig, self.code(action, rid))
         ):
             raise invalid
         with self.transaction() as db:
@@ -271,6 +354,9 @@ class Discovery:
                 "SELECT * FROM early_requests WHERE id=?" + self.lock, (rid,)
             ).fetchone()
             if not row or now >= row["expires_at"] or row["state"] == "withdrawn":
+                raise invalid
+            expected = self.verification_signature(db, rid) if action == "verify" else self.code(action, rid)
+            if not hmac.compare_digest(sig, expected):
                 raise invalid
             if action == "verify":
                 if row["state"] != "new":
@@ -302,8 +388,8 @@ class Discovery:
                 """UPDATE transactional_email_outbox SET recipient_email='removed@invalid.invalid',
                 variables_json='{}',last_error=NULL,next_attempt_at=NULL,
                 status=CASE WHEN status='SENT' THEN status ELSE 'CANCELLED' END
-                WHERE deduplication_key=? AND user_id IS NULL""",
-                (f"early:{rid}:{kind}",),
+                WHERE deduplication_key LIKE ? AND user_id IS NULL""",
+                (f"early:{rid}:{kind}%",),
             )
         if action == "withdrawn":
             db.execute(
@@ -334,15 +420,50 @@ class Discovery:
             )
         self.next_cleanup = now + 300
 
-    def welcome_campaigns(self, db):
-        campaigns = []
-        for campaign in db.execute(
-            "SELECT * FROM promotion_campaigns WHERE enabled=1 AND archived_at IS NULL ORDER BY name"
-        ).fetchall():
-            slots = self.app.promotions.welcome_slots(db, campaign, self.app._now())
-            if slots:
-                campaigns.append(dict(id=campaign["id"], name=campaign["name"], slots=slots))
-        return campaigns
+    def budget(self, db):
+        campaign = db.execute("SELECT * FROM promotion_campaigns WHERE id=?",
+                              (FOUNDING_BETA_CAMPAIGN_ID,)).fetchone()
+        return self.app.promotions.welcome_budget(db, campaign, self.app._now())
+
+    def invitation_action(self, db, row, action, actor, now):
+        from .transactional_email import render_template
+        rid = row["id"]
+        invite = db.execute("SELECT * FROM invitations WHERE code_hash=?" + self.lock,
+                            (row["invite_hash"],)).fetchone()
+        if action == "preview":
+            rendered = render_template("early_issued", {
+                "preview": True, "first_name": row["name"].split()[0],
+                "invitation_expires": invite["expires_at"] if invite else None,
+                "valid_days": invite["promo_valid_days"] if invite else None,
+            }, base_url=self.app.promotions.public_origin)
+            return {"subject": rendered.subject, "html": rendered.html}
+        if (row["state"] != "invited" or not invite or invite["email"] != row["email"]
+                or invite["used_at"] or invite["revoked_at"] or invite["expires_at"] <= now
+                or token_hash(self.invitation(rid)) != row["invite_hash"]):
+            raise ServiceError(409, "INACTIVE", "This invitation is no longer available.")
+        if action == "revoke":
+            self.app.promotions.revoke_invitation(db, actor, row["invite_hash"], now=now)
+            self.cancel_mail(db, rid, "issued")
+        else:
+            if db.execute("SELECT 1 FROM users WHERE email=?", (row["email"],)).fetchone():
+                raise ServiceError(409, "INELIGIBLE", "An account already uses this address.")
+            if not db.execute("""SELECT 1 FROM promotion_campaigns c, promotion_access_controls a
+                    WHERE c.id=? AND c.enabled=1 AND c.archived_at IS NULL AND a.id=1
+                    AND a.redemptions_enabled=1""", (invite["campaign_id"],)).fetchone():
+                raise ServiceError(409, "SUSPENDED", "Invitation redemptions are paused.")
+            if action == "copy":
+                self.audit(db, "invitation_link_accessed", rid, actor)
+                return {"link": self.app.promotions._share_url(self.invitation(rid))}
+            last = self.latest_mail(db, rid, "issued", lock=self.lock)
+            if last and (last["status"] in ("QUEUED", "SENDING", "PENDING_CREDENTIALS")
+                         or (last["status"] == "SENT" and now - last["created_at"] < 60)):
+                raise ServiceError(409, "IN_PROGRESS", "Already queued or recently sent. Refresh in a minute.")
+            self.limit(db, "resend-invitation/" + rid, 5, 3600)
+            self.cancel_mail(db, rid, "issued")
+            self.deliver(db, rid, row["email"], "issued", retry=True)
+        db.execute("UPDATE early_requests SET revision=revision+1,updated_at=? WHERE id=?", (now, rid))
+        self.audit(db, "invitation_" + action, rid, actor)
+        return {"success": True}
 
     def review(self, auth, body):
         actor = self.owner(auth)
@@ -354,7 +475,9 @@ class Discovery:
             ).fetchone()
             if not row:
                 raise ServiceError(404, "NOT_FOUND", "Request not found.")
-            if row["revision"] != body.get("revision") or row["expires_at"] <= now:
+            if action == "approve" and row["state"] == "invited" and row["invite_hash"]:
+                return {"success": True, "already_processed": True}
+            if row["revision"] != body.get("revision") or (row["expires_at"] <= now and action != "delete"):
                 raise ServiceError(
                     409, "STALE", "Refresh before reviewing this request."
                 )
@@ -364,42 +487,33 @@ class Discovery:
                 self.purge(db, row, action, actor)
                 return {"success": True}
             state = row["state"]
-            notes = text(body, "notes", 1000) if "notes" in body else row["notes"]
-            if (
-                action != "notes" and action not in TRANSITIONS.get(state, ())
-            ) or state == "withdrawn":
-                raise ServiceError(
-                    409, "INVALID_TRANSITION", "This review action is unavailable."
-                )
+            if action in ("preview", "copy", "revoke", "resend") and state != "withdrawn":
+                return self.invitation_action(db, row, action, actor, now)
+            if state == "withdrawn" or not (
+                action == "notes" or (state in REVIEWABLE and action in ("approve", "declined"))
+            ):
+                raise ServiceError(409, "INVALID_TRANSITION", "This review action is unavailable.")
+            notes = text(body, "notes", 1000) if action == "notes" else row["notes"]
             expiry = row["expires_at"]
             invite = row["invite_hash"]
-            if action in ("approved", "invited"):
+            if action == "declined":
+                expiry = min(expiry, now + 14 * DAY)
+            elif action == "approve":
                 if not row["verified_at"] or db.execute(
                     "SELECT 1 FROM users WHERE email=?", (row["email"],)
                 ).fetchone():
                     raise ServiceError(
                         409, "INELIGIBLE", "A verified request from a new customer is required."
                     )
-            if action == "approved":
-                if not self.welcome_campaigns(db):
-                    raise ServiceError(
-                        409, "WELCOME_UNAVAILABLE", "Configure an active, funded campaign before approval."
-                    )
-                self.deliver(db, rid, row["email"], "approved")
-            if action == "declined":
-                expiry = min(expiry, now + 14 * DAY)
-            if action == "invited":
                 if expiry < now + 7 * DAY:
                     raise ServiceError(
                         409,
                         "TOO_LATE",
                         "The review window ends before the invitation would expire.",
                     )
-                campaign = text(body, "campaign", 100, True)
-                if body.get("authorize_campaign") is not True:
-                    raise ServiceError(
-                        409, "CONFIRM_TERMS", "Authorize the campaign terms separately."
-                    )
+                campaign = FOUNDING_BETA_CAMPAIGN_ID
+                self.audit(db, "approved", rid, actor)
+                action = "invited"
                 if db.execute(
                     """SELECT 1 FROM invitations WHERE email=? AND expires_at>?
                         AND used_at IS NULL AND revoked_at IS NULL""",
@@ -428,6 +542,7 @@ class Discovery:
                 except PromotionError as error:
                     self.app._raise_promotion(error)
                 invite = batch["invitations"][0]["invitation_id"]
+                self.cancel_mail(db, rid, "approved")
                 self.deliver(db, rid, row["email"], "issued")
                 self.app._audit(
                     db,
@@ -481,51 +596,66 @@ class Discovery:
     def overview(self, auth, query):
         self.owner(auth)
         term = text(query, "q", 100).lower()
-        state = choice(
-            query,
-            "state",
-            (
-                "",
-                "new",
-                "verified",
-                "review",
-                "approved",
-                "invited",
-                "declined",
-                "withdrawn",
-            ),
-        )
+        state = choice(query, "state", (
+            "", "new", "ready", "queued", "sent", "failed", "registered", "activated",
+            "redeemed", "existing", "declined", "withdrawn", "expired", "revoked",
+        ))
         offset = query.get("offset", "0")
         if not re.fullmatch("[0-9]{1,6}", offset):
             raise ServiceError(400, "INVALID_OFFSET", "Invalid page.")
-        with closing(self.app._connection()) as db:
-            params = ["%" + term + "%"] * 3 + [state, state]
-            where = """WHERE (lower(r.name) LIKE ? OR lower(r.company) LIKE ? OR r.email LIKE ?)
-                    AND (?='' OR r.state=?)"""
-            rows = db.execute(
-                """SELECT r.id,r.name,r.email,r.company,r.purpose,r.profile,r.requirements,
-              r.project,r.source,r.state,r.notes,r.created_at,r.updated_at,r.verified_at,r.revision,r.duplicate_count,
-              i.used_at,i.revoked_at,i.expires_at AS invitation_expires,
-              (SELECT status FROM transactional_email_outbox WHERE deduplication_key=
+        # Classify before paging so counts, filters and new-request priority agree.
+        view = """WITH applications AS (
+           SELECT r.id,r.name,r.email,r.company,r.purpose,r.profile,r.requirements,
+              r.project,r.source,r.state,r.notes,r.created_at,r.updated_at,r.verified_at,r.revision,
+              r.duplicate_count,r.expires_at,i.used_at,i.revoked_at,i.expires_at AS invitation_expires,
+              u.id AS account_id,u.role AS account_role,u.status AS account_status,
+              u.email_verified AS account_verified,g.created_at AS granted_at,g.revoked_at AS grant_revoked,
+              (SELECT status FROM transactional_email_outbox WHERE deduplication_key LIKE
                  'early:' || r.id || ':' || CASE r.state WHEN 'invited' THEN 'issued' WHEN 'approved'
-                 THEN 'approved' WHEN 'new' THEN 'verify' ELSE 'confirmed' END) AS mail_status
-              FROM early_requests r LEFT JOIN invitations i ON i.code_hash=r.invite_hash """
-                + where
-                + " ORDER BY r.created_at DESC,r.id LIMIT 50 OFFSET ?",
+                 THEN 'approved' WHEN 'new' THEN 'verify' ELSE 'confirmed' END || ?
+                 ORDER BY created_at DESC,deduplication_key DESC LIMIT 1) AS mail_status,
+              EXISTS(SELECT 1 FROM invitations other WHERE other.email=r.email
+                     AND other.used_at IS NULL AND other.revoked_at IS NULL AND other.expires_at>?
+                     AND r.invite_hash IS NULL) AS has_other_invite
+           FROM early_requests r LEFT JOIN invitations i ON i.code_hash=r.invite_hash
+           LEFT JOIN users u ON u.email=r.email
+           LEFT JOIN promotional_credit_grants g ON g.user_id=u.id AND g.invitation_hash=i.code_hash
+           AND i.used_by=u.id
+        ), classified AS (
+           SELECT *,CASE
+             WHEN state IN ('declined','withdrawn') THEN state
+             WHEN used_at IS NOT NULL AND granted_at IS NOT NULL AND grant_revoked IS NULL THEN 'redeemed'
+             WHEN used_at IS NOT NULL AND account_verified=1 THEN 'activated'
+             WHEN used_at IS NOT NULL THEN 'registered'
+             WHEN revoked_at IS NOT NULL THEN 'revoked'
+             WHEN expires_at<=? OR invitation_expires<=? THEN 'expired'
+             WHEN account_id IS NOT NULL OR has_other_invite THEN 'existing'
+             WHEN state='new' THEN 'new'
+             WHEN state!='invited' THEN 'ready'
+             WHEN mail_status='SENT' THEN 'sent'
+             WHEN mail_status IN ('FAILED','DELIVERY_UNCERTAIN','CANCELLED','PENDING_CREDENTIALS') THEN 'failed'
+             ELSE 'queued' END AS stage
+           FROM applications
+        ) """
+        now = self.app._now()
+        with closing(self.app._connection()) as db:
+            scope = ['%', now, now, now]
+            params = scope + ["%" + term + "%"] * 3 + [state, state]
+            where = """WHERE (lower(name) LIKE ? OR lower(company) LIKE ? OR email LIKE ?)
+                    AND (?='' OR stage=?)"""
+            rows = db.execute(
+                view + "SELECT * FROM classified " + where
+                + " ORDER BY CASE stage WHEN 'ready' THEN 0 WHEN 'failed' THEN 1 ELSE 2 END,"
+                  " created_at DESC,id LIMIT 50 OFFSET ?",
                 (*params, int(offset)),
             ).fetchall()
             return dict(
                 requests=[dict(r) for r in rows],
-                count=db.execute(
-                    "SELECT COUNT(*) FROM early_requests r " + where, params
-                ).fetchone()[0],
-                campaigns=self.welcome_campaigns(db),
-                totals={
-                    r[0]: r[1]
-                    for r in db.execute(
-                        "SELECT state,COUNT(*) FROM early_requests GROUP BY state"
-                    ).fetchall()
-                },
+                count=db.execute(view + "SELECT COUNT(*) FROM classified " + where, params).fetchone()[0],
+                budget=self.budget(db),
+                totals={r[0]:r[1] for r in db.execute(
+                    view+"SELECT stage,COUNT(*) FROM classified GROUP BY stage",scope
+                ).fetchall()},
                 sources=[
                     dict(r)
                     for r in db.execute("""SELECT r.source,COUNT(*) AS requests,COUNT(r.verified_at)

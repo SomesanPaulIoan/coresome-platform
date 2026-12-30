@@ -40,9 +40,14 @@ acknowledgement through the administration interface after MFA step-up.
 
 ## Early Access welcome offer
 
-Each new request sends the applicant a verification link. Confirming it
-queues one **New verified Founding Beta request** email from the commercial
-contact mailbox. The pinned owner can select **Reply** to write to the
+Each new request sends the applicant a verification link. The confirmation
+page offers **Resend verification email** after one minute. A replacement
+immediately invalidates the previous link and starts a fresh 24-hour window.
+The service allows three replacements per request and rate-limits attempts
+per source and globally. The public response does not disclose request state.
+
+Confirming the address queues one **New verified Founding Beta request**
+email from the commercial contact mailbox. The pinned owner can select **Reply** to write to the
 verified applicant, or open **Review requests** to manage access. A personal
 reply has no effect on approval, invitations or credit.
 
@@ -58,14 +63,20 @@ delivered to the owner's mailbox cannot be recalled by deleting the request.
    including spent, expired and reversed credit. Set the optional invitation and
    redemption ceilings here too. A blank budget blocks new Early Access approvals
    and invitations. Requests and email confirmation remain available.
-2. In **Early Access**, review the verified request. Only an approved new
-   customer can receive an email-bound invitation. Select a funded campaign,
-   check available slots, then separately authorize the seven-day invitation.
-   The service rechecks capacity at issue under a campaign lock. It counts
-   all live invitations, pending activations and previous grants.
-3. Registration consumes the one-time invitation and reserves its funded
-   slot. An account verification email is queued in that transaction.
-   The request, review, issuance and registration each create zero credit.
+2. In [Early Access](https://coresome.eu/admin?tab=early-access), choose a
+   verified new applicant and select **Approve & send invitation**. Fresh MFA
+   resumes the same operation. The service locks the request and campaign,
+   checks existing accounts, invitations, access controls and available slots,
+   reserves $10, creates a seven-day email-bound invitation, records the
+   decision and queues the welcome email in a single transaction. Duplicate
+   approvals reuse that decision. Administrators and existing customers
+   cannot claim another grant. The remaining budget accounts for previous
+   grants, live invitations and pending activations. Invitation and redemption
+   ceilings can further reduce available slots.
+3. The registration page prefills the verified address and name. Registration
+   consumes the one-time invitation and retains the reservation. An account
+   verification email is queued in that transaction. The spendable balance
+   stays unchanged through registration.
 4. Account verification checks the approved customer, matching email, campaign
    and emergency controls. Token consumption, account activation, the unique
    USD 10 promotional grant, ledger entry and audit event commit together.
@@ -76,6 +87,16 @@ delivered to the owner's mailbox cannot be recalled by deleting the request.
    exposure. Withdrawing or deleting a request cancels any unused invitation.
    An already claimed invitation and any financial history belong to the
    account and survive removal of the request.
+
+**Invitation sent** means that the outbound mail server accepted the message.
+Inbox delivery is unconfirmed. On a failure, **Resend invitation** uses the
+existing invitation, expiry and reservation. If the transport timed out, check
+with the applicant before retrying. **Copy invitation link** requires current
+owner MFA and logs the access event. Share the link only with the verified
+recipient. **Preview welcome email** contains no usable token. The actions
+menu requires confirmation for revocation, decline, withdrawal and deletion.
+Revocation releases an unused reservation. No action here removes an account
+or reverses a posted grant.
 
 ## Data model
 

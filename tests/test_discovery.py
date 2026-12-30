@@ -33,7 +33,7 @@ def owner_fixture(f):
 
 def campaign(f):
     campaign = f.service.admin_create_promotion_campaign(
-        f.admin_auth, {"name": "Early access qualification", "face_value_limit_usd": "10"}
+        f.admin_auth, {"identifier": "founding-beta-001", "name": "Coresome Founding Beta", "face_value_limit_usd": "10"}
     )
     return f.service.admin_update_promotion_campaign(
         f.admin_auth,
@@ -87,8 +87,6 @@ class DiscoveryTests(unittest.TestCase):
         with self.assertRaises(ServiceError):
             self.d.process_link(dict(action="verify", code=link), "ip")
         self.assertEqual(self.row()["state"], "verified")
-        self.transition("review", notes="Qualified for review")
-        self.transition("approved")
         return rid
 
     def test_only_three_public_fields_are_retained(self):
@@ -102,26 +100,27 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_owner_requires_eligible_recipient_and_budget(self):
         self.body["email"] = self.f.customer["email"]
+        self.verify()
         with self.assertRaises(ServiceError) as err:
-            self.verify()
+            self.transition("approve")
         self.assertEqual(err.exception.code, "INELIGIBLE")
         self.transition("delete")
         self.body["email"] = "new@example.test"
         self.s.admin_update_promotion_campaign(self.owner, self.campaign, {"face_value_limit_usd": None})
-        self.assertFalse(self.d.overview(self.owner, {})["campaigns"])
+        self.assertFalse(self.d.overview(self.owner, {})["budget"]["slots"])
+        self.verify()
         with self.assertRaises(ServiceError) as err:
-            self.verify()
+            self.transition("approve")
         self.assertEqual(err.exception.code, "WELCOME_UNAVAILABLE")
         self.s.admin_update_promotion_campaign(self.owner, self.campaign, {"face_value_limit_usd": "10"})
-        self.transition("approved")
         self.s.admin_issue_promotion_batch(self.owner, {"campaign_id": self.campaign, "count": 1})
         with self.assertRaises(ServiceError) as err:
-            self.transition("invited", campaign=self.campaign, authorize_campaign=True)
+            self.transition("approve")
         self.assertEqual(err.exception.code, "WELCOME_UNAVAILABLE")
 
     def test_live_invitation_reserves_only_its_funded_slot(self):
         self.verify()
-        self.transition("invited", campaign=self.campaign, authorize_campaign=True)
+        self.transition("approve")
         for limit in (None, "9.99"):
             with self.assertRaises(ServiceError):
                 self.s.admin_update_promotion_campaign(
@@ -141,7 +140,7 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(err.exception.code, "CAMPAIGN_FACE_VALUE_LIMIT")
         self.transition("withdrawn")
         self.assertTrue(self.s.register(data)["accepted"])
-        self.assertFalse(self.d.overview(self.owner, {})["campaigns"])
+        self.assertFalse(self.d.overview(self.owner, {})["budget"]["slots"])
 
     def test_duplicates_and_spam(self):
         self.assertTrue(self.d.submit(dict(self.body, website="bot"), "ip")["accepted"])
@@ -178,7 +177,7 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_approval_is_not_registration(self):
         rid = self.submit()
-        for action in ("approved", "review", "invited"):
+        for action in ("approved", "review", "invited", "approve"):
             with self.assertRaises(ServiceError):
                 self.transition(action)
         with self.assertRaises(ServiceError):
@@ -201,10 +200,9 @@ class DiscoveryTests(unittest.TestCase):
         rid = self.submit()
         self.assertEqual(self.mail.process_due()["account_sent"], 1)
         self.verify()
-        self.transition("invited", campaign=self.campaign, authorize_campaign=True)
-        with self.assertRaises(ServiceError):
-            self.transition("invited", authorize_campaign=True)
-        self.assertEqual(self.mail.process_due()["account_sent"], 4)
+        self.transition("approve")
+        self.assertTrue(self.transition("approve")["already_processed"])
+        self.assertEqual(self.mail.process_due()["account_sent"], 3)
         link = self.d.invitation(rid)
         with closing(self.s._connection()) as db:
             self.assertEqual(
@@ -239,7 +237,7 @@ class DiscoveryTests(unittest.TestCase):
         with self.assertRaises(ServiceError):
             self.s.register(dict(payload, email=email))
         self.assertEqual(self.d.overview(self.owner, {})["sources"][0]["redeemed"], 1)
-        self.assertFalse(self.d.overview(self.owner, {})["campaigns"])
+        self.assertFalse(self.d.overview(self.owner, {})["budget"]["slots"])
         with closing(self.s._connection()) as db:
             user = db.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
             self.assertEqual(user["email_verified"], 0)
@@ -253,7 +251,7 @@ class DiscoveryTests(unittest.TestCase):
         self.mail.process_due()
         messages = [m.get_body(preferencelist=("plain",)).get_content()
                     for m in self.mail._transport_override.messages if m["To"] == email]
-        self.assertEqual(len(messages), 5)
+        self.assertEqual(len(messages), 4)
         self.assertTrue(all("$10" in m for m in messages))
         self.assertTrue(any("30 days after activation" in m for m in messages))
         self.assertIn("#token=", messages[-1])
@@ -280,7 +278,7 @@ class DiscoveryTests(unittest.TestCase):
             ), 100_000_000)
             self.assertEqual(self.s.promotions.active_balance_units(db, user["id"]), 900_000_000)
             self.assertEqual([tuple(r) for r in db.execute("SELECT user_id,amount_units FROM real_credit_ledger ORDER BY id")], prior)
-        self.assertFalse(self.d.overview(self.owner, {})["campaigns"])
+        self.assertFalse(self.d.overview(self.owner, {})["budget"]["slots"])
 
     def test_verified_request_notifies_only_the_owner_once_with_reply_to(self):
         self.body.update(name="Alex <Beta>", project="Keep these notes private")
@@ -338,6 +336,113 @@ class DiscoveryTests(unittest.TestCase):
             self.assertEqual(row["status"], "CANCELLED")
             self.assertEqual(row["variables_json"], "{}")
 
+    def test_owner_is_ineligible_and_never_approved(self):
+        self.body["email"] = self.f.admin["email"]
+        self.verify()
+        self.assertEqual(self.row()["stage"], "existing")
+        self.assertEqual(self.row()["account_role"], "admin")
+        with self.assertRaises(ServiceError) as err:
+            self.transition("approve")
+        self.assertEqual(err.exception.code, "INELIGIBLE")
+        self.assertEqual(self.d.overview(self.owner, {})["budget"]["slots"], 1)
+
+    def test_retry_uses_the_same_secure_invitation_and_reservation(self):
+        rid = self.verify()
+        self.assertEqual(self.row()["stage"], "ready")
+        self.mail.process_due()
+        self.transition("approve")
+        self.assertEqual(self.row()["stage"], "queued")
+        self.assertEqual(self.d.overview(self.owner, {})["budget"]["remaining_usd"], 0)
+        preview = self.transition("preview")
+        self.assertNotIn("#invite=", preview["html"])
+        self.assertNotIn("#withdraw=", preview["html"])
+        self.assertEqual(preview["subject"], "Welcome to Coresome — Your first $10 are on us!")
+        self.mail._transport_override.fail = True
+        self.mail.process_due()
+        self.assertEqual(self.row()["stage"], "failed")
+        invite = self.d.invitation(rid)
+        self.assertTrue(self.transition("copy")["link"].endswith("#invite=" + invite))
+        self.assertTrue(self.d.invitation_details({"invite": invite}, "ip")["bound"])
+        self.mail._transport_override.fail = False
+        self.transition("resend")
+        with self.assertRaises(ServiceError):
+            self.transition("resend")
+        self.assertEqual(self.mail.process_due()["account_sent"], 1)
+        self.assertEqual(self.row()["stage"], "sent")
+        message = self.mail._transport_override.messages[-1]
+        self.assertEqual(message["Reply-To"], "support@coresome.eu")
+        self.assertEqual(message["Subject"], preview["subject"])
+        plain = message.get_body(preferencelist=("plain",)).get_content()
+        self.assertIn("Hi Test,", plain)
+        self.assertIn("expires on", plain)
+        self.assertIn("Paul Someșan", plain)
+        self.assertTrue("#invite=" + invite in plain)
+        with self.d.transaction() as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM invitations").fetchone()[0], 1)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM promotional_credit_grants").fetchone()[0], 0)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM audit_events WHERE action='early_access.approved'").fetchone()[0], 1)
+        self.transition("revoke")
+        self.assertEqual(self.row()["stage"], "revoked")
+        self.assertEqual(self.d.overview(self.owner, {})["budget"]["slots"], 1)
+        self.assertFalse(self.d.invitation_details({"invite": invite}, "ip")["bound"])
+        for action in ("copy", "resend"):
+            with self.assertRaises(ServiceError):
+                self.transition(action)
+
+    def test_expired_invitation_cannot_send_or_register(self):
+        rid = self.verify()
+        self.transition("approve")
+        with patch.object(self.s, "_now", return_value=self.s._now() + 8 * 86400):
+            self.assertEqual(self.row()["stage"], "expired")
+            self.assertEqual(self.d.overview(self.owner, {})["budget"]["slots"], 1)
+            self.assertFalse(self.d.invitation_details({"invite": self.d.invitation(rid)}, "ip")["bound"])
+            self.assertIsNone(self.d.links("early_issued", rid))
+            with self.assertRaises(ServiceError):
+                self.transition("resend")
+            with self.d.transaction() as db:
+                from commercial.security import token_hash
+                self.assertIsNone(self.s.promotions.invitation_for_redemption(
+                    db, token_hash(self.d.invitation(rid)), email=self.body["email"], now=self.s._now()
+                ))
+
+    def test_resend_rotates_verification_without_enumeration(self):
+        rid = self.submit()
+        link = lambda: self.d.links("early_verify", rid)["verify"]
+        first = link()
+        resend = lambda address: self.d.resend_verification({"email": address}, "ip")
+        self.assertEqual(resend(self.body["email"]), resend("unknown@example.test"))
+        self.assertTrue(first == link())
+        renewed = self.s._now() + 65
+        with patch.object(self.s, "_now", return_value=renewed):
+            self.assertEqual(resend(self.body["email"]), {"accepted": True})
+            second = link()
+            self.assertFalse(first == second)
+            self.assertEqual(self.row()["expires_at"], renewed + 86400)
+            with self.assertRaises(ServiceError):
+                self.d.process_link({"action":"verify","code":first}, "ip")
+        with patch.object(self.s, "_now", return_value=renewed + 86401):
+            with self.assertRaises(ServiceError):
+                self.d.process_link({"action":"verify","code":second}, "ip")
+        with patch.object(self.s, "_now", return_value=renewed + 86399):
+            self.d.process_link({"action":"verify","code":second}, "ip")
+            self.assertEqual(self.row()["stage"], "ready")
+        for _ in range(3):
+            resend("unknown@example.test")
+        with self.assertRaises(ServiceError) as limited:
+            resend("unknown@example.test")
+        self.assertEqual(limited.exception.status, 429)
+
+    def test_resend_outage_keeps_the_old_link_private_and_usable(self):
+        rid = self.submit()
+        link = self.d.links("early_verify", rid)["verify"]
+        with patch.object(self.s, "_now", return_value=self.s._now() + 61), patch.dict(self.mail.config, enabled=False):
+            for address in (self.body["email"], "absent@example.test"):
+                self.assertEqual(self.d.resend_verification({"email": address}, "ip"), {"accepted": True})
+        self.assertTrue(link == self.d.links("early_verify", rid)["verify"])
+        self.assertEqual(self.row()["mail_status"], "QUEUED")
+        self.d.process_link({"action": "verify", "code": link}, "ip")
+        self.assertEqual(self.row()["stage"], "ready")
+
     def test_outage_and_expiry(self):
         self.submit()
         self.mail._transport_override.fail = True
@@ -349,7 +454,7 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_withdraw_revoke_and_delete(self):
         rid = self.verify()
-        self.transition("invited", campaign=self.campaign, authorize_campaign=True)
+        self.transition("approve")
         link = self.d.links("early_issued", rid)["withdraw"]
         self.d.process_link(dict(action="withdraw", code=link), "ip")
         self.assertIsNone(self.row()["email"])

@@ -90,3 +90,5 @@
   .early-layout h1 span {-webkit-text-fill-color:currentColor}
   .welcome-ridge {display:none}
 }
+.welcome .welcome-resend{color:var(--signal);display:block;padding:8px 0;margin:6px 0 12px;border:0;background:transparent;font:600 14px Inter;cursor:pointer}
+.welcome .welcome-resend:disabled{color:var(--quiet);cursor:default}

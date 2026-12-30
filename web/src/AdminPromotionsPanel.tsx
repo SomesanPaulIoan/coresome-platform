@@ -206,6 +206,16 @@ export function AdminPromotionsPanel() {
     setSettingsFaceValueLimit(campaign.face_value_limit_usd != null ? campaign.face_value_limit_usd.toFixed(2) : "");
   }
 
+  const settingsOpened = React.useRef(false);
+  React.useEffect(() => {
+    const target = new URLSearchParams(location.search).get("settings");
+    const campaign = overview.data?.campaigns.find(item=>item.id===target);
+    if (!settingsOpened.current && campaign) {
+      settingsOpened.current = true;
+      openSettings(campaign);
+    }
+  }, [overview.data]);
+
   function openActivation(campaign: PromotionCampaign) {
     clearMessages();
     setActivationCampaign(campaign);
@@ -700,14 +710,14 @@ export function AdminPromotionsPanel() {
         </form>
       </Modal>
 
-      <Modal open={Boolean(settingsCampaign)} title={`Campaign settings — ${settingsCampaign?.name ?? ""}`} description="Credit amount and campaign expiry terms are immutable for audit. Set a USD face-value limit to fund Early Access. The limit includes past grants and pending activations." onClose={() => setSettingsCampaign(null)}>
+      <Modal open={Boolean(settingsCampaign)} title={`Campaign settings — ${settingsCampaign?.name ?? ""}`} description="Credit amount and campaign expiry terms are immutable for audit. Set a USD face-value limit to fund Early Access. Allow for previous grants, open invitations and pending activations. A blank limit blocks new Early Access approvals." onClose={() => setSettingsCampaign(null)}>
         <form className="stack-form" onSubmit={saveSettings}>
           <Field label="Campaign name" htmlFor="settings-name"><input id="settings-name" maxLength={120} required value={settingsName} onChange={(event) => setSettingsName(event.target.value)} /></Field>
           <Field label="Internal notes" htmlFor="settings-notes"><textarea id="settings-notes" rows={3} maxLength={2000} value={settingsNotes} onChange={(event) => setSettingsNotes(event.target.value)} /></Field>
           <div className="promotion-form-row">
             <Field label="Invitation limit" htmlFor="settings-invitations"><input id="settings-invitations" type="number" min={1} value={settingsInvitationLimit} placeholder="Unlimited" onChange={(event) => setSettingsInvitationLimit(event.target.value)} /></Field>
             <Field label="Redemption limit" htmlFor="settings-redemptions"><input id="settings-redemptions" type="number" min={1} value={settingsRedemptionLimit} placeholder="Unlimited" onChange={(event) => setSettingsRedemptionLimit(event.target.value)} /></Field>
-            <Field label="Face-value limit (USD)" htmlFor="settings-face"><input id="settings-face" inputMode="decimal" value={settingsFaceValueLimit} placeholder="Unlimited" onChange={(event) => setSettingsFaceValueLimit(event.target.value)} /></Field>
+            <Field label="Face-value limit (USD)" htmlFor="settings-face"><input id="settings-face" inputMode="decimal" value={settingsFaceValueLimit} placeholder="Not set" onChange={(event) => setSettingsFaceValueLimit(event.target.value)} /></Field>
           </div>
           <Button type="submit" disabled={busy.endsWith(":settings")}>{busy.endsWith(":settings") ? "Saving…" : "Save campaign settings"}</Button>
         </form>

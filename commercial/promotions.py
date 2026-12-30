@@ -374,18 +374,23 @@ class PromotionPlatform:
         ).fetchone()
         return bool(batch and json.loads(batch[0]).get("grant_on_verification") is True)
 
-    def welcome_slots(self, connection, campaign, now):
-        """Conservative issuance headroom, including all still-valid invitation promises."""
-        if (not campaign["enabled"] or campaign["archived_at"] is not None
-                or campaign["credit_units"] != FOUNDING_BETA_CREDIT_UNITS
-                or campaign["face_value_limit_units"] is None):
-            return 0
-        if not connection.execute(
+    def welcome_budget(self, connection, campaign, now):
+        """One calculation for the owner view and the locked issuance check."""
+        if campaign is None:
+            return dict(slots=0, remaining_usd=None, reason="Founding Beta campaign unavailable.")
+        limit = campaign["face_value_limit_units"]
+        reason = ""
+        if limit is None:
+            reason = "Set a face-value limit to fund welcome invitations."
+        elif (not campaign["enabled"] or campaign["archived_at"] is not None
+              or campaign["credit_units"] != FOUNDING_BETA_CREDIT_UNITS):
+            reason = "Activate the $10 Founding Beta campaign to issue invitations."
+        elif not connection.execute(
             """SELECT 1 FROM beta_activation_acknowledgements a, promotion_access_controls c
                WHERE a.campaign_id=? AND a.scope='RESTRICTED_BETA'
                AND c.id=1 AND c.redemptions_enabled=1""", (campaign["id"],)
         ).fetchone():
-            return 0
+            reason = "Check the restricted beta acknowledgement and redemption controls."
         invites = connection.execute(
             """SELECT COUNT(*) AS issued, COUNT(CASE WHEN used_at IS NULL AND revoked_at IS NULL
                AND expires_at>? THEN 1 END) AS available FROM invitations WHERE campaign_id=?""",
@@ -396,12 +401,23 @@ class PromotionPlatform:
             (campaign["id"],),
         ).fetchone()
         reserved = int(invites["available"]) + self._pending(connection, campaign["id"])
-        slots = (int(campaign["face_value_limit_units"]) - int(grants["units"])) // FOUNDING_BETA_CREDIT_UNITS - reserved
+        remaining = max(0, int(limit or 0) - int(grants["units"]) - reserved * FOUNDING_BETA_CREDIT_UNITS)
+        slots = remaining // FOUNDING_BETA_CREDIT_UNITS
+        if not slots and not reason:
+            reason = "There is less than $10 left after grants and reserved invitations."
         if campaign["redemption_limit"] is not None:
             slots = min(slots, int(campaign["redemption_limit"]) - int(grants["granted"]) - reserved)
         if campaign["invitation_limit"] is not None:
             slots = min(slots, int(campaign["invitation_limit"]) - int(invites["issued"]))
-        return max(0, slots)
+        if slots <= 0 and not reason:
+            reason = "The invitation or redemption limit has been reached."
+        return dict(id=campaign["id"], name=campaign["name"],
+                    remaining_usd=float(units_to_usd(remaining)) if limit is not None else None,
+                    slots=0 if reason else slots, reason=reason,
+                    reserved=reserved, granted=int(grants["granted"]))
+
+    def welcome_slots(self, connection, campaign, now):
+        return self.welcome_budget(connection, campaign, now)["slots"]
 
     def update_campaign(
         self,
@@ -730,7 +746,8 @@ class PromotionPlatform:
         now: float,
     ) -> dict[str, Any]:
         row = connection.execute(
-            "SELECT * FROM invitations WHERE code_hash = ?", (invitation_id,)
+            "SELECT * FROM invitations WHERE code_hash = ?"
+            + (" FOR UPDATE" if self.database.backend == "postgresql" else ""), (invitation_id,)
         ).fetchone()
         if row is None:
             raise PromotionError(404, "INVITATION_NOT_FOUND", "Invitation not found")

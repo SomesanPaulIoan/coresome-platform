@@ -1419,7 +1419,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         auth = service.authenticate(service.login(dict(email=admin["email"],password=password))["session_token"])
         fixture = SimpleNamespace(service=service,admin=admin,admin_auth=auth)
         d = owner_fixture(fixture)
-        funded = campaign(fixture)
+        campaign(fixture)
         with patch.object(service,"_now",return_value=time.time()-5):
             data = dict(name="Applicant",email="internal@example.test",**d.challenge("probe"))
         with concurrent.futures.ThreadPoolExecutor(4) as pool:
@@ -1431,19 +1431,17 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         self.assertEqual(result["requests"][0]["duplicate_count"],3)
         self.assertEqual(result["totals"]["new"],1)
         d.process_link(dict(action="verify",code=d.links("early_verify",rid)["verify"]),"probe")
-        for rev,action in [(2,"review"),(3,"approved")]:
-            d.review(auth,dict(id=rid,action=action,revision=rev))
-        body = dict(id=rid,action="invited",revision=4,campaign=funded,authorize_campaign=True)
+        body = dict(id=rid,action="approve",revision=2)
         def issue(_):
             try:
-                return d.review(auth,body)["success"]
+                return not d.review(auth,body).get("already_processed")
             except ServiceError as e:
                 self.assertEqual(e.code,"STALE")
                 return False
         with concurrent.futures.ThreadPoolExecutor(2) as pool:
             self.assertEqual(sum(pool.map(issue,range(2))),1)
         self.assertEqual(d.overview(auth,{})["sources"][0]["invitations"],1)
-        self.assertEqual(service.transactional_email.process_due()["account_sent"],4)
+        self.assertEqual(service.transactional_email.process_due()["account_sent"],3)
         notices = [m for m in service.transactional_email._transport_override.messages
                    if m["Subject"] == "New verified Founding Beta request"]
         self.assertEqual(len(notices), 1)
@@ -1474,7 +1472,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         with d.transaction() as db:
             ledger = db.execute("SELECT COUNT(*) AS n, SUM(amount_units) AS units FROM promotional_credit_ledger").fetchone()
             self.assertEqual((ledger["n"], ledger["units"]), (1, 1_000_000_000))
-        d.review(auth,dict(id=rid,revision=5,action="withdrawn"))
+        d.review(auth,dict(id=rid,revision=3,action="withdrawn"))
         d.cleanup()
         self.assertEqual(d.overview(auth,{})["requests"][0]["state"],"withdrawn")
         manage(d,auth,dict(action="unpublish",slug="first-light",revision=0))

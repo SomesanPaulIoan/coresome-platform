@@ -155,6 +155,8 @@ export function AuthPage({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [bound,setBound] = useState(false);
+  const [posted,setPosted] = useState(false);
   const [pendingVerification, setPendingVerification] = useState(false);
   const [complete, setComplete] = useState(false);
   const [mfaRequired, setMfaRequired] = useState(false);
@@ -184,6 +186,14 @@ export function AuthPage({
     const invite = fragment.get("invite")?.trim();
     if (!invite) return;
     setForm((current) => ({ ...current, invite_code: invite }));
+    void api<{bound:boolean;email?:string;name?:string}>("/api/v1/public/early-access/invitation",{
+      method:"POST",body:{invite}
+    }).then(details=>{
+      if(details?.bound && details.email){
+        setBound(true);
+        setForm(current=>({...current, email:details.email!,display_name:current.display_name||details.name||"",invite_code:invite}));
+      }
+    }).catch(()=>{ /* Manual, email-bound registration remains available. */ });
     // Remove the one-time secret from browser history after moving it into
     // component state. URL fragments are never sent to the server.
     window.history.replaceState(
@@ -231,7 +241,7 @@ export function AuthPage({
     setMfaRequired(false);
     setAcceptTerms(false);
     setAcknowledgePrivacy(false);
-    if (mode !== "register") setLegalCatalog(null);
+    if (mode !== "register") {setBound(false);setLegalCatalog(null);}
   }, [mode]);
 
   async function submit(event: React.FormEvent) {
@@ -298,6 +308,11 @@ export function AuthPage({
             }
           }
         );
+        if(result.pending_verification){
+          // Use the ordinary credential check. Verification never acts as a login token.
+          await api("/api/v1/auth/login",{method:"POST",body:{email:form.email,password:form.password}}).catch(()=>undefined);
+          setForm(current=>({...current,password:"",confirm_password:"",invite_code:""}));
+        }
         setMessage(result.message);
         setPendingVerification(result.pending_verification === true);
         setComplete(true);
@@ -322,11 +337,16 @@ export function AuthPage({
         return;
       }
       if (mode === "verify") {
-        const result = await api<{welcome_credit_usd?:number}>("/api/v1/auth/verify-email", {
+        const result = await api<{welcome_credit_usd?:number;activated_user_id?:string}>("/api/v1/auth/verify-email", {
           method: "POST",
           body: { token: form.token }
         });
-        setMessage(result.welcome_credit_usd === 10 ? "Your $10 in complimentary compute credits are ready." : "Email verified.");
+        if(result.welcome_credit_usd===10){
+          const session=await api<{user?:{id:string}}>("/api/v1/auth/session").catch(()=>null);
+          const same=session?.user?.id===result.activated_user_id && Boolean(result.activated_user_id);
+          setMessage("Your $10 in complimentary compute credits are ready.");
+          setPosted(same);
+        }else setMessage("Email verified.");
         setComplete(true);
       }
     } catch (caught) {
@@ -346,6 +366,11 @@ export function AuthPage({
   useEffect(() => {
     if (mfaRequired) document.getElementById("auth-mfa-code")?.focus();
   }, [mfaRequired]);
+  useEffect(()=>{
+    if(!posted||mode!=="verify")return;
+    const timer=setTimeout(()=>window.location.replace("/dashboard"),3200);
+    return ()=>clearTimeout(timer);
+  },[posted,mode]);
   const copy = {
     login: {
       eyebrow: "Welcome back",
@@ -355,8 +380,8 @@ export function AuthPage({
     },
     register: {
       eyebrow: "Invitation access",
-      title: "Accept your invitation",
-      description: "Create your account with an invitation that includes $10 in complimentary GPU compute credit.",
+      title: bound ? "Welcome to Coresome" : "Accept your invitation",
+      description: bound ? "Create your account to start exploring dedicated GPUs and AI tools." : "Create your account with an invitation that includes $10 in complimentary GPU compute credit.",
       button: "Create account"
     },
     forgot: {
@@ -375,7 +400,7 @@ export function AuthPage({
     verify: {
       eyebrow: "Account security",
       title: "Verify your email",
-      description: "Enter the one-time verification token sent to your registered email address.",
+      description: form.token ? "Confirm your email address to activate your account." : "Enter the one-time verification token sent to your registered email address.",
       button: "Verify email"
     }
   }[mode];
@@ -386,7 +411,7 @@ export function AuthPage({
       <div className="auth-brand">
         <Logo />
       </div>
-      <section className="auth-panel">
+      <section className={"auth-panel"+(mode==="register"&&bound?" invited-account":"")}>
         <Card className="auth-card">
           {complete ? (
             <div className="auth-complete">
@@ -395,16 +420,15 @@ export function AuthPage({
                 {mode === "register" ? (pendingVerification ? "Check your inbox" : "Account activated") : mode === "verify" ? "Email verified" : "Done"}
               </h1>
               <p>{message}</p>
-              <Button onClick={() => navigate("/login")}>
-                Continue to sign in <ArrowRight size={16} />
-              </Button>
+              {posted?<Button onClick={()=>window.location.replace("/dashboard")}>Open workspace <ArrowRight size={16}/></Button>:
+                !pendingVerification?<Button onClick={() => navigate("/login?next=/dashboard")}>Continue to sign in <ArrowRight size={16} /></Button>:null}
             </div>
           ) : (
             <>
               <p className="eyebrow">{copy.eyebrow}</p>
               <h1>{copy.title}</h1>
               <p className="auth-description">{copy.description}</p>
-              {mode === "register" && (
+              {mode === "register" && (bound?<div className="invited-gift"><strong>$10</strong><span>Complimentary compute credits<small>Added automatically after email verification.</small></span></div>:
                 <Notice tone="info" title="Coresome Founding Beta">
                   Use your invitation email address. Verify your account email before using your compute credits.
                 </Notice>
@@ -423,6 +447,7 @@ export function AuthPage({
                       <Mail size={16} />
                       <input
                         id="auth-email"
+                        readOnly={mode==="register"&&bound}
                         name="email"
                         type="email"
                         autoComplete="email"
@@ -451,7 +476,7 @@ export function AuthPage({
                         }
                       />
                     </Field>
-                    <Field
+                    {!bound&&<Field
                       label="Invitation code"
                       htmlFor="auth-invite"
                       hint="Use the code from your Founding Beta invitation."
@@ -470,7 +495,7 @@ export function AuthPage({
                           }
                         />
                       </div>
-                    </Field>
+                    </Field>}
                     {legalError && (
                       <Notice tone="danger" title="Legal documents unavailable">
                         {legalError}

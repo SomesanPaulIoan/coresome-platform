@@ -1394,7 +1394,7 @@ class CommercialService:
                 )
         finally:
             connection.close()
-        return {"verified": True, **({"welcome_credit_usd": 10} if welcome else {})}
+        return {"verified": True, **({"welcome_credit_usd": 10, "activated_user_id": row["user_id"]} if welcome else {})}
 
     def _admin_mfa_account(
         self, connection: sqlite3.Connection, email: str
