@@ -12,9 +12,10 @@ from scripts.phase28_1 import release_agent as rollout
 from scripts.phase28_1.release_agent import agent, old, HOSTS
 
 
-def prepare(folder,rig,remote,commit):
-    proof=json.loads((ROOT/"docs/evidence/phase28-1/agents"/(rig+".json")).read_bytes())
-    previous="0.4.69-stills-"+rig
+def prepare(folder,rig,remote,commit,*,texture=False):
+    base=ROOT/"docs/evidence/phase28-1/agents"
+    proof=json.loads(((base/"repair" if texture else base)/(rig+".json")).read_bytes())
+    previous=("0.4.70-repair-" if texture else "0.4.69-stills-")+rig
     if not proof["activated"] or proof["release"]!=previous or proof["rig"]!=rig:
         raise RuntimeError("Review predecessor.")
     agent.rollout.verify_remote(remote,previous,{})
@@ -30,7 +31,7 @@ def prepare(folder,rig,remote,commit):
         assert studio.count(b"creator_media as media")==2
         studio=studio.replace(b"creator_media as media",b"creator_image_media as media")
     (source/files[1]).write_bytes(studio)
-    version="0.4.70-repair-"+rig
+    version=("0.4.71-texture-" if texture else "0.4.70-repair-")+rig
     agent.exact_replace(source/files[0],previous,version)
     old.verify_mounted_imports(folder,source/"coresome")
     subprocess.run([sys.executable,"-IB","-c","import sys; sys.path.insert(0,'.'); "
@@ -44,8 +45,11 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("rig",choices=HOSTS)
     p.add_argument("commit")
+    p.add_argument("--texture",action="store_true")
     p.add_argument("--activate-reviewed-sha256")
     a=p.parse_args()
     if not __debug__ or not re.fullmatch("[a-f0-9]{40}",a.commit):
         p.error("Use a full committed revision and enabled assertions")
-    print(json.dumps(rollout.execute(a.rig,a.commit,a.activate_reviewed_sha256,prepare),indent=2))
+    from functools import partial
+    package=partial(prepare,texture=a.texture)
+    print(json.dumps(rollout.execute(a.rig,a.commit,a.activate_reviewed_sha256,package),indent=2))
