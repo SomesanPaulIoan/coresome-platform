@@ -1,0 +1,22 @@
+{
+  "rig": "rig3",
+  "source": "49ad10e8d3dcfc80461b77d8c407c62e0dd4500b",
+  "release": "0.4.70-repair-rig3",
+  "baseline": "0.4.69-stills-rig3",
+  "archive_sha256": "a6d739d3c28c32cbd45f5be269c2d9447950087afadc1e24f758c39b41e5dee7",
+  "changed_sha256": {
+    "coresome/__init__.py": "b37a353805f0ab004c41f8b49c8f613f963d8aebe2613a4013c9b82c9180bd02",
+    "coresome/image_studio.py": "29eff3000dad5d6b73058e46a8c33259b53b1c623cb3af800be8ce3e25348a20"
+  },
+  "activated": true,
+  "backup": {
+    "verified_at": "2026-12-30T18:01:47Z",
+    "backup_sha256": "9661c59ce71e00223954bcaa726aaf060c4cbfc70a296cdba47b113218e35b30",
+    "restore_verified": true,
+    "replica_verified": true
+  },
+  "agent_online": true,
+  "uninterrupted_miners": 6,
+  "power_limits_unchanged": true,
+  "unchanged_inspection_holds": []
+}

@@ -1,0 +1,182 @@
+{
+  "rig": "rig1",
+  "gpu": "RTX 4080 SUPER",
+  "cores": 2,
+  "ram_gib": 16,
+  "ssd_gib": 327,
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "local_image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "caches": {
+    "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+    "sdxl-base-1.0": "462165984030d82259a11f4367a4eed129e94a7b"
+  },
+  "probe_sha256": "2fd2c2b31658dfa864794c4b344cd27b2527ebf21dc09cb8f383e8fec26013f5",
+  "helper_sha256": "29eff3000dad5d6b73058e46a8c33259b53b1c623cb3af800be8ce3e25348a20",
+  "driver": "580.178.04",
+  "vram_mib": 16376,
+  "cuda": "12.8",
+  "cpu_policy_version": 2,
+  "runtime_sha256": {
+    "creator_resolve.py": "2ab0ce96c787fcae1c80e93147dea65289b8836a9a79856b0addc8fd37791a16",
+    "creator_storyboard.py": "1078609425226e552c5dd67f70b1decbe2cb9c3a9938464ad98b50ea548c042c",
+    "creator_wan_i2v.py": "c72b577dcf357ffac96319a522f03c03739d82462d408d64bc694663da808eb6",
+    "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+    "creator_timeline.py": "0f6c5aa52d4e61dfbeaa9c6203549ae57c9aa4e8faa11b77f4f5093e5cca9ba4",
+    "creator_enhancement.py": "02dc54827afa92023ac15e32226aab3e152c54bb16f171f4a018c7ce0143b962",
+    "creator_qwen_image.py": "897ee22934a79593711bb7be7c50f0c02fefbe4aea594d6e8320cf581235462f",
+    "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+    "creator_storyboard_cpu.py": "83be3b3bb742ec10e2976388594c3c7b6f138f06c6dbb1d1f4970bb59ae45d5d",
+    "creator_resolve_weights.py": "0a88f319458e4452e3c611ad413bd53f781cd5c3111f18c26cbf8836f2c0dbab",
+    "creator_narration.py": "0f12def56d802473f88fb413dc518a0325dfce739642e0dc87afbaad18747213",
+    "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+    "creator_portability.py": "87facbccc9aa2d70b217941620fec7947b3af30652237f5399e90f002f1605a8",
+    "creator_image_models.py": "10701eb585dcba660bc4c796fe1be03d89716d74af8769c547fbecbfc79a9bb3",
+    "creator_subject.py": "1064b3356f0b6d2bf56504d139fa6c412df4f9769bb83e38274adc444baed3e7",
+    "creator_queue.py": "79759f8fcee51f71946e61ed9f706f3fd4c67d553c62c55f7008079c5fe7b9f7",
+    "creator_a14b.py": "ab091963199e6de2814843ad0a5f039a7babee98877b4e61e67f8ae18260199c",
+    "creator_capabilities.py": "3c975438c2c3330812c05548ff6120988c62cde6e81068c94a13db5307cd1105",
+    "creator_effects.py": "375643fc92b376d139408c975853c2b66d2a71ba4bef1153b4fce54f81db6f9e",
+    "creator_music.py": "4bd7a38534c1fad1a219f86bc9a6fb0101ea5a6e56c754114c68a1ffa5641b5b",
+    "application_server.py": "2fbb969654e903234201121022c7d735d6177cdc1de85cc8d0f70add63065801",
+    "image_studio.py": "29eff3000dad5d6b73058e46a8c33259b53b1c623cb3af800be8ce3e25348a20"
+  },
+  "isolated_siblings": 1,
+  "device_alias": "cbfb8f72f4942915",
+  "runs": [
+    {
+      "label": "erase-0",
+      "model": "sdxl-base-1.0",
+      "operation": "inpaint",
+      "seconds": 24.934,
+      "peak_mib_c_w": [
+        7384.0,
+        62.0,
+        304.33
+      ],
+      "phases": [
+        [
+          "preparing",
+          0.004
+        ],
+        [
+          "checking model",
+          0.276
+        ],
+        [
+          "loading and sampling",
+          15.56
+        ]
+      ],
+      "state": "complete",
+      "sha256": "29abdddefe987020b96abe4a1681ede14e152aa8b643912efe31ba126686596c",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "label": "erase-1",
+      "model": "sdxl-base-1.0",
+      "operation": "inpaint",
+      "seconds": 5.791,
+      "peak_mib_c_w": [
+        9784.0,
+        63.0,
+        310.58
+      ],
+      "phases": [
+        [
+          "preparing",
+          0.006
+        ],
+        [
+          "checking model",
+          0.278
+        ],
+        [
+          "sampling",
+          0.551
+        ]
+      ],
+      "state": "complete",
+      "sha256": "d989e41856bb4d4d2e9b5a4fcf29a8b4a83a417d58e7c4c91102d1ef7d67be7c",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "label": "extend-0",
+      "model": "sdxl-base-1.0",
+      "operation": "expand",
+      "seconds": 6.181,
+      "peak_mib_c_w": [
+        8120.0,
+        62.0,
+        287.48
+      ],
+      "phases": [
+        [
+          "preparing",
+          0.004
+        ],
+        [
+          "checking model",
+          0.647
+        ],
+        [
+          "sampling",
+          0.92
+        ]
+      ],
+      "state": "complete",
+      "sha256": "956345b0c652c28f850b5c72060eb41d34632a965e4d60f0a8ab847b951afa35",
+      "size": [
+        1152,
+        768
+      ]
+    },
+    {
+      "label": "extend-1",
+      "model": "sdxl-base-1.0",
+      "operation": "expand",
+      "seconds": 5.617,
+      "peak_mib_c_w": [
+        9368.0,
+        62.0,
+        287.82
+      ],
+      "phases": [
+        [
+          "preparing",
+          0.006
+        ],
+        [
+          "checking model",
+          0.649
+        ],
+        [
+          "sampling",
+          0.922
+        ]
+      ],
+      "state": "complete",
+      "sha256": "19878e972300142ff1d5a7258517d0a51adaad87bb517222b430d431f5afa8d7",
+      "size": [
+        1152,
+        768
+      ]
+    }
+  ],
+  "exact_gpu": true,
+  "peak_bytes": 2247393280,
+  "source_sha256": "7a4e674ac44f543e4c7b130f6ea7f39afa9479ae77af166379d14a735d9ff894",
+  "unchanged_outside_mask": true,
+  "preserved_center": true,
+  "ready_seconds": 64.91627216339111,
+  "intervals_closed": 1,
+  "unaffected_miners": 2,
+  "mining_restored": true,
+  "storage_released": true,
+  "adaptive_changes": 0
+}

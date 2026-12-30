@@ -200,14 +200,19 @@ async function videoAcceptance(){
   const existing=JSON.parse(readFileSync(join(resolve(reference,".."),"receipt.json")));
   const hash=createHash("sha256").update(source).digest("hex");
   assert(existing.production&&existing.final_state==="TERMINATED"&&existing.logout&&
-    existing.files.some(f=>f.sha256===hash&&f.name==="caribbean-edit.png"));
+    existing.files.some(f=>f.sha256===hash&&reference.endsWith("/"+f.name)&&
+      ["caribbean-edit.png","Caribbean-native.png"].includes(f.name)));
+  const side=source.readUInt32BE(16);
+  assert(source.subarray(0,8).toString("hex")==="89504e470d0a1a0a"&&
+    source.readUInt32BE(20)===side&&[1024,2048].includes(side));
+  report.source_pixels=[side,side];
   report.reference_sha256=hash;
   receipt("video quote");
   const q=await review(page,"RTX 4090",1,.35);
   assert(q.reviewedModel==="comfyui-video-wan22-ti2v-5b"&&q.template_id==="comfyui-video");
   report.signed=true;
-  report.package={vcpus:q.configuration.vcpus,ram:q.configuration.memory_mb,ssd:q.configuration.storage_gb,
-    profile:q.configuration.model_configuration_id,price:q.totals.per_hour_usd};
+  report.package={vcpus:q.configuration.vcpus,ram:q.configuration.memory_mb,ssd:q.configuration.storage_gib,
+    profile:q.model_configuration_id,price:q.totals.per_hour_usd};
   await page.locator("#deployment-name").fill(label);
   const start=page.getByRole("button",{name:"Deploy instance",exact:true});
   await expect(start).toBeEnabled();
@@ -244,8 +249,8 @@ async function videoAcceptance(){
     ]);
     assert(imported.ok());
     const ref=await imported.json();
-    assert.equal(ref.width,1024);assert.equal(ref.height,1024);
-    await expect(form.locator("figcaption")).toContainText("1024 × 1024");
+    assert.equal(ref.width,side);assert.equal(ref.height,side);
+    await expect(form.locator("figcaption")).toContainText(side+" × "+side);
     await form.locator("#creator-prompt").fill(prompt);
     await studio.screenshot({path:safe("video-reference.png")});
     receipt("generate Creator Studio clip");
@@ -272,7 +277,7 @@ async function videoAcceptance(){
     await room.getByRole("combobox",{name:"Generation model",exact:true}).selectOption("wan22-ti2v-5b");
     const left=room.locator(".cut-left");
     await left.locator('.cut-ref .creator-reference input[type="file"]').setInputFiles(reference);
-    await expect(left.locator(".creator-reference figcaption")).toContainText("1024 × 1024");
+    await expect(left.locator(".creator-reference figcaption")).toContainText(side+" × "+side);
     await left.getByLabel("Prompt",{exact:true}).fill(prompt);
     await studio.screenshot({path:safe("video-reference.png")});
     receipt("generate first-frame clip");
@@ -334,7 +339,8 @@ try{
   await expect(choice).toBeVisible({timeout:50000});
   if(process.env.IMAGE_STUDIO_PACKAGE){
     assert(gpu==="5080"&&/^[01]$/.test(process.env.IMAGE_STUDIO_PACKAGE));
-    await choice.getByLabel("Available packages").selectOption({index:Number(process.env.IMAGE_STUDIO_PACKAGE)});
+    const packages=choice.getByLabel("Available packages");
+    if(await packages.count())await packages.selectOption({index:Number(process.env.IMAGE_STUDIO_PACKAGE)});
   }
   await expect(choice.getByRole("link",{name:/Review/})).toBeVisible({timeout:50000});
   await page.locator(".image-hardware-list").screenshot({path:safe("hardware.png")});
@@ -343,10 +349,11 @@ try{
   const q=await (await signed).json();
   assert(q.quote_signature&&q.signature_expires_at>Date.now()/1000+15&&q.gpu_model==="NVIDIA GeForce RTX "+gpu);
   assert(q.configuration.gpu_count===1&&q.template_id==="comfyui-image"&&q.totals.per_hour_usd===rate);
+  if(gpu==="5080"&&process.env.IMAGE_STUDIO_PACKAGE==="1")assert(q.model_configuration_id.includes("rig3"));
   await expect(page.locator(".review-summary h2")).toHaveText("Coresome Image Studio");
   report.signed=true;
-  report.package={vcpus:q.configuration.vcpus,ram:q.configuration.memory_mb,ssd:q.configuration.storage_gb,
-    profile:q.configuration.model_configuration_id,price:q.totals.per_hour_usd};
+  report.package={vcpus:q.configuration.vcpus,ram:q.configuration.memory_mb,ssd:q.configuration.storage_gib,
+    profile:q.model_configuration_id,price:q.totals.per_hour_usd};
   const start=page.getByRole("button",{name:/Launch application/});
   await expect(page.locator(".image-terms input")).toBeVisible();
   await expect(start).toBeDisabled();
