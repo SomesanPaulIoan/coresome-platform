@@ -83,7 +83,7 @@ def run(revision,action):
         restart(target)
         check_pages()
         sample="/studio282/caribbean-680.webp"
-        status,data=site.docs.fetch("https://coresome.eu"+sample)
+        status,data,_=site.docs.fetch("https://coresome.eu"+sample)
         if status!=200 or data!=(ROOT/"web/dist"/sample[1:]).read_bytes():
             raise RuntimeError("Production preview did not match the reviewed file")
         if (len(healthy())!=services or protected()!=before or CONFIG.read_bytes()!=config
