@@ -1,0 +1,889 @@
+{
+  "utc": "2026-12-30T21:12:05.706+00:00",
+  "per_board_single_gpu": {
+    "cbfb8f72f4942915": {
+      "host": "rig1",
+      "single": [
+        "audio-transcribe",
+        "comfyui-image",
+        "comfyui-video",
+        "jupyterlab",
+        "ollama",
+        "pytorch-cuda",
+        "pytorch-finetune",
+        "ubuntu-cuda",
+        "vllm-cuda"
+      ],
+      "rentable": true
+    },
+    "6625af26edadbe3a": {
+      "host": "rig1",
+      "single": [
+        "audio-transcribe",
+        "comfyui-image",
+        "comfyui-video",
+        "jupyterlab",
+        "ollama",
+        "pytorch-cuda",
+        "ubuntu-cuda",
+        "vllm-cuda"
+      ],
+      "rentable": true
+    },
+    "cf1e9164e91a2844": {
+      "host": "rig1",
+      "single": [
+        "audio-transcribe",
+        "comfyui-image",
+        "comfyui-video",
+        "jupyterlab",
+        "ollama",
+        "pytorch-cuda",
+        "pytorch-finetune",
+        "ubuntu-cuda",
+        "vllm-cuda"
+      ],
+      "rentable": true
+    },
+    "b00c679f97adfa7c": {
+      "host": "rig1",
+      "single": [
+        "audio-transcribe",
+        "comfyui-image",
+        "comfyui-video",
+        "jupyterlab",
+        "ollama",
+        "pytorch-cuda",
+        "pytorch-finetune",
+        "ubuntu-cuda",
+        "vllm-cuda"
+      ],
+      "rentable": true
+    },
+    "95cc03f1ddc913c9": {
+      "host": "rig2",
+      "single": [
+        "ubuntu-cuda"
+      ],
+      "rentable": true
+    },
+    "74d03a90e62a3ae9": {
+      "host": "rig2",
+      "single": [
+        "ubuntu-cuda"
+      ],
+      "rentable": true
+    },
+    "ec074a8c3c5a9c66": {
+      "host": "rig2",
+      "single": [
+        "ubuntu-cuda"
+      ],
+      "rentable": true
+    },
+    "408ba247e05d1df7": {
+      "host": "rig2",
+      "single": [
+        "ubuntu-cuda"
+      ],
+      "rentable": true
+    },
+    "eb204fe27ab5f14a": {
+      "host": "rig2",
+      "single": [
+        "ubuntu-cuda"
+      ],
+      "rentable": true
+    },
+    "cec39a988eba4ba3": {
+      "host": "rig3",
+      "single": [
+        "audio-transcribe",
+        "comfyui-image",
+        "comfyui-video",
+        "jupyterlab",
+        "ollama",
+        "pytorch-cuda",
+        "ubuntu-cuda",
+        "vllm-cuda"
+      ],
+      "rentable": true
+    },
+    "a1b3d11aacd7eb7b": {
+      "host": "rig3",
+      "single": [
+        "audio-transcribe",
+        "comfyui-image",
+        "comfyui-video",
+        "jupyterlab",
+        "ollama",
+        "pytorch-cuda",
+        "ubuntu-cuda",
+        "vllm-cuda"
+      ],
+      "rentable": true
+    },
+    "f3e32df89faa9180": {
+      "host": "rig3",
+      "single": [
+        "audio-transcribe",
+        "comfyui-image",
+        "comfyui-video",
+        "jupyterlab",
+        "ollama",
+        "pytorch-cuda",
+        "ubuntu-cuda",
+        "vllm-cuda"
+      ],
+      "rentable": true
+    },
+    "b3bdfdbcfb1116bf": {
+      "host": "rig3",
+      "single": [
+        "audio-transcribe",
+        "comfyui-image",
+        "comfyui-video",
+        "jupyterlab",
+        "ollama",
+        "pytorch-cuda",
+        "ubuntu-cuda",
+        "vllm-cuda"
+      ],
+      "rentable": true
+    },
+    "8ed215b8c659505c": {
+      "host": "rig3",
+      "single": [
+        "audio-transcribe",
+        "comfyui-image",
+        "comfyui-video",
+        "jupyterlab",
+        "ollama",
+        "pytorch-cuda",
+        "ubuntu-cuda",
+        "vllm-cuda"
+      ],
+      "rentable": true
+    },
+    "d6ade9ff3bed2e60": {
+      "host": "rig3",
+      "single": [
+        "audio-transcribe",
+        "comfyui-image",
+        "comfyui-video",
+        "jupyterlab",
+        "ollama",
+        "pytorch-cuda",
+        "ubuntu-cuda",
+        "vllm-cuda"
+      ],
+      "rentable": true
+    },
+    "2f87dc3562e06545": {
+      "host": "rig4",
+      "single": [
+        "audio-transcribe",
+        "comfyui-image",
+        "comfyui-video",
+        "jupyter-finetune",
+        "jupyterlab",
+        "ollama",
+        "pytorch-cuda",
+        "pytorch-finetune",
+        "ubuntu-cuda",
+        "vllm-cuda"
+      ],
+      "rentable": true
+    },
+    "cf8d9f4cb6d73c20": {
+      "host": "rig4",
+      "single": [
+        "audio-transcribe",
+        "comfyui-image",
+        "comfyui-video",
+        "jupyter-finetune",
+        "jupyterlab",
+        "ollama",
+        "pytorch-cuda",
+        "pytorch-finetune",
+        "ubuntu-cuda",
+        "vllm-cuda"
+      ],
+      "rentable": true
+    },
+    "1dbdbf32aa019ed7": {
+      "host": "rig4",
+      "single": [
+        "audio-transcribe",
+        "comfyui-image",
+        "comfyui-video",
+        "jupyter-finetune",
+        "jupyterlab",
+        "ollama",
+        "pytorch-cuda",
+        "pytorch-finetune",
+        "ubuntu-cuda",
+        "vllm-cuda"
+      ],
+      "rentable": true
+    },
+    "b43690be920288dd": {
+      "host": "rig4",
+      "single": [
+        "audio-transcribe",
+        "comfyui-image",
+        "comfyui-video",
+        "jupyter-finetune",
+        "jupyterlab",
+        "ollama",
+        "pytorch-cuda",
+        "pytorch-finetune",
+        "ubuntu-cuda",
+        "vllm-cuda"
+      ],
+      "rentable": true
+    },
+    "5f49bb856eaae02e": {
+      "host": "rig4",
+      "single": [
+        "audio-transcribe",
+        "comfyui-image",
+        "comfyui-video",
+        "jupyter-finetune",
+        "jupyterlab",
+        "ollama",
+        "pytorch-cuda",
+        "pytorch-finetune",
+        "ubuntu-cuda",
+        "vllm-cuda"
+      ],
+      "rentable": true
+    }
+  },
+  "public_offers": {
+    "utc": 1798665127.91879,
+    "rows": [
+      {
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "location": "Bistrița, Romania",
+        "count": 6,
+        "counts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "by_count": {}
+      },
+      {
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "location": "Bistrița, Romania",
+        "count": 5,
+        "counts": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "by_count": {}
+      },
+      {
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "location": "Năsăud, Romania",
+        "count": 5,
+        "counts": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "by_count": {}
+      },
+      {
+        "gpu": "RTX 4080 Series",
+        "location": "Bistrița, Romania",
+        "count": 4,
+        "counts": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "by_count": {}
+      }
+    ]
+  },
+  "public_templates_by_count_sample": {
+    "utc": 1798664727.4096458,
+    "rows": [
+      {
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "location": "Bistrița, Romania",
+        "count": 6,
+        "counts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "by_count": {
+          "1": [
+            "audio-transcribe",
+            "comfyui-image",
+            "comfyui-video",
+            "jupyterlab",
+            "ollama",
+            "pytorch-cuda",
+            "ubuntu-cuda",
+            "vllm-cuda"
+          ],
+          "2": [
+            "jupyterlab",
+            "pytorch-cuda",
+            "ubuntu-cuda",
+            "vllm-cuda",
+            "vllm-dp-cuda"
+          ],
+          "3": [
+            "jupyterlab",
+            "pytorch-cuda",
+            "ubuntu-cuda",
+            "vllm-dp-cuda"
+          ],
+          "4": [
+            "ubuntu-cuda",
+            "vllm-dp-cuda"
+          ],
+          "5": [
+            "ubuntu-cuda",
+            "vllm-dp-cuda"
+          ],
+          "6": [
+            "ubuntu-cuda",
+            "vllm-dp-cuda"
+          ]
+        }
+      },
+      {
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "location": "Bistrița, Romania",
+        "count": 5,
+        "counts": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "by_count": {
+          "1": [
+            "ubuntu-cuda"
+          ],
+          "2": [
+            "jupyterlab",
+            "pytorch-cuda",
+            "ubuntu-cuda",
+            "vllm-cuda"
+          ],
+          "3": [
+            "jupyterlab",
+            "pytorch-cuda",
+            "ubuntu-cuda",
+            "vllm-dp-cuda"
+          ],
+          "4": [
+            "ubuntu-cuda",
+            "vllm-multigpu-cuda"
+          ],
+          "5": [
+            "ubuntu-cuda",
+            "vllm-dp-cuda"
+          ]
+        }
+      },
+      {
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "location": "Năsăud, Romania",
+        "count": 5,
+        "counts": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "by_count": {
+          "1": [
+            "audio-transcribe",
+            "comfyui-image",
+            "comfyui-video",
+            "jupyter-finetune",
+            "jupyterlab",
+            "ollama",
+            "pytorch-cuda",
+            "pytorch-finetune",
+            "ubuntu-cuda",
+            "vllm-cuda"
+          ],
+          "2": [
+            "jupyterlab",
+            "pytorch-cuda",
+            "ubuntu-cuda",
+            "vllm-cuda"
+          ],
+          "3": [
+            "ubuntu-cuda"
+          ],
+          "4": [
+            "ubuntu-cuda"
+          ],
+          "5": [
+            "ubuntu-cuda",
+            "vllm-dp-cuda"
+          ]
+        }
+      },
+      {
+        "gpu": "RTX 4080 Series",
+        "location": "Bistrița, Romania",
+        "count": 4,
+        "counts": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "by_count": {
+          "1": [
+            "audio-transcribe",
+            "comfyui-image",
+            "comfyui-video",
+            "jupyterlab",
+            "ollama",
+            "pytorch-cuda",
+            "pytorch-finetune",
+            "ubuntu-cuda",
+            "vllm-cuda"
+          ],
+          "2": [
+            "jupyterlab",
+            "pytorch-cuda",
+            "ubuntu-cuda",
+            "vllm-cuda",
+            "vllm-dp-cuda"
+          ],
+          "3": [
+            "jupyterlab",
+            "pytorch-cuda",
+            "ubuntu-cuda",
+            "vllm-dp-cuda"
+          ],
+          "4": [
+            "ubuntu-cuda"
+          ]
+        }
+      }
+    ]
+  },
+  "public_model_time": "2026-12-30T21:12:06Z",
+  "public_single_gpu_examples": [
+    {
+      "model": "comfyui-image-sd15",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "location": "Năsăud, Romania",
+      "available": true,
+      "available_count": 5,
+      "availability_reason": ""
+    },
+    {
+      "model": "comfyui-image-sd15",
+      "gpu_model": "NVIDIA GeForce RTX 4080",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 1,
+      "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "comfyui-image-sd15",
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 3,
+      "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "comfyui-image-sd15",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 6,
+      "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "comfyui-image-sd15",
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 5,
+      "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "comfyui-image-sdxl-base-1.0",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "location": "Năsăud, Romania",
+      "available": true,
+      "available_count": 5,
+      "availability_reason": ""
+    },
+    {
+      "model": "comfyui-image-sdxl-base-1.0",
+      "gpu_model": "NVIDIA GeForce RTX 4080",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 1,
+      "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "comfyui-image-sdxl-base-1.0",
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 3,
+      "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "comfyui-image-sdxl-base-1.0",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 6,
+      "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "comfyui-image-sdxl-base-1.0",
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 5,
+      "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "comfyui-image-flux2-klein-4b",
+      "gpu_model": "NVIDIA GeForce RTX 4080",
+      "location": "Bistrița, Romania",
+      "available": true,
+      "available_count": 1,
+      "availability_reason": ""
+    },
+    {
+      "model": "comfyui-image-flux2-klein-4b",
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "location": "Bistrița, Romania",
+      "available": true,
+      "available_count": 3,
+      "availability_reason": ""
+    },
+    {
+      "model": "comfyui-image-flux2-klein-4b",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "location": "Bistrița, Romania",
+      "available": true,
+      "available_count": 6,
+      "availability_reason": ""
+    },
+    {
+      "model": "comfyui-video-wan21-1.3b",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "location": "Năsăud, Romania",
+      "available": true,
+      "available_count": 5,
+      "availability_reason": ""
+    },
+    {
+      "model": "comfyui-video-wan21-1.3b",
+      "gpu_model": "NVIDIA GeForce RTX 4080",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 1,
+      "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "comfyui-video-wan21-1.3b",
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 3,
+      "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "comfyui-video-wan21-1.3b",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 6,
+      "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "comfyui-video-wan21-1.3b",
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 5,
+      "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "comfyui-video-wan22-ti2v-5b",
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "location": "Bistrița, Romania",
+      "available": true,
+      "available_count": 5,
+      "availability_reason": ""
+    },
+    {
+      "model": "ollama-qwen2.5-0.5b",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "location": "Năsăud, Romania",
+      "available": true,
+      "available_count": 5,
+      "availability_reason": ""
+    },
+    {
+      "model": "ollama-qwen2.5-0.5b",
+      "gpu_model": "NVIDIA GeForce RTX 4080",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 1,
+      "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "ollama-qwen2.5-0.5b",
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 3,
+      "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "ollama-qwen2.5-0.5b",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 6,
+      "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "ollama-qwen2.5-0.5b",
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 5,
+      "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "ollama-qwen2.5-coder-7b",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "location": "Bistrița, Romania",
+      "available": true,
+      "available_count": 6,
+      "availability_reason": ""
+    },
+    {
+      "model": "ollama-qwen3-8b",
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "location": "Bistrița, Romania",
+      "available": true,
+      "available_count": 3,
+      "availability_reason": ""
+    },
+    {
+      "model": "ollama-deepseek-r1-7b",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "location": "Năsăud, Romania",
+      "available": true,
+      "available_count": 5,
+      "availability_reason": ""
+    },
+    {
+      "model": "ollama-mistral-7b",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "location": "Năsăud, Romania",
+      "available": true,
+      "available_count": 5,
+      "availability_reason": ""
+    },
+    {
+      "model": "vllm-qwen2.5-0.5b",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "location": "Năsăud, Romania",
+      "available": true,
+      "available_count": 5,
+      "availability_reason": ""
+    },
+    {
+      "model": "vllm-qwen2.5-0.5b",
+      "gpu_model": "NVIDIA GeForce RTX 4080",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 1,
+      "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "vllm-qwen2.5-0.5b",
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 3,
+      "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "vllm-qwen2.5-0.5b",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 6,
+      "availability_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "vllm-qwen2.5-0.5b",
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 5,
+      "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "vllm-deepseek-r1-distill-qwen-7b",
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "location": "Bistrița, Romania",
+      "available": true,
+      "available_count": 5,
+      "availability_reason": ""
+    },
+    {
+      "model": "vllm-qwen3-14b-awq",
+      "gpu_model": "NVIDIA GeForce RTX 4080",
+      "location": "Bistrița, Romania",
+      "available": true,
+      "available_count": 1,
+      "availability_reason": ""
+    },
+    {
+      "model": "vllm-qwen3-14b-awq",
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "location": "Bistrița, Romania",
+      "available": true,
+      "available_count": 3,
+      "availability_reason": ""
+    },
+    {
+      "model": "vllm-qwen3-14b-awq",
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 5,
+      "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "audio-faster-whisper-large-v3",
+      "gpu_model": "NVIDIA GeForce RTX 4080",
+      "location": "Bistrița, Romania",
+      "available": true,
+      "available_count": 1,
+      "availability_reason": ""
+    },
+    {
+      "model": "audio-faster-whisper-large-v3",
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "location": "Bistrița, Romania",
+      "available": true,
+      "available_count": 3,
+      "availability_reason": ""
+    },
+    {
+      "model": "audio-faster-whisper-large-v3",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "location": "Bistrița, Romania",
+      "available": true,
+      "available_count": 6,
+      "availability_reason": ""
+    },
+    {
+      "model": "audio-faster-whisper-large-v3",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "location": "Năsăud, Romania",
+      "available": true,
+      "available_count": 5,
+      "availability_reason": ""
+    },
+    {
+      "model": "audio-faster-whisper-large-v3",
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "location": "Bistrița, Romania",
+      "available": false,
+      "available_count": 5,
+      "availability_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "finetune-qwen3-0.6b-pytorch",
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "location": "Bistrița, Romania",
+      "available": true,
+      "available_count": 3,
+      "availability_reason": ""
+    },
+    {
+      "model": "finetune-qwen3-0.6b-pytorch",
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "location": "Bistrița, Romania",
+      "available": true,
+      "available_count": 3,
+      "availability_reason": ""
+    },
+    {
+      "model": "finetune-qwen3-0.6b-pytorch",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "location": "Năsăud, Romania",
+      "available": true,
+      "available_count": 5,
+      "availability_reason": ""
+    },
+    {
+      "model": "finetune-qwen3-0.6b-pytorch",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "location": "Năsăud, Romania",
+      "available": true,
+      "available_count": 5,
+      "availability_reason": ""
+    },
+    {
+      "model": "finetune-qwen3-0.6b-jupyter",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "location": "Năsăud, Romania",
+      "available": true,
+      "available_count": 5,
+      "availability_reason": ""
+    },
+    {
+      "model": "finetune-qwen2.5-7b-instruct-pytorch",
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "location": "Bistrița, Romania",
+      "available": true,
+      "available_count": 3,
+      "availability_reason": ""
+    },
+    {
+      "model": "finetune-qwen3-4b-instruct-2507-pytorch",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "location": "Năsăud, Romania",
+      "available": true,
+      "available_count": 5,
+      "availability_reason": ""
+    }
+  ]
+}

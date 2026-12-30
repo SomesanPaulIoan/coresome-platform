@@ -1,0 +1,400 @@
+{
+  "board": "cf1e9164e91a2844",
+  "images": {
+    "pytorch-cuda": {
+      "local_id": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+      "digest": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+      "required": true,
+      "signature_verified": true,
+      "sbom_verified": true
+    },
+    "ubuntu-cuda": {
+      "local_id": "sha256:4eec69c82c87a59616ad8868d12c6438eae76fb4d37512091654e0d4e537cdf2",
+      "digest": "sha256:4eec69c82c87a59616ad8868d12c6438eae76fb4d37512091654e0d4e537cdf2",
+      "required": true,
+      "signature_verified": true,
+      "sbom_verified": true
+    }
+  },
+  "observations": [
+    {
+      "stage": "first/ai.trace",
+      "outcome": "Stopped at fan guard",
+      "first": "2026-12-30T20:39:52.957+00:00",
+      "last": "2026-12-30T20:39:57.594+00:00",
+      "samples": 15,
+      "max_gap_seconds": 0.375,
+      "peak_core_c": 60.0,
+      "peak_draw_w": 150.54,
+      "peak_vram_mib": 12930.0,
+      "peak_limit_w": 150.0,
+      "max_replays": 0,
+      "max_aer": 0,
+      "all_thermal_and_brake_clear": true,
+      "last_rpm": [
+        0,
+        0
+      ],
+      "verified": [
+        {
+          "event": "isolation_verified",
+          "at": "2026-12-30T20:39:53.534+00:00",
+          "board": "cf1e9164e91a"
+        }
+      ]
+    },
+    {
+      "stage": "second/ai.trace",
+      "outcome": "Stopped at fan guard",
+      "first": "2026-12-30T20:40:38.478+00:00",
+      "last": "2026-12-30T20:40:56.315+00:00",
+      "samples": 55,
+      "max_gap_seconds": 0.359,
+      "peak_core_c": 60.0,
+      "peak_draw_w": 114.26,
+      "peak_vram_mib": 522.0,
+      "peak_limit_w": 150.0,
+      "max_replays": 0,
+      "max_aer": 0,
+      "all_thermal_and_brake_clear": true,
+      "last_rpm": [
+        0,
+        0
+      ],
+      "verified": [
+        {
+          "event": "isolation_verified",
+          "at": "2026-12-30T20:40:39.027+00:00",
+          "board": "cf1e9164e91a"
+        }
+      ]
+    },
+    {
+      "stage": "ai.trace",
+      "outcome": "Passed",
+      "first": "2026-12-30T20:41:19.443+00:00",
+      "last": "2026-12-30T20:42:38.997+00:00",
+      "samples": 242,
+      "max_gap_seconds": 0.352,
+      "peak_core_c": 58.0,
+      "peak_draw_w": 150.8,
+      "peak_vram_mib": 12936.0,
+      "peak_limit_w": 150.0,
+      "max_replays": 0,
+      "max_aer": 0,
+      "all_thermal_and_brake_clear": true,
+      "last_rpm": [
+        1051,
+        1054
+      ],
+      "verified": [
+        {
+          "event": "isolation_verified",
+          "at": "2026-12-30T20:41:19.909+00:00",
+          "board": "cf1e9164e91a"
+        },
+        {
+          "event": "canary_passed",
+          "at": "2026-12-30T20:42:39.053+00:00",
+          "result": {
+            "conv_seconds_total": 0.590142,
+            "convolution_iterations": 1739,
+            "cuda_version": "12.8",
+            "device_count": 1,
+            "device_name": "NVIDIA GeForce RTX 4080 SUPER",
+            "duration_seconds": 66.628,
+            "first_vram_round_trip_bytes": 12612670586,
+            "guard_n": 120,
+            "iterations": 10437,
+            "matmul_seconds_total": 54.933824,
+            "matmul_tflops_measured": 88.129,
+            "max_draw": 150.23,
+            "min_headroom_to_core_max": 32.0,
+            "ok": true,
+            "peak_allocated_bytes": 13053067264,
+            "peak_c": 58.0,
+            "peak_reserved_bytes": 13184794624,
+            "reference_checks_passed": true,
+            "second_vram_round_trip_bytes": 12758254878,
+            "torch_version": "2.10.0+cu128",
+            "total_wall_seconds": 76.434,
+            "vram_total_bytes": 16716595200
+          }
+        }
+      ]
+    },
+    {
+      "stage": "miner.trace",
+      "outcome": "Passed",
+      "first": "2026-12-30T20:42:44.476+00:00",
+      "last": "2026-12-30T20:44:49.782+00:00",
+      "samples": 380,
+      "max_gap_seconds": 0.386,
+      "peak_core_c": 59.0,
+      "peak_draw_w": 150.85,
+      "peak_vram_mib": 533.0,
+      "peak_limit_w": 150.0,
+      "max_replays": 0,
+      "max_aer": 0,
+      "all_thermal_and_brake_clear": true,
+      "last_rpm": [
+        1122,
+        1125
+      ],
+      "verified": [
+        {
+          "event": "miner_passed",
+          "at": "2026-12-30T20:44:49.948+00:00",
+          "duration_s": 125.353,
+          "loaded_s": 120.763,
+          "shares": 2,
+          "rejected": 0,
+          "first_share": "2026-12-30T20:43:55.257+00:00",
+          "last_share": "2026-12-30T20:44:19.358+00:00",
+          "miner_id_hash": "0f04baf735af",
+          "peers_unchanged": true,
+          "board": "cf1e9164e91a"
+        }
+      ]
+    },
+    {
+      "stage": "conflicted/warm.trace",
+      "outcome": "Invalid test harness, reference variable collision",
+      "first": "2026-12-30T20:45:33.421+00:00",
+      "last": "2026-12-30T20:46:20.363+00:00",
+      "samples": 143,
+      "max_gap_seconds": 0.429,
+      "peak_core_c": 58.0,
+      "peak_draw_w": 151.39,
+      "peak_vram_mib": 12732.0,
+      "peak_limit_w": 150.0,
+      "max_replays": 0,
+      "max_aer": 0,
+      "all_thermal_and_brake_clear": true,
+      "last_rpm": [
+        1000,
+        1000
+      ],
+      "verified": [
+        {
+          "event": "isolation_verified",
+          "at": "2026-12-30T20:45:55.083+00:00",
+          "board": "cf1e9164e91a"
+        }
+      ]
+    },
+    {
+      "stage": "cool/warm.trace",
+      "outcome": "Stopped at fan guard",
+      "first": "2026-12-30T20:46:46.809+00:00",
+      "last": "2026-12-30T20:47:14.218+00:00",
+      "samples": 84,
+      "max_gap_seconds": 0.384,
+      "peak_core_c": 55.0,
+      "peak_draw_w": 142.14,
+      "peak_vram_mib": 758.0,
+      "peak_limit_w": 150.0,
+      "max_replays": 0,
+      "max_aer": 0,
+      "all_thermal_and_brake_clear": true,
+      "last_rpm": [
+        0,
+        0
+      ],
+      "verified": [
+        {
+          "event": "isolation_verified",
+          "at": "2026-12-30T20:46:47.354+00:00",
+          "board": "cf1e9164e91a"
+        }
+      ]
+    },
+    {
+      "stage": "lowheat/warm.trace",
+      "outcome": "Stopped at fan guard",
+      "first": "2026-12-30T20:47:34.285+00:00",
+      "last": "2026-12-30T20:48:53.515+00:00",
+      "samples": 241,
+      "max_gap_seconds": 0.355,
+      "peak_core_c": 57.0,
+      "peak_draw_w": 91.26,
+      "peak_vram_mib": 758.0,
+      "peak_limit_w": 150.0,
+      "max_replays": 0,
+      "max_aer": 0,
+      "all_thermal_and_brake_clear": true,
+      "last_rpm": [
+        0,
+        0
+      ],
+      "verified": [
+        {
+          "event": "isolation_verified",
+          "at": "2026-12-30T20:47:34.738+00:00",
+          "board": "cf1e9164e91a"
+        }
+      ]
+    },
+    {
+      "stage": "warm.trace",
+      "outcome": "Passed",
+      "first": "2026-12-30T20:49:04.350+00:00",
+      "last": "2026-12-30T20:52:43.322+00:00",
+      "samples": 664,
+      "max_gap_seconds": 0.377,
+      "peak_core_c": 63.0,
+      "peak_draw_w": 154.01,
+      "peak_vram_mib": 12896.0,
+      "peak_limit_w": 150.0,
+      "max_replays": 0,
+      "max_aer": 0,
+      "all_thermal_and_brake_clear": true,
+      "last_rpm": [
+        1164,
+        1164
+      ],
+      "verified": [
+        {
+          "event": "isolation_verified",
+          "at": "2026-12-30T20:49:04.892+00:00",
+          "board": "cf1e9164e91a"
+        },
+        {
+          "event": "canary_passed",
+          "at": "2026-12-30T20:50:37.871+00:00",
+          "result": {
+            "conv_seconds_total": 0.595665,
+            "convolution_iterations": 1747,
+            "cuda_version": "12.8",
+            "device_count": 1,
+            "device_name": "NVIDIA GeForce RTX 4080 SUPER",
+            "dma_seconds": 12.213099057087675,
+            "duration_seconds": 66.623,
+            "first_vram_round_trip_bytes": 12419648716,
+            "guard_n": 141,
+            "iterations": 10487,
+            "matmul_seconds_total": 55.347325,
+            "matmul_tflops_measured": 87.89,
+            "max_draw": 150.32,
+            "min_headroom_to_core_max": 28.0,
+            "ok": true,
+            "peak_allocated_bytes": 13053067264,
+            "peak_c": 62.0,
+            "peak_reserved_bytes": 13184794624,
+            "reference_checks_passed": true,
+            "second_vram_round_trip_bytes": 12758254878,
+            "torch_version": "2.10.0+cu128",
+            "total_wall_seconds": 90.201,
+            "verified_bytes_each_direction": 8589934592,
+            "vram_total_bytes": 16716595200
+          }
+        },
+        {
+          "event": "miner_passed",
+          "at": "2026-12-30T20:52:43.464+00:00",
+          "duration_s": 125.331,
+          "loaded_s": 120.772,
+          "shares": 1,
+          "rejected": 0,
+          "first_share": "2026-12-30T20:51:42.675+00:00",
+          "last_share": "2026-12-30T20:51:42.675+00:00",
+          "miner_id_hash": "f1f08bfdfdee",
+          "peers_unchanged": true,
+          "board": "cf1e9164e91a"
+        }
+      ]
+    },
+    {
+      "stage": "soak.log",
+      "outcome": "Additional observation, interrupted by release",
+      "first": "2026-12-30T20:50:49.793+00:00",
+      "last": "2026-12-30T20:56:18.493+00:00",
+      "samples": 330,
+      "max_gap_seconds": 1.38,
+      "peak_core_c": 59.0,
+      "peak_draw_w": 160.2,
+      "peak_vram_mib": 533.0,
+      "peak_limit_w": 160.0,
+      "max_replays": 0,
+      "max_aer": 0,
+      "all_thermal_and_brake_clear": true,
+      "last_rpm": [
+        1172,
+        1166
+      ],
+      "verified": []
+    },
+    {
+      "stage": "ramp.log",
+      "outcome": "Additional observation",
+      "first": "2026-12-30T20:56:26.609+00:00",
+      "last": "2026-12-30T21:15:22.354+00:00",
+      "samples": 1137,
+      "max_gap_seconds": 1.408,
+      "peak_core_c": 73.0,
+      "peak_draw_w": 300.59,
+      "peak_vram_mib": 533.0,
+      "peak_limit_w": 300.0,
+      "max_replays": 0,
+      "max_aer": 0,
+      "all_thermal_and_brake_clear": true,
+      "last_rpm": [
+        2072,
+        2070
+      ],
+      "verified": []
+    }
+  ],
+  "readmission": {
+    "pre": {
+      "host_id": "rig1",
+      "pci_bus_id": "0000:65:00.0",
+      "health_status": "ok",
+      "state": "MINING",
+      "commercial_qualified": false,
+      "operator_quarantine": true,
+      "orphaned_local_claim": false,
+      "sanitization_status": "quarantined",
+      "mining_enabled": null,
+      "accepted_shares": 10314,
+      "hashrate_hs": 142430000000000.0,
+      "temperature_c": 59.0,
+      "claimed": false,
+      "thermal": {
+        "blocked": false,
+        "status": "recovering",
+        "core": 58.0,
+        "requested": 160.0,
+        "enforced": 160.0,
+        "sample_at": 1798664148.8525457,
+        "margin": null
+      }
+    },
+    "post": {
+      "host_id": "rig1",
+      "pci_bus_id": "0000:65:00.0",
+      "health_status": "ok",
+      "state": "MINING",
+      "commercial_qualified": true,
+      "operator_quarantine": false,
+      "orphaned_local_claim": false,
+      "sanitization_status": "qualified_unsanitized",
+      "mining_enabled": null,
+      "accepted_shares": 10314,
+      "hashrate_hs": 142430000000000.0,
+      "temperature_c": 59.0,
+      "claimed": false,
+      "thermal": {
+        "blocked": false,
+        "status": "recovering",
+        "core": 58.0,
+        "requested": 160.0,
+        "enforced": 160.0,
+        "sample_at": 1798664148.8525457,
+        "margin": null
+      }
+    },
+    "evidence": "R1-65-20261230-2036. Owner confirmed inspection OK. Signed CUDA/PyTorch exact UUID twice, BF16 and convolution, >11 GiB VRAM readbacks x4. Verified 8 GiB each way PCIe. Two 150 W mining sessions, fresh accepts in both. Both tachometers rotating. No new Xid, AER, replay, thermal or brake increments. Remapped Rows N/A. 19 peer IDs unchanged. No reset or sanitization.",
+    "time": 1798664155.189085
+  }
+}

@@ -1,0 +1,98 @@
+[
+  {
+    "rig": "rig1",
+    "source": "403fe62ac73fa146d34c09561ee82a099a6bcbdb",
+    "baseline": "0.4.72-documents-rig1",
+    "release": "0.4.73-core-stop-rig1-r2",
+    "changed_sha256": {
+      "coresome/__init__.py": "5449f53a1587e917d044b072d020d5537a272bfd28be85ecb1c8bd955d3f00c2",
+      "coresome/thermal_host.py": "3d47fc11c470463b81d78b26c1019471abfd7101dd0430a6f9a6df66d56f89a7",
+      "coresome/thermal_policy.py": "aae5a6bb37030794946db5a166e6621b8dc14516c3b000cfbfa09727e53e4393",
+      "coresome/thermal_sensors.py": "a0ccc658facde88b397aad248ad1c46d1451110db1ca62f9215580b9578e80f2",
+      "coresome/thermal_recovery.py": "f97074c05a1d5ea63ddda80a9a79ea2ed51e2894ad1c6cd911e90c7ca5ccd4ae"
+    },
+    "archive_sha256": "3d306f4a2a1342327607356e8a355557cacc1f27158d2bc841026344f28d0862",
+    "activated": true,
+    "backup": {
+      "verified_at": "2026-12-30T20:55:24Z",
+      "backup_sha256": "ea99ccd6feb68044f3d427f6146c80a27d4ea16797984e6b53f2bc525fd1a621",
+      "restore_verified": true,
+      "replica_verified": true
+    },
+    "agent_online": true,
+    "uninterrupted_miners": 4,
+    "power_limits_unchanged": true
+  },
+  {
+    "rig": "rig2",
+    "source": "403fe62ac73fa146d34c09561ee82a099a6bcbdb",
+    "baseline": "0.4.72-documents-rig2",
+    "release": "0.4.73-core-stop-rig2-r2",
+    "changed_sha256": {
+      "coresome/__init__.py": "cffb45bc4768e2292bd4fb6dbcbac643dd2faaa78b57f1d340e3dd4d29877aad",
+      "coresome/thermal_host.py": "3d47fc11c470463b81d78b26c1019471abfd7101dd0430a6f9a6df66d56f89a7",
+      "coresome/thermal_policy.py": "aae5a6bb37030794946db5a166e6621b8dc14516c3b000cfbfa09727e53e4393",
+      "coresome/thermal_sensors.py": "a0ccc658facde88b397aad248ad1c46d1451110db1ca62f9215580b9578e80f2",
+      "coresome/thermal_recovery.py": "f97074c05a1d5ea63ddda80a9a79ea2ed51e2894ad1c6cd911e90c7ca5ccd4ae"
+    },
+    "archive_sha256": "124b111f1e18b60a8c94311f21da42522c5387777d6487ca4ffca3adc6ce3a57",
+    "activated": true,
+    "backup": {
+      "verified_at": "2026-12-30T20:55:24Z",
+      "backup_sha256": "ea99ccd6feb68044f3d427f6146c80a27d4ea16797984e6b53f2bc525fd1a621",
+      "restore_verified": true,
+      "replica_verified": true
+    },
+    "agent_online": true,
+    "uninterrupted_miners": 5,
+    "power_limits_unchanged": true
+  },
+  {
+    "rig": "rig3",
+    "source": "87d85b3c6e7a10a995f98bd7b1356565372a0918",
+    "baseline": "0.4.72-documents-rig3",
+    "release": "0.4.73-core-stop-rig3",
+    "changed_sha256": {
+      "coresome/__init__.py": "5ba0ebfb06065a63ce390752dfa535dc3840a1b3c0896be0b276937fcc6edccd",
+      "coresome/thermal_host.py": "3d47fc11c470463b81d78b26c1019471abfd7101dd0430a6f9a6df66d56f89a7",
+      "coresome/thermal_policy.py": "aae5a6bb37030794946db5a166e6621b8dc14516c3b000cfbfa09727e53e4393",
+      "coresome/thermal_sensors.py": "a0ccc658facde88b397aad248ad1c46d1451110db1ca62f9215580b9578e80f2",
+      "coresome/thermal_recovery.py": "f97074c05a1d5ea63ddda80a9a79ea2ed51e2894ad1c6cd911e90c7ca5ccd4ae"
+    },
+    "archive_sha256": "ed33537fe40ef938751f2c1990e89753f68bba4f04177aebc201e5c5bdb60b7c",
+    "activated": true,
+    "backup": {
+      "verified_at": "2026-12-30T20:47:42Z",
+      "backup_sha256": "a66ea5a10e34c6462add9941655747a5c5e593fba1d7f0a016a44577f6210b3f",
+      "restore_verified": true,
+      "replica_verified": true
+    },
+    "agent_online": true,
+    "uninterrupted_miners": 6,
+    "power_limits_unchanged": true
+  },
+  {
+    "rig": "rig4",
+    "source": "87d85b3c6e7a10a995f98bd7b1356565372a0918",
+    "baseline": "0.4.72-documents-rig4",
+    "release": "0.4.73-core-stop-rig4",
+    "changed_sha256": {
+      "coresome/__init__.py": "c8c9dc78143e383a6af696de49dbe6fe255b552f5b8a4e680655bfecd30b6346",
+      "coresome/thermal_host.py": "3d47fc11c470463b81d78b26c1019471abfd7101dd0430a6f9a6df66d56f89a7",
+      "coresome/thermal_policy.py": "aae5a6bb37030794946db5a166e6621b8dc14516c3b000cfbfa09727e53e4393",
+      "coresome/thermal_sensors.py": "a0ccc658facde88b397aad248ad1c46d1451110db1ca62f9215580b9578e80f2",
+      "coresome/thermal_recovery.py": "f97074c05a1d5ea63ddda80a9a79ea2ed51e2894ad1c6cd911e90c7ca5ccd4ae"
+    },
+    "archive_sha256": "5440cba552b767029edd9f95692314dcbbcf65a55acf26acf489abc9994121d7",
+    "activated": true,
+    "backup": {
+      "verified_at": "2026-12-30T20:47:42Z",
+      "backup_sha256": "a66ea5a10e34c6462add9941655747a5c5e593fba1d7f0a016a44577f6210b3f",
+      "restore_verified": true,
+      "replica_verified": true
+    },
+    "agent_online": true,
+    "uninterrupted_miners": 5,
+    "power_limits_unchanged": true
+  }
+]
