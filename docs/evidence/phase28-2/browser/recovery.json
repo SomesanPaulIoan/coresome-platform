@@ -1,0 +1,208 @@
+{
+  "gpu": "4080",
+  "rate": 0.18,
+  "launches": 1,
+  "files": [
+    {
+      "name": "canvas-8.png",
+      "bytes": 2399154,
+      "sha256": "3633247067f87c891046ab91934734a3a8d47e7f394ffd660cfcddac34653e25",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "canvas-0.png",
+      "bytes": 2262203,
+      "sha256": "de7e2f1cd0c43794180918b8ee9894858a7f309a60cb4ea1d8b739ddae606010",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "restored-0.png",
+      "bytes": 2262203,
+      "sha256": "de7e2f1cd0c43794180918b8ee9894858a7f309a60cb4ea1d8b739ddae606010",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "restored-8.png",
+      "bytes": 2399154,
+      "sha256": "3633247067f87c891046ab91934734a3a8d47e7f394ffd660cfcddac34653e25",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  ],
+  "unexpected": [],
+  "operations": [
+    {
+      "op": "click",
+      "when": "2026-12-30T20:22:31.570Z"
+    },
+    {
+      "op": "confirmImport",
+      "when": "2026-12-30T20:22:35.482Z"
+    },
+    {
+      "op": "thumb",
+      "when": "2026-12-30T20:22:39.297Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:22:40.250Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:22:40.307Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T20:22:40.381Z"
+    },
+    {
+      "op": "saved",
+      "when": "2026-12-30T20:22:41.330Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:22:41.389Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T20:22:41.767Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:22:41.804Z"
+    },
+    {
+      "op": "thumb",
+      "when": "2026-12-30T20:22:42.277Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:22:43.197Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:22:43.256Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T20:22:43.358Z"
+    },
+    {
+      "op": "saved",
+      "when": "2026-12-30T20:22:44.292Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:22:44.355Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T20:22:44.722Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:22:44.770Z"
+    },
+    {
+      "op": "saved",
+      "when": "2026-12-30T20:22:45.188Z"
+    },
+    {
+      "op": "cycle",
+      "when": "2026-12-30T20:24:23.338Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:24:25.290Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T20:24:25.643Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:24:25.725Z"
+    },
+    {
+      "op": "thumb",
+      "when": "2026-12-30T20:24:26.198Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:24:27.116Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T20:24:27.482Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:24:27.550Z"
+    },
+    {
+      "op": "saved",
+      "when": "2026-12-30T20:24:28.023Z"
+    }
+  ],
+  "production": true,
+  "entryErrors": [],
+  "signed": true,
+  "package": {
+    "vcpus": 10,
+    "ram": 16384,
+    "ssd": 327,
+    "profile": "mc-flux2-klein-rig1-4080-1g",
+    "price": 0.18
+  },
+  "decision": 202,
+  "provision_seconds": 79,
+  "models": [
+    "FLUX.2 Klein 4B",
+    "Stable Diffusion XL Base 1.0"
+  ],
+  "requests": [],
+  "archiveHash": "0da5653b9aa0c22718bbc5a8e8fc6c4f4bb69c0dfc7774bd6571289ea010bcb0",
+  "transfer": true,
+  "beforeStop": [
+    {
+      "rgba": "2fdd0af8f971803f3de74b0692fb0894a4d155ce68e88a1a8e92145572228d4e",
+      "source": "32564b8c5ec78454771953d648efc6c7b74b4ed6a2d0c8ca1b7cbb816262f877",
+      "file": "3633247067f87c891046ab91934734a3a8d47e7f394ffd660cfcddac34653e25"
+    },
+    {
+      "rgba": "5b76f52ff2c48bfedeb6b7f17806548fddcc2f8a5a74feeb3af798dd30f48a7d",
+      "source": "2a6d7393bb7477c6769bc310cb6c887d391c10f4a37c83a5a318c3e64a2a204d",
+      "file": "de7e2f1cd0c43794180918b8ee9894858a7f309a60cb4ea1d8b739ddae606010"
+    }
+  ],
+  "stop_seconds": 15,
+  "start_seconds": 79,
+  "recovered": true,
+  "afterStart": [
+    {
+      "rgba": "5b76f52ff2c48bfedeb6b7f17806548fddcc2f8a5a74feeb3af798dd30f48a7d",
+      "source": "2a6d7393bb7477c6769bc310cb6c887d391c10f4a37c83a5a318c3e64a2a204d",
+      "file": "de7e2f1cd0c43794180918b8ee9894858a7f309a60cb4ea1d8b739ddae606010"
+    },
+    {
+      "rgba": "2fdd0af8f971803f3de74b0692fb0894a4d155ce68e88a1a8e92145572228d4e",
+      "source": "32564b8c5ec78454771953d648efc6c7b74b4ed6a2d0c8ca1b7cbb816262f877",
+      "file": "3633247067f87c891046ab91934734a3a8d47e7f394ffd660cfcddac34653e25"
+    }
+  ],
+  "final_state": "TERMINATED",
+  "open_usage_usd": 0,
+  "internal_credit_delta_usd": 0.00326787,
+  "logout": true
+}

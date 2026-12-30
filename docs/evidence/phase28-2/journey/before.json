@@ -1,0 +1,100 @@
+{
+  "mode": "before",
+  "views": [
+    {
+      "where": "entry",
+      "width": 1600,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 3,
+      "sizes": [
+        [
+          334,
+          245,
+          383,
+          578
+        ],
+        [
+          733,
+          245,
+          383,
+          578
+        ],
+        [
+          1131,
+          245,
+          383,
+          578
+        ],
+        [
+          334,
+          839,
+          383,
+          517
+        ]
+      ],
+      "content": 1180,
+      "clipped": []
+    },
+    {
+      "where": "entry",
+      "width": 390,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 1,
+      "sizes": [
+        [
+          16,
+          215,
+          358,
+          463
+        ],
+        [
+          16,
+          694,
+          358,
+          463
+        ],
+        [
+          16,
+          1174,
+          358,
+          604
+        ],
+        [
+          16,
+          1794,
+          358,
+          544
+        ]
+      ],
+      "content": 358,
+      "clipped": []
+    },
+    {
+      "where": "review",
+      "width": 1600,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 0,
+      "sizes": [],
+      "content": 1000,
+      "clipped": []
+    },
+    {
+      "where": "review",
+      "width": 390,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 0,
+      "sizes": [],
+      "content": 358,
+      "clipped": []
+    }
+  ],
+  "specialists": [],
+  "audit": [],
+  "errors": [],
+  "provisionRequests": 0,
+  "success": true
+}

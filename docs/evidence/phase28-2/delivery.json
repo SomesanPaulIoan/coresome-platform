@@ -1,0 +1,16 @@
+{
+  "archive": "coresome-phase28-2.zip",
+  "sha256": "56ae699904d3ede130292179306a47908b5712f771f58542f5bca3f509f8a6f0",
+  "bytes": 493740931,
+  "entries": 209,
+  "verified": true,
+  "offline_review": {
+    "images_and_links_checked": true,
+    "mp4_decoded": true,
+    "viewport_widths": [
+      1440,
+      390,
+      320
+    ]
+  }
+}

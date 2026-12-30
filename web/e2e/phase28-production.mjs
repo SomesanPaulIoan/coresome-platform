@@ -36,7 +36,7 @@ const get=async route=>{
   for(let n=0;n<4;n++){
     try{
       const data=await page.evaluate(async path=>{
-        const r=await fetch("/api/v1/"+path,{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(25000)});
+        const r=await fetch("/api/v1/"+path,{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(65000)});
         return r.ok?await r.json():null;
       },route);
       if(data)return data;
@@ -46,6 +46,11 @@ const get=async route=>{
   throw new Error("Status unavailable");
 };
 async function mine(){
+  if(phase282&&id){
+    const row=await get("instances/"+encodeURIComponent(id));
+    assert(row.id===id&&row.name===label&&!prior.includes(row.id));
+    return row;
+  }
   const rows=(await get("instances")).instances.filter(x=>x.name===label&&!prior.includes(x.id));
   assert(rows.length<=1);
   if(!rows.length)return;
@@ -55,6 +60,13 @@ async function mine(){
 }
 async function status(wanted){
   const at=Date.now();
+  if(phase282&&wanted==="READY"){
+    // Use the dashboard's live lifecycle view. Do not fetch a second fleet
+    // snapshot every four seconds while the dashboard is following events.
+    await expect(page.locator(".workspace-action-primary").filter({hasText:/Image Studio|ComfyUI|Image Generation/i}).first()).toBeEnabled({timeout:340000});
+    assert.equal((await mine()).status,"READY");
+    return Math.round((Date.now()-at)/1000);
+  }
   do{
     const row=await mine();
     if(row?.status===wanted)return Math.round((Date.now()-at)/1000);
@@ -326,6 +338,17 @@ try{
     acceptDownloads:true,...(mode==="--review"?{}:{recordVideo:{dir:join(out,"private-capture"),size:{width:1440,height:950}}})});
   await auth.close();
   page=await context.newPage();page.setDefaultTimeout(40000);
+  if(phase282){
+    report.entryErrors=[];
+    const note=(r,status)=>{
+      if(report.entryErrors.length>=25)return;
+      const path=new URL(r.url()).pathname;
+      const area=path.startsWith("/studio282/")?"preview":path==="/api/v1/public/pricing/quote"?"quote":null;
+      if(area)report.entryErrors.push({area,status});
+    };
+    page.on("response",response=>{if(response.status()>=400)note(response,response.status())});
+    page.on("requestfailed",request=>note(request,"network"));
+  }
   await page.goto(site+(video?"/apps/video":"/apps/image"));
   receipt("account");
   const rows=(await get("instances")).instances;
@@ -409,6 +432,7 @@ try{
   try{
     if(submitted){
       receipt("reconcile");
+      if(phase282)await page.goto(site+"/docs",{waitUntil:"domcontentloaded",timeout:60000}).catch(()=>{});
       for(let n=0;n<65;n++){
         const row=await mine();
         if(!row){if(n>=4)break;await wait(3000);continue}

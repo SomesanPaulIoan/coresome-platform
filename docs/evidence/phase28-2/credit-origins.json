@@ -1,0 +1,12 @@
+[
+  {
+    "reference_type": "admin_adjustment",
+    "entries": 2,
+    "accounts": 2
+  },
+  {
+    "reference_type": "usage_snapshot",
+    "entries": 1,
+    "accounts": 1
+  }
+]

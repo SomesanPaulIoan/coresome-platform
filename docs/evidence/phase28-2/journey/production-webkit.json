@@ -1,0 +1,878 @@
+{
+  "mode": "production",
+  "engine": "webkit",
+  "version": "26.0",
+  "views": [
+    {
+      "where": "entry",
+      "width": 1600,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 4,
+      "sizes": [
+        [
+          334,
+          603,
+          282,
+          396
+        ],
+        [
+          634,
+          603,
+          282,
+          396
+        ],
+        [
+          933,
+          603,
+          282,
+          396
+        ],
+        [
+          1233,
+          603,
+          282,
+          396
+        ]
+      ],
+      "content": 1180,
+      "clipped": []
+    },
+    {
+      "where": "entry",
+      "width": 1600,
+      "theme": "light",
+      "overflow": false,
+      "cols": 4,
+      "sizes": [
+        [
+          334,
+          505,
+          282,
+          396
+        ],
+        [
+          634,
+          505,
+          282,
+          396
+        ],
+        [
+          933,
+          505,
+          282,
+          396
+        ],
+        [
+          1233,
+          505,
+          282,
+          396
+        ]
+      ],
+      "content": 1180,
+      "clipped": []
+    },
+    {
+      "where": "entry",
+      "width": 1366,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 4,
+      "sizes": [
+        [
+          280,
+          514,
+          250,
+          389
+        ],
+        [
+          548,
+          514,
+          250,
+          389
+        ],
+        [
+          816,
+          514,
+          250,
+          389
+        ],
+        [
+          1084,
+          514,
+          250,
+          389
+        ]
+      ],
+      "content": 1054,
+      "clipped": []
+    },
+    {
+      "where": "entry",
+      "width": 1366,
+      "theme": "light",
+      "overflow": false,
+      "cols": 4,
+      "sizes": [
+        [
+          280,
+          514,
+          250,
+          389
+        ],
+        [
+          548,
+          514,
+          250,
+          389
+        ],
+        [
+          816,
+          514,
+          250,
+          389
+        ],
+        [
+          1084,
+          514,
+          250,
+          389
+        ]
+      ],
+      "content": 1054,
+      "clipped": []
+    },
+    {
+      "where": "entry",
+      "width": 1120,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 2,
+      "sizes": [
+        [
+          280,
+          508,
+          397,
+          338
+        ],
+        [
+          691,
+          508,
+          397,
+          338
+        ],
+        [
+          280,
+          861,
+          397,
+          338
+        ],
+        [
+          691,
+          861,
+          397,
+          338
+        ]
+      ],
+      "content": 808,
+      "clipped": []
+    },
+    {
+      "where": "entry",
+      "width": 1120,
+      "theme": "light",
+      "overflow": false,
+      "cols": 2,
+      "sizes": [
+        [
+          280,
+          508,
+          397,
+          338
+        ],
+        [
+          691,
+          508,
+          397,
+          338
+        ],
+        [
+          280,
+          861,
+          397,
+          338
+        ],
+        [
+          691,
+          861,
+          397,
+          338
+        ]
+      ],
+      "content": 808,
+      "clipped": []
+    },
+    {
+      "where": "entry",
+      "width": 1024,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 2,
+      "sizes": [
+        [
+          279,
+          753,
+          351,
+          384
+        ],
+        [
+          643,
+          753,
+          351,
+          384
+        ],
+        [
+          279,
+          1150,
+          351,
+          384
+        ],
+        [
+          643,
+          1150,
+          351,
+          384
+        ]
+      ],
+      "content": 715,
+      "clipped": []
+    },
+    {
+      "where": "entry",
+      "width": 1024,
+      "theme": "light",
+      "overflow": false,
+      "cols": 2,
+      "sizes": [
+        [
+          279,
+          753,
+          351,
+          384
+        ],
+        [
+          643,
+          753,
+          351,
+          384
+        ],
+        [
+          279,
+          1150,
+          351,
+          384
+        ],
+        [
+          643,
+          1150,
+          351,
+          384
+        ]
+      ],
+      "content": 715,
+      "clipped": []
+    },
+    {
+      "where": "entry",
+      "width": 820,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 2,
+      "sizes": [
+        [
+          25,
+          524,
+          379,
+          338
+        ],
+        [
+          416,
+          524,
+          379,
+          338
+        ],
+        [
+          25,
+          874,
+          379,
+          338
+        ],
+        [
+          416,
+          874,
+          379,
+          338
+        ]
+      ],
+      "content": 771,
+      "clipped": []
+    },
+    {
+      "where": "entry",
+      "width": 820,
+      "theme": "light",
+      "overflow": false,
+      "cols": 2,
+      "sizes": [
+        [
+          25,
+          524,
+          379,
+          338
+        ],
+        [
+          416,
+          524,
+          379,
+          338
+        ],
+        [
+          25,
+          874,
+          379,
+          338
+        ],
+        [
+          416,
+          874,
+          379,
+          338
+        ]
+      ],
+      "content": 771,
+      "clipped": []
+    },
+    {
+      "where": "entry",
+      "width": 768,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 2,
+      "sizes": [
+        [
+          23,
+          753,
+          355,
+          384
+        ],
+        [
+          390,
+          753,
+          355,
+          384
+        ],
+        [
+          23,
+          1149,
+          355,
+          384
+        ],
+        [
+          390,
+          1149,
+          355,
+          384
+        ]
+      ],
+      "content": 722,
+      "clipped": []
+    },
+    {
+      "where": "entry",
+      "width": 768,
+      "theme": "light",
+      "overflow": false,
+      "cols": 2,
+      "sizes": [
+        [
+          23,
+          753,
+          355,
+          384
+        ],
+        [
+          390,
+          753,
+          355,
+          384
+        ],
+        [
+          23,
+          1149,
+          355,
+          384
+        ],
+        [
+          390,
+          1149,
+          355,
+          384
+        ]
+      ],
+      "content": 722,
+      "clipped": []
+    },
+    {
+      "where": "entry",
+      "width": 600,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 2,
+      "sizes": [
+        [
+          16,
+          796,
+          278,
+          384
+        ],
+        [
+          306,
+          796,
+          278,
+          384
+        ],
+        [
+          16,
+          1192,
+          278,
+          384
+        ],
+        [
+          306,
+          1192,
+          278,
+          384
+        ]
+      ],
+      "content": 568,
+      "clipped": []
+    },
+    {
+      "where": "entry",
+      "width": 600,
+      "theme": "light",
+      "overflow": false,
+      "cols": 2,
+      "sizes": [
+        [
+          16,
+          796,
+          278,
+          384
+        ],
+        [
+          306,
+          796,
+          278,
+          384
+        ],
+        [
+          16,
+          1192,
+          278,
+          384
+        ],
+        [
+          306,
+          1192,
+          278,
+          384
+        ]
+      ],
+      "content": 568,
+      "clipped": []
+    },
+    {
+      "where": "entry",
+      "width": 390,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 1,
+      "sizes": [
+        [
+          16,
+          819,
+          358,
+          307
+        ],
+        [
+          16,
+          1138,
+          358,
+          307
+        ],
+        [
+          16,
+          1457,
+          358,
+          338
+        ],
+        [
+          16,
+          1807,
+          358,
+          307
+        ]
+      ],
+      "content": 358,
+      "clipped": []
+    },
+    {
+      "where": "entry",
+      "width": 390,
+      "theme": "light",
+      "overflow": false,
+      "cols": 1,
+      "sizes": [
+        [
+          16,
+          819,
+          358,
+          307
+        ],
+        [
+          16,
+          1138,
+          358,
+          307
+        ],
+        [
+          16,
+          1457,
+          358,
+          338
+        ],
+        [
+          16,
+          1807,
+          358,
+          307
+        ]
+      ],
+      "content": 358,
+      "clipped": []
+    },
+    {
+      "where": "entry",
+      "width": 320,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 1,
+      "sizes": [
+        [
+          16,
+          890,
+          288,
+          307
+        ],
+        [
+          16,
+          1209,
+          288,
+          307
+        ],
+        [
+          16,
+          1528,
+          288,
+          338
+        ],
+        [
+          16,
+          1878,
+          288,
+          307
+        ]
+      ],
+      "content": 288,
+      "clipped": []
+    },
+    {
+      "where": "entry",
+      "width": 320,
+      "theme": "light",
+      "overflow": false,
+      "cols": 1,
+      "sizes": [
+        [
+          16,
+          890,
+          288,
+          307
+        ],
+        [
+          16,
+          1209,
+          288,
+          307
+        ],
+        [
+          16,
+          1528,
+          288,
+          338
+        ],
+        [
+          16,
+          1878,
+          288,
+          307
+        ]
+      ],
+      "content": 288,
+      "clipped": []
+    },
+    {
+      "where": "review",
+      "width": 1600,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 0,
+      "sizes": [],
+      "content": 970,
+      "clipped": []
+    },
+    {
+      "where": "review",
+      "width": 1600,
+      "theme": "light",
+      "overflow": false,
+      "cols": 0,
+      "sizes": [],
+      "content": 970,
+      "clipped": []
+    },
+    {
+      "where": "review",
+      "width": 1366,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 0,
+      "sizes": [],
+      "content": 970,
+      "clipped": []
+    },
+    {
+      "where": "review",
+      "width": 1366,
+      "theme": "light",
+      "overflow": false,
+      "cols": 0,
+      "sizes": [],
+      "content": 970,
+      "clipped": []
+    },
+    {
+      "where": "review",
+      "width": 1120,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 0,
+      "sizes": [],
+      "content": 808,
+      "clipped": []
+    },
+    {
+      "where": "review",
+      "width": 1120,
+      "theme": "light",
+      "overflow": false,
+      "cols": 0,
+      "sizes": [],
+      "content": 808,
+      "clipped": []
+    },
+    {
+      "where": "review",
+      "width": 1024,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 0,
+      "sizes": [],
+      "content": 715,
+      "clipped": []
+    },
+    {
+      "where": "review",
+      "width": 1024,
+      "theme": "light",
+      "overflow": false,
+      "cols": 0,
+      "sizes": [],
+      "content": 715,
+      "clipped": []
+    },
+    {
+      "where": "review",
+      "width": 820,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 0,
+      "sizes": [],
+      "content": 771,
+      "clipped": []
+    },
+    {
+      "where": "review",
+      "width": 820,
+      "theme": "light",
+      "overflow": false,
+      "cols": 0,
+      "sizes": [],
+      "content": 771,
+      "clipped": []
+    },
+    {
+      "where": "review",
+      "width": 768,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 0,
+      "sizes": [],
+      "content": 722,
+      "clipped": []
+    },
+    {
+      "where": "review",
+      "width": 768,
+      "theme": "light",
+      "overflow": false,
+      "cols": 0,
+      "sizes": [],
+      "content": 722,
+      "clipped": []
+    },
+    {
+      "where": "review",
+      "width": 600,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 0,
+      "sizes": [],
+      "content": 568,
+      "clipped": []
+    },
+    {
+      "where": "review",
+      "width": 600,
+      "theme": "light",
+      "overflow": false,
+      "cols": 0,
+      "sizes": [],
+      "content": 568,
+      "clipped": []
+    },
+    {
+      "where": "review",
+      "width": 390,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 0,
+      "sizes": [],
+      "content": 358,
+      "clipped": []
+    },
+    {
+      "where": "review",
+      "width": 390,
+      "theme": "light",
+      "overflow": false,
+      "cols": 0,
+      "sizes": [],
+      "content": 358,
+      "clipped": []
+    },
+    {
+      "where": "review",
+      "width": 320,
+      "theme": "dark",
+      "overflow": false,
+      "cols": 0,
+      "sizes": [],
+      "content": 288,
+      "clipped": []
+    },
+    {
+      "where": "review",
+      "width": 320,
+      "theme": "light",
+      "overflow": false,
+      "cols": 0,
+      "sizes": [],
+      "content": 288,
+      "clipped": []
+    }
+  ],
+  "specialists": [
+    "/apps/image/comfyui-image-flux2-klein-4b",
+    "/apps/image/comfyui-image-qwen-image-2512-fp8",
+    "/apps/image/comfyui-image-sd15",
+    "/apps/image/comfyui-image-sdxl-base-1.0",
+    "/apps/image/comfyui-image-flux-schnell"
+  ],
+  "audit": [
+    {
+      "where": "entry",
+      "width": 1600,
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "where": "entry",
+      "width": 1600,
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "where": "entry",
+      "width": 390,
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "where": "entry",
+      "width": 390,
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "where": "review",
+      "width": 1600,
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "where": "review",
+      "width": 1600,
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "where": "review",
+      "width": 390,
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "where": "review",
+      "width": 390,
+      "theme": "light",
+      "violations": []
+    }
+  ],
+  "errors": [],
+  "provisionRequests": 0,
+  "simulatedCapacityConflict": true,
+  "success": true
+}

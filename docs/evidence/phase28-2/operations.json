@@ -1,0 +1,213 @@
+{
+  "opening_usd": "3.64433844",
+  "internal_usd": "0.14756929",
+  "remaining_usd": "3.49676915",
+  "customer_funds_usd": 0,
+  "ready_seconds": "2062.68815350532533",
+  "sessions": {
+    "recovery": {
+      "gpu": "4080",
+      "internal_usd": "0.00326787",
+      "interrupted": null,
+      "separate_close": false,
+      "stop_start": true
+    },
+    "retouch": {
+      "gpu": "4080",
+      "internal_usd": "0.00831942",
+      "interrupted": null,
+      "separate_close": false,
+      "stop_start": false
+    },
+    "rig3": {
+      "gpu": "5080",
+      "internal_usd": "0.01689628",
+      "interrupted": null,
+      "separate_close": false,
+      "stop_start": false
+    },
+    "masters": {
+      "gpu": "4080 SUPER",
+      "internal_usd": "0.02478982",
+      "interrupted": "provision",
+      "separate_close": true,
+      "stop_start": false
+    },
+    "tour2": {
+      "gpu": "4090",
+      "internal_usd": "0.01960529",
+      "interrupted": null,
+      "separate_close": false,
+      "stop_start": false
+    },
+    "rig4": {
+      "gpu": "5080",
+      "internal_usd": "0.0117048",
+      "interrupted": null,
+      "separate_close": false,
+      "stop_start": true
+    },
+    "baseline2": {
+      "gpu": "4080",
+      "internal_usd": "0.0118475",
+      "interrupted": "ready for attended review",
+      "separate_close": false,
+      "stop_start": false
+    },
+    "masters2": {
+      "gpu": "4080 SUPER",
+      "internal_usd": "0.00502695",
+      "interrupted": null,
+      "separate_close": false,
+      "stop_start": false
+    },
+    "baseline3": {
+      "gpu": "4090",
+      "internal_usd": "0.00627857",
+      "interrupted": null,
+      "separate_close": false,
+      "stop_start": false
+    },
+    "tour": {
+      "gpu": "4090",
+      "internal_usd": "0.03983279",
+      "interrupted": "provision",
+      "separate_close": false,
+      "stop_start": false
+    }
+  },
+  "intervals": [
+    {
+      "started_at": "1798662254.7808893",
+      "stopped_at": "1798662286.566982",
+      "billable_seconds": "31.78609275817871",
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "instance_status": "TERMINATED",
+      "charged": "0.00158930",
+      "hourly_usd": "0.18"
+    },
+    {
+      "started_at": "1798662141.2053404",
+      "stopped_at": "1798662174.7766871",
+      "billable_seconds": "33.57134675979614",
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "instance_status": "TERMINATED",
+      "charged": "0.00167857",
+      "hourly_usd": "0.18"
+    },
+    {
+      "started_at": "1798661722.1225345",
+      "stopped_at": "1798661749.0003874",
+      "billable_seconds": "26.87785291671753",
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "instance_status": "TERMINATED",
+      "charged": "0.00201584",
+      "hourly_usd": "0.27"
+    },
+    {
+      "started_at": "1798661507.9951055",
+      "stopped_at": "1798661637.181274",
+      "billable_seconds": "129.18616843223572",
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "instance_status": "TERMINATED",
+      "charged": "0.00968896",
+      "hourly_usd": "0.27"
+    },
+    {
+      "started_at": "1798661059.6075714",
+      "stopped_at": "1798661284.8912385",
+      "billable_seconds": "225.28366708755493",
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "instance_status": "TERMINATED",
+      "charged": "0.01689628",
+      "hourly_usd": "0.27"
+    },
+    {
+      "started_at": "1798660769.8531227",
+      "stopped_at": "1798660936.2415879",
+      "billable_seconds": "166.38846516609192",
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "instance_status": "TERMINATED",
+      "charged": "0.00831942",
+      "hourly_usd": "0.18"
+    },
+    {
+      "started_at": "1798660414.4996948",
+      "stopped_at": "1798660504.9848433",
+      "billable_seconds": "90.4851484298706",
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "instance_status": "TERMINATED",
+      "charged": "0.00502695",
+      "hourly_usd": "0.2"
+    },
+    {
+      "started_at": "1798660094.751056",
+      "stopped_at": "1798660296.4054477",
+      "billable_seconds": "201.65439176559448",
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "instance_status": "TERMINATED",
+      "charged": "0.01960529",
+      "hourly_usd": "0.35"
+    },
+    {
+      "started_at": "1798659518.0234413",
+      "stopped_at": "1798659927.732152",
+      "billable_seconds": "409.7087106704712",
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "instance_status": "TERMINATED",
+      "charged": "0.03983279",
+      "hourly_usd": "0.35"
+    },
+    {
+      "started_at": "1798659509.9280074",
+      "stopped_at": "1798659956.1447797",
+      "billable_seconds": "446.21677231788635",
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "instance_status": "TERMINATED",
+      "charged": "0.02478982",
+      "hourly_usd": "0.2"
+    },
+    {
+      "started_at": "1798658738.7692194",
+      "stopped_at": "1798658803.3488076",
+      "billable_seconds": "64.57958817481995",
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "instance_status": "TERMINATED",
+      "charged": "0.00627857",
+      "hourly_usd": "0.35"
+    },
+    {
+      "started_at": "1798658392.4822824",
+      "stopped_at": "1798658629.4322314",
+      "billable_seconds": "236.9499490261078",
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "instance_status": "TERMINATED",
+      "charged": "0.01184750",
+      "hourly_usd": "0.18"
+    }
+  ]
+}

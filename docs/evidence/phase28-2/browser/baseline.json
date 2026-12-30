@@ -1,0 +1,11 @@
+{
+  "gpu": "4080",
+  "rate": 0.18,
+  "launches": 0,
+  "files": [],
+  "unexpected": [],
+  "operations": [],
+  "production": true,
+  "failed_stage": "hardware",
+  "logout": true
+}

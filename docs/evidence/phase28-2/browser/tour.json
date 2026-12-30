@@ -1,0 +1,23 @@
+{
+  "gpu": "4090",
+  "rate": 0.35,
+  "launches": 1,
+  "files": [],
+  "unexpected": [],
+  "operations": [],
+  "production": true,
+  "signed": true,
+  "package": {
+    "vcpus": 8,
+    "ram": 20480,
+    "ssd": 138,
+    "profile": "mc-image281-rig2-4090-1g",
+    "price": 0.35
+  },
+  "decision": 202,
+  "failed_stage": "provision",
+  "final_state": "TERMINATED",
+  "open_usage_usd": 0,
+  "internal_credit_delta_usd": 0.03983279,
+  "logout": true
+}

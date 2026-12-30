@@ -1,0 +1,724 @@
+{
+  "gpu": "4090",
+  "rate": 0.35,
+  "launches": 1,
+  "files": [
+    {
+      "name": "villa-3.png",
+      "bytes": 2201265,
+      "sha256": "3a3bc7d0935b7cb8aefe9fd840460d62469b9192de87e4e1e720733ba007cf84",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "villa-2.png",
+      "bytes": 2050582,
+      "sha256": "0c6091fad1593a0f2ae6d719bf734c77a27b901d84c5bc1296cefedb5f231a07",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "villa-1.png",
+      "bytes": 2052652,
+      "sha256": "a9ecdfca6370705ea2170c0f1915627bb5d9d42d974633f6b1d025f47316474b",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "villa-0.png",
+      "bytes": 2097250,
+      "sha256": "32564b8c5ec78454771953d648efc6c7b74b4ed6a2d0c8ca1b7cbb816262f877",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "night.png",
+      "bytes": 1910499,
+      "sha256": "2a6d7393bb7477c6769bc310cb6c887d391c10f4a37c83a5a318c3e64a2a204d",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "drone.png",
+      "bytes": 2272556,
+      "sha256": "e8083af7d2d0e180967b1f9c88791b2469b0e7a45d1f6357ad6792ecbe0a6581",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "entrance.png",
+      "bytes": 1950961,
+      "sha256": "7cfb2df2a4174432a5eb3c280133235bc46e18a824682caaa1c63966efa6f810",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "right.png",
+      "bytes": 1961717,
+      "sha256": "d0edf17c6f5e5709095fe3f43c988e0c63887af485cf6d7db3f5a10a6a1a4140",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "left.png",
+      "bytes": 1964058,
+      "sha256": "66b4ccdc117d4d76f2c5fbcee88373d9972a393426368ae3098d864bc31cb067",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "palm-house.csproject",
+      "bytes": 18470886,
+      "sha256": "0da5653b9aa0c22718bbc5a8e8fc6c4f4bb69c0dfc7774bd6571289ea010bcb0"
+    },
+    {
+      "name": "selected.zip",
+      "bytes": 5647371,
+      "sha256": "d284469b8cc93743b7da4da6846fc564f65ee445334ed10616e0c51349cabd94"
+    },
+    {
+      "name": "all.zip",
+      "bytes": 38736862,
+      "sha256": "1485fc52523f2ff89311ea2ce268e63fe97c997eab501ee206178885d9783cf3"
+    },
+    {
+      "name": "active.png",
+      "bytes": 2404516,
+      "sha256": "c823a9c4330356d3d813655c579f8637f55b3f594bc3283f6b5e54ef25f4d7e7",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "active.jpeg",
+      "bytes": 441618,
+      "sha256": "c400c1d8559ce5c56f808d56c442ea94a449b8f2f14bf4a73476d736a5fa446d"
+    },
+    {
+      "name": "active.webp",
+      "bytes": 359340,
+      "sha256": "b6a9d3a9bd9c473055c3058e04960a276eb43fb76ed2314ac0df20efb46784ae"
+    },
+    {
+      "name": "active.tiff",
+      "bytes": 4194498,
+      "sha256": "97376d5c39d2e746ae5f9b77c4279983156d484da2a6c8eea5e988d60792dc7b"
+    }
+  ],
+  "unexpected": [],
+  "operations": [
+    {
+      "op": "field",
+      "when": "2026-12-30T19:48:24.398Z"
+    },
+    {
+      "op": "details",
+      "when": "2026-12-30T19:48:24.499Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T19:48:24.640Z"
+    },
+    {
+      "op": "details",
+      "when": "2026-12-30T19:48:24.680Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T19:48:24.706Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T19:48:24.732Z"
+    },
+    {
+      "op": "details",
+      "when": "2026-12-30T19:48:24.787Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T19:48:24.827Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T19:48:49.875Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T19:48:51.940Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T19:48:53.942Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T19:48:55.959Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T19:48:57.934Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T19:48:57.992Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T19:48:58.024Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T19:48:58.040Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T19:48:58.395Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T19:49:05.340Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T19:49:05.705Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T19:49:20.707Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T19:49:21.072Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T19:49:36.086Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T19:49:36.450Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T19:49:51.441Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T19:49:51.746Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T19:50:06.775Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T19:50:15.322Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T19:50:17.064Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T19:50:17.078Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T19:50:17.829Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T19:50:17.909Z"
+    },
+    {
+      "op": "saved",
+      "when": "2026-12-30T19:50:18.008Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T19:50:32.189Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T19:50:35.054Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T19:50:39.893Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T19:50:46.288Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T19:50:52.157Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T19:50:58.540Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T19:51:04.913Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T19:51:09.797Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T19:51:09.808Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T19:51:10.245Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T19:51:10.449Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T19:51:10.773Z"
+    },
+    {
+      "op": "thumb",
+      "when": "2026-12-30T19:51:11.042Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T19:51:11.975Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T19:51:12.032Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T19:51:12.101Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T19:51:12.427Z"
+    },
+    {
+      "op": "thumb",
+      "when": "2026-12-30T19:51:12.531Z"
+    },
+    {
+      "op": "thumb",
+      "when": "2026-12-30T19:51:12.661Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T19:51:12.787Z"
+    },
+    {
+      "op": "thumb",
+      "when": "2026-12-30T19:51:12.900Z"
+    },
+    {
+      "op": "thumb",
+      "when": "2026-12-30T19:51:13.856Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T19:51:13.983Z"
+    },
+    {
+      "op": "saved",
+      "when": "2026-12-30T19:51:14.919Z"
+    },
+    {
+      "op": "reload",
+      "when": "2026-12-30T19:51:16.992Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T19:51:17.950Z"
+    }
+  ],
+  "production": true,
+  "signed": true,
+  "package": {
+    "vcpus": 10,
+    "ram": 20480,
+    "ssd": 172,
+    "profile": "mc-image281-rig2-4090-1g",
+    "price": 0.35
+  },
+  "decision": 202,
+  "provision_seconds": 89,
+  "models": [
+    "FLUX.2 Klein 4B",
+    "Stable Diffusion XL Base 1.0",
+    "Z-Image Turbo",
+    "FLUX.2 Klein Base"
+  ],
+  "requests": [
+    {
+      "operation": "generate",
+      "model": "flux2-klein-4b",
+      "width": 1024,
+      "height": 1024,
+      "steps": 4,
+      "prompt": "Editorial architectural photograph of a modern two-storey luxury villa with long white horizontal terraces, a warm cedar slat screen, black framed glass, a rectangular turquoise swimming pool and tropical palm landscaping. Sunlit pool-facing facade, whole building, straight verticals, realistic 35mm lens, no text.",
+      "seed": 281090
+    },
+    {
+      "operation": "generate",
+      "model": "flux2-klein-4b",
+      "width": 1024,
+      "height": 1024,
+      "steps": 4,
+      "prompt": "Editorial architectural photograph of a modern two-storey luxury villa with long white horizontal terraces, a warm cedar slat screen, black framed glass, a rectangular turquoise swimming pool and tropical palm landscaping. Sunlit pool-facing facade, whole building, straight verticals, realistic 35mm lens, no text.",
+      "seed": 281091
+    },
+    {
+      "operation": "generate",
+      "model": "flux2-klein-4b",
+      "width": 1024,
+      "height": 1024,
+      "steps": 4,
+      "prompt": "Editorial architectural photograph of a modern two-storey luxury villa with long white horizontal terraces, a warm cedar slat screen, black framed glass, a rectangular turquoise swimming pool and tropical palm landscaping. Sunlit pool-facing facade, whole building, straight verticals, realistic 35mm lens, no text.",
+      "seed": 281092
+    },
+    {
+      "operation": "generate",
+      "model": "flux2-klein-4b",
+      "width": 1024,
+      "height": 1024,
+      "steps": 4,
+      "prompt": "Editorial architectural photograph of a modern two-storey luxury villa with long white horizontal terraces, a warm cedar slat screen, black framed glass, a rectangular turquoise swimming pool and tropical palm landscaping. Sunlit pool-facing facade, whole building, straight verticals, realistic 35mm lens, no text.",
+      "seed": 281093
+    },
+    {
+      "operation": "edit",
+      "source": "32564b8c5ec78454771953d648efc6c7b74b4ed6a2d0c8ca1b7cbb816262f877",
+      "model": "flux2-klein-4b",
+      "width": 1024,
+      "height": 1024,
+      "steps": 4,
+      "prompt": "Move the camera to the left side of this property. Show the left facade in three-quarter perspective. Preserve the two storeys, proportions, glazing, tropical planting and pool.",
+      "seed": 281090
+    },
+    {
+      "operation": "edit",
+      "source": "32564b8c5ec78454771953d648efc6c7b74b4ed6a2d0c8ca1b7cbb816262f877",
+      "model": "flux2-klein-4b",
+      "width": 1024,
+      "height": 1024,
+      "steps": 4,
+      "prompt": "Photograph the right side from the far right corner of the pool. Reveal the right facade. Preserve the two storeys, proportions, glazing, tropical planting and pool.",
+      "seed": 281090
+    },
+    {
+      "operation": "edit",
+      "source": "32564b8c5ec78454771953d648efc6c7b74b4ed6a2d0c8ca1b7cbb816262f877",
+      "model": "flux2-klein-4b",
+      "width": 1024,
+      "height": 1024,
+      "steps": 4,
+      "prompt": "Move to the street side. Show the front entrance and driveway from the approach. Preserve the two storeys, proportions, glazing, tropical planting and pool.",
+      "seed": 281090
+    },
+    {
+      "operation": "edit",
+      "source": "32564b8c5ec78454771953d648efc6c7b74b4ed6a2d0c8ca1b7cbb816262f877",
+      "model": "flux2-klein-4b",
+      "width": 1024,
+      "height": 1024,
+      "steps": 4,
+      "prompt": "Photograph the entire villa from a high oblique drone angle, looking down over the roof and pool. Preserve the two storeys, proportions, glazing, tropical planting and pool.",
+      "seed": 281090
+    },
+    {
+      "operation": "edit",
+      "source": "32564b8c5ec78454771953d648efc6c7b74b4ed6a2d0c8ca1b7cbb816262f877",
+      "model": "flux2-klein-4b",
+      "width": 1024,
+      "height": 1024,
+      "steps": 4,
+      "prompt": "Keep this exact viewpoint. Change to night, with warm interior lights and pool reflections. Preserve the two storeys, proportions, glazing, tropical planting and pool.",
+      "seed": 281090
+    }
+  ],
+  "villas": [
+    {
+      "src": "3a3bc7d0935b7cb8aefe9fd840460d62469b9192de87e4e1e720733ba007cf84",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "7bda8581470aadb31996fb0f3b0868701f3e7202eafa606f3531c92dd4ced4d7",
+      "expected": "7bda8581470aadb31996fb0f3b0868701f3e7202eafa606f3531c92dd4ced4d7"
+    },
+    {
+      "src": "0c6091fad1593a0f2ae6d719bf734c77a27b901d84c5bc1296cefedb5f231a07",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "da0b1552aaec5d448afea92bb0a91f619ec728f533733cfdf9369e7d9a403308",
+      "expected": "da0b1552aaec5d448afea92bb0a91f619ec728f533733cfdf9369e7d9a403308"
+    },
+    {
+      "src": "a9ecdfca6370705ea2170c0f1915627bb5d9d42d974633f6b1d025f47316474b",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "7914b1f686a0b13991b20d71590635a335d1652782ad6cb51f0c3d813b53e328",
+      "expected": "7914b1f686a0b13991b20d71590635a335d1652782ad6cb51f0c3d813b53e328"
+    },
+    {
+      "src": "32564b8c5ec78454771953d648efc6c7b74b4ed6a2d0c8ca1b7cbb816262f877",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "34b46485ad8c55f91b56adb96305b1702654e006dff21bfcc12744d3b989c2b6",
+      "expected": "34b46485ad8c55f91b56adb96305b1702654e006dff21bfcc12744d3b989c2b6"
+    },
+    {
+      "src": "2a6d7393bb7477c6769bc310cb6c887d391c10f4a37c83a5a318c3e64a2a204d",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "eb18f422827c41ac8aaca3eb62712be9f8d1fe99039b3b0ec9aa425b7a5bb461",
+      "expected": "eb18f422827c41ac8aaca3eb62712be9f8d1fe99039b3b0ec9aa425b7a5bb461",
+      "angle": "Night lighting"
+    },
+    {
+      "src": "e8083af7d2d0e180967b1f9c88791b2469b0e7a45d1f6357ad6792ecbe0a6581",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "fb5e65f6e047cf6dfb72339c012f4f84bc73624ecd3180c02b6a0feaf0051ed8",
+      "expected": "fb5e65f6e047cf6dfb72339c012f4f84bc73624ecd3180c02b6a0feaf0051ed8",
+      "angle": "Drone view"
+    },
+    {
+      "src": "7cfb2df2a4174432a5eb3c280133235bc46e18a824682caaa1c63966efa6f810",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "ce0a95231eebe1877042c207be96bcb2db1cb849dbc33cdb38e136f31aab943c",
+      "expected": "ce0a95231eebe1877042c207be96bcb2db1cb849dbc33cdb38e136f31aab943c",
+      "angle": "Street entrance"
+    },
+    {
+      "src": "d0edf17c6f5e5709095fe3f43c988e0c63887af485cf6d7db3f5a10a6a1a4140",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "56423e5492b8e2cc6999d46fa5d3dadf0031faee25d10090cdd384c3aad193e8",
+      "expected": "56423e5492b8e2cc6999d46fa5d3dadf0031faee25d10090cdd384c3aad193e8",
+      "angle": "Right side"
+    },
+    {
+      "src": "66b4ccdc117d4d76f2c5fbcee88373d9972a393426368ae3098d864bc31cb067",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "ed1d5e6a546cd7e4f2bc7408f2ef0aec71400a8e63bf4da2a12283f228238dc0",
+      "expected": "ed1d5e6a546cd7e4f2bc7408f2ef0aec71400a8e63bf4da2a12283f228238dc0",
+      "angle": "Left side"
+    }
+  ],
+  "pixels": [
+    {
+      "src": "f1047c542cb59ef377e30f6038d16ee6fca1905d9e95590d5d14fc25b9e16e5d",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "16b43d5819e8741f3d00abcf50e5af9ade4e53b6168782b527df6dd7ada52272",
+      "expected": "16b43d5819e8741f3d00abcf50e5af9ade4e53b6168782b527df6dd7ada52272",
+      "elapsed_ms": 1063,
+      "name": "wildlife.png"
+    },
+    {
+      "src": "01a56e14378c8583c25e543be0db8287ccd1f575bc515748d2a5050c0438f814",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "00d8b14ba8419719de7d079ad8beca135e913d88924c3e1ef02b1f60da813f3c",
+      "expected": "00d8b14ba8419719de7d079ad8beca135e913d88924c3e1ef02b1f60da813f3c",
+      "elapsed_ms": 1013,
+      "name": "typography.png"
+    },
+    {
+      "src": "69c7ea2402ae95db3d7135a44cb063400f870c6b65fa6ac85bec8b28154afe92",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "36211ad04b700048ed1cb5ed9940521d8a8bde6cc303d50a5b184057660dd1a2",
+      "expected": "36211ad04b700048ed1cb5ed9940521d8a8bde6cc303d50a5b184057660dd1a2",
+      "elapsed_ms": 1017,
+      "name": "portrait.png"
+    },
+    {
+      "src": "ae2e416caa95eaa318c80ec661d9b7bbb827bbdd17414f25890b0cb5a8cde52c",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "7b4211e830aa3c7c7e6de9538b6e4da3987f9f7c55157af4c2dd225f7515382c",
+      "expected": "7b4211e830aa3c7c7e6de9538b6e4da3987f9f7c55157af4c2dd225f7515382c",
+      "elapsed_ms": 1018,
+      "name": "perfume.png"
+    },
+    {
+      "src": "7c689aff935397b7a6ef60a91c6e227de4eaa2b2a1286cf98781824978361294",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "f288292cb05acb04676739210174db69462afadefc711a8ee4176c97866f247c",
+      "expected": "f288292cb05acb04676739210174db69462afadefc711a8ee4176c97866f247c",
+      "elapsed_ms": 995,
+      "name": "packaging.png"
+    },
+    {
+      "src": "24d760906b1d2ef3dc122bec8e4c238165947ea4757442a21cb9a8a51cc31ab0",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "b69a42cf523386dc9d49a3494d5ccf15535b9516796b1c21833ba174b05e862e",
+      "expected": "b69a42cf523386dc9d49a3494d5ccf15535b9516796b1c21833ba174b05e862e",
+      "elapsed_ms": 1011,
+      "name": "night.png"
+    },
+    {
+      "src": "024138915558c2f9f71e8634848cad72a84ebba53ab4310bbd2e50f686f35821",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "0d6d69432cfd95d0c6c97a78ab919ab8484c5ad45aa4b17dd675b97d10303938",
+      "expected": "0d6d69432cfd95d0c6c97a78ab919ab8484c5ad45aa4b17dd675b97d10303938",
+      "elapsed_ms": 1013,
+      "name": "fashion.png"
+    },
+    {
+      "src": "cc6de1469a126d4089a5b4fcaea27b147146fae98910cc7522f8030d83e5440d",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "876778a2aac46128877874859dce2a9b62396b7d1766a2032276b39dbccb19f1",
+      "expected": "876778a2aac46128877874859dce2a9b62396b7d1766a2032276b39dbccb19f1",
+      "elapsed_ms": 1019,
+      "name": "beach.png"
+    },
+    {
+      "src": "9296f020ecb50658be912511bc9543d4e2946ad76b9dba46b67f04b39525aff7",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "8cd424b82b6cb4310a6354b510eed75db6cd1f060796d3abd267f9f46495cad4",
+      "expected": "8cd424b82b6cb4310a6354b510eed75db6cd1f060796d3abd267f9f46495cad4",
+      "elapsed_ms": 1065,
+      "name": "automotive.png"
+    },
+    {
+      "src": "99f2ddcfbd380ce252be80bd79b20c5724120d5b30f6895312b0665f3328c9f6",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "9171530166f3c853f9f14c55a3de00afa6c57dbfc6fe8d9555c7797137be8129",
+      "expected": "9171530166f3c853f9f14c55a3de00afa6c57dbfc6fe8d9555c7797137be8129",
+      "elapsed_ms": 1025,
+      "name": "architecture.png"
+    },
+    {
+      "src": "2c4c43113a474e5a09bc41e0efda9056e9bb3d4c2129a77a699381eb8400e68d",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "327acec5e297303d604c5025f2aca8791a79e3249e8f2b8e44defca37df7215c",
+      "expected": "327acec5e297303d604c5025f2aca8791a79e3249e8f2b8e44defca37df7215c",
+      "elapsed_ms": 2013,
+      "name": "alps.png"
+    },
+    {
+      "src": "2a6d7393bb7477c6769bc310cb6c887d391c10f4a37c83a5a318c3e64a2a204d",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "eb18f422827c41ac8aaca3eb62712be9f8d1fe99039b3b0ec9aa425b7a5bb461",
+      "expected": "eb18f422827c41ac8aaca3eb62712be9f8d1fe99039b3b0ec9aa425b7a5bb461",
+      "elapsed_ms": 1024,
+      "name": "FLUX.2 Klein 4B 9"
+    },
+    {
+      "src": "e8083af7d2d0e180967b1f9c88791b2469b0e7a45d1f6357ad6792ecbe0a6581",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "fb5e65f6e047cf6dfb72339c012f4f84bc73624ecd3180c02b6a0feaf0051ed8",
+      "expected": "fb5e65f6e047cf6dfb72339c012f4f84bc73624ecd3180c02b6a0feaf0051ed8",
+      "elapsed_ms": 1042,
+      "name": "FLUX.2 Klein 4B 8"
+    },
+    {
+      "src": "7cfb2df2a4174432a5eb3c280133235bc46e18a824682caaa1c63966efa6f810",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "ce0a95231eebe1877042c207be96bcb2db1cb849dbc33cdb38e136f31aab943c",
+      "expected": "ce0a95231eebe1877042c207be96bcb2db1cb849dbc33cdb38e136f31aab943c",
+      "elapsed_ms": 1004,
+      "name": "FLUX.2 Klein 4B 7"
+    },
+    {
+      "src": "d0edf17c6f5e5709095fe3f43c988e0c63887af485cf6d7db3f5a10a6a1a4140",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "56423e5492b8e2cc6999d46fa5d3dadf0031faee25d10090cdd384c3aad193e8",
+      "expected": "56423e5492b8e2cc6999d46fa5d3dadf0031faee25d10090cdd384c3aad193e8",
+      "elapsed_ms": 1027,
+      "name": "FLUX.2 Klein 4B 6"
+    },
+    {
+      "src": "66b4ccdc117d4d76f2c5fbcee88373d9972a393426368ae3098d864bc31cb067",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "ed1d5e6a546cd7e4f2bc7408f2ef0aec71400a8e63bf4da2a12283f228238dc0",
+      "expected": "ed1d5e6a546cd7e4f2bc7408f2ef0aec71400a8e63bf4da2a12283f228238dc0",
+      "elapsed_ms": 1007,
+      "name": "FLUX.2 Klein 4B 5"
+    },
+    {
+      "src": "3a3bc7d0935b7cb8aefe9fd840460d62469b9192de87e4e1e720733ba007cf84",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "7bda8581470aadb31996fb0f3b0868701f3e7202eafa606f3531c92dd4ced4d7",
+      "expected": "7bda8581470aadb31996fb0f3b0868701f3e7202eafa606f3531c92dd4ced4d7",
+      "elapsed_ms": 1009,
+      "name": "FLUX.2 Klein 4B 4"
+    },
+    {
+      "src": "0c6091fad1593a0f2ae6d719bf734c77a27b901d84c5bc1296cefedb5f231a07",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "da0b1552aaec5d448afea92bb0a91f619ec728f533733cfdf9369e7d9a403308",
+      "expected": "da0b1552aaec5d448afea92bb0a91f619ec728f533733cfdf9369e7d9a403308",
+      "elapsed_ms": 1023,
+      "name": "FLUX.2 Klein 4B 3"
+    },
+    {
+      "src": "a9ecdfca6370705ea2170c0f1915627bb5d9d42d974633f6b1d025f47316474b",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "7914b1f686a0b13991b20d71590635a335d1652782ad6cb51f0c3d813b53e328",
+      "expected": "7914b1f686a0b13991b20d71590635a335d1652782ad6cb51f0c3d813b53e328",
+      "elapsed_ms": 996,
+      "name": "FLUX.2 Klein 4B 2"
+    },
+    {
+      "src": "32564b8c5ec78454771953d648efc6c7b74b4ed6a2d0c8ca1b7cbb816262f877",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "34b46485ad8c55f91b56adb96305b1702654e006dff21bfcc12744d3b989c2b6",
+      "expected": "34b46485ad8c55f91b56adb96305b1702654e006dff21bfcc12744d3b989c2b6",
+      "elapsed_ms": 1025,
+      "name": "FLUX.2 Klein 4B 1"
+    }
+  ],
+  "persisted": true,
+  "final_state": "TERMINATED",
+  "open_usage_usd": 0,
+  "internal_credit_delta_usd": 0.01960529,
+  "logout": true
+}

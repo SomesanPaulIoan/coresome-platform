@@ -1,20 +1,23 @@
 // Read-only journey on the real QA account. Candidate mode locally supplies only the built
 // browser bundle. No session data or API payloads are exported. No provisioning permitted.
-import {chromium,expect} from "@playwright/test";
+import {chromium,firefox,webkit,expect} from "@playwright/test";
+import {lookup} from "node:dns/promises";
 import {customer,logout} from "./phase24-3-customer.mjs";
 import {readFileSync,mkdirSync,writeFileSync,existsSync} from "node:fs";
 import {join,resolve} from "node:path";
 import assert from "node:assert/strict";
-const [, ,out,mode]=process.argv;
+const [, ,out,mode,engine="chrome"]=process.argv;
 assert(["before","candidate","production"].includes(mode));
+assert(["chrome","firefox","webkit"].includes(engine));
 mkdirSync(out,{mode:0o700});
 const addr=process.env.CORESOME_CHROME_HOST_RESOLVER;
 assert(/^\d{1,3}(\.\d{1,3}){3}$/.test(addr));
-const browser=await chromium.launch({channel:"chrome",args:["--disable-gpu","--host-resolver-rules=MAP coresome.eu "+addr]});
+if(engine!=="chrome")assert.equal((await lookup("coresome.eu",{family:4})).address,addr);
+const browser=engine==="chrome"?await chromium.launch({channel:"chrome",args:["--disable-gpu","--host-resolver-rules=MAP coresome.eu "+addr]}):await ({firefox,webkit})[engine].launch();
 const context=await browser.newContext({viewport:{width:1600,height:1040}});
 const page=await context.newPage();
 const origin="https://coresome.eu", root=resolve("web/dist");
-const report={mode,views:[],specialists:[],audit:[],errors:[],provisionRequests:0};
+const report={mode,engine,version:browser.version(),views:[],specialists:[],audit:[],errors:[],provisionRequests:0};
 const before=mode==="before";
 const body=page.locator(".app-journey .app-page-container");
 const path=n=>join(out,n+".png");
@@ -37,7 +40,7 @@ async function check(where,width,theme){
   });
   report.views.push({where,width,...audit});write();
   if(!before){
-    assert.equal(audit.theme,theme);assert(!audit.overflow);
+    assert.equal(audit.theme,theme);assert(!audit.overflow);assert.deepEqual(audit.clipped,[]);
     if(where==="entry")assert.equal(audit.cols,audit.content<=510?1:audit.content<=1000?2:4);
   }
   if(width===1600||width===390||width===1024||width===320)
@@ -106,6 +109,20 @@ try{
    await expect(page.getByText(/package changed.*refreshed/i)).toBeVisible();
    assert.equal(report.provisionRequests,0);report.requoteGuard=true;
   }
+  if(mode==="production"){
+   // Inject one client-side availability change after live quotes and screenshots.
+   // No scheduler capacity changes and no deployment POST are permitted in this test.
+   let denied=false;
+   await page.route("**/api/v1/public/pricing/quote?*",r=>{
+     denied=true;
+     return r.fulfill({status:409,json:{code:"NO_CAPACITY",message:"This package is no longer available."}});
+   },{times:1});
+   await start.click();
+   await expect(page.locator(".image-terms input")).not.toBeChecked({timeout:40000});
+   await expect(start).toBeDisabled({timeout:40000});
+   assert(denied&&!report.provisionRequests);
+   report.simulatedCapacityConflict=true;
+  }
   for(const href of destinations){
    if(await page.locator(".apps-review>a").count())await page.locator(".apps-review>a").first().click();
    await expect(page.locator(".is-landing")).toBeVisible({timeout:60000});
@@ -117,7 +134,12 @@ try{
    await expect(page.locator(".is-landing")).toBeVisible({timeout:60000});
   }
  }
- assert(!report.errors.length&&!report.provisionRequests);report.success=true;write();
+ assert(!report.errors.length&&!report.provisionRequests);
+ if(!before){
+   assert.equal(report.specialists.length,5);
+   assert(report.audit.every(row=>!row.violations.length));
+ }
+ report.success=true;write();
 } catch(e){
  console.log("Review stopped",e.name,e.stack?.split("\n").filter(l=>l.includes("phase282-journey")).map(l=>l.slice(-10)));
  if(await body.count())await shot(body,"inspection").catch(()=>{});

@@ -1,0 +1,107 @@
+{
+  "gpu": "4090",
+  "rate": 0.35,
+  "launches": 1,
+  "files": [
+    {
+      "name": "original-0.png",
+      "bytes": 2201265,
+      "sha256": "3a3bc7d0935b7cb8aefe9fd840460d62469b9192de87e4e1e720733ba007cf84",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "original-1.png",
+      "bytes": 2050582,
+      "sha256": "0c6091fad1593a0f2ae6d719bf734c77a27b901d84c5bc1296cefedb5f231a07",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "original-2.png",
+      "bytes": 2052652,
+      "sha256": "a9ecdfca6370705ea2170c0f1915627bb5d9d42d974633f6b1d025f47316474b",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "original-3.png",
+      "bytes": 2097250,
+      "sha256": "32564b8c5ec78454771953d648efc6c7b74b4ed6a2d0c8ca1b7cbb816262f877",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  ],
+  "unexpected": [],
+  "operations": [],
+  "production": true,
+  "signed": true,
+  "package": {
+    "vcpus": 8,
+    "ram": 20480,
+    "ssd": 138,
+    "profile": "mc-image281-rig2-4090-1g",
+    "price": 0.35
+  },
+  "decision": 202,
+  "provision_seconds": 84,
+  "models": [
+    "FLUX.2 Klein 4B",
+    "Stable Diffusion XL Base 1.0",
+    "Z-Image Turbo",
+    "FLUX.2 Klein Base"
+  ],
+  "seeds": [
+    281090,
+    281091,
+    281092,
+    281093
+  ],
+  "pixels": [
+    {
+      "src": "3a3bc7d0935b7cb8aefe9fd840460d62469b9192de87e4e1e720733ba007cf84",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "34b46485ad8c55f91b56adb96305b1702654e006dff21bfcc12744d3b989c2b6",
+      "expected": "7bda8581470aadb31996fb0f3b0868701f3e7202eafa606f3531c92dd4ced4d7",
+      "inspector": "FLUX.2 Klein 4B 4"
+    },
+    {
+      "src": "0c6091fad1593a0f2ae6d719bf734c77a27b901d84c5bc1296cefedb5f231a07",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "34b46485ad8c55f91b56adb96305b1702654e006dff21bfcc12744d3b989c2b6",
+      "expected": "da0b1552aaec5d448afea92bb0a91f619ec728f533733cfdf9369e7d9a403308",
+      "inspector": "FLUX.2 Klein 4B 3"
+    },
+    {
+      "src": "a9ecdfca6370705ea2170c0f1915627bb5d9d42d974633f6b1d025f47316474b",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "34b46485ad8c55f91b56adb96305b1702654e006dff21bfcc12744d3b989c2b6",
+      "expected": "7914b1f686a0b13991b20d71590635a335d1652782ad6cb51f0c3d813b53e328",
+      "inspector": "FLUX.2 Klein 4B 2"
+    },
+    {
+      "src": "32564b8c5ec78454771953d648efc6c7b74b4ed6a2d0c8ca1b7cbb816262f877",
+      "width": 1024,
+      "height": 1024,
+      "canvas": "34b46485ad8c55f91b56adb96305b1702654e006dff21bfcc12744d3b989c2b6",
+      "expected": "34b46485ad8c55f91b56adb96305b1702654e006dff21bfcc12744d3b989c2b6",
+      "inspector": "FLUX.2 Klein 4B 1"
+    }
+  ],
+  "reproduced": true,
+  "final_state": "TERMINATED",
+  "open_usage_usd": 0,
+  "internal_credit_delta_usd": 0.00627857,
+  "logout": true
+}

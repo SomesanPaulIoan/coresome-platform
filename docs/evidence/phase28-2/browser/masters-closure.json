@@ -1,0 +1,8 @@
+{
+  "final_state": "TERMINATED",
+  "closed_intervals": 1,
+  "internal_credit_delta_usd": 0.02478982,
+  "open_usage_usd": 0,
+  "all_closed": true,
+  "source": "Authenticated balance, owned deployment list and usage ledger"
+}

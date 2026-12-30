@@ -1,0 +1,277 @@
+{
+  "gpu": "5080",
+  "rate": 0.27,
+  "launches": 1,
+  "files": [
+    {
+      "name": "model-0.png",
+      "bytes": 1861792,
+      "sha256": "ef1368329f8ff19ecc6f895d48ef7ba76b0426add23f746a71122fec538baaff",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "model-1.png",
+      "bytes": 1911105,
+      "sha256": "54890cb5f1bad74a87e416507b0e63da9511844a2306fd8bc406d4abf58c648d",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "model-2.png",
+      "bytes": 1861792,
+      "sha256": "ef1368329f8ff19ecc6f895d48ef7ba76b0426add23f746a71122fec538baaff",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "verified-8192.png",
+      "bytes": 83524734,
+      "sha256": "2b0246a8b7a2668ec8569c8536e95ee61e1785db01f61a7d13b5283547034fb5",
+      "size": [
+        8192,
+        8192
+      ]
+    }
+  ],
+  "unexpected": [],
+  "operations": [
+    {
+      "op": "field",
+      "when": "2026-12-30T20:11:59.527Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T20:11:59.560Z"
+    },
+    {
+      "op": "details",
+      "when": "2026-12-30T20:11:59.660Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T20:11:59.820Z"
+    },
+    {
+      "op": "details",
+      "when": "2026-12-30T20:11:59.857Z"
+    },
+    {
+      "op": "details",
+      "when": "2026-12-30T20:11:59.906Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T20:11:59.932Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T20:12:00.035Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:12:00.100Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:12:19.947Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:12:21.040Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T20:12:21.055Z"
+    },
+    {
+      "op": "details",
+      "when": "2026-12-30T20:12:21.091Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T20:12:21.131Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T20:12:21.439Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:12:21.494Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:12:38.467Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:12:40.464Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T20:12:40.477Z"
+    },
+    {
+      "op": "details",
+      "when": "2026-12-30T20:12:40.524Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T20:12:40.565Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T20:12:40.869Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:12:40.910Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:12:53.885Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:12:55.002Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:12:58.969Z"
+    },
+    {
+      "op": "pick",
+      "when": "2026-12-30T20:12:58.976Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:12:59.050Z"
+    },
+    {
+      "op": "thumb",
+      "when": "2026-12-30T20:13:31.074Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:13:31.141Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:13:31.205Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T20:13:36.493Z"
+    },
+    {
+      "op": "thumb",
+      "when": "2026-12-30T20:13:41.141Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:13:42.303Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:13:42.362Z"
+    },
+    {
+      "op": "field",
+      "when": "2026-12-30T20:13:42.463Z"
+    },
+    {
+      "op": "saved",
+      "when": "2026-12-30T20:13:43.407Z"
+    },
+    {
+      "op": "cycle",
+      "when": "2026-12-30T20:15:33.492Z"
+    },
+    {
+      "op": "click",
+      "when": "2026-12-30T20:15:33.546Z"
+    },
+    {
+      "op": "screen",
+      "when": "2026-12-30T20:15:33.726Z"
+    }
+  ],
+  "production": true,
+  "entryErrors": [],
+  "signed": true,
+  "package": {
+    "vcpus": 8,
+    "ram": 16384,
+    "ssd": 217,
+    "profile": "mc-image281-rig4-5080-1g",
+    "price": 0.27
+  },
+  "decision": 202,
+  "provision_seconds": 87,
+  "models": [
+    "FLUX.2 Klein 4B",
+    "Stable Diffusion XL Base 1.0",
+    "Z-Image Turbo",
+    "FLUX.2 Klein Base"
+  ],
+  "requests": [
+    {
+      "operation": "generate",
+      "model": "flux2-klein-4b",
+      "width": 1024,
+      "height": 1024,
+      "steps": 4,
+      "prompt": "Architectural editorial photograph of a sculptural blue glass cabin glowing in the snowy Alps at twilight, clean lines, falling snow, warm wood.",
+      "seed": 28622
+    },
+    {
+      "operation": "generate",
+      "model": "sdxl-base-1.0",
+      "width": 1024,
+      "height": 1024,
+      "steps": 25,
+      "cfg": 7,
+      "negative": "",
+      "strength": 0.65,
+      "prompt": "Architectural editorial photograph of a sculptural blue glass cabin glowing in the snowy Alps at twilight, clean lines, falling snow, warm wood.",
+      "seed": 28622
+    },
+    {
+      "operation": "generate",
+      "model": "flux2-klein-4b",
+      "width": 1024,
+      "height": 1024,
+      "steps": 4,
+      "prompt": "Architectural editorial photograph of a sculptural blue glass cabin glowing in the snowy Alps at twilight, clean lines, falling snow, warm wood.",
+      "seed": 28622
+    },
+    {
+      "operation": "enhance",
+      "edge": 8192,
+      "restore": false,
+      "intensity": 90,
+      "profile": "preserve",
+      "source": "7594b38a935aded207ec347f0bd351cb44889a03caf38a6619ac80e1b5fd390f"
+    }
+  ],
+  "modelChecks": true,
+  "fullSize": {
+    "width": 8192,
+    "height": 8192,
+    "src": "2b0246a8b7a2668ec8569c8536e95ee61e1785db01f61a7d13b5283547034fb5"
+  },
+  "stop_seconds": 21,
+  "start_seconds": 84,
+  "recovered": true,
+  "final_state": "TERMINATED",
+  "open_usage_usd": 0,
+  "internal_credit_delta_usd": 0.0117048,
+  "logout": true
+}

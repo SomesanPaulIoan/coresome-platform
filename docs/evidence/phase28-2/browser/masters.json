@@ -1,0 +1,21 @@
+{
+  "gpu": "4080 SUPER",
+  "rate": 0.2,
+  "launches": 1,
+  "files": [],
+  "unexpected": [],
+  "operations": [],
+  "production": true,
+  "signed": true,
+  "package": {
+    "vcpus": 10,
+    "ram": 16384,
+    "ssd": 327,
+    "profile": "mc-flux2-klein-rig1-4080-super-1g",
+    "price": 0.2
+  },
+  "decision": 202,
+  "failed_stage": "provision",
+  "reconcile_required": true,
+  "logout": true
+}

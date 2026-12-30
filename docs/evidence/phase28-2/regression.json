@@ -1,0 +1,64 @@
+{
+  "command": "python3 -m unittest discover -s tests",
+  "postgresql": {
+    "isolated": true,
+    "loopback": true,
+    "enabled": true,
+    "pinned_image": "sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325"
+  },
+  "runs": [
+    {
+      "tests": 849,
+      "seconds": 341.952,
+      "output_sha256": "537f27bc688e60edf0b9cdb13e7a0ac9cfc6237ab3f82029890a862f094d80b6",
+      "result": "OK"
+    },
+    {
+      "tests": 849,
+      "seconds": 342.46,
+      "output_sha256": "2682c0ee68fd4ca3f27194e1d59f00b1392c180e84df836996a73eae1df436e6",
+      "result": "OK"
+    }
+  ],
+  "browser_build": {
+    "command": "tsc -b && vite build && vite build --config vite.workspace.config.ts",
+    "result": "OK",
+    "output_sha256": "f23eb5d27ccb027efc558318e2459293c45b47ef041984498b41389f3629c902"
+  },
+  "guides": [
+    "Validated 41 articles, 350 headed sections, 41 search records and 86 sitemap URLs.",
+    "Validated documentation code examples: 62 blocks (bash=45, display-only=5, javascript=2, json=4, python=6)."
+  ],
+  "editor_regression": [
+    {
+      "engine": "chrome",
+      "version": "158.0.8127.107",
+      "audits": {
+        "layers": [],
+        "light": [],
+        "mobile": []
+      },
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "version": "141.0",
+      "audits": {
+        "layers": [],
+        "light": [],
+        "mobile": []
+      },
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "version": "26.0",
+      "audits": {
+        "layers": [],
+        "light": [],
+        "mobile": []
+      },
+      "errors": []
+    }
+  ]
+}

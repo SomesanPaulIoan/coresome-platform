@@ -1,0 +1,137 @@
+{
+  "baseline3/workspace-0.webm": {
+    "size": [
+      1440,
+      950
+    ],
+    "seconds": 36.36,
+    "sampled_seconds": [
+      0.0,
+      10.24,
+      25.6,
+      30.72
+    ],
+    "bytes": 2944206,
+    "codec": "vp8"
+  },
+  "tour2/workspace-0.webm": {
+    "size": [
+      1440,
+      950
+    ],
+    "seconds": 178.4,
+    "sampled_seconds": [
+      10.24,
+      66.56,
+      128.0,
+      163.84
+    ],
+    "bytes": 18254561,
+    "codec": "vp8"
+  },
+  "masters2/workspace-0.webm": {
+    "size": [
+      1440,
+      950
+    ],
+    "seconds": 68.6,
+    "sampled_seconds": [
+      5.12,
+      25.6,
+      46.08,
+      61.44
+    ],
+    "bytes": 6486803,
+    "codec": "vp8"
+  },
+  "retouch/workspace-0.webm": {
+    "size": [
+      1440,
+      950
+    ],
+    "seconds": 149.4,
+    "sampled_seconds": [
+      10.24,
+      56.32,
+      107.52,
+      138.24
+    ],
+    "bytes": 15403671,
+    "codec": "vp8"
+  },
+  "rig3/workspace-0.webm": {
+    "size": [
+      1440,
+      950
+    ],
+    "seconds": 195.6,
+    "sampled_seconds": [
+      15.36,
+      76.8,
+      143.36,
+      179.2
+    ],
+    "bytes": 17121155,
+    "codec": "vp8"
+  },
+  "rig4/workspace-0.webm": {
+    "size": [
+      1440,
+      950
+    ],
+    "seconds": 107.92,
+    "sampled_seconds": [
+      5.12,
+      40.96,
+      76.8,
+      97.28
+    ],
+    "bytes": 9737565,
+    "codec": "vp8"
+  },
+  "rig4/workspace-1.webm": {
+    "size": [
+      1440,
+      950
+    ],
+    "seconds": 4.4,
+    "sampled_seconds": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "bytes": 342917,
+    "codec": "vp8"
+  },
+  "recovery/workspace-0.webm": {
+    "size": [
+      1440,
+      950
+    ],
+    "seconds": 17.52,
+    "sampled_seconds": [
+      0.0,
+      5.12,
+      10.24,
+      15.36
+    ],
+    "bytes": 1755403,
+    "codec": "vp8"
+  },
+  "recovery/workspace-1.webm": {
+    "size": [
+      1440,
+      950
+    ],
+    "seconds": 8.08,
+    "sampled_seconds": [
+      0.0,
+      0.0,
+      5.12,
+      5.12
+    ],
+    "bytes": 933175,
+    "codec": "vp8"
+  }
+}

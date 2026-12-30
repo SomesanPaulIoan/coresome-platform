@@ -38,6 +38,22 @@ try{
    result.audit.push({state:k,violations:a.violations.map(v=>[v.id,v.nodes.slice(0,3).map(n=>n.target)])});
  };
  await check("assets");await shots("library");
+ // Measure the editor's visible, decoded plane separately from test-driver
+ // latency, source re-download, independent decoding and SHA-256 work.
+ await screen.locator(".stage").evaluate(stage=>{
+   let start;
+   window.assetTimes=[];
+   stage.getRootNode().addEventListener("click",event=>{
+     if(event.target.closest(".tile button,.thumb"))start=performance.now();
+   },true);
+   new MutationObserver(()=>{
+     if(start===undefined||stage.getAttribute("aria-busy")!=="false")return;
+     const plane=stage.querySelector(".plane");
+     if(plane.hidden||getComputedStyle(plane).visibility==="hidden")return;
+     window.assetTimes.push(Math.round((performance.now()-start)*10)/10);
+     start=undefined;
+   }).observe(stage,{attributes:true,attributeFilter:["aria-busy"]});
+ });
  for(let i=0;i<20;i++){
    const start=Date.now(),selector=(i%2?".tile button":".thumb")+" >> nth="+i;
    const row=await inspectCanvas(page,selector);
@@ -46,6 +62,8 @@ try{
    result.rows.push({...row,elapsed_ms:Date.now()-start});write();assert.equal(row.canvas,row.expected);
  }
  assert.equal(new Set(result.rows.map(r=>r.canvas)).size,20);
+ result.clickToDecodedPlaneMs=await page.evaluate(()=>window.assetTimes.slice());
+ assert.equal(result.clickToDecodedPlaneMs.length,20);
  await screen.locator(".tile input").nth(2).check();await screen.locator(".tile input").nth(7).check();
  const active=await input("Image name").inputValue();
  await capture("selected.zip","ZIP selected");await capture("all.zip","ZIP all");

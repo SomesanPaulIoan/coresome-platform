@@ -1,0 +1,15 @@
+{
+  "action": "open",
+  "release": "image281-web-3524dc2eaa8a",
+  "protected_unchanged": true,
+  "services": 9,
+  "approved_unchanged": 3,
+  "temporary": 2,
+  "expires": 1798663578,
+  "backup": {
+    "verified_at": "2026-12-30T19:15:30Z",
+    "backup_sha256": "4be338266bfbd256a198c59fa81225d1c864dfacda7afffd60bdc6de30167964",
+    "restore_verified": true,
+    "replica_verified": true
+  }
+}
