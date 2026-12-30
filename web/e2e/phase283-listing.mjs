@@ -12,7 +12,8 @@ assert(["candidate", "live", "replay"].includes(mode));
 assert(["chrome", "firefox", "webkit"].includes(engine));
 const site = "https://coresome.eu", live = mode === "live", candidate = mode === "candidate";
 const origin = live ? site : "https://listing.test";
-const expected = JSON.parse(readFileSync(catalogFile));
+const expected = JSON.parse(readFileSync(catalogFile)).sort((a,b) =>
+  a.hourly_usd-b.hourly_usd || b.included_storage_gib-a.included_storage_gib);
 let rows = structuredClone(expected);
 const families = [...new Set(rows.map(r => r.gpu_model))];
 assert.equal(families.length, 4);
@@ -158,10 +159,13 @@ async function failures() {
   await page.waitForTimeout(850);
   await expect(picker).toHaveValue(a.gpu_model);
   rows[0].available=false;
+  rows[0].included_storage_gib=0;
   await refresh();
   await expect(card.getByRole("status")).toHaveText("At capacity");
   await expect(launch).toHaveCount(0);
+  await expect(card.locator(".is-summary dd").last()).toHaveText("Unavailable");
   rows[0].available=true;
+  rows[0].included_storage_gib=a.included_storage_gib;
   await refresh();
   await expect(launch).toBeVisible();
   rows.shift();

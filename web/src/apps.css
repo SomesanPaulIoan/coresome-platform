@@ -399,6 +399,7 @@
 .is-summary {display:grid;gap:13px;font-size:.85rem;padding-top:5px}
 .is-summary dl {display:grid;grid-template-columns:repeat(4,1fr)}
 .is-summary dl>div+div {border-left:var(--rule);padding-left:clamp(8px,2.1cqw,20px)}
+.is-summary dl>div:last-child {min-width:max-content}
 .is-summary dt {color:var(--text-soft);font-size:.76rem;line-height:1.4;margin-bottom:4px}
 .is-summary dd {font-size:.94rem;font-weight:630;line-height:1.35}
 .is-included,.is-location,.is-retry {font-size:.845rem;line-height:1.55}

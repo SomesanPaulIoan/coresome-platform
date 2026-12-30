@@ -638,13 +638,17 @@ function imageOffers(options: Option[]) {
     if (option.status === "not_qualified" || !model?.configuration_id || !model.image_workspace?.release ||
         model.template_id !== "comfyui-image" || model.gpu_count !== 1 || model.gpu_model !== configuration.hardware.gpu_model) return [];
     return [{ option, configuration, model, bundle: model.image_workspace,
-      available: model.available === true && option.status === "available" }];
+      available: model.available === true && model.included_storage_gib > 0 && option.status === "available" }];
   })).sort((a, b) => a.model.hourly_usd - b.model.hourly_usd ||
     b.model.included_storage_gib - a.model.included_storage_gib || a.model.id.localeCompare(b.model.id));
 }
 
 function preferredOffer(offers: ImageOffer[]) {
   return offers.find(row => row.available) ?? offers[0];
+}
+
+function includedStorage(gib: number) {
+  return gib > 0 ? gib + " GiB" : "Unavailable";
 }
 
 function ImageTools({ bundle }: { bundle?: ImageOffer["bundle"] }) {
@@ -722,7 +726,7 @@ function ImageConfiguration({ offers, refresh, refreshing }: {
       {packages.length > 1 && <label className="is-package">Package
         <select value={picked} onChange={event => setPicked(event.target.value)}>
           {packages.map(({ model: item, available }) => <option key={item.id} value={item.id}>
-            {item.included_vcpus} vCPU · {item.included_storage_gib} GiB SSD
+            {item.included_vcpus} vCPU · {item.included_storage_gib > 0 ? includedStorage(item.included_storage_gib) + " SSD" : "SSD unavailable"}
             {varies("included_memory_gib") && " · " + item.included_memory_gib + " GiB RAM"}
             {varies("location") && " · " + item.location}
             {varies("hourly_usd") && " · " + formatUsd(item.hourly_usd, 4) + "/hr"}
@@ -734,7 +738,7 @@ function ImageConfiguration({ offers, refresh, refreshing }: {
         <dl>{[
           ["VRAM", model.vram_per_gpu_gb + " GiB"], ["vCPUs", spec?.vcpus ?? model.included_vcpus],
           ["RAM", (spec?.memory_gib ?? model.included_memory_gib) + " GiB"],
-          ["SSD", (spec?.storage_gib ?? model.included_storage_gib) + " GiB"],
+          ["SSD", includedStorage(spec?.storage_gib ?? model.included_storage_gib)],
         ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         <p className="is-location"><MapPin size={15}/>{model.location}</p>
         <p className="is-included"><strong>Included AI models</strong>{selected.bundle.models.join(" · ")}</p>
