@@ -51,3 +51,23 @@ def workspace_gib_per_gpu(free_bytes: int, eligible_gpus: int) -> int:
     if eligible_gpus <= 0:
         return 0
     return min(8192, free_bytes // eligible_gpus // GIB)
+
+
+# Ubuntu + CUDA is qualified from two vCPUs. Other environments add their
+# own host / count / image / model-specific lower bound in the quote.
+CPU_FLOOR = 2
+
+
+def cpu_range(free: int, candidates: int, count: int, required: int = 0) -> tuple[int, int, int]:
+    """Total CPU range for a request, leaving each other feasible GPU its floor.
+
+    Return minimum, balanced default and maximum. An inverted interval is
+    infeasible. Compute only with unclaimed devices and uncommitted vCPUs.
+    """
+    slots = min(candidates, max(0, free) // CPU_FLOOR)
+    minimum = max(CPU_FLOOR * count, required)
+    if not 0 < count <= slots:
+        return minimum, 0, 0
+    maximum = min(256, free - (slots - count) * CPU_FLOOR)
+    balanced = max(minimum, min(maximum, (free // slots) * count))
+    return minimum, balanced, maximum

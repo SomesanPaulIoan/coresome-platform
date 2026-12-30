@@ -36,6 +36,11 @@ export function submitQuotedDeployment({
       gpu_model: gpuModel,
       ssh_key_id: sshKey,
       env,
+      ...(quote.resource_limits?.cpu_policy_version === 2 ? {
+        vcpus: quote.configuration.vcpus,
+        expected_vcpus: quote.configuration.vcpus,
+        expected_memory_mb: quote.configuration.memory_mb,
+      } : {}),
       storage_gb: quote.configuration.storage_gib,
       expected_storage_gb: quote.configuration.storage_gib,
       expected_policy_version: quote.policy_version,

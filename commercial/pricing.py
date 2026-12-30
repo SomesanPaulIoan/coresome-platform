@@ -129,6 +129,8 @@ def snapshot_from_pricing_row(
         })
     if dict(policy_row).get("adaptive_cpu_effective_at"):
         snapshot["policy"]["adaptive_cpu_effective_at"] = policy_row["adaptive_cpu_effective_at"]
+    if dict(policy_row).get("cpu_policy_version") == 2:
+        snapshot["policy"].update(cpu_policy_version=2, adaptive_resource_package_supported=True)
     if dict(policy_row).get(SYSTEM_RAM_POLICY_KEY):
         snapshot["policy"][SYSTEM_RAM_POLICY_KEY] = policy_row[SYSTEM_RAM_POLICY_KEY]
     return snapshot
@@ -302,16 +304,21 @@ def standard_resources(
     }
     min_vcpus = gpu_count * int(minimum["vcpus_per_gpu"])
     min_memory_mb = gpu_count * int(minimum["memory_gib_per_gpu"]) * 1024
+    dynamic = snapshot["policy"].get("cpu_policy_version") == 2
     if fixed:
-        min_vcpus = standard_vcpus
+        if not dynamic:
+            min_vcpus = standard_vcpus
         min_memory_mb = standard_memory_mb
     effective_vcpus = standard_vcpus if vcpus is None else int(vcpus)
     effective_memory_mb = (
         standard_memory_mb if memory_mb is None else int(memory_mb)
     )
-    if not (min_vcpus <= effective_vcpus <= standard_vcpus):
+    # Dynamic bounds are rechecked with the current host and selected GPUs
+    # at quote, acceptance and reservation. This is the runtime's hard limit.
+    maximum_vcpus = 256 if dynamic else standard_vcpus
+    if not (min_vcpus <= effective_vcpus <= maximum_vcpus):
         raise ValueError(
-            f"vCPU allocation must be between {min_vcpus} and {standard_vcpus}"
+            f"vCPU allocation must be between {min_vcpus} and {maximum_vcpus}"
         )
     if not (min_memory_mb <= effective_memory_mb <= standard_memory_mb):
         raise ValueError(
@@ -565,6 +572,7 @@ def quote_snapshot(
             "vcpus": resources["vcpus"],
             "memory_mb": resources["memory_mb"],
             "gpu_hour_total_usd": str(gpu_hour),
+            **({"cpu_policy_version": 2} if snapshot["policy"].get("cpu_policy_version") == 2 else {}),
             **(
                 {SYSTEM_RAM_POLICY_KEY: snapshot["policy"][SYSTEM_RAM_POLICY_KEY]}
                 if snapshot["policy"].get(SYSTEM_RAM_POLICY_KEY) else {}

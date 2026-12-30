@@ -17,6 +17,7 @@ from .cache_reservations import (
     approved_cache_manifest, expire_unclaimed_cache_jobs, pending_model_evictions,
     release_finished_cache_jobs,
 )
+from .cpu_pressure import admission_limit
 from .included_resources import GIB, MIN_WORKSPACE_GIB
 from .model_cache import ModelCacheError
 from .common import (
@@ -972,11 +973,13 @@ class Orchestrator:
                 - storage_infrastructure_reserve_bytes,
             )
         )
-        dynamic_cpu_reserve = min(
-            max(0, cpu_threads - 1),
-            reserve_cpu + int(math.ceil(cpu_load_1m)),
-        )
-        usable_vcpus = max(1, cpu_threads - dynamic_cpu_reserve)
+        pressure = payload.get("cpu_pressure")
+        if isinstance(pressure, dict):
+            usable_vcpus = admission_limit(cpu_threads, reserve_cpu, pressure)
+        else:
+            # Older agents have no windowed counters. Retain the previous
+            # conservative limit until the agent upgrade is acknowledged.
+            usable_vcpus = max(1, cpu_threads - reserve_cpu - math.ceil(cpu_load_1m))
         usable_memory_mb = max(
             1024,
             min(
@@ -1005,6 +1008,24 @@ class Orchestrator:
                     raise CoreError("host is not enrolled")
                 thermal_limits = json.loads(host["metadata_json"] or "{}").get("thermal_limits",{})
                 metadata = dict(payload.get("metadata") or {},thermal_limits=thermal_limits)
+                metadata.pop("cpu_pressure", None)
+                metadata.pop("allocation_cpu", None)
+                if isinstance(pressure, dict):
+                    metadata["cpu_pressure"] = pressure
+                    previous = json.loads(host["metadata_json"] or "{}").get("allocation_cpu", {})
+                    history = {}
+                    for item in metrics:
+                        allocation = item.get("allocation_id")
+                        value = item.get("cpu_percent")
+                        if not allocation or not item.get("running") or not isinstance(value, (int, float)):
+                            continue
+                        if not 0 <= value <= cpu_threads * 100:
+                            continue
+                        series = previous.get(allocation, [])
+                        if series and now - series[-1][0] > 30:
+                            series = []
+                        history[allocation] = [x for x in series if now - x[0] <= 90][-90:] + [[now, value/100]]
+                    metadata["allocation_cpu"] = history
                 old_status = host["status"]
                 connection.execute(
                     """

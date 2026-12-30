@@ -38,6 +38,8 @@ from coresome.included_resources import (
     RIG2_SYSTEM_RAM_GIB,
     SYSTEM_RAM_POLICY_KEY,
     VCPUS_PER_GPU,
+    CPU_FLOOR,
+    cpu_range,
     effective_at,
     included_system_ram_gib,
 )
@@ -2706,8 +2708,10 @@ class CommercialService:
                     str(gpu["uuid"]) for gpu in qualified if str(gpu["uuid"]) in eligible
                     and CommercialService._offer_gpu_available(gpu)
                 ] if per_gpu >= MIN_WORKSPACE_GIB else []
+                dynamic = bool(adaptive and storage.get("cpu_policy_version") == 2)
+                floor = CPU_FLOOR if dynamic else cpu_per_gpu
                 maximum = (
-                    min(len(available), free_cpu // cpu_per_gpu, 8192 // per_gpu)
+                    min(len(available), free_cpu // floor, 8192 // per_gpu)
                     if cpu_per_gpu and per_gpu >= MIN_WORKSPACE_GIB else 0
                 )
                 names = {str(gpu["uuid"]): gpu for gpu in qualified}
@@ -2735,6 +2739,10 @@ class CommercialService:
                     "free_storage_bytes": int(storage.get("included_allocatable_bytes") or 0),
                     "included_workspace_gib_per_gpu": per_gpu,
                     "included_vcpus_per_gpu": cpu_per_gpu,
+                    "cpu_policy_version": 2 if dynamic else None,
+                    "cpu_candidates": len(eligible),
+                    "reserved_vcpus": storage.get("reserved_vcpus", 0),
+                    "cpu_pressure": storage.get("cpu_pressure"),
                 }
                 continue
             usable_cpu = max(0, int(host.get("usable_vcpus") or 0))
@@ -3426,7 +3434,7 @@ class CommercialService:
                     else ("RESERVED" if online else "OFFLINE")
                 ),
                 "deployable": bool(online and max_quantity > 0),
-                "available_vcpus": int(host.get("usable_vcpus") or 0),
+                "available_vcpus": int(host_capacity.get("free_cpu") or 0),
                 "available_memory_gb": round(
                     int(host.get("usable_memory_mb") or 0) / 1024, 1
                 ),
@@ -3656,7 +3664,7 @@ class CommercialService:
             ],
             "resources": {
                 "cpu": (
-                    "Up to 8 vCPU per GPU, with the exact allocation shown in the deployment quote"
+                    "CPU is included. Choose an available allocation during GPU Cloud review"
                     if dict(policy_row).get("adaptive_cpu_effective_at") else "8 vCPU per rented GPU"
                 ),
                 "memory": (
@@ -4184,6 +4192,7 @@ class CommercialService:
                                 overview, host_id, count, policy_row,
                                 selected_gpu_uuids=list(selected_uuids),
                                 capacity=capacity_index.get(host_id),
+                                required_vcpus=live_decision.details["min_vcpus"],
                             )
                         except ServiceError as error:
                             if error.status != 409:
@@ -4191,7 +4200,7 @@ class CommercialService:
                             available_now = False
                         else:
                             resources = {
-                                "included_vcpus": count * limits["recommended_vcpus_per_gpu"],
+                                "included_vcpus": limits.get("recommended_vcpus_total", count * limits["recommended_vcpus_per_gpu"]),
                                 "included_memory_gib": limits.get(
                                     "recommended_memory_mb_total",
                                     count * limits["recommended_memory_gib_per_gpu"] * 1024,
@@ -4611,6 +4620,13 @@ class CommercialService:
                 )
             elif compact_workspace(config["host_id"], model["id"], count) and not (grant or {}).get("creator_editor"):
                 continue
+            host_capacity = capacity_index.get(config["host_id"], {})
+            if host_capacity.get("cpu_policy_version") == 2:
+                minimum, target, maximum = cpu_range(host_capacity["free_cpu"], host_capacity["cpu_candidates"],
+                                                      count, structural_decision.details["min_vcpus"])
+                if minimum <= maximum:
+                    quote = quote_snapshot(snapshot, gpu_count=count, storage_gb=storage_gb, vcpus=target)
+                    configuration = quote["configuration"]
             live_decision = self._evaluate_template_decision(
                 connection=None,
                 overview=overview,
@@ -4657,6 +4673,8 @@ class CommercialService:
                     availability_reason = self._studio_hardware_reason(
                         config, host, overview, available_count, cache_ready, live_decision.code,
                     )
+                    if cache_ready and live_decision.code == "RESOURCE_UNAVAILABLE":
+                        availability_reason = live_decision.reason
                     studio["hardware_reason"] = availability_reason
             # Compare only the identical cold, seeded production workload. The
             # legacy row and all outstanding quote snapshots remain untouched.
@@ -5388,6 +5406,12 @@ class CommercialService:
         """Resolve a signed runtime bound only to the exact model configuration."""
         selected = dict(template)
         config = dict(configuration) if configuration is not None else {}
+        # A model may require more than the underlying signed environment.
+        # Never lower the measured runtime floor or mutate a shared catalog rule.
+        if config:
+            rules = [dict(r, min_vcpus=max(int(r["min_vcpus"]), int(config.get("minimum_vcpus") or 0)),
+                          min_memory_mb=max(int(r["min_memory_mb"]), int(config.get("minimum_memory_mb") or 0)))
+                     for r in rules]
         qualification_id = config.get("runtime_qualification_id")
         if not qualification_id:
             return selected, [rule for rule in rules if not rule.get("runtime_image")]
@@ -5432,7 +5456,7 @@ class CommercialService:
     ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         runtime_id = configuration["runtime_qualification_id"] if configuration is not None else None
         if not runtime_id:
-            return dict(template), self._template_rules(connection, template["id"])
+            return self._model_runtime_selection(template, self._template_rules(connection, template["id"]), configuration)
         scope = connection.execute(
             "SELECT * FROM model_runtime_qualifications WHERE configuration_id = ? AND id = ?",
             (configuration["id"], runtime_id),
@@ -5652,6 +5676,8 @@ class CommercialService:
             included = int(capacity.get("included_vcpus_per_gpu") or 0)
             if included:
                 policy = dict(policy) | {"vcpus_per_gpu": included, "min_vcpus_per_gpu": included}
+                if capacity.get("cpu_policy_version") == 2:
+                    policy.update(min_vcpus_per_gpu=CPU_FLOOR, cpu_policy_version=2)
         if dict(policy).get(SYSTEM_RAM_POLICY_KEY):
             policy = dict(policy) | {
                 "fixed_ram_gib_per_gpu": included_system_ram_gib(host_id, model, vram_mb, True)
@@ -5931,20 +5957,22 @@ class CommercialService:
                     limits = self._host_fair_share_limits(
                         overview, host_id, gpu_count, policy_row,
                         selected_gpu_uuids=list(decision.selected_gpu_uuids),
-                        capacity=capacity,
+                        capacity=capacity, required_vcpus=decision.details["min_vcpus"],
                     )
                 except ServiceError as error:
                     return TemplateQualificationDecision(False, error.code, str(error))
                 rule = next(rule for rule in rules if rule["id"] == decision.qualification_id)
-                if (
-                    limits["recommended_vcpus_total"] < int(rule["min_vcpus"])
-                    or limits["recommended_memory_mb_total"] < int(rule["min_memory_mb"])
-                    or limits["included_storage_gb"] * GIB < int(rule["min_storage_bytes"])
-                ):
-                    return TemplateQualificationDecision(
-                        False, "RESOURCE_UNAVAILABLE",
-                        "The included resources are currently insufficient for this environment.",
-                    )
+                checks = (
+                    ("vCPUs", int(rule["min_vcpus"]), limits["recommended_vcpus_total"]),
+                    ("MiB RAM", int(rule["min_memory_mb"]), limits["recommended_memory_mb_total"]),
+                    ("GiB SSD", math.ceil(int(rule["min_storage_bytes"])/GIB), limits["included_storage_gb"]),
+                )
+                for unit, need, have in checks:
+                    if need > have:
+                        return TemplateQualificationDecision(
+                            False, "RESOURCE_UNAVAILABLE", f"This environment requires {need} {unit}. "
+                            f"The host can provide {have} {unit} for this configuration.",
+                        )
             return decision
 
         if not mixed_offer:
@@ -6063,6 +6091,7 @@ class CommercialService:
         *,
         selected_gpu_uuids: list[str] | None = None,
         capacity: dict[str, Any] | None = None,
+        required_vcpus: int = 0,
     ) -> dict[str, int]:
         host = next(
             (
@@ -6103,11 +6132,18 @@ class CommercialService:
             )
             cpu_per_gpu = int(capacity.get("included_vcpus_per_gpu") or VCPUS_PER_GPU)
             cpu = cpu_per_gpu * gpu_count
-            if cpu > capacity["free_cpu"] or memory * 1024 > capacity["free_memory_mb"]:
-                raise ServiceError(
-                    409, "RESOURCE_UNAVAILABLE",
-                    "This location cannot currently provide the included CPU and RAM for that GPU count.",
+            dynamic = capacity.get("cpu_policy_version") == 2
+            minimum = maximum = cpu
+            if dynamic:
+                minimum, cpu, maximum = cpu_range(
+                    capacity["free_cpu"], capacity["cpu_candidates"], gpu_count, required_vcpus
                 )
+            if minimum > maximum or cpu > capacity["free_cpu"]:
+                raise ServiceError(409, "RESOURCE_UNAVAILABLE",
+                    f"This configuration needs {minimum} vCPUs. Only {min(maximum, capacity['free_cpu'])} can be allocated now.")
+            if memory * 1024 > capacity["free_memory_mb"]:
+                raise ServiceError(409, "RESOURCE_UNAVAILABLE",
+                    f"This configuration needs {memory} GiB RAM. Only {capacity['free_memory_mb'] // 1024} GiB is available.")
             if per_gpu * gpu_count > 8192:
                 raise ServiceError(409, "SSD_UNAVAILABLE", "The included workspace exceeds the supported local volume size.")
             limits = {
@@ -6122,6 +6158,11 @@ class CommercialService:
                 limits[f"{level}_memory_gib_per_gpu"] = memory // gpu_count
                 limits[f"{level}_vcpus_total"] = cpu
                 limits[f"{level}_memory_mb_total"] = memory * 1024
+            if dynamic:
+                limits.update(cpu_policy_version=2, minimum_vcpus_total=minimum,
+                              maximum_vcpus_total=maximum, minimum_vcpus_per_gpu=math.ceil(minimum/gpu_count),
+                              maximum_vcpus_per_gpu=maximum//gpu_count,
+                              recommended_vcpus_per_gpu=cpu//gpu_count)
             return limits
         available_slots = len(capacity["available_rentable_gpu_uuids"])
         if available_slots < gpu_count:
@@ -6359,9 +6400,10 @@ class CommercialService:
             gpu_count,
             policy_row,
             selected_gpu_uuids=eligible,
+            required_vcpus=decision.details["min_vcpus"],
         )
         included_storage = limits["included_storage_gb"]
-        sample_vcpus = limits["recommended_vcpus_per_gpu"] * gpu_count
+        sample_vcpus = limits.get("recommended_vcpus_total", limits["recommended_vcpus_per_gpu"] * gpu_count)
         sample_memory_mb = (
             limits.get("recommended_memory_mb_total", limits["recommended_memory_gib_per_gpu"] * gpu_count * 1024)
         )
@@ -6388,9 +6430,10 @@ class CommercialService:
             gpu_count,
             policy_row,
             selected_gpu_uuids=eligible,
+            required_vcpus=decision.details["min_vcpus"],
         )
         included_storage = limits["included_storage_gb"]
-        sample_vcpus = limits["recommended_vcpus_per_gpu"] * gpu_count
+        sample_vcpus = limits.get("recommended_vcpus_total", limits["recommended_vcpus_per_gpu"] * gpu_count)
         sample_memory_mb = (
             limits.get("recommended_memory_mb_total", limits["recommended_memory_gib_per_gpu"] * gpu_count * 1024)
         )
@@ -6628,11 +6671,12 @@ class CommercialService:
             gpu_count,
             policy_row,
             selected_gpu_uuids=selected_for_limits,
+            required_vcpus=decision.details["min_vcpus"],
         )
         if dict(policy_row).get("included_resources_effective_at"):
             storage_gb = limits["included_storage_gb"]
         effective_vcpus = (
-            gpu_count * limits["recommended_vcpus_per_gpu"]
+            limits.get("recommended_vcpus_total", gpu_count * limits["recommended_vcpus_per_gpu"])
             if vcpus is None
             else int(vcpus)
         )
@@ -6688,10 +6732,11 @@ class CommercialService:
             gpu_count,
             policy_row,
             selected_gpu_uuids=selected_gpu_uuids,
+            required_vcpus=decision.details["min_vcpus"],
         )
         if vcpus is None:
             effective_vcpus = (
-                gpu_count * limits["recommended_vcpus_per_gpu"]
+                limits.get("recommended_vcpus_total", gpu_count * limits["recommended_vcpus_per_gpu"])
             )
         if memory_mb is None:
             effective_memory_mb = (
@@ -11752,7 +11797,19 @@ class CommercialService:
             )
             if dict(policy_row).get("included_resources_effective_at"):
                 storage_gb = limits["included_storage_gb"]
-                requested_vcpus = None
+                if limits.get("cpu_policy_version") != 2:
+                    requested_vcpus = None
+                elif requested_vcpus is None:
+                    # Older clients omit the optional selection. Derive the
+                    # same model-aware default as the signed quote.
+                    scoped = self._evaluate_template_decision(
+                        connection=None, overview=overview, offer=offer, template=template,
+                        rules=template_rules, gpu_count=gpu_count, policy_row=policy_row,
+                        preferred_gpu_uuids=preferred_gpu_uuids, required_gpu_model=required_gpu_model,
+                    )
+                    if not scoped.qualified:
+                        self._raise_unqualified_template(scoped)
+                    requested_vcpus = max(limits["recommended_vcpus_total"], scoped.details["min_vcpus"])
                 requested_memory_mb = None
             effective_vcpus = (
                 gpu_count * limits["recommended_vcpus_per_gpu"]
@@ -12256,6 +12313,10 @@ class CommercialService:
                     accepted_memory_mb = (
                         current_limits.get("recommended_memory_mb_total", current_limits["recommended_memory_gib_per_gpu"] * gpu_count * 1024)
                     )
+                if current_limits.get("cpu_policy_version") == 2 and not (
+                    current_limits["minimum_vcpus_total"] <= accepted_vcpus <= current_limits["maximum_vcpus_total"]
+                ):
+                    raise ServiceError(409, "RESOURCE_LIMIT_CHANGED", "CPU capacity changed. Refresh your quote.")
                 accepted_snapshot = current_snapshot
                 accepted_snapshot["snapshot_at"] = now
                 accepted_resources = standard_resources(
@@ -14347,6 +14408,50 @@ class CommercialService:
             connection.close()
         return result
 
+    @staticmethod
+    def _cpu_operations(overview, host_id, capacity):
+        host = next(h for h in overview["hosts"] if h["host_id"] == host_id)
+        gpus = [g for g in overview["gpus"] if g["host_id"] == host_id]
+        free = capacity["free_cpu"]
+        slots = capacity["remaining_slots"]
+        pressure = capacity.get("cpu_pressure") or {}
+        reasons = []
+        if host.get("status") != "ONLINE" or not host.get("scheduling_enabled", True):
+            reasons.append("Host offline or scheduling paused")
+        if pressure.get("state") == "pressure":
+            reasons.append("Sustained resource pressure or recovery hold")
+        elif pressure.get("state") in ("warming", "unavailable"):
+            reasons.append("Waiting for CPU telemetry")
+        unclaimed = [g for g in gpus if CommercialService._offer_gpu_available(g)]
+        candidates = capacity.get("cpu_candidates", len(unclaimed))
+        if free < len(unclaimed) * CPU_FLOOR:
+            reasons.append(f"CPU capacity limits new rentals to {free // CPU_FLOOR} GPUs")
+        if any((g.get("thermal") or {}).get("admission_blocked") for g in gpus):
+            reasons.append("Thermal protection")
+        if len(unclaimed) > slots:
+            if capacity.get("free_storage_bytes", 0) < MIN_WORKSPACE_GIB * GIB * len(unclaimed):
+                reasons.append("SSD reserve")
+            ram = sum(included_system_ram_gib(host_id, g["model"], int(g["vram_mb"]),
+                       bool((host.get("storage") or {}).get(SYSTEM_RAM_POLICY_KEY))) for g in unclaimed)
+            if ram * 1024 > capacity["free_memory_mb"]:
+                reasons.append("System RAM")
+            if not reasons:
+                reasons.append("GPU admission checks or workspace limits")
+        return {
+            "installed": len(gpus),
+            "healthy": sum(g.get("health_status") in ("ok","warning") for g in gpus),
+            "qualified": sum(bool(g.get("commercial_qualified")) for g in gpus),
+            "rented": sum(g.get("state") == "RENTED" for g in gpus),
+            "threads": host.get("cpu_threads"), "reserved_cpu": capacity.get("reserved_vcpus"),
+            "allocatable_cpu": free, "pressure": pressure, "restrictions": reasons,
+            "configurations": [
+                {"count": n, "minimum": bounds[0], "balanced": bounds[1], "maximum": bounds[2]}
+                for n in range(1, slots+1)
+                for bounds in [cpu_range(free, candidates, n)]
+                if capacity.get("cpu_policy_version") == 2 and bounds[0] <= bounds[2]
+            ],
+        }
+
     def _admin_overview_data(self) -> dict[str, Any]:
         overview = self._overview()
         try:
@@ -14762,6 +14867,8 @@ class CommercialService:
                 "standard_capacity": [
                     {
                         "host_id": host_id,
+                        **({"cpu": self._cpu_operations(overview, host_id, values)}
+                           if values.get("cpu_policy_version") == 2 else {}),
                         "hardware_qualified_count": values[
                             "hardware_qualified_count"
                         ],

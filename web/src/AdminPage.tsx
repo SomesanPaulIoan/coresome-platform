@@ -387,7 +387,7 @@ export function AdminPage({ user }: { user: User }) {
               <Stat
                 label="Available GPUs"
                 value={data.infrastructure.standard_package.currently_available_gpus}
-                detail={`${data.infrastructure.standard_package.rentable_gpus} standard-package rentable · ${data.infrastructure.standard_package.capacity_shortfall} capacity shortfall`}
+                detail={`${data.infrastructure.standard_package.rentable_gpus} commercially available · ${data.infrastructure.standard_package.capacity_shortfall} capacity shortfall`}
                 icon={<Cpu size={17} />}
               />
               <Stat
@@ -483,7 +483,7 @@ export function AdminPage({ user }: { user: User }) {
                         <td>{location.hosts_online} / {location.hosts_total} online</td>
                         <td>
                           {location.gpus_installed} installed · {location.hardware_qualified_gpus} qualified
-                          <small>{location.standard_package_rentable_gpus} standard-package rentable</small>
+                          <small>{location.standard_package_rentable_gpus} commercially available</small>
                         </td>
                         <td>
                           {location.currently_available_gpus}
@@ -625,43 +625,42 @@ export function AdminPage({ user }: { user: User }) {
             <Card className="table-card wide-card">
               <div className="card-heading">
                 <div>
-                  <h2>Standard package capacity audit</h2>
-                  <p>
-                    Rentable capacity is reduced whenever a host cannot
-                    guarantee its advertised standard package for every
-                    qualified GPU concurrently.
-                  </p>
+                  <h2>Host capacity</h2>
+                  <p>Available GPUs can run a qualified workload now. Expand a host for CPU choices and pressure readings.</p>
                 </div>
               </div>
               <div className="responsive-table" tabIndex={0}>
                 <table>
                   <thead>
                     <tr>
-                      <th>Host</th>
-                      <th>Hardware-qualified</th>
-                      <th>Standard-package rentable</th>
-                      <th>Reduced capacity</th>
+                      <th>Host</th><th>GPUs</th><th>Commercial availability</th>
+                      <th>CPU capacity</th><th>CPU usage</th><th>Admission</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {data.infrastructure.standard_capacity.map((capacity) => (
-                      <tr key={capacity.host_id}>
-                        <td><strong>{capacity.host_id}</strong></td>
-                        <td>{capacity.hardware_qualified_count}</td>
-                        <td>{capacity.guaranteed_capacity}</td>
-                        <td>
-                          <Badge
-                            tone={
-                              capacity.capacity_shortfall > 0
-                                ? "amber"
-                                : "green"
-                            }
-                          >
-                            {capacity.capacity_shortfall > 0
-                              ? `${capacity.capacity_shortfall} GPU${capacity.capacity_shortfall > 1 ? "s" : ""} unadvertised`
-                              : "Fully guaranteed"}
-                          </Badge>
-                        </td>
+                    {data.infrastructure.standard_capacity.map(({host_id, cpu, guaranteed_capacity}) => (
+                      <tr key={host_id}>
+                        <td><strong>{host_id}</strong></td>
+                        {cpu ? <>
+                          <td>{cpu.installed} installed<small>{cpu.healthy} healthy · {cpu.qualified} qualified</small></td>
+                          <td>{guaranteed_capacity} available · {cpu.rented} rented
+                            {cpu.configurations.length > 0 && <details>
+                              <summary>CPU choices</summary>
+                              {cpu.configurations.map(c => <small key={c.count}>
+                                {c.count} GPU · {c.minimum}–{c.maximum} vCPUs · {c.balanced} balanced
+                              </small>)}
+                            </details>}
+                          </td>
+                          <td>{cpu.threads} threads<small>{cpu.reserved_cpu ?? "—"} reserved · {cpu.allocatable_cpu} allocatable</small></td>
+                          <td>{cpu.pressure.utilization == null ? "Awaiting sample" : <details>
+                            <summary>{cpu.pressure.utilization}% busy</summary>
+                            <small>I/O wait {cpu.pressure.iowait}% · CPU stalls {cpu.pressure.cpu_some}%</small>
+                            <small>Full stalls · I/O {cpu.pressure.io_full}% · RAM {cpu.pressure.memory_full}%</small>
+                          </details>}</td>
+                          <td>{cpu.restrictions.length ? cpu.restrictions.join(" · ") :
+                            <Badge tone={guaranteed_capacity ? "green" : "neutral"}>{guaranteed_capacity ?
+                              (cpu.configurations[0]?.balanced < 8 ? "Flexible CPU" : "Available") : "No free GPUs"}</Badge>}</td>
+                        </> : <td colSpan={5}>Waiting for host measurements</td>}
                       </tr>
                     ))}
                   </tbody>
@@ -1357,7 +1356,7 @@ function StandardPolicyEditor({
   }
 
   if (policy.included_resources_effective_at) {
-    return <Card><h2>Included resources</h2><p>Each GPU includes up to 8 vCPU according to host capacity and system RAM specified in the deployment quote. The RTX 4090 host includes 20 GiB system RAM per GPU. SSD capacity is calculated per host after the mandatory filesystem reserve. New workspaces accrue no separate storage charges.</p></Card>;
+    return <Card><h2>Included resources</h2><p>Each GPU includes a host-specific CPU allocation and system RAM specified in the deployment quote. The RTX 4090 host includes 20 GiB system RAM per GPU. SSD capacity is calculated per host after the mandatory filesystem reserve. New workspaces accrue no separate storage charges.</p></Card>;
   }
 
   return (

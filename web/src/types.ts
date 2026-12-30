@@ -86,6 +86,12 @@ export type PricingComponent = {
 };
 
 export type PricingQuote = {
+  resource_limits?: {
+    cpu_policy_version?: number;
+    minimum_vcpus_total: number;
+    maximum_vcpus_total: number;
+    recommended_vcpus_total: number;
+  };
   gpu_model?: string | null;
   quote_id: string;
   quote_signature?: string;
@@ -1374,6 +1380,13 @@ export type AdminOverview = {
     };
     standard_capacity: Array<{
       host_id: string;
+      cpu?: {
+        installed: number; healthy: number; qualified: number; rented: number;
+        threads: number; reserved_cpu: number; allocatable_cpu: number;
+        restrictions: string[];
+        pressure: { utilization?: number; cpu_some?: number; io_full?: number; iowait?: number; memory_full?: number };
+        configurations: { count: number; minimum: number; balanced: number; maximum: number }[];
+      };
       hardware_qualified_count: number;
       guaranteed_capacity: number;
       capacity_shortfall: number;

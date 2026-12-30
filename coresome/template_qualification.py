@@ -92,6 +92,9 @@ class TemplateQualificationDecision:
             "validated_at": self.details.get("validated_at"),
             "updated_at": self.details.get("updated_at"),
         }
+        for key in ("min_vcpus", "min_memory_mb", "min_storage_bytes"):
+            if key in self.details:
+                contract[key] = self.details[key]
         if self.details.get("cache_revisions"):
             contract["cache_revisions"] = self.details["cache_revisions"]
         return contract
@@ -527,6 +530,9 @@ def evaluate_template_qualification(
 
         details = {
             "qualification_id": rule["id"],
+            "min_vcpus": min_vcpus,
+            "min_memory_mb": min_memory_mb,
+            "min_storage_bytes": min_storage_bytes,
             "qualification_state": rule["qualification_state"],
             "host_id": host["host_id"],
             "gpu_model": model,

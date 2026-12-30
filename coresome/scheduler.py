@@ -26,6 +26,8 @@ from .included_resources import (
     MIN_WORKSPACE_GIB,
     SYSTEM_RAM_POLICY_KEY,
     VCPUS_PER_GPU,
+    CPU_FLOOR,
+    cpu_range,
     allocatable_storage_bytes,
     effective_at,
     filesystem_reserve,
@@ -1307,6 +1309,16 @@ class Scheduler:
             cpu_per_gpu = VCPUS_PER_GPU
             if request.get("adaptive_cpu_effective_at"):
                 host = self._host_row(connection, placement.host_id)
+                budget = self.included_storage_budget(connection, host)
+                if budget.get("cpu_policy_version"):
+                    minimum, _, maximum = cpu_range(
+                        budget["free_vcpus"], len(budget["included_eligible_gpu_uuids"]), gpu_count
+                    )
+                    if not minimum <= request["vcpus"] <= maximum:
+                        raise NoCapacityError("The host CPU range changed. Refresh your quote.")
+                    if request["memory_mb"] != fixed_ram:
+                        raise SchedulingError("Included RAM must match the selected GPUs")
+                    return
                 cpu_per_gpu, _, _ = self._adaptive_cpu_capacity(connection, host, 0)
             if request["vcpus"] != cpu_per_gpu * gpu_count or request["memory_mb"] != fixed_ram:
                 raise SchedulingError("Included CPU and RAM must match the host package for the selected GPUs")
@@ -1369,10 +1381,25 @@ class Scheduler:
         reserve = max(0, int(self.config.get("host_vcpu_reserve", 4))) + 1
         sustainable = max(0, int(host["cpu_threads"] or 0) - reserve)
         per_gpu = min(VCPUS_PER_GPU, sustainable // gpu_count) if gpu_count else 0
-        # The heartbeat still limits admission under current pressure. Subtract
-        # commitments from the static budget only. Host load already includes
-        # running customer work on the dynamic side of this comparison.
-        free = max(0, min(sustainable - used_cpu, int(host["usable_vcpus"] or 0)))
+        live = int(host["usable_vcpus"] or 0)
+        metadata = json.loads(host["metadata_json"] or "{}")
+        if "cpu_pressure" in metadata:
+            # Charge new reservations immediately, including requests committed
+            # since the last heartbeat. Discount only sustained CPU time already
+            # counted in host utilization for the same still-running allocation.
+            covered = 0
+            samples = metadata.get("allocation_cpu") or {}
+            if used_cpu and samples:
+                for row in connection.execute(
+                    "SELECT allocation_id, vcpus FROM instances WHERE host_id=? AND status='READY'",
+                    (host["host_id"],),
+                ).fetchall():
+                    history = samples.get(row["allocation_id"], [])
+                    if history and history[-1][0] - history[0][0] >= 60:
+                        covered += min(int(row["vcpus"]), int(min(x[1] for x in history)))
+            free = max(0, min(sustainable, live + covered) - used_cpu) if live else 0
+        else:
+            free = max(0, min(sustainable - used_cpu, live))
         return per_gpu, sustainable, free
 
     def included_storage_budget(
@@ -1418,16 +1445,23 @@ class Scheduler:
             per_gpu_cpu, sustainable_cpu, free_cpu = self._adaptive_cpu_capacity(
                 connection, host, used_cpu
             )
+        pressure = json.loads(host["metadata_json"] or "{}").get("cpu_pressure") if adaptive else None
+        dynamic = isinstance(pressure, dict)
         eligible = [
             row for row in self._available_gpu_rows(
                 connection, {"preferred_host": host["host_id"]}, utc_now()
             )
-            if 0 < per_gpu_cpu <= free_cpu
+            if 0 < (CPU_FLOOR if dynamic else per_gpu_cpu) <= free_cpu
             and free_memory >= 1024 * included_system_ram_gib(
                 host["host_id"], row["model"], int(row["vram_mb"]), bool(ram_policy)
             )
         ] if fresh else []
+        if dynamic:
+            _, per_gpu_cpu, _ = cpu_range(free_cpu, len(eligible), 1)
         return {
+            "cpu_policy_version": 2 if dynamic else None,
+            "cpu_pressure": pressure,
+            "reserved_vcpus": used_cpu,
             "included_resources_effective_at": activated,
             "adaptive_cpu_effective_at": adaptive,
             SYSTEM_RAM_POLICY_KEY: ram_policy,
@@ -1454,6 +1488,9 @@ class Scheduler:
         contract = request.get("template_qualification") or {}
         if not contract:
             return
+        for field in ("vcpus", "memory_mb", "storage_bytes"):
+            if int(request[field]) < int(contract.get("min_" + field) or 0):
+                raise SchedulingError(f"Allocation is below the qualified {field} minimum")
         if int(contract.get("gpu_count") or 0) != len(placement.gpu_uuids):
             raise SchedulingError(
                 "template qualification GPU count does not match placement"

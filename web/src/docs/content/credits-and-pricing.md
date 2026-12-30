@@ -8,7 +8,7 @@ The table below is read when the page loads from the public pricing endpoint. It
 
 :::pricing-table
 
-New included-resources quotes include up to 8 vCPU per GPU, system RAM and encrypted local SSD. The current RTX 4090 location includes 20 GiB system RAM per GPU alongside its 24 GB of VRAM. Other offers include system RAM equal to nominal GPU VRAM. The quote gives the actual capacity for the selected hardware. Compute is the only ongoing charge while READY.
+GPU Cloud includes CPU, system RAM and encrypted local SSD in the GPU rate. Choose a total vCPU allocation from the live range at review or keep the balanced default. The current RTX 4090 location includes 20 GiB system RAM per GPU alongside its 24 GB of VRAM. Other offers include system RAM equal to nominal GPU VRAM. The quote gives the actual capacity for the selected hardware. Compute is the only ongoing charge while READY.
 
 ## How the wallet is calculated
 

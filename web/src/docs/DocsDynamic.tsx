@@ -167,7 +167,7 @@ function PricingTable() {
               <tr key={model.model}>
                 <td><strong>{model.model.replace("NVIDIA GeForce ", "")}</strong></td>
                 <td>{formatUsd(model.gpu_hour_usd)} / hour</td>
-                <td>{pricing.data?.adaptive_cpu_effective_at ? "Up to 8 vCPU" : `${model.standard_package.vcpus_per_gpu} vCPU`}</td>
+                <td>{pricing.data?.adaptive_cpu_effective_at ? "Host-dependent" : `${model.standard_package.vcpus_per_gpu} vCPU`}</td>
                 <td>{model.included_system_ram_gib_per_gpu
                   ? `${model.included_system_ram_gib_per_gpu} GiB`
                   : `${model.standard_package.ram_ratio_to_nominal_vram} × nominal VRAM`}</td>

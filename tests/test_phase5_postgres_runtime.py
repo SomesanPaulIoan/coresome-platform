@@ -1013,7 +1013,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
             "host_disk_reserve_gb": 0,
             "heartbeat_timeout_s": 120,
         })
-        def enroll(host: str, prefix: int, vram_mb: int, count: int, ram_mb: int, model="Test GPU") -> list[str]:
+        def enroll(host: str, prefix: int, vram_mb: int, count: int, ram_mb: int, model="Test GPU", **metrics) -> list[str]:
             token, _ = control.create_enrollment_token(host, host, "local test")
             control.complete_enrollment(
                 host_id=host, token=token, cert_fingerprint=str(prefix) * 64, cert_pem="test",
@@ -1021,7 +1021,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
             uuids = [f"GPU-{prefix + 10 * index:08x}-0000-0000-0000-000000000000" for index in range(count)]
             control.heartbeat(host, {
                 "cpu_threads": 48, "cpu_load_1m": 0.1, "memory_total_mb": ram_mb,
-                "disk_total_gb": 2000, "disk_free_gb": 2000,
+                "disk_total_gb": 2000, "disk_free_gb": 2000, **metrics,
                 "gpus": [
                     {"uuid": gpu, "pci_bus_id": f"0000:{index + 1:02x}:00.0",
                      "model": model, "vram_mb": vram_mb, "health": {"status": "ok"},
@@ -1080,6 +1080,28 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         self.assertEqual(sum(row["vcpus"] for row in independent), 42)
         self.assertEqual({row["gpus"][0]["gpu_uuid"] for row in independent}, set(separate))
         self.assertTrue(all(row["memory_mb"] == 16384 for row in independent))
+
+        # Four devices, seventeen genuinely free CPUs, and a misleading load
+        # average. The two large quotes race for the same uncommitted surplus.
+        pressure = dict(state="ready", utilization=41, iowait=0, cpu_some=0, io_full=0, memory_full=0)
+        dynamic = enroll("dynamic", 5, 16303, 4, 128762, cpu_threads=36,
+                         cpu_load_1m=55, cpu_pressure=pressure)
+        def budget():
+            return next(h["storage"] for h in control.overview()["hosts"] if h["host_id"] == "dynamic")
+        self.assertEqual((budget()["free_vcpus"], budget()["included_vcpus_per_gpu"]), (17,4))
+        def attempt(device):
+            try:
+                return control.scheduler.create_instance(request("dynamic", [device], 11, 16384, 400))
+            except NoCapacityError:
+                return None
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+            winners = [x for x in executor.map(attempt,dynamic[:2]) if x]
+        self.assertEqual(len(winners), 1)
+        self.assertEqual((budget()["reserved_vcpus"],budget()["free_vcpus"]), (11,6))
+        for device in budget()["included_eligible_gpu_uuids"]:
+            control.scheduler.create_instance(request("dynamic", [device], 2, 16384, 400))
+        self.assertEqual((budget()["reserved_vcpus"],budget()["free_vcpus"]), (17,0))
+        self.assertFalse(budget()["included_eligible_gpu_uuids"])
 
         rig2 = enroll("rig2", 4, 24564, 5, 128658, RIG2_GPU_MODEL)
         old_request = request("rig2", rig2, 40, 122880, 1600)

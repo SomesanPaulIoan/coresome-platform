@@ -228,7 +228,7 @@ export function GpuCloudPage() {
           }
         />
         <Notice tone="info" title="Included with compute">
-          Each rented GPU includes up to 8 vCPU, system RAM and encrypted local SSD.
+          Each GPU includes vCPUs, system RAM and encrypted local SSD. Choose your CPU allocation at review.
           Your deployment quote shows the exact allocation. GPU memory remains separate on each device.
         </Notice>
         <button
@@ -388,7 +388,7 @@ export function GpuCloudPage() {
         )}
         <p className="rate">
           Availability reflects qualification, active reservations, and the
-          host capacity needed to guarantee every standard package. Each GPU
+          CPU, memory and storage available on each host. Each GPU
           has separate VRAM and compatible multi-GPU software is required. The
           scheduler validates inventory again at deployment.
         </p>
@@ -768,16 +768,13 @@ export function StatusPage() {
             {status.data.fleet.standard_package_capacity_shortfall > 0 && (
               <Notice
                 tone="warning"
-                title="Standard-package capacity reservation"
+                title="Current host capacity"
               >
                 {status.data.fleet.hardware_qualified_gpus} GPUs are
                 hardware-qualified, while{" "}
-                {status.data.fleet.standard_package_rentable_gpus} concurrent
-                standard GPU packages can currently be guaranteed after
-                infrastructure reserves.{" "}
+                {status.data.fleet.standard_package_rentable_gpus} can be rented concurrently with the current host resources.{" "}
                 {status.data.fleet.standard_package_capacity_shortfall} GPUs
-                remain unadvertised until host CPU or memory capacity is
-                expanded.
+                are temporarily limited by host capacity.
               </Notice>
             )}
             <div className="status-grid">
@@ -807,7 +804,7 @@ export function StatusPage() {
                   <strong>
                     {status.data.fleet.standard_package_rentable_gpus}
                   </strong>
-                  <span>standard-package rentable</span>
+                  <span>commercially rentable</span>
                 </div>
                 <div>
                   <strong>{status.data.fleet.currently_available_gpus}</strong>

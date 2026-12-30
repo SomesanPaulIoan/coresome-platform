@@ -35,7 +35,7 @@ Promotional credit appears separately when it has been granted through an eligib
 
 Open **GPU Cloud** and choose a live offer with enough capacity for the number of GPUs you need. All requested GPUs must be on the same physical host.
 
-For the first exercise, select one GPU and an Ubuntu/CUDA or PyTorch environment. The included-resources policy assigns up to 8 vCPU per GPU according to host capacity, system RAM and encrypted local SSD. Review the exact CPU, system RAM and SSD allocation for your configuration.
+For the first exercise, select one GPU and an Ubuntu/CUDA or PyTorch environment. Keep the balanced CPU allocation or choose a different total at review. Available choices depend on host capacity and the selected workload. Review the exact CPU, system RAM and SSD allocation for your configuration.
 
 Read the compatibility notice. The scheduler accepts a request only when the exact host, GPU family, GPU count, topology and image qualification match. On RTX 5080 hosts, qualified PyTorch, JupyterLab and vLLM configurations require same-NUMA placement.
 

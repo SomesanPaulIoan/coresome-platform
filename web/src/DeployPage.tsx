@@ -134,12 +134,16 @@ export function DeployPage({ user }: { user: User }) {
     ? `model:${modelPreference.model}` : query.get("template") ?? query.get("app");
   const availableRequestedEnvironment = environments.find((item) => item.id === requestedEnvironment && item.available)?.id;
   const automaticName = useAutomaticInstanceName(chosen?.template ?? "", step === 3 && Boolean(chosen?.available));
+  const [cpuChoice, setCpuChoice] = useState<{ scope: string; total: number }>();
+  const cpuScope = JSON.stringify([offerId, count, environmentId, chosen?.configuration]);
+  const cpu = cpuChoice?.scope === cpuScope ? cpuChoice.total : undefined;
   const quoteQuery = new URLSearchParams({
     offer_id: offerId,
     template_id: chosen?.template ?? "",
     gpu_count: String(count),
     storage_gb: String((offer?.standard_package.included_storage_gib_per_gpu ?? 0) * count),
   });
+  if (cpu !== undefined) quoteQuery.set("vcpus", String(cpu));
   if (chosen?.configuration) quoteQuery.set("model_configuration_id", chosen.configuration);
   const quote = useApi<PricingQuote>(
     step === 3 && chosen?.available && countAvailable ? `/api/v1/public/pricing/quote?${quoteQuery}` : null,
@@ -147,7 +151,9 @@ export function DeployPage({ user }: { user: User }) {
   const currentQuote = quote.data?.offer_id === offerId &&
     quote.data?.template_id === chosen?.template &&
     (quote.data?.model_configuration_id || "") === (chosen?.configuration || "") &&
+    (cpu === undefined || quote.data?.configuration.vcpus === cpu) &&
     quote.data?.configuration.gpu_count === count ? quote.data : null;
+  const cpuRange = currentQuote?.resource_limits;
 
   useEffect(() => {
     if (offer || !offers.data) return;
@@ -360,6 +366,17 @@ export function DeployPage({ user }: { user: User }) {
                   onChange={(event) => automaticName.setName(event.target.value)} />
               </Field>
               {automaticName.error && <Button variant="secondary" size="sm" onClick={automaticName.retry}>Retry name suggestion</Button>}
+              {cpuRange?.cpu_policy_version === 2 && cpuRange.maximum_vcpus_total > cpuRange.minimum_vcpus_total &&
+                <Field htmlFor="deployment-cpu" label="Total vCPUs" hint="Included in the GPU price. Balanced leaves room for other GPUs.">
+                  <select id="deployment-cpu" disabled={busy || quote.loading} value={currentQuote?.configuration.vcpus}
+                    onChange={event => { setError(""); setCpuChoice({ scope: cpuScope, total: Number(event.target.value) }); }}>
+                    {Array.from({ length: cpuRange.maximum_vcpus_total - cpuRange.minimum_vcpus_total + 1 },
+                      (_, i) => cpuRange.minimum_vcpus_total + i).map(n =>
+                      <option key={n} value={n}>{n} vCPUs{n === cpuRange.recommended_vcpus_total ? " · Balanced" : ""}</option>)}
+                  </select>
+                </Field>}
+              {cpu !== undefined && quote.error && <Button variant="secondary" size="sm"
+                onClick={() => setCpuChoice(undefined)}>Use current balanced allocation</Button>}
               <Field htmlFor="deployment-ssh" label="Access">
                 <select id="deployment-ssh" value={sshKey} onChange={(event) => setSshKey(event.target.value)}>
                   <option value="">Browser workspace</option>
