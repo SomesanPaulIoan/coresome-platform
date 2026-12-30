@@ -101,8 +101,9 @@ function AppFrame() {
     if (titles[pathname] || pathname.startsWith("/showcase/")) {
       document.querySelector('link[rel="canonical"]')?.setAttribute("href","https://coresome.eu"+pathname);
     }
-    if ((pathname === "/" || pathname === "/about") && location.hash === "#infrastructure") {
-      document.getElementById("infrastructure")?.scrollIntoView();
+    if ((pathname === "/" || pathname === "/about") && location.hash) {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target?.closest("main.home")) target.scrollIntoView({ behavior: "instant" });
     }
   },[pathname]);
   const [user, setUser] = useState<User | null>(null);

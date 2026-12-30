@@ -107,7 +107,7 @@ function MultiGpu({ rates, packages, studioLoading }: Rates) {
 export function Cloud({ full=false, ...pricing }: Rates & {full?:boolean}) {
   const { rates, loading } = pricing;
   const H = full ? "h1" : "h2";
-  return <section className="compute-section home-width home-section" aria-labelledby="compute-title">
+  return <section id="gpu-cloud" tabIndex={-1} className="compute-section home-width home-section" aria-labelledby="compute-title">
     <div className="home-cloud">
       <div><p className="home-overline">GPU Cloud</p>
         <H id="compute-title">Dedicated NVIDIA GPUs by the hour.</H>
@@ -116,13 +116,13 @@ export function Cloud({ full=false, ...pricing }: Rates & {full?:boolean}) {
         <div className="home-actions"><Link to="/gpus" className="home-button">Configure Your GPUs <ArrowRight/></Link>
           <Link to="/docs/compute-benchmarks" className="home-link">View Benchmarks <ArrowUpRight/></Link></div>
       </div>
-      <div className="home-rates">
+      <section id="pricing" tabIndex={-1} className="home-rates" aria-label="GPU pricing">
         <div><span>NVIDIA GeForce</span><span>VRAM</span><span>USD / GPU-hour</span></div>
         {rates.map(({model,memory,price})=><div key={model}><strong>{model}</strong>
           <span>{memory} GiB</span><span>{price ? formatUsd(price) : loading ? "…" : "See pricing"}</span></div>)}
         <p>CPU, RAM and encrypted NVMe storage are included. Your signed quote confirms the exact resources and price.</p>
         <Link className="home-link" to="/pricing">Compare pricing <ArrowRight/></Link>
-      </div>
+      </section>
     </div>
     <MultiGpu {...pricing}/>
     {full && <Benchmarks/>}
