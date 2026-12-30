@@ -1,5 +1,5 @@
-import { workloadName } from "./workload";
-import React, { useEffect, useState } from "react";
+import { applyLifecycle, canOpen, currentRate, launchLabel, lifecycleLabel, reconcileList, workloadName } from "./workload";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Activity,
   AppWindow,
@@ -307,10 +307,10 @@ function OverviewPanel({ user }: { user: User }) {
                       <tbody>
                         {overview.data.recent_instances.map((instance) => (
                           <tr key={instance.id}>
-                            <td><Link to={`/dashboard/instances/${instance.id}`}><strong>{instance.name}</strong></Link><small>{formatDate(instance.created_at)}</small></td>
+                            <td><Link to={`/dashboard/instances/${instance.id}`}><strong>{instance.name}</strong></Link><small>{workloadName(instance)} · {formatDate(instance.created_at)}</small></td>
                             <td><StatusBadge status={instance.status} /></td>
                             <td>{formatGpuModels(instance.gpu.models, instance.gpu.model, instance.gpu.count)}</td>
-                            <td data-label="USD per hour">{formatUsd(instance.current_hourly_estimate_usd ?? instance.hourly_estimate_usd, 4)}</td>
+                            <td data-label="USD per hour">{currentRate(instance) == null ? "—" : formatUsd(currentRate(instance)!, 4)}</td>
                             <td data-label="Accumulated USD">{formatUsd(instance.estimated_cost_usd, 4)}</td>
                             <td><Link to={`/dashboard/instances/${instance.id}`} className="row-link" aria-label={`Open ${instance.name}`}><ArrowRight size={16} /></Link></td>
                           </tr>
@@ -359,11 +359,16 @@ function ActivityList({ events }: { events: AuditEvent[] }) {
 }
 
 function InstancesPanel({ user }: { user: User }) {
-  const instances = useApi<{ instances: Deployment[] }>("/api/v1/instances");
+  const instances = useApi<{ instances: Deployment[] }>("/api/v1/instances", [], reconcileList);
   const [includeHistory, setIncludeHistory] = useState(false);
   const [busyTool, setBusyTool] = useState("");
   const [toolError, setToolError] = useState("");
   const all = instances.data?.instances ?? [];
+  const latest = useRef(all);
+  useEffect(() => {
+    latest.current = all;
+    return () => { latest.current = []; };
+  }, [all]);
   useInstanceEvents({
     transitional: all.some((instance) =>
       TRANSITIONAL_STATUSES.has(instance.status),
@@ -371,38 +376,31 @@ function InstancesPanel({ user }: { user: User }) {
     onSnapshot: (snapshot) =>
       instances.setData({ instances: snapshot.instances }),
     onLifecycle: (event) => {
-      instances.setData({
-        instances: all.map((instance) =>
-          instance.id === event.deployment_id
-            ? {
-                ...instance,
-                status: event.status,
-                status_reason: event.status_reason,
-                updated_at: event.updated_at ?? instance.updated_at,
-                ready_at: event.ready_at ?? instance.ready_at,
-                terminated_at: event.terminated_at ?? instance.terminated_at,
-              }
-            : instance,
-        ),
-      });
+      instances.update(previous => ({instances: previous.instances.map(item => applyLifecycle(item, event))}));
       instances.reload();
     },
     poll: instances.reload,
   });
   const [filter, setFilter] = useState("");
   const visible = all.filter(item => (includeHistory || ACTIVE_STATUSES.has(item.status)) &&
-    [item.name, item.status, item.gpu.model, item.location, item.template_id].join(" ").toLowerCase().includes(filter.trim().toLowerCase()));
+    [item.name, item.status, item.gpu.model, item.location, workloadName(item), item.template_id].join(" ").toLowerCase().includes(filter.trim().toLowerCase()));
   const running = all.filter((instance) => instance.status === "READY");
   const stopped = all.filter((instance) => instance.status === "STOPPED");
+  const hourlyCost = all.reduce((sum, item) => sum + (currentRate(item) ?? 0), 0);
+  const awaitingRates = all.some(item =>
+    ["STARTING", "INTERRUPTED", "RESTARTING"].includes(item.status) && currentRate(item) == null);
   const reservedGpus = all
-    .filter((instance) => instance.status !== "STOPPED" && ACTIVE_STATUSES.has(instance.status))
+    .filter((instance) => !instance.storage?.gpu_released && ACTIVE_STATUSES.has(instance.status))
     .reduce((total, instance) => total + instance.gpu.count, 0);
 
   async function openTool(instance: Deployment, tool: WorkspaceTool) {
+    if (!canOpen(instance, tool) || busyTool) return;
     setBusyTool(`${instance.id}:${tool}`);
     setToolError("");
     try {
-      await openWorkspaceWindow(instance.id, tool);
+      await openWorkspaceWindow(instance.id, tool,
+        () => latest.current.some(item => item.id === instance.id && canOpen(item, tool)),
+        tool === "application" ? workloadName(instance) : undefined);
     } catch (caught) {
       setToolError(caught instanceof Error ? caught.message : "The browser workspace could not be opened.");
     } finally {
@@ -428,8 +426,8 @@ function InstancesPanel({ user }: { user: User }) {
         <div className="stat-grid four">
           <Stat label="Running" value={running.length} detail="Ready for interactive work" icon={<Activity size={17} />} />
           <Stat label="Stopped workspaces" value={stopped.length} detail="Files retained · rates follow your quote" icon={<Clock3 size={17} />} />
-          <Stat label="Reserved GPUs" value={reservedGpus} detail="Held only by active compute" icon={<Gauge size={17} />} />
-          <Stat label="Current hourly cost" value={formatUsd(all.filter((item) => ["READY", "STOPPED"].includes(item.status)).reduce((sum, item) => sum + (item.current_hourly_estimate_usd ?? item.hourly_estimate_usd), 0), 4)} detail="Current charges under accepted quotes" icon={<BadgeDollarSign size={17} />} />
+          <Stat label="Reserved GPUs" value={reservedGpus} detail="Includes workspaces changing state" icon={<Gauge size={17} />} />
+          <Stat label="Current hourly cost" value={!instances.data || awaitingRates ? "—" : formatUsd(hourlyCost, 4)} detail="Current charges under accepted quotes" icon={<BadgeDollarSign size={17} />} />
         </div>
         {toolError && <Notice tone="danger" title="Workspace did not open">{toolError}</Notice>}
         <Card className="table-card instance-list">
@@ -438,7 +436,7 @@ function InstancesPanel({ user }: { user: User }) {
               <h2>Your instances</h2>
               <p>Stop keeps your encrypted files under your retention policy. Terminate deletes them permanently.</p>
             </div>
-            <input type="search" className="record-search" aria-label="Find instances" placeholder="Name, GPU, location or state" value={filter} onChange={e=>setFilter(e.target.value)}/>
+            <input type="search" className="record-search" aria-label="Find instances" placeholder="Name, app, GPU or state" value={filter} onChange={e=>setFilter(e.target.value)}/>
             <label className="check-control">
               <input type="checkbox" checked={includeHistory} onChange={(event) => setIncludeHistory(event.target.checked)} />
               Include terminated
@@ -462,7 +460,7 @@ function InstancesPanel({ user }: { user: User }) {
                 </thead>
                 <tbody>
                   {visible.map((instance) => {
-                    const tools = instance.workspace?.tools;
+                    const rate = currentRate(instance);
                     const supported = instance.workspace?.supported_tools;
                     const active = instance.status === "READY";
                     return (
@@ -484,24 +482,24 @@ function InstancesPanel({ user }: { user: User }) {
                           <small>{instance.resources.storage_gb} GiB encrypted local SSD</small>
                         </td>
                         <td>
-                          {active ? <LiveDuration readyAt={instance.ready_at} /> : instance.status === "STOPPED" ? "Files retained" : "—"}
-                          <small>{instance.ready_at ? `Ready ${formatDate(instance.ready_at)}` : "Not ready yet"}</small>
+                          {active ? <LiveDuration readyAt={instance.ready_at} /> : instance.recorded_compute_seconds != null ? formatDuration(instance.recorded_compute_seconds) : "—"}
+                          <small>{active && instance.ready_at ? `Ready ${formatDate(instance.ready_at)}` : lifecycleLabel(instance)}</small>
                         </td>
                         <td>
-                          <strong>{formatUsd(instance.current_hourly_estimate_usd ?? instance.hourly_estimate_usd, instance.status === "STOPPED" ? 6 : 4)}/h</strong>
+                          <strong>{rate == null ? "—" : formatUsd(rate, instance.status === "STOPPED" ? 6 : 4) + "/h"}</strong>
                           <small>{formatUsd(instance.estimated_cost_usd, 4)} accumulated</small>
                         </td>
                         <td>
                           <div className="instance-quick-actions">
-                            {supported?.application && <button type="button" className="instance-quick-action" disabled={!active || !tools?.application || Boolean(busyTool)} onClick={() => openTool(instance, "application")} aria-label={`Open application for ${instance.name}`} title="Open application"><AppWindow size={16}/></button>}
+                            {supported?.application && <button type="button" className="instance-quick-action" disabled={!canOpen(instance, "application") || Boolean(busyTool)} onClick={() => openTool(instance, "application")} aria-label={`${launchLabel(instance)} for ${instance.name}`} title={launchLabel(instance)}><AppWindow size={16}/></button>}
                             {supported?.terminal && (
-                              <button type="button" className="instance-quick-action" disabled={!active || !tools?.terminal || Boolean(busyTool)} onClick={() => openTool(instance, "terminal")} aria-label={`Open Web Terminal for ${instance.name}`} title="Web Terminal"><SquareTerminal size={16} /></button>
+                              <button type="button" className="instance-quick-action" disabled={!canOpen(instance, "terminal") || Boolean(busyTool)} onClick={() => openTool(instance, "terminal")} aria-label={`Open Web Terminal for ${instance.name}`} title="Web Terminal"><SquareTerminal size={16} /></button>
                             )}
                             {supported?.files && (
-                              <button type="button" className="instance-quick-action" disabled={!((active || instance.status === "STOPPED") && tools?.files) || Boolean(busyTool)} onClick={() => openTool(instance, "files")} aria-label={`Open File Manager for ${instance.name}`} title="File Manager"><FolderOpen size={16} /></button>
+                              <button type="button" className="instance-quick-action" disabled={!canOpen(instance, "files") || Boolean(busyTool)} onClick={() => openTool(instance, "files")} aria-label={`Open File Manager for ${instance.name}`} title="File Manager"><FolderOpen size={16} /></button>
                             )}
                             {supported?.jupyter && (
-                              <button type="button" className="instance-quick-action" disabled={!active || !tools?.jupyter || Boolean(busyTool)} onClick={() => openTool(instance, "jupyter")} aria-label={`Open JupyterLab for ${instance.name}`} title="JupyterLab"><FileTerminal size={16} /></button>
+                              <button type="button" className="instance-quick-action" disabled={!canOpen(instance, "jupyter") || Boolean(busyTool)} onClick={() => openTool(instance, "jupyter")} aria-label={`Open JupyterLab for ${instance.name}`} title="JupyterLab"><FileTerminal size={16} /></button>
                             )}
                             <Link className="instance-quick-action" to={`/dashboard/instances/${instance.id}?view=monitoring`} aria-label={`Open monitoring for ${instance.name}`} title="Monitoring"><Activity size={16} /></Link>
                             <Link className="instance-quick-action" to={`/dashboard/instances/${instance.id}`} aria-label={`Open details for ${instance.name}`} title="Instance details"><ArrowRight size={16} /></Link>
@@ -515,7 +513,7 @@ function InstancesPanel({ user }: { user: User }) {
             </div>
           )}
         </Card>
-        <p className="rate">Stopped workspaces release GPU, CPU, RAM and compute ports. Only the encrypted reserved SSD is billed, and File Manager/downloads remain available without a GPU.</p>
+        <p className="rate">Each instance shows its accepted stop terms. When available, File Manager lets you download retained files without starting compute.</p>
       </div>
     </main>
   );

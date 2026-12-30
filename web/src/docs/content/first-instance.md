@@ -14,7 +14,7 @@ The available GPU quantity describes current capacity, not a reservation. Capaci
 2. Search by model or task. Open a category for previews, starting rates and qualified setup counts.
 3. Choose a model. Compare hourly totals, individual GPU memory and included resources side by side. Occupied setups remain visible. Combined GPU memory is distributed across devices.
 4. Select an available setup and **Continue to deployment**. Review the signed quote, available credit and suggested name. You can edit the name. **Launch application** shows the hourly rate.
-5. Open the ready application from your instance page. For supported creative models, choose **Open Creator Studio**.
+5. Open the ready application from your instance page. Choose **Open Image Studio**, **Open Creator Studio** or **Open ComfyUI** according to the workspace you deployed.
 
 The runtime estimate considers other active hourly charges, pending usage and eligible grant expirations. It changes with your account activity. An expired quote requires a refresh and review. Provisioning before Ready is free. Billing continues throughout the Ready interval.
 

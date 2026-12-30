@@ -35,6 +35,7 @@ type Environment = {
   id: string;
   template: string;
   name: string;
+  product?: string;
   description: string;
   category: number;
   compatible: boolean;
@@ -116,6 +117,9 @@ export function DeployPage({ user }: { user: User }) {
       id: `model:${model.id}`,
       template,
       name: model.name,
+      product: configuration?.creative_workspace || configuration?.limits?.creator_studio === true || model.limits?.creator_studio === true
+        ? "Coresome Creator Studio"
+        : ["comfyui-image", "comfyui-video"].includes(template) ? "ComfyUI · " + model.name : undefined,
       description: model.precision || model.family,
       category: categoryFor(`${model.workload} ${model.template_id}`),
       compatible: Boolean(configuration),
@@ -419,7 +423,7 @@ export function DeployPage({ user }: { user: User }) {
               <strong>{count} × {gpuName(offer)}</strong>
               <span><MapPin size={14} /> {offer.location}</span>
             </div>
-            {chosen && <div className="deployment-summary-environment">{chosen.name}</div>}
+            {chosen && <div className="deployment-summary-environment">{chosen.product ?? chosen.name}</div>}
             <dl>{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
             {price !== null && <div className="deployment-price">
               <span>{currentQuote ? "Signed quote" : "Estimated total"}</span><strong>{!currentQuote && previewRate?.from ? "From " : ""}{formatUsd(price, 2)}<small> / hr</small></strong>

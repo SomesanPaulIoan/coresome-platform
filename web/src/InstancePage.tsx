@@ -1,6 +1,6 @@
 import { parseTimestamp, type TimestampInput } from "./datetime";
 import { Activity as WorkProgress } from "./Activity";
-import { workloadName } from "./workload";
+import { applyLifecycle, canOpen, currentRate, launchLabel, lifecycleLabel, reconcileDeployment, workloadName } from "./workload";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
@@ -78,7 +78,7 @@ function LocalTime({value}: {value: TimestampInput}) {
 export function InstancePage({ deploymentId }: { deploymentId: string }) {
   const { navigate, query } = useRouter();
   const detail = useApi<Deployment>(
-    `/api/v1/instances/${encodeURIComponent(deploymentId)}`
+    `/api/v1/instances/${encodeURIComponent(deploymentId)}`, [], reconcileDeployment
   );
   const metrics = useApi<MetricsResponse>(
     detail.data?.status === "READY" ? `/api/v1/instances/${encodeURIComponent(deploymentId)}/metrics` : null, [detail.data?.ready_at]
@@ -99,15 +99,44 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
   const [terminalPanel, setTerminalPanel] = useState<EmbeddedPanel | null>(null);
   const [filesPanel, setFilesPanel] = useState<EmbeddedPanel | null>(null);
   const [stopOpen, setStopOpen] = useState(false);
-  const [liveNotice, setLiveNotice] = useState<{
-    tone: "success" | "danger";
-    title: string;
-    message: string;
-  } | null>(null);
+  const actionLock = useRef(false);
+  const grantEpoch = useRef(0);
+  const [clock, setClock] = useState(Date.now);
   const terminalDockRef = useRef<HTMLDivElement>(null);
   const filesDockRef = useRef<HTMLDivElement>(null);
 
   const currentStatus = detail.data?.status ?? "REQUESTING";
+  const displayName = detail.data && workloadName(detail.data);
+  useEffect(() => {
+    if (displayName) document.title = displayName + " · " + detail.data?.name;
+  }, [displayName, detail.data?.name]);
+  useEffect(() => {
+    grantEpoch.current++;
+    setTerminateOpen(false);
+    setTerminateConfirm("");
+    setAcknowledge(false);
+    setStopOpen(false);
+    setActionError("");
+    setTerminalPanel(null);
+    setFilesPanel(null);
+    setJupyterOpened(false);
+    return () => { grantEpoch.current++; };
+  }, [currentStatus]);
+  useEffect(() => {
+    if (currentStatus !== "READY") return;
+    setClock(Date.now());
+    const timer = window.setInterval(() => setClock(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [currentStatus]);
+  // SSE signals changes, but a quiet stream does not refresh usage estimates.
+  useEffect(() => {
+    if (!detail.data || ["TERMINATED", "FAILED"].includes(currentStatus)) return;
+    const stable = ["READY", "STOPPED"].includes(currentStatus);
+    const timer = window.setInterval(() => {
+      if (!document.hidden && !detail.loading && !actionLock.current) detail.reload();
+    }, stable ? 60000 : 5000);
+    return () => window.clearInterval(timer);
+  }, [currentStatus, detail.loading, detail.reload]);
   // A dropped status GET clears the detail and disables lifecycle events.
   // Recover that read without ever replaying a start, stop or other action.
   const reconnects = useRef(0);
@@ -149,27 +178,10 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
     },
     onLifecycle: (event) => {
       if (event.deployment_id !== deploymentId) return;
+      detail.update(previous => applyLifecycle(previous, event));
       detail.reload();
-      if (event.status === "READY") {
-        setLiveNotice({
-          tone: "success",
-          title: "Instance ready",
-          message:
-            "Connection details, workspace tools and billing status are available now.",
-        });
-      } else if (event.status === "FAILED") {
-        setLiveNotice({
-          tone: "danger",
-          title: "Provisioning did not complete",
-          message:
-            "Your resources remain protected. Review the status below or contact support with the instance name.",
-        });
-      }
     },
-    poll: () => {
-      detail.reload();
-
-    },
+    poll: detail.reload,
   });
 
   useEffect(() => {
@@ -186,20 +198,32 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
     }
   }, [query, detail.data]);
 
-  async function action(name: "stop" | "start" | "restart") {
+  async function action(name: "stop" | "start" | "restart" | "terminate") {
+    if (actionLock.current || !detail.data) return;
+    if (name === "terminate" && (!canTerminate || !acknowledge || terminateConfirm !== detail.data.name)) return;
+    if (name !== "terminate" && currentStatus !== (name === "start" ? "STOPPED" : "READY")) return;
+    actionLock.current = true;
+    grantEpoch.current++;
     setBusyAction(name);
     setActionError("");
     try {
-      await api(
+      const accepted = await api<Deployment | {deployment_id: string}>(
         `/api/v1/instances/${encodeURIComponent(deploymentId)}/${name}`,
-        { method: "POST", body: {} }
+        { method: "POST", body: name === "terminate" ? {acknowledge_data_loss: true} : {} }
       );
+      if ("status" in accepted && accepted.id === deploymentId) {
+        detail.setData(accepted);
+      } else if (name === "restart") {
+        detail.update(previous => previous.status === "READY" ? {...previous, status:"RESTARTING"} : previous);
+      }
+      setTerminateOpen(false);
       await closeAllEmbedded();
       detail.reload();
-
     } catch (caught) {
       setActionError(caught instanceof ApiError ? caught.message : "Action failed.");
+      detail.reload();
     } finally {
+      actionLock.current = false;
       setBusyAction("");
     }
   }
@@ -215,6 +239,8 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
   }
 
   async function openInlineWorkspace(tool: "terminal" | "files") {
+    if (!detail.data || !canOpen(detail.data, tool) || actionLock.current || workspaceBusy) return;
+    const epoch = grantEpoch.current;
     const existing = tool === "terminal" ? terminalPanel : filesPanel;
     if (existing) {
       const restore = (current: EmbeddedPanel | null) =>
@@ -229,6 +255,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
     setActionError("");
     try {
       const url = await requestWorkspaceGrant(tool);
+      if (grantEpoch.current !== epoch) return;
       const panel: EmbeddedPanel = {
         tool,
         url,
@@ -240,6 +267,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
       if (tool === "terminal") setTerminalPanel(panel);
       else setFilesPanel(panel);
     } catch (caught) {
+      if (epoch !== grantEpoch.current) return;
       setActionError(
         caught instanceof ApiError
           ? caught.message
@@ -306,27 +334,6 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
     else await target.requestFullscreen().catch(() => undefined);
   }
 
-  async function terminate() {
-    setBusyAction("terminate");
-    setActionError("");
-    try {
-      await api(
-        `/api/v1/instances/${encodeURIComponent(deploymentId)}/terminate`,
-        {
-          method: "POST",
-          body: { acknowledge_data_loss: acknowledge }
-        }
-      );
-      await closeAllEmbedded();
-      setTerminateOpen(false);
-      detail.reload();
-    } catch (caught) {
-      setActionError(caught instanceof ApiError ? caught.message : "Termination failed.");
-    } finally {
-      setBusyAction("");
-    }
-  }
-
   async function loadLogs() {
     setLogsLoading(true);
     setActionError("");
@@ -343,7 +350,8 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
   }
 
   function openWorkspace(tool: "terminal" | "files" | "jupyter" | "application") {
-    if (!instance?.workspace?.available || !instance.workspace.tools[tool]) {
+    const epoch = grantEpoch.current;
+    if (!canOpen(instance, tool) || actionLock.current || workspaceBusy) {
       return;
     }
     const popup = window.open("", "_blank");
@@ -354,17 +362,19 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
       return;
     }
     popup.opener = null;
-    popup.document.title = "Opening Coresome workspace";
+    popup.document.title = tool === "application" ? workloadName(instance) : "Opening Coresome workspace";
     popup.document.body.textContent = "Authorizing your browser workspace session…";
     setWorkspaceBusy(tool);
     setActionError("");
     requestWorkspaceGrant(tool)
       .then((grant) => {
+        if (epoch !== grantEpoch.current) { popup.close(); return; }
         popup.location.replace(grant);
         if (tool === "jupyter") setJupyterOpened(true);
       })
       .catch((caught) => {
         popup.close();
+        if (epoch !== grantEpoch.current) return;
         setActionError(
           caught instanceof ApiError
             ? caught.message
@@ -434,6 +444,12 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
     "RESTARTING"
   ].includes(status);
   const application = instance.workspace?.application ?? null;
+  const canTerminate = ["PROVISIONING", "READY", "STARTING", "STOPPING", "STOPPED", "RESTARTING", "INTERRUPTED"].includes(status);
+  const label = lifecycleLabel(instance);
+  const unavailable = Boolean(busyAction || workspaceBusy);
+  const available = !busyAction && (["application", "files", "terminal", "jupyter"] as const)
+    .some(tool => canOpen(instance, tool));
+  const rate = currentRate(instance);
   const publicSsh =
     instance.public_ssh?.mode === "public" ? instance.public_ssh : null;
   const sshConnection =
@@ -451,12 +467,13 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
   const latest = telemetryFresh ? last : null;
   const gpuReadings = samples?.gpu.filter(g => g.state === "RENTED" && g.current && valid(g.collected_at)
     && Date.now() - Date.parse(g.collected_at!) <= 60000) ?? [];
-  const stage = instance.progress.find(item => item.state === "active");
   const starting = ["PROVISIONING", "REQUESTING"].includes(status);
-  const runtimeSeconds =
-    running && instance.ready_at
-      ? Math.max(0, (Date.now() - new Date(instance.ready_at).getTime()) / 1000)
-      : 0;
+  const runtimeSeconds = running && Number.isFinite(boundary)
+    ? Math.max(0, Math.floor((clock - boundary) / 1000))
+    : instance.recorded_compute_seconds;
+  const steps = starting ? instance.progress.filter(step => step.id !== "ready") : [
+    {id:status, label, state:transition ? "active" : status === "FAILED" ? "failed" : "complete"}
+  ];
 
   return (
     <main
@@ -498,7 +515,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 </Button>
               </>
             )}
-            {stopped && (
+            {stopped && !instance.storage?.gpu_released && (
               <Button
                 disabled={Boolean(busyAction)}
                 onClick={() => action("start")}
@@ -506,9 +523,9 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 <Play size={16} /> {busyAction === "start" ? "Starting…" : "Start"}
               </Button>
             )}
-            {!terminal && (
+            {canTerminate && (
               <Button
-                variant="danger"
+                variant="danger" disabled={Boolean(busyAction)}
                 onClick={() => setTerminateOpen(true)}
               >
                 <Trash2 size={16} /> Terminate
@@ -524,28 +541,18 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
             {actionError}
           </Notice>
         )}
-        {liveNotice && (
-          <Notice
-            tone={liveNotice.tone}
-            title={liveNotice.title}
-            onDismiss={() => setLiveNotice(null)}
-          >
-            {liveNotice.message}
-          </Notice>
-        )}
         {transition && status !== "INTERRUPTED" && <div className="work-banner">
-          <WorkProgress label={stage?.label || status[0] + status.slice(1).toLowerCase()}
-            since={parseTimestamp(starting ? instance.created_at : instance.updated_at)?.getTime()}/>
+          <WorkProgress key={status} label={label}
+            since={starting ? parseTimestamp(instance.created_at)?.getTime() : undefined}/>
           <p>{starting ? "Compute is free until Ready. Access opens after the host confirms the workspace is ready."
             : status === "TERMINATING" ? "Removing the workspace and releasing resources."
             : status === "STOPPING" ? "Waiting for shutdown confirmation before releasing compute."
             : "Restoring your workspace and checking access."} This page updates automatically.</p>
         </div>}
         {status === "INTERRUPTED" && <Notice tone="warning">Instance interrupted. Check lifecycle events for details.</Notice>}
-        {stopped && (
+        {stopped && !instance.storage?.gpu_released && (
           <Notice
-            tone={instance.storage?.gpu_released ? "success" : "warning"}
-            title={instance.storage?.gpu_released ? "Stopped — Files retained" : "Resources remain reserved"}
+            tone="warning" title="Workspace stopped"
           >
             {instance.stopped_resource_policy}
           </Notice>
@@ -554,13 +561,13 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
           <Card className="stopped-retained-card">
             <div className="stopped-retained-copy">
               <Badge tone="green">GPU RELEASED</Badge>
-              <h2>Stopped — Files retained</h2>
+              <h2>Workspace stopped</h2>
               <p>
                 {instance.stopped_resource_policy}
               </p>
               <dl>
                 <div><dt>Storage reservation</dt><dd>{instance.storage.reserved_gib} GiB</dd></div>
-                <div><dt>Ongoing charge</dt><dd>{formatUsd(instance.storage.storage_only_hourly_usd, instance.pricing.engine_version >= 6 ? 2 : 6)}/hour</dd></div>
+                <div><dt>Ongoing charge</dt><dd>{formatUsd(instance.storage.storage_only_hourly_usd, 6)}/hour</dd></div>
                 <div>
                   <dt>Compatible GPUs now</dt>
                   <dd>
@@ -580,11 +587,8 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
               <Button onClick={() => action("start")} disabled={Boolean(busyAction)}>
                 <Play size={16} /> Start instance
               </Button>
-              <Button variant="secondary" onClick={() => void openInlineWorkspace("files")}>
+              <Button variant="secondary" disabled={unavailable || !canOpen(instance, "files")} onClick={() => void openInlineWorkspace("files")}>
                 <FolderOpen size={16} /> Open File Manager
-              </Button>
-              <Button variant="danger" onClick={() => setTerminateOpen(true)}>
-                <Trash2 size={16} /> Terminate
               </Button>
             </div>
           </Card>
@@ -594,11 +598,11 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
             tone="danger"
             title={application ? "Application failed" : "Deployment failed"}
           >
-            {instance.status_reason || "Provisioning did not complete."} We’ll confirm when the resources have been released.
+            {instance.status_reason || "The workspace could not be prepared. Contact support with the instance name."}
           </Notice>
         )}
         {terminal && status === "TERMINATED" && (
-          <Notice tone="info" title="Permanently terminated">
+          <Notice tone="info" title="Workspace deleted">
             {instance.terminated_data_policy}
           </Notice>
         )}
@@ -621,15 +625,17 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
             icon={<Cpu size={17} />}
           />
           <Stat
-            label="Runtime"
-            value={running ? formatDuration(runtimeSeconds) : "—"}
-            detail={running ? <>Ready <LocalTime value={instance.ready_at}/></> : "Runtime begins at READY"}
+            label={running ? "Runtime" : "Recorded runtime"}
+            value={runtimeSeconds != null ? formatDuration(runtimeSeconds) : "—"}
+            detail={running ? <>Ready <LocalTime value={instance.ready_at}/></> :
+              starting ? "Runtime begins when ready" : runtimeSeconds != null ? "Total recorded compute time" : "No recorded compute time"}
             icon={<Clock3 size={17} />}
           />
           <Stat
             label="Estimated cost"
             value={formatUsd(instance.estimated_cost_usd, 4)}
-            detail={running || stopped ? `${formatUsd(instance.current_hourly_estimate_usd ?? (stopped ? instance.pricing.stopped_totals.per_hour_usd : instance.hourly_estimate_usd), 4)} / hour ${stopped ? "stopped" : "running"}` : terminal ? "Rental ended" : "See lifecycle and accepted rates"}
+            detail={rate != null ? `${formatUsd(rate, stopped ? 6 : 4)} / hour ${stopped ? "stopped" : status === "STOPPING" ? "until shutdown" : running ? "running" : "under current terms"}`
+              : terminal ? "Rental ended" : starting ? "Compute starts at Ready" : "Recorded usage · updating"}
             icon={<Activity size={17} />}
           />
         </div>
@@ -639,8 +645,8 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
             <div>
               <h2>Browser workspace</h2>
             </div>
-            <Badge tone={instance.workspace.available ? "green" : "neutral"}>
-              {instance.workspace.available ? "AVAILABLE" : status}
+            <Badge tone={available ? "green" : "neutral"}>
+              {available ? "AVAILABLE" : status}
             </Badge>
           </div>
           <div className="workspace-actions">
@@ -649,10 +655,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 <button
                   type="button"
                   className="workspace-action workspace-action-primary"
-                  disabled={
-                    !instance.workspace.tools.application ||
-                    Boolean(workspaceBusy)
-                  }
+                  disabled={!canOpen(instance, "application") || unavailable}
                   onClick={() => openWorkspace("application")}
                 >
                   <AppWindow size={20} />
@@ -660,14 +663,10 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                     <strong>
                       {workspaceBusy === "application"
                         ? "Opening…"
-                        : instance.workspace.application.action_label}
+                        : launchLabel(instance)}
                     </strong>
                     <small>
-                      {instance.workspace.tools.application
-                        ? "Ready on your allocated GPU"
-                        : transition
-                          ? "Starting application"
-                          : "Unavailable"}
+                      {busyAction ? "Updating workspace…" : label}
                     </small>
                   </span>
                   <ExternalLink size={15} />
@@ -678,10 +677,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 <button
                   type="button"
                   className="workspace-action"
-                  disabled={
-                    !instance.workspace.tools.terminal ||
-                    Boolean(workspaceBusy)
-                  }
+                  disabled={!canOpen(instance, "terminal") || unavailable}
                   onClick={() => void openInlineWorkspace("terminal")}
                 >
                   <SquareTerminal size={20} />
@@ -691,14 +687,14 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                         ? "Opening…"
                         : "Open Terminal"}
                     </strong>
-                    <small>Docked in this instance</small>
+                    <small>{canOpen(instance, "terminal") ? "Docked in this instance" : "Unavailable"}</small>
                   </span>
                   <Maximize2 size={15} />
                 </button>
                 <button
                   type="button"
                   className="workspace-action-secondary"
-                  disabled={!instance.workspace.tools.terminal}
+                  disabled={!canOpen(instance, "terminal") || unavailable}
                   onClick={() => openWorkspace("terminal")}
                 >
                   <ExternalLink size={13} /> Open in a separate window
@@ -710,10 +706,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 <button
                   type="button"
                   className="workspace-action"
-                  disabled={
-                    !instance.workspace.tools.files ||
-                    Boolean(workspaceBusy)
-                  }
+                  disabled={!canOpen(instance, "files") || unavailable}
                   onClick={() => void openInlineWorkspace("files")}
                 >
                   <FolderOpen size={20} />
@@ -725,14 +718,14 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                           ? "Open File Manager"
                           : "File Manager"}
                     </strong>
-                    <small>{stopped ? "Files retained · no GPU required" : "Integrated side panel"}</small>
+                    <small>{!canOpen(instance, "files") ? "Unavailable" : stopped ? "Files retained · no GPU required" : "Integrated side panel"}</small>
                   </span>
                   <Maximize2 size={15} />
                 </button>
                 <button
                   type="button"
                   className="workspace-action-secondary"
-                  disabled={!instance.workspace.tools.files}
+                  disabled={!canOpen(instance, "files") || unavailable}
                   onClick={() => openWorkspace("files")}
                 >
                   <ExternalLink size={13} /> Open in a separate window
@@ -743,10 +736,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
               <button
                 type="button"
                 className="workspace-action"
-                disabled={
-                  !instance.workspace.tools.jupyter ||
-                  Boolean(workspaceBusy)
-                }
+                disabled={!canOpen(instance, "jupyter") || unavailable}
                 onClick={() => openWorkspace("jupyter")}
               >
                 <FileTerminal size={20} />
@@ -756,7 +746,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                       ? (jupyterOpened ? "Reconnecting…" : "Preparing…")
                       : "Open JupyterLab"}
                   </strong>
-                  <small>{instance.workspace.tools.jupyter ? "Ready · separate origin" : transition ? "Preparing" : "Unavailable"}</small>
+                  <small>{canOpen(instance, "jupyter") ? "Ready · separate origin" : running ? "Unavailable" : label}</small>
                 </span>
                 <ExternalLink size={15} />
               </button>
@@ -765,7 +755,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
               <button
                 type="button"
                 className="workspace-action"
-                onClick={showSshConnection}
+                disabled={!running || unavailable} onClick={showSshConnection}
               >
                 <KeyRound size={20} />
                 <span>
@@ -780,16 +770,16 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
               </button>
             )}
           </div>
-          {!instance.workspace.available && instance.workspace.reason && (
+          {!available && !terminal && !transition && instance.workspace.reason && (
             <Notice tone="info">{instance.workspace.reason}</Notice>
           )}
-          {instance.workspace.available &&
+          {available &&
             !instance.workspace.personal_ssh_available && (
               <p className="workspace-note">
                 Browser tools work without SSH. <Link to="/dashboard/ssh-keys">Set up optional SSH access</Link>
               </p>
             )}
-          <p className="workspace-note">{instance.workspace.closing_note}</p>
+          {running && <p className="workspace-note">{instance.workspace.closing_note}</p>}
         </Card>}
 
         <Tabs
@@ -819,7 +809,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                   </div>
                 </div>
                 <ol className="progress-list">
-                  {instance.progress.map((step) => (
+                  {steps.map((step) => (
                     <li key={step.id} className={step.state}>
                       <span className="progress-marker">
                         {step.state === "complete" ? <Check size={14} /> : null}
@@ -831,7 +821,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                     </li>
                   ))}
                 </ol>
-                {instance.infrastructure_events &&
+                {running && instance.infrastructure_events &&
                   instance.infrastructure_events.length > 0 && (
                     <div className="actual-events">
                     <h3>Provisioning confirmations</h3>
@@ -844,7 +834,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                     </div>
                   )}
               </Card>
-              {(publicSshEnabled || sshConnection) && (
+              {running && (publicSshEnabled || sshConnection) && (
                 <Card className="ssh-card">
                   <div className="card-heading">
                     <div>
@@ -964,15 +954,15 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                     <dt>Environment</dt>
                     <dd>{workloadName(instance)}<details><summary>Technical IDs</summary>{instance.template_id} · {instance.id}</details></dd>
                   </div>
-                  <div><dt>Allocated GPUs</dt><dd>{gpuAllocation}</dd></div>
+                  <div><dt>GPU configuration</dt><dd>{gpuAllocation}</dd></div>
                   <div>
-                    <dt>Running GPU rate</dt>
+                    <dt>Quoted running rate</dt>
                     <dd>{formatUsd(instance.pricing.totals.per_hour_usd, 4)} / hour</dd>
                   </div>
                   <div><dt>Location</dt><dd>{instance.location}</dd></div>
                   <div><dt>Storage</dt><dd>Encrypted local SSD. Files in /workspace survive Stop and Start within the retention period. Termination deletes them. Keep a separate backup.</dd></div>
                   <div><dt>Created</dt><dd><LocalTime value={instance.created_at}/></dd></div>
-                  <div><dt>Ready</dt><dd><LocalTime value={instance.ready_at}/></dd></div>
+                  <div><dt>{running ? "Ready since" : "Last ready"}</dt><dd><LocalTime value={instance.ready_at}/></dd></div>
                   <div><dt>VRAM model</dt><dd>{instance.gpu.aggregate_vram_note}</dd></div>
                 </dl>
               </Card>
@@ -982,10 +972,10 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 <div className="card-heading">
                   <div>
                     <h2>Live snapshot</h2>
-                    <p>
+                    {running ? <p>
                       Refreshes every {metrics.data?.refresh_after_s ?? 15}s ·
                       sampled <LocalTime value={metrics.data?.sampled_at ?? null}/>
-                    </p>
+                    </p> : <p>Live monitoring is unavailable while the workspace is offline.</p>}
                   </div>
                   <Badge
                     tone={
@@ -1075,7 +1065,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
               <Card>
                 <div className="card-heading">
                   <div>
-                    <h2>Price snapshot</h2>
+                    <h2>Running price snapshot</h2>
                     <p>
                       Pricing version {instance.pricing.pricing_version} ·
                       quote {instance.pricing.quote_id.slice(0, 10)}
@@ -1114,9 +1104,9 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                     </strong>
                   </div>
                 )}
-                <p className="summary-note">
+                {!terminal && <p className="summary-note">
                   {instance.stopped_resource_policy}
-                </p>
+                </p>}
               </Card>
             </aside>
           </div>
@@ -1124,7 +1114,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
         {tab === "monitoring" && (
           <div className="monitoring-panel">
             {!metrics.data && metrics.loading && <LoadingBlock label="Checking measurements" />}
-            {!running && <p>Monitoring starts when the instance is Ready.</p>}
+            {!running && <p>Live monitoring requires a running instance.</p>}
             {metrics.data && (
               <>
                 <p className="rate">{points.length ? `${formatDate(points[0].collected_at)} – ${formatDate(points[points.length-1].collected_at)} UTC · ${points.length} samples` : "Waiting for telemetry"} · CPU relative to {instance.resources.vcpus} vCPU · SSD {formatBytes(latest?.storage_used_bytes)} / {formatBytes(latest?.storage_limit_bytes)}{!telemetryFresh && " · No fresh sample"}</p>
@@ -1274,9 +1264,9 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
         )}
       </div>
       <Modal
-        open={stopOpen}
+        open={stopOpen && running}
         title="Stop instance and keep files?"
-        description="Release the GPU after a confirmed workload shutdown while preserving the encrypted workspace."
+        description={workloadName(instance) + " · " + instance.stopped_resource_policy}
         onClose={() => setStopOpen(false)}
         footer={
           <>
@@ -1302,11 +1292,11 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
           <div><span>Stopped cost</span><strong>{formatUsd(instance.pricing.stopped_totals.per_hour_usd, 6)}/hour</strong></div>
           <div><span>Estimated stopped cost</span><strong>{formatUsd(instance.pricing.stopped_totals.per_30d_usd, 2)} / 30 days</strong></div>
         </div>
-        <Notice tone="info" title="Your files stay available">
+        {instance.pricing.policy?.gpu_rental_charged_while_stopped === false && instance.workspace?.supported_tools.files && <Notice tone="info" title="Your files stay available">
           You can browse, upload and download files without restarting the GPU.
           Restarting compute depends on a compatible GPU on the host where your
           files are stored.
-        </Notice>
+        </Notice>}
         <Notice tone="warning" title="Running processes will stop">
           GPU memory, system RAM, running jobs, terminals and unsaved in-memory
           state are not preserved. Files stored in the documented encrypted
@@ -1390,9 +1380,9 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
       )}
 
       <Modal
-        open={terminateOpen}
+        open={terminateOpen && canTerminate}
         title="Permanently terminate this instance?"
-        description="This operation cannot be undone."
+        description={workloadName(instance) + " · This operation cannot be undone."}
         onClose={() => setTerminateOpen(false)}
         footer={
           <>
@@ -1406,7 +1396,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 terminateConfirm !== instance.name ||
                 busyAction === "terminate"
               }
-              onClick={terminate}
+              onClick={() => void action("terminate")}
             >
               <Power size={16} />
               {busyAction === "terminate" ? "Terminating…" : "Terminate permanently"}

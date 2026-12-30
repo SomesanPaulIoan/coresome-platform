@@ -5,12 +5,14 @@ import type { Deployment, TemplateCatalogResponse } from "./types";
 export function useApi<T>(
   path: string | null,
   dependencies: unknown[] = [],
+  reconcile?: (previous: T, next: T) => T,
 ): {
   data: T | null;
   error: ApiError | null;
   loading: boolean;
   reload: () => void;
   setData: (value: T) => void;
+  update: (apply: (current: T) => T) => void;
 } {
   const [result, setResult] = useState<{
     path: string;
@@ -19,6 +21,19 @@ export function useApi<T>(
   } | null>(null);
   const [loading, setLoading] = useState(Boolean(path));
   const [revision, setRevision] = useState(0);
+
+  const receive = useCallback((value: T) => {
+    if (!path) return;
+    setResult(previous => ({
+      path, error: null,
+      data: reconcile && previous?.path === path && previous.data != null
+        ? reconcile(previous.data, value) : value,
+    }));
+  }, [path, reconcile]);
+  const update = useCallback((apply: (current: T) => T) => {
+    setResult(previous => previous?.path === path && previous.data != null
+      ? {...previous, data: apply(previous.data)} : previous);
+  }, [path]);
 
   useEffect(() => {
     if (!path) {
@@ -30,7 +45,7 @@ export function useApi<T>(
     api<T>(path, { signal: request.signal })
       .then((value) => {
         if (!request.signal.aborted) {
-          setResult({ path, data: value, error: null });
+          receive(value);
         }
       })
       .catch((caught: unknown) => {
@@ -55,19 +70,14 @@ export function useApi<T>(
   }, [path, revision, ...dependencies]);
 
   const reload = useCallback(() => setRevision((value) => value + 1), []);
-  const setData = useCallback(
-    (value: T) => {
-      if (path) setResult({ path, data: value, error: null });
-    },
-    [path],
-  );
   const current = result?.path === path ? result : null;
   return {
     data: path ? (current?.data ?? null) : null,
     error: path ? (current?.error ?? null) : null,
     loading: Boolean(path) && (!current || loading),
     reload,
-    setData,
+    setData: receive,
+    update,
   };
 }
 
@@ -188,10 +198,9 @@ export function useInstanceEvents(options: {
       if (raw instanceof MessageEvent) {
         try {
           const snapshot = JSON.parse(raw.data) as LifecycleSnapshotPayload;
-          lastEventIdRef.current = Math.max(
-            lastEventIdRef.current,
-            Number(snapshot.event_cursor) || 0,
-          );
+          const cursor = Number(snapshot.event_cursor) || 0;
+          if (cursor < lastEventIdRef.current) return;
+          lastEventIdRef.current = cursor;
           snapshotRef.current?.(snapshot);
         } catch {
           // The next poll or reconnect snapshot restores authoritative state.

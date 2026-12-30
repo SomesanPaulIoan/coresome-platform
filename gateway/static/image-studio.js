@@ -141,7 +141,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
   const screen=el("main",root,undefined,"screen");
   const top=el("div",screen,undefined,"top");
   const mark=el("span",top,undefined,"mark");mark.setAttribute("aria-hidden","true");
-  el("h1",top,"Image Studio");
+  el("h1",top,"Coresome Image Studio");
   const title=el("input",top,undefined,"title");title.value=doc.title;title.maxLength=120;
   title.setAttribute("aria-label","Project name");title.oninput=()=>{doc.title=title.value.trim()||"Untitled project";changed();};
   title.onchange=()=>{title.value=doc.title;};

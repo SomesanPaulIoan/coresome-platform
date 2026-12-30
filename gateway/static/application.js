@@ -561,7 +561,7 @@
     $("library-jump").textContent = isOllama ? "Models" : "Media library";
     $("result-jump").textContent = isOllama ? "Conversation" : isTraining ? "Run details" : isAudio ? "Transcript" : "Preview";
     if (isAudio) $("result-jump").dataset.tool = "audio-form";
-    const tier = isComfy ? CREATIVE_TIERS.get(meta.selected_model_id) : null;
+    const tier = isComfy && !creator ? CREATIVE_TIERS.get(meta.selected_model_id) : null;
     $("creative-tier").textContent = tier || "";
     $("creative-tier").classList.toggle("hidden", !tier);
     document.body.classList.toggle("creator-active", Boolean(creator));
@@ -575,7 +575,7 @@
         : meta.creator_studio.image_conditioning === false
         ? "Generate clips from text and assemble them in Studio."
         : "Generate a short clip or connect scenes into a finished video.";
-      $("subtitle").textContent = `${meta.creator_studio.name || "Wan 2.2 TI2V 5B"} · ${description}`;
+      $("subtitle").textContent = description;
       window.mountCreatorStudio({ base, activity, modelId:meta.selected_model_id, fileRequest, fileDownloadUrl, roots:FILE_ROOTS, caps: meta.creator_studio, request, planRequest, uploadFile: uploadStudioFile, message, bytes,
         modelReady: () => Boolean(meta.upstream_healthy && modelById(meta.selected_model_id)?.state === "ready"),
         openFiles: (opened) => {
@@ -657,8 +657,11 @@
     try {
       meta = await request("/api/meta");
       FILE_ROOTS = meta.kind === "audio" ? AUDIO_FILE_ROOTS : meta.kind === "training" ? TRAINING_FILE_ROOTS : COMFY_FILE_ROOTS;
-      $("app-name").textContent = meta.name || "Application workspace";
-      document.title = `${meta.name || "Application workspace"} · Coresome`;
+      const product = meta.kind !== "comfyui" ? null
+        : meta.profile === "image" && meta.image_studio ? "Coresome Image Studio"
+        : meta.creator_studio ? "Coresome Creator Studio" : "ComfyUI";
+      $("app-name").textContent = product || meta.name || "Application workspace";
+      document.title = product || `${meta.name || "Application workspace"} · Coresome`;
       if (meta.image_studio && meta.profile === "image" && meta.kind === "comfyui") {
         if (!window.imageStudio) {
           const {mount} = await import("./image-studio.js");

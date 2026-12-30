@@ -5,6 +5,8 @@ export type WorkspaceTool = "terminal" | "files" | "jupyter" | "application";
 export async function openWorkspaceWindow(
   deploymentId: string,
   tool: WorkspaceTool,
+  stillAvailable: () => boolean,
+  title?: string,
 ): Promise<void> {
   const popup = window.open("", "_blank");
   if (!popup) {
@@ -13,7 +15,7 @@ export async function openWorkspaceWindow(
     );
   }
   popup.opener = null;
-  popup.document.title = "Opening Coresome workspace";
+  popup.document.title = title || "Opening Coresome workspace";
   popup.document.body.textContent =
     "Authorizing your browser workspace session…";
   try {
@@ -21,6 +23,7 @@ export async function openWorkspaceWindow(
       `/api/v1/instances/${encodeURIComponent(deploymentId)}/workspace/grants`,
       { method: "POST", body: { tool } },
     );
+    if (!stillAvailable()) { popup.close(); return; }
     popup.location.replace(grant.connect_url);
   } catch (caught) {
     popup.close();

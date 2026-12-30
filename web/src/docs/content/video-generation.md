@@ -24,7 +24,7 @@ In Studio, select an image for the first scene and choose **Continue from previo
 
 ## Generate your first MP4
 
-1. Select **Creator Studio Essential** or **Pro** in [Video Generation](/apps/video). Review the GPU and included resources, then confirm deployment. Open Studio and choose TI2V 5B.
+1. Select **Creator Studio Essential** or **Pro** in [Video Generation](/apps/video). Review the GPU and included resources, then confirm deployment. In **Instances**, find **Coresome Creator Studio**. When ready, choose **Open Creator Studio** and select TI2V 5B.
 2. In **Generate**, describe the subject, environment and motion. For example, “A slow glide over a teal river toward layered alpine mountains at amber sunrise.”
 3. Choose an aspect ratio and a duration. Select **Generate clip**. You can add another request while the first one runs.
 4. In the queue, select **Preview** or download the MP4. The preview shows the clip’s dimensions, frame count, frame rate, duration, size, date and settings. The MP4 uses silent H.264 at 24 fps.

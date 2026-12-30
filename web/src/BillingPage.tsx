@@ -425,7 +425,7 @@ export function BillingPanel({ user }: { user: User }) {
     historyMatches(invoice.created_at, `${invoice.status} ${invoice.number ?? ""} ${invoice.series}`, invoice.status),
   );
   const filteredUsage = (data?.usage ?? []).filter((usage) =>
-    historyMatches(usage.started_at, `${usage.deployment_name} ${usage.charge_kind} ${usage.deployment_id}`, usage.charge_kind),
+    historyMatches(usage.started_at, `${usage.deployment_name} ${usage.application_name ?? ""} ${usage.charge_kind} ${usage.deployment_id}`, usage.charge_kind),
   );
   const openUsage = (data?.usage ?? []).filter((usage) => usage.open);
   const promotionalTransactions = real?.promotional_transactions ?? [];
@@ -779,7 +779,7 @@ export function BillingPanel({ user }: { user: User }) {
                     <tbody>
                       {openUsage.map((usage) => (
                         <tr key={usage.id}>
-                          <td><Link to={`/dashboard/instances/${usage.deployment_id}`}><strong>{usage.deployment_name}</strong></Link></td>
+                          <td><Link to={`/dashboard/instances/${usage.deployment_id}`}><strong>{usage.deployment_name}</strong></Link>{usage.application_name && <small>{usage.application_name}</small>}</td>
                           <td><Badge tone={usage.charge_kind.includes("STORAGE") ? "cyan" : "blue"}>{usage.charge_kind.replaceAll("_", " ")}</Badge></td>
                           <td>{formatBillingDate(usage.started_at)}</td>
                           <td>{formatUsd(usage.cost_usd, 6)}</td>
@@ -999,7 +999,7 @@ export function BillingPanel({ user }: { user: User }) {
                     <tbody>
                       {filteredUsage.map((usage) => (
                         <tr key={usage.id}>
-                          <td><Link to={`/dashboard/instances/${usage.deployment_id}`}><strong>{usage.deployment_name}</strong></Link><small>{usage.gpu_count} × {usage.gpu_models.map((model) => model.replace("NVIDIA GeForce ", "")).join(", ")}</small></td>
+                          <td><Link to={`/dashboard/instances/${usage.deployment_id}`}><strong>{usage.deployment_name}</strong></Link>{usage.application_name && <small>{usage.application_name}</small>}<small>{usage.gpu_count} × {usage.gpu_models.map((model) => model.replace("NVIDIA GeForce ", "")).join(", ")}</small></td>
                           <td><Badge tone={usage.charge_kind.includes("STORAGE") ? "cyan" : "blue"}>{usage.charge_kind.replaceAll("_", " ")}</Badge></td>
                           <td>{formatBillingDate(usage.started_at)}</td>
                           <td>{formatDuration(usage.billable_seconds)}</td>

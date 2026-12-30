@@ -643,6 +643,8 @@ export type WorkspaceAccess = {
 };
 
 export type Deployment = {
+  application_product?: {id: "image-studio" | "creator-studio" | "comfyui"; name: string; action_label: string; summary: string} | null;
+  recorded_compute_seconds?: number | null;
   inference_api_supported?: boolean;
   id: string;
   name: string;
@@ -818,6 +820,7 @@ export type BillingSummary = {
     id: string;
     deployment_id: string;
     deployment_name: string;
+    application_name?: string | null;
     started_at: string;
     stopped_at: string | null;
     billable_seconds: number;

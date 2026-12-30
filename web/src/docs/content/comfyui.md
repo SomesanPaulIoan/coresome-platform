@@ -1,6 +1,6 @@
-# ComfyUI and image generation
+# Coresome Image Studio and standalone ComfyUI
 
-ComfyUI is available through reviewed Coresome application profiles for image generation. The guided workspace exposes only approved models, bounded workflows and file-management actions; third-party, custom and external API nodes are disabled.
+In **Instances**, find **Coresome Image Studio** and choose **Open Image Studio** when the application is ready. You can switch models inside the same workspace. Standalone rentals show **ComfyUI** and use **Open ComfyUI**. Both workspaces support reviewed workflows only.
 
 ## Objective
 
@@ -9,7 +9,7 @@ Generate a small image from a reviewed workflow, optionally run image-to-image, 
 ## Prerequisites
 
 - An approved account and enough credit for the planned run.
-- One compatible GPU selected from the **ComfyUI — Image Generation** application.
+- One compatible GPU from [Image Generation](/apps/image).
 - A READY instance and a source image if you plan to run image-to-image.
 
 ## Recommended configuration
@@ -68,7 +68,7 @@ On rentals with **Resolve**, choose **Preserve original** first. The model perfo
 
 On earlier rentals with **Method**, choose **Preserve** for a gentler learned correction or **Detail** for stronger texture and edge contrast. Adjust **Strength** and check the exact output dimensions and megapixels. These settings use Coresome Detail with optional Noise reduction. The original source stays in Assets. Under **Creative refinement**, setting up a separate SDXL variation can change faces, text, textures and product details. Describe your change, tune the strength and compare the variation before enlarging it.
 
-**AI scale** keeps the original aspect ratio. A 16:9 image at a long edge of 3840 becomes 3840 × 2160. Square at 4096 becomes 4096 × 4096. Available targets depend on the rental and source size. If the 8K target appears, start with at least 2048 pixels square or a 1920 × 1080 source for widescreen. The corresponding outputs are 8192 × 8192 and 7680 × 4320. Portrait orientation is retained. For outputs above 4096 pixels, click the thumbnail to inspect the master. Fit uses a preview. Choose **100%** for original pixels, then **Download full PNG**. You can also use **Queue**. The editable layers stay at source size. Keep the tab open until the download finishes. If it fails, reopen Queue and retry the download before terminating. Changing dimensions under Export is conventional resizing. Only Generate creates a native image. More pixels cannot prove more faithful detail.
+**AI scale** keeps the original aspect ratio. A 16:9 image at a long edge of 3840 becomes 3840 × 2160. Square at 4096 becomes 4096 × 4096. Available targets depend on the rental and source size. If the 8K target appears, start with at least 2048 pixels square or a 1920 × 1080 source for widescreen. The corresponding outputs are 8192 × 8192 and 7680 × 4320. Portrait orientation is retained. For outputs above 4096 pixels, click the thumbnail to inspect the master. Fit uses a preview. Choose **100%** for original pixels, then **Download full PNG**. You can also use **Queue**. The editable layers stay at source size. Keep the tab open until the download finishes. If it fails, reopen Queue and retry the download before terminating. The 4K and 8K AI options under Export use Coresome Resolve on eligible images. Only Generate creates a native image. More pixels cannot prove more faithful detail.
 
 Choose **Compare** for a split view, side by side or a single version. Drag the divider to examine the same area. Use **1:1** for actual pixels, hold Space to pan and press 0 to fit. Use Ctrl or Command with Z to undo and Shift with the same shortcut to redo.
 
@@ -76,9 +76,9 @@ Choose **Compare** for a split view, side by side or a single version. Drag the 
 
 Use **Projects** to reopen a composition or save a copy. Wait for **Saved** before closing the tab or stopping. Ctrl or Command with S saves now. Undo history is local to your editing session. If a second tab saves first, make a copy of your changes. **Stop** releases compute and keeps encrypted local storage under your quoted terms. **Terminate** permanently removes the workspace. Closing the tab leaves the rental running.
 
-Choose **Export** for the full composition, a selected layer or a normalized source PNG. Choose PNG for transparency, JPEG for opaque photography or WebP where supported. TIFF exports the browser composition losslessly at 8 bits per channel where listed. For JPEG and WebP adjust the quality slider before saving. Confirm the pixel dimensions. Keep your original file separately if you need camera metadata or the original color profile. Use **Assets** to search by prompt, mark favorites, organize collections and download a selection as a ZIP. ZIP files contain stored images. Choose **Export** for a composition with its layers rendered together.
+Choose **Export** to flatten the visible **Current image**, or download **Selected images** or **All project images** as a ZIP. Choose PNG, JPEG, WebP or TIFF. JPEG flattens transparency. Check the dimensions before saving. For 4K or 8K AI enhancement, review compatibility and rental time before continuing. The ZIP shortcuts in **Assets** still download stored files.
 
-If **Export editable project** is available, download the signed project before terminating. In another eligible workspace on the same account, select the archive under Projects, inspect the title and confirm import. Keep the original archive until you check the imported media. A missing asset, mismatched account or damaged archive requires the original media or a fresh export.
+Choose **Editable project** to keep layers, masks and editing state in the signed project archive. Download it before terminating. In another eligible workspace on the same account, select the archive under Projects, inspect the title and confirm import. Keep the original archive until you check the imported media. A missing asset, mismatched account or damaged archive requires the original media or a fresh export.
 
 To use an image in Creator Studio Video, download a PNG. In an existing compatible video workspace, upload the PNG as a first frame, still or overlay. For a return trip, import a downloaded still into Image Studio. Each rental has its own files and billing.
 
@@ -86,11 +86,11 @@ To use an image in Creator Studio Video, download a PNG. In an existing compatib
 
 Check Queue before resubmitting. A restart can interrupt processing. Reopen the project and retry failed jobs individually. For a memory error, reduce dimensions and retry once the engine is idle. For storage errors, download the project and remove only files you know are expendable. If a cache or model is unavailable, choose another listed model or contact support. No automatic substitution occurs.
 
-## Step-by-step instructions
+## Standalone ComfyUI instructions
 
 ### 1. Deploy and open the workspace
 
-Open **Apps**, choose **ComfyUI — Image Generation**, select a compatible GPU and deploy. When the state is **READY**, open the guided workspace. The application runs inside the workload container; opening it does not create a second reservation.
+Select a standalone image workflow and compatible GPU. After deployment, choose **Open ComfyUI** when the instance is **READY**. Opening it uses the existing reservation.
 
 ### 2. Choose a reviewed model and workflow
 

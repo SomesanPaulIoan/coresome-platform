@@ -189,6 +189,10 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
     }
   }
   if (method === "GET" || typeof window === "undefined") return authenticatedRequest<T>(path, options);
+  // A lifecycle POST only acknowledges the request. The instance page shows
+  // progress from the deployment state until the host confirms completion.
+  if (method === "POST" && /^\/api\/v1\/instances\/[^/]+\/(start|stop|restart|terminate)$/.test(path))
+    return authenticatedRequest<T>(path, options);
   const finish = track(activityLabel(path, method));
   try {
     const result = await authenticatedRequest<T>(path, options);

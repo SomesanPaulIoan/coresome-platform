@@ -396,6 +396,9 @@ def render_template(template: str, variables: dict[str, Any], *, base_url: str) 
         )
     deployment_id = str(variables.get("deployment_id") or "").strip()[:100]
     deployment_name = str(variables.get("deployment_name") or "Coresome instance").strip()[:160]
+    application_name = variables.get("application_name")
+    if application_name:
+        deployment_name = f"{application_name} ({deployment_name})"
     short_id = deployment_id[:8]
     if template in {
         "deployment_confirmed",
@@ -416,16 +419,16 @@ def render_template(template: str, variables: dict[str, Any], *, base_url: str) 
                 f"{deployment_name} is ready to use.",
             ),
             "deployment_failed": (
-                "Your Coresome deployment could not start",
-                f"{deployment_name} did not complete provisioning. No running compute is being billed for the failed deployment.",
+                "Your Coresome workspace failed",
+                f"{deployment_name} entered a failed state. Review the instance history for details.",
             ),
             "deployment_stopped": (
                 "Your Coresome compute instance was stopped",
-                f"{deployment_name} was stopped. Compute resources were released and retained encrypted storage continues under the disclosed storage policy.",
+                f"{deployment_name} was stopped. Your encrypted workspace is retained under the stop terms of your accepted quote.",
             ),
             "deployment_started": (
                 "Your Coresome compute instance was started",
-                f"{deployment_name} is starting again.",
+                f"{deployment_name} started again.",
             ),
             "deployment_restarted": (
                 "Your Coresome compute instance was restarted",

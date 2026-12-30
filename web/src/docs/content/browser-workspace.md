@@ -9,7 +9,7 @@ The exact tools displayed depend on the template and current state:
 - **Web Terminal:** a real interactive PTY inside the READY container.
 - **File Manager:** quota-aware browsing, uploads, downloads and ZIP operations under `/workspace`.
 - **JupyterLab:** an isolated notebook service in approved templates.
-- **Application workspace:** guided interfaces for qualified Ollama, ComfyUI and media workflows when their image exposes them.
+- **Application workspace:** Open the application from its instance when it is ready. Launch controls are disabled during transitions. After Stop, eligible workspaces retain File Manager access. Terminate permanently deletes the workspace.
 
 Opening a browser tool does not create a new GPU reservation, add storage or duplicate the hourly price. Each tool connects to the existing READY deployment.
 
@@ -31,8 +31,9 @@ Terminal sessions are interactive. Avoid placing secrets directly on a command l
 From **Apps**, deploy a qualified application configuration, wait for READY and select its application button. Supported examples include:
 
 - **Ollama** for the reviewed small language model;
-- **ComfyUI Image Generation** for reviewed image workflows;
-- **ComfyUI Video Generation** for the bounded Wan workflow;
+- **Coresome Image Studio** for multi-model image workflows. Choose **Open Image Studio**.
+- **Coresome Creator Studio** for video projects. Choose **Open Creator Studio**.
+- **ComfyUI** for standalone workflows. Choose **Open ComfyUI**.
 - **JupyterLab** for notebooks and Python notebooks;
 - **Audio Transcription** for the qualified Whisper workflow.
 

@@ -94,6 +94,11 @@ function optionName(option: Option) {
   return option.model?.name ?? option.app.name;
 }
 
+function creatorWorkspace(option: Option, configuration?: Configuration) {
+  return Boolean(configuration?.model?.creative_workspace ||
+    configuration?.model?.limits?.creator_studio === true || option.model?.limits?.creator_studio === true);
+}
+
 function interfaceName(option: Option, configuration?: Configuration) {
   if (option.category.id === "training") {
     if (option.app.browser_mode === "jupyter") return "JupyterLab";
@@ -102,7 +107,8 @@ function interfaceName(option: Option, configuration?: Configuration) {
     return guided.length ? "Training Studio and Web Terminal" : "Web Terminal";
   }
   if (option.app.id === "ollama") return "Playground";
-  if (option.model?.limits?.creator_studio === true || option.model?.id === "comfyui-video-wan22-ti2v-5b") return "Creator Studio";
+  if (creatorWorkspace(option, configuration)) return "Coresome Creator Studio";
+  if (["comfyui-image", "comfyui-video"].includes(option.app.id)) return "ComfyUI";
   if (option.app.browser_mode === "guided") return "Browser app";
   if (option.app.browser_mode === "jupyter") return "JupyterLab";
   return option.app.id === "vllm-cuda" ? "API server · terminal setup" : "Browser terminal";
@@ -899,7 +905,7 @@ export function AppDeployPage({ user }: { user: User | null }) {
   const imageRelease = query.get("imageStudio");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   useEffect(() => setAcceptedTerms(false), [imageRelease, location]);
-  const catalog = useAppsCatalog(user?.can_deploy && (imageRelease !== null || !!query.get("model")?.startsWith("comfyui-video-")), studio);
+  const catalog = useAppsCatalog(user?.can_deploy && (imageRelease !== null || query.get("app") === "comfyui-video"), studio);
   const option = catalog.options.find((item) => item.id === query.get("model") && item.app.id === query.get("app"));
   const configuration = option?.configurations.find((item) => item.key === query.get("selection"));
   const template = configuration?.model?.template_id ?? option?.app.id ?? "";
@@ -907,6 +913,12 @@ export function AppDeployPage({ user }: { user: User | null }) {
   const available = configuration?.hardware.available === true && option?.status === "available"
     && (imageRelease === null || (!studio && !!imageRelease && configuration?.model?.image_workspace?.release === imageRelease))
     && (!studio || Boolean(bundle?.studio_package && bundle.editor));
+  const product = available && option && configuration
+    ? imageRelease ? "Coresome Image Studio" : interfaceName(option, configuration)
+    : null;
+  useEffect(() => {
+    if (product) document.title = product + " · Review deployment";
+  }, [product]);
   const quoteParams = new URLSearchParams({
     template_id: template,
     offer_id: configuration?.hardware.offer_id ?? "",
@@ -1007,7 +1019,8 @@ export function AppDeployPage({ user }: { user: User | null }) {
           {imageRelease?<img src="/studio282/villa-680.webp" alt="Glass house, generated with FLUX.2 Klein" />:
             examples[option.id] && <img src={examples[option.id].src} alt={examples[option.id].alt} />}
           {imageRelease ? <div><h2>Coresome Image Studio</h2><p>Switch between included models in this workspace.</p></div>
-          : studio ? <h2>Creator Studio {bundle?.tier}</h2> :
+          : creatorWorkspace(option, configuration)
+            ? <div><h2>Coresome Creator Studio</h2>{bundle?.tier && <p>{bundle.tier}</p>}</div> :
             <div><p>{option.category.title} · {interfaceName(option, configuration)}</p><h2>{optionName(option)}</h2></div>}
         </div>
         <h3>{hardwareName(configuration)}</h3>

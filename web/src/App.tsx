@@ -92,7 +92,7 @@ function AppFrame() {
     const titles:Record<string,string> = {
       "/":"European GPU Cloud & AI Applications","/gpu-cloud":"European GPU cloud for developers",
       "/gpus":"Dedicated GPU rental in Europe","/early-access":"Founding Beta · Your first $10 are on us.","/about":"About our European infrastructure",
-      "/apps":"AI applications","/apps/video":"Creator Studio · AI video generation","/showcase":"Made on Coresome",
+      "/apps":"AI applications","/apps/image":"Image Studio","/apps/video":"Creator Studio","/showcase":"Made on Coresome",
       "/pricing":"GPU Cloud pricing","/apps/llm":"LLM inference hosting","/apps/training":"AI training infrastructure",
       "/apps/development":"PyTorch GPU cloud and CUDA development",
     };
@@ -269,7 +269,7 @@ function AppFrame() {
     );
   } else if (pathname.startsWith("/dashboard/instances/")) {
     page = (
-      <InstancePage
+      <InstancePage key={pathname}
         deploymentId={decodeURIComponent(pathname.split("/")[3] ?? "")}
       />
     );

@@ -26,7 +26,7 @@ from coresome.alerting import (
 )
 from coresome.common import utc_iso
 from coresome.creator_capabilities import (
-    catalog_workspace, compact_workspace, complete_studio_package, editor_contract, image_contract, image_access,
+    VIDEO_SCOPES, catalog_workspace, compact_workspace, complete_studio_package, editor_contract, image_contract, image_access,
     profile_enabled, studio_comparison, studio_package,
 )
 from coresome.inference_profiles import inference_enabled_for, matched_profile
@@ -204,6 +204,44 @@ def _reserve_error(balance: Decimal, required: Decimal) -> ServiceError:
     )
 
 
+def _legacy_video_studio(row, contract: dict) -> bool:
+    """The first video rentals predate the editor and creator_studio flags."""
+    if (row["template_id"] != "comfyui-video" or contract.get("template_id") != row["template_id"]
+            or contract.get("signature_required") is not True or contract.get("sbom_required") is not True):
+        return False
+    pins = contract.get("cache_revisions") or {}
+    return any(
+        (row["host_id"], row["model_id"], contract.get("gpu_count")) == (scope.host, scope.model_id, scope.count)
+        and contract.get("gpu_model") == "NVIDIA GeForce " + scope.gpu
+        and (contract.get("image_digest"), contract.get("registry_digest")) in scope.runtime_images
+        and all(pins.get(key) == revision for key, revision in scope.caches)
+        for scope in VIDEO_SCOPES
+    )
+
+
+def _saved_product(row) -> dict[str, str] | None:
+    """Display identity from the accepted deployment, independent of today's catalog and access."""
+    template_id = row["template_id"]
+    if template_id not in {"comfyui-image", "comfyui-video"}:
+        return None
+    contract = json.loads(row["qualification_json"] or "{}") or {}
+    model = json.loads(row["model_snapshot_json"] or "{}") or {}
+    configuration = model.get("configuration") or {}
+    if template_id == "comfyui-image" and (contract.get("image_studio") or configuration.get("image_studio")):
+        return dict(id="image-studio", name="Coresome Image Studio", action_label="Open Image Studio",
+                    summary="Generate, edit and export images in one workspace.")
+    # Earlier Creator Studio deployments predate the multitrack editor grant.
+    # Their immutable model or configuration limits identify the studio.
+    if (contract.get("creator_editor") or contract.get("creator_studio") is True
+            or contract.get("creator_portability") is True
+            or any((item.get("limits") or {}).get("creator_studio") is True for item in (configuration, model))
+            or _legacy_video_studio(row, contract)):
+        return dict(id="creator-studio", name="Coresome Creator Studio", action_label="Open Creator Studio",
+                    summary="Create and edit media in your saved workspace.")
+    return dict(id="comfyui", name="ComfyUI", action_label="Open ComfyUI",
+                summary="Run the selected standalone workflow.")
+
+
 class CommercialService:
     def __init__(
         self,
@@ -364,6 +402,14 @@ class CommercialService:
         identity: str = "noreply",
     ) -> bool:
         try:
+            if template.startswith("deployment_") and variables.get("deployment_id"):
+                saved = connection.execute(
+                    "SELECT template_id, host_id, model_id, qualification_json, model_snapshot_json FROM deployments "
+                    "WHERE id = ? AND user_id = ?", (variables["deployment_id"], user["id"]),
+                ).fetchone()
+                product = _saved_product(saved) if saved else None
+                if product:
+                    variables = {**variables, "application_name": product["name"]}
             return self.transactional_email.queue_account_email(
                 connection,
                 user_id=str(user["id"]),
@@ -10862,6 +10908,12 @@ class CommercialService:
             (row["template_id"],),
         ).fetchone()
         selected_model = json.loads(row["model_snapshot_json"] or "{}") or None
+        product = _saved_product(row)
+        # Read the recorded compute duration separately from retained storage or reservation intervals.
+        recorded = connection.execute(
+            "SELECT SUM(billable_seconds) FROM usage_snapshots "
+            "WHERE deployment_id = ? AND charge_kind = 'COMPUTE_RUNNING'", (row["id"],),
+        ).fetchone()[0]
         workspace_ready = status == "READY"
         files_available = bool(
             (workspace_ready or storage_only_stopped)
@@ -10895,8 +10947,7 @@ class CommercialService:
             )
         elif status == "FAILED":
             workspace_reason = (
-                "Browser workspace tools are unavailable because provisioning "
-                "did not complete."
+                "Browser tools are unavailable while the workspace is in a failed state."
             )
         else:
             workspace_reason = (
@@ -10943,18 +10994,12 @@ class CommercialService:
                 {
                     "kind": application_kind,
                     "template_id": row["template_id"],
-                    "name": template_metadata["name"],
-                    "summary": template_metadata["application_summary"],
+                    "name": product["name"] if product else template_metadata["name"],
+                    "summary": product["summary"] if product else template_metadata["application_summary"],
                     "action_label": (
-                        "Open Training Studio"
-                        if application_kind == "training"
-                        else "Open Creator Studio"
-                        if (selected_model or {}).get("id") in {
-                            "comfyui-video-wan22-ti2v-5b", "comfyui-video-wan22-t2v-a14b-fp8",
-                            "comfyui-image-qwen-image-2512-fp8",
-                            "comfyui-video-wan22-i2v-a14b-fp8",
-                        }
-                        else template_metadata["application_action_label"] or "Open application"
+                        product["action_label"] if product else
+                        "Open Training Studio" if application_kind == "training" else
+                        template_metadata["application_action_label"] or "Open application"
                     ),
                     "browser_tool": "application",
                     "available": workspace_ready and application_supported,
@@ -11005,6 +11050,8 @@ class CommercialService:
                     "software is required."
                 ),
             },
+            "application_product": product,
+            "recorded_compute_seconds": float(recorded) if recorded is not None else None,
             "selected_model": selected_model,
             "model_cache": (
                 {
@@ -11179,14 +11226,8 @@ class CommercialService:
             },
             {
                 "id": "ready",
-                "label": "Instance ready",
-                "state": (
-                    "complete"
-                    if status in {"READY", "STOPPING", "STOPPED", "TERMINATING", "TERMINATED"}
-                    else "active"
-                    if status == "READY"
-                    else "pending"
-                ),
+                "label": "Instance ready" if status == "READY" else "Workspace access",
+                "state": "complete" if status == "READY" else "pending",
             },
         ]
 
@@ -11213,8 +11254,8 @@ class CommercialService:
             return "The instance was interrupted. Review its state before retrying."
         if status == "FAILED":
             return (
-                "Provisioning could not be completed. No running GPU usage is "
-                "billed; contact support with the instance name if you need help."
+                "The workspace entered a failed state. Check its lifecycle history "
+                "or contact support with the instance name."
             )
         if status == "READY":
             return ""
@@ -11316,7 +11357,7 @@ class CommercialService:
                         "display_name": customer["display_name"],
                         "deployment_id": row["id"],
                         "deployment_name": row["name"],
-                        "detail": str(live.get("status_reason") or "")[:800],
+                        "detail": self._customer_status_reason(status) if status == "FAILED" else "",
                     },
                     deduplication_key=(
                         "deployment_status:"
@@ -13748,7 +13789,8 @@ class CommercialService:
             policy_row = self._standard_policy(connection)
             usage = connection.execute(
                 """
-                SELECT u.*, d.name AS deployment_name
+                SELECT u.*, d.name AS deployment_name, d.template_id, d.host_id, d.model_id,
+                       d.qualification_json, d.model_snapshot_json
                 FROM usage_snapshots u
                 JOIN deployments d ON d.id = u.deployment_id
                 WHERE u.user_id = ? AND d.funding_mode = 'REAL'
@@ -13874,6 +13916,7 @@ class CommercialService:
                     "id": row["usage_interval_id"],
                     "deployment_id": row["deployment_id"],
                     "deployment_name": row["deployment_name"],
+                    "application_name": (_saved_product(row) or {}).get("name"),
                     "started_at": self._iso(row["started_at"]),
                     "stopped_at": self._iso(row["stopped_at"]),
                     "billable_seconds": round(
