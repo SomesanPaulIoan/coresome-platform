@@ -4,6 +4,8 @@ After=network-online.target
 
 [Socket]
 ListenStream=172.18.0.1:29485
+# Docker assigns the Caddy bridge address after sockets.target at boot.
+FreeBind=yes
 NoDelay=true
 KeepAlive=true
 Service=coresome-public-proxyd@workspace.service
