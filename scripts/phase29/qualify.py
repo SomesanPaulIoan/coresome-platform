@@ -166,7 +166,8 @@ def run(args, bridge, tmp, campaign=None):
     image = "100.106.202.56:9500/phase20/comfyui-remediated@"+digest
     label = (PREFIX if campaign is None else campaign.prefix)+rig+"-"+uuid.uuid4().hex[:12]
     local = digest if rig in ("rig1","rig2") else caps.CLASSIC_CREATIVE_IMAGE
-    contract = dict(qualification_id=label, template_id="comfyui-video",template_version="phase5s",
+    template = "comfyui-image" if campaign is not None and campaign.mode == "stills" else "comfyui-video"
+    contract = dict(qualification_id=label, template_id=template,template_version="phase5s",
         image=image,registry_digest=digest,image_digest=local, gpu_count=count,
         gpu_model=models[0] if len(models)==1 else "__MIXED__",gpu_models=models,
         driver_min="580.178.04",driver_max_exclusive="581.0.0",cuda_version="12.8",

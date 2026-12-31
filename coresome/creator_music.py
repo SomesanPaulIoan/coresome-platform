@@ -32,11 +32,14 @@ def settings(body):
         raise ValueError("Describe an original instrumental soundtrack in up to 500 characters.")
     if type(seconds) is not int or not 10 <= seconds <= 60:
         raise ValueError("Choose 10–60 seconds of music.")
+    bpm = body.get("bpm", 88)
+    if type(bpm) is not int or not 60 <= bpm <= 160:
+        raise ValueError("Choose a tempo between 60 and 160 BPM.")
     if seed is None:
         seed = int.from_bytes(os.urandom(4), "big")
     if type(seed) is not int or not 0 <= seed < 2**32:
         raise ValueError("Choose a 32-bit seed.")
-    return dict(prompt=prompt.strip(), seconds=seconds, seed=seed, renderer=MODEL, revision=REVISION)
+    return dict(prompt=prompt.strip(), seconds=seconds, seed=seed, bpm=bpm, renderer=MODEL, revision=REVISION)
 
 
 def render(values, target, weights=WEIGHTS):
@@ -65,7 +68,7 @@ def render(values, target, weights=WEIGHTS):
         loaded = time.monotonic()
         _stage(b"P")
         positive = TextEncodeAceStepAudio15.execute(clip, "original instrumental, no vocals, " + values["prompt"],
-            "[Instrumental]", seed, 88, seconds, "4", "unknown", "C major", True, 2., .85, .9, 0, 0.).result[0]
+            "[Instrumental]", seed, values.get("bpm", 88), seconds, "4", "unknown", "C major", True, 2., .85, .9, 0, 0.).result[0]
         negative = nodes.ConditioningZeroOut().zero_out(positive)[0]
         latent = EmptyAceStep15LatentAudio.execute(seconds, 1).result[0]
         _stage(b"M")
