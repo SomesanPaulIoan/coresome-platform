@@ -17,18 +17,19 @@ from scripts.phase298.trials import Bridge, BRACKET, WALK
 PREFIX="video299-"
 SHAPES={"rig2":(4, Decimal("1.40")), "rig4":(5, Decimal("1.35"))}
 TRANCHE=9900
+HOSTS={**SHAPES, "rig1": (1, Decimal("0.20"))}
 TILE=dict(tile_x=44,tile_y=40,overlap=8,tile_t=12,overlap_t=3)
 
 
 def reserve(rows, rig, count, limit):
-    if rig not in SHAPES or count != SHAPES[rig][0] or type(limit) is not int or limit<=0:
+    if rig not in HOSTS or count != HOSTS[rig][0] or type(limit) is not int or limit<=0:
         raise ValueError("Check approved shape or duration")
     seconds=0
     for row in rows:
         if not row["name"].startswith(PREFIX):
             continue
         node=row["name"].split("-")[1]
-        if node not in SHAPES or row["gpu_count"]!=SHAPES[node][0]:
+        if node not in HOSTS or row["gpu_count"]!=HOSTS[node][0]:
             raise ValueError("Reconcile unrecognized interval")
         if node!=rig:
             continue
@@ -36,7 +37,7 @@ def reserve(rows, rig, count, limit):
         if not row["stopped_at"] or not t.is_finite() or t<0:
             raise ValueError("Reconcile open or invalid Ready time")
         seconds+=math.ceil(t)
-    if seconds+limit+180>TRANCHE:
+    if seconds+limit+180>(3000 if rig=="rig1" else TRANCHE):
         raise ValueError("Next run exceeds the remaining host tranche")
     return seconds*count
 
@@ -51,7 +52,7 @@ class Trial(base.Trial):
     prefix=PREFIX
 
     def __init__(self,a):
-        if a.rig not in SHAPES or a.count!=SHAPES[a.rig][0]:
+        if a.rig not in HOSTS or a.count!=HOSTS[a.rig][0]:
             raise ValueError("Unsupported Pro shape")
         self.pins=dict([q.caps.WAN_CACHE])
         self.mode=a.mode
@@ -62,6 +63,8 @@ class Trial(base.Trial):
         self.probe=(base.HERE/"probe.py").read_text().replace("for x in values.values()) < 82","for x in values.values()) < 80")
         assert "for x in values.values()) < 80" in self.probe
         self.digest=hashlib.sha256(self.probe.encode()).hexdigest()
+        if (a.rig=="rig1") != (a.mode=="seam"):
+            raise ValueError("Unexpected qualification placement")
         if a.mode=="first":
             self.limit=1350 if a.count==4 else 1660
             self.ref(a,"entrance.png")
@@ -94,6 +97,48 @@ class Trial(base.Trial):
             if a.count==5:
                 jobs.append(long("prism","Slow elegant dolly toward the single amber perfume bottle. The bottle rests motionless on natural stone. The copper cap stays closed. An arc of sunlight refracted by a prism sweeps diagonally across the plinth. Long moving shadows and an amber glow, high end macro photography.","Perfume-native.png",29924))
             self.batches=[jobs]
+        elif a.mode in ("seam","extend"):
+            from scripts.phase299.build import paired, paired_probe
+            self.files["paired.py"]=paired(self.files["wan.py"])
+            for name in ("window.py","decode.py"):
+                self.add(Path(__file__).with_name(name))
+            self.probe=paired_probe(self.probe)
+            self.digest=hashlib.sha256(self.probe.encode()).hexdigest()
+            def take(name,prompt,image,seed,contexts=0):
+                return shot(name,prompt,image,seed,frames=121 if not contexts else contexts+120,
+                            worker="paired.py",control=name+"-original.mp4",overlap=contexts)
+            if a.mode=="seam":
+                from coresome import creator_music as music
+                self.limit=2460
+                self.pins[music.MODEL]=music.REVISION
+                self.add(base.ROOT/"scripts/phase298/score.py","setup_case.py")
+                self.add(base.ROOT/"coresome/creator_music.py")
+                self.params["cues"]=[
+                    ("shore","Instrumental score for an intimate architectural film on the coast. Muted felt piano and warm layered cello over a quiet syncopated pulse. Near the end the strings swell and resolve to a single resonant chord. Airy natural room, precise stereo placement, patient and light.",29951,35,96),
+                    ("zest","Original instrumental for a perfume campaign. A sparkling cascade of glass mallets, a single plucked low string, airy breathy flute, small finger clicks and a sudden clean resonant finish. Intimate, modern and warm.",29952,17,100),
+                    ("tides","High energy instrumental tropical deep house with a crisp kick, pitched woodblock syncopation, luminous synth chords, rolling bass and a warm stereo marimba motif. Full groove from the opening downbeat, clear modern fashion commercial mixing.",29953,24,120)]
+                src=a.data/"phase299/rig4-first"
+                receipt=json.loads((src/"trial.json").read_bytes())
+                original,=[s for s in receipt["batches"][0]["shots"] if s["output"]=="linen.mp4"]
+                assert receipt["mining_restored"] and receipt["storage_released"] and original["source"] is None
+                jobs=[take("linen",original["prompt"],None,original["seed"])]
+            else:
+                self.limit=1850 if a.count==4 else 2250
+                src=a.data/("phase299/"+a.rig+"-first")
+                receipt=json.loads((src/"trial.json").read_bytes())
+                assert receipt["mining_restored"] and receipt["storage_released"]
+                for name in ("stride.mp4","glass.mp4"):
+                    self.add(src/name)
+                    assert hashlib.sha256(self.files[name]).hexdigest()==receipt["artifacts"][name]
+                self.ref(a,"drone.png")
+                jobs=[
+                    take("pace",WALK+" Continue walking in the same direction. Maintain the exact distance, gait, light and casting, in one uninterrupted tracking shot.", "stride.mp4",29930,9),
+                    take("slow",WALK+" Gradually slow down. All three women reach the edge of the foam and come to a relaxed standstill together, still facing the camera. The camera decelerates at the same rate.", "stride.mp4",29931,17),
+                    take("amber","Same glass bottle, perfectly still on its plinth. The camera continues its current movement. Light travels through the golden perfume and moves across the stone. The cap remains closed.", "glass.mp4",29932,9),
+                    take("pool","A smooth aerial glide over the surface of the same pool toward the living room terrace. The palm trees and villa keep their exact positions as the camera moves forward. Reflections ripple in the water. Straight roofline, bright early afternoon.","drone.png",29933)]
+                if a.count==5:
+                    jobs.append(take("foam","Macro slow tracking shot parallel to the boundary of crystal clear sea and fine ivory sand. A small wave curls in from the right, a line of fine bubbles rushes left over smooth wet sand. Amber light glitters in the foam.",None,29934))
+            self.batches=[jobs]
         else:
             raise ValueError("Unknown study")
 
@@ -103,8 +148,8 @@ class Trial(base.Trial):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("rig",choices=SHAPES)
-    p.add_argument("mode",choices=["first","long"])
+    p.add_argument("rig",choices=HOSTS)
+    p.add_argument("mode",choices=["first","long","seam","extend"])
     p.add_argument("output",type=Path)
     p.add_argument("--data",type=Path,default=Path("/mnt/data"))
     p.add_argument("--attended-internal-trial",action="store_true",required=True)
@@ -112,7 +157,7 @@ def main():
     if not __debug__ or not a.output.name.startswith(a.rig+"-"):
         p.error("Use assertions and a new host-labelled directory")
     os.umask(0o077)
-    a.count=SHAPES[a.rig][0]
+    a.count=HOSTS[a.rig][0]
     a.base4080=False
     campaign=Trial(a)
     campaign.script(["test"]*a.count)

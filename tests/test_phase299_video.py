@@ -55,3 +55,42 @@ class Inference(unittest.TestCase):
                 slices(rotate,q,p[:,:60])
             with self.assertRaises(ValueError):
                 slices(lambda z:z[...,0],t)
+
+
+class WindowJoin(unittest.TestCase):
+    def test_alignment_and_warmup(self):
+        try:
+            import torch
+        except ModuleNotFoundError:
+            self.skipTest("Torch required for the VAE test")
+        from scripts.phase299.decode import coherent
+        def decoder(block):
+            i = int(block[0,0,0])*4
+            data=torch.arange(i,i+4*(block.shape[2]-1)+1,dtype=torch.float32)
+            if i:
+                data[:5]=float("nan")
+            return data[:,None,None,None]
+        for n in (1,8,12,13,19,20,31,33,61,64):
+            samples = torch.arange(n)[None,None,:]
+            got=torch.stack(list(coherent(samples,decoder))).flatten()
+            torch.testing.assert_close(got,torch.arange(4*(n-1)+1,dtype=torch.float32))
+        for kw in [dict(warm=0),dict(warm=17),dict(stride=0),dict(stride=12)]:
+            with self.assertRaises(ValueError):
+                list(coherent(samples,decoder,**kw))
+        with self.assertRaises(ValueError):
+            list(coherent(samples,lambda x:decoder(x)[1:]))
+
+    def test_control_and_candidate_use_one_sample(self):
+        from scripts.phase299.build import paired, paired_probe
+        from scripts.phase29.qualify import HERE
+        from scripts.phase297.trials import HERE as probe
+        worker=paired((HERE/"wan.py").read_bytes()).decode()
+        self.assertEqual(worker.count("nodes.KSampler().sample("),1)
+        self.assertIn('write(settings["control"], decoded_frames())',worker)
+        self.assertIn('write(settings["output"], coherent(samples,section))',worker)
+        script=paired_probe((probe/"probe.py").read_text())
+        self.assertIn('artifact(item["control"])',script)
+        compile(script,"probe.py","exec")
+        self.assertEqual(reserve([],"rig1",1,2460),0)
+        with self.assertRaises(ValueError):
+            reserve([],"rig1",1,3000)
