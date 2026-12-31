@@ -154,3 +154,28 @@ class QualityEvidenceTests(unittest.TestCase):
         self.assertEqual(r["ankle_correlations"],[None]*3)
         for k in ("unexpected_counts","dark","exact_duplicates"):
             self.assertEqual(r[k],[0])
+
+
+@unittest.skipUnless(all(find_spec(k) for k in ("av","numpy","PIL","cv2")),"Media environment required")
+class MemoryStudyTests(unittest.TestCase):
+    def test_strip_only_known_context(self):
+        from scripts.phase29audit.memory import sequence,MOVES,anchor_worker
+        from scripts.phase29audit.continuous import coverage
+        from scripts.phase29audit.audit import negative
+        code=anchor_worker((Path(__file__).resolve().parents[1]/"scripts/phase29/wan.py").read_bytes())
+        self.assertIn(negative("memory.py").encode(),code)
+        for enabled in (True,False):
+            rows=sequence("shore","origin.png",31100,MOVES,enabled)
+            for i,r in enumerate(rows):
+                prefix=bool(i and enabled)
+                cells=35 if i else 31
+                r.update(context_frames=r["overlap"],native_fps=24,latent=[1,48,cells,46,80],lane=0,
+                      fixed_prefix=prefix,context_grid=[1,48,cells+int(prefix),46,80],initial_sha="original",
+                      sha256=str(i),history_sha256=str(i-1),tail_sha256=str(i),inherited_tail=str(i-1))
+            self.assertEqual(coverage(rows),[1,17,17,17,17,17])
+            for k,v in (("initial_sha","changed"),("lane",1),("inherited_tail",None),
+                ("history_sha256","other"),("fixed_prefix",not enabled),("context_frames",16)):
+                with self.assertRaises(ValueError):
+                    coverage(rows[:3]+[dict(rows[3],**{k:v})]+rows[4:])
+            with self.assertRaises(ValueError):
+                coverage(rows[:-1])

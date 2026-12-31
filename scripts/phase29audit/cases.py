@@ -81,6 +81,11 @@ def prepare(t,a):
         baseline(root,rig,count)
     observe(t)
     original=t.batches[0]
+    if a.mode=="memory":
+        from scripts.phase29audit.memory import plan
+        assert a.count==PRO[a.rig]
+        plan(t,a)
+        return
     if a.mode=="longcat":
         from scripts.phase297 import trials as base
         from scripts.phase29audit.audit import NEGATIVE
