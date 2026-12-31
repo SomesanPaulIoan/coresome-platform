@@ -898,6 +898,15 @@
         fitFades(audio);
       }
     }
+    // Older projects could save a rate on the picture only. Never infer the
+    // user's intent from that rate. Offer an explicit repair for a sole,
+    // co-located original stem, including a stem they previously unlinked.
+    function originalStem(d,c,o) {
+      if(!o.audio_file||d.clips.some(x=>x.linkedTo===c.id))return;
+      const candidates=d.clips.filter(x=>x.track==="audio"&&!x.linkedTo&&!x.loop&&
+        x.at===c.at&&x.file===o.audio_file);
+      if(candidates.length===1)return candidates[0];
+    }
     function edit(fn) {
       if (!doc() || project().archived_at) return announce("Open an editable project first.",true);
       pause();
@@ -1105,6 +1114,15 @@
         if(doc().clips.some(x=>x.linkedTo===c.id)&&c.speed!==0)
           make("small",timing,"","Linked sound · pitch preserved");
         if(!speed.disabled&&stop<job.output.frames-1e-7)command(timing,"Use through last frame",()=>change("full"));
+        if(!speed.disabled&&originalStem(doc(),c,job.output)){
+          const link=command(timing,"Relink original sound",()=>edit((d,clip)=>{
+            if(d.clips.some(x=>x.linkedTo===clip.id))return;
+            const stem=originalStem(d,clip,job.output);
+            if(!stem)return false;
+            stem.linkedTo=clip.id;
+          }));
+          link.title="Match the original audio trim, position and speed to this picture. Keep the mix level.";
+        }
         if(queue?.reframe===1){
           const panel=make("details",selection,"cut-camera cut-reframe");
           make("summary",panel,"","Move within frame");
@@ -2428,6 +2446,7 @@
     new ResizeObserver(drawTracks).observe(scroll);
     return {sync,remember,add,next,reference,narration,pane,queue(snapshot){
       const refresh=JSON.stringify(queue?.projects)!==JSON.stringify(snapshot.projects);
+      const toolsChanged=queue?.retiming!==snapshot.retiming||queue?.reframe!==snapshot.reframe;
       queue=snapshot;
       $("vs-director-mode").classList.toggle("hidden",!caps.local_storyboard||!snapshot.video_tools?.auto_assemble);
       const limit=snapshot.video_tools?.variants||1;
@@ -2441,6 +2460,9 @@
       if(currentPane==="Edit")refreshEdit();
       if(refresh&&currentPane==="Projects")recentProjects();
       snapshot.jobs.slice().reverse().forEach(remember);
+      // The selected clip can be restored before its first capability snapshot.
+      // Do not rebuild focused controls on ordinary progress polls.
+      if(toolsChanged&&active()?.asset)controls();
       for(const item of snapshot.jobs)if(item.error||item.state==="cancelled"||item.placement_notice)pendingInserts.delete(item.id);
       if (currentPane==="Media" && !(grid.contains(document.activeElement)||[...grid.querySelectorAll("audio")].some(a=>!a.paused))) list();
       const last=snapshot.jobs.find(j=>j.placement_notice||j.error);

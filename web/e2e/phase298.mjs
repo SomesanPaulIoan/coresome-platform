@@ -3,7 +3,7 @@ import {join} from "node:path";
 import {writeFileSync} from "node:fs";
 import assert from "node:assert/strict";
 
-const [port,dir,engine,w,id]=process.argv.slice(2);
+const [port,dir,engine,w,id,mode]=process.argv.slice(2);
 const width=Number(w), height=width<800?844:960, mobile=width<800;
 const root="http://127.0.0.1:"+port+"/app/";
 const browser=engine==="chrome"?await chromium.launch({channel:"chrome",args:["--disable-gpu"]}):
@@ -64,7 +64,25 @@ try {
   },{id,mobile});
   await page.goto(root);
   await room.waitFor();
-  await add(/clock/i);
+  if(mode==="legacy"){
+    await editor();
+    await checkTime(240);
+    await seek(239);
+    await expect.poll(frame).toBe(119);
+    await button("Use through last frame").click();
+    await checkTime(480);
+    await button("Relink original sound").click();
+    await expect.poll(async()=> (await state()).clips.some(c=>c.linkedTo&&c.speed===.5&&c.duration===480)).toBe(true);
+    await button("Undo").click();
+    await expect(button("Relink original sound")).toBeVisible();
+    await button("Redo").click();
+    await expect(button("Relink original sound")).toHaveCount(0);
+    await seek(479);
+    await expect.poll(frame).toBe(239);
+    await snap("recovered");
+    receipt.legacy={previousLast:119,recoveredLast:239};
+    await speed.selectOption("1");
+  } else await add(/clock/i);
   await checkTime(240);
   for(const [rate,ticks] of [[.25,960],[.5,480],[.75,320],[1,240],[1.5,160],[2,120],[4,60],[0,60],[1,240],[.5,480]]){
     await speed.selectOption(String(rate));

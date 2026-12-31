@@ -13,7 +13,7 @@ from scripts.phase25.editor_test import Fixture, CreatorQueue, app, ROOT
 from scripts.phase298.retiming import readback, fixture
 
 
-def run(folder, engine, width, reference):
+def run(folder, engine, width, reference, legacy=False):
     folder.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory() as work:
         base = Path(work)
@@ -35,12 +35,23 @@ def run(folder, engine, width, reference):
                         break
                     time.sleep(.1)
                 assert job["state"] == "completed", job.get("error")
+                if src.name == "clock.mp4":
+                    clock = job
+            if legacy:
+                # The pre-fix project stored a rate without a source out point
+                # and a separate, normal-speed WAV at the same position.
+                project["timeline"]["clips"] = [
+                    dict(id=str(uuid.uuid4()), asset=clock["id"], track="video", at=0, duration=240,
+                         framing="contain", speed=.5),
+                    dict(id=str(uuid.uuid4()), file=clock["output"]["audio_file"], track="audio",
+                         at=0, duration=240, offset=0)]
+                project = queue.save_project(dict(project, request_id=str(uuid.uuid4())))
             with app.Server(("127.0.0.1", 0), Fixture) as server:
                 server.inputs = {"/ComfyUI/input/"+p.name: p for p in (queue.base/"input").iterdir()}
                 threading.Thread(target=server.serve_forever, daemon=True).start()
                 try:
                     subprocess.run(["node", "web/e2e/phase298.mjs", str(server.server_port), str(folder.resolve()),
-                                    engine, str(width), project["id"]], cwd=ROOT, check=True)
+                                    engine, str(width), project["id"], "legacy" if legacy else "new"], cwd=ROOT, check=True)
                     for _ in range(600):
                         exports = [j for j in queue.snapshot()["jobs"] if j["kind"] == "timeline"]
                         if len(exports)==3 and all(j["state"] in ("completed", "failed") for j in exports):
@@ -93,5 +104,6 @@ if __name__ == "__main__":
     parser.add_argument("engine", choices=["chrome", "firefox", "webkit"])
     parser.add_argument("width", type=int)
     parser.add_argument("reference", type=Path)
+    parser.add_argument("--legacy", action="store_true")
     args = parser.parse_args()
-    run(args.folder, args.engine, args.width, args.reference)
+    run(args.folder, args.engine, args.width, args.reference, args.legacy)
