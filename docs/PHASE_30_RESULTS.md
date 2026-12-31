@@ -40,3 +40,23 @@ The shorter 14B cadence is 16 fps at 1280 × 720, compared with 24 fps and 1920 
 Measure tracks at 960 × 540 and inspect the actual image. The original Verre macro has a median similarity-transform support of 1.0 on both rigs. Its small move can be explained by reframing. The earlier villa terrace has about 0.34 support with roughly 10 pixels of tracked movement per half second. It shows a changing roofline and relative movement between nearby and distant features. A lower fit also arises from motion of foliage, highlights or deformation. It cannot certify 3D geometry.
 
 In contrast the matched 29.12 villa crane prompt produced median half-second travel of about 0.83 pixels at the smaller grid and just 0.032 at the large one on both rigs. The tree and pool move locally while the roof and openings scarcely change. Neither version delivers the requested crane shot. The blue perfume test asked for a fixed camera, so its lack of camera travel is consistent with the brief. The reflected light must be judged separately.
+
+## More expression, less independent movement
+
+In [the second hardware comparison](evidence/phase30/longcat-across-hardware.json), the full LongCat 13.6B transformer ran two guidance branches concurrently. On the four 4090s each branch used two boards. On the five 5080s each used two private boards and shared the final ten layers on the fifth. The stored FP32 transformer ran with BF16 projections, FP32 reductions and modulation, dense attention, 50 guided Euler steps, shift 12 and guidance 4 with projection. The original photograph, prompts and seed were unchanged. The local Wan 2.1 decoder, source crop, model cadence, guidance, numerical implementation and latent grid differ from the 5B replay. This evaluates the combination.
+
+| One 77-frame take at 1280 × 720, 15 fps | Four RTX 4090 | Five RTX 5080 |
+|---|---:|---:|
+| Calls per board | 1200 / 1200 / 1200 / 1200 | 950 / 950 / 950 / 950 / 1000 |
+| Weight fetch | 901.00 s | 875.12 s |
+| Sum of denoising steps | 2,604.83 s | 3,486.53 s |
+| Full Ready interval | 3,724.97 s | 4,572.44 s |
+| Logical shard transfers | 55.33 GiB | 110.65 GiB |
+| Peak board usage in MiB | 17287 / 17209 / 17315 / 17209 | 14207 / 14085 / 9075 / 14085 / 14241 |
+| Peak board temperature | 75 °C | 73 °C |
+| Internal rental equivalent | $1.448601 | $1.714664 |
+| Left–center, center–right, outside ankle correlations | .903 / .964 / .872 | .924 / .933 / .870 |
+
+Both takes returned. Each had three bodies and three face detections throughout. Every walker changed leading side four times. In the second half, watch the left walker glance across at her companions and the middle walker smile. The faces have more life and the surf washes up past their feet. The legs move almost in lockstep. There is no convincing independent rhythm. I would keep the expression as a reference and reject the take for this brief. This is one seed on two systems, zero accepted takes. The mean absolute luma difference was 2.17 codes on 255 and PSNR was 31.01 dB. The slight differences in expression and water did not resolve the shared fault.
+
+The 29.9 opening uses different people and clothing from the green, white and burgundy exit test. Keeping that original composition is necessary to reproduce the earlier result. Never infer that the opening demonstrates the separate 30-second challenge.
