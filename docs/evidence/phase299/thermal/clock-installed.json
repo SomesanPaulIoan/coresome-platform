@@ -1,0 +1,9 @@
+{
+  "applied": true,
+  "sha256": "9f5927867483b5b39aabb885fd32cd040216051bbda1dc80ea1d7e6a43061c21",
+  "limits": {
+    "a1b3d11aacd7eb7b": 2250,
+    "b3bdfdbcfb1116bf": 2400
+  },
+  "miner_count": 6
+}

@@ -76,3 +76,37 @@ class Cooling(unittest.TestCase):
         self.assertEqual(result["records"][0]["ths"], 215.3)
         self.assertEqual([x["accepted"] for x in result["submissions"]], [True,False])
         self.assertNotIn("test", str(result))
+
+
+class MiningClock(unittest.TestCase):
+    def test_scoped_cleanup_and_ownership(self):
+        from pathlib import Path
+        import tempfile
+        from scripts.phase299.miner_clock import manage, permit, identify
+        commands = []
+        sensor = dict(model="NVIDIA GeForce RTX 5080",minimum=252,enforced=252,requested=252,
+                      baseline=252,isolate=False,status="healthy",core=70,core_stop=80,graphics_mhz=2242)
+        with tempfile.TemporaryDirectory() as work:
+            marker=Path(work)/"test"
+            def run(op,id="1",owner=None,**change):
+                manage(op,id*32,marker,2250,commands.append,
+                       lambda:permit(dict(sensor,**change),owner or {},op,2250))
+            for bad in (dict(owner={"role":"ai"}),dict(owner={"allocation":1}),dict(isolate=True),
+                        dict(core_stop=82),dict(core=80),dict(enforced=300)):
+                with self.assertRaises(RuntimeError):
+                    run("start",**bad)
+            run("stop")
+            self.assertFalse(commands)
+            run("start")
+            run("stop","2")
+            self.assertTrue(marker.exists())
+            run("stop")
+            run("stop")
+            self.assertEqual(commands,["--lock-gpu-clocks=300,2250","--reset-gpu-clocks"])
+            run("adopt",owner=dict(role="mining",container=True))
+            self.assertEqual(len(commands),2)
+            run("stop")
+            self.assertEqual(len(commands),3)
+            for device in ("81:00.0","", "GPU-"+"a"*32):
+                with self.assertRaises(ValueError):
+                    identify(device,"rig3")
