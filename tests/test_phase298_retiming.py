@@ -86,3 +86,64 @@ class Retiming(unittest.TestCase):
         stop = RuntimeError("cancel")
         with self.assertRaisesRegex(RuntimeError, "cancel"):
             media._tempo(np.zeros((2, 4096), np.float32), .5, 8192, lambda: (_ for _ in ()).throw(stop))
+
+    def test_import_restart_portable_restore_and_export(self):
+        import os
+        import shutil
+        import time
+        from coresome import creator_portability as transfer
+        from gateway.server import project_receipt
+        from scripts.phase298.retiming import fixture, readback
+
+        def wait(q, job):
+            for _ in range(600):
+                j = q.get_job(job["id"])
+                if j["state"] in ("failed", "completed"):
+                    self.assertEqual(j["state"], "completed", j.get("error"))
+                    return j
+                time.sleep(.1)
+            self.fail("Local render timed out")
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            fixture(root/"fixture")
+            source = root/"a"/"ComfyUI"
+            source.parent.mkdir()
+            q = CreatorQueue(source,None,None)
+            try:
+                project = q.save_project(dict(title="Original", request_id=str(uuid4()), scenes=[dict(id=str(uuid4()))],
+                                              canvas={"aspect":"16:9"}))
+                shutil.copyfile(root/"fixture/clock.mp4",q.base/"input/clock.mp4")
+                job = wait(q,q.import_video(dict(id=project["id"],version=project["version"],
+                                                 request_id=str(uuid4()),file="clock.mp4")))
+                v = dict(self.video,asset=job["id"],speed=.5,duration=480,framing="contain")
+                a = dict(self.audio,file=job["output"]["audio_file"],speed=.5,duration=480)
+                project["timeline"] = dict(schema=1,fps=24,clips=[v,a],tracks={})
+                saved = q.save_project(dict(project,request_id=str(uuid4())))
+            finally:
+                q.close()
+            q = CreatorQueue(source,None,None,start=False)
+            try:
+                reopened = q.project(saved["id"])
+                self.assertEqual(reopened["timeline"],saved["timeline"])
+                request = dict(id=saved["id"],version=saved["version"])
+                digest = transfer.export(q,request,prepare=True)["digest"]
+                proof = dict(digest=digest,seal=project_receipt(os.urandom(32),"fixture",digest))
+                name = transfer.export(q,dict(request,**proof))["filename"]
+            finally:
+                q.close()
+            (root/"b").mkdir()
+            q = CreatorQueue(root/"b"/"ComfyUI",None,None)
+            try:
+                shutil.copyfile(source/"output"/name,q.base/"input"/name)
+                restored = q.project(transfer.restore(q,dict(proof,file=name,confirm=True))["id"])
+                video,audio = restored["timeline"]["clips"]
+                self.assertNotEqual(video["asset"],v["asset"])
+                self.assertEqual(audio["linkedTo"],video["id"])
+                self.assertEqual((video["speed"],video["sourceEnd"],audio["duration"]),(.5,240,480))
+                job = wait(q,q.export_timeline(dict(id=restored["id"],version=restored["version"],
+                    request_id=str(uuid4()),options=dict(fps=24,preset="landscape",resolution=0))))
+                frames, row = readback(q.outputs/job["output"]["filename"])
+                self.assertEqual(frames,[i//2 for i in range(480)])
+                self.assertLess(abs(row["cue_s"]-10),.05)
+            finally:
+                q.close()
