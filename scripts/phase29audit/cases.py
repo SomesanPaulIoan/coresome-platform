@@ -102,18 +102,29 @@ def prepare(t,a):
                         steps=50,shift=12,guidance=4.,sampler="flow Euler",scheduler="linear shifted")])
         t.batches=[]
         return
-    if a.mode=="expert":
+    if a.mode in ("expert","aperture"):
         from scripts.phase297 import trials as base
         from scripts.phase29audit.audit import NEGATIVE
         assert a.count==PRO[a.rig]
-        t.limit=9900
+        wide=a.mode=="aperture"
+        if wide:
+            for rig in PRO:
+                folder=root/(rig+"-expert")
+                receipt=read(folder/"trial.json")
+                assert receipt["mode"]=="expert" and receipt["exact_devices"] and not receipt["guard"]
+                assert receipt["phase"]=="returned" and receipt["closed_intervals"]==1
+                assert receipt["mining_restored"] and receipt["storage_released"]
+                assert receipt["request"]["target"]==[1280,720,81]
+                assert receipt["checkpoint"]==read(HERE/"expert.json")
+                assert receipt["artifacts"]["stride.mp4"]==hashlib.sha256((folder/"stride.mp4").read_bytes()).hexdigest()
+        t.limit=(9600 if a.count==4 else 11800) if wide else 9900
         t.add(base.HERE/"weights.py","upstream.py")
         t.add(base.ROOT/"scripts/phase2912/weights.py")
         t.add(base.ROOT/"scripts/phase299/window.py")
         t.add(HERE/"expert.py","setup_case.py")
         t.params=dict(boards=a.count,checkpoint=read(HERE/"expert.json"),
                       shot=dict(output="stride.mp4",source=original[1]["source"],prompt=original[1]["prompt"],
-                        negative_prompt=NEGATIVE,seed=original[1]["seed"],target=[1280,720,81],fps=16,
+                        negative_prompt=NEGATIVE,seed=original[1]["seed"],target=[1920,1088,49] if wide else [1280,720,81],fps=16,
                         steps=40,shift=5,guidance=3.5,boundary=.9,sampler="uni_pc",scheduler="simple"))
         t.batches=[]
         return

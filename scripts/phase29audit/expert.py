@@ -12,15 +12,19 @@ from PIL import Image
 import torch
 
 
-def layout(boards):
+def layout(boards,wide=False):
     if boards not in (4,5):
         raise ValueError("Unexpected topology")
+    if wide and boards==5:
+        # GPU zero also owns the input embedding, output head and full latent.
+        return [s for s,n in enumerate([6,9,9,8,8]) for _ in range(n)]
     return [i*boards//40 for i in range(40)]
 
 
-def shard(network,devices,observed,check):
+def shard(network,devices,observed,check,*,wide=False):
     """Keep global attention. Move hidden states at shard seams via host, no peer requirement."""
-    order=layout(len(devices))
+    order=layout(len(devices),wide)
+    observed["order"]=order
     blocks=network.blocks
     assert len(blocks)==len(order) and not list(network.parameters(recurse=False))
     for name,child in network.named_children():
@@ -151,7 +155,7 @@ def prepare(params,batches,report,artifact,check):
             "dtype":torch.float16,"load_device":devices[0],"offload_device":torch.device("cpu")},disable_dynamic=True)
         assert model is not None
         observed=report["stages"][stage]=dict(evaluations=[])
-        shard(model.model.diffusion_model,devices,observed,check)
+        shard(model.model.diffusion_model,devices,observed,check,wide=w==1920)
         for device in devices:
             torch.cuda.synchronize(device)
         observed["load_s"]=time.monotonic()-tick

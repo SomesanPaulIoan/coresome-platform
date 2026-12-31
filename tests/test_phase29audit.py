@@ -72,6 +72,8 @@ class AuditTests(unittest.TestCase):
         from scripts.phase29audit.expert import layout
         for n in (4,5):
             self.assertEqual(layout(n),[i for i in range(n) for _ in range(40//n)])
+        self.assertEqual([layout(5,True).count(i) for i in range(5)],[6,9,9,8,8])
+        self.assertEqual(layout(4,True),layout(4))
         with self.assertRaises(ValueError):
             layout(3)
 

@@ -37,7 +37,7 @@ def execution(d):
     assert len(set(d["devices"]))==count and len(d["models"])==1
     assert len(set(d["models"]))==1 and d["models"][0].endswith("4090" if d["rig"]=="rig2" else "5080")
     assert result["recovered"] and d["closed_intervals"]==1 and count in (1,PRO[d["rig"]])
-    if d["mode"]=="expert":
+    if d["mode"] in ("expert","aperture"):
         assert set(d["stages"])=={"high","low"} and d["phase"]=="returned"
         assert set(d["artifacts"])=={d["request"]["output"]}
         evaluations=0
@@ -47,6 +47,8 @@ def execution(d):
             assert len(stage["block_calls"])==count and min(stage["block_calls"])>0
             assert sum(stage["block_calls"])==40*len(stage["evaluations"])
             calls=[x+y for x,y in zip(calls,stage["block_calls"],strict=True)]
+            if "order" in stage:
+                assert stage["block_calls"]==[stage["order"].count(i)*len(stage["evaluations"]) for i in range(count)]
             evaluations+=len(stage["evaluations"])
         result.update(devices_per_sample=count,layout="contiguous sequential transformer shards with host transfers",
                       block_calls=calls,evaluations=evaluations,

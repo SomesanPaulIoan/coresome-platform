@@ -47,7 +47,7 @@ class Trial(baseline.Trial):
         super().__init__(old)
         self.mode = a.mode
         self.tranche=getattr(a,"tranche",1)
-        if self.tranche==2 and self.mode not in ("longcat","cross","solo","memory","optics","finishing"):
+        if self.tranche==2 and self.mode not in ("longcat","cross","solo","memory","optics","finishing","aperture"):
             raise ValueError("Second tranche only for declared comparisons")
         record = json.loads((a.data/"phase299"/(a.rig+"-first")/"trial.json").read_bytes())
         assert record["closed_intervals"]==1 and record["mining_restored"] and record["storage_released"]
