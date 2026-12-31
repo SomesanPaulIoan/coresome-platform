@@ -20,6 +20,18 @@ class AuditTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             reserve([],"rig4",4,90)
 
+    def test_cumulative_quality_limit(self):
+        prior=dict(name="video29audit-rig4-past",stopped_at=3,billable_seconds=14200,gpu_count=5)
+        with self.assertRaises(ValueError):
+            reserve([prior],"rig4",5,40)
+        self.assertEqual(reserve([prior],"rig4",5,7600,tranche=2),71000)
+        for t in (0,1.0,True,3,200):
+            with self.assertRaises(ValueError):
+                reserve([prior],"rig4",5,7600,tranche=t)
+        for change in (dict(stopped_at=None),dict(billable_seconds=21021)):
+            with self.assertRaises(ValueError):
+                reserve([{**prior,**change}],"rig4",5,7600,tranche=2)
+
     def test_thermal_and_worker(self):
         from types import SimpleNamespace
         root=Path(__file__).resolve().parents[1]/"scripts"

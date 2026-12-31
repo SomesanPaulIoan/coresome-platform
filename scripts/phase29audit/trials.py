@@ -18,7 +18,9 @@ PRO = {"rig2":4, "rig4":5}
 HERE = Path(__file__).resolve().parent
 
 
-def reserve(rows, rig, count, limit):
+def reserve(rows, rig, count, limit, *, tranche=1):
+    if type(tranche)!=int or tranche not in (1,2):
+        raise ValueError("Invalid quality campaign tranche")
     if rig not in PRO or count not in (1,PRO[rig]) or type(limit)!=int or limit <= 0:
         raise ValueError("Check authorized shape or time")
     seconds = boards = 0
@@ -30,19 +32,23 @@ def reserve(rows, rig, count, limit):
             raise ValueError("Reconcile open and unknown intervals")
         seconds += math.ceil(t)
         boards += math.ceil(t)*row["gpu_count"]
-    if seconds+limit+180 > 14400:
+    if seconds+limit+180 > 14400*tranche:
         raise ValueError("Time ceiling including shutdown reserve")
     return boards
 
 
 class Trial(baseline.Trial):
     prefix = PREFIX
-    reserve = staticmethod(reserve)
+    def reserve(self,rows,rig,count,limit):
+        return reserve(rows,rig,count,limit,tranche=self.tranche)
 
     def __init__(self,a):
         old = SimpleNamespace(rig=a.rig, count=PRO[a.rig], data=a.data, mode="first")
         super().__init__(old)
         self.mode = a.mode
+        self.tranche=getattr(a,"tranche",1)
+        if self.tranche==2 and self.mode not in ("longcat","cross","solo","memory","optics","finishing"):
+            raise ValueError("Second tranche only for declared comparisons")
         record = json.loads((a.data/"phase299"/(a.rig+"-first")/"trial.json").read_bytes())
         assert record["closed_intervals"]==1 and record["mining_restored"] and record["storage_released"]
         assert self.digest == record["probe_sha256"] and self.pins==record["pins"]
@@ -63,6 +69,7 @@ def main():
     parser.add_argument("mode")
     parser.add_argument("output",type=Path)
     parser.add_argument("--single",action="store_true")
+    parser.add_argument("--tranche",type=int,choices=(1,2),default=1)
     parser.add_argument("--attended-internal-trial",action="store_true",required=True)
     a=parser.parse_args()
     a.base4080=False
