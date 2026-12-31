@@ -1,9 +1,27 @@
 """Private in-rental CFG experiment. Two masked processes advance the same noisy latent."""
 import hashlib
+import fcntl
 from pathlib import Path
 import time
 
 import numpy as np
+
+
+def scratch_slot(folder,timeout=420):
+    """Bound host-side tiled decoder scratch without reducing denoising precision or context."""
+    deadline=time.monotonic()+timeout
+    while True:
+        for n in range(2):
+            slot=(folder/f"decode-{n}.lock").open("a")
+            try:
+                fcntl.flock(slot,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError:
+                slot.close()
+                continue
+            return slot
+        if time.monotonic()>=deadline:
+            raise TimeoutError("Decoder slots occupied")
+        time.sleep(.15)
 
 
 def packet(directory,step,role,identity,prediction,timeout=100):

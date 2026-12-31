@@ -28,7 +28,7 @@ def execution(d):
                 challenge_cost_includes_all_ready_time=True)
     for k in ("downloads","transfer","checkpoint","vae","input_sha256","partial","request","requests","phase",
               "stages","execution","segments","cause","trace","frames","sample_s","fault","inputs",
-              "anchor_sha256","volume_sha256","delivery"):
+              "anchor_sha256","volume_sha256","delivery","memory_events"):
         if k in d:
             result[k]=d[k]
     result["observations"]=[{"seconds":s["wall_s"],"samples":s["samples"],"boards":s["boards"]} for s in active]

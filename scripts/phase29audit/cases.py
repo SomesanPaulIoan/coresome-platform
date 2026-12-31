@@ -28,6 +28,16 @@ def worker(raw):
         assert info["transactions"]>0
     del model''')
     s=replace(s,'return dict(latent=', 'return dict(execution=info,latent=')
+    s=replace(s,'    tiling = settings.get("tiles")','''    import gc
+    from exchange import scratch_slot
+    gc.collect()
+    torch.cuda.empty_cache()
+    queued=time.monotonic()
+    decoder=scratch_slot(Path.cwd())
+    info["decode_wait_s"]=time.monotonic()-queued
+    tiling = settings.get("tiles")''')
+    s=replace(s,'    with av.open(settings["output"]) as src:', '''    decoder.close()
+    with av.open(settings["output"]) as src:''')
     return s.encode()
 
 
@@ -48,6 +58,11 @@ def observe(t):
             peak_c=[max(s[i][2] for s in samples) for i in range(len(expected))],
             samples=len(samples))
         report.update(fault=type(e).__name__,''')
+    t.probe=replace(t.probe,'stop.set()\nreport.update(guard=', '''stop.set()
+events=Path("/sys/fs/cgroup/memory.events")
+if events.is_file():
+    report["memory_events"]={k:int(v) for k,v in (line.split() for line in events.read_text().splitlines())}
+report.update(guard=''')
     assert "for x in values.values()) < 80" in t.probe
 
 

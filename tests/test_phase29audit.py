@@ -392,3 +392,18 @@ class QualityAuditTests(unittest.TestCase):
         a[::2]=96
         self.assertEqual(metrics(a)["white"],.5)
         self.assertGreater(metrics(a)["texture_p90"],0)
+
+
+@unittest.skipUnless(find_spec("numpy"),"Array dependency required")
+class ScratchTests(unittest.TestCase):
+    def test_release_slots_without_changing_denoiser(self):
+        from scripts.phase29audit.exchange import scratch_slot
+        with tempfile.TemporaryDirectory() as td:
+            a,b=scratch_slot(Path(td)),scratch_slot(Path(td))
+            with a,b:
+                self.assertNotEqual(a.name,b.name)
+                with self.assertRaises(TimeoutError):
+                    scratch_slot(Path(td),timeout=0)
+                a.close()
+                with scratch_slot(Path(td)) as c:
+                    self.assertEqual(a.name,c.name)
