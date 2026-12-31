@@ -40,3 +40,13 @@ class Movement(unittest.TestCase):
                 frame = av.VideoFrame.from_ndarray(self.base*int(not black),format="gray")
                 c.observe(frame)
             self.assertEqual(any("black frame" in w and "0.50" in w for w in c.warnings(24)), internal)
+
+    def test_sustained_highlights_exclude_short_flashes(self):
+        for fps, count, warn in ((24,11,False),(24,12,True),(60,12,False),(60,30,True)):
+            c = ShotReview()
+            for i in range(fps+count+4):
+                image = self.base.copy()
+                if fps <= i < fps+count:
+                    image[:120] = 253
+                c.observe(av.VideoFrame.from_ndarray(image,format="gray"))
+            self.assertEqual(any("bright areas" in w and "1.00" in w for w in c.warnings(fps)),warn)

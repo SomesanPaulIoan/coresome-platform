@@ -477,6 +477,7 @@ class ShotReview:
         self.detail = self.delta = None
         self.unstable = self.run = self.first = 0
         self.last_dark = self.dropout = None
+        self.highlight_run = self.longest_highlight_run = self.highlight_start = 0
         self.seen_light = False
 
     def observe(self, frame):
@@ -484,6 +485,12 @@ class ShotReview:
         gray = frame.reformat(width=96, height=54, format="gray").to_ndarray().astype(np.int16)
         self.frames += 1
         self.flat += int(gray.max() - gray.min() < 5)
+        # A long near-white field can be intentional (studio sweeps, snow).
+        # Keep this advisory separate from corrupt-frame and black dropout checks.
+        self.highlight_run = self.highlight_run + 1 if np.count_nonzero(gray >= 248) * 2 >= gray.size else 0
+        if self.highlight_run > self.longest_highlight_run:
+            self.longest_highlight_run = self.highlight_run
+            self.highlight_start = self.frames - self.highlight_run
         if gray.max() <= 6:
             if self.seen_light and self.last_dark is None:
                 self.last_dark = self.frames - 1
@@ -529,6 +536,8 @@ class ShotReview:
             messages.append("Check for very little movement or a frozen frame.")
         if self.dropout is not None:
             messages.append(f"Check for a black frame inside the shot near {float(self.dropout/fps):.2f} s.")
+        if self.longest_highlight_run >= max(2, fps / 2):
+            messages.append(f"Check bright areas for lost detail near {float(self.highlight_start/fps):.2f} s.")
         if self.peak >= 30:
             messages.append("Check for an abrupt change within the shot.")
         if self.unstable >= max(4, fps / 3):
