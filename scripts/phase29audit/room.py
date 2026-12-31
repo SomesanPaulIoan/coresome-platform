@@ -209,7 +209,7 @@ class Room:
                 r=read(path.with_suffix(".json"))
                 self.single(label,path.stem.replace("-"," ").title(),label,r["note"],path,r["sha256"],
                             record=path.with_suffix(".json"))
-        for folder in ("Geometry","Motion","Exits"):
+        for folder in ("Geometry","Motion","Exits","Exposure","RawDetections"):
             for path in (self.root/folder).glob("*.json"):
                 self.add(path)
 

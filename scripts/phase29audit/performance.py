@@ -14,6 +14,21 @@ from scripts.phase2912.quality import digest
 POSE="5100a6db7bc18b16377c7761b9b796bd0cc5093660f7fcd181d3b4465b17ae44"
 
 
+def visible_boxes(row,width,height):
+    """Network input has right/bottom padding. Keep even a partial intersection at an exit."""
+    scale=640/max(width,height)
+    w,h=int(width*scale),int(height*scale)
+    kept=[]
+    outside=list(row.get("outside_picture",[]))
+    for body in row["bodies"]:
+        l,t,r,b=body["box"][:4]
+        if min(w,r)>max(0,l) and min(h,b)>max(0,t):
+            kept.append(body)
+        else:
+            outside.append(body)
+    return dict(row,bodies=kept,outside_picture=outside)
+
+
 class Detector:
     def __init__(self,body,face):
         import onnxruntime as rt
@@ -128,8 +143,9 @@ def measure(path,detector,folder):
             img=pic.to_ndarray(format="bgr24")
             subjects,faces=detector.detect(img)
             grey=cv2.cvtColor(img,cv2.COLOR_BGR2GRAY)
-            rows.append(dict(frame=i,faces=faces,bodies=subjects,luma=round(float(grey.mean()),3),
-                             identical=previous is not None and np.array_equal(previous,grey)))
+            row=dict(frame=i,faces=faces,bodies=subjects,luma=round(float(grey.mean()),3),
+                     identical=previous is not None and np.array_equal(previous,grey))
+            rows.append(visible_boxes(row,pic.width,pic.height))
             previous=grey
         assert len(rows)==v.frames
     stats=describe(rows,fps)

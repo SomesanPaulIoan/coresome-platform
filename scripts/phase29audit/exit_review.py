@@ -10,7 +10,7 @@ import numpy as np
 
 from scripts.phase2912.quality import digest
 from scripts.phase29audit.cases import read
-from scripts.phase29audit.performance import POSE,MODEL,describe
+from scripts.phase29audit.performance import POSE,MODEL,describe,visible_boxes
 
 COLORS=("green","white","burgundy")
 
@@ -91,6 +91,8 @@ def measure(clip,folder):
     rows=pose["observations"]
     cv2.setNumThreads(1)
     with av.open(str(clip)) as movie:
+        v,=movie.streams.video
+        rows=[visible_boxes(r,v.width,v.height) for r in rows]
         for i,(row,pic) in enumerate(zip(rows,movie.decode(video=0),strict=True)):
             assert row["frame"]==i and pic.pts*pic.time_base*fps==i
             hsv=cv2.cvtColor(pic.reformat(width=640,height=int(pic.height*640/pic.width),format="bgr24").to_ndarray(),cv2.COLOR_BGR2HSV)
@@ -98,6 +100,7 @@ def measure(clip,folder):
     result=examine(rows,fps)
     result.update(source=pose["source"],sha256=pose["sha256"],pose_digest=digest(evidence),
         garment_runs=spans([r["color"] for r in rows]),joins=joins["inspect"],
+        padding_exclusions=[dict(frame=i,box=b["box"]) for i,r in enumerate(rows) for b in r["outside_picture"]],
         note="Inclusive frame intervals. Torso color in left-to-right order, unknown on low confidence. Counts and exits need visual inspection. No positive identity or quality decision.")
     folder.mkdir(exist_ok=True)
     key=clip.parent.name if fps==15 else clip.stem

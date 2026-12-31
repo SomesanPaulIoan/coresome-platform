@@ -367,3 +367,28 @@ class HorizonTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 reserve([previous],rig,n,seconds,tranche=2,scene=True)
         self.assertLess((24000*1.40+32000*1.35)/3600,22)
+
+
+@unittest.skipUnless(all(find_spec(k) for k in ("av","numpy","cv2")),"Media environment required")
+class QualityAuditTests(unittest.TestCase):
+    def test_padding_is_not_a_person_and_partial_departures_count(self):
+        from scripts.phase29audit.performance import visible_boxes
+        boxes=[[267,454,344,558,.48],[-4,70,2,100,.74],[12,367,32,371,.6]]
+        row={"bodies":[{"box":b} for b in boxes]}
+        r=visible_boxes(row,1280,736)
+        self.assertEqual(visible_boxes(r,1280,736),r)
+        self.assertEqual([x["box"] for x in r["bodies"]],boxes[1:])
+        self.assertEqual([x["box"] for x in r["outside_picture"]],boxes[:1])
+        self.assertEqual(len(row["bodies"]),3)
+        self.assertEqual(len(visible_boxes(row,1280,720)["bodies"]),1)
+
+    def test_brightness_is_measured_independently_of_edges(self):
+        import numpy as np
+        from scripts.phase29audit.exposure import metrics
+        a=np.full((64,64),255,dtype="uint8")
+        self.assertEqual(metrics(a)["texture_p90"],0)
+        self.assertEqual(metrics(a)["white"],1.)
+        self.assertIsNone(metrics(a)["midtone_contrast"])
+        a[::2]=96
+        self.assertEqual(metrics(a)["white"],.5)
+        self.assertGreater(metrics(a)["texture_p90"],0)
