@@ -1,0 +1,3198 @@
+{
+  "rig1": {
+    "samples": 2159,
+    "start": "2026-12-31T13:48:10.560+00:00",
+    "end": "2026-12-31T16:48:13.894+00:00",
+    "boards": {
+      "cbfb8f72f4942915": {
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "changes": [
+          {
+            "utc": "2026-12-31T13:48:10.560+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:17:31.128+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:38:41.497+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:15:12.183+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:32:17.478+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          }
+        ],
+        "counter_increments": {
+          "hw_us": 0.0,
+          "sw_us": 0.0,
+          "brake_us": 0.0
+        },
+        "roles": {
+          "mining": 1702,
+          "ai": 457
+        },
+        "above_target": 0,
+        "at_stop": 0,
+        "isolated": 0,
+        "core": [
+          38.0,
+          68.224,
+          72.0
+        ],
+        "margin": null,
+        "memory": null,
+        "hotspot": null,
+        "draw": [
+          9.75,
+          299.841,
+          320.25
+        ],
+        "minimum": [
+          150.0,
+          150.0,
+          150.0
+        ],
+        "requested": [
+          320.0,
+          320.0,
+          320.0
+        ],
+        "enforced": [
+          320.0,
+          320.0,
+          320.0
+        ],
+        "min_fan_rpm": [
+          0,
+          1873.912,
+          2088
+        ],
+        "fan": [
+          0.0,
+          51.749,
+          58.0
+        ],
+        "trend": [
+          -49.037,
+          0.004,
+          56.871
+        ]
+      },
+      "6625af26edadbe3a": {
+        "gpu": "NVIDIA GeForce RTX 4080",
+        "changes": [
+          {
+            "utc": "2026-12-31T13:48:10.560+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 255.0,
+            "blocked": false
+          }
+        ],
+        "counter_increments": {
+          "hw_us": 0.0,
+          "sw_us": 0.0,
+          "brake_us": 0.0
+        },
+        "roles": {
+          "mining": 2159
+        },
+        "above_target": 0,
+        "at_stop": 0,
+        "isolated": 0,
+        "core": [
+          71.0,
+          73.717,
+          75.0
+        ],
+        "margin": [
+          9.0,
+          10.276,
+          13.0
+        ],
+        "memory": null,
+        "hotspot": null,
+        "draw": [
+          253.42,
+          254.577,
+          256.12
+        ],
+        "minimum": [
+          150.0,
+          150.0,
+          150.0
+        ],
+        "requested": [
+          255.0,
+          255.0,
+          255.0
+        ],
+        "enforced": [
+          255.0,
+          255.0,
+          255.0
+        ],
+        "min_fan_rpm": [
+          1416,
+          1454.492,
+          1482
+        ],
+        "fan": [
+          44.0,
+          46.05,
+          47.0
+        ],
+        "trend": [
+          -6.623,
+          0.0,
+          2.35
+        ]
+      },
+      "cf1e9164e91a2844": {
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "changes": [
+          {
+            "utc": "2026-12-31T13:48:10.560+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          }
+        ],
+        "counter_increments": {
+          "hw_us": 0.0,
+          "sw_us": 0.0,
+          "brake_us": 0.0
+        },
+        "roles": {
+          "mining": 2159
+        },
+        "above_target": 0,
+        "at_stop": 0,
+        "isolated": 0,
+        "core": [
+          69.0,
+          73.331,
+          75.0
+        ],
+        "margin": null,
+        "memory": null,
+        "hotspot": null,
+        "draw": [
+          315.37,
+          318.803,
+          320.16
+        ],
+        "minimum": [
+          150.0,
+          150.0,
+          150.0
+        ],
+        "requested": [
+          320.0,
+          320.0,
+          320.0
+        ],
+        "enforced": [
+          320.0,
+          320.0,
+          320.0
+        ],
+        "min_fan_rpm": [
+          2178,
+          2210.366,
+          2258
+        ],
+        "fan": [
+          69.0,
+          70.391,
+          72.0
+        ],
+        "trend": [
+          -8.619,
+          0.0,
+          4.972
+        ]
+      },
+      "b00c679f97adfa7c": {
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "changes": [
+          {
+            "utc": "2026-12-31T13:48:10.560+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 310.0,
+            "blocked": false
+          }
+        ],
+        "counter_increments": {
+          "hw_us": 0.0,
+          "sw_us": 0.0,
+          "brake_us": 0.0
+        },
+        "roles": {
+          "mining": 2159
+        },
+        "above_target": 0,
+        "at_stop": 0,
+        "isolated": 0,
+        "core": [
+          73.0,
+          74.043,
+          75.0
+        ],
+        "margin": null,
+        "memory": null,
+        "hotspot": null,
+        "draw": [
+          305.1,
+          309.294,
+          310.52
+        ],
+        "minimum": [
+          150.0,
+          150.0,
+          150.0
+        ],
+        "requested": [
+          310.0,
+          310.0,
+          310.0
+        ],
+        "enforced": [
+          310.0,
+          310.0,
+          310.0
+        ],
+        "min_fan_rpm": [
+          2076,
+          2095.547,
+          2114
+        ],
+        "fan": [
+          66.0,
+          66.863,
+          67.0
+        ],
+        "trend": [
+          -2.836,
+          0.002,
+          2.402
+        ]
+      }
+    },
+    "max_gap_s": 10.0
+  },
+  "rig2": {
+    "samples": 2149,
+    "start": "2026-12-31T13:48:09.977+00:00",
+    "end": "2026-12-31T16:48:14.583+00:00",
+    "boards": {
+      "95cc03f1ddc913c9": {
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "changes": [
+          {
+            "utc": "2026-12-31T13:48:09.977+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 280.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:01:40.292+00:00",
+            "role": "idle",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 280.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:01:45.294+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 280.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:08:35.463+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 280.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:33:26.056+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 285.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:34:06.073+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 285.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:49:56.452+00:00",
+            "role": "idle",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 285.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:50:06.457+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 285.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:56:06.615+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 285.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:15:37.089+00:00",
+            "role": "idle",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 285.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:15:42.091+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 285.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:16:12.104+00:00",
+            "role": "mining",
+            "status": "urgent",
+            "isolate": false,
+            "requested": 255.0,
+            "blocked": true
+          },
+          {
+            "utc": "2026-12-31T15:16:17.107+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 255.0,
+            "blocked": true
+          },
+          {
+            "utc": "2026-12-31T15:21:17.239+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 255.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:21:52.254+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 255.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:31:17.494+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 260.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:36:17.626+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 265.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:41:27.764+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 270.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:46:32.901+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 275.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:51:38.034+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 280.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:56:48.177+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 285.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:57:38.199+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 285.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:16:48.711+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 290.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:18:43.756+00:00",
+            "role": "idle",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 290.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:18:48.758+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 290.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:18:58.761+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 260.0,
+            "blocked": true
+          },
+          {
+            "utc": "2026-12-31T16:24:08.903+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 260.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:34:09.192+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 265.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:39:29.337+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 270.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:46:14.525+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 275.0,
+            "blocked": false
+          }
+        ],
+        "counter_increments": {
+          "hw_us": 15004.0,
+          "sw_us": 2478973.0,
+          "brake_us": 0.0
+        },
+        "roles": {
+          "ai": 1565,
+          "idle": 5,
+          "mining": 579
+        },
+        "above_target": 0,
+        "at_stop": 0,
+        "isolated": 0,
+        "core": [
+          37.0,
+          60.49,
+          67.0
+        ],
+        "margin": [
+          2.0,
+          14.446,
+          47.0
+        ],
+        "memory": null,
+        "hotspot": null,
+        "draw": [
+          23.92,
+          243.426,
+          298.4
+        ],
+        "minimum": [
+          150.0,
+          150.0,
+          150.0
+        ],
+        "requested": [
+          255.0,
+          275.758,
+          290.0
+        ],
+        "enforced": [
+          255.0,
+          275.758,
+          290.0
+        ],
+        "min_fan_rpm": [
+          0,
+          1369.715,
+          2713
+        ],
+        "fan": [
+          0.0,
+          42.751,
+          100.0
+        ],
+        "trend": [
+          -44.102,
+          0.043,
+          47.782
+        ]
+      },
+      "74d03a90e62a3ae9": {
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "changes": [
+          {
+            "utc": "2026-12-31T13:48:09.977+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T13:59:55.251+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 255.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:01:40.292+00:00",
+            "role": "idle",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 255.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:01:45.294+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 255.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:02:50.321+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 255.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:08:35.463+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 255.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:34:31.084+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 260.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:34:41.088+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 260.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:49:56.452+00:00",
+            "role": "idle",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 260.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:50:06.457+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 260.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:56:06.615+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 260.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:01:46.750+00:00",
+            "role": "ai",
+            "status": "urgent",
+            "isolate": false,
+            "requested": 230.0,
+            "blocked": true
+          },
+          {
+            "utc": "2026-12-31T15:01:51.752+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 230.0,
+            "blocked": true
+          },
+          {
+            "utc": "2026-12-31T15:06:51.870+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 230.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:15:37.089+00:00",
+            "role": "idle",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 230.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:15:42.091+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 230.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:20:42.223+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 235.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:21:52.254+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 235.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:26:57.382+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 240.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:32:07.514+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 245.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:37:07.648+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:42:12.785+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 255.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:46:07.890+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 255.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:15:38.680+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 260.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:18:43.756+00:00",
+            "role": "idle",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 260.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:18:48.758+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 260.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:19:03.764+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 260.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:19:13.768+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 230.0,
+            "blocked": true
+          },
+          {
+            "utc": "2026-12-31T16:24:18.908+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 230.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:34:19.197+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 235.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:39:24.335+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 240.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:45:19.499+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 245.0,
+            "blocked": false
+          }
+        ],
+        "counter_increments": {
+          "hw_us": 5708.0,
+          "sw_us": 0.0,
+          "brake_us": 0.0
+        },
+        "roles": {
+          "ai": 1565,
+          "idle": 5,
+          "mining": 579
+        },
+        "above_target": 0,
+        "at_stop": 0,
+        "isolated": 0,
+        "core": [
+          41.0,
+          66.342,
+          73.0
+        ],
+        "margin": [
+          3.0,
+          13.327,
+          43.0
+        ],
+        "memory": null,
+        "hotspot": null,
+        "draw": [
+          27.78,
+          226.303,
+          272.65
+        ],
+        "minimum": [
+          150.0,
+          150.0,
+          150.0
+        ],
+        "requested": [
+          230.0,
+          247.997,
+          260.0
+        ],
+        "enforced": [
+          230.0,
+          247.997,
+          260.0
+        ],
+        "min_fan_rpm": [
+          0,
+          1687.736,
+          2221
+        ],
+        "fan": [
+          0.0,
+          53.189,
+          97.0
+        ],
+        "trend": [
+          -44.101,
+          0.051,
+          43.283
+        ]
+      },
+      "ec074a8c3c5a9c66": {
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "changes": [
+          {
+            "utc": "2026-12-31T13:48:09.977+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 240.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T13:58:00.203+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 245.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T13:58:45.222+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 245.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:01:40.292+00:00",
+            "role": "idle",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 245.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:01:45.294+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 245.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:02:00.301+00:00",
+            "role": "mining",
+            "status": "urgent",
+            "isolate": false,
+            "requested": 215.0,
+            "blocked": true
+          },
+          {
+            "utc": "2026-12-31T14:02:05.303+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 215.0,
+            "blocked": true
+          },
+          {
+            "utc": "2026-12-31T14:07:10.429+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 215.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:08:35.463+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 215.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:17:25.670+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 220.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:22:25.790+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 225.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:27:25.912+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 230.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:32:36.036+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 235.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:37:41.160+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 240.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:43:01.289+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 245.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:48:01.405+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:49:56.452+00:00",
+            "role": "idle",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:50:06.457+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:50:11.459+00:00",
+            "role": "mining",
+            "status": "urgent",
+            "isolate": false,
+            "requested": 220.0,
+            "blocked": true
+          },
+          {
+            "utc": "2026-12-31T14:50:16.461+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 220.0,
+            "blocked": true
+          },
+          {
+            "utc": "2026-12-31T14:55:26.597+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 220.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:56:06.615+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 220.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:05:41.843+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 225.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:10:56.968+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 230.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:15:37.089+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 190.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:15:42.091+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 190.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:20:42.223+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 195.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:21:52.254+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 195.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:27:02.384+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 200.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:32:12.515+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 205.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:37:17.653+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 210.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:42:32.795+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 215.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:47:42.931+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 220.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:50:28.004+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 230.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:51:33.032+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 240.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:52:38.060+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:52:43.062+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:05:28.409+00:00",
+            "role": "ai",
+            "status": "urgent",
+            "isolate": false,
+            "requested": 230.0,
+            "blocked": true
+          },
+          {
+            "utc": "2026-12-31T16:05:33.411+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 230.0,
+            "blocked": true
+          },
+          {
+            "utc": "2026-12-31T16:10:33.546+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 240.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:11:48.581+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:11:53.583+00:00",
+            "role": "ai",
+            "status": "urgent",
+            "isolate": false,
+            "requested": 220.0,
+            "blocked": true
+          },
+          {
+            "utc": "2026-12-31T16:11:58.584+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 220.0,
+            "blocked": true
+          },
+          {
+            "utc": "2026-12-31T16:16:58.715+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 220.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:17:08.718+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 230.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:18:13.743+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 240.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:18:43.756+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 190.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:18:48.758+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 190.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:23:48.894+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 200.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:24:48.923+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 210.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:25:48.951+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 220.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:26:53.984+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 230.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:27:54.011+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 240.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:27:59.015+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 240.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:33:34.174+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:33:39.177+00:00",
+            "role": "mining",
+            "status": "urgent",
+            "isolate": false,
+            "requested": 220.0,
+            "blocked": true
+          },
+          {
+            "utc": "2026-12-31T16:33:44.179+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 220.0,
+            "blocked": true
+          },
+          {
+            "utc": "2026-12-31T16:38:49.322+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 220.0,
+            "blocked": false
+          }
+        ],
+        "counter_increments": {
+          "hw_us": 0.0,
+          "sw_us": 3293656.0,
+          "brake_us": 0.0
+        },
+        "roles": {
+          "ai": 1565,
+          "idle": 5,
+          "mining": 579
+        },
+        "above_target": 0,
+        "at_stop": 0,
+        "isolated": 0,
+        "core": [
+          34.0,
+          59.69,
+          68.0
+        ],
+        "margin": [
+          0.0,
+          17.548,
+          50.0
+        ],
+        "memory": null,
+        "hotspot": null,
+        "draw": [
+          12.71,
+          207.354,
+          255.11
+        ],
+        "minimum": [
+          150.0,
+          150.0,
+          150.0
+        ],
+        "requested": [
+          190.0,
+          223.56,
+          250.0
+        ],
+        "enforced": [
+          190.0,
+          223.56,
+          250.0
+        ],
+        "min_fan_rpm": [
+          0,
+          1337.194,
+          2744
+        ],
+        "fan": [
+          0.0,
+          41.473,
+          89.0
+        ],
+        "trend": [
+          -48.301,
+          0.069,
+          53.866
+        ]
+      },
+      "408ba247e05d1df7": {
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "changes": [
+          {
+            "utc": "2026-12-31T13:48:09.977+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 275.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:14:48.657+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 285.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:15:53.686+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 295.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:16:53.712+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 305.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:17:58.739+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 315.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:18:43.756+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 315.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:20:38.804+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 300.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:22:03.845+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 285.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:27:03.989+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 270.0,
+            "blocked": false
+          }
+        ],
+        "counter_increments": {
+          "hw_us": 0.0,
+          "sw_us": 0.0,
+          "brake_us": 0.0
+        },
+        "roles": {
+          "mining": 2149
+        },
+        "above_target": 2,
+        "at_stop": 0,
+        "isolated": 0,
+        "core": [
+          68.0,
+          73.154,
+          77.0
+        ],
+        "margin": [
+          7.0,
+          9.85,
+          15.0
+        ],
+        "memory": null,
+        "hotspot": null,
+        "draw": [
+          268.71,
+          275.54,
+          315.76
+        ],
+        "minimum": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "requested": [
+          270.0,
+          275.693,
+          315.0
+        ],
+        "enforced": [
+          270.0,
+          275.693,
+          315.0
+        ],
+        "min_fan_rpm": [
+          1393,
+          1451.229,
+          1476
+        ],
+        "fan": [
+          49.0,
+          52.364,
+          54.0
+        ],
+        "trend": [
+          -8.977,
+          -0.001,
+          4.201
+        ]
+      },
+      "eb204fe27ab5f14a": {
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "changes": [
+          {
+            "utc": "2026-12-31T13:48:09.977+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:01:40.292+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:01:45.294+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:08:35.463+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:49:56.452+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:50:06.457+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:56:06.615+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:15:37.089+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:15:42.091+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:21:52.254+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:18:43.756+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:18:48.758+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          }
+        ],
+        "counter_increments": {
+          "hw_us": 0.0,
+          "sw_us": 0.0,
+          "brake_us": 0.0
+        },
+        "roles": {
+          "ai": 1565,
+          "idle": 5,
+          "mining": 579
+        },
+        "above_target": 0,
+        "at_stop": 0,
+        "isolated": 0,
+        "core": [
+          41.0,
+          60.237,
+          66.0
+        ],
+        "margin": [
+          18.0,
+          23.786,
+          43.0
+        ],
+        "memory": null,
+        "hotspot": null,
+        "draw": [
+          12.61,
+          264.266,
+          329.87
+        ],
+        "minimum": [
+          150.0,
+          150.0,
+          150.0
+        ],
+        "requested": [
+          320.0,
+          320.0,
+          320.0
+        ],
+        "enforced": [
+          320.0,
+          320.0,
+          320.0
+        ],
+        "min_fan_rpm": [
+          0,
+          1298.262,
+          1600
+        ],
+        "fan": [
+          0.0,
+          40.448,
+          50.0
+        ],
+        "trend": [
+          -31.508,
+          0.036,
+          34.961
+        ]
+      }
+    },
+    "max_gap_s": 10.0
+  },
+  "rig3": {
+    "samples": 2152,
+    "start": "2026-12-31T13:48:10.312+00:00",
+    "end": "2026-12-31T16:48:15.020+00:00",
+    "boards": {
+      "cec39a988eba4ba3": {
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "changes": [
+          {
+            "utc": "2026-12-31T13:48:10.312+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 285.0,
+            "blocked": false
+          }
+        ],
+        "counter_increments": {
+          "hw_us": 0.0,
+          "sw_us": 0.0,
+          "brake_us": 0.0
+        },
+        "roles": {
+          "mining": 2152
+        },
+        "above_target": 0,
+        "at_stop": 0,
+        "isolated": 0,
+        "core": [
+          66.0,
+          73.274,
+          74.0
+        ],
+        "margin": [
+          14.0,
+          14.728,
+          22.0
+        ],
+        "memory": null,
+        "hotspot": null,
+        "draw": [
+          279.69,
+          284.994,
+          289.52
+        ],
+        "minimum": [
+          252.0,
+          252.0,
+          252.0
+        ],
+        "requested": [
+          285.0,
+          285.0,
+          285.0
+        ],
+        "enforced": [
+          285.0,
+          285.0,
+          285.0
+        ],
+        "min_fan_rpm": [
+          1965,
+          2013.651,
+          2063
+        ],
+        "fan": [
+          53.0,
+          54.723,
+          56.0
+        ],
+        "trend": [
+          -14.707,
+          -0.0,
+          5.141
+        ]
+      },
+      "a1b3d11aacd7eb7b": {
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "changes": [
+          {
+            "utc": "2026-12-31T13:48:10.312+00:00",
+            "role": "idle",
+            "status": "inspection",
+            "isolate": true,
+            "requested": 252.0,
+            "blocked": true
+          },
+          {
+            "utc": "2026-12-31T14:01:00.651+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 252.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:01:10.655+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 252.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:01:35.666+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 252.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:02:25.687+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 252.0,
+            "blocked": false
+          }
+        ],
+        "counter_increments": {
+          "hw_us": 0.0,
+          "sw_us": 0.0,
+          "brake_us": 0.0
+        },
+        "roles": {
+          "idle": 156,
+          "mining": 1996
+        },
+        "above_target": 10,
+        "at_stop": 0,
+        "isolated": 154,
+        "core": [
+          50.0,
+          69.507,
+          78.0
+        ],
+        "margin": [
+          10.0,
+          18.492,
+          37.0
+        ],
+        "memory": null,
+        "hotspot": null,
+        "draw": [
+          37.59,
+          174.543,
+          252.06
+        ],
+        "minimum": [
+          252.0,
+          252.0,
+          252.0
+        ],
+        "requested": [
+          252.0,
+          252.0,
+          252.0
+        ],
+        "enforced": [
+          252.0,
+          252.0,
+          252.0
+        ],
+        "min_fan_rpm": [
+          1146,
+          1805.871,
+          2195
+        ],
+        "fan": [
+          30.0,
+          48.77,
+          60.0
+        ],
+        "trend": [
+          -14.127,
+          0.05,
+          48.449
+        ]
+      },
+      "f3e32df89faa9180": {
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "changes": [
+          {
+            "utc": "2026-12-31T13:48:10.312+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          }
+        ],
+        "counter_increments": {
+          "hw_us": 0.0,
+          "sw_us": 0.0,
+          "brake_us": 0.0
+        },
+        "roles": {
+          "mining": 2152
+        },
+        "above_target": 0,
+        "at_stop": 0,
+        "isolated": 0,
+        "core": [
+          66.0,
+          69.566,
+          71.0
+        ],
+        "margin": [
+          17.0,
+          18.414,
+          23.0
+        ],
+        "memory": null,
+        "hotspot": null,
+        "draw": [
+          297.44,
+          306.819,
+          313.12
+        ],
+        "minimum": [
+          252.0,
+          252.0,
+          252.0
+        ],
+        "requested": [
+          320.0,
+          320.0,
+          320.0
+        ],
+        "enforced": [
+          320.0,
+          320.0,
+          320.0
+        ],
+        "min_fan_rpm": [
+          1747,
+          1772.899,
+          1796
+        ],
+        "fan": [
+          47.0,
+          47.813,
+          48.0
+        ],
+        "trend": [
+          -7.457,
+          -0.001,
+          4.787
+        ]
+      },
+      "b3bdfdbcfb1116bf": {
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "changes": [
+          {
+            "utc": "2026-12-31T13:48:10.312+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 252.0,
+            "blocked": true
+          },
+          {
+            "utc": "2026-12-31T14:12:55.962+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 252.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:17:14.205+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 262.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:18:14.231+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 272.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:19:19.260+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 282.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:19:44.271+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 282.0,
+            "blocked": false
+          }
+        ],
+        "counter_increments": {
+          "hw_us": 0.0,
+          "sw_us": 0.0,
+          "brake_us": 0.0
+        },
+        "roles": {
+          "mining": 2152
+        },
+        "above_target": 217,
+        "at_stop": 0,
+        "isolated": 0,
+        "core": [
+          64.0,
+          72.322,
+          77.0
+        ],
+        "margin": [
+          11.0,
+          15.668,
+          20.0
+        ],
+        "memory": null,
+        "hotspot": null,
+        "draw": [
+          211.27,
+          219.202,
+          252.13
+        ],
+        "minimum": [
+          252.0,
+          252.0,
+          252.0
+        ],
+        "requested": [
+          252.0,
+          257.014,
+          282.0
+        ],
+        "enforced": [
+          252.0,
+          257.014,
+          282.0
+        ],
+        "min_fan_rpm": [
+          1882,
+          1950.808,
+          2185
+        ],
+        "fan": [
+          51.0,
+          52.903,
+          60.0
+        ],
+        "trend": [
+          -14.701,
+          -0.011,
+          5.144
+        ]
+      },
+      "8ed215b8c659505c": {
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "changes": [
+          {
+            "utc": "2026-12-31T13:48:10.312+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 295.0,
+            "blocked": false
+          }
+        ],
+        "counter_increments": {
+          "hw_us": 0.0,
+          "sw_us": 0.0,
+          "brake_us": 0.0
+        },
+        "roles": {
+          "mining": 2152
+        },
+        "above_target": 0,
+        "at_stop": 0,
+        "isolated": 0,
+        "core": [
+          71.0,
+          72.642,
+          74.0
+        ],
+        "margin": [
+          13.0,
+          15.364,
+          22.0
+        ],
+        "memory": null,
+        "hotspot": null,
+        "draw": [
+          290.83,
+          294.991,
+          298.95
+        ],
+        "minimum": [
+          250.0,
+          250.0,
+          250.0
+        ],
+        "requested": [
+          295.0,
+          295.0,
+          295.0
+        ],
+        "enforced": [
+          295.0,
+          295.0,
+          295.0
+        ],
+        "min_fan_rpm": [
+          2136,
+          2206.163,
+          2269
+        ],
+        "fan": [
+          59.0,
+          61.081,
+          63.0
+        ],
+        "trend": [
+          -4.202,
+          0.001,
+          2.404
+        ]
+      },
+      "d6ade9ff3bed2e60": {
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "changes": [
+          {
+            "utc": "2026-12-31T13:48:10.312+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 265.0,
+            "blocked": false
+          }
+        ],
+        "counter_increments": {
+          "hw_us": 0.0,
+          "sw_us": 0.0,
+          "brake_us": 0.0
+        },
+        "roles": {
+          "mining": 2152
+        },
+        "above_target": 0,
+        "at_stop": 0,
+        "isolated": 0,
+        "core": [
+          68.0,
+          73.901,
+          75.0
+        ],
+        "margin": [
+          13.0,
+          14.1,
+          22.0
+        ],
+        "memory": null,
+        "hotspot": null,
+        "draw": [
+          260.81,
+          264.992,
+          268.24
+        ],
+        "minimum": [
+          252.0,
+          252.0,
+          252.0
+        ],
+        "requested": [
+          265.0,
+          265.0,
+          265.0
+        ],
+        "enforced": [
+          265.0,
+          265.0,
+          265.0
+        ],
+        "min_fan_rpm": [
+          2021,
+          2040.127,
+          2057
+        ],
+        "fan": [
+          55.0,
+          55.493,
+          56.0
+        ],
+        "trend": [
+          -12.6,
+          -0.001,
+          4.409
+        ]
+      }
+    },
+    "max_gap_s": 10.0
+  },
+  "rig4": {
+    "samples": 2158,
+    "start": "2026-12-31T13:48:10.383+00:00",
+    "end": "2026-12-31T16:48:13.902+00:00",
+    "boards": {
+      "2f87dc3562e06545": {
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "changes": [
+          {
+            "utc": "2026-12-31T13:48:10.383+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:06:05.717+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:06:10.718+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:07:55.754+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:59:51.691+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:00:01.695+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:01:01.716+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:24:37.177+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:24:47.181+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:26:12.214+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:34:13.583+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:34:18.585+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 250.0,
+            "blocked": false
+          }
+        ],
+        "counter_increments": {
+          "hw_us": 0.0,
+          "sw_us": 0.0,
+          "brake_us": 0.0
+        },
+        "roles": {
+          "ai": 1935,
+          "idle": 6,
+          "mining": 217
+        },
+        "above_target": 0,
+        "at_stop": 0,
+        "isolated": 0,
+        "core": [
+          34.0,
+          60.351,
+          65.0
+        ],
+        "margin": [
+          23.0,
+          27.608,
+          54.0
+        ],
+        "memory": null,
+        "hotspot": null,
+        "draw": [
+          17.92,
+          227.65,
+          260.63
+        ],
+        "minimum": [
+          250.0,
+          250.0,
+          250.0
+        ],
+        "requested": [
+          250.0,
+          250.0,
+          250.0
+        ],
+        "enforced": [
+          250.0,
+          250.0,
+          250.0
+        ],
+        "min_fan_rpm": [
+          0,
+          1209.93,
+          1430
+        ],
+        "fan": [
+          0.0,
+          34.478,
+          40.0
+        ],
+        "trend": [
+          -44.171,
+          0.088,
+          51.027
+        ]
+      },
+      "cf8d9f4cb6d73c20": {
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "changes": [
+          {
+            "utc": "2026-12-31T13:48:10.383+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:06:05.717+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:06:10.718+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:07:55.754+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:59:51.691+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:00:01.695+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:01:01.716+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:24:37.177+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:24:47.181+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:25:02.187+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 315.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:26:12.214+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 315.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:31:27.318+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:31:32.320+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:34:13.583+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:34:18.585+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:34:33.590+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 315.0,
+            "blocked": false
+          }
+        ],
+        "counter_increments": {
+          "hw_us": 0.0,
+          "sw_us": 0.0,
+          "brake_us": 0.0
+        },
+        "roles": {
+          "ai": 1935,
+          "idle": 6,
+          "mining": 217
+        },
+        "above_target": 0,
+        "at_stop": 0,
+        "isolated": 0,
+        "core": [
+          35.0,
+          63.578,
+          75.0
+        ],
+        "margin": [
+          12.0,
+          24.288,
+          53.0
+        ],
+        "memory": null,
+        "hotspot": null,
+        "draw": [
+          9.02,
+          256.872,
+          332.68
+        ],
+        "minimum": [
+          250.0,
+          250.0,
+          250.0
+        ],
+        "requested": [
+          315.0,
+          319.439,
+          320.0
+        ],
+        "enforced": [
+          315.0,
+          319.439,
+          320.0
+        ],
+        "min_fan_rpm": [
+          0,
+          1780.297,
+          2433
+        ],
+        "fan": [
+          0.0,
+          56.581,
+          79.0
+        ],
+        "trend": [
+          -69.814,
+          0.077,
+          72.131
+        ]
+      },
+      "1dbdbf32aa019ed7": {
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "changes": [
+          {
+            "utc": "2026-12-31T13:48:10.383+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:06:05.717+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:06:10.718+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:07:55.754+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:59:51.691+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:00:01.695+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:01:01.716+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:24:37.177+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:24:47.181+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:26:12.214+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:34:13.583+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:34:18.585+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          }
+        ],
+        "counter_increments": {
+          "hw_us": 0.0,
+          "sw_us": 0.0,
+          "brake_us": 0.0
+        },
+        "roles": {
+          "ai": 1935,
+          "idle": 6,
+          "mining": 217
+        },
+        "above_target": 0,
+        "at_stop": 0,
+        "isolated": 0,
+        "core": [
+          33.0,
+          64.455,
+          73.0
+        ],
+        "margin": [
+          14.0,
+          23.46,
+          55.0
+        ],
+        "memory": null,
+        "hotspot": null,
+        "draw": [
+          19.54,
+          263.63,
+          323.92
+        ],
+        "minimum": [
+          250.0,
+          250.0,
+          250.0
+        ],
+        "requested": [
+          320.0,
+          320.0,
+          320.0
+        ],
+        "enforced": [
+          320.0,
+          320.0,
+          320.0
+        ],
+        "min_fan_rpm": [
+          0,
+          1767.341,
+          2139
+        ],
+        "fan": [
+          0.0,
+          58.814,
+          77.0
+        ],
+        "trend": [
+          -57.664,
+          0.082,
+          63.937
+        ]
+      },
+      "b43690be920288dd": {
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "changes": [
+          {
+            "utc": "2026-12-31T13:48:10.383+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 295.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:06:05.717+00:00",
+            "role": "idle",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 295.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:06:10.718+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 295.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:07:55.754+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 295.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:58:01.653+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 305.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:59:16.679+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 315.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:59:51.691+00:00",
+            "role": "idle",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 315.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:00:01.695+00:00",
+            "role": "mining",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 315.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:00:26.704+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 315.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:01:01.716+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 315.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:06:06.814+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:06:11.816+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:24:37.177+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:24:47.181+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:25:02.187+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 310.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:26:12.214+00:00",
+            "role": "ai",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 310.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:33:13.564+00:00",
+            "role": "ai",
+            "status": "recovering",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:33:18.566+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:34:13.583+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:34:18.585+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:34:33.590+00:00",
+            "role": "mining",
+            "status": "protecting",
+            "isolate": false,
+            "requested": 310.0,
+            "blocked": false
+          }
+        ],
+        "counter_increments": {
+          "hw_us": 0.0,
+          "sw_us": 0.0,
+          "brake_us": 0.0
+        },
+        "roles": {
+          "ai": 1935,
+          "idle": 6,
+          "mining": 217
+        },
+        "above_target": 1,
+        "at_stop": 0,
+        "isolated": 0,
+        "core": [
+          38.0,
+          67.991,
+          76.0
+        ],
+        "margin": [
+          11.0,
+          20.046,
+          50.0
+        ],
+        "memory": null,
+        "hotspot": null,
+        "draw": [
+          12.55,
+          258.667,
+          329.2
+        ],
+        "minimum": [
+          250.0,
+          250.0,
+          250.0
+        ],
+        "requested": [
+          295.0,
+          305.454,
+          320.0
+        ],
+        "enforced": [
+          295.0,
+          305.454,
+          320.0
+        ],
+        "min_fan_rpm": [
+          0,
+          2107.101,
+          2805
+        ],
+        "fan": [
+          0.0,
+          55.455,
+          72.0
+        ],
+        "trend": [
+          -58.169,
+          0.07,
+          62.955
+        ]
+      },
+      "5f49bb856eaae02e": {
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "changes": [
+          {
+            "utc": "2026-12-31T13:48:10.383+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:06:05.717+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:06:15.720+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:08:15.761+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T14:59:51.691+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:00:01.695+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:01:16.721+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:24:37.177+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:24:47.181+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T15:26:27.220+00:00",
+            "role": "ai",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:34:13.583+00:00",
+            "role": "idle",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          },
+          {
+            "utc": "2026-12-31T16:34:18.585+00:00",
+            "role": "mining",
+            "status": "healthy",
+            "isolate": false,
+            "requested": 320.0,
+            "blocked": false
+          }
+        ],
+        "counter_increments": {
+          "hw_us": 0.0,
+          "sw_us": 0.0,
+          "brake_us": 0.0
+        },
+        "roles": {
+          "ai": 1925,
+          "idle": 7,
+          "mining": 226
+        },
+        "above_target": 0,
+        "at_stop": 0,
+        "isolated": 0,
+        "core": [
+          38.0,
+          64.494,
+          72.0
+        ],
+        "margin": [
+          12.0,
+          23.321,
+          50.0
+        ],
+        "memory": null,
+        "hotspot": null,
+        "draw": [
+          17.38,
+          254.79,
+          331.55
+        ],
+        "minimum": [
+          250.0,
+          250.0,
+          250.0
+        ],
+        "requested": [
+          320.0,
+          320.0,
+          320.0
+        ],
+        "enforced": [
+          320.0,
+          320.0,
+          320.0
+        ],
+        "min_fan_rpm": [
+          0,
+          1827.688,
+          2273
+        ],
+        "fan": [
+          0.0,
+          57.909,
+          73.0
+        ],
+        "trend": [
+          -47.959,
+          0.069,
+          63.606
+        ]
+      }
+    },
+    "max_gap_s": 10.0
+  }
+}
