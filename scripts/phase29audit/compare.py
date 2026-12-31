@@ -12,6 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from scripts.phase2912.quality import digest
+from scripts.phase29audit.audit import negative
 
 # Top left of the 940 by 404 pixel HD crop, chosen once for each subject.
 CROP = {"speed":(400,385),"cast":(505,80),"refraction":(490,184),"entrance":(475,260),
@@ -30,7 +31,7 @@ def original(file):
     row,=[j for b in d["batches"] for j in b["shots"] if j["output"]==file.name]
     assert row["sha256"]==digest(file)==d["artifacts"][file.name]
     ref=row.get("source")
-    return dict(row,reference_hash=d["input_sha256"].get(ref,d["artifacts"].get(ref)) if ref else None)
+    return dict(row,negative=negative(row.get("worker")),reference_hash=d["input_sha256"].get(ref,d["artifacts"].get(ref)) if ref else None)
 
 
 def fit(rgb):
@@ -96,11 +97,11 @@ def render(folder,stem,paths,labels,subject,*,first=(0,0),count=120,require=True
                       grid=[v.width,v.height,v.frames],first=start)
         if require:
             row=original(src)
-            item.update({k:row.get(k) for k in ("source","reference_hash","seed","prompt","steps","shift_used",
+            item.update({k:row.get(k) for k in ("source","reference_hash","seed","prompt","negative","steps","shift_used",
                          "guidance","sampler","scheduler","stream_weights","worker","seconds","denoise","enhancement")})
         inputs.append(item)
     if require:
-        for key in ("reference_hash","seed","prompt","steps","shift_used","guidance","sampler","scheduler"):
+        for key in ("reference_hash","seed","prompt","negative","steps","shift_used","guidance","sampler","scheduler"):
             if key not in differences and inputs[0][key]!=inputs[1][key]:
                 raise ValueError(f"{stem} mismatched {key}")
         assert all(not i.get("source") or i["reference_hash"] for i in inputs)

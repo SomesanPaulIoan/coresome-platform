@@ -14,6 +14,15 @@ WAN="wan2.2-ti2v-5b"
 NEGATIVE="jitter, sudden cut, distorted architecture, text, watermark, flicker"
 
 
+def negative(worker):
+    if worker=="chain.py":
+        return ("cross dissolve, ghosting, duplicated people, changing clothes, crowd, extra limbs, "
+                "synchronized marching, static photograph, "+NEGATIVE)
+    if worker not in (None,"paired.py","repeat.py","bounded.py","control.py"):
+        raise ValueError(f"Unknown worker {worker}")
+    return NEGATIVE
+
+
 def read(path):
     return json.loads(path.read_bytes())
 
@@ -76,7 +85,7 @@ def catalogue(phase,root):
             for lane,shot in enumerate(b["shots"]):
                 h={**trial["input_sha256"],**trial.get("artifacts",{})}
                 row=subset(shot,"output prompt source seed steps target tiles shift sampling stream_decode stream_weights overlap carry worker inherited_tail warm latent sample_s seconds prep_s enhancement context_frames guide denoise sha256 error oom lane")
-                row.update(model=WAN,negative=NEGATIVE,reference_sha256=h.get(shot.get("source")),
+                row.update(model=WAN,negative=negative(shot.get('worker')),reference_sha256=h.get(shot.get("source")),
                            guide_sha256=h.get(shot.get("guide")),batch_wall_s=b["wall_s"])
                 row.setdefault("lane",lane)
                 register(row)
