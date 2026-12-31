@@ -1,0 +1,119 @@
+{
+  "pace-4090": {
+    "source": "28862624245bba89e37acc9d2ac4efc9113cfae69ed320fbfd3d0a44753be1ea",
+    "decoded": 240,
+    "matched": 240,
+    "review": null,
+    "outside_warning": null,
+    "min_confidence": [
+      0.8051,
+      0.9974,
+      0.9844,
+      0.9253
+    ],
+    "method": "Frontal templates, left-to-right separation and three colour patches. No identity score."
+  },
+  "slow-4090": {
+    "source": "e3bff169f66c25e30d60e085fc9381cde4eb59f270da314882fa9c7090f47ee6",
+    "decoded": 240,
+    "matched": 240,
+    "review": null,
+    "outside_warning": null,
+    "min_confidence": [
+      0.8146,
+      0.9393,
+      0.9844,
+      0.8975
+    ],
+    "method": "Frontal templates, left-to-right separation and three colour patches. No identity score."
+  },
+  "exit-4090": {
+    "source": "48bc29d1e8ed8aa6ea10c65421f1e6e851f87d3679689b059011caa63aec076f",
+    "decoded": 600,
+    "matched": 362,
+    "review": {
+      "frame": 362,
+      "at": 15.0833,
+      "reason": "Lost target or occlusion"
+    },
+    "outside_warning": null,
+    "min_confidence": [
+      0.7732,
+      0.9949,
+      0.0,
+      0.7396
+    ],
+    "method": "Frontal templates, left-to-right separation and three colour patches. No identity score."
+  },
+  "pace-5080": {
+    "source": "2763be601c6fe869b3abc84e022eca6e8c55525a93c8e1e848f6a23d3e8ef06a",
+    "decoded": 240,
+    "matched": 240,
+    "review": null,
+    "outside_warning": null,
+    "min_confidence": [
+      0.8109,
+      0.9936,
+      0.9863,
+      0.9306
+    ],
+    "method": "Frontal templates, left-to-right separation and three colour patches. No identity score."
+  },
+  "slow-5080": {
+    "source": "7945df859019ef94d4757a63da31ce20da05b7e6b6b9d38400f30a87207ece7d",
+    "decoded": 240,
+    "matched": 240,
+    "review": null,
+    "outside_warning": null,
+    "min_confidence": [
+      0.7745,
+      0.9497,
+      0.9863,
+      0.935
+    ],
+    "method": "Frontal templates, left-to-right separation and three colour patches. No identity score."
+  },
+  "exit-5080": {
+    "source": "e2172bb16084677518cc29f15fe6ca85bad17f2d3df982c9c4d8cabbe7eeb366",
+    "decoded": 600,
+    "matched": 364,
+    "review": {
+      "frame": 364,
+      "at": 15.1667,
+      "reason": "Lost target or occlusion"
+    },
+    "outside_warning": null,
+    "min_confidence": [
+      0.7402,
+      0.9898,
+      0.0,
+      0.0
+    ],
+    "method": "Frontal templates, left-to-right separation and three colour patches. No identity score."
+  },
+  "follow-5080": {
+    "source": "ae8fc6c4d0841a8049e14cd0943e551c57bd34c3f1f212b9ad6b17a8ffa95ffe",
+    "decoded": 360,
+    "matched": 360,
+    "review": null,
+    "outside_warning": {
+      "frame": 124,
+      "at": 5.1667,
+      "box_640x360_and_area": [
+        445,
+        67,
+        67,
+        253,
+        11115
+      ],
+      "reason": "Inspect new region outside the tracked group"
+    },
+    "min_confidence": [
+      0.7857,
+      0.9911,
+      0.9766,
+      0.7562
+    ],
+    "method": "Frontal templates, left-to-right separation and three colour patches. No identity score."
+  }
+}
