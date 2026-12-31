@@ -110,8 +110,15 @@ def apply(rgb,window):
 def run(src,dest,plan=False):
     cv2.setNumThreads(1)
     evidence=json.loads(src.with_suffix(".json").read_bytes())
-    if not evidence["continuous_parent_chain"] or digest(src)!=evidence["sha256"]:
+    parent=src.parent.parent/"HD"/src.name
+    direct=json.loads(parent.with_suffix(".json").read_bytes())
+    if (not direct["continuous_parent_chain"] or digest(src)!=evidence["sha256"]
+            or digest(parent)!=direct["sha256"] or src.is_symlink()):
         raise ValueError("Unverified source")
+    if parent!=src and (src.parent.name not in ("cadence","supported") or
+            evidence["input_sha256"]!=direct["sha256"] or evidence["source_cuts"]!=direct["cuts"] or
+            evidence["frames"]!=direct["frames"] or not evidence["interpolated_pictures"]):
+        raise ValueError("Check timing treatment")
     obs=observations(src)
     path=fit(obs)
     projected=obs.copy()
@@ -119,6 +126,10 @@ def run(src,dest,plan=False):
     report=dict(source=evidence["sha256"],seeds=SEEDS,before=grade(obs),predicted=grade(projected),
         window=path.round(4).tolist(),max_zoom=round(1./float(min(path[:,2])),4),
         operation="Measured digital group crop. No new geometry.",visual_review_required=True)
+    if parent!=src:
+        report.update(original=direct["sha256"],timing=src.parent.name,
+                      interpolated_pictures=evidence["interpolated_pictures"],
+                      operation="Local motion interpolation at the join and digital group crop.")
     print(src.name,len(obs),report["before"],report["predicted"],report["max_zoom"],flush=True)
     if plan:
         return

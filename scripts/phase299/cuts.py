@@ -25,7 +25,30 @@ def casa(root,*,revised=True):
             6:("out",9,"smooth")})
 
 
-CUTS={"casa":casa}
+def mare(root):
+    # A short island reveal, then both five-second walking windows on one clock.
+    # Eight presentation positions were interpolated to smooth the actual join.
+    render(root,"mare",[
+        ("rig2-long/headland",5,26),
+        ("Motion/pace-4090",0,238),
+        ("rig4-extend/foam",23,96)],
+        ambience=.065,moves={0:("in",4,"linear"),2:("right",7,"smooth")})
+
+
+def verre(root):
+    # Stay on the copper cap and shoulder as the bottle starts to turn.
+    # Leave before the lower body narrows. End on the independently tracked print.
+    render(root,"verre",[
+        ("rig2-session/amberlight",0,49),
+        ("rig4-first/citrus",0,45),
+        ("rig2-session/orbit",5,64),
+        ("rig2-session/amberlight",87,88,6),
+        ("Tracked/rig2-ink",0,120)],
+        ambience=0,moves={0:("right",17,"smooth"),1:("in",8,"linear"),
+                           3:("out",18,"decelerate")},crops={2:(150,50,75)})
+
+
+CUTS={"casa":casa,"mare":mare,"verre":verre}
 
 
 if __name__=="__main__":

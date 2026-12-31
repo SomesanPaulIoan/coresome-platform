@@ -19,7 +19,7 @@ ART={
     "casa":("CASA LUME","A PRIVATE RESIDENCE","shore",96,"#0e242d","#fbf6ec"),
     "automatic":("CASA LUME","ISLAND LIVING","casa",96,"#0d2036","#fbfaf2"),
     "verre":("VERRE","EAU DE PARFUM","zest",100,"#f5e9d8","#4c2615"),
-    "mare":("MARÉ","THE RESORT COLLECTION","tides",120,"#103b40","#fff6e8"),
+    "mare":("MARÉ","THE RESORT COLLECTION","tides",120,"#faf0da","#103b40"),
 }
 SERIF="/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf"
 
@@ -66,7 +66,7 @@ def finish(sequence,count,name):
         ramp=ramp*ramp*(3-2*ramp)
         matte=Image.fromarray(np.tile(np.rint(200*ramp).astype(np.uint8),(1080,1)))
     else:
-        matte=Image.new("L",SIZE,102)
+        matte=Image.new("L",SIZE,74 if name=="mare" else 102)
     for n,frame in enumerate(sequence):
         image=frame.to_image().point(table)
         end=count-1-n
@@ -81,7 +81,45 @@ def finish(sequence,count,name):
     assert n+1==count
 
 
-def render(root,name,cuts,*,target=None,trim=0,ambience=.085,intro=0,decision=None,moves=None):
+def material(root, source):
+    """Trace any baked digital treatment back to every closed, direct-grid source."""
+    if source not in {f"Group/{name}-{device}" for name in ("pace","slow","exit","follow")
+                      for device in ("4090","5080")} | {"Tracked/rig2-ink","Tracked/rig4-ink","Motion/pace-4090"}:
+        src, shot, (begin, _) = verified(root,source)
+        return src, shot, begin, 1088, None
+    src = root/(source+".mp4")
+    record = json.loads(src.with_suffix(".json").read_bytes())
+    if (src.is_symlink() or digest(src)!=record["sha256"]
+            or (record["width"],record["height"],record["fps"])!=(1920,1080,24)):
+        raise ValueError("Check derived source")
+    if source.startswith(("Group/","Motion/")):
+        base = root/"HD"/src.name
+        master = json.loads(base.with_suffix(".json").read_bytes())
+        if source.startswith("Motion/"):
+            join=root/"cadence"/src.name
+            timed=json.loads(join.with_suffix(".json").read_bytes())
+            if (record["timing"]!="cadence" or timed["input_sha256"]!=master["sha256"]
+                    or digest(join)!=timed["sha256"] or record["source"]!=timed["sha256"]
+                    or record["interpolated_pictures"]!=timed["interpolated_pictures"]):
+                raise ValueError("Check interpolated interval")
+        if (master["sha256"]!=record.get("original",record["source"]) or digest(base)!=master["sha256"] or
+                master["frames"]!=record["frames"] or not record["geometry_pass"]):
+            raise ValueError("Check camera treatment")
+        for cut in master["cuts"]:
+            if verified(root,cut["take"])[1]["sha256"]!=cut["sha256"]:
+                raise ValueError("Parent hash changed")
+        parents = master["cuts"]
+    else:
+        take=src.name.split("-")[0]+"-first/glass"
+        _,parent,(first,last)=verified(root,take)
+        if record["source"]!=parent["sha256"] or record["frames"]!=last-first:
+            raise ValueError("Check print source")
+        parents=[dict(take=take,start=first,stop=last,sha256=parent["sha256"],at=0)]
+    return src, dict(decoded=record["frames"],sha256=record["sha256"]), 0, 1080, dict(
+        operation=record.get("method") or record["operation"], parents=parents)
+
+
+def render(root,name,cuts,*,target=None,trim=0,ambience=.085,intro=0,decision=None,moves=None,crops=None):
     word,line,sound,bpm,_,_=ART[name]
     target=target or root/(name+".mp4")
     if target.exists():
@@ -94,17 +132,26 @@ def render(root,name,cuts,*,target=None,trim=0,ambience=.085,intro=0,decision=No
     for i,cut in enumerate(cuts):
         source,start,length,*options=cut
         transition=options[0] if options else 0
-        src,shot,(begin,stop)=verified(root,source)
+        src,shot,begin,height,treatment=material(root,source)
         if start<begin or length<1 or start+length>shot["decoded"] or transition>length//2:
             raise ValueError(f"Check range in {source}")
         filename=source.replace("/","_")+".mp4"
         paths[filename]=src
         jobs[key(filename)]=dict(id=key(filename),kind="video",state="completed",output=dict(
-            width=1920,height=1088,fps=24,frames=shot["decoded"],filename=filename))
+            width=1920,height=height,fps=24,frames=shot["decoded"],filename=filename))
         total-=transition
         clips.append(dict(id=key(i),track="video",asset=key(filename),at=total,offset=start,
                           duration=length,sourceEnd=start+length,speed=1,dissolve=transition))
         shots.append(dict(shot=source,at=total,first=start,length=length,dissolve=transition,sha256=shot["sha256"]))
+        if treatment:
+            shots[-1]["treatment"]=treatment
+        if crops and i in crops:
+            scale,x,y=crops[i]
+            margin=(scale-100)/2
+            if scale<100 or abs(x-50)>margin or abs(y-50)>margin:
+                raise ValueError("Crop would uncover the frame")
+            clips[-1].update(scale=scale,x=x,y=y)
+            shots[-1]["detail_crop"]=dict(scale=scale,x=x,y=y)
         if moves and i in moves:
             direction,amount,ease=moves[i]
             clips[-1]["reframe"]=shots[-1]["reframe"]=timeline.reframe(
@@ -144,7 +191,9 @@ def render(root,name,cuts,*,target=None,trim=0,ambience=.085,intro=0,decision=No
             shutil.copyfile(surf,target.parent/surf.name)
         frames=timeline.composite(settings,stage,stage,lambda:None)
         kind="automatic assembly" if decision is not None else "editorial cut"
-        framing="digital crops" if moves else "centre crop"
+        framing="digital crops" if moves or crops else "centre crop"
+        if any(c.get("treatment") for c in shots):
+            framing="digital treatment and "+framing
         edit=dict(settings["edit"],crf=15,max_mbps=35,
                   provenance=f"Coresome | {kind} | 1920x1088 sources | {framing} | local score | private")
         stats=media.encode_mp4([],target,SIZE,24,lambda:None,edit=edit,audio_root=stage,
