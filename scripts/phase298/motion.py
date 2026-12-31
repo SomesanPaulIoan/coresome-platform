@@ -36,7 +36,7 @@ def track(a, b):
             math.degrees(math.atan2(matrix[1, 0], matrix[0, 0])), keep.sum()/len(p))
 
 
-def inspect(path):
+def inspect(path, interval=None):
     cv2.setNumThreads(1)
     review = ShotReview()
     flow, energy, change, reversals, jumps = [], [], [], [], []
@@ -49,6 +49,11 @@ def inspect(path):
         for i, frame in enumerate(clip.decode(video=0)):
             if abs(float(frame.pts*frame.time_base*fps)-i) > .02:
                 raise ValueError(f"Bad timestamp at frame {i}")
+            if interval is not None:
+                if i < interval[0]:
+                    continue
+                if i >= interval[1]:
+                    break
             review.observe(frame)
             y = frame.reformat(width=w, height=h, format="gray").to_ndarray()
             energy.append(float(abs(cv2.Laplacian(y, cv2.CV_32F)).mean()))
@@ -64,7 +69,8 @@ def inspect(path):
                 if anchor is not None:
                     flow.append(track(anchor, y))
                 anchor = y
-    if len(change) < 2 or v.frames and v.frames != len(energy):
+    expected = interval[1]-interval[0] if interval else v.frames
+    if len(change) < 2 or expected and expected != len(energy):
         raise ValueError("Incomplete footage")
     def stat(seq):
         return [round(float(x), 3) for x in (np.median(seq), np.percentile(seq, 95), max(seq))]
@@ -86,11 +92,20 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("out", type=Path)
     p.add_argument("videos", nargs="+", type=Path)
+    p.add_argument("--director-pairs",action="store_true")
     args = p.parse_args()
     report = {}
     for path in args.videos:
         label = path.parent.name+"/"+path.name
         assert label not in report
+        if args.director_pairs:
+            # Compare exactly the same windows, excluding titles, fades and cuts.
+            report[label] = []
+            for start,stop in ((16,232),(248,472),(488,630)):
+                row = inspect(path,(start,stop))
+                report[label].append(dict(start=start,stop=stop,**row))
+                print(label,start,stop,row["flow_xy_percent"],row["expansion_percent"],row["reliable_fraction"],flush=True)
+            continue
         row = report[label] = inspect(path)
         print(label, row["luma_delta"], row["texture_first"], row["texture"], row["reversal"],
               row["flow_xy_percent"], row["expansion_percent"], row["warnings"], flush=True)

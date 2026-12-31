@@ -51,13 +51,16 @@ def grade(stream, size, count, automatic):
         yield av.VideoFrame.from_image(image).reformat(format="yuv420p")
 
 
-def finish(root, target):
+def finish(root, target, *, short=False, enhance=False, ending=None, motion=False):
     report = json.loads((root/"trial.json").read_bytes())
     if not (report.get("mining_restored") and report.get("storage_released") and
             report.get("mode") in ("campaign", "automatic") and not report.get("guard")):
         raise ValueError("Check trial status before finishing")
     automatic = report["mode"] == "automatic"
+    if motion and not automatic:
+        raise ValueError("This crop study needs the three paired Director scenes.")
     if automatic:
+        assert not short and not ending
         cuts = report["assembly"]["cuts"]
         track, size = "film.wav", (832, 468)
     else:
@@ -65,10 +68,21 @@ def finish(root, target):
                 for i, name in enumerate(("walk", "coast", "turn", "exit"))]
         track, size = "tide.wav", (1024, 576)
     assert len(cuts) == (6 if automatic else 4)
+    if short:
+        cuts = cuts[:3]
+    if ending:
+        retake = json.loads((ending.parent/"trial.json").read_bytes())
+        assert not short and retake["storage_released"] and retake["mining_restored"]
+        assert retake["input_sha256"]["turn.mp4"] == report["artifacts"]["turn.mp4"]
+        assert digest(ending) == retake["artifacts"][ending.name]
+        assert ending.name not in report["artifacts"]
+        report["artifacts"][ending.name] = digest(ending)
+        cuts[-1] = dict(file=ending.name, start=9, frames=120)
     def verified(name):
-        if Path(name).name != name or (root/name).is_symlink() or digest(root/name) != report["artifacts"][name]:
+        path = ending if ending and ending.name == name else root/name
+        if Path(name).name != name or path.is_symlink() or digest(path) != report["artifacts"][name]:
             raise ValueError("Unexpected media")
-        return root/name
+        return path
     identities = {}
     def uid(name):
         return identities.setdefault(name, str(uuid4()))
@@ -82,6 +96,10 @@ def finish(root, target):
         jobs[uid(name)] = dict(kind="video", id=uid(name), state="completed", output=output)
         clips.append(dict(id=uid("edit-"+name), asset=uid(name), track="video", at=120*i, duration=120,
                           offset=cut["start"], sourceEnd=output["frames"], speed=1, framing="cover"))
+        if motion:
+            move, amount = (("in",14), ("right",8), ("out",10))[i//2]
+            clips[-1]["reframe"] = dict(move=move, amount=amount, ease="smooth",
+                                        start=(i%2)*120/239, end=((i%2)*120+119)/239)
     count = len(cuts)*120
     for lane, name, gain in (("music", track, .83), ("ambience", "surf.wav", .14)):
         clips.append(dict(id=uid(name), file=name, track=lane, gain=gain, at=0, duration=count,
@@ -89,14 +107,29 @@ def finish(root, target):
     project = dict(id=uid(target.stem), version=1, canvas=dict(output_width=size[0], output_height=size[1]),
                    timeline=dict(schema=1, fps=24, clips=clips, tracks={}))
     settings = timeline.render_settings(project, jobs.get, target.stem,
-                                        dict(preset="project", resolution=0, fps=24, quality="high", burn=True))
+                                        dict(preset="project", resolution=1080 if enhance else 0, fps=24, quality="high", burn=True))
+    size = settings["output_width"], settings["output_height"]
     with tempfile.TemporaryDirectory() as work:
         stage = Path(work)
         (stage/"input").mkdir()
         shutil.copyfile(verified(track), stage/"input"/track)
         synthesize(dict(seconds=count//24, seed=298912, intensity=45), {"ocean surf": 1.}, stage/"input/surf.wav")
-        stream = timeline.composite(settings, root, root, lambda: None)
-        edit = dict(settings["edit"], crf=15, max_mbps=24, provenance="Coresome | assembled | Wan 2.2 + ACE-Step | review only")
+        for cut in cuts:
+            shutil.copyfile(verified(cut["file"]), stage/cut["file"])
+        if enhance:
+            import torch
+            from coresome import creator_inference as inference
+            torch.set_num_threads(2)
+            models = [inference.Engine({inference.DETAIL: None}, device="cpu", tile=320, check=lambda: None) for _ in range(2)]
+            stream = timeline.ordered_frames(settings, stage, stage, lambda: None, models)
+        else:
+            stream = timeline.composite(settings, stage, stage, lambda: None)
+        provenance = "Coresome | assembled | Wan 2.2 + ACE-Step | review only"
+        if motion:
+            provenance += " | digital pan and zoom"
+        if enhance:
+            provenance += " | Detail 1 enhanced from 1024 x 576"
+        edit = dict(settings["edit"], crf=15, max_mbps=24, provenance=provenance)
         result = media.encode_mp4([], target, size, 24, lambda: None, edit=edit, audio_root=stage,
                                  composition=(count, grade(stream, size, count, automatic)))
         shutil.copyfile(stage/"input/surf.wav", target.with_suffix(".wav"))
@@ -106,7 +139,9 @@ def finish(root, target):
         samples = np.concatenate([f.to_ndarray() for f in delivery.decode(audio=0)], axis=1)
         assert np.isfinite(samples).all() and .001 < np.sqrt(np.mean(samples**2)) < .8
         result.update(audio_seconds=count//24, rms=float(np.sqrt(np.mean(samples**2))), peak=float(abs(samples).max()))
-    result.update(sha256=digest(target), automatic=automatic, brief=report.get("brief"), cuts=cuts,
+    result.update(sha256=digest(target), automatic=automatic and not motion, digital_framing=motion,
+                  enhanced=enhance, native_full_hd=False,
+                  finishing=[m.metrics for m in models] if enhance else [], brief=report.get("brief"), cuts=cuts,
                   sources={c["file"]:report["artifacts"][c["file"]] for c in cuts}, project=project, jobs=jobs,
                   stems=[track, target.with_suffix(".wav").name], assembly=report.get("assembly"))
     target.with_suffix(".json").write_text(json.dumps(result, indent=2)+"\n")
@@ -117,5 +152,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("trial", type=Path)
     parser.add_argument("target", type=Path)
+    parser.add_argument("--short", action="store_true")
+    parser.add_argument("--enhance", action="store_true")
+    parser.add_argument("--ending", type=Path)
+    parser.add_argument("--motion", action="store_true")
     args = parser.parse_args()
-    finish(args.trial, args.target)
+    finish(args.trial, args.target, short=args.short, enhance=args.enhance, ending=args.ending, motion=args.motion)
