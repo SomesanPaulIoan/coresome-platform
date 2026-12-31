@@ -1,0 +1,1810 @@
+{
+  "rig2-replay": {
+    "mode": "replay",
+    "reserved": 4,
+    "devices": [
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "ready_s": 851.1077642440796,
+    "equivalent_usd": 0.3309863527615865,
+    "exact": true,
+    "peak_mib": [
+      19316.0,
+      19316.0,
+      19316.0,
+      19086.0
+    ],
+    "peak_c": [
+      67.0,
+      67.0,
+      66.0,
+      72.0
+    ],
+    "memory_peak_bytes": 48001863680,
+    "recovered": true,
+    "guard": false,
+    "unaffected": 1,
+    "accepted": null,
+    "accepted_seconds": null,
+    "usd_per_accepted_second": null,
+    "challenge_cost_includes_all_ready_time": true,
+    "transfer": [
+      {
+        "roundtrip_ms": 2.5861152535071597,
+        "sm": [
+          8,
+          9
+        ]
+      },
+      {
+        "roundtrip_ms": 2.576597617007792,
+        "sm": [
+          8,
+          9
+        ]
+      },
+      {
+        "roundtrip_ms": 1.3559509970946237,
+        "sm": [
+          8,
+          9
+        ]
+      },
+      {
+        "roundtrip_ms": 1.3773477403447032,
+        "sm": [
+          8,
+          9
+        ]
+      }
+    ],
+    "input_sha256": {
+      "supervisor.py": "7d88b91208b6588136a4c27f2cc18d8b23148cb7f39643dc913755bdba51fd04",
+      "wan.py": "4158d87f308151e973a1236ac44c939b9b6853cf6ce7d8fb870730f3b2c75789",
+      "entrance.png": "7cfb2df2a4174432a5eb3c280133235bc46e18a824682caaa1c63966efa6f810",
+      "Perfume-native.png": "90ac71730084d328b91942ec644eaf0f3dd9f8be57d549ebd8354e8874c9104d",
+      "trio-0.png": "88d4df3def1d2ac863eba47d3facdfa3d483b9ec9c7ad9ce3c0a56819b387cc8"
+    },
+    "observations": [
+      {
+        "seconds": 833.4317,
+        "samples": 767,
+        "boards": [
+          {
+            "peak_mib": 19316.0,
+            "mean_driver_util": 90.06,
+            "peak_c": 67.0,
+            "peak_w": 298.62,
+            "pcie_gen_width": [
+              1.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 19316.0,
+            "mean_driver_util": 95.52,
+            "peak_c": 67.0,
+            "peak_w": 255.08,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 19316.0,
+            "mean_driver_util": 78.56,
+            "peak_c": 66.0,
+            "peak_w": 328.84,
+            "pcie_gen_width": [
+              1.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 19086.0,
+            "mean_driver_util": 91.27,
+            "peak_c": 72.0,
+            "peak_w": 273.37,
+            "pcie_gen_width": [
+              1.0,
+              8.0
+            ]
+          }
+        ]
+      }
+    ],
+    "devices_per_sample": 1,
+    "layout": "independent workers",
+    "trajectory_count": 4,
+    "delivered": 4,
+    "failed_or_skipped": [],
+    "sample_seconds": [
+      680.117800106993,
+      719.3732933430001,
+      588.7397879620548,
+      685.7582639410393
+    ],
+    "status": "Returned",
+    "quality": {
+      "tracks": [
+        {
+          "ankle_coverage": 121,
+          "vertical_spread": 0.12043,
+          "changes": [
+            19,
+            58,
+            99
+          ],
+          "wrist_spread": 0.0521,
+          "height_spread": 19.89898
+        },
+        {
+          "ankle_coverage": 121,
+          "vertical_spread": 0.13004,
+          "changes": [
+            32,
+            76,
+            120
+          ],
+          "wrist_spread": 0.03777,
+          "height_spread": 14.591
+        },
+        {
+          "ankle_coverage": 121,
+          "vertical_spread": 0.12893,
+          "changes": [
+            21,
+            57,
+            90
+          ],
+          "wrist_spread": 0.0557,
+          "height_spread": 12.66898
+        }
+      ],
+      "ankle_correlations": [
+        0.3813,
+        0.224,
+        0.8713
+      ],
+      "limb_jump_cursors": [],
+      "bodies": {
+        "3": 121
+      },
+      "faces": {
+        "3": 107,
+        "4": 14
+      },
+      "unexpected_counts": [
+        45,
+        46,
+        47,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        90,
+        91,
+        92,
+        93,
+        94
+      ],
+      "exact_duplicates": [],
+      "dark": []
+    },
+    "source": "3d4a7c602cae2a280c6a5364e5915717dfdd27800cff072580336a6572bb40dc",
+    "geometry": {
+      "tracked": 577.0,
+      "plane": 0.5427,
+      "similarity": 0.5043,
+      "median_px": 3.1019,
+      "scale_percent": -0.7849,
+      "center_dx": 0.0825,
+      "center_dy": -0.592,
+      "projected_width_change": -0.895,
+      "projected_height_change": -1.0735,
+      "outside_2px": 0.4206,
+      "plane_error_p90": 11.868
+    }
+  },
+  "rig2-expert": {
+    "mode": "expert",
+    "reserved": 4,
+    "devices": [
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "ready_s": 5283.758262634277,
+    "equivalent_usd": 2.05479487991333,
+    "exact": true,
+    "peak_mib": [
+      12605.0,
+      12605.0,
+      14913.0,
+      12605.0
+    ],
+    "peak_c": [
+      70.0,
+      73.0,
+      70.0,
+      65.0
+    ],
+    "memory_peak_bytes": 85899345920,
+    "recovered": true,
+    "guard": false,
+    "unaffected": 1,
+    "accepted": null,
+    "accepted_seconds": null,
+    "usd_per_accepted_second": null,
+    "challenge_cost_includes_all_ready_time": true,
+    "downloads": {
+      "vae.safetensors": 3.2751173389842734,
+      "precision.safetensors": 125.07742566091474,
+      "high.safetensors": 413.9308135890169,
+      "low.safetensors": 331.58295417402405
+    },
+    "transfer": [
+      {
+        "roundtrip_ms": 2.5864126218948513,
+        "sm": [
+          8,
+          9
+        ]
+      },
+      {
+        "roundtrip_ms": 2.578016123152338,
+        "sm": [
+          8,
+          9
+        ]
+      },
+      {
+        "roundtrip_ms": 1.3698012626264244,
+        "sm": [
+          8,
+          9
+        ]
+      },
+      {
+        "roundtrip_ms": 1.3693613727809861,
+        "sm": [
+          8,
+          9
+        ]
+      }
+    ],
+    "checkpoint": [
+      "Comfy-Org/Wan-2.2",
+      "5df3a4a3ed0628002308022198249dbbbd045d09",
+      {
+        "vae.safetensors": [
+          "split_files/vae/wan_2.1_vae.safetensors",
+          253815318,
+          "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b"
+        ],
+        "precision.safetensors": [
+          "split_files/text_encoders/umt5_xxl_fp16.safetensors",
+          11366399385,
+          "7b8850f1961e1cf8a77cca4c964a358d303f490833c6c087d0cff4b2f99db2af"
+        ],
+        "high.safetensors": [
+          "split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp16.safetensors",
+          28577914792,
+          "c21c21efa368d529a982a7d89dd11d86608b5937cae9a125d0ffe5491918a100"
+        ],
+        "low.safetensors": [
+          "split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp16.safetensors",
+          28577914792,
+          "edb89340c8a6fbf1a70e76a839ae01eaf7d289f05ea1ebd6b1a3fc6f533826e9"
+        ]
+      }
+    ],
+    "input_sha256": {
+      "supervisor.py": "7d88b91208b6588136a4c27f2cc18d8b23148cb7f39643dc913755bdba51fd04",
+      "wan.py": "4158d87f308151e973a1236ac44c939b9b6853cf6ce7d8fb870730f3b2c75789",
+      "entrance.png": "7cfb2df2a4174432a5eb3c280133235bc46e18a824682caaa1c63966efa6f810",
+      "Perfume-native.png": "90ac71730084d328b91942ec644eaf0f3dd9f8be57d549ebd8354e8874c9104d",
+      "trio-0.png": "88d4df3def1d2ac863eba47d3facdfa3d483b9ec9c7ad9ce3c0a56819b387cc8",
+      "traffic.py": "774459544c56123b82f58b52e1ba5b27e11ba08b79e21a9ef4e8d8880b5b264d",
+      "upstream.py": "06cb3b860e914ff5fc902cf6f3c0d2a5d0b569c52f89810a54d101f04e1d5dde",
+      "weights.py": "662b643af32d91733817f8f6f9cf8bc3b179904679d28e454a57969bea58275c",
+      "window.py": "0fb025b2c46d1d5d55b8323ac954e75e99a0339ca055b9f8632a614b69847120",
+      "setup_case.py": "ae70a5ee0effdb3a9eaf8289862ae731da6b8ab1dcf619b0e6b1d6274f51da68"
+    },
+    "request": {
+      "output": "stride.mp4",
+      "source": "trio-0.png",
+      "prompt": "One full-body wide tracking shot of exactly three fictional adult women in their early thirties walking together towards the camera barefoot at the edge of a tropical lagoon. Luxury resort fashion campaign. Left, a woman with dark curly hair in an ivory one-piece swimsuit. Center, a woman with a brown bob in a coral one-piece swimsuit. Right, a woman with a dark braid in a teal one-piece swimsuit. Relaxed natural strides, swinging arms, sea breeze, footprints in wet sand. Smooth camera tracking backward at walking pace. Clear golden sunlight, realistic proportions, distant palms, level horizon. The camera keeps their feet and faces inside the wide frame, holding a constant distance. One continuous five second shot.",
+      "negative_prompt": "jitter, sudden cut, distorted architecture, text, watermark, flicker",
+      "seed": 29911,
+      "target": [
+        1280,
+        720,
+        81
+      ],
+      "fps": 16,
+      "steps": 40,
+      "shift": 5,
+      "guidance": 3.5,
+      "boundary": 0.9,
+      "sampler": "uni_pc",
+      "scheduler": "simple"
+    },
+    "phase": "returned",
+    "stages": {
+      "high": {
+        "evaluations": [
+          [
+            1000.0,
+            53.19754464295693
+          ],
+          [
+            1000.0,
+            51.872951861005276
+          ],
+          [
+            995.10595703125,
+            51.997397240949795
+          ],
+          [
+            995.10595703125,
+            51.98852994898334
+          ],
+          [
+            990.0166625976562,
+            51.9688469649991
+          ],
+          [
+            990.0166625976562,
+            51.95416476705577
+          ],
+          [
+            984.494384765625,
+            52.00578497699462
+          ],
+          [
+            984.494384765625,
+            51.6733481020201
+          ],
+          [
+            978.9678955078125,
+            51.435325126047246
+          ],
+          [
+            978.9678955078125,
+            51.005427141906694
+          ],
+          [
+            973.2064208984375,
+            50.92520008701831
+          ],
+          [
+            973.2064208984375,
+            50.970528177917004
+          ],
+          [
+            966.9384155273438,
+            50.88241363607813
+          ],
+          [
+            966.9384155273438,
+            51.15698470803909
+          ],
+          [
+            960.6482543945312,
+            51.595015457016416
+          ],
+          [
+            960.6482543945312,
+            51.6642454569228
+          ],
+          [
+            953.7914428710938,
+            51.653244312037714
+          ],
+          [
+            953.7914428710938,
+            51.63513317494653
+          ],
+          [
+            946.896240234375,
+            51.68641652096994
+          ],
+          [
+            946.896240234375,
+            51.447276943014
+          ],
+          [
+            939.67236328125,
+            51.49315364391077
+          ],
+          [
+            939.67236328125,
+            51.49019377108198
+          ],
+          [
+            931.7718505859375,
+            51.44570033403579
+          ],
+          [
+            931.7718505859375,
+            51.40841439203359
+          ],
+          [
+            923.799560546875,
+            51.38255747896619
+          ],
+          [
+            923.799560546875,
+            51.40917550306767
+          ],
+          [
+            915.0589599609375,
+            51.34809293190483
+          ],
+          [
+            915.0589599609375,
+            51.47324501594994
+          ],
+          [
+            906.2156372070312,
+            51.53041642601602
+          ],
+          [
+            906.2156372070312,
+            51.481034390977584
+          ]
+        ],
+        "block_calls": [
+          300,
+          300,
+          300,
+          300
+        ],
+        "host_bridge_payload": 100341964800,
+        "parameter_bytes": {
+          "cuda:0/torch.float32": 2969600,
+          "cuda:0/torch.float16": 7492659328,
+          "cuda:1/torch.float16": 7027886080,
+          "cuda:2/torch.float16": 7027886080,
+          "cuda:3/torch.float16": 7027886080
+        },
+        "load_s": 56.74354278296232,
+        "input_dtype": "torch.float16"
+      },
+      "low": {
+        "evaluations": [
+          [
+            896.8926391601562,
+            51.97934096399695
+          ],
+          [
+            896.8926391601562,
+            52.5053728830535
+          ],
+          [
+            886.6279907226562,
+            52.57761509506963
+          ],
+          [
+            886.6279907226562,
+            53.22071874397807
+          ],
+          [
+            876.1961669921875,
+            53.16440908308141
+          ],
+          [
+            876.1961669921875,
+            53.10876687709242
+          ],
+          [
+            864.6732177734375,
+            53.077184601919726
+          ],
+          [
+            864.6732177734375,
+            53.134457336971536
+          ],
+          [
+            852.9224853515625,
+            53.13611244992353
+          ],
+          [
+            852.9224853515625,
+            52.8879310520133
+          ],
+          [
+            840.4324951171875,
+            52.56857779796701
+          ],
+          [
+            840.4324951171875,
+            52.11697373492643
+          ],
+          [
+            826.5582275390625,
+            52.25232746207621
+          ],
+          [
+            826.5582275390625,
+            52.61951084609609
+          ],
+          [
+            812.324951171875,
+            52.63094031997025
+          ],
+          [
+            812.324951171875,
+            52.68285285308957
+          ],
+          [
+            797.1015014648438,
+            52.5903370330343
+          ],
+          [
+            797.1015014648438,
+            52.57243123592343
+          ],
+          [
+            780.0752563476562,
+            52.29317517892923
+          ],
+          [
+            780.0752563476562,
+            52.41834943392314
+          ],
+          [
+            762.48046875,
+            52.38832853897475
+          ],
+          [
+            762.48046875,
+            52.32684935000725
+          ],
+          [
+            742.69482421875,
+            52.26213739195373
+          ],
+          [
+            742.69482421875,
+            52.191032616072334
+          ],
+          [
+            722.12841796875,
+            52.02431885898113
+          ],
+          [
+            722.12841796875,
+            51.9735049320152
+          ],
+          [
+            699.823974609375,
+            52.01338422100525
+          ],
+          [
+            699.823974609375,
+            52.069364425959066
+          ],
+          [
+            674.4935913085938,
+            52.036868039984256
+          ],
+          [
+            674.4935913085938,
+            51.9690435329685
+          ],
+          [
+            647.8805541992188,
+            51.633325907052495
+          ],
+          [
+            647.8805541992188,
+            51.68272748810705
+          ],
+          [
+            617.4088745117188,
+            51.619792263023555
+          ],
+          [
+            617.4088745117188,
+            51.69599270494655
+          ],
+          [
+            585.1063842773438,
+            51.64707390998956
+          ],
+          [
+            585.1063842773438,
+            52.39357373805251
+          ],
+          [
+            549.327392578125,
+            52.0813412059797
+          ],
+          [
+            549.327392578125,
+            52.12605508998968
+          ],
+          [
+            507.7196960449219,
+            52.13128629408311
+          ],
+          [
+            507.7196960449219,
+            52.11010381998494
+          ],
+          [
+            462.8463439941406,
+            52.07869976107031
+          ],
+          [
+            462.8463439941406,
+            52.092471904004924
+          ],
+          [
+            409.94622802734375,
+            51.74863238900434
+          ],
+          [
+            409.94622802734375,
+            51.753067896002904
+          ],
+          [
+            352.0115051269531,
+            51.738402642076835
+          ],
+          [
+            352.0115051269531,
+            51.712378402007744
+          ],
+          [
+            285.49383544921875,
+            51.70508832600899
+          ],
+          [
+            285.49383544921875,
+            51.754363468964584
+          ],
+          [
+            204.84950256347656,
+            51.51702618296258
+          ],
+          [
+            204.84950256347656,
+            51.57241386594251
+          ]
+        ],
+        "block_calls": [
+          500,
+          500,
+          500,
+          500
+        ],
+        "host_bridge_payload": 167236608000,
+        "parameter_bytes": {
+          "cuda:0/torch.float32": 2969600,
+          "cuda:0/torch.float16": 7492659328,
+          "cuda:1/torch.float16": 7027886080,
+          "cuda:2/torch.float16": 7027886080,
+          "cuda:3/torch.float16": 7027886080
+        },
+        "load_s": 85.58279831393156,
+        "input_dtype": "torch.float16"
+      }
+    },
+    "sample_s": 4264.046185339917,
+    "observations": [
+      {
+        "seconds": 5243.6812,
+        "samples": 4198,
+        "boards": [
+          {
+            "peak_mib": 12605.0,
+            "mean_driver_util": 18.68,
+            "peak_c": 70.0,
+            "peak_w": 335.59,
+            "pcie_gen_width": [
+              1.0,
+              16.0
+            ],
+            "pcie_tx_rx": {
+              "observations": 4198,
+              "median_kB_s": [
+                390.0,
+                292.0
+              ],
+              "peak_kB_s": [
+                1876464,
+                14183398
+              ]
+            }
+          },
+          {
+            "peak_mib": 12605.0,
+            "mean_driver_util": 20.54,
+            "peak_c": 73.0,
+            "peak_w": 307.87,
+            "pcie_gen_width": [
+              1.0,
+              16.0
+            ],
+            "pcie_tx_rx": {
+              "observations": 4198,
+              "median_kB_s": [
+                390.0,
+                292.0
+              ],
+              "peak_kB_s": [
+                1719677,
+                13616503
+              ]
+            }
+          },
+          {
+            "peak_mib": 14913.0,
+            "mean_driver_util": 19.48,
+            "peak_c": 70.0,
+            "peak_w": 334.29,
+            "pcie_gen_width": [
+              4.0,
+              8.0
+            ],
+            "pcie_tx_rx": {
+              "observations": 4198,
+              "median_kB_s": [
+                390.0,
+                292.0
+              ],
+              "peak_kB_s": [
+                1688574,
+                13614648
+              ]
+            }
+          },
+          {
+            "peak_mib": 12605.0,
+            "mean_driver_util": 17.54,
+            "peak_c": 65.0,
+            "peak_w": 335.05,
+            "pcie_gen_width": [
+              1.0,
+              16.0
+            ],
+            "pcie_tx_rx": {
+              "observations": 4198,
+              "median_kB_s": [
+                390.0,
+                292.0
+              ],
+              "peak_kB_s": [
+                1870312,
+                16483691
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "devices_per_sample": 4,
+    "layout": "contiguous sequential transformer shards with host transfers",
+    "block_calls": [
+      800,
+      800,
+      800,
+      800
+    ],
+    "evaluations": 80,
+    "trajectory_count": 1,
+    "delivered": 1,
+    "status": "Returned",
+    "sampler": {
+      "polls": 99,
+      "sha256": "e6075255bdb6ea8201f2a7662fdc0632b2c2b9dea8c39287641c6b090c6fe24a",
+      "counter_count": 1045,
+      "peak_memory_mb": 81592.32,
+      "peak_disk_bytes": 68788023296
+    },
+    "quality": {
+      "tracks": [
+        {
+          "ankle_coverage": 81,
+          "vertical_spread": 0.12955,
+          "changes": [
+            9,
+            24,
+            45,
+            62
+          ],
+          "wrist_spread": 0.09353,
+          "height_spread": 10.197
+        },
+        {
+          "ankle_coverage": 81,
+          "vertical_spread": 0.15335,
+          "changes": [
+            11,
+            30,
+            47,
+            65
+          ],
+          "wrist_spread": 0.14168,
+          "height_spread": 6.64401
+        },
+        {
+          "ankle_coverage": 81,
+          "vertical_spread": 0.12812,
+          "changes": [
+            9,
+            28,
+            41,
+            60,
+            74
+          ],
+          "wrist_spread": 0.13548,
+          "height_spread": 8.62599
+        }
+      ],
+      "ankle_correlations": [
+        0.813,
+        0.5743,
+        0.7347
+      ],
+      "limb_jump_cursors": [],
+      "bodies": {
+        "3": 81
+      },
+      "faces": {
+        "3": 81
+      },
+      "unexpected_counts": [],
+      "exact_duplicates": [],
+      "dark": []
+    },
+    "source": "59c832dbc6d9a131d70f7a949c14ab1043f0eb741485832834a67e0decb5e8d0",
+    "geometry": {
+      "tracked": 505.5,
+      "plane": 0.5542,
+      "similarity": 0.5318,
+      "median_px": 1.3845,
+      "scale_percent": -0.4539,
+      "center_dx": -1.1865,
+      "center_dy": -0.275,
+      "projected_width_change": 1.256,
+      "projected_height_change": -0.0485,
+      "outside_2px": 0.4343,
+      "plane_error_p90": 12.3115
+    }
+  },
+  "rig4-replay": {
+    "mode": "replay",
+    "reserved": 5,
+    "devices": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "ready_s": 1088.8987245559692,
+    "equivalent_usd": 0.4083370217084885,
+    "exact": true,
+    "peak_mib": [
+      15826.0,
+      15826.0,
+      15826.0,
+      15670.0,
+      15670.0
+    ],
+    "peak_c": [
+      66.0,
+      71.0,
+      70.0,
+      69.0,
+      73.0
+    ],
+    "memory_peak_bytes": 57814044672,
+    "recovered": true,
+    "guard": false,
+    "unaffected": 0,
+    "accepted": null,
+    "accepted_seconds": null,
+    "usd_per_accepted_second": null,
+    "challenge_cost_includes_all_ready_time": true,
+    "transfer": [
+      {
+        "roundtrip_ms": 2.422811259748414,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 2.416560484562069,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 4.74858665256761,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 4.813981882762164,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 2.9602178547065705,
+        "sm": [
+          12,
+          0
+        ]
+      }
+    ],
+    "input_sha256": {
+      "supervisor.py": "7d88b91208b6588136a4c27f2cc18d8b23148cb7f39643dc913755bdba51fd04",
+      "wan.py": "4158d87f308151e973a1236ac44c939b9b6853cf6ce7d8fb870730f3b2c75789",
+      "entrance.png": "7cfb2df2a4174432a5eb3c280133235bc46e18a824682caaa1c63966efa6f810",
+      "Perfume-native.png": "90ac71730084d328b91942ec644eaf0f3dd9f8be57d549ebd8354e8874c9104d",
+      "trio-0.png": "88d4df3def1d2ac863eba47d3facdfa3d483b9ec9c7ad9ce3c0a56819b387cc8"
+    },
+    "observations": [
+      {
+        "seconds": 1056.7859,
+        "samples": 946,
+        "boards": [
+          {
+            "peak_mib": 15826.0,
+            "mean_driver_util": 95.71,
+            "peak_c": 66.0,
+            "peak_w": 262.61,
+            "pcie_gen_width": [
+              2.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 15826.0,
+            "mean_driver_util": 86.33,
+            "peak_c": 71.0,
+            "peak_w": 332.6,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 15826.0,
+            "mean_driver_util": 87.34,
+            "peak_c": 70.0,
+            "peak_w": 324.47,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 15670.0,
+            "mean_driver_util": 83.76,
+            "peak_c": 69.0,
+            "peak_w": 330.73,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 15670.0,
+            "mean_driver_util": 88.05,
+            "peak_c": 73.0,
+            "peak_w": 315.87,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          }
+        ]
+      }
+    ],
+    "devices_per_sample": 1,
+    "layout": "independent workers",
+    "trajectory_count": 5,
+    "delivered": 5,
+    "failed_or_skipped": [],
+    "sample_seconds": [
+      908.2318267631344,
+      822.0994151639752,
+      828.9416415111627,
+      793.3681924140546,
+      836.6336298799142
+    ],
+    "status": "Returned",
+    "quality": {
+      "tracks": [
+        {
+          "ankle_coverage": 121,
+          "vertical_spread": 0.11646,
+          "changes": [
+            18,
+            60,
+            99
+          ],
+          "wrist_spread": 0.04728,
+          "height_spread": 20.364
+        },
+        {
+          "ankle_coverage": 121,
+          "vertical_spread": 0.12954,
+          "changes": [
+            32,
+            73,
+            120
+          ],
+          "wrist_spread": 0.03847,
+          "height_spread": 14.61701
+        },
+        {
+          "ankle_coverage": 121,
+          "vertical_spread": 0.13023,
+          "changes": [
+            21,
+            57,
+            90
+          ],
+          "wrist_spread": 0.05535,
+          "height_spread": 12.759
+        }
+      ],
+      "ankle_correlations": [
+        0.4142,
+        0.2302,
+        0.8786
+      ],
+      "limb_jump_cursors": [],
+      "bodies": {
+        "3": 121
+      },
+      "faces": {
+        "3": 108,
+        "4": 13
+      },
+      "unexpected_counts": [
+        46,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94
+      ],
+      "exact_duplicates": [],
+      "dark": []
+    },
+    "source": "4ad3c0eb168402df6a40d8d83797a748087cf8248c1bd46a7af613ead57beb14",
+    "geometry": {
+      "tracked": 579.5,
+      "plane": 0.5216,
+      "similarity": 0.5065,
+      "median_px": 3.111,
+      "scale_percent": -0.7866,
+      "center_dx": 0.4865,
+      "center_dy": -0.504,
+      "projected_width_change": 1.359,
+      "projected_height_change": -0.2895,
+      "outside_2px": 0.4543,
+      "plane_error_p90": 11.575
+    }
+  },
+  "rig4-expert": {
+    "mode": "expert",
+    "reserved": 5,
+    "devices": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "ready_s": 6474.212769031525,
+    "equivalent_usd": 2.427829788386822,
+    "exact": true,
+    "peak_mib": [
+      10993.0,
+      10993.0,
+      10993.0,
+      10993.0,
+      13193.0
+    ],
+    "peak_c": [
+      66.0,
+      66.0,
+      72.0,
+      69.0,
+      70.0
+    ],
+    "memory_peak_bytes": 85899792384,
+    "recovered": true,
+    "guard": false,
+    "unaffected": 0,
+    "accepted": null,
+    "accepted_seconds": null,
+    "usd_per_accepted_second": null,
+    "challenge_cost_includes_all_ready_time": true,
+    "downloads": {
+      "vae.safetensors": 3.23138782591559,
+      "precision.safetensors": 106.8806666599121,
+      "high.safetensors": 336.27166034304537,
+      "low.safetensors": 313.96797552588396
+    },
+    "transfer": [
+      {
+        "roundtrip_ms": 2.4234284937847406,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 2.4213482392951846,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 4.736436763778329,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 4.815379390493035,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 2.4158766318578273,
+        "sm": [
+          12,
+          0
+        ]
+      }
+    ],
+    "checkpoint": [
+      "Comfy-Org/Wan-2.2",
+      "5df3a4a3ed0628002308022198249dbbbd045d09",
+      {
+        "vae.safetensors": [
+          "split_files/vae/wan_2.1_vae.safetensors",
+          253815318,
+          "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b"
+        ],
+        "precision.safetensors": [
+          "split_files/text_encoders/umt5_xxl_fp16.safetensors",
+          11366399385,
+          "7b8850f1961e1cf8a77cca4c964a358d303f490833c6c087d0cff4b2f99db2af"
+        ],
+        "high.safetensors": [
+          "split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp16.safetensors",
+          28577914792,
+          "c21c21efa368d529a982a7d89dd11d86608b5937cae9a125d0ffe5491918a100"
+        ],
+        "low.safetensors": [
+          "split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp16.safetensors",
+          28577914792,
+          "edb89340c8a6fbf1a70e76a839ae01eaf7d289f05ea1ebd6b1a3fc6f533826e9"
+        ]
+      }
+    ],
+    "input_sha256": {
+      "supervisor.py": "7d88b91208b6588136a4c27f2cc18d8b23148cb7f39643dc913755bdba51fd04",
+      "wan.py": "4158d87f308151e973a1236ac44c939b9b6853cf6ce7d8fb870730f3b2c75789",
+      "entrance.png": "7cfb2df2a4174432a5eb3c280133235bc46e18a824682caaa1c63966efa6f810",
+      "Perfume-native.png": "90ac71730084d328b91942ec644eaf0f3dd9f8be57d549ebd8354e8874c9104d",
+      "trio-0.png": "88d4df3def1d2ac863eba47d3facdfa3d483b9ec9c7ad9ce3c0a56819b387cc8",
+      "traffic.py": "774459544c56123b82f58b52e1ba5b27e11ba08b79e21a9ef4e8d8880b5b264d",
+      "upstream.py": "06cb3b860e914ff5fc902cf6f3c0d2a5d0b569c52f89810a54d101f04e1d5dde",
+      "weights.py": "662b643af32d91733817f8f6f9cf8bc3b179904679d28e454a57969bea58275c",
+      "window.py": "0fb025b2c46d1d5d55b8323ac954e75e99a0339ca055b9f8632a614b69847120",
+      "setup_case.py": "ae70a5ee0effdb3a9eaf8289862ae731da6b8ab1dcf619b0e6b1d6274f51da68"
+    },
+    "request": {
+      "output": "stride.mp4",
+      "source": "trio-0.png",
+      "prompt": "One full-body wide tracking shot of exactly three fictional adult women in their early thirties walking together towards the camera barefoot at the edge of a tropical lagoon. Luxury resort fashion campaign. Left, a woman with dark curly hair in an ivory one-piece swimsuit. Center, a woman with a brown bob in a coral one-piece swimsuit. Right, a woman with a dark braid in a teal one-piece swimsuit. Relaxed natural strides, swinging arms, sea breeze, footprints in wet sand. Smooth camera tracking backward at walking pace. Clear golden sunlight, realistic proportions, distant palms, level horizon. The camera keeps their feet and faces inside the wide frame, holding a constant distance. One continuous five second shot.",
+      "negative_prompt": "jitter, sudden cut, distorted architecture, text, watermark, flicker",
+      "seed": 29911,
+      "target": [
+        1280,
+        720,
+        81
+      ],
+      "fps": 16,
+      "steps": 40,
+      "shift": 5,
+      "guidance": 3.5,
+      "boundary": 0.9,
+      "sampler": "uni_pc",
+      "scheduler": "simple"
+    },
+    "phase": "returned",
+    "stages": {
+      "high": {
+        "evaluations": [
+          [
+            1000.0,
+            68.91907063103281
+          ],
+          [
+            1000.0,
+            68.2760129920207
+          ],
+          [
+            995.10595703125,
+            68.20102670486085
+          ],
+          [
+            995.10595703125,
+            68.15580912400037
+          ],
+          [
+            990.0166625976562,
+            68.15155948395841
+          ],
+          [
+            990.0166625976562,
+            68.13014661194757
+          ],
+          [
+            984.494384765625,
+            68.144424573984
+          ],
+          [
+            984.494384765625,
+            68.12736088084057
+          ],
+          [
+            978.9678955078125,
+            68.10088121611625
+          ],
+          [
+            978.9678955078125,
+            68.07951773190871
+          ],
+          [
+            973.2064208984375,
+            68.08898643101566
+          ],
+          [
+            973.2064208984375,
+            68.1402640088927
+          ],
+          [
+            966.9384155273438,
+            68.10457009193487
+          ],
+          [
+            966.9384155273438,
+            68.09363927994855
+          ],
+          [
+            960.6482543945312,
+            68.09366567293182
+          ],
+          [
+            960.6482543945312,
+            68.08668941794895
+          ],
+          [
+            953.7914428710938,
+            68.14048398192972
+          ],
+          [
+            953.7914428710938,
+            68.11036827298813
+          ],
+          [
+            946.896240234375,
+            68.09618586907163
+          ],
+          [
+            946.896240234375,
+            68.1023452100344
+          ],
+          [
+            939.67236328125,
+            68.07374477293342
+          ],
+          [
+            939.67236328125,
+            68.09933456918225
+          ],
+          [
+            931.7718505859375,
+            68.08796470193192
+          ],
+          [
+            931.7718505859375,
+            68.09814825211652
+          ],
+          [
+            923.799560546875,
+            68.08030730299652
+          ],
+          [
+            923.799560546875,
+            68.08329762099311
+          ],
+          [
+            915.0589599609375,
+            68.09590197284706
+          ],
+          [
+            915.0589599609375,
+            68.0611787380185
+          ],
+          [
+            906.2156372070312,
+            68.0642188070342
+          ],
+          [
+            906.2156372070312,
+            68.07670391909778
+          ]
+        ],
+        "block_calls": [
+          240,
+          240,
+          240,
+          240,
+          240
+        ],
+        "host_bridge_payload": 126047846400,
+        "parameter_bytes": {
+          "cuda:0/torch.float32": 2969600,
+          "cuda:0/torch.float16": 6087082112,
+          "cuda:1/torch.float16": 5622308864,
+          "cuda:2/torch.float16": 5622308864,
+          "cuda:3/torch.float16": 5622308864,
+          "cuda:4/torch.float16": 5622308864
+        },
+        "load_s": 77.3659465489909,
+        "input_dtype": "torch.float16"
+      },
+      "low": {
+        "evaluations": [
+          [
+            896.8926391601562,
+            68.39868679596111
+          ],
+          [
+            896.8926391601562,
+            68.13708557398058
+          ],
+          [
+            886.6279907226562,
+            68.11480716289952
+          ],
+          [
+            886.6279907226562,
+            68.22956556989811
+          ],
+          [
+            876.1961669921875,
+            68.13432507100515
+          ],
+          [
+            876.1961669921875,
+            68.14877199195325
+          ],
+          [
+            864.6732177734375,
+            68.14536681189202
+          ],
+          [
+            864.6732177734375,
+            68.12269135098904
+          ],
+          [
+            852.9224853515625,
+            68.10234643588774
+          ],
+          [
+            852.9224853515625,
+            68.17446142411791
+          ],
+          [
+            840.4324951171875,
+            68.11256301496178
+          ],
+          [
+            840.4324951171875,
+            68.11624189885333
+          ],
+          [
+            826.5582275390625,
+            68.1340089389123
+          ],
+          [
+            826.5582275390625,
+            68.12123591080308
+          ],
+          [
+            812.324951171875,
+            68.11677134991623
+          ],
+          [
+            812.324951171875,
+            68.13778535299934
+          ],
+          [
+            797.1015014648438,
+            68.10271643497981
+          ],
+          [
+            797.1015014648438,
+            68.09867461700924
+          ],
+          [
+            780.0752563476562,
+            68.09828838892281
+          ],
+          [
+            780.0752563476562,
+            68.11608304688707
+          ],
+          [
+            762.48046875,
+            68.12456864886917
+          ],
+          [
+            762.48046875,
+            68.08710232004523
+          ],
+          [
+            742.69482421875,
+            68.12266428186558
+          ],
+          [
+            742.69482421875,
+            68.11168248485774
+          ],
+          [
+            722.12841796875,
+            68.11999086500145
+          ],
+          [
+            722.12841796875,
+            68.13778668595478
+          ],
+          [
+            699.823974609375,
+            68.12473910697736
+          ],
+          [
+            699.823974609375,
+            68.09770855098031
+          ],
+          [
+            674.4935913085938,
+            68.11031282995827
+          ],
+          [
+            674.4935913085938,
+            68.1082247782033
+          ],
+          [
+            647.8805541992188,
+            68.0849443199113
+          ],
+          [
+            647.8805541992188,
+            68.09730710089207
+          ],
+          [
+            617.4088745117188,
+            68.09334871615283
+          ],
+          [
+            617.4088745117188,
+            68.1328612100333
+          ],
+          [
+            585.1063842773438,
+            68.15907945414074
+          ],
+          [
+            585.1063842773438,
+            68.12078719516285
+          ],
+          [
+            549.327392578125,
+            68.18006026698276
+          ],
+          [
+            549.327392578125,
+            68.07900829194114
+          ],
+          [
+            507.7196960449219,
+            68.09113709582016
+          ],
+          [
+            507.7196960449219,
+            68.238242988009
+          ],
+          [
+            462.8463439941406,
+            68.08786578592844
+          ],
+          [
+            462.8463439941406,
+            68.06972909602337
+          ],
+          [
+            409.94622802734375,
+            68.06572996801697
+          ],
+          [
+            409.94622802734375,
+            68.08663997100666
+          ],
+          [
+            352.0115051269531,
+            68.07711436902173
+          ],
+          [
+            352.0115051269531,
+            68.06990594905801
+          ],
+          [
+            285.49383544921875,
+            68.075265616877
+          ],
+          [
+            285.49383544921875,
+            68.17607304104604
+          ],
+          [
+            204.84950256347656,
+            68.12166200811043
+          ],
+          [
+            204.84950256347656,
+            68.08894801395945
+          ]
+        ],
+        "block_calls": [
+          400,
+          400,
+          400,
+          400,
+          400
+        ],
+        "host_bridge_payload": 210079744000,
+        "parameter_bytes": {
+          "cuda:0/torch.float32": 2969600,
+          "cuda:0/torch.float16": 6087082112,
+          "cuda:1/torch.float16": 5622308864,
+          "cuda:2/torch.float16": 5622308864,
+          "cuda:3/torch.float16": 5622308864,
+          "cuda:4/torch.float16": 5622308864
+        },
+        "load_s": 77.38259327714331,
+        "input_dtype": "torch.float16"
+      }
+    },
+    "sample_s": 5547.3199845179915,
+    "observations": [
+      {
+        "seconds": 6432.7556,
+        "samples": 4624,
+        "boards": [
+          {
+            "peak_mib": 10993.0,
+            "mean_driver_util": 18.13,
+            "peak_c": 66.0,
+            "peak_w": 262.53,
+            "pcie_gen_width": [
+              2.0,
+              16.0
+            ],
+            "pcie_tx_rx": {
+              "observations": 4624,
+              "median_kB_s": [
+                691.0,
+                467.0
+              ],
+              "peak_kB_s": [
+                1878668,
+                7739608
+              ]
+            }
+          },
+          {
+            "peak_mib": 10993.0,
+            "mean_driver_util": 16.71,
+            "peak_c": 66.0,
+            "peak_w": 309.02,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ],
+            "pcie_tx_rx": {
+              "observations": 4624,
+              "median_kB_s": [
+                1882.5,
+                712.0
+              ],
+              "peak_kB_s": [
+                1774692,
+                7616680
+              ]
+            }
+          },
+          {
+            "peak_mib": 10993.0,
+            "mean_driver_util": 16.29,
+            "peak_c": 72.0,
+            "peak_w": 316.59,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ],
+            "pcie_tx_rx": {
+              "observations": 4624,
+              "median_kB_s": [
+                1907.0,
+                779.0
+              ],
+              "peak_kB_s": [
+                1932997,
+                11861559
+              ]
+            }
+          },
+          {
+            "peak_mib": 10993.0,
+            "mean_driver_util": 15.59,
+            "peak_c": 69.0,
+            "peak_w": 323.77,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ],
+            "pcie_tx_rx": {
+              "observations": 4624,
+              "median_kB_s": [
+                2400.0,
+                1739.0
+              ],
+              "peak_kB_s": [
+                1943085,
+                11787335
+              ]
+            }
+          },
+          {
+            "peak_mib": 13193.0,
+            "mean_driver_util": 16.72,
+            "peak_c": 70.0,
+            "peak_w": 318.01,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ],
+            "pcie_tx_rx": {
+              "observations": 4624,
+              "median_kB_s": [
+                708.5,
+                402.0
+              ],
+              "peak_kB_s": [
+                1818744,
+                11737889
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "devices_per_sample": 5,
+    "layout": "contiguous sequential transformer shards with host transfers",
+    "block_calls": [
+      640,
+      640,
+      640,
+      640,
+      640
+    ],
+    "evaluations": 80,
+    "trajectory_count": 1,
+    "delivered": 1,
+    "status": "Returned",
+    "sampler": {
+      "polls": 126,
+      "sha256": "22220d6e76dba3df9a39ccad9cbe818ccd51c655b11be1435686fbdca7b274cd",
+      "counter_count": 1273,
+      "peak_memory_mb": 77772.8,
+      "peak_disk_bytes": 68785410048
+    },
+    "quality": {
+      "tracks": [
+        {
+          "ankle_coverage": 81,
+          "vertical_spread": 0.13028,
+          "changes": [
+            9,
+            24,
+            45,
+            62
+          ],
+          "wrist_spread": 0.09333,
+          "height_spread": 9.813
+        },
+        {
+          "ankle_coverage": 81,
+          "vertical_spread": 0.15418,
+          "changes": [
+            11,
+            30,
+            47,
+            65
+          ],
+          "wrist_spread": 0.14065,
+          "height_spread": 6.56599
+        },
+        {
+          "ankle_coverage": 81,
+          "vertical_spread": 0.13007,
+          "changes": [
+            8,
+            28,
+            41,
+            61,
+            75
+          ],
+          "wrist_spread": 0.1364,
+          "height_spread": 8.45601
+        }
+      ],
+      "ankle_correlations": [
+        0.8162,
+        0.5806,
+        0.7349
+      ],
+      "limb_jump_cursors": [],
+      "bodies": {
+        "3": 81
+      },
+      "faces": {
+        "3": 81
+      },
+      "unexpected_counts": [],
+      "exact_duplicates": [],
+      "dark": []
+    },
+    "source": "4caa4405f33ec8bbc0f2cc96a4e759923fa62d24531c9d6d42e374b1af20509e",
+    "geometry": {
+      "tracked": 499.5,
+      "plane": 0.5439,
+      "similarity": 0.5303,
+      "median_px": 1.2957,
+      "scale_percent": -0.4475,
+      "center_dx": -4.4,
+      "center_dy": -0.4925,
+      "projected_width_change": -5.8575,
+      "projected_height_change": -1.8285,
+      "outside_2px": 0.4503,
+      "plane_error_p90": 13.031
+    }
+  }
+}
