@@ -1201,6 +1201,46 @@
           const checkbox = field(selection,v,"checkbox");
           checkbox.checked=!!c[k]; checkbox.onchange=()=>change(k,checkbox.checked);
         }
+        if(c.track==="music"&&!c.linkedTo&&!c.loop&&(c.speed??1)===1&&doc().clips.some(x=>x.track==="video")){
+          const align=make("details",selection,"cut-camera");
+          make("summary",align,"","Fit the music ending");
+          const explanation=make("small",align,"","Check the selected music for a quiet tail and line up its ending with the last picture.");
+          const analyze=command(align,"Check ending",()=>run(analyze,async()=>{
+            const file=c.file, rate=fps(), owner=project().id, id=c.id;
+            const data=peaks.get(file)||await readWaveform(file);
+            if(!align.isConnected||owner!==project()?.id||active()?.id!==id)return;
+            const offset=c.offset||0, stop=Math.min(c.sourceEnd??(offset+c.duration),data.seconds*rate);
+            const picture=Math.max(...doc().clips.filter(x=>x.track==="video").map(end));
+            const scale=data.seconds*rate/data.peaks.length;
+            const values=data.peaks.slice(Math.floor(offset/scale),Math.ceil(stop/scale));
+            const peak=Math.max(0,...values);
+            if(!Number.isFinite(scale)||!values.length||peak<.001){
+              explanation.textContent="No clear signal in this selection. Adjust the trim manually.";
+              return;
+            }
+            // Only suggest removing a sustained quiet tail. Preserve a short
+            // decay after the last peak and never extend past the saved trim.
+            const last=values.findLastIndex(p=>p>=peak*.01);
+            const audible=Math.ceil((Math.floor(offset/scale)+last+1)*scale+rate*.15);
+            const until=Math.floor(stop-audible>=rate*.5?audible:stop);
+            const duration=Math.min(picture,Math.floor(until-offset));
+            if(duration<1)return;
+            const at=picture-duration, from=until-duration;
+            if(at===c.at&&duration===c.duration&&from===offset){
+              explanation.textContent="This selection already ends with the picture.";
+              return;
+            }
+            explanation.textContent="Play "+clock(from/rate)+" – "+clock(until/rate)+" of this track from "+clock(at/rate)+
+              " on the timeline. Keep the original file and speed.";
+            analyze.hidden=true;
+            command(align,"Align to last picture",()=>edit((d,clip)=>{
+              if(owner!==project()?.id||clip?.id!==id||clip.file!==file||d.fps!==rate||
+                 Math.max(...d.clips.filter(x=>x.track==="video").map(end))!==picture)return false;
+              Object.assign(clip,{at,duration,offset:from,sourceEnd:until});
+              fitFades(clip);
+            }),"primary");
+          }));
+        }
       } else {
         if (c.text) {
           const text = field(selection,"Text","textarea",c.text);
@@ -1854,18 +1894,20 @@
       await poll();
     }
     function addAudio(file,lane="music",dropAt) {
+      const owner=project()?.id, fit=file.startsWith("Soundtrack-") ? musicFit : "full";
+      const at=dropAt??(fit==="project"?0:fit==="clip"&&active()?active().at:tick);
+      const span=fit==="project"?max():fit==="clip"?active()?.duration:0;
+      const target=fit==="clip"?active()?.id:null;
       const insertAudio=data=>{
+        if(!owner||owner!==project()?.id)return;
+        if(target&&target!==active()?.id)return announce("Select the clip again before adding its music.",true);
         peaks.set(file,data);
-        const fit=file.startsWith("Soundtrack-") ? musicFit : "full";
-        const at=dropAt??(fit==="project"?0:fit==="clip"&&active()?active().at:tick);
-        const span=fit==="project"?max():fit==="clip"?active()?.duration:0;
         insert({id:uid(),file,track:lane,at,offset:0,duration:Math.min(span||Infinity,Math.max(1,Math.round(data.seconds*fps()))),gain:.7});
       };
       if(peaks.get(file))insertAudio(peaks.get(file));
       else {
-        const owner=project();
         void readWaveform(file)
-          .then(data=>{if(owner===project()||owner.id&&owner.id===project()?.id)insertAudio(data);})
+          .then(insertAudio)
           .catch(e=>announce(e.message,true));
       }
     }

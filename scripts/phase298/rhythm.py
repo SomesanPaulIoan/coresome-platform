@@ -19,10 +19,14 @@ def mono(path):
     return data
 
 
-def verify_mix(path, stem, delay, duration):
+def verify_mix(path, stem, delay, duration, *, at=0):
     a,b=mono(path),mono(stem)
     if not duration*12000-64 <= len(a) < duration*12000+512:
         raise ValueError("Check AAC duration")
+    if not 0 <= at <= duration-5:
+        raise ValueError("Check placement")
+    a=a[round(at*12000):]
+    duration=int(duration-at)
     offset=round(delay*12000)
     def correlation(x,y):
         return float(np.dot(x,y)/(np.linalg.norm(x)*np.linalg.norm(y)+1e-8))
@@ -38,9 +42,9 @@ def verify_mix(path, stem, delay, duration):
         start=second*12000
         x=a[start:start+12000]
         values=[correlation(x,b[start+offset+i:start+offset+i+12000]) for i in range(-60,61)]
-        at=int(np.argmax(values))-60
-        checks.append(dict(second=second,offset_ms=round(at/12,3),correlation=round(max(values),4)))
-        assert abs(at)<=12 and max(values)>.8,checks
+        shift=int(np.argmax(values))-60
+        checks.append(dict(second=at+second,offset_ms=round(shift/12,3),correlation=round(max(values),4)))
+        assert abs(shift)<=12 and max(values)>.8,checks
     return dict(trim_ms=round(delay*1000),file=path.name,sha256=digest(path),checks=checks,
                 unmeasurable_quiet_stem_seconds=quiet)
 

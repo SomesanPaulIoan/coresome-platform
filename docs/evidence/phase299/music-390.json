@@ -1,0 +1,29 @@
+{
+  "width": 390,
+  "sync": {
+    "trim_ms": 0,
+    "file": "aligned.mp4",
+    "sha256": "c22000bd5b96201ce1de5ef78589593df46302e1bbefc43f485963740f5af098",
+    "checks": [
+      {
+        "second": 4.5,
+        "offset_ms": 0.0,
+        "correlation": 1.0
+      },
+      {
+        "second": 16.5,
+        "offset_ms": 0.0,
+        "correlation": 1.0
+      },
+      {
+        "second": 26.5,
+        "offset_ms": 0.0,
+        "correlation": 0.9999
+      }
+    ],
+    "unmeasurable_quiet_stem_seconds": []
+  },
+  "start": 84,
+  "duration": 636,
+  "end": 720
+}
