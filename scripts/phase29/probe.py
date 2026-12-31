@@ -106,12 +106,20 @@ def delivery():
         with av.open("source.mp4") as source:
             for frame in source.decode(video=0):
                 yield av.VideoFrame.from_image(engine.render(frame.to_image())).reformat(format="yuv420p")
+    with av.open("source.mp4") as source:
+        track=source.streams.video[0]
+        assert track.average_rate.denominator == 1
+        fps = track.average_rate.numerator
+        duration = track.duration * track.time_base.numerator / track.time_base.denominator
+        assert track.frames == duration * fps == 49
     path=Path("detail-4x.mp4")
-    result=encode_mp4([],path,(3328,1920),24,check,composition=(49,frames()),
+    result=encode_mp4([],path,(3328,1920),int(fps),check,composition=(49,frames()),
                       edit={"crf":17,"max_mbps":48,"provenance":"832 x 480 source | Coresome Detail 1 neural 4x"})
     raw=path.read_bytes()
     result.update(sha256=sha(raw), elapsed_s=time.monotonic()-film_start)
     assert engine.metrics["upscaled_frames"] == 49
+    assert result["fps"]==fps and result["duration_seconds"]==duration
+    report["source_clock"]={"fps":int(fps),"duration_s":float(duration),"frames":49}
     report["files"][path.name]=base64.b64encode(raw).decode()
     report["films"][path.name]=result
     return {"rendered":49}

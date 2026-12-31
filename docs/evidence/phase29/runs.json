@@ -1,0 +1,5978 @@
+{
+  "rig1-1": {
+    "rig": "rig1",
+    "count": 1,
+    "mode": "short",
+    "models": [
+      "NVIDIA GeForce RTX 4080 SUPER"
+    ],
+    "cpu": 7,
+    "ram_mib": 16384,
+    "ssd_gib": 245,
+    "gpu_seconds_before": 0,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "cbfb8f72f4942915"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409"
+    },
+    "probe_sha256": "0f9a096a56184ce0554a711f3441180f3dcc394e888e48927f3c273568fc06da",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "prompt": "A slow dolly toward the glass terrace of a contemporary luxury villa. Pool reflections play gently on stone. Golden evening, stable architecture.",
+            "source": "villa.webp",
+            "output": "villa.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29000,
+            "sha256": "1f7da4a43bde7b8f6937565011cde406b5c5f0674574e4bc70b9f4ea29eb9df8",
+            "prep_s": 15.38779397495091,
+            "sample_s": 12.527058379957452,
+            "seconds": 35.19225599896163,
+            "torch_peak_bytes": 12842958848,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 2.5567089441872426,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.6342592592592595,
+            "name": "NVIDIA GeForce RTX 4080 SUPER"
+          }
+        ],
+        "wall_s": 37.8338,
+        "samples": 37,
+        "peak_cgroup_bytes": 17179869184,
+        "boards": [
+          {
+            "peak_mib": 13158.0,
+            "mean_driver_util": 50.73,
+            "peak_c": 62.0,
+            "peak_w": 289.25,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 5.2856636175420135,
+        "sm": [
+          8,
+          9
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 6.00105425901711,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "7b08b490f4ac89cf5f58e5dab75312b89ccb7dbdc84c178eaa50de0d591a8111",
+      "fps": 8.165231955097424,
+      "wall_s": 6.556,
+      "samples": 6,
+      "peak_cgroup_bytes": 1446416384,
+      "boards": [
+        {
+          "peak_mib": 633.0,
+          "mean_driver_util": 6.5,
+          "peak_c": 40.0,
+          "peak_w": 38.66,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        }
+      ]
+    },
+    "ready_seconds": 59.012510538101196,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 3,
+    "adaptive_changes": 0
+  },
+  "rig1-2": {
+    "rig": "rig1",
+    "count": 2,
+    "mode": "short",
+    "models": [
+      "NVIDIA GeForce RTX 4080 SUPER"
+    ],
+    "cpu": 14,
+    "ram_mib": 32768,
+    "ssd_gib": 490,
+    "gpu_seconds_before": 111.7056097984314,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "cbfb8f72f4942915",
+      "cf1e9164e91a2844"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409"
+    },
+    "probe_sha256": "57712716a1d6bdeb92f9b7879a46fc5f321d8dae2415bb1e73d442d35c86f600",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "prompt": "A slow dolly toward the glass terrace of a contemporary luxury villa. Pool reflections play gently on stone. Golden evening, stable architecture.",
+            "source": "villa.webp",
+            "output": "villa.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29000,
+            "sha256": "64a51cc8ba6c46c5326c69e3e6e4394ccd9a04711dfb682109d7067a577d2b69",
+            "prep_s": 11.66001369501464,
+            "sample_s": 12.607233315007761,
+            "seconds": 31.514905065996572,
+            "torch_peak_bytes": 12834570240,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 2.5583084169238686,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.629822530864198,
+            "name": "NVIDIA GeForce RTX 4080 SUPER"
+          },
+          {
+            "prompt": "A glint travels across the gold cap of the single amber perfume bottle. Gentle push in, editorial lighting, still product.",
+            "source": "ambre.webp",
+            "output": "ambre.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29001,
+            "sha256": "0535e2ff368676ca9b4754064c3ba9c71699b53ae8bfcdb31d8db21ccdf0247e",
+            "prep_s": 11.627889141906053,
+            "sample_s": 12.674755115061998,
+            "seconds": 31.22348454594612,
+            "torch_peak_bytes": 12834570240,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 3.5128440072016462,
+            "frozen_pairs": 0,
+            "max_luma_change": 16.04803240740741,
+            "name": "NVIDIA GeForce RTX 4080 SUPER"
+          }
+        ],
+        "wall_s": 34.3397,
+        "samples": 34,
+        "peak_cgroup_bytes": 24333627392,
+        "boards": [
+          {
+            "peak_mib": 13150.0,
+            "mean_driver_util": 51.91,
+            "peak_c": 61.0,
+            "peak_w": 285.37,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 13150.0,
+            "mean_driver_util": 49.85,
+            "peak_c": 65.0,
+            "peak_w": 285.72,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 3.840269142528996,
+        "sm": [
+          8,
+          9
+        ]
+      },
+      {
+        "roundtrip_ms": 5.264114879537374,
+        "sm": [
+          8,
+          9
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 3.2285947201307863,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "7b08b490f4ac89cf5f58e5dab75312b89ccb7dbdc84c178eaa50de0d591a8111",
+      "fps": 15.176881661385815,
+      "wall_s": 3.8591,
+      "samples": 3,
+      "peak_cgroup_bytes": 1608728576,
+      "boards": [
+        {
+          "peak_mib": 633.0,
+          "mean_driver_util": 6.67,
+          "peak_c": 39.0,
+          "peak_w": 38.99,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        },
+        {
+          "peak_mib": 633.0,
+          "mean_driver_util": 5.33,
+          "peak_c": 43.0,
+          "peak_w": 47.21,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "films": {},
+    "ready_seconds": 51.611595153808594,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 2,
+    "adaptive_changes": 0
+  },
+  "rig1-4": {
+    "rig": "rig1",
+    "count": 4,
+    "mode": "short",
+    "models": [
+      "NVIDIA GeForce RTX 4080",
+      "NVIDIA GeForce RTX 4080 SUPER"
+    ],
+    "cpu": 28,
+    "ram_mib": 65536,
+    "ssd_gib": 980,
+    "gpu_seconds_before": 214.92880010604858,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "cbfb8f72f4942915",
+      "cf1e9164e91a2844",
+      "b00c679f97adfa7c",
+      "6625af26edadbe3a"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409"
+    },
+    "probe_sha256": "57712716a1d6bdeb92f9b7879a46fc5f321d8dae2415bb1e73d442d35c86f600",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "prompt": "A slow dolly toward the glass terrace of a contemporary luxury villa. Pool reflections play gently on stone. Golden evening, stable architecture.",
+            "source": "villa.webp",
+            "output": "villa.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29000,
+            "sha256": "64a51cc8ba6c46c5326c69e3e6e4394ccd9a04711dfb682109d7067a577d2b69",
+            "prep_s": 13.906240394804627,
+            "sample_s": 13.014420538209379,
+            "seconds": 34.10050081787631,
+            "torch_peak_bytes": 12834570240,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 2.5583084169238686,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.629822530864198,
+            "name": "NVIDIA GeForce RTX 4080 SUPER"
+          },
+          {
+            "prompt": "A glint travels across the gold cap of the single amber perfume bottle. Gentle push in, editorial lighting, still product.",
+            "source": "ambre.webp",
+            "output": "ambre.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29001,
+            "sha256": "d3433a719cadb340aad5e649073f9aa5542e01de576c6775c4e058e8bea24568",
+            "prep_s": 13.907158276066184,
+            "sample_s": 13.149749267147854,
+            "seconds": 34.02498568408191,
+            "torch_peak_bytes": 12834570240,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 3.511132008744856,
+            "frozen_pairs": 0,
+            "max_luma_change": 16.052854938271604,
+            "name": "NVIDIA GeForce RTX 4080 SUPER"
+          },
+          {
+            "prompt": "Slow aerial glide over alpine peaks as sunrise catches the ridge, thin clouds drifting over the valley.",
+            "source": "alpine.webp",
+            "output": "alpine.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29002,
+            "sha256": "d0adaec3fea9ae130a66867bbd3b0784d76d2c38f0173a94f0ed1ab4441919a8",
+            "prep_s": 13.903095120098442,
+            "sample_s": 13.117360858945176,
+            "seconds": 34.899962045950815,
+            "torch_peak_bytes": 12834570240,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 1.594875257201646,
+            "frozen_pairs": 0,
+            "max_luma_change": 8.624614197530864,
+            "name": "NVIDIA GeForce RTX 4080 SUPER"
+          },
+          {
+            "prompt": "The same adult subject turns slightly to the window and smiles. Gentle breeze through dark hair, natural skin, steady lens.",
+            "source": "portrait.webp",
+            "output": "portrait.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29003,
+            "sha256": "b967e44dc5243d92e32d86fbe0bda01f8afaea2292221aa5c7a23c08be631cf4",
+            "prep_s": 13.904847649857402,
+            "sample_s": 13.664802278159186,
+            "seconds": 34.68632969795726,
+            "torch_peak_bytes": 12842958848,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 1.1866480195473252,
+            "frozen_pairs": 0,
+            "max_luma_change": 2.5773533950617282,
+            "name": "NVIDIA GeForce RTX 4080"
+          }
+        ],
+        "wall_s": 37.5096,
+        "samples": 36,
+        "peak_cgroup_bytes": 47638605824,
+        "boards": [
+          {
+            "peak_mib": 13152.0,
+            "mean_driver_util": 51.06,
+            "peak_c": 62.0,
+            "peak_w": 287.36,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 13152.0,
+            "mean_driver_util": 49.92,
+            "peak_c": 65.0,
+            "peak_w": 286.41,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 13152.0,
+            "mean_driver_util": 55.44,
+            "peak_c": 66.0,
+            "peak_w": 295.45,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 13120.0,
+            "mean_driver_util": 56.53,
+            "peak_c": 66.0,
+            "peak_w": 249.51,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 3.857940377201885,
+        "sm": [
+          8,
+          9
+        ]
+      },
+      {
+        "roundtrip_ms": 5.275822739349678,
+        "sm": [
+          8,
+          9
+        ]
+      },
+      {
+        "roundtrip_ms": 5.2534848800860345,
+        "sm": [
+          8,
+          9
+        ]
+      },
+      {
+        "roundtrip_ms": 4.043557768454775,
+        "sm": [
+          8,
+          9
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 1.7741440581157804,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "7b08b490f4ac89cf5f58e5dab75312b89ccb7dbdc84c178eaa50de0d591a8111",
+      "fps": 27.618952235502327,
+      "wall_s": 2.4454,
+      "samples": 2,
+      "peak_cgroup_bytes": 1907843072,
+      "boards": [
+        {
+          "peak_mib": 635.0,
+          "mean_driver_util": 3.0,
+          "peak_c": 39.0,
+          "peak_w": 38.07,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        },
+        {
+          "peak_mib": 635.0,
+          "mean_driver_util": 2.0,
+          "peak_c": 43.0,
+          "peak_w": 44.37,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        },
+        {
+          "peak_mib": 635.0,
+          "mean_driver_util": 4.5,
+          "peak_c": 38.0,
+          "peak_w": 38.13,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        },
+        {
+          "peak_mib": 609.0,
+          "mean_driver_util": 2.0,
+          "peak_c": 43.0,
+          "peak_w": 47.82,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "films": {},
+    "ready_seconds": 57.65989851951599,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 0,
+    "adaptive_changes": 0
+  },
+  "rig1-arrival": {
+    "rig": "rig1",
+    "count": 1,
+    "mode": "director",
+    "models": [
+      "NVIDIA GeForce RTX 4080 SUPER"
+    ],
+    "cpu": 7,
+    "ram_mib": 16384,
+    "ssd_gib": 245,
+    "gpu_seconds_before": 955.8731667995453,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca"
+    },
+    "devices": [
+      "cbfb8f72f4942915"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "9dae455ffdc9ba65406623be40796993727cafb8630003c3cbd796efb4d9c8b9",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409",
+      "creator_storyboard_cpu.py": "83be3b3bb742ec10e2976388594c3c7b6f138f06c6dbb1d1f4970bb59ae45d5d",
+      "drone.png": "e8083af7d2d0e180967b1f9c88791b2469b0e7a45d1f6357ad6792ecbe0a6581",
+      "entrance.png": "7cfb2df2a4174432a5eb3c280133235bc46e18a824682caaa1c63966efa6f810",
+      "night.png": "2a6d7393bb7477c6769bc310cb6c887d391c10f4a37c83a5a318c3e64a2a204d"
+    },
+    "probe_sha256": "53c5a46e3842ea9231122ba1a0a6e18e72b8d5caf4b07e56ecb2c526cb23fc12",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "prompt": "Wide aerial approach at golden hour, slow smooth forward drift, clear sky. A slow aerial shot of the tropical villa, with golden sunlight filtering through the trees, showing the architecture in a dynamic, stable composition. Aerial shot from above, capturing the structure and surroundings in a sweeping, cinematic manner. Preserve the same villa and silhouette, subtle movement, no cuts, no people, no text.",
+            "source": "drone.png",
+            "output": "01-a.mp4",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29202,
+            "sha256": "956617ef0416c6507643fb44cb967abf5169aa72174b8a316b31debdf2f39a80",
+            "prep_s": 10.24191513308324,
+            "sample_s": 46.44952008291148,
+            "seconds": 74.33381711202674,
+            "torch_peak_bytes": 14742978560,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 0.7915862911522634,
+            "frozen_pairs": 0,
+            "max_luma_change": 2.5052083333333335,
+            "name": "NVIDIA GeForce RTX 4080 SUPER"
+          }
+        ],
+        "wall_s": 76.6848,
+        "samples": 74,
+        "peak_cgroup_bytes": 12708302848,
+        "boards": [
+          {
+            "peak_mib": 14970.0,
+            "mean_driver_util": 79.35,
+            "peak_c": 66.0,
+            "peak_w": 285.96,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          }
+        ]
+      },
+      {
+        "shots": [
+          {
+            "prompt": "Continue from the same frame and direction. Wide aerial approach at golden hour, slow smooth forward drift, clear sky. A slow aerial shot of the tropical villa, with golden sunlight filtering through the trees, showing the architecture in a dynamic, stable composition. Aerial shot from above, capturing the structure and surroundings in a sweeping, cinematic manner. Preserve the same villa and silhouette, subtle movement, no cuts, no people, no text.",
+            "source": "01-a.mp4.png",
+            "output": "01-b.mp4",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29203,
+            "sha256": "886d609e873a67965d1bbb853e958b8601da43b32736aa757682867bab9bae0c",
+            "prep_s": 10.205751077039167,
+            "sample_s": 46.43694034893997,
+            "seconds": 74.60616350593045,
+            "torch_peak_bytes": 14742978560,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 0.9828333976337448,
+            "frozen_pairs": 0,
+            "max_luma_change": 2.2611882716049383,
+            "name": "NVIDIA GeForce RTX 4080 SUPER"
+          }
+        ],
+        "wall_s": 77.0564,
+        "samples": 76,
+        "peak_cgroup_bytes": 12723154944,
+        "boards": [
+          {
+            "peak_mib": 14970.0,
+            "mean_driver_util": 78.67,
+            "peak_c": 66.0,
+            "peak_w": 284.02,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          }
+        ]
+      },
+      {
+        "shots": [
+          {
+            "prompt": "A level tracking shot at the entrance. Approach the front door very slowly. A gentle movement towards the entrance, with soft lighting and a calm, empty space around the entrance, showing the villa's entrance and the surrounding environment. A low-angle shot from the entrance, highlighting the architectural details and the peaceful atmosphere. Preserve the same villa and silhouette, subtle movement, no cuts, no people, no text.",
+            "source": "entrance.png",
+            "output": "02-a.mp4",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29204,
+            "sha256": "7d238256f027f1ee746525c6d3fe86e41cd9e2fd729aa4766cbeb7856b27b1ee",
+            "prep_s": 10.17566131404601,
+            "sample_s": 46.4599145790562,
+            "seconds": 74.78170417319052,
+            "torch_peak_bytes": 14742978560,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 0.9879243827160493,
+            "frozen_pairs": 0,
+            "max_luma_change": 4.372878086419753,
+            "name": "NVIDIA GeForce RTX 4080 SUPER"
+          }
+        ],
+        "wall_s": 77.4057,
+        "samples": 75,
+        "peak_cgroup_bytes": 12756738048,
+        "boards": [
+          {
+            "peak_mib": 14970.0,
+            "mean_driver_util": 77.77,
+            "peak_c": 66.0,
+            "peak_w": 283.89,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          }
+        ]
+      },
+      {
+        "shots": [
+          {
+            "prompt": "Continue from the same frame and direction. A level tracking shot at the entrance. Approach the front door very slowly. A gentle movement towards the entrance, with soft lighting and a calm, empty space around the entrance, showing the villa's entrance and the surrounding environment. A low-angle shot from the entrance, highlighting the architectural details and the peaceful atmosphere. Preserve the same villa and silhouette, subtle movement, no cuts, no people, no text.",
+            "source": "02-a.mp4.png",
+            "output": "02-b.mp4",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29205,
+            "sha256": "3e48864944e2b299e407fe51589c121e9b3baf44868211a1a46bfd1f3c364122",
+            "prep_s": 10.266353802988306,
+            "sample_s": 46.45067946589552,
+            "seconds": 74.99432148202322,
+            "torch_peak_bytes": 14742978560,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 1.8731642232510288,
+            "frozen_pairs": 0,
+            "max_luma_change": 8.528549382716049,
+            "name": "NVIDIA GeForce RTX 4080 SUPER"
+          }
+        ],
+        "wall_s": 77.4206,
+        "samples": 75,
+        "peak_cgroup_bytes": 12756738048,
+        "boards": [
+          {
+            "peak_mib": 14970.0,
+            "mean_driver_util": 77.32,
+            "peak_c": 66.0,
+            "peak_w": 284.04,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          }
+        ]
+      },
+      {
+        "shots": [
+          {
+            "prompt": "Hold the dusk facade. Warm light glows through the windows. Water ripples gently. A close-up shot of the villa's facade at dusk, with the pool reflecting the golden light, showing the architecture in a serene, stable setting. A close-up shot of the pool, capturing the architectural details and the tranquil environment. Preserve the same villa and silhouette, subtle movement, no cuts, no people, no text.",
+            "source": "night.png",
+            "output": "03-a.mp4",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29206,
+            "sha256": "16bd282b2f6fd3912fe72825b82f1d2b8a046d0f9da16e9ea6251689c6385920",
+            "prep_s": 10.17871065204963,
+            "sample_s": 46.48399861692451,
+            "seconds": 74.7064975600224,
+            "torch_peak_bytes": 14742978560,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 5.448249421296297,
+            "frozen_pairs": 0,
+            "max_luma_change": 45.09124228395062,
+            "name": "NVIDIA GeForce RTX 4080 SUPER"
+          }
+        ],
+        "wall_s": 77.0736,
+        "samples": 75,
+        "peak_cgroup_bytes": 12783644672,
+        "boards": [
+          {
+            "peak_mib": 14970.0,
+            "mean_driver_util": 77.72,
+            "peak_c": 67.0,
+            "peak_w": 284.47,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          }
+        ]
+      },
+      {
+        "shots": [
+          {
+            "prompt": "Continue from the same frame and direction. Hold the dusk facade. Warm light glows through the windows. Water ripples gently. A close-up shot of the villa's facade at dusk, with the pool reflecting the golden light, showing the architecture in a serene, stable setting. A close-up shot of the pool, capturing the architectural details and the tranquil environment. Preserve the same villa and silhouette, subtle movement, no cuts, no people, no text.",
+            "source": "03-a.mp4.png",
+            "output": "03-b.mp4",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29207,
+            "sha256": "73b0bb135b5e400028a2a01b4a82816fa95956d8d3a8746ead17e3f996be3a36",
+            "prep_s": 10.181446661008522,
+            "sample_s": 46.48501469520852,
+            "seconds": 74.08379824808799,
+            "torch_peak_bytes": 14742978560,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 0.5182163065843621,
+            "frozen_pairs": 0,
+            "max_luma_change": 2.0464891975308643,
+            "name": "NVIDIA GeForce RTX 4080 SUPER"
+          }
+        ],
+        "wall_s": 76.6864,
+        "samples": 75,
+        "peak_cgroup_bytes": 12783644672,
+        "boards": [
+          {
+            "peak_mib": 14970.0,
+            "mean_driver_util": 78.51,
+            "peak_c": 66.0,
+            "peak_w": 284.83,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 5.2729892486240715,
+        "sm": [
+          8,
+          9
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 5.193542841821909,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "7b08b490f4ac89cf5f58e5dab75312b89ccb7dbdc84c178eaa50de0d591a8111",
+      "fps": 9.434792682447704,
+      "wall_s": 5.6793,
+      "samples": 5,
+      "peak_cgroup_bytes": 1478471680,
+      "boards": [
+        {
+          "peak_mib": 633.0,
+          "mean_driver_util": 6.8,
+          "peak_c": 40.0,
+          "peak_w": 39.24,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        }
+      ]
+    },
+    "films": {
+      "arrival-30.mp4": {
+        "width": 832,
+        "height": 480,
+        "frames": 720,
+        "fps": 24,
+        "duration_seconds": 30.0,
+        "bytes": 14740863,
+        "encode_seconds": 14.992,
+        "codec": "h264",
+        "sha256": "9cac9fd255b6a9d33c7a8242c96fdf4c4decf9c4fef1ed32cb366c45b7878b21",
+        "elapsed_s": 502.53390374290757
+      }
+    },
+    "brief": "A 30-second ad for one tropical luxury villa. Shot one is a slow aerial approach, shot two moves gently towards the entrance and shot three shows the facade by the pool at dusk. Keep the architecture stable and the garden empty.",
+    "storyboard": [
+      {
+        "title": "Aerial View of the Villa",
+        "visual_prompt": "A slow aerial shot of the tropical villa, with golden sunlight filtering through the trees, showing the architecture in a dynamic, stable composition.",
+        "camera": "Aerial shot from above, capturing the structure and surroundings in a sweeping, cinematic manner."
+      },
+      {
+        "title": "Entryway to the Villa",
+        "visual_prompt": "A gentle movement towards the entrance, with soft lighting and a calm, empty space around the entrance, showing the villa's entrance and the surrounding environment.",
+        "camera": "A low-angle shot from the entrance, highlighting the architectural details and the peaceful atmosphere."
+      },
+      {
+        "title": "Dusk Reflections on the Pool",
+        "visual_prompt": "A close-up shot of the villa's facade at dusk, with the pool reflecting the golden light, showing the architecture in a serene, stable setting.",
+        "camera": "A close-up shot of the pool, capturing the architectural details and the tranquil environment."
+      }
+    ],
+    "planning_s": 25.179304332006723,
+    "ready_seconds": 532.135605096817,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 3,
+    "adaptive_changes": 0
+  },
+  "rig1-base": {
+    "rig": "rig1",
+    "count": 1,
+    "mode": "short",
+    "models": [
+      "NVIDIA GeForce RTX 4080"
+    ],
+    "cpu": 7,
+    "ram_mib": 16384,
+    "ssd_gib": 245,
+    "gpu_seconds_before": 59.012510538101196,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "6625af26edadbe3a"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409"
+    },
+    "probe_sha256": "0f9a096a56184ce0554a711f3441180f3dcc394e888e48927f3c273568fc06da",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "prompt": "A slow dolly toward the glass terrace of a contemporary luxury villa. Pool reflections play gently on stone. Golden evening, stable architecture.",
+            "source": "villa.webp",
+            "output": "villa.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29000,
+            "sha256": "8b286efbad85a956aa5d083f410382485bc9b56ff30f87d42baaa2ff36a664a8",
+            "prep_s": 12.998431724030524,
+            "sample_s": 13.691159575944766,
+            "seconds": 34.21056256792508,
+            "torch_peak_bytes": 12842958848,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 2.5681061921296293,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.612461419753086,
+            "name": "NVIDIA GeForce RTX 4080"
+          }
+        ],
+        "wall_s": 36.7834,
+        "samples": 36,
+        "peak_cgroup_bytes": 16097234944,
+        "boards": [
+          {
+            "peak_mib": 13120.0,
+            "mean_driver_util": 54.69,
+            "peak_c": 66.0,
+            "peak_w": 250.04,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 3.8171843625605106,
+        "sm": [
+          8,
+          9
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 5.93907884391956,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "7b08b490f4ac89cf5f58e5dab75312b89ccb7dbdc84c178eaa50de0d591a8111",
+      "fps": 8.250437700480486,
+      "wall_s": 6.445,
+      "samples": 6,
+      "peak_cgroup_bytes": 1444311040,
+      "boards": [
+        {
+          "peak_mib": 609.0,
+          "mean_driver_util": 4.83,
+          "peak_c": 44.0,
+          "peak_w": 48.82,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "ready_seconds": 52.6930992603302,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 3,
+    "adaptive_changes": 0
+  },
+  "rig1-director": {
+    "rig": "rig1",
+    "count": 1,
+    "mode": "director",
+    "models": [
+      "NVIDIA GeForce RTX 4080 SUPER"
+    ],
+    "cpu": 7,
+    "ram_mib": 16384,
+    "ssd_gib": 245,
+    "gpu_seconds_before": 716.682856798172,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca"
+    },
+    "devices": [
+      "cbfb8f72f4942915"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409",
+      "creator_storyboard_cpu.py": "83be3b3bb742ec10e2976388594c3c7b6f138f06c6dbb1d1f4970bb59ae45d5d",
+      "drone.png": "e8083af7d2d0e180967b1f9c88791b2469b0e7a45d1f6357ad6792ecbe0a6581",
+      "entrance.png": "7cfb2df2a4174432a5eb3c280133235bc46e18a824682caaa1c63966efa6f810",
+      "night.png": "2a6d7393bb7477c6769bc310cb6c887d391c10f4a37c83a5a318c3e64a2a204d"
+    },
+    "probe_sha256": "3b5dd4c83fd48315bcfa46e4a170955e4e4c481f09f05b4b8ab961a1934ab38b",
+    "ready_seconds": 239.1903100013733,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 3,
+    "adaptive_changes": 0
+  },
+  "rig1-duration": {
+    "rig": "rig1",
+    "count": 1,
+    "mode": "duration",
+    "models": [
+      "NVIDIA GeForce RTX 4080 SUPER"
+    ],
+    "cpu": 7,
+    "ram_mib": 16384,
+    "ssd_gib": 245,
+    "gpu_seconds_before": 445.56839418411255,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "cbfb8f72f4942915"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409"
+    },
+    "probe_sha256": "57712716a1d6bdeb92f9b7879a46fc5f321d8dae2415bb1e73d442d35c86f600",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "prompt": "A slow dolly toward the glass terrace of a contemporary luxury villa. Pool reflections play gently on stone. Golden evening, stable architecture.",
+            "source": "villa.webp",
+            "output": "villa-5.mp4",
+            "target": [
+              512,
+              288,
+              121
+            ],
+            "steps": 8,
+            "seed": 29000,
+            "sha256": "2a86d1b442439f3c0c9cdb8795e11cc84b4cff543e53afe35586a234f01a4a37",
+            "prep_s": 12.707511408952996,
+            "sample_s": 11.029102022992447,
+            "seconds": 31.392583213048056,
+            "torch_peak_bytes": 12677283840,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 10.28036908436214,
+            "frozen_pairs": 0,
+            "max_luma_change": 36.14737654320987,
+            "name": "NVIDIA GeForce RTX 4080 SUPER"
+          }
+        ],
+        "wall_s": 33.9697,
+        "samples": 33,
+        "peak_cgroup_bytes": 14437351424,
+        "boards": [
+          {
+            "peak_mib": 13000.0,
+            "mean_driver_util": 49.79,
+            "peak_c": 62.0,
+            "peak_w": 300.98,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          }
+        ]
+      },
+      {
+        "shots": [
+          {
+            "prompt": "A slow dolly toward the glass terrace of a contemporary luxury villa. Pool reflections play gently on stone. Golden evening, stable architecture.",
+            "source": "villa.webp",
+            "output": "villa-10.mp4",
+            "target": [
+              512,
+              288,
+              241
+            ],
+            "steps": 8,
+            "seed": 29000,
+            "sha256": "a5dc90e9d705db25a2f158c6362088a93c2f39e218ef46c2edfcc4f3515fdd32",
+            "prep_s": 10.247555973008275,
+            "sample_s": 21.670466912910342,
+            "seconds": 46.757616481976584,
+            "torch_peak_bytes": 13857980416,
+            "decoded": 241,
+            "fps": 24,
+            "mean_luma_change": 2.160799254115226,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.586998456790123,
+            "name": "NVIDIA GeForce RTX 4080 SUPER"
+          }
+        ],
+        "wall_s": 49.4228,
+        "samples": 48,
+        "peak_cgroup_bytes": 14445989888,
+        "boards": [
+          {
+            "peak_mib": 14126.0,
+            "mean_driver_util": 64.96,
+            "peak_c": 63.0,
+            "peak_w": 284.23,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          }
+        ]
+      },
+      {
+        "shots": [
+          {
+            "prompt": "A slow dolly toward the glass terrace of a contemporary luxury villa. Pool reflections play gently on stone. Golden evening, stable architecture.",
+            "source": "villa.webp",
+            "output": "villa-15.mp4",
+            "target": [
+              512,
+              288,
+              361
+            ],
+            "steps": 8,
+            "seed": 29000,
+            "sha256": "3e9e9c93a2f0a1f8ac1a087647ec0bf74dd167beb1009fa8dfd85fdb5d4e26fb",
+            "prep_s": 10.194480784935877,
+            "sample_s": 34.694775513140485,
+            "seconds": 65.25071290903725,
+            "torch_peak_bytes": 13168017408,
+            "decoded": 361,
+            "fps": 24,
+            "mean_luma_change": 0.9166109396433472,
+            "frozen_pairs": 0,
+            "max_luma_change": 4.450038580246914,
+            "name": "NVIDIA GeForce RTX 4080 SUPER"
+          }
+        ],
+        "wall_s": 67.9908,
+        "samples": 67,
+        "peak_cgroup_bytes": 14576549888,
+        "boards": [
+          {
+            "peak_mib": 13468.0,
+            "mean_driver_util": 70.84,
+            "peak_c": 65.0,
+            "peak_w": 283.91,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          }
+        ]
+      },
+      {
+        "shots": [
+          {
+            "prompt": "A slow dolly toward the glass terrace of a contemporary luxury villa. Pool reflections play gently on stone. Golden evening, stable architecture.",
+            "source": "villa.webp",
+            "output": "villa-20.mp4",
+            "target": [
+              512,
+              288,
+              481
+            ],
+            "steps": 8,
+            "seed": 29000,
+            "sha256": "8b28e2c9a230ee983d7f246feabc4400a218bed6b7a117d7aae19fd8c8eafce1",
+            "prep_s": 10.18589067319408,
+            "sample_s": 50.344928711885586,
+            "seconds": 87.51404730719514,
+            "torch_peak_bytes": 15674114048,
+            "decoded": 481,
+            "fps": 24,
+            "mean_luma_change": 0.37700175218621396,
+            "frozen_pairs": 0,
+            "max_luma_change": 1.6226851851851851,
+            "name": "NVIDIA GeForce RTX 4080 SUPER"
+          }
+        ],
+        "wall_s": 90.0603,
+        "samples": 87,
+        "peak_cgroup_bytes": 15803314176,
+        "boards": [
+          {
+            "peak_mib": 15860.0,
+            "mean_driver_util": 76.7,
+            "peak_c": 67.0,
+            "peak_w": 284.34,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 5.260579724563286,
+        "sm": [
+          8,
+          9
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 5.980136457132176,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "7b08b490f4ac89cf5f58e5dab75312b89ccb7dbdc84c178eaa50de0d591a8111",
+      "fps": 8.19379295961724,
+      "wall_s": 6.5434,
+      "samples": 6,
+      "peak_cgroup_bytes": 1473294336,
+      "boards": [
+        {
+          "peak_mib": 633.0,
+          "mean_driver_util": 5.83,
+          "peak_c": 40.0,
+          "peak_w": 38.62,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        }
+      ]
+    },
+    "films": {},
+    "ready_seconds": 271.11446261405945,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 3,
+    "adaptive_changes": 0
+  },
+  "rig2-1": {
+    "rig": "rig2",
+    "count": 1,
+    "mode": "short",
+    "models": [
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "cpu": 10,
+    "ram_mib": 20480,
+    "ssd_gib": 170,
+    "gpu_seconds_before": 0,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "eb204fe27ab5f14a"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409"
+    },
+    "probe_sha256": "0f9a096a56184ce0554a711f3441180f3dcc394e888e48927f3c273568fc06da",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "prompt": "A slow dolly toward the glass terrace of a contemporary luxury villa. Pool reflections play gently on stone. Golden evening, stable architecture.",
+            "source": "villa.webp",
+            "output": "villa.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29000,
+            "sha256": "377fe0d041ddfd0df8df847a5e0877ba1d382923b868681ce86652f27120ed33",
+            "prep_s": 20.658292173058726,
+            "sample_s": 9.286048154928721,
+            "seconds": 35.398566732998006,
+            "torch_peak_bytes": 12842958848,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 2.559984246399177,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.400655864197531,
+            "name": "NVIDIA GeForce RTX 4090"
+          }
+        ],
+        "wall_s": 38.5207,
+        "samples": 37,
+        "peak_cgroup_bytes": 21474836480,
+        "boards": [
+          {
+            "peak_mib": 13616.0,
+            "mean_driver_util": 29.95,
+            "peak_c": 58.0,
+            "peak_w": 322.9,
+            "pcie_gen_width": [
+              4.0,
+              16.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 1.377600259729661,
+        "sm": [
+          8,
+          9
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 5.498250869917683,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "7b08b490f4ac89cf5f58e5dab75312b89ccb7dbdc84c178eaa50de0d591a8111",
+      "fps": 8.911925112055426,
+      "wall_s": 6.1708,
+      "samples": 6,
+      "peak_cgroup_bytes": 1451229184,
+      "boards": [
+        {
+          "peak_mib": 931.0,
+          "mean_driver_util": 3.17,
+          "peak_c": 43.0,
+          "peak_w": 66.25,
+          "pcie_gen_width": [
+            4.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "ready_seconds": 58.83913612365723,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 4,
+    "adaptive_changes": 0
+  },
+  "rig2-2": {
+    "rig": "rig2",
+    "count": 2,
+    "mode": "short",
+    "models": [
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "cpu": 20,
+    "ram_mib": 40960,
+    "ssd_gib": 340,
+    "gpu_seconds_before": 456.82497692108154,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "eb204fe27ab5f14a",
+      "ec074a8c3c5a9c66"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409"
+    },
+    "probe_sha256": "0f9a096a56184ce0554a711f3441180f3dcc394e888e48927f3c273568fc06da",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "prompt": "A slow dolly toward the glass terrace of a contemporary luxury villa. Pool reflections play gently on stone. Golden evening, stable architecture.",
+            "source": "villa.webp",
+            "output": "villa.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29000,
+            "sha256": "377fe0d041ddfd0df8df847a5e0877ba1d382923b868681ce86652f27120ed33",
+            "prep_s": 12.918065614067018,
+            "sample_s": 9.230846681981348,
+            "seconds": 27.621971410000697,
+            "torch_peak_bytes": 12842958848,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 2.559984246399177,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.400655864197531,
+            "name": "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "prompt": "A glint travels across the gold cap of the single amber perfume bottle. Gentle push in, editorial lighting, still product.",
+            "source": "ambre.webp",
+            "output": "ambre.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29001,
+            "sha256": "6e7d6953d4189e0ebf231ce0f34800ecc8fecbc8e5679b1b8bc10e8ae3f90168",
+            "prep_s": 13.158601330942474,
+            "sample_s": 11.333107330952771,
+            "seconds": 30.09887489792891,
+            "torch_peak_bytes": 12842958848,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 3.4014314879115233,
+            "frozen_pairs": 0,
+            "max_luma_change": 16.013503086419753,
+            "name": "NVIDIA GeForce RTX 4090"
+          }
+        ],
+        "wall_s": 33.273,
+        "samples": 32,
+        "peak_cgroup_bytes": 24181350400,
+        "boards": [
+          {
+            "peak_mib": 13616.0,
+            "mean_driver_util": 35.88,
+            "peak_c": 58.0,
+            "peak_w": 333.24,
+            "pcie_gen_width": [
+              4.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 13616.0,
+            "mean_driver_util": 44.84,
+            "peak_c": 59.0,
+            "peak_w": 254.95,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 2.5478237512288615,
+        "sm": [
+          8,
+          9
+        ]
+      },
+      {
+        "roundtrip_ms": 1.3628802553284913,
+        "sm": [
+          8,
+          9
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 2.7549656039336696,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "7b08b490f4ac89cf5f58e5dab75312b89ccb7dbdc84c178eaa50de0d591a8111",
+      "fps": 17.78606597847737,
+      "wall_s": 3.536,
+      "samples": 3,
+      "peak_cgroup_bytes": 1672843264,
+      "boards": [
+        {
+          "peak_mib": 931.0,
+          "mean_driver_util": 2.33,
+          "peak_c": 43.0,
+          "peak_w": 66.2,
+          "pcie_gen_width": [
+            4.0,
+            16.0
+          ]
+        },
+        {
+          "peak_mib": 931.0,
+          "mean_driver_util": 3.67,
+          "peak_c": 36.0,
+          "peak_w": 58.69,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "ready_seconds": 62.91818714141846,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 3,
+    "adaptive_changes": 0
+  },
+  "rig2-4": {
+    "rig": "rig2",
+    "count": 4,
+    "mode": "comparison",
+    "models": [
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "cpu": 40,
+    "ram_mib": 81920,
+    "ssd_gib": 680,
+    "gpu_seconds_before": 58.83913612365723,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "eb204fe27ab5f14a",
+      "ec074a8c3c5a9c66",
+      "74d03a90e62a3ae9",
+      "408ba247e05d1df7"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409"
+    },
+    "probe_sha256": "0f9a096a56184ce0554a711f3441180f3dcc394e888e48927f3c273568fc06da",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "prompt": "A slow dolly toward the glass terrace of a contemporary luxury villa. Pool reflections play gently on stone. Golden evening, stable architecture.",
+            "source": "villa.webp",
+            "output": "villa.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29000,
+            "sha256": "377fe0d041ddfd0df8df847a5e0877ba1d382923b868681ce86652f27120ed33",
+            "prep_s": 24.86473204102367,
+            "sample_s": 9.763394157984294,
+            "seconds": 40.237776328925975,
+            "torch_peak_bytes": 12842958848,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 2.559984246399177,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.400655864197531,
+            "name": "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "prompt": "A glint travels across the gold cap of the single amber perfume bottle. Gentle push in, editorial lighting, still product.",
+            "source": "ambre.webp",
+            "output": "ambre.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29001,
+            "sha256": "6e7d6953d4189e0ebf231ce0f34800ecc8fecbc8e5679b1b8bc10e8ae3f90168",
+            "prep_s": 24.85576757893432,
+            "sample_s": 11.806369630037807,
+            "seconds": 42.21227178396657,
+            "torch_peak_bytes": 12842958848,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 3.4014314879115233,
+            "frozen_pairs": 0,
+            "max_luma_change": 16.013503086419753,
+            "name": "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "prompt": "Slow aerial glide over alpine peaks as sunrise catches the ridge, thin clouds drifting over the valley.",
+            "source": "alpine.webp",
+            "output": "alpine.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29002,
+            "sha256": "67f9b4f34444cdc5b4511c05922391d115a6301e5ee15a9b233e638a50edff72",
+            "prep_s": 25.110143973026425,
+            "sample_s": 11.797698709997348,
+            "seconds": 42.40030696906615,
+            "torch_peak_bytes": 12842958848,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 1.545556841563786,
+            "frozen_pairs": 0,
+            "max_luma_change": 9.296489197530864,
+            "name": "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "prompt": "The same adult subject turns slightly to the window and smiles. Gentle breeze through dark hair, natural skin, steady lens.",
+            "source": "portrait.webp",
+            "output": "portrait.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29003,
+            "sha256": "baadb9d57998664075c3c1999c2b3ad858b0dd37ef68410d624a0c166ec689a3",
+            "prep_s": 24.884552691015415,
+            "sample_s": 9.952931005973369,
+            "seconds": 40.14873430610169,
+            "torch_peak_bytes": 12842958848,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 1.185426311728395,
+            "frozen_pairs": 0,
+            "max_luma_change": 2.564621913580247,
+            "name": "NVIDIA GeForce RTX 4090"
+          }
+        ],
+        "wall_s": 45.8824,
+        "samples": 42,
+        "peak_cgroup_bytes": 60693897216,
+        "boards": [
+          {
+            "peak_mib": 13616.0,
+            "mean_driver_util": 26.17,
+            "peak_c": 59.0,
+            "peak_w": 323.36,
+            "pcie_gen_width": [
+              4.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 13618.0,
+            "mean_driver_util": 31.83,
+            "peak_c": 59.0,
+            "peak_w": 251.69,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 13618.0,
+            "mean_driver_util": 34.79,
+            "peak_c": 64.0,
+            "peak_w": 259.76,
+            "pcie_gen_width": [
+              4.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 13618.0,
+            "mean_driver_util": 30.76,
+            "peak_c": 59.0,
+            "peak_w": 313.31,
+            "pcie_gen_width": [
+              4.0,
+              16.0
+            ]
+          }
+        ]
+      },
+      {
+        "shots": [
+          {
+            "prompt": "Camera floats above the clear lagoon, small waves roll onto the white beach under warm evening sun.",
+            "source": "caribbean.webp",
+            "output": "caribbean.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29004,
+            "sha256": "b2e17618741d79d5be747dbd1d1a5858d293f7491f29ff47063c2582125fa1ba",
+            "prep_s": 14.690812259097584,
+            "sample_s": 9.2379476838978,
+            "seconds": 29.350180721026845,
+            "torch_peak_bytes": 12842958848,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 0.5397135416666667,
+            "frozen_pairs": 0,
+            "max_luma_change": 2.6689814814814814,
+            "name": "NVIDIA GeForce RTX 4090"
+          }
+        ],
+        "wall_s": 32.5674,
+        "samples": 30,
+        "peak_cgroup_bytes": 60693897216,
+        "boards": [
+          {
+            "peak_mib": 13616.0,
+            "mean_driver_util": 40.37,
+            "peak_c": 59.0,
+            "peak_w": 325.82,
+            "pcie_gen_width": [
+              4.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 855.0,
+            "mean_driver_util": 0.0,
+            "peak_c": 41.0,
+            "peak_w": 68.15,
+            "pcie_gen_width": [
+              1.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 855.0,
+            "mean_driver_util": 0.0,
+            "peak_c": 50.0,
+            "peak_w": 73.92,
+            "pcie_gen_width": [
+              1.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 855.0,
+            "mean_driver_util": 0.0,
+            "peak_c": 45.0,
+            "peak_w": 61.89,
+            "pcie_gen_width": [
+              1.0,
+              16.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 2.5549927522661164,
+        "sm": [
+          8,
+          9
+        ]
+      },
+      {
+        "roundtrip_ms": 1.3862238702131435,
+        "sm": [
+          8,
+          9
+        ]
+      },
+      {
+        "roundtrip_ms": 2.542407499277033,
+        "sm": [
+          8,
+          9
+        ]
+      },
+      {
+        "roundtrip_ms": 1.360638372716494,
+        "sm": [
+          8,
+          9
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 1.8601003680378199,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "7b08b490f4ac89cf5f58e5dab75312b89ccb7dbdc84c178eaa50de0d591a8111",
+      "fps": 26.342664536800804,
+      "wall_s": 2.795,
+      "samples": 3,
+      "peak_cgroup_bytes": 1917915136,
+      "boards": [
+        {
+          "peak_mib": 931.0,
+          "mean_driver_util": 1.67,
+          "peak_c": 43.0,
+          "peak_w": 65.51,
+          "pcie_gen_width": [
+            4.0,
+            16.0
+          ]
+        },
+        {
+          "peak_mib": 933.0,
+          "mean_driver_util": 1.67,
+          "peak_c": 35.0,
+          "peak_w": 57.16,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        },
+        {
+          "peak_mib": 933.0,
+          "mean_driver_util": 2.67,
+          "peak_c": 45.0,
+          "peak_w": 63.64,
+          "pcie_gen_width": [
+            4.0,
+            8.0
+          ]
+        },
+        {
+          "peak_mib": 933.0,
+          "mean_driver_util": 1.33,
+          "peak_c": 45.0,
+          "peak_w": 76.51,
+          "pcie_gen_width": [
+            4.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "ready_seconds": 99.49646019935608,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 1,
+    "adaptive_changes": 0
+  },
+  "rig2-edit": {
+    "rig": "rig2",
+    "count": 4,
+    "mode": "edit",
+    "models": [
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "cpu": 40,
+    "ram_mib": 81920,
+    "ssd_gib": 680,
+    "gpu_seconds_before": 2040.5402736663818,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "ec074a8c3c5a9c66",
+      "eb204fe27ab5f14a",
+      "74d03a90e62a3ae9",
+      "408ba247e05d1df7"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409",
+      "original.mp4": "7cd2776e6eb07136221931c97f3774c60cdcc5a3b9aa315a123cb376c9f6e16c"
+    },
+    "probe_sha256": "53c5a46e3842ea9231122ba1a0a6e18e72b8d5caf4b07e56ecb2c526cb23fc12",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "prompt": "Camera turns gently toward the swimming pool, keeping the villa intact. Realistic sunlight and ripples.",
+            "source": "frame.png",
+            "output": "retake.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 12,
+            "seed": 29300,
+            "sha256": "fce4e372ffa9367a1214b156cd22eb8f44fd75d174be0ca6c107dd87d551f8a4",
+            "prep_s": 14.205355435959063,
+            "sample_s": 16.270306759979576,
+            "seconds": 36.525761827942915,
+            "torch_peak_bytes": 12842958848,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 6.834615322788065,
+            "frozen_pairs": 0,
+            "max_luma_change": 17.964313271604937,
+            "name": "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "prompt": "The same terrace changes from day into night in a rapid time lapse. Warm lights turn on indoors, blue dusk sky.",
+            "source": "frame.png",
+            "output": "dusk.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 12,
+            "seed": 29301,
+            "sha256": "60d797503e29667b2563da6d6c07429949cc9dee349a046980c6be7a6a411159",
+            "prep_s": 13.964684359030798,
+            "sample_s": 13.079538844991475,
+            "seconds": 32.44265473401174,
+            "torch_peak_bytes": 12842958848,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 0.9266975308641975,
+            "frozen_pairs": 0,
+            "max_luma_change": 1.7075617283950617,
+            "name": "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "prompt": "The same adult subject looks over one shoulder, turns toward the camera and smiles in warm side light.",
+            "source": "portrait.webp",
+            "output": "portrait.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 12,
+            "seed": 29302,
+            "sha256": "0828ddc7c05bdfd7fbdaed0c6dca89fc463952d94a68ef292c4d10970dbe09d6",
+            "prep_s": 14.397676001070067,
+            "sample_s": 16.095049432013184,
+            "seconds": 36.125058284029365,
+            "torch_peak_bytes": 12842958848,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 6.612626189557614,
+            "frozen_pairs": 0,
+            "max_luma_change": 21.942901234567902,
+            "name": "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "prompt": "A tracking shot low over clear turquoise waves breaking on a white sandy beach in the warm midday sun.",
+            "source": null,
+            "output": "coast.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 12,
+            "seed": 29303,
+            "sha256": "1b104c8e44d57bcd41d2f2852c4d5a9b6096aecc77054e92c400f54dc0069350",
+            "prep_s": 13.492513022967614,
+            "sample_s": 13.86947663698811,
+            "seconds": 33.243365234928206,
+            "torch_peak_bytes": 11379146752,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 6.942591788837447,
+            "frozen_pairs": 0,
+            "max_luma_change": 33.895447530864196,
+            "name": "NVIDIA GeForce RTX 4090"
+          }
+        ],
+        "wall_s": 39.9367,
+        "samples": 37,
+        "peak_cgroup_bytes": 46992875520,
+        "boards": [
+          {
+            "peak_mib": 13618.0,
+            "mean_driver_util": 52.65,
+            "peak_c": 60.0,
+            "peak_w": 251.73,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 13618.0,
+            "mean_driver_util": 40.95,
+            "peak_c": 58.0,
+            "peak_w": 319.47,
+            "pcie_gen_width": [
+              2.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 13616.0,
+            "mean_driver_util": 50.86,
+            "peak_c": 65.0,
+            "peak_w": 264.6,
+            "pcie_gen_width": [
+              4.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 12214.0,
+            "mean_driver_util": 41.24,
+            "peak_c": 64.0,
+            "peak_w": 321.01,
+            "pcie_gen_width": [
+              2.0,
+              16.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 2.55486712558195,
+        "sm": [
+          8,
+          9
+        ]
+      },
+      {
+        "roundtrip_ms": 1.3948431151220575,
+        "sm": [
+          8,
+          9
+        ]
+      },
+      {
+        "roundtrip_ms": 2.54432437941432,
+        "sm": [
+          8,
+          9
+        ]
+      },
+      {
+        "roundtrip_ms": 1.3646625011460856,
+        "sm": [
+          8,
+          9
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 1.6135450169676915,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "7b08b490f4ac89cf5f58e5dab75312b89ccb7dbdc84c178eaa50de0d591a8111",
+      "fps": 30.367916286640018,
+      "wall_s": 2.4953,
+      "samples": 2,
+      "peak_cgroup_bytes": 1972830208,
+      "boards": [
+        {
+          "peak_mib": 933.0,
+          "mean_driver_util": 1.5,
+          "peak_c": 35.0,
+          "peak_w": 56.26,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        },
+        {
+          "peak_mib": 933.0,
+          "mean_driver_util": 2.0,
+          "peak_c": 43.0,
+          "peak_w": 64.91,
+          "pcie_gen_width": [
+            4.0,
+            16.0
+          ]
+        },
+        {
+          "peak_mib": 931.0,
+          "mean_driver_util": 1.5,
+          "peak_c": 45.0,
+          "peak_w": 64.16,
+          "pcie_gen_width": [
+            4.0,
+            8.0
+          ]
+        },
+        {
+          "peak_mib": 933.0,
+          "mean_driver_util": 1.5,
+          "peak_c": 46.0,
+          "peak_w": 78.17,
+          "pcie_gen_width": [
+            4.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "films": {
+      "retaken.mp4": {
+        "width": 832,
+        "height": 480,
+        "frames": 121,
+        "fps": 24,
+        "duration_seconds": 5.041666666666667,
+        "bytes": 3978177,
+        "encode_seconds": 2.803,
+        "codec": "h264",
+        "sha256": "28636b2f6c5d67162920a04adc80d1b78b4ae3aa4964fb66e4460d65f810c9a5",
+        "elapsed_s": 43.082337646977976
+      },
+      "dusk-cut.mp4": {
+        "width": 832,
+        "height": 480,
+        "frames": 121,
+        "fps": 24,
+        "duration_seconds": 5.041666666666667,
+        "bytes": 3152348,
+        "encode_seconds": 2.34,
+        "codec": "h264",
+        "sha256": "53a75ee25321310818a880c41a26b983034f09fe75dc34bdf6abbf78ca7a4044",
+        "elapsed_s": 45.431182795902714
+      }
+    },
+    "ready_seconds": 65.63436079025269,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 1,
+    "adaptive_changes": 0
+  },
+  "rig2-film": {
+    "rig": "rig2",
+    "count": 4,
+    "mode": "film",
+    "models": [
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "cpu": 40,
+    "ram_mib": 81920,
+    "ssd_gib": 680,
+    "gpu_seconds_before": 582.6613512039185,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "eb204fe27ab5f14a",
+      "ec074a8c3c5a9c66",
+      "74d03a90e62a3ae9",
+      "408ba247e05d1df7"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409",
+      "lucerne.webp": "7640b4e995ac16260ad7e6a64eb9cf058c6a5812b4344e6d7e460c69d62fd7d0",
+      "night.png": "2a6d7393bb7477c6769bc310cb6c887d391c10f4a37c83a5a318c3e64a2a204d"
+    },
+    "probe_sha256": "57712716a1d6bdeb92f9b7879a46fc5f321d8dae2415bb1e73d442d35c86f600",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "output": "01-a.mp4",
+            "source": "alpine.webp",
+            "prompt": "At first light a slow aerial glide above the alpine ridge, thin clouds moving in the valley. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29102,
+            "sha256": "8ecd05f8afbea3096cc70278c4f75e43b231b9b094d96e828c4f78e8428148b6",
+            "prep_s": 14.609050964005291,
+            "sample_s": 34.050620794063434,
+            "seconds": 61.295091125997715,
+            "torch_peak_bytes": 14742978560,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 0.6301665380658437,
+            "frozen_pairs": 0,
+            "max_luma_change": 1.6134259259259258,
+            "name": "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "output": "02-a.mp4",
+            "source": "lucerne.webp",
+            "prompt": "Morning on the lake. Drift slowly across the water. Glints of sunlight dance on gentle ripples. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29104,
+            "sha256": "10a6ebed1c66db71cc7c05663daac71a38bd6a152f68bb2b79e859b0417731b7",
+            "prep_s": 14.65621600591112,
+            "sample_s": 41.261174445040524,
+            "seconds": 71.31594131095335,
+            "torch_peak_bytes": 14742978560,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 0.43106192129629634,
+            "frozen_pairs": 0,
+            "max_luma_change": 1.1768904320987654,
+            "name": "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "output": "03-a.mp4",
+            "source": "caribbean.webp",
+            "prompt": "Overhead aerial glide along a tropical shoreline, translucent turquoise waves curl against pale sand. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29106,
+            "sha256": "505b5464c13365dc8679e800ea9bb09248cf588402ec6b2c44433eee2d0583ea",
+            "prep_s": 14.153775066020899,
+            "sample_s": 41.1580749170389,
+            "seconds": 69.79556998005137,
+            "torch_peak_bytes": 14742978560,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 1.9653340406378599,
+            "frozen_pairs": 0,
+            "max_luma_change": 4.723765432098766,
+            "name": "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "output": "04-a.mp4",
+            "source": "villa.webp",
+            "prompt": "A gentle dolly in toward a sunlit stone villa by the pool, moving reflections on the glass terrace. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29108,
+            "sha256": "7cd2776e6eb07136221931c97f3774c60cdcc5a3b9aa315a123cb376c9f6e16c",
+            "prep_s": 14.91489905002527,
+            "sample_s": 34.983012937009335,
+            "seconds": 63.30829519103281,
+            "torch_peak_bytes": 14742978560,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 3.0229713220164607,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.922839506172839,
+            "name": "NVIDIA GeForce RTX 4090"
+          }
+        ],
+        "wall_s": 74.3085,
+        "samples": 69,
+        "peak_cgroup_bytes": 47013961728,
+        "boards": [
+          {
+            "peak_mib": 15430.0,
+            "mean_driver_util": 53.7,
+            "peak_c": 61.0,
+            "peak_w": 321.59,
+            "pcie_gen_width": [
+              1.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 15430.0,
+            "mean_driver_util": 67.62,
+            "peak_c": 62.0,
+            "peak_w": 251.75,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 15428.0,
+            "mean_driver_util": 67.64,
+            "peak_c": 66.0,
+            "peak_w": 256.68,
+            "pcie_gen_width": [
+              4.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 15430.0,
+            "mean_driver_util": 56.41,
+            "peak_c": 64.0,
+            "peak_w": 309.81,
+            "pcie_gen_width": [
+              1.0,
+              16.0
+            ]
+          }
+        ]
+      },
+      {
+        "shots": [
+          {
+            "output": "05-a.mp4",
+            "source": "night.png",
+            "prompt": "Dusk falls over a tropical villa, warm light glows through the windows. The camera pushes in slowly. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29110,
+            "sha256": "b37ac8bba6439a86bc0b4d6af3148c2e7e3531d7a922c789bdd03f12bd8ee25a",
+            "prep_s": 13.671412969008088,
+            "sample_s": 33.91954515199177,
+            "seconds": 62.96941219398286,
+            "torch_peak_bytes": 14742978560,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 5.721018197016461,
+            "frozen_pairs": 0,
+            "max_luma_change": 19.02469135802469,
+            "name": "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "output": "06-a.mp4",
+            "source": "ambre.webp",
+            "prompt": "A hero closeup of a single amber perfume bottle. One narrow ribbon of golden light moves across the glass. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29112,
+            "sha256": "04b3d1bb13ce2d364b9ec701ace1707a61176793398a3fd429ca9275fea61cd5",
+            "prep_s": 14.160172748961486,
+            "sample_s": 41.30943460704293,
+            "seconds": 70.96513503103051,
+            "torch_peak_bytes": 14742978560,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 0.7788644547325103,
+            "frozen_pairs": 0,
+            "max_luma_change": 4.280092592592593,
+            "name": "NVIDIA GeForce RTX 4090"
+          }
+        ],
+        "wall_s": 73.8943,
+        "samples": 68,
+        "peak_cgroup_bytes": 47013961728,
+        "boards": [
+          {
+            "peak_mib": 15430.0,
+            "mean_driver_util": 56.01,
+            "peak_c": 61.0,
+            "peak_w": 323.36,
+            "pcie_gen_width": [
+              1.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 15430.0,
+            "mean_driver_util": 68.21,
+            "peak_c": 62.0,
+            "peak_w": 262.98,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 853.0,
+            "mean_driver_util": 0.0,
+            "peak_c": 47.0,
+            "peak_w": 67.32,
+            "pcie_gen_width": [
+              1.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 855.0,
+            "mean_driver_util": 0.0,
+            "peak_c": 47.0,
+            "peak_w": 34.55,
+            "pcie_gen_width": [
+              1.0,
+              16.0
+            ]
+          }
+        ]
+      },
+      {
+        "shots": [
+          {
+            "output": "01-b.mp4",
+            "source": "01-a.mp4.png",
+            "prompt": "Hold the forward glide. Warm sunrise brightens the peaks as the mist slips away. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29103,
+            "sha256": "8180cbc9304a06f2f7f831955e1795a60a711a63ba025dde646c7785c43051a4",
+            "prep_s": 15.129620252992027,
+            "sample_s": 34.05351690109819,
+            "seconds": 63.290341724059545,
+            "torch_peak_bytes": 14742978560,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 1.0566808127572016,
+            "frozen_pairs": 0,
+            "max_luma_change": 4.376929012345679,
+            "name": "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "output": "02-b.mp4",
+            "source": "02-a.mp4.png",
+            "prompt": "Continue moving slowly over the ripples. Sunlight reflects on the water in the foreground. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29105,
+            "sha256": "9979ae943d500ad36cb03f3fd4abc526050626479ca2ebf9ecefde0e4ca9add4",
+            "prep_s": 15.159473645035177,
+            "sample_s": 40.635030500008725,
+            "seconds": 70.15119725000113,
+            "torch_peak_bytes": 14742978560,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 1.8592029963991767,
+            "frozen_pairs": 0,
+            "max_luma_change": 6.211998456790123,
+            "name": "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "output": "03-b.mp4",
+            "source": "03-a.mp4.png",
+            "prompt": "Follow the same shoreline as a delicate wave recedes. Keep the altitude and heading. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29107,
+            "sha256": "7bf6856176029562d3333961ceadc4fe942dfc454f2592bf4ca8e4deb3e062da",
+            "prep_s": 15.37253510800656,
+            "sample_s": 41.81791228801012,
+            "seconds": 73.04715978901368,
+            "torch_peak_bytes": 14742978560,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 0.6016653806584363,
+            "frozen_pairs": 0,
+            "max_luma_change": 1.6541280864197532,
+            "name": "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "output": "04-b.mp4",
+            "source": "04-a.mp4.png",
+            "prompt": "Continue approaching the terrace in a single motion, ripples in the pool and soft evening shadows. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29109,
+            "sha256": "bd4428c1e1face099359c57dfa8df1ca4d1c133404c7fc422b9376dc898fdc0a",
+            "prep_s": 15.152866209973581,
+            "sample_s": 35.0806896899594,
+            "seconds": 65.19270441192202,
+            "torch_peak_bytes": 14742978560,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 4.768213091563785,
+            "frozen_pairs": 0,
+            "max_luma_change": 100.46932870370371,
+            "name": "NVIDIA GeForce RTX 4090"
+          }
+        ],
+        "wall_s": 76.0353,
+        "samples": 70,
+        "peak_cgroup_bytes": 47359909888,
+        "boards": [
+          {
+            "peak_mib": 15430.0,
+            "mean_driver_util": 54.06,
+            "peak_c": 60.0,
+            "peak_w": 320.19,
+            "pcie_gen_width": [
+              1.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 15430.0,
+            "mean_driver_util": 65.47,
+            "peak_c": 62.0,
+            "peak_w": 261.61,
+            "pcie_gen_width": [
+              2.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 15428.0,
+            "mean_driver_util": 65.27,
+            "peak_c": 66.0,
+            "peak_w": 262.22,
+            "pcie_gen_width": [
+              4.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 15430.0,
+            "mean_driver_util": 56.29,
+            "peak_c": 64.0,
+            "peak_w": 321.85,
+            "pcie_gen_width": [
+              1.0,
+              16.0
+            ]
+          }
+        ]
+      },
+      {
+        "shots": [
+          {
+            "output": "05-b.mp4",
+            "source": "05-a.mp4.png",
+            "prompt": "Maintain the exact house and lighting. Palm fronds sway lightly, the windows glow amber. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29111,
+            "sha256": "fe6294dc289645c3e97abb0fd7d16813ca4fbb3b7c24638839fdbaa8d75aef35",
+            "prep_s": 14.161196705070324,
+            "sample_s": 33.8762159969192,
+            "seconds": 62.708032245980576,
+            "torch_peak_bytes": 14742978560,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 1.531759580761317,
+            "frozen_pairs": 0,
+            "max_luma_change": 6.227623456790123,
+            "name": "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "output": "06-b.mp4",
+            "source": "06-a.mp4.png",
+            "prompt": "Hold the same bottle perfectly still as the highlight travels slowly over the cap and settles. Elegant final packshot. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29113,
+            "sha256": "612402a5dd2f613fa93d84a0306df9c35bfb9f56ff83117572a9871fb184317c",
+            "prep_s": 13.88751632894855,
+            "sample_s": 39.26458976196591,
+            "seconds": 67.6376414229162,
+            "torch_peak_bytes": 14742978560,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 0.6638085133744857,
+            "frozen_pairs": 0,
+            "max_luma_change": 2.14429012345679,
+            "name": "NVIDIA GeForce RTX 4090"
+          }
+        ],
+        "wall_s": 70.3835,
+        "samples": 64,
+        "peak_cgroup_bytes": 47359909888,
+        "boards": [
+          {
+            "peak_mib": 15430.0,
+            "mean_driver_util": 57.89,
+            "peak_c": 60.0,
+            "peak_w": 321.21,
+            "pcie_gen_width": [
+              1.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 15430.0,
+            "mean_driver_util": 67.58,
+            "peak_c": 64.0,
+            "peak_w": 275.25,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 853.0,
+            "mean_driver_util": 0.0,
+            "peak_c": 49.0,
+            "peak_w": 74.15,
+            "pcie_gen_width": [
+              1.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 855.0,
+            "mean_driver_util": 0.0,
+            "peak_c": 46.0,
+            "peak_w": 35.06,
+            "pcie_gen_width": [
+              1.0,
+              16.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 2.555623374064453,
+        "sm": [
+          8,
+          9
+        ]
+      },
+      {
+        "roundtrip_ms": 1.3815372512908652,
+        "sm": [
+          8,
+          9
+        ]
+      },
+      {
+        "roundtrip_ms": 2.5442831247346476,
+        "sm": [
+          8,
+          9
+        ]
+      },
+      {
+        "roundtrip_ms": 1.361534246825613,
+        "sm": [
+          8,
+          9
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 1.577415466075763,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "7b08b490f4ac89cf5f58e5dab75312b89ccb7dbdc84c178eaa50de0d591a8111",
+      "fps": 31.06347126283757,
+      "wall_s": 2.5339,
+      "samples": 2,
+      "peak_cgroup_bytes": 1936662528,
+      "boards": [
+        {
+          "peak_mib": 933.0,
+          "mean_driver_util": 2.0,
+          "peak_c": 43.0,
+          "peak_w": 65.0,
+          "pcie_gen_width": [
+            4.0,
+            16.0
+          ]
+        },
+        {
+          "peak_mib": 933.0,
+          "mean_driver_util": 2.5,
+          "peak_c": 35.0,
+          "peak_w": 56.62,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        },
+        {
+          "peak_mib": 931.0,
+          "mean_driver_util": 1.5,
+          "peak_c": 45.0,
+          "peak_w": 63.9,
+          "pcie_gen_width": [
+            4.0,
+            8.0
+          ]
+        },
+        {
+          "peak_mib": 933.0,
+          "mean_driver_util": 1.5,
+          "peak_c": 45.0,
+          "peak_w": 75.76,
+          "pcie_gen_width": [
+            4.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "films": {
+      "daylight-30.mp4": {
+        "width": 832,
+        "height": 480,
+        "frames": 720,
+        "fps": 24,
+        "duration_seconds": 30.0,
+        "bytes": 14469858,
+        "encode_seconds": 13.053,
+        "codec": "h264",
+        "sha256": "e1f6a91e1195fd1abf93c5ca479750d30decb9f9d5232395d88cfaef198cbf0f",
+        "elapsed_s": 161.26864690205548
+      },
+      "daylight-60.mp4": {
+        "width": 832,
+        "height": 480,
+        "frames": 1440,
+        "fps": 24,
+        "duration_seconds": 60.0,
+        "bytes": 25961499,
+        "encode_seconds": 25.023,
+        "codec": "h264",
+        "sha256": "4a082b962d903b867fb2cf35668e094857658b2cf10dad34246f453484ea504e",
+        "elapsed_s": 332.7749244569568
+      }
+    },
+    "ready_seconds": 364.46973061561584,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 1,
+    "adaptive_changes": 3
+  },
+  "rig3-1": {
+    "rig": "rig3",
+    "count": 1,
+    "mode": "short",
+    "models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "cpu": 8,
+    "ram_mib": 16384,
+    "ssd_gib": 207,
+    "gpu_seconds_before": 418.26056957244873,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "f3e32df89faa9180"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409"
+    },
+    "probe_sha256": "0f9a096a56184ce0554a711f3441180f3dcc394e888e48927f3c273568fc06da",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "prompt": "A slow dolly toward the glass terrace of a contemporary luxury villa. Pool reflections play gently on stone. Golden evening, stable architecture.",
+            "source": "villa.webp",
+            "output": "villa.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29000,
+            "sha256": "9dfa58ab2290bbe3a95aaf5c9741d83de8df1461f877c9959f44e35a2bb6c310",
+            "prep_s": 13.491846692981198,
+            "sample_s": 12.575317012961023,
+            "seconds": 32.79801691393368,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 2.5529594264403292,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.462770061728395,
+            "name": "NVIDIA GeForce RTX 5080"
+          }
+        ],
+        "wall_s": 36.0774,
+        "samples": 35,
+        "peak_cgroup_bytes": 13868175360,
+        "boards": [
+          {
+            "peak_mib": 13222.0,
+            "mean_driver_util": 49.43,
+            "peak_c": 66.0,
+            "peak_w": 325.89,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 4.766081488924101,
+        "sm": [
+          12,
+          0
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 5.589631673065014,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "8f768522938380ae658e0a52c804cc838af992448bb164af7caec929ba706b54",
+      "fps": 8.766230561508783,
+      "wall_s": 6.4129,
+      "samples": 6,
+      "peak_cgroup_bytes": 1818443776,
+      "boards": [
+        {
+          "peak_mib": 685.0,
+          "mean_driver_util": 4.67,
+          "peak_c": 40.0,
+          "peak_w": 40.45,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        }
+      ]
+    },
+    "ready_seconds": 62.16827464103699,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 5,
+    "adaptive_changes": 0
+  },
+  "rig3-2": {
+    "rig": "rig3",
+    "count": 2,
+    "mode": "short",
+    "models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "cpu": 16,
+    "ram_mib": 32768,
+    "ssd_gib": 414,
+    "gpu_seconds_before": 480.4288442134857,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "f3e32df89faa9180",
+      "cec39a988eba4ba3"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409"
+    },
+    "probe_sha256": "57712716a1d6bdeb92f9b7879a46fc5f321d8dae2415bb1e73d442d35c86f600",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "prompt": "A slow dolly toward the glass terrace of a contemporary luxury villa. Pool reflections play gently on stone. Golden evening, stable architecture.",
+            "source": "villa.webp",
+            "output": "villa.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29000,
+            "sha256": "9dfa58ab2290bbe3a95aaf5c9741d83de8df1461f877c9959f44e35a2bb6c310",
+            "prep_s": 14.281676708022133,
+            "sample_s": 14.292178170988336,
+            "seconds": 35.72787340497598,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 2.5529594264403292,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.462770061728395,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "prompt": "A glint travels across the gold cap of the single amber perfume bottle. Gentle push in, editorial lighting, still product.",
+            "source": "ambre.webp",
+            "output": "ambre.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29001,
+            "sha256": "639aede90aaf501f1d347e4d78e457a77ec3a96b522821f9fe9d2427a2123934",
+            "prep_s": 14.02421746798791,
+            "sample_s": 12.57415703102015,
+            "seconds": 33.69976117508486,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 3.3985942322530867,
+            "frozen_pairs": 0,
+            "max_luma_change": 15.64158950617284,
+            "name": "NVIDIA GeForce RTX 5080"
+          }
+        ],
+        "wall_s": 39.2273,
+        "samples": 37,
+        "peak_cgroup_bytes": 24619778048,
+        "boards": [
+          {
+            "peak_mib": 13222.0,
+            "mean_driver_util": 48.16,
+            "peak_c": 67.0,
+            "peak_w": 324.24,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 13222.0,
+            "mean_driver_util": 45.32,
+            "peak_c": 70.0,
+            "peak_w": 325.06,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 2.4063667515292764,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 4.759902250953019,
+        "sm": [
+          12,
+          0
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 2.994156320928596,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "8f768522938380ae658e0a52c804cc838af992448bb164af7caec929ba706b54",
+      "fps": 16.365211013699955,
+      "wall_s": 3.8863,
+      "samples": 4,
+      "peak_cgroup_bytes": 1791619072,
+      "boards": [
+        {
+          "peak_mib": 685.0,
+          "mean_driver_util": 2.25,
+          "peak_c": 41.0,
+          "peak_w": 41.12,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        },
+        {
+          "peak_mib": 685.0,
+          "mean_driver_util": 2.25,
+          "peak_c": 44.0,
+          "peak_w": 45.54,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "films": {},
+    "ready_seconds": 59.866644620895386,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 4,
+    "adaptive_changes": 0
+  },
+  "rig3-4": {
+    "rig": "rig3",
+    "count": 4,
+    "mode": "short",
+    "models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "cpu": 32,
+    "ram_mib": 65536,
+    "ssd_gib": 828,
+    "gpu_seconds_before": 600.1621334552765,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "f3e32df89faa9180",
+      "d6ade9ff3bed2e60",
+      "cec39a988eba4ba3",
+      "b3bdfdbcfb1116bf"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409"
+    },
+    "probe_sha256": "57712716a1d6bdeb92f9b7879a46fc5f321d8dae2415bb1e73d442d35c86f600",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "prompt": "A slow dolly toward the glass terrace of a contemporary luxury villa. Pool reflections play gently on stone. Golden evening, stable architecture.",
+            "source": "villa.webp",
+            "output": "villa.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29000,
+            "sha256": "9dfa58ab2290bbe3a95aaf5c9741d83de8df1461f877c9959f44e35a2bb6c310",
+            "prep_s": 14.55644456797745,
+            "sample_s": 12.82932752801571,
+            "seconds": 34.26050689991098,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 2.5529594264403292,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.462770061728395,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "prompt": "A glint travels across the gold cap of the single amber perfume bottle. Gentle push in, editorial lighting, still product.",
+            "source": "ambre.webp",
+            "output": "ambre.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29001,
+            "sha256": "639aede90aaf501f1d347e4d78e457a77ec3a96b522821f9fe9d2427a2123934",
+            "prep_s": 14.532368435990065,
+            "sample_s": 14.71738494397141,
+            "seconds": 36.519427553983405,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 3.3985942322530867,
+            "frozen_pairs": 0,
+            "max_luma_change": 15.64158950617284,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "prompt": "Slow aerial glide over alpine peaks as sunrise catches the ridge, thin clouds drifting over the valley.",
+            "source": "alpine.webp",
+            "output": "alpine.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29002,
+            "sha256": "d79b5c3b0680574d5bea0c5c300d10e8bae80cbf7b9b3e4c32104c5d9dcfa53a",
+            "prep_s": 15.179997076978907,
+            "sample_s": 13.477785320021212,
+            "seconds": 36.488105854950845,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 1.5494470164609053,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.5221836419753085,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "prompt": "The same adult subject turns slightly to the window and smiles. Gentle breeze through dark hair, natural skin, steady lens.",
+            "source": "portrait.webp",
+            "output": "portrait.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29003,
+            "sha256": "d85c20bda6e9c86b3d30daefaf493fd52980b9c81a2dccf3b95b6ee6883f2755",
+            "prep_s": 14.678102437988855,
+            "sample_s": 14.405567810987122,
+            "seconds": 37.05429281294346,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 1.192772633744856,
+            "frozen_pairs": 0,
+            "max_luma_change": 2.5675154320987654,
+            "name": "NVIDIA GeForce RTX 5080"
+          }
+        ],
+        "wall_s": 40.6413,
+        "samples": 37,
+        "peak_cgroup_bytes": 47875043328,
+        "boards": [
+          {
+            "peak_mib": 13226.0,
+            "mean_driver_util": 44.54,
+            "peak_c": 67.0,
+            "peak_w": 323.0,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 13234.0,
+            "mean_driver_util": 46.35,
+            "peak_c": 66.0,
+            "peak_w": 271.97,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 13226.0,
+            "mean_driver_util": 40.51,
+            "peak_c": 70.0,
+            "peak_w": 323.58,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 13234.0,
+            "mean_driver_util": 48.41,
+            "peak_c": 66.0,
+            "peak_w": 256.59,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 2.407889740425162,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 2.4019972479436547,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 4.7614089999115095,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 4.782360381796025,
+        "sm": [
+          12,
+          0
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 1.8640030099777505,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "8f768522938380ae658e0a52c804cc838af992448bb164af7caec929ba706b54",
+      "fps": 26.28751119912885,
+      "wall_s": 2.8819,
+      "samples": 3,
+      "peak_cgroup_bytes": 2109673472,
+      "boards": [
+        {
+          "peak_mib": 689.0,
+          "mean_driver_util": 3.0,
+          "peak_c": 40.0,
+          "peak_w": 39.64,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        },
+        {
+          "peak_mib": 697.0,
+          "mean_driver_util": 3.0,
+          "peak_c": 41.0,
+          "peak_w": 43.62,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        },
+        {
+          "peak_mib": 689.0,
+          "mean_driver_util": 1.67,
+          "peak_c": 44.0,
+          "peak_w": 44.37,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        },
+        {
+          "peak_mib": 697.0,
+          "mean_driver_util": 2.0,
+          "peak_c": 41.0,
+          "peak_w": 40.65,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "films": {},
+    "ready_seconds": 58.864562034606934,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 2,
+    "adaptive_changes": 0
+  },
+  "rig3-5": {
+    "rig": "rig3",
+    "count": 5,
+    "mode": "comparison",
+    "models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "cpu": 40,
+    "ram_mib": 81920,
+    "ssd_gib": 1035,
+    "gpu_seconds_before": 0,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "f3e32df89faa9180",
+      "cec39a988eba4ba3",
+      "8ed215b8c659505c",
+      "d6ade9ff3bed2e60",
+      "b3bdfdbcfb1116bf"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409"
+    },
+    "probe_sha256": "0f9a096a56184ce0554a711f3441180f3dcc394e888e48927f3c273568fc06da",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "prompt": "A slow dolly toward the glass terrace of a contemporary luxury villa. Pool reflections play gently on stone. Golden evening, stable architecture.",
+            "source": "villa.webp",
+            "output": "villa.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29000,
+            "sha256": "9dfa58ab2290bbe3a95aaf5c9741d83de8df1461f877c9959f44e35a2bb6c310",
+            "prep_s": 22.958067510975525,
+            "sample_s": 16.67580823402386,
+            "seconds": 47.849168813903816,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 2.5529594264403292,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.462770061728395,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "prompt": "A glint travels across the gold cap of the single amber perfume bottle. Gentle push in, editorial lighting, still product.",
+            "source": "ambre.webp",
+            "output": "ambre.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29001,
+            "sha256": "639aede90aaf501f1d347e4d78e457a77ec3a96b522821f9fe9d2427a2123934",
+            "prep_s": 22.87484191497788,
+            "sample_s": 14.490512675023638,
+            "seconds": 44.856889789924026,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 3.3985942322530867,
+            "frozen_pairs": 0,
+            "max_luma_change": 15.64158950617284,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "prompt": "Slow aerial glide over alpine peaks as sunrise catches the ridge, thin clouds drifting over the valley.",
+            "source": "alpine.webp",
+            "output": "alpine.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29002,
+            "sha256": "d79b5c3b0680574d5bea0c5c300d10e8bae80cbf7b9b3e4c32104c5d9dcfa53a",
+            "prep_s": 22.848560116952285,
+            "sample_s": 14.406703970977105,
+            "seconds": 44.79959108994808,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 1.5494470164609053,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.5221836419753085,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "prompt": "The same adult subject turns slightly to the window and smiles. Gentle breeze through dark hair, natural skin, steady lens.",
+            "source": "portrait.webp",
+            "output": "portrait.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29003,
+            "sha256": "d85c20bda6e9c86b3d30daefaf493fd52980b9c81a2dccf3b95b6ee6883f2755",
+            "prep_s": 23.118709407979622,
+            "sample_s": 15.534197657019831,
+            "seconds": 45.82585169991944,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 1.192772633744856,
+            "frozen_pairs": 0,
+            "max_luma_change": 2.5675154320987654,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "prompt": "Camera floats above the clear lagoon, small waves roll onto the white beach under warm evening sun.",
+            "source": "caribbean.webp",
+            "output": "caribbean.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29004,
+            "sha256": "1bdccd5e337ca451405f7a73491ed892e270816a3a0af11b17e53462f24cb330",
+            "prep_s": 22.949368298985064,
+            "sample_s": 15.840631154016592,
+            "seconds": 46.75161958299577,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 0.570899241255144,
+            "frozen_pairs": 0,
+            "max_luma_change": 3.195216049382716,
+            "name": "NVIDIA GeForce RTX 5080"
+          }
+        ],
+        "wall_s": 51.1389,
+        "samples": 46,
+        "peak_cgroup_bytes": 74795487232,
+        "boards": [
+          {
+            "peak_mib": 13226.0,
+            "mean_driver_util": 36.04,
+            "peak_c": 69.0,
+            "peak_w": 320.33,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 13226.0,
+            "mean_driver_util": 33.65,
+            "peak_c": 66.0,
+            "peak_w": 320.7,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 13236.0,
+            "mean_driver_util": 37.26,
+            "peak_c": 67.0,
+            "peak_w": 322.37,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 13226.0,
+            "mean_driver_util": 38.46,
+            "peak_c": 67.0,
+            "peak_w": 275.87,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 13236.0,
+            "mean_driver_util": 38.02,
+            "peak_c": 66.0,
+            "peak_w": 252.95,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 2.405993378488347,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 2.401993129751645,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 4.75865212501958,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 4.725770253571682,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 4.778004120453261,
+        "sm": [
+          12,
+          0
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 1.694332484039478,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "8f768522938380ae658e0a52c804cc838af992448bb164af7caec929ba706b54",
+      "fps": 28.919943671963676,
+      "wall_s": 2.7843,
+      "samples": 3,
+      "peak_cgroup_bytes": 2274234368,
+      "boards": [
+        {
+          "peak_mib": 689.0,
+          "mean_driver_util": 1.67,
+          "peak_c": 42.0,
+          "peak_w": 40.6,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        },
+        {
+          "peak_mib": 689.0,
+          "mean_driver_util": 0.67,
+          "peak_c": 37.0,
+          "peak_w": 41.17,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        },
+        {
+          "peak_mib": 699.0,
+          "mean_driver_util": 2.33,
+          "peak_c": 42.0,
+          "peak_w": 47.99,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        },
+        {
+          "peak_mib": 689.0,
+          "mean_driver_util": 2.33,
+          "peak_c": 42.0,
+          "peak_w": 43.68,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        },
+        {
+          "peak_mib": 699.0,
+          "mean_driver_util": 1.33,
+          "peak_c": 44.0,
+          "peak_w": 41.56,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "ready_seconds": 83.65211391448975,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 1,
+    "adaptive_changes": 0
+  },
+  "rig3-edit": {
+    "rig": "rig3",
+    "count": 5,
+    "mode": "edit",
+    "models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "cpu": 30,
+    "ram_mib": 81920,
+    "ssd_gib": 865,
+    "gpu_seconds_before": 2847.434004306793,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "a1b3d11aacd7eb7b",
+      "f3e32df89faa9180",
+      "8ed215b8c659505c",
+      "cec39a988eba4ba3",
+      "b3bdfdbcfb1116bf"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409",
+      "original.mp4": "7cd2776e6eb07136221931c97f3774c60cdcc5a3b9aa315a123cb376c9f6e16c"
+    },
+    "probe_sha256": "53c5a46e3842ea9231122ba1a0a6e18e72b8d5caf4b07e56ecb2c526cb23fc12",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "prompt": "Camera turns gently toward the swimming pool, keeping the villa intact. Realistic sunlight and ripples.",
+            "source": "frame.png",
+            "output": "retake.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 12,
+            "seed": 29300,
+            "sha256": "c6eb96dcbeb17184244e17da6aa08c2865710ad05da18cb9f2e9b13091f3ce3a",
+            "prep_s": 15.046630711993203,
+            "sample_s": 20.286676048999652,
+            "seconds": 43.99800649494864,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 7.026065779320987,
+            "frozen_pairs": 0,
+            "max_luma_change": 18.05613425925926,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "prompt": "The same terrace changes from day into night in a rapid time lapse. Warm lights turn on indoors, blue dusk sky.",
+            "source": "frame.png",
+            "output": "dusk.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 12,
+            "seed": 29301,
+            "sha256": "fcaa38adba8e94945f272c6d49c0ef5b02160cca18a94613c271559a51524f42",
+            "prep_s": 14.670956986956298,
+            "sample_s": 18.451465870952234,
+            "seconds": 41.138400003896095,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 0.9267819251543209,
+            "frozen_pairs": 0,
+            "max_luma_change": 1.6649305555555556,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "prompt": "The same adult subject looks over one shoulder, turns toward the camera and smiles in warm side light.",
+            "source": "portrait.webp",
+            "output": "portrait.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 12,
+            "seed": 29302,
+            "sha256": "14d6384ed6b6a0852efc472820c4cb426bc99c33e058f3330ad6720068c394a5",
+            "prep_s": 15.372999711078592,
+            "sample_s": 17.914584248908795,
+            "seconds": 40.52108492399566,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 6.597539705504115,
+            "frozen_pairs": 0,
+            "max_luma_change": 18.154128086419753,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "prompt": "A tracking shot low over clear turquoise waves breaking on a white sandy beach in the warm midday sun.",
+            "source": null,
+            "output": "coast.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 12,
+            "seed": 29303,
+            "sha256": "990545559e45b00c2da54703f9e6070a74c1e1734b60b2dfe481b46360ac0652",
+            "prep_s": 14.21241801790893,
+            "sample_s": 18.76472553203348,
+            "seconds": 40.144034735974856,
+            "torch_peak_bytes": 11389632512,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 6.88499871399177,
+            "frozen_pairs": 0,
+            "max_luma_change": 34.3383487654321,
+            "name": "NVIDIA GeForce RTX 5080"
+          }
+        ],
+        "wall_s": 46.9416,
+        "samples": 42,
+        "peak_cgroup_bytes": 47066845184,
+        "boards": [
+          {
+            "peak_mib": 13236.0,
+            "mean_driver_util": 54.29,
+            "peak_c": 66.0,
+            "peak_w": 255.09,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 13236.0,
+            "mean_driver_util": 47.21,
+            "peak_c": 67.0,
+            "peak_w": 323.61,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 13236.0,
+            "mean_driver_util": 49.14,
+            "peak_c": 63.0,
+            "peak_w": 321.41,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 11848.0,
+            "mean_driver_util": 47.17,
+            "peak_c": 70.0,
+            "peak_w": 327.09,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 603.0,
+            "mean_driver_util": 0.0,
+            "peak_c": 42.0,
+            "peak_w": 37.57,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 2.4135066341841593,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 2.4020471173571423,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 4.758492010296322,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 4.731515364255756,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 4.783347001648508,
+        "sm": [
+          12,
+          0
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 1.4977032609749585,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "8f768522938380ae658e0a52c804cc838af992448bb164af7caec929ba706b54",
+      "fps": 32.716761241544276,
+      "wall_s": 2.5535,
+      "samples": 3,
+      "peak_cgroup_bytes": 2326249472,
+      "boards": [
+        {
+          "peak_mib": 699.0,
+          "mean_driver_util": 2.0,
+          "peak_c": 43.0,
+          "peak_w": 38.37,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        },
+        {
+          "peak_mib": 699.0,
+          "mean_driver_util": 2.33,
+          "peak_c": 41.0,
+          "peak_w": 39.03,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        },
+        {
+          "peak_mib": 699.0,
+          "mean_driver_util": 2.0,
+          "peak_c": 39.0,
+          "peak_w": 46.33,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        },
+        {
+          "peak_mib": 689.0,
+          "mean_driver_util": 1.33,
+          "peak_c": 44.0,
+          "peak_w": 44.22,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        },
+        {
+          "peak_mib": 699.0,
+          "mean_driver_util": 1.33,
+          "peak_c": 42.0,
+          "peak_w": 40.8,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "films": {
+      "retaken.mp4": {
+        "width": 832,
+        "height": 480,
+        "frames": 121,
+        "fps": 24,
+        "duration_seconds": 5.041666666666667,
+        "bytes": 3993543,
+        "encode_seconds": 2.659,
+        "codec": "h264",
+        "sha256": "dd6d115618bb53b9e04c471d4276e8a67cc52f24cf3d836556c7b30aa52e72ae",
+        "elapsed_s": 49.94557694194373
+      },
+      "dusk-cut.mp4": {
+        "width": 832,
+        "height": 480,
+        "frames": 121,
+        "fps": 24,
+        "duration_seconds": 5.041666666666667,
+        "bytes": 3153991,
+        "encode_seconds": 2.341,
+        "codec": "h264",
+        "sha256": "561cfab01404cf280cd072f64b9a8533c7db8b7feb5a0e24f8b3d983ffad37f2",
+        "elapsed_s": 52.2979076099582
+      }
+    },
+    "ready_seconds": 83.05131030082703,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 1,
+    "adaptive_changes": 0
+  },
+  "rig3-film": {
+    "rig": "rig3",
+    "count": 5,
+    "mode": "film",
+    "models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "cpu": 40,
+    "ram_mib": 81920,
+    "ssd_gib": 1035,
+    "gpu_seconds_before": 835.6203815937042,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "f3e32df89faa9180",
+      "cec39a988eba4ba3",
+      "b3bdfdbcfb1116bf",
+      "8ed215b8c659505c",
+      "d6ade9ff3bed2e60"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409",
+      "lucerne.webp": "7640b4e995ac16260ad7e6a64eb9cf058c6a5812b4344e6d7e460c69d62fd7d0",
+      "night.png": "2a6d7393bb7477c6769bc310cb6c887d391c10f4a37c83a5a318c3e64a2a204d"
+    },
+    "probe_sha256": "57712716a1d6bdeb92f9b7879a46fc5f321d8dae2415bb1e73d442d35c86f600",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "output": "01-a.mp4",
+            "source": "alpine.webp",
+            "prompt": "At first light a slow aerial glide above the alpine ridge, thin clouds moving in the valley. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29102,
+            "sha256": "4c4e620e834af3f31c0e47a6089c1e65ec905182adb3d4dc59f6af2be3285f71",
+            "prep_s": 16.370676539023407,
+            "sample_s": 47.91729852196295,
+            "seconds": 80.63203337404411,
+            "torch_peak_bytes": 13126074368,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 0.629320987654321,
+            "frozen_pairs": 0,
+            "max_luma_change": 1.5584490740740742,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "output": "02-a.mp4",
+            "source": "lucerne.webp",
+            "prompt": "Morning on the lake. Drift slowly across the water. Glints of sunlight dance on gentle ripples. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29104,
+            "sha256": "9a7bdbc33b93f507bbe8c28735d04b182f2b962c88defae81bd12abc4f4aeee2",
+            "prep_s": 15.775931801064871,
+            "sample_s": 46.95616012800019,
+            "seconds": 78.92246467899531,
+            "torch_peak_bytes": 13128171520,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 0.42980484825102877,
+            "frozen_pairs": 0,
+            "max_luma_change": 1.1689814814814814,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "output": "03-a.mp4",
+            "source": "caribbean.webp",
+            "prompt": "Overhead aerial glide along a tropical shoreline, translucent turquoise waves curl against pale sand. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29106,
+            "sha256": "7d6aedd95dcd60dbbda5e729d942eda83943121cb012489fc961008abe8451da",
+            "prep_s": 15.988951807026751,
+            "sample_s": 52.39878863003105,
+            "seconds": 86.69418728607707,
+            "torch_peak_bytes": 13128171520,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 1.9737702546296296,
+            "frozen_pairs": 0,
+            "max_luma_change": 4.732445987654321,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "output": "04-a.mp4",
+            "source": "villa.webp",
+            "prompt": "A gentle dolly in toward a sunlit stone villa by the pool, moving reflections on the glass terrace. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29108,
+            "sha256": "b2b78863c285583fed2bf3f002f93a99158ace04eec25ad83363f95280b5fdcc",
+            "prep_s": 15.777436891919933,
+            "sample_s": 46.890832461067475,
+            "seconds": 79.27288381697144,
+            "torch_peak_bytes": 13128171520,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 3.0600806970164607,
+            "frozen_pairs": 0,
+            "max_luma_change": 8.13966049382716,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "output": "05-a.mp4",
+            "source": "night.png",
+            "prompt": "Dusk falls over a tropical villa, warm light glows through the windows. The camera pushes in slowly. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29110,
+            "sha256": "fe548c0b59726445426c5e2782a7e8fa949601d55fc1e58a8a56bfdfb38a0324",
+            "prep_s": 16.624765600077808,
+            "sample_s": 51.08767950895708,
+            "seconds": 85.40602460398804,
+            "torch_peak_bytes": 13126074368,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 5.783035943930041,
+            "frozen_pairs": 0,
+            "max_luma_change": 20.516975308641975,
+            "name": "NVIDIA GeForce RTX 5080"
+          }
+        ],
+        "wall_s": 90.0808,
+        "samples": 80,
+        "peak_cgroup_bytes": 58884829184,
+        "boards": [
+          {
+            "peak_mib": 13516.0,
+            "mean_driver_util": 66.26,
+            "peak_c": 68.0,
+            "peak_w": 322.39,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 13508.0,
+            "mean_driver_util": 63.59,
+            "peak_c": 71.0,
+            "peak_w": 322.95,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 13508.0,
+            "mean_driver_util": 72.16,
+            "peak_c": 71.0,
+            "peak_w": 262.33,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 13508.0,
+            "mean_driver_util": 67.12,
+            "peak_c": 69.0,
+            "peak_w": 327.5,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 13516.0,
+            "mean_driver_util": 70.78,
+            "peak_c": 70.0,
+            "peak_w": 274.16,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          }
+        ]
+      },
+      {
+        "shots": [
+          {
+            "output": "06-a.mp4",
+            "source": "ambre.webp",
+            "prompt": "A hero closeup of a single amber perfume bottle. One narrow ribbon of golden light moves across the glass. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29112,
+            "sha256": "cdd2dee68c57c6e7afb297c5ef620bacc2833ccc26c526d236848a97448e0e8d",
+            "prep_s": 13.856311043025926,
+            "sample_s": 45.74810058705043,
+            "seconds": 74.9877936890116,
+            "torch_peak_bytes": 13126074368,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 0.8170315715020576,
+            "frozen_pairs": 0,
+            "max_luma_change": 4.038387345679013,
+            "name": "NVIDIA GeForce RTX 5080"
+          }
+        ],
+        "wall_s": 78.0828,
+        "samples": 69,
+        "peak_cgroup_bytes": 58884829184,
+        "boards": [
+          {
+            "peak_mib": 13516.0,
+            "mean_driver_util": 74.28,
+            "peak_c": 67.0,
+            "peak_w": 322.2,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 593.0,
+            "mean_driver_util": 0.0,
+            "peak_c": 45.0,
+            "peak_w": 20.69,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 593.0,
+            "mean_driver_util": 0.0,
+            "peak_c": 51.0,
+            "peak_w": 43.73,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 593.0,
+            "mean_driver_util": 0.0,
+            "peak_c": 46.0,
+            "peak_w": 19.73,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 603.0,
+            "mean_driver_util": 0.0,
+            "peak_c": 48.0,
+            "peak_w": 36.6,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          }
+        ]
+      },
+      {
+        "shots": [
+          {
+            "output": "01-b.mp4",
+            "source": "01-a.mp4.png",
+            "prompt": "Hold the forward glide. Warm sunrise brightens the peaks as the mist slips away. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29103,
+            "sha256": "34afca8c6b20970acf8ccfea7e464d76dc4a3e6af5b1d16e4432dd405ad44c19",
+            "prep_s": 16.325731624965556,
+            "sample_s": 46.49831510707736,
+            "seconds": 79.0846443240298,
+            "torch_peak_bytes": 13126074368,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 1.0479697145061728,
+            "frozen_pairs": 0,
+            "max_luma_change": 3.80054012345679,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "output": "02-b.mp4",
+            "source": "02-a.mp4.png",
+            "prompt": "Continue moving slowly over the ripples. Sunlight reflects on the water in the foreground. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29105,
+            "sha256": "d6f044f0d1423449b24dadcc5cd49e3da796d9ceb72a22681fd83f94be5f8f85",
+            "prep_s": 16.126237374031916,
+            "sample_s": 47.762517545954324,
+            "seconds": 82.5913088490488,
+            "torch_peak_bytes": 13128171520,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 2.029284014917695,
+            "frozen_pairs": 0,
+            "max_luma_change": 8.181712962962964,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "output": "03-b.mp4",
+            "source": "03-a.mp4.png",
+            "prompt": "Follow the same shoreline as a delicate wave recedes. Keep the altitude and heading. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29107,
+            "sha256": "559389547c44800ef113c59b5cda26ae46559562c47baa1d9e9362f304947f42",
+            "prep_s": 16.82443877402693,
+            "sample_s": 52.72681930998806,
+            "seconds": 87.18527518003248,
+            "torch_peak_bytes": 13128171520,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 0.5716370884773663,
+            "frozen_pairs": 0,
+            "max_luma_change": 1.7989969135802468,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "output": "04-b.mp4",
+            "source": "04-a.mp4.png",
+            "prompt": "Continue approaching the terrace in a single motion, ripples in the pool and soft evening shadows. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29109,
+            "sha256": "c3dec29e2a6231c30764905adab5525a72dcc4e6d0189c7f68b7cc63fb16e15d",
+            "prep_s": 16.151257548946887,
+            "sample_s": 47.74513577402104,
+            "seconds": 80.54913294396829,
+            "torch_peak_bytes": 13128171520,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 4.329134516460906,
+            "frozen_pairs": 0,
+            "max_luma_change": 54.78105709876543,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "output": "05-b.mp4",
+            "source": "05-a.mp4.png",
+            "prompt": "Maintain the exact house and lighting. Palm fronds sway lightly, the windows glow amber. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29111,
+            "sha256": "d83706a90ff58e5fd93e820ca7216304f73fdeb3e820436c9d53ba0cb4dfb638",
+            "prep_s": 16.14656233403366,
+            "sample_s": 50.54000873095356,
+            "seconds": 84.33174900501035,
+            "torch_peak_bytes": 13126074368,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 1.4499437371399178,
+            "frozen_pairs": 0,
+            "max_luma_change": 4.600694444444445,
+            "name": "NVIDIA GeForce RTX 5080"
+          }
+        ],
+        "wall_s": 90.3826,
+        "samples": 80,
+        "peak_cgroup_bytes": 59796471808,
+        "boards": [
+          {
+            "peak_mib": 13516.0,
+            "mean_driver_util": 65.69,
+            "peak_c": 68.0,
+            "peak_w": 326.24,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 13508.0,
+            "mean_driver_util": 64.88,
+            "peak_c": 72.0,
+            "peak_w": 324.38,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 13508.0,
+            "mean_driver_util": 70.74,
+            "peak_c": 73.0,
+            "peak_w": 263.02,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 13508.0,
+            "mean_driver_util": 65.16,
+            "peak_c": 71.0,
+            "peak_w": 326.17,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 13516.0,
+            "mean_driver_util": 66.94,
+            "peak_c": 71.0,
+            "peak_w": 280.83,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          }
+        ]
+      },
+      {
+        "shots": [
+          {
+            "output": "06-b.mp4",
+            "source": "06-a.mp4.png",
+            "prompt": "Hold the same bottle perfectly still as the highlight travels slowly over the cap and settles. Elegant final packshot. Cinematic fragrance commercial, clear detail, natural motion, stable composition, one unbroken shot.",
+            "target": [
+              832,
+              480,
+              121
+            ],
+            "steps": 12,
+            "seed": 29113,
+            "sha256": "8d83015eb5930b4db07d4745e59307d959d0f9534264060f470f5d0d0483968b",
+            "prep_s": 14.101391140953638,
+            "sample_s": 46.028496730024926,
+            "seconds": 75.67096751497593,
+            "torch_peak_bytes": 13126074368,
+            "decoded": 121,
+            "fps": 24,
+            "mean_luma_change": 0.5625385802469136,
+            "frozen_pairs": 0,
+            "max_luma_change": 4.526427469135802,
+            "name": "NVIDIA GeForce RTX 5080"
+          }
+        ],
+        "wall_s": 78.7814,
+        "samples": 69,
+        "peak_cgroup_bytes": 59796471808,
+        "boards": [
+          {
+            "peak_mib": 13516.0,
+            "mean_driver_util": 73.75,
+            "peak_c": 67.0,
+            "peak_w": 323.27,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 593.0,
+            "mean_driver_util": 0.0,
+            "peak_c": 46.0,
+            "peak_w": 25.53,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 593.0,
+            "mean_driver_util": 0.0,
+            "peak_c": 52.0,
+            "peak_w": 44.56,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 593.0,
+            "mean_driver_util": 0.0,
+            "peak_c": 46.0,
+            "peak_w": 19.92,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 603.0,
+            "mean_driver_util": 0.0,
+            "peak_c": 48.0,
+            "peak_w": 33.93,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 2.4067993799690157,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 2.4018148833420128,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 4.7628267493564636,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 4.726612620288506,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 4.780200004461221,
+        "sm": [
+          12,
+          0
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 1.5924814579775557,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "8f768522938380ae658e0a52c804cc838af992448bb164af7caec929ba706b54",
+      "fps": 30.769589030085022,
+      "wall_s": 2.6853,
+      "samples": 3,
+      "peak_cgroup_bytes": 2247487488,
+      "boards": [
+        {
+          "peak_mib": 699.0,
+          "mean_driver_util": 3.0,
+          "peak_c": 39.0,
+          "peak_w": 39.02,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        },
+        {
+          "peak_mib": 689.0,
+          "mean_driver_util": 1.33,
+          "peak_c": 39.0,
+          "peak_w": 42.62,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        },
+        {
+          "peak_mib": 689.0,
+          "mean_driver_util": 2.0,
+          "peak_c": 44.0,
+          "peak_w": 42.09,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        },
+        {
+          "peak_mib": 689.0,
+          "mean_driver_util": 2.0,
+          "peak_c": 38.0,
+          "peak_w": 46.72,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        },
+        {
+          "peak_mib": 699.0,
+          "mean_driver_util": 1.33,
+          "peak_c": 43.0,
+          "peak_w": 44.06,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        }
+      ]
+    },
+    "films": {
+      "daylight-30.mp4": {
+        "width": 832,
+        "height": 480,
+        "frames": 720,
+        "fps": 24,
+        "duration_seconds": 30.0,
+        "bytes": 14610037,
+        "encode_seconds": 12.493,
+        "codec": "h264",
+        "sha256": "e6a972b4325b59a82e94a397333e018b5c0a0ee64c5267cd3eca28d228d034c9",
+        "elapsed_s": 180.66981087101158
+      },
+      "daylight-60.mp4": {
+        "width": 832,
+        "height": 480,
+        "frames": 1440,
+        "fps": 24,
+        "duration_seconds": 60.0,
+        "bytes": 26722420,
+        "encode_seconds": 24.771,
+        "codec": "h264",
+        "sha256": "481ce4acd1f11e95439a677309aa51dc9e4543e8ec943b3e191c1d2b98c0a3a9",
+        "elapsed_s": 374.6839342309395
+      }
+    },
+    "ready_seconds": 402.3627245426178,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 1,
+    "adaptive_changes": 2
+  },
+  "rig4-1": {
+    "rig": "rig4",
+    "count": 1,
+    "mode": "short",
+    "models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "cpu": 8,
+    "ram_mib": 16384,
+    "ssd_gib": 214,
+    "gpu_seconds_before": 882.9707186222076,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "2f87dc3562e06545"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409"
+    },
+    "probe_sha256": "57712716a1d6bdeb92f9b7879a46fc5f321d8dae2415bb1e73d442d35c86f600",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "prompt": "A slow dolly toward the glass terrace of a contemporary luxury villa. Pool reflections play gently on stone. Golden evening, stable architecture.",
+            "source": "villa.webp",
+            "output": "villa.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29000,
+            "sha256": "9dfa58ab2290bbe3a95aaf5c9741d83de8df1461f877c9959f44e35a2bb6c310",
+            "prep_s": 12.66558461706154,
+            "sample_s": 13.648001146968454,
+            "seconds": 33.5408460770268,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 2.5529594264403292,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.462770061728395,
+            "name": "NVIDIA GeForce RTX 5080"
+          }
+        ],
+        "wall_s": 36.7774,
+        "samples": 35,
+        "peak_cgroup_bytes": 12964216832,
+        "boards": [
+          {
+            "peak_mib": 13238.0,
+            "mean_driver_util": 56.37,
+            "peak_c": 57.0,
+            "peak_w": 250.69,
+            "pcie_gen_width": [
+              2.0,
+              16.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 4.744957142975181,
+        "sm": [
+          12,
+          0
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 5.509085112018511,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "8f768522938380ae658e0a52c804cc838af992448bb164af7caec929ba706b54",
+      "fps": 8.894398798287318,
+      "wall_s": 6.334,
+      "samples": 6,
+      "peak_cgroup_bytes": 1630699520,
+      "boards": [
+        {
+          "peak_mib": 693.0,
+          "mean_driver_util": 4.5,
+          "peak_c": 36.0,
+          "peak_w": 58.4,
+          "pcie_gen_width": [
+            2.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "films": {},
+    "ready_seconds": 60.68339943885803,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 4,
+    "adaptive_changes": 0
+  },
+  "rig4-2": {
+    "rig": "rig4",
+    "count": 2,
+    "mode": "short",
+    "models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "cpu": 16,
+    "ram_mib": 32768,
+    "ssd_gib": 428,
+    "gpu_seconds_before": 730.993036031723,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "2f87dc3562e06545",
+      "1dbdbf32aa019ed7"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409"
+    },
+    "probe_sha256": "57712716a1d6bdeb92f9b7879a46fc5f321d8dae2415bb1e73d442d35c86f600",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "prompt": "A slow dolly toward the glass terrace of a contemporary luxury villa. Pool reflections play gently on stone. Golden evening, stable architecture.",
+            "source": "villa.webp",
+            "output": "villa.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29000,
+            "sha256": "9dfa58ab2290bbe3a95aaf5c9741d83de8df1461f877c9959f44e35a2bb6c310",
+            "prep_s": 13.732291658874601,
+            "sample_s": 13.885596267180517,
+            "seconds": 35.07894811802544,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 2.5529594264403292,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.462770061728395,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "prompt": "A glint travels across the gold cap of the single amber perfume bottle. Gentle push in, editorial lighting, still product.",
+            "source": "ambre.webp",
+            "output": "ambre.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29001,
+            "sha256": "639aede90aaf501f1d347e4d78e457a77ec3a96b522821f9fe9d2427a2123934",
+            "prep_s": 14.091628576861694,
+            "sample_s": 12.44662899710238,
+            "seconds": 34.70653306506574,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 3.3985942322530867,
+            "frozen_pairs": 0,
+            "max_luma_change": 15.64158950617284,
+            "name": "NVIDIA GeForce RTX 5080"
+          }
+        ],
+        "wall_s": 38.1804,
+        "samples": 36,
+        "peak_cgroup_bytes": 24643948544,
+        "boards": [
+          {
+            "peak_mib": 13238.0,
+            "mean_driver_util": 53.44,
+            "peak_c": 56.0,
+            "peak_w": 260.35,
+            "pcie_gen_width": [
+              2.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 13238.0,
+            "mean_driver_util": 43.69,
+            "peak_c": 63.0,
+            "peak_w": 326.16,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 4.747677012346685,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 2.401133388048038,
+        "sm": [
+          12,
+          0
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 3.149996296968311,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "8f768522938380ae658e0a52c804cc838af992448bb164af7caec929ba706b54",
+      "fps": 15.555573842153294,
+      "wall_s": 4.0395,
+      "samples": 4,
+      "peak_cgroup_bytes": 1810104320,
+      "boards": [
+        {
+          "peak_mib": 693.0,
+          "mean_driver_util": 3.0,
+          "peak_c": 36.0,
+          "peak_w": 57.51,
+          "pcie_gen_width": [
+            2.0,
+            16.0
+          ]
+        },
+        {
+          "peak_mib": 693.0,
+          "mean_driver_util": 1.5,
+          "peak_c": 36.0,
+          "peak_w": 49.67,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "films": {},
+    "ready_seconds": 75.98884129524231,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 3,
+    "adaptive_changes": 0
+  },
+  "rig4-4": {
+    "rig": "rig4",
+    "count": 4,
+    "mode": "short",
+    "models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "cpu": 28,
+    "ram_mib": 65536,
+    "ssd_gib": 856,
+    "gpu_seconds_before": 371.87013030052185,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "2f87dc3562e06545",
+      "5f49bb856eaae02e",
+      "1dbdbf32aa019ed7",
+      "cf8d9f4cb6d73c20"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409"
+    },
+    "probe_sha256": "57712716a1d6bdeb92f9b7879a46fc5f321d8dae2415bb1e73d442d35c86f600",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "prompt": "A slow dolly toward the glass terrace of a contemporary luxury villa. Pool reflections play gently on stone. Golden evening, stable architecture.",
+            "source": "villa.webp",
+            "output": "villa.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29000,
+            "sha256": "9dfa58ab2290bbe3a95aaf5c9741d83de8df1461f877c9959f44e35a2bb6c310",
+            "prep_s": 15.205273041967303,
+            "sample_s": 14.885342773981392,
+            "seconds": 38.70561882806942,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 2.5529594264403292,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.462770061728395,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "prompt": "A glint travels across the gold cap of the single amber perfume bottle. Gentle push in, editorial lighting, still product.",
+            "source": "ambre.webp",
+            "output": "ambre.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29001,
+            "sha256": "639aede90aaf501f1d347e4d78e457a77ec3a96b522821f9fe9d2427a2123934",
+            "prep_s": 14.733927285065874,
+            "sample_s": 13.6744250850752,
+            "seconds": 36.795730993151665,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 3.3985942322530867,
+            "frozen_pairs": 0,
+            "max_luma_change": 15.64158950617284,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "prompt": "Slow aerial glide over alpine peaks as sunrise catches the ridge, thin clouds drifting over the valley.",
+            "source": "alpine.webp",
+            "output": "alpine.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29002,
+            "sha256": "d79b5c3b0680574d5bea0c5c300d10e8bae80cbf7b9b3e4c32104c5d9dcfa53a",
+            "prep_s": 14.770129314856604,
+            "sample_s": 13.987469972111285,
+            "seconds": 36.1511100938078,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 1.5494470164609053,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.5221836419753085,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "prompt": "The same adult subject turns slightly to the window and smiles. Gentle breeze through dark hair, natural skin, steady lens.",
+            "source": "portrait.webp",
+            "output": "portrait.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29003,
+            "sha256": "d85c20bda6e9c86b3d30daefaf493fd52980b9c81a2dccf3b95b6ee6883f2755",
+            "prep_s": 14.684034436009824,
+            "sample_s": 13.511932521127164,
+            "seconds": 36.39464595913887,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 1.192772633744856,
+            "frozen_pairs": 0,
+            "max_luma_change": 2.5675154320987654,
+            "name": "NVIDIA GeForce RTX 5080"
+          }
+        ],
+        "wall_s": 42.0398,
+        "samples": 38,
+        "peak_cgroup_bytes": 48103059456,
+        "boards": [
+          {
+            "peak_mib": 13250.0,
+            "mean_driver_util": 45.79,
+            "peak_c": 57.0,
+            "peak_w": 259.68,
+            "pcie_gen_width": [
+              2.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 13242.0,
+            "mean_driver_util": 39.76,
+            "peak_c": 67.0,
+            "peak_w": 322.46,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 13250.0,
+            "mean_driver_util": 40.63,
+            "peak_c": 64.0,
+            "peak_w": 326.58,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 13242.0,
+            "mean_driver_util": 38.42,
+            "peak_c": 65.0,
+            "peak_w": 322.6,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 2.405707986326888,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 4.736779257655144,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 4.782303876709193,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 2.401145495241508,
+        "sm": [
+          12,
+          0
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 1.8988663910422474,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "8f768522938380ae658e0a52c804cc838af992448bb164af7caec929ba706b54",
+      "fps": 25.804869806087275,
+      "wall_s": 2.9501,
+      "samples": 3,
+      "peak_cgroup_bytes": 2258690048,
+      "boards": [
+        {
+          "peak_mib": 705.0,
+          "mean_driver_util": 3.0,
+          "peak_c": 36.0,
+          "peak_w": 57.01,
+          "pcie_gen_width": [
+            2.0,
+            16.0
+          ]
+        },
+        {
+          "peak_mib": 697.0,
+          "mean_driver_util": 3.33,
+          "peak_c": 41.0,
+          "peak_w": 50.09,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        },
+        {
+          "peak_mib": 705.0,
+          "mean_driver_util": 2.33,
+          "peak_c": 37.0,
+          "peak_w": 49.47,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        },
+        {
+          "peak_mib": 697.0,
+          "mean_driver_util": 2.0,
+          "peak_c": 37.0,
+          "peak_w": 43.55,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "films": {},
+    "ready_seconds": 89.7807264328003,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 1,
+    "adaptive_changes": 0
+  },
+  "rig4-5": {
+    "rig": "rig4",
+    "count": 5,
+    "mode": "comparison",
+    "models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "cpu": 40,
+    "ram_mib": 81920,
+    "ssd_gib": 1070,
+    "gpu_seconds_before": 0,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "2f87dc3562e06545",
+      "5f49bb856eaae02e",
+      "1dbdbf32aa019ed7",
+      "cf8d9f4cb6d73c20",
+      "b43690be920288dd"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "472a65f5b44b7f83dd606dc8b8c9921dc3efe0a493a68720cf015d7e627278fa",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409"
+    },
+    "probe_sha256": "57712716a1d6bdeb92f9b7879a46fc5f321d8dae2415bb1e73d442d35c86f600",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [
+      {
+        "shots": [
+          {
+            "prompt": "A slow dolly toward the glass terrace of a contemporary luxury villa. Pool reflections play gently on stone. Golden evening, stable architecture.",
+            "source": "villa.webp",
+            "output": "villa.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29000,
+            "sha256": "9dfa58ab2290bbe3a95aaf5c9741d83de8df1461f877c9959f44e35a2bb6c310",
+            "prep_s": 20.898711330024526,
+            "sample_s": 16.30010525486432,
+            "seconds": 44.98506920202635,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 2.5529594264403292,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.462770061728395,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "prompt": "A glint travels across the gold cap of the single amber perfume bottle. Gentle push in, editorial lighting, still product.",
+            "source": "ambre.webp",
+            "output": "ambre.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29001,
+            "sha256": "639aede90aaf501f1d347e4d78e457a77ec3a96b522821f9fe9d2427a2123934",
+            "prep_s": 20.944700326072052,
+            "sample_s": 15.408012844854966,
+            "seconds": 43.424495748011395,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 3.3985942322530867,
+            "frozen_pairs": 0,
+            "max_luma_change": 15.64158950617284,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "prompt": "Slow aerial glide over alpine peaks as sunrise catches the ridge, thin clouds drifting over the valley.",
+            "source": "alpine.webp",
+            "output": "alpine.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29002,
+            "sha256": "d79b5c3b0680574d5bea0c5c300d10e8bae80cbf7b9b3e4c32104c5d9dcfa53a",
+            "prep_s": 20.79617361817509,
+            "sample_s": 15.992947180988267,
+            "seconds": 43.831975616980344,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 1.5494470164609053,
+            "frozen_pairs": 0,
+            "max_luma_change": 7.5221836419753085,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "prompt": "The same adult subject turns slightly to the window and smiles. Gentle breeze through dark hair, natural skin, steady lens.",
+            "source": "portrait.webp",
+            "output": "portrait.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29003,
+            "sha256": "d85c20bda6e9c86b3d30daefaf493fd52980b9c81a2dccf3b95b6ee6883f2755",
+            "prep_s": 21.045188990887254,
+            "sample_s": 13.904460802208632,
+            "seconds": 41.64500458189286,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 1.192772633744856,
+            "frozen_pairs": 0,
+            "max_luma_change": 2.5675154320987654,
+            "name": "NVIDIA GeForce RTX 5080"
+          },
+          {
+            "prompt": "Camera floats above the clear lagoon, small waves roll onto the white beach under warm evening sun.",
+            "source": "caribbean.webp",
+            "output": "caribbean.mp4",
+            "target": [
+              832,
+              480,
+              49
+            ],
+            "steps": 8,
+            "seed": 29004,
+            "sha256": "1bdccd5e337ca451405f7a73491ed892e270816a3a0af11b17e53462f24cb330",
+            "prep_s": 20.825255702948198,
+            "sample_s": 13.070974288042635,
+            "seconds": 41.07950776698999,
+            "torch_peak_bytes": 12832473088,
+            "decoded": 49,
+            "fps": 24,
+            "mean_luma_change": 0.570899241255144,
+            "frozen_pairs": 0,
+            "max_luma_change": 3.195216049382716,
+            "name": "NVIDIA GeForce RTX 5080"
+          }
+        ],
+        "wall_s": 48.347,
+        "samples": 43,
+        "peak_cgroup_bytes": 66072309760,
+        "boards": [
+          {
+            "peak_mib": 13242.0,
+            "mean_driver_util": 40.56,
+            "peak_c": 61.0,
+            "peak_w": 261.71,
+            "pcie_gen_width": [
+              2.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 13242.0,
+            "mean_driver_util": 39.42,
+            "peak_c": 68.0,
+            "peak_w": 323.92,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          },
+          {
+            "peak_mib": 13252.0,
+            "mean_driver_util": 32.47,
+            "peak_c": 66.0,
+            "peak_w": 323.17,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 13252.0,
+            "mean_driver_util": 33.0,
+            "peak_c": 66.0,
+            "peak_w": 323.69,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          },
+          {
+            "peak_mib": 13242.0,
+            "mean_driver_util": 33.56,
+            "peak_c": 70.0,
+            "peak_w": 326.73,
+            "pcie_gen_width": [
+              3.0,
+              16.0
+            ]
+          }
+        ]
+      }
+    ],
+    "transfer": [
+      {
+        "roundtrip_ms": 2.405786857707426,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 2.401354751782492,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 4.73761948524043,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 4.781586263561621,
+        "sm": [
+          12,
+          0
+        ]
+      },
+      {
+        "roundtrip_ms": 2.4019746342673898,
+        "sm": [
+          12,
+          0
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 1.6629612161777914,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "8f768522938380ae658e0a52c804cc838af992448bb164af7caec929ba706b54",
+      "fps": 29.46550979259957,
+      "wall_s": 2.7729,
+      "samples": 3,
+      "peak_cgroup_bytes": 2255958016,
+      "boards": [
+        {
+          "peak_mib": 697.0,
+          "mean_driver_util": 2.0,
+          "peak_c": 39.0,
+          "peak_w": 56.49,
+          "pcie_gen_width": [
+            2.0,
+            16.0
+          ]
+        },
+        {
+          "peak_mib": 697.0,
+          "mean_driver_util": 2.33,
+          "peak_c": 41.0,
+          "peak_w": 49.74,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        },
+        {
+          "peak_mib": 707.0,
+          "mean_driver_util": 2.0,
+          "peak_c": 38.0,
+          "peak_w": 50.12,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        },
+        {
+          "peak_mib": 707.0,
+          "mean_driver_util": 2.0,
+          "peak_c": 38.0,
+          "peak_w": 44.5,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        },
+        {
+          "peak_mib": 697.0,
+          "mean_driver_util": 1.67,
+          "peak_c": 43.0,
+          "peak_w": 50.41,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "films": {},
+    "ready_seconds": 74.37402606010437,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 0,
+    "adaptive_changes": 0
+  },
+  "rig4-clock-conversion": {
+    "rig": "rig4",
+    "count": 1,
+    "mode": "post",
+    "models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "cpu": 8,
+    "ram_mib": 16384,
+    "ssd_gib": 214,
+    "gpu_seconds_before": 987.4482655525208,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "2f87dc3562e06545"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "9dae455ffdc9ba65406623be40796993727cafb8630003c3cbd796efb4d9c8b9",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409"
+    },
+    "probe_sha256": "bfb6fe35aeeb0b8fef1f2a9f3daf64488a1685e4059f8569d4d9feb9a6e2ba63",
+    "ready_seconds": 21.683637142181396,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 4,
+    "adaptive_changes": 0
+  },
+  "rig4-detail": {
+    "rig": "rig4",
+    "count": 1,
+    "mode": "post",
+    "models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "cpu": 8,
+    "ram_mib": 16384,
+    "ssd_gib": 214,
+    "gpu_seconds_before": 943.6541180610657,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "2f87dc3562e06545"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "9dae455ffdc9ba65406623be40796993727cafb8630003c3cbd796efb4d9c8b9",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409"
+    },
+    "probe_sha256": "da67840223e8e13d9e5200aa3f2a9d75756c55fbca52538d423ca188c9d1b2f1",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [],
+    "transfer": [
+      {
+        "roundtrip_ms": 4.748268751427531,
+        "sm": [
+          12,
+          0
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 5.553368583088741,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "8f768522938380ae658e0a52c804cc838af992448bb164af7caec929ba706b54",
+      "fps": 8.82347340481164,
+      "wall_s": 6.3795,
+      "samples": 6,
+      "peak_cgroup_bytes": 1630195712,
+      "boards": [
+        {
+          "peak_mib": 693.0,
+          "mean_driver_util": 4.83,
+          "peak_c": 37.0,
+          "peak_w": 58.38,
+          "pcie_gen_width": [
+            2.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "films": {
+      "detail-4x.mp4": {
+        "width": 3328,
+        "height": 1920,
+        "frames": 49,
+        "fps": 24,
+        "duration_seconds": 2.0416666666666665,
+        "bytes": 3657227,
+        "encode_seconds": 13.394,
+        "codec": "h264",
+        "sha256": "906668084894a7f598c710f32361b21f0b66d08bc1a5ee8f62b8bd033495e9f6",
+        "elapsed_s": 13.409308895934373
+      }
+    },
+    "delivery": {
+      "rendered": 49,
+      "wall_s": 13.4137,
+      "samples": 13,
+      "peak_cgroup_bytes": 1978720256,
+      "boards": [
+        {
+          "peak_mib": 697.0,
+          "mean_driver_util": 2.0,
+          "peak_c": 38.0,
+          "peak_w": 57.65,
+          "pcie_gen_width": [
+            2.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "ready_seconds": 43.79414749145508,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 4,
+    "adaptive_changes": 0
+  },
+  "rig4-native-clock": {
+    "rig": "rig4",
+    "count": 1,
+    "mode": "post",
+    "models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "cpu": 8,
+    "ram_mib": 16384,
+    "ssd_gib": 214,
+    "gpu_seconds_before": 1009.1319026947021,
+    "manifest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "local": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+    "pins": {
+      "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+    },
+    "devices": [
+      "2f87dc3562e06545"
+    ],
+    "input_sha256": {
+      "wan.py": "372d9f2096021ede6d94c458e55da8f13cf4978def0756903900d3ed73f5ed9a",
+      "creator_media.py": "9dae455ffdc9ba65406623be40796993727cafb8630003c3cbd796efb4d9c8b9",
+      "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+      "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+      "source.mp4": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+      "villa.webp": "6b6d2267f68710a50ade82f804f587fcfb17deb50383e77a0e1be9289eeb49c2",
+      "ambre.webp": "d30cfa6fb8ca48971f621efaace94d70037d2e95dae422f9ee511b1b89047e69",
+      "alpine.webp": "79d83f869755f60b54663a0df532a51e0ceecc182b097f293be27291c00c35fe",
+      "portrait.webp": "6abf9c94ade5b2f257ed4c7887b353dfdee6c6bfe7dc2c3ed0d0503b7ebd585b",
+      "caribbean.webp": "8e5ff5e2213f61cdeafd8e888c994446bd087b678ce481f8045494a55768b409"
+    },
+    "probe_sha256": "1be05d34f02d79eebf509aa3928fc4eeb97f3cfd0140a7451a27972289a123af",
+    "exact_devices": true,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "batches": [],
+    "transfer": [
+      {
+        "roundtrip_ms": 4.743119003251195,
+        "sm": [
+          12,
+          0
+        ]
+      }
+    ],
+    "detail": {
+      "frames": 49,
+      "seconds": 5.625264812959358,
+      "size": [
+        3328,
+        1920
+      ],
+      "pixels_digest": "8f768522938380ae658e0a52c804cc838af992448bb164af7caec929ba706b54",
+      "fps": 8.710701029952387,
+      "wall_s": 6.4299,
+      "samples": 6,
+      "peak_cgroup_bytes": 1630597120,
+      "boards": [
+        {
+          "peak_mib": 693.0,
+          "mean_driver_util": 4.83,
+          "peak_c": 37.0,
+          "peak_w": 58.24,
+          "pcie_gen_width": [
+            2.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "films": {
+      "detail-4x.mp4": {
+        "width": 3328,
+        "height": 1920,
+        "frames": 49,
+        "fps": 16,
+        "duration_seconds": 3.0625,
+        "bytes": 4366910,
+        "encode_seconds": 13.748,
+        "codec": "h264",
+        "sha256": "6b4be089530fa8dae9c8ea24c872615622c3672e724d48d7f2a884f2a5f9b287",
+        "elapsed_s": 13.776813065167516
+      }
+    },
+    "source_clock": {
+      "fps": 16,
+      "duration_s": 3.0625,
+      "frames": 49
+    },
+    "delivery": {
+      "rendered": 49,
+      "wall_s": 13.7833,
+      "samples": 13,
+      "peak_cgroup_bytes": 1965985792,
+      "boards": [
+        {
+          "peak_mib": 697.0,
+          "mean_driver_util": 0.92,
+          "peak_c": 37.0,
+          "peak_w": 57.37,
+          "pcie_gen_width": [
+            2.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "ready_seconds": 41.0848593711853,
+    "closed_intervals": 1,
+    "mining_restored": true,
+    "storage_released": true,
+    "unaffected_miners": 4,
+    "adaptive_changes": 0
+  }
+}

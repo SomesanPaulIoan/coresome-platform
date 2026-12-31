@@ -1,0 +1,690 @@
+{
+  "ready_estimate_usd": 0.6294324642055564,
+  "conservative_usd": 0.7878882867528333,
+  "attempted_takes": 82,
+  "decoded_takes": 82,
+  "verified_masters": 11,
+  "runs": [
+    {
+      "name": "rig1-1",
+      "rig": "rig1",
+      "boards": [
+        "RTX 4080 SUPER"
+      ],
+      "mode": "short",
+      "ready_s": 59.012510538101196,
+      "rate_usd": 0.2,
+      "cost_usd": 0.003278472807672289,
+      "status": "measured",
+      "attempted": 1,
+      "decoded": 1,
+      "render_s": 37.8338,
+      "peak_board_mib": 13158.0,
+      "raw_util": 50.73,
+      "peak_cgroup_gib": 16.0,
+      "pcie_ms": 5.2856636175420135,
+      "max_c": 62.0,
+      "detail_fps": 8.165231955097424,
+      "review": {},
+      "films": {}
+    },
+    {
+      "name": "rig1-2",
+      "rig": "rig1",
+      "boards": [
+        "RTX 4080 SUPER",
+        "RTX 4080 SUPER"
+      ],
+      "mode": "short",
+      "ready_s": 51.611595153808594,
+      "rate_usd": 0.4,
+      "cost_usd": 0.00573462168375651,
+      "status": "measured",
+      "attempted": 2,
+      "decoded": 2,
+      "render_s": 34.3397,
+      "peak_board_mib": 13150.0,
+      "raw_util": 50.879999999999995,
+      "peak_cgroup_gib": 22.662456512451172,
+      "pcie_ms": 4.552192011033185,
+      "max_c": 65.0,
+      "detail_fps": 15.176881661385815,
+      "review": {},
+      "films": {}
+    },
+    {
+      "name": "rig1-4",
+      "rig": "rig1",
+      "boards": [
+        "RTX 4080 SUPER",
+        "RTX 4080 SUPER",
+        "RTX 4080 SUPER",
+        "RTX 4080"
+      ],
+      "mode": "short",
+      "ready_s": 57.65989851951599,
+      "rate_usd": 0.78,
+      "cost_usd": 0.012492978012561797,
+      "status": "measured",
+      "attempted": 4,
+      "decoded": 4,
+      "render_s": 37.5096,
+      "peak_board_mib": 13152.0,
+      "raw_util": 53.2375,
+      "peak_cgroup_gib": 44.36690902709961,
+      "pcie_ms": 4.648521324270405,
+      "max_c": 66.0,
+      "detail_fps": 27.618952235502327,
+      "review": {},
+      "films": {}
+    },
+    {
+      "name": "rig1-arrival",
+      "rig": "rig1",
+      "boards": [
+        "RTX 4080 SUPER"
+      ],
+      "mode": "director",
+      "ready_s": 532.135605096817,
+      "rate_usd": 0.2,
+      "cost_usd": 0.029563089172045393,
+      "status": "measured",
+      "attempted": 6,
+      "decoded": 6,
+      "render_s": 462.3275,
+      "peak_board_mib": 14970.0,
+      "raw_util": 78.22182222222222,
+      "peak_cgroup_gib": 11.905696868896484,
+      "pcie_ms": 5.2729892486240715,
+      "max_c": 67.0,
+      "detail_fps": 9.434792682447704,
+      "review": {
+        "03-a.mp4": [
+          "Check for an abrupt change within the shot."
+        ]
+      },
+      "films": {
+        "arrival-30.mp4": {
+          "wall_s": 502.53390374290757,
+          "estimate_usd": 0.027918550207939312
+        }
+      }
+    },
+    {
+      "name": "rig1-base",
+      "rig": "rig1",
+      "boards": [
+        "RTX 4080"
+      ],
+      "mode": "short",
+      "ready_s": 52.6930992603302,
+      "rate_usd": 0.18,
+      "cost_usd": 0.00263465496301651,
+      "status": "measured",
+      "attempted": 1,
+      "decoded": 1,
+      "render_s": 36.7834,
+      "peak_board_mib": 13120.0,
+      "raw_util": 54.69,
+      "peak_cgroup_gib": 14.991718292236328,
+      "pcie_ms": 3.8171843625605106,
+      "max_c": 66.0,
+      "detail_fps": 8.250437700480486,
+      "review": {},
+      "films": {}
+    },
+    {
+      "name": "rig1-director",
+      "rig": "rig1",
+      "boards": [
+        "RTX 4080 SUPER"
+      ],
+      "mode": "director",
+      "ready_s": 239.1903100013733,
+      "rate_usd": 0.2,
+      "cost_usd": 0.01328835055563185,
+      "status": "interrupted before collection"
+    },
+    {
+      "name": "rig1-duration",
+      "rig": "rig1",
+      "boards": [
+        "RTX 4080 SUPER"
+      ],
+      "mode": "duration",
+      "ready_s": 271.11446261405945,
+      "rate_usd": 0.2,
+      "cost_usd": 0.01506191458966997,
+      "status": "measured",
+      "attempted": 4,
+      "decoded": 4,
+      "render_s": 241.4436,
+      "peak_board_mib": 15860.0,
+      "raw_util": 68.8524680851064,
+      "peak_cgroup_gib": 14.71798324584961,
+      "pcie_ms": 5.260579724563286,
+      "max_c": 67.0,
+      "detail_fps": 8.19379295961724,
+      "review": {
+        "villa-5.mp4": [
+          "Check for an abrupt change within the shot."
+        ],
+        "villa-20.mp4": [
+          "Check for very little movement or a frozen frame."
+        ]
+      },
+      "films": {}
+    },
+    {
+      "name": "rig2-1",
+      "rig": "rig2",
+      "boards": [
+        "RTX 4090"
+      ],
+      "mode": "short",
+      "ready_s": 58.83913612365723,
+      "rate_usd": 0.35,
+      "cost_usd": 0.0057204715675777855,
+      "status": "measured",
+      "attempted": 1,
+      "decoded": 1,
+      "render_s": 38.5207,
+      "peak_board_mib": 13616.0,
+      "raw_util": 29.949999999999996,
+      "peak_cgroup_gib": 20.0,
+      "pcie_ms": 1.377600259729661,
+      "max_c": 58.0,
+      "detail_fps": 8.911925112055426,
+      "review": {},
+      "films": {}
+    },
+    {
+      "name": "rig2-2",
+      "rig": "rig2",
+      "boards": [
+        "RTX 4090",
+        "RTX 4090"
+      ],
+      "mode": "short",
+      "ready_s": 62.91818714141846,
+      "rate_usd": 0.7,
+      "cost_usd": 0.012234091944164699,
+      "status": "measured",
+      "attempted": 2,
+      "decoded": 2,
+      "render_s": 33.273,
+      "peak_board_mib": 13616.0,
+      "raw_util": 40.36,
+      "peak_cgroup_gib": 22.52063751220703,
+      "pcie_ms": 1.9553520032786764,
+      "max_c": 59.0,
+      "detail_fps": 17.78606597847737,
+      "review": {},
+      "films": {}
+    },
+    {
+      "name": "rig2-4",
+      "rig": "rig2",
+      "boards": [
+        "RTX 4090",
+        "RTX 4090",
+        "RTX 4090",
+        "RTX 4090"
+      ],
+      "mode": "comparison",
+      "ready_s": 99.49646019935608,
+      "rate_usd": 1.4,
+      "cost_usd": 0.03869306785530514,
+      "status": "measured",
+      "attempted": 5,
+      "decoded": 5,
+      "render_s": 78.4498,
+      "peak_board_mib": 13618.0,
+      "raw_util": 22.222916666666663,
+      "peak_cgroup_gib": 56.525596618652344,
+      "pcie_ms": 1.9643156847450882,
+      "max_c": 64.0,
+      "detail_fps": 26.342664536800804,
+      "review": {},
+      "films": {}
+    },
+    {
+      "name": "rig2-edit",
+      "rig": "rig2",
+      "boards": [
+        "RTX 4090",
+        "RTX 4090",
+        "RTX 4090",
+        "RTX 4090"
+      ],
+      "mode": "edit",
+      "ready_s": 65.63436079025269,
+      "rate_usd": 1.4,
+      "cost_usd": 0.02552447364065382,
+      "status": "measured",
+      "attempted": 4,
+      "decoded": 4,
+      "render_s": 39.9367,
+      "peak_board_mib": 13618.0,
+      "raw_util": 46.425,
+      "peak_cgroup_gib": 43.765525817871094,
+      "pcie_ms": 1.9695837472681887,
+      "max_c": 65.0,
+      "detail_fps": 30.367916286640018,
+      "review": {
+        "coast.mp4": [
+          "Check for an abrupt change within the shot."
+        ]
+      },
+      "films": {
+        "retaken.mp4": {
+          "wall_s": 43.082337646977976,
+          "estimate_usd": 0.01675424241826921
+        },
+        "dusk-cut.mp4": {
+          "wall_s": 45.431182795902714,
+          "estimate_usd": 0.01766768219840661
+        }
+      }
+    },
+    {
+      "name": "rig2-film",
+      "rig": "rig2",
+      "boards": [
+        "RTX 4090",
+        "RTX 4090",
+        "RTX 4090",
+        "RTX 4090"
+      ],
+      "mode": "film",
+      "ready_s": 364.46973061561584,
+      "rate_usd": 1.4,
+      "cost_usd": 0.1417382285727395,
+      "status": "measured",
+      "attempted": 12,
+      "decoded": 12,
+      "render_s": 294.6216,
+      "peak_board_mib": 15430.0,
+      "raw_util": 46.38733394833948,
+      "peak_cgroup_gib": 44.10735321044922,
+      "pcie_ms": 1.9629101880127564,
+      "max_c": 66.0,
+      "detail_fps": 31.06347126283757,
+      "review": {
+        "02-a.mp4": [
+          "Check for very little movement or a frozen frame."
+        ],
+        "04-b.mp4": [
+          "Check for an abrupt change within the shot."
+        ]
+      },
+      "films": {
+        "daylight-30.mp4": {
+          "wall_s": 161.26864690205548,
+          "estimate_usd": 0.0627155849063549
+        },
+        "daylight-60.mp4": {
+          "wall_s": 332.7749244569568,
+          "estimate_usd": 0.12941247062214986
+        }
+      }
+    },
+    {
+      "name": "rig3-1",
+      "rig": "rig3",
+      "boards": [
+        "RTX 5080"
+      ],
+      "mode": "short",
+      "ready_s": 62.16827464103699,
+      "rate_usd": 0.27,
+      "cost_usd": 0.004662620598077774,
+      "status": "measured",
+      "attempted": 1,
+      "decoded": 1,
+      "render_s": 36.0774,
+      "peak_board_mib": 13222.0,
+      "raw_util": 49.43,
+      "peak_cgroup_gib": 12.91574478149414,
+      "pcie_ms": 4.766081488924101,
+      "max_c": 66.0,
+      "detail_fps": 8.766230561508783,
+      "review": {},
+      "films": {}
+    },
+    {
+      "name": "rig3-2",
+      "rig": "rig3",
+      "boards": [
+        "RTX 5080",
+        "RTX 5080"
+      ],
+      "mode": "short",
+      "ready_s": 59.866644620895386,
+      "rate_usd": 0.54,
+      "cost_usd": 0.008979996693134307,
+      "status": "measured",
+      "attempted": 2,
+      "decoded": 2,
+      "render_s": 39.2273,
+      "peak_board_mib": 13222.0,
+      "raw_util": 46.739999999999995,
+      "peak_cgroup_gib": 22.928955078125,
+      "pcie_ms": 3.5831345012411475,
+      "max_c": 70.0,
+      "detail_fps": 16.365211013699955,
+      "review": {},
+      "films": {}
+    },
+    {
+      "name": "rig3-4",
+      "rig": "rig3",
+      "boards": [
+        "RTX 5080",
+        "RTX 5080",
+        "RTX 5080",
+        "RTX 5080"
+      ],
+      "mode": "short",
+      "ready_s": 58.864562034606934,
+      "rate_usd": 1.08,
+      "cost_usd": 0.017659368610382083,
+      "status": "measured",
+      "attempted": 4,
+      "decoded": 4,
+      "render_s": 40.6413,
+      "peak_board_mib": 13234.0,
+      "raw_util": 44.9525,
+      "peak_cgroup_gib": 44.58710861206055,
+      "pcie_ms": 3.5846493701683357,
+      "max_c": 70.0,
+      "detail_fps": 26.28751119912885,
+      "review": {},
+      "films": {}
+    },
+    {
+      "name": "rig3-5",
+      "rig": "rig3",
+      "boards": [
+        "RTX 5080",
+        "RTX 5080",
+        "RTX 5080",
+        "RTX 5080",
+        "RTX 5080"
+      ],
+      "mode": "comparison",
+      "ready_s": 83.65211391448975,
+      "rate_usd": 1.35,
+      "cost_usd": 0.03136954271793366,
+      "status": "measured",
+      "attempted": 5,
+      "decoded": 5,
+      "render_s": 51.1389,
+      "peak_board_mib": 13236.0,
+      "raw_util": 36.686,
+      "peak_cgroup_gib": 69.65872573852539,
+      "pcie_ms": 4.725770253571682,
+      "max_c": 69.0,
+      "detail_fps": 28.919943671963676,
+      "review": {},
+      "films": {}
+    },
+    {
+      "name": "rig3-edit",
+      "rig": "rig3",
+      "boards": [
+        "RTX 5080",
+        "RTX 5080",
+        "RTX 5080",
+        "RTX 5080",
+        "RTX 5080"
+      ],
+      "mode": "edit",
+      "ready_s": 83.05131030082703,
+      "rate_usd": 1.35,
+      "cost_usd": 0.031144241362810136,
+      "status": "measured",
+      "attempted": 4,
+      "decoded": 4,
+      "render_s": 46.9416,
+      "peak_board_mib": 13236.0,
+      "raw_util": 39.562000000000005,
+      "peak_cgroup_gib": 43.834415435791016,
+      "pcie_ms": 4.731515364255756,
+      "max_c": 70.0,
+      "detail_fps": 32.716761241544276,
+      "review": {
+        "coast.mp4": [
+          "Check for an abrupt change within the shot."
+        ]
+      },
+      "films": {
+        "retaken.mp4": {
+          "wall_s": 49.94557694194373,
+          "estimate_usd": 0.0187295913532289
+        },
+        "dusk-cut.mp4": {
+          "wall_s": 52.2979076099582,
+          "estimate_usd": 0.01961171535373433
+        }
+      }
+    },
+    {
+      "name": "rig3-film",
+      "rig": "rig3",
+      "boards": [
+        "RTX 5080",
+        "RTX 5080",
+        "RTX 5080",
+        "RTX 5080",
+        "RTX 5080"
+      ],
+      "mode": "film",
+      "ready_s": 402.3627245426178,
+      "rate_usd": 1.35,
+      "cost_usd": 0.15088602170348167,
+      "status": "measured",
+      "attempted": 12,
+      "decoded": 12,
+      "render_s": 337.3276,
+      "peak_board_mib": 13516.0,
+      "raw_util": 43.006489932885906,
+      "peak_cgroup_gib": 55.68980407714844,
+      "pcie_ms": 4.726612620288506,
+      "max_c": 73.0,
+      "detail_fps": 30.769589030085022,
+      "review": {
+        "02-a.mp4": [
+          "Check for very little movement or a frozen frame."
+        ],
+        "04-b.mp4": [
+          "Check for an abrupt change within the shot."
+        ]
+      },
+      "films": {
+        "daylight-30.mp4": {
+          "wall_s": 180.66981087101158,
+          "estimate_usd": 0.06775117907662935
+        },
+        "daylight-60.mp4": {
+          "wall_s": 374.6839342309395,
+          "estimate_usd": 0.14050647533660232
+        }
+      }
+    },
+    {
+      "name": "rig4-1",
+      "rig": "rig4",
+      "boards": [
+        "RTX 5080"
+      ],
+      "mode": "short",
+      "ready_s": 60.68339943885803,
+      "rate_usd": 0.27,
+      "cost_usd": 0.004551254957914352,
+      "status": "measured",
+      "attempted": 1,
+      "decoded": 1,
+      "render_s": 36.7774,
+      "peak_board_mib": 13238.0,
+      "raw_util": 56.37,
+      "peak_cgroup_gib": 12.073867797851562,
+      "pcie_ms": 4.744957142975181,
+      "max_c": 57.0,
+      "detail_fps": 8.894398798287318,
+      "review": {},
+      "films": {}
+    },
+    {
+      "name": "rig4-2",
+      "rig": "rig4",
+      "boards": [
+        "RTX 5080",
+        "RTX 5080"
+      ],
+      "mode": "short",
+      "ready_s": 75.98884129524231,
+      "rate_usd": 0.54,
+      "cost_usd": 0.011398326194286348,
+      "status": "measured",
+      "attempted": 2,
+      "decoded": 2,
+      "render_s": 38.1804,
+      "peak_board_mib": 13238.0,
+      "raw_util": 48.565,
+      "peak_cgroup_gib": 22.951465606689453,
+      "pcie_ms": 3.5744052001973614,
+      "max_c": 63.0,
+      "detail_fps": 15.555573842153294,
+      "review": {},
+      "films": {}
+    },
+    {
+      "name": "rig4-4",
+      "rig": "rig4",
+      "boards": [
+        "RTX 5080",
+        "RTX 5080",
+        "RTX 5080",
+        "RTX 5080"
+      ],
+      "mode": "short",
+      "ready_s": 89.7807264328003,
+      "rate_usd": 1.08,
+      "cost_usd": 0.02693421792984009,
+      "status": "measured",
+      "attempted": 4,
+      "decoded": 4,
+      "render_s": 42.0398,
+      "peak_board_mib": 13250.0,
+      "raw_util": 41.15,
+      "peak_cgroup_gib": 44.79946517944336,
+      "pcie_ms": 3.571243621991016,
+      "max_c": 67.0,
+      "detail_fps": 25.804869806087275,
+      "review": {},
+      "films": {}
+    },
+    {
+      "name": "rig4-5",
+      "rig": "rig4",
+      "boards": [
+        "RTX 5080",
+        "RTX 5080",
+        "RTX 5080",
+        "RTX 5080",
+        "RTX 5080"
+      ],
+      "mode": "comparison",
+      "ready_s": 74.37402606010437,
+      "rate_usd": 1.35,
+      "cost_usd": 0.027890259772539137,
+      "status": "measured",
+      "attempted": 5,
+      "decoded": 5,
+      "render_s": 48.347,
+      "peak_board_mib": 13252.0,
+      "raw_util": 35.802,
+      "peak_cgroup_gib": 61.53463363647461,
+      "pcie_ms": 2.405786857707426,
+      "max_c": 70.0,
+      "detail_fps": 29.46550979259957,
+      "review": {},
+      "films": {}
+    },
+    {
+      "name": "rig4-clock-conversion",
+      "rig": "rig4",
+      "boards": [
+        "RTX 5080"
+      ],
+      "mode": "post",
+      "ready_s": 21.683637142181396,
+      "rate_usd": 0.27,
+      "cost_usd": 0.0016262727856636047,
+      "status": "frame-rate conversion failed"
+    },
+    {
+      "name": "rig4-detail",
+      "rig": "rig4",
+      "boards": [
+        "RTX 5080"
+      ],
+      "mode": "post",
+      "ready_s": 43.79414749145508,
+      "rate_usd": 0.27,
+      "cost_usd": 0.003284561061859131,
+      "source_clock_matched": false,
+      "status": "rejected timing",
+      "attempted": 0,
+      "decoded": 0,
+      "render_s": 13.4137,
+      "peak_board_mib": 697.0,
+      "raw_util": 2.0,
+      "peak_cgroup_gib": 1.8428268432617188,
+      "pcie_ms": 4.748268751427531,
+      "max_c": 38.0,
+      "detail_fps": 8.82347340481164,
+      "review": {
+        "detail-4x.mp4": [
+          "Rejected. The original 16 fps was encoded at 24 fps."
+        ]
+      },
+      "films": {
+        "detail-4x.mp4": {
+          "wall_s": 13.409308895934373,
+          "estimate_usd": 0.001005698167195078
+        }
+      }
+    },
+    {
+      "name": "rig4-native-clock",
+      "rig": "rig4",
+      "boards": [
+        "RTX 5080"
+      ],
+      "mode": "post",
+      "ready_s": 41.0848593711853,
+      "rate_usd": 0.27,
+      "cost_usd": 0.003081364452838898,
+      "source_clock_matched": true,
+      "status": "measured",
+      "attempted": 0,
+      "decoded": 0,
+      "render_s": 13.7833,
+      "peak_board_mib": 697.0,
+      "raw_util": 0.92,
+      "peak_cgroup_gib": 1.8309669494628906,
+      "pcie_ms": 4.743119003251195,
+      "max_c": 37.0,
+      "detail_fps": 8.710701029952387,
+      "review": {},
+      "films": {
+        "detail-4x.mp4": {
+          "wall_s": 13.776813065167516,
+          "estimate_usd": 0.001033260979887564
+        }
+      }
+    }
+  ]
+}

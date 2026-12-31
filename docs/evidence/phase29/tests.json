@@ -1,0 +1,83 @@
+{
+  "candidate": "0d77569",
+  "suite": {
+    "modules": [
+      "test_phase29_video",
+      "test_phase21_creator",
+      "test_phase25_studio",
+      "test_phase251_studio",
+      "test_phase252_studio",
+      "test_phase254_continuation",
+      "test_phase285_identity",
+      "test_phase241_portability",
+      "test_phase242_durations",
+      "test_phase27_enhancement",
+      "test_phase271_delivery",
+      "test_phase284_release",
+      "test_image_studio",
+      "test_image_studio_281",
+      "test_image_studio_282",
+      "test_image_studio_284",
+      "test_phase253_thermal",
+      "test_phase251_activation",
+      "test_phase251_power",
+      "test_phase242_candidates",
+      "test_commercial_platform"
+    ],
+    "passed": 232,
+    "skipped": 0,
+    "failures": 0,
+    "seconds": 72.454,
+    "environment": "CPU-only PyTorch and Safetensors with the isolated media environment"
+  },
+  "web": {
+    "docs_validation": "41 articles and 62 code blocks",
+    "production_bundles": [
+      "commercial",
+      "workspace"
+    ],
+    "typescript": "passed",
+    "market": "Chrome public projection replay plus local negative tests for five 4090s, expired, wrong-count and unsigned quotes. No deployment submission.",
+    "header_checks": 6,
+    "lifecycle_checks": 119,
+    "lifecycle_browser": "158.0.8127.107",
+    "lifecycle_errors": [],
+    "lifecycle_scope": "Disposable accounts, local API fixtures. No live lifecycle mutations.",
+    "editor": "Local queue with GPU-generated clips. Both Chrome viewports saved 3 timeline clips and exported verified 121-frame MP4s.",
+    "viewport_widths": [
+      390,
+      1440
+    ]
+  },
+  "verification": {
+    "fully_decoded_takes": 82,
+    "fully_decoded_master_files": 11,
+    "receipts": 25,
+    "interrupted_before_collection": 1,
+    "inputs_matched": [
+      "rig2-4 and rig3-5",
+      "rig2-4 and rig4-5",
+      "rig2-film and rig3-film",
+      "rig2-edit and rig3-edit"
+    ],
+    "failed_before_collection": 1,
+    "source_clock_regression": {
+      "rejected": "rig4-detail",
+      "replacement": "rig4-native-clock",
+      "fps": 16,
+      "frames": 49,
+      "duration_s": 3.0625
+    },
+    "founder_archive": {
+      "sha256_entries": 137,
+      "video_players": 13,
+      "viewports": [
+        1250,
+        390
+      ],
+      "checker": "web/e2e/phase29-review.mjs",
+      "source_and_result_seconds": 3.0625,
+      "errors": []
+    }
+  }
+}
