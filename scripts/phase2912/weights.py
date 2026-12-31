@@ -19,14 +19,14 @@ def receive(model, check):
         url = f"https://huggingface.co/{repo}/resolve/{revision}/{path}?download=true"
         digest = hashlib.sha256()
         with open(name+".partial", "xb") as out:
-            for attempt in range(4):
+            for attempt in range(6):
                 check()
                 offset = out.tell()
                 if offset == size:
                     break
                 headers = {"Range": f"bytes={offset}-"} if offset else {}
                 try:
-                    with client.open(urllib.request.Request(url, headers=headers), timeout=30) as reply:
+                    with client.open(urllib.request.Request(url, headers=headers), timeout=40) as reply:
                         if offset and (reply.status != 206 or reply.headers.get("Content-Range") != f"bytes {offset}-{size-1}/{size}"):
                             raise ValueError("Invalid byte range")
                         if not offset and reply.status != 200:
@@ -38,7 +38,8 @@ def receive(model, check):
                             out.write(chunk)
                             digest.update(chunk)
                 except (urllib.error.URLError, TimeoutError, IncompleteRead, ConnectionError) as error:
-                    if attempt == 3:
+                    if attempt == 5:
+                        Path("network-class.txt").write_text(type(getattr(error, "reason", error)).__name__)
                         raise RuntimeError(type(getattr(error, "reason", error)).__name__) from None
                     time.sleep(2**attempt)
             if out.tell() != size or digest.hexdigest() != expected:

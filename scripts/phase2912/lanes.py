@@ -40,6 +40,19 @@ assert 1 <= len(pair) <= 6 and len(set(t["output"] for t in pair)) == len(pair)'
         assert latent["noise_mask"][:, :, 5:-4].all()
         goal = hashlib.sha256(target.numpy().tobytes()).hexdigest()
     refinement = None''')
+    change('    samples = generated["samples"]', '''    samples = generated["samples"]
+    if settings.get("release_denoiser"):
+        # A terminal decode has no next prompt. Evict the offloaded transformer
+        # and condition tensors before allocating tiled RGB scratch buffers.
+        assert number == len(pair)-1
+        del cache["base"], cache["conditions"], cache["negative"]
+        del positive, negative, latent, generated
+        gc.collect()
+        torch.cuda.empty_cache()''')
+    change('        yield from coherent(samples,section)', '''        if settings.get("short_decode"):
+            yield from coherent(samples,section,size=8,stride=5,warm=5)
+        else:
+            yield from coherent(samples,section)''')
     change('    tiling = settings.get("tiles")', '''    cache["parent"] = settings["output"]
     cache["tail"] = samples[:, :, -4:].detach().float().cpu().contiguous().clone()
     tail_digest = hashlib.sha256(cache["tail"].numpy().tobytes()).hexdigest()
@@ -47,6 +60,10 @@ assert 1 <= len(pair) <= 6 and len(set(t["output"] for t in pair)) == len(pair)'
     change('return dict(warm=bool(number)', 'return dict(destination_sha256=goal, tail_sha256=tail_digest, inherited_tail=inherited, warm=bool(number)')
     change('row = dict(error=[type(exc).__name__]', '''import traceback
         row = dict(stage=[(Path(x.filename).name,x.lineno) for x in traceback.extract_tb(exc.__traceback__)[-5:]], error=[type(exc).__name__]''')
+    for tag in ("preparing", "sampling", "decoding"):
+        line = {"preparing": "    preparation = {}",
+                "sampling": "    sampling = time.monotonic()", "decoding": "    tiling = settings.get"}[tag]
+        change(line, '    Path(settings["output"]+".stage").write_text("'+tag+'")\n'+line)
     compile(code, "chain.py", "exec")
     return code.encode()
 
@@ -56,6 +73,10 @@ def probe(code):
             .replace('following=first.pop("following")', 'following=first.pop("sequence")')
             .replace('assert len(rows) in (1,2)', 'assert 1 <= len(rows) <= 1+len(following)')
             .replace('enumerate((first,following))', 'enumerate([first,*following])')
+            .replace('            if "error" not in take:', '''            stage = Path(take["output"]+".stage")
+            if stage.is_file():
+                take["last_stage"] = stage.read_text()
+            if "error" not in take:''')
             .replace('            results.append(take)', '''                if take.get("destination"):
                     assert index and take["destination"] == results[-1]["output"]
                     assert take["destination_sha256"] == results[-1]["tail_sha256"]

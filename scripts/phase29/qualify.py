@@ -115,7 +115,7 @@ def original_inputs(args):
     return files
 
 
-def run(args, bridge, tmp, campaign=None):
+def run(args, bridge, tmp, campaign=None, *, coexistence=None):
     rig, count, mode = args.rig, args.count, args.mode
     assert count in TARGETS[rig]
     batches = jobs(count, mode) if campaign is None else campaign.batches
@@ -139,6 +139,16 @@ def run(args, bridge, tmp, campaign=None):
         used = campaign.reserve(api("usage")["intervals"],rig,count,limit)
     host, boards, instances = inventory()
     assert not any(i["name"].startswith((PREFIX+rig+"-", "video297-"+rig+"-")) and i["status"]!="TERMINATED" for i in instances)
+    # The ordinary qualification path requires an entirely idle host. A separate
+    # one-board control also witnesses a stable, independent Ready allocation.
+    def neighbors(selected=()):
+        _, current, active = inventory()
+        return coexistence(rig,current,active,api("usage")["intervals"],selected)
+    if coexistence is not None:
+        assert rig=="rig1" and count==1 and campaign is not None and campaign.mode=="coexist"
+        witness = coexistence(rig,boards,instances,api("usage")["intervals"])
+        assert len(witness)==1
+        boards = [g for g in boards if g["uuid"] not in {row[0] for row in witness}]
     assert all(g["state"]=="MINING" and not g.get("instance_id") and not g.get("orphaned_local_claim") for g in boards)
     assert set(before["miners"]) == {miner_name(g["uuid"]) for g in boards}
     available = [g for g in boards if not reason(host,g) and g["commercial_qualified"]]
@@ -207,12 +217,17 @@ def run(args, bridge, tmp, campaign=None):
         return wait_for(read,timeout=320,interval=3,label=target)
     created = None
     try:
+        if coexistence is not None:
+            assert neighbors()==witness
         created = api("instances",body,label)
         path = "instances/"+created["id"]
         print(rig,count,"reserved",flush=True)
         ready = wait(path,"READY")
         assert {g["gpu_uuid"] for g in ready["gpus"]}==set(selected)
         assert host_snapshot(rig,AUDIT)["miners"]==unaffected
+        if coexistence is not None:
+            assert neighbors(selected)==witness
+            report["neighbor_ready_during"]=True
         known = tmp/"hosts"
         verify_instance_host_key(key,ready,known)
         print(rig,count,"ready",flush=True)
@@ -275,6 +290,10 @@ def run(args, bridge, tmp, campaign=None):
                           mining_restored=True,storage_released=True,unaffected_miners=len(unaffected),
                           adaptive_changes=sum(after["power_limits"][k]!=v for k,v in before["power_limits"].items()))
             save()
+            if coexistence is not None:
+                report["neighbor_unchanged"]=neighbors()==witness
+                save()
+                assert report["neighbor_unchanged"]
             print(rig,count,"released",round(report["ready_seconds"],2),flush=True)
 
 

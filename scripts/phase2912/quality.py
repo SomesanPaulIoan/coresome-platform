@@ -37,8 +37,18 @@ def verified(path, record):
     if (row.get("error") or digest(path) != record["artifacts"][path.name] or row["sha256"] != record["artifacts"][path.name]
             or row["decoded"] != n or row["decoded_shape"] != [n,h,w,3] or row["native_fps"] != 24
             or row["latent"] != [1,48,(n-1)//4+1,h//16,w//16] or row["runtime_digest"] != MODEL_SHA256
-            or row["context_frames"] != row["overlap"] or n%4 != 1 or row["enhancement"] is not None):
+            or row["context_frames"] != row["overlap"] or n%4 != 1):
         raise ValueError("Unverified take")
+    if row.get("guide"):
+        detail=row["enhancement"]
+        if (record["mode"]!="guided" or detail["method"]!="motion guide"
+                or detail["sha256"]!=record["input_sha256"][row["guide"]]
+                or detail["sha256"]!=digest(path.parent.parent/"Guides"/row["guide"])
+                or detail["denoise"]!=row["denoise"] or detail["input"]!=row["decoded_shape"]
+                or detail["frozen_cells"]!=(5 if row["overlap"] else 0)):
+            raise ValueError("Check guide provenance")
+    elif row["enhancement"] is not None:
+        raise ValueError("Unrecognised enhancement")
     if row.get("destination"):
         dest, = [s for b in record["batches"] for s in b["shots"] if s["output"] == row["destination"]]
         if dest["lane"] != row["lane"] or row["destination_sha256"] != dest["tail_sha256"]:

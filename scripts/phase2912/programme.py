@@ -4,6 +4,55 @@ from scripts.phase2912.brief import BRIEF
 
 
 def plan(trial, a):
+    if a.mode=="short":
+        from coresome import creator_storyboard_cpu, creator_music
+        from scripts.phase2912.shortform import PROMPT
+        from scripts.phase2912.lanes import schedule
+        assert a.count==1 and a.rig in ("rig1","rig2","rig3")
+        trial.limit=1580
+        trial.pins.update({"qwen3-0.6b":creator_storyboard_cpu.REVISION, creator_music.MODEL:creator_music.REVISION})
+        trial.add(HERE/"shortform.py","setup_case.py")
+        trial.add(base.ROOT/"scripts/phase298/score.py")
+        for name in ("creator_storyboard_cpu.py","creator_music.py"):
+            trial.add(base.ROOT/"coresome"/name)
+        trial.params.update(brief=PROMPT)
+        jobs=[take(f"rime{i:02d}", "", None, 30790+i,steps=16) for i in range(6)]
+        for job in jobs:
+            job["stream_weights"]=a.rig!="rig2"
+        schedule(trial,[jobs])
+        retakes(trial,1)
+        return
+    if a.mode=="guided":
+        from scripts.phase2912.guides import plan as guided
+        return guided(trial,a)
+    if a.mode=="decode":
+        import json
+        import hashlib
+        assert (a.rig,a.count) in {("rig2",4),("rig4",5)}
+        folder=a.data/"rig2-coverage"
+        parent=json.loads((folder/"trial.json").read_bytes())
+        assert parent["mining_restored"] and parent["storage_released"]
+        trial.add(folder/"run.mp4","source.mp4")
+        assert hashlib.sha256(trial.files["source.mp4"]).hexdigest()==parent["artifacts"]["run.mp4"]
+        trial.add(HERE/"decodebench.py","setup_case.py")
+        trial.add(HERE.parent/"phase299/decode.py")
+        trial.probe=trial.probe.replace("            from setup_case import prepare",
+            '            params["_assigned"]=expected\n            from setup_case import prepare')
+        assert 'params["_assigned"]=expected' in trial.probe
+        trial.limit=740
+        return
+    if a.mode in ("coexist","essential"):
+        from scripts.phase2912.lanes import schedule
+        from scripts.phase2912.trials import CAR
+        assert a.count==1 and (a.mode!="coexist" or (a.rig=="rig1" and not a.base4080))
+        job=take("run", "The car accelerates along the coast. Its wheels spin fast, the markings rush past. "
+                 "The camera tracks backwards ahead of the car at road speed. "+CAR,add_reference(trial,a,"car0"),30300)
+        tasks=[job,*walk(add_reference(trial,a,"cast0"))[:2]]
+        for task in tasks:
+            task["stream_weights"]=a.rig!="rig2"
+        trial.limit=930
+        schedule(trial,[tasks])
+        return
     if a.mode == "turn":
         return turn(trial, a)
     if a.mode == "director":
@@ -134,6 +183,11 @@ def editing(trial, a):
     trial.limit = 1100
     trial.add(base.HERE/"weights.py", "upstream.py")
     trial.add(HERE/"weights.py")
+    trial.probe = trial.probe.replace("        import traceback", """        import traceback
+        if Path("network-class.txt").is_file():
+            category=Path("network-class.txt").read_text()
+            if category.isidentifier() and len(category)<60:
+                report["transfer_failure"]=category""")
     old = a.data.parent/"phase29/rig2-4"
     if a.mode == "vace":
         trial.params["model"] = VACE
@@ -177,11 +231,20 @@ def direct(trial, a):
     trial.limit = 1610
     shots = [take(f"ember{i:02d}", row["prompt"], None, 30500+i, seconds=4) for i,row in enumerate(plan["shots"])]
     schedule(trial, [shots[i::a.count] for i in range(a.count)])
-    # Carry out at most two retakes in a single extra wave. Keep the flagged originals.
+    trial.params.update(brief=BRIEF, plan=plan)
+    retakes(trial,2)
+
+
+def retakes(trial,cap):
+    # Keep every original and spend at most one final wave on failed or frozen takes.
+    assert cap in (1,2)
+    trial.params["max_retries"]=cap
     anchor = '            report["batches"].append(measure(lambda:batch(jobs)))'
     assert trial.probe.count(anchor) == 1
     trial.probe = trial.probe.replace(anchor, anchor+'''
-        report.update(plan=params["plan"], brief=params["brief"], max_retries=2)
+        if "plan" in params:
+            report.update(plan=params["plan"], brief=params["brief"])
+        report.update(max_retries=params["max_retries"])
         flagged = []
         for shot in report["batches"][0]["shots"]:
             if (shot.get("error") or shot["mean_luma_change"]<.5 or shot["max_luma_change"]>=30
@@ -190,10 +253,9 @@ def direct(trial, a):
         report["flagged"]=flagged
         originals=[t for lane in batches[0] for t in [lane,*lane["sequence"]]]
         retries=[dict(t, output=t["output"].replace(".mp4","-retry.mp4"), seed=t["seed"]+100,
-                      sequence=[]) for t in originals if t["output"] in flagged[:2]]
+                      sequence=[]) for t in originals if t["output"] in flagged[:params["max_retries"]]]
         if retries and deadline-time.monotonic()>300:
             report["batches"].append(measure(lambda:batch(retries)))''')
-    trial.params.update(brief=BRIEF, plan=plan)
 
 
 def native(trial, a):
@@ -216,6 +278,7 @@ def native(trial, a):
         ref = add_reference(trial,a,image) if image else None
         job = take(name,prompt,ref,seed,size=(1920,1088))
         job["stream_weights"] = True
+        job.update(release_denoiser=True,short_decode=a.count==1)
         lanes.append([job])
     schedule(trial,lanes)
 

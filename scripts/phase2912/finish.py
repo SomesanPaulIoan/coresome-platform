@@ -19,6 +19,7 @@ CAMPAIGNS = {
     "road": ("S E R R A", "THE ATLANTIC DRIVE", "road", 120),
     "glass": ("N É R I", "EAU DE PARFUM", "mineral", 96),
     "villa": ("T H Y R A", "A HOUSE BY THE SEA", "limestone", 96),
+    "rime": ("R I M E", "ICELAND    /    NORTH", "rime", 96),
     "ember": ("E M B E R", "GLASSWORKS", "ember", 120),
 }
 
@@ -45,14 +46,23 @@ def resolve(root, path):
     return dict(shot, technique=technique)
 
 
-def director(root):
-    folder = root/"rig2-ember"
+def director(root, production="ember", *, cutdown=False):
+    if production not in ("ember","rime") or (cutdown and production!="rime"):
+        raise ValueError("Check approved programme")
+    folder = root/("rig2-ember" if production=="ember" else "rig1-short")
     record = json.loads((folder/"trial.json").read_bytes())
     checks = json.loads((folder/"quality.json").read_bytes())
-    assert len(record["plan"]["shots"]) == 15 and len(record["batches"]) <= 2
+    expected,length,cap = (15,96,2) if production=="ember" else (6,120,1)
+    assert len(record["plan"]["shots"]) == expected and 1 <= len(record["batches"]) <= 2
+    assert record["max_retries"]==cap and expected<=len(checks)<=expected+cap
+    assert record["plan"]["frames_per_cut"]==length
+    if production=="rime":
+        from scripts.phase2912.shortform import arrange, PROMPT
+        assert record["brief"]==PROMPT and arrange(PROMPT,record["drafts"][-1])==record["plan"]
+        assert record["scores"]["rime"]["prompt"]==record["plan"]["music"]
     choices, selected = [], []
     for i,scene in enumerate(record["plan"]["shots"]):
-        name = f"ember{i:02d}"
+        name = f"{production}{i:02d}"
         def penalty(stem):
             check = checks.get(stem+".mp4", {})
             if "motion" not in check or check.get("error"):
@@ -62,13 +72,19 @@ def director(root):
         winner = min((name,name+"-retry"),key=penalty)
         if penalty(winner)>=100:
             raise ValueError(f"No take for shot {i+1}")
-        path = f"rig2-ember/{winner}.mp4"
+        path = f"{folder.name}/{winner}.mp4"
         shot = resolve(root,path)
         assert not shot["source"] and shot["prompt"] == scene["prompt"]
         choices.append(dict(shot=i+1,source=path,flags=penalty(winner),act=scene["act"]))
-        selected.append((path,0,96))
+        selected.append((path,0,length))
+    if cutdown:
+        # Keep every story beat. Prefer fewer review flags and break ties in script order.
+        indices=[min((i for i,c in enumerate(choices) if c["act"]==act),
+                     key=lambda i:choices[i]["flags"]) for act in range(3)]
+        choices=[choices[i] for i in indices]
+        selected=[selected[i] for i in indices]
     return selected,dict(brief=record["brief"],story=record["plan"],choices=choices,
-                         attempts=len(checks),retry_cap=2,library_shots=0,manual_swaps=0)
+                         attempts=len(checks),retry_cap=cap,library_shots=0,manual_swaps=0,cutdown=cutdown)
 
 
 def title(name):
@@ -133,7 +149,7 @@ def render(root, name, programme, *, output=None, automatic=None):
     if target.exists() or target.with_suffix(".json").exists():
         raise ValueError("Keep the previous cut")
     word,sub,cue,bpm = CAMPAIGNS[name]
-    score = root/"rig3-score"/(cue+".wav")
+    score = root/("rig1-short" if name=="rime" else "rig3-score")/(cue+".wav")
     audio = json.loads((score.parent/"trial.json").read_bytes())
     assert audio["storage_released"] and audio["mining_restored"] and digest(score)==audio["artifacts"][score.name]
     total, cuts = 0, []
@@ -207,7 +223,11 @@ if __name__ == "__main__":
     p.add_argument("name")
     p.add_argument("--version")
     a = p.parse_args()
-    if a.name == "ember":
+    if a.name == "rime":
+        for cutdown in (False,True):
+            selections, decision = director(a.root,"rime",cutdown=cutdown)
+            render(a.root,a.name,selections,automatic=decision,output="rime-15" if cutdown else "rime")
+    elif a.name == "ember":
         selections, decision = director(a.root)
         render(a.root,a.name,selections,automatic=decision,output=a.version)
     elif a.name == "silk":

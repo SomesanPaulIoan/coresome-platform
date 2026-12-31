@@ -127,7 +127,8 @@ def main():
                                        if i["name"].startswith(PREFIX+a.rig+"-"))
             a.output.mkdir(mode=0o700)
             with tempfile.TemporaryDirectory() as work:
-                q.run(a, bridge, Path(work), campaign)
+                from scripts.phase2912.isolation import witness
+                q.run(a, bridge, Path(work), campaign, coexistence=witness if a.mode=="coexist" else None)
         finally:
             bridge.close()
 
