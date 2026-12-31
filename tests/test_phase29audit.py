@@ -179,3 +179,40 @@ class MemoryStudyTests(unittest.TestCase):
                     coverage(rows[:3]+[dict(rows[3],**{k:v})]+rows[4:])
             with self.assertRaises(ValueError):
                 coverage(rows[:-1])
+
+
+@unittest.skipUnless(find_spec("torch"),"Torch required")
+class CameraTests(unittest.TestCase):
+    def test_ray_moments_and_focus(self):
+        import torch
+        import math
+        from scripts.phase29audit.camera import pose,moments,embedding
+        self.assertEqual(moments(0),[0]*4)
+        self.assertEqual(moments(30),[117,118,119,120])
+        for name in ("static","dolly","orbit","approach","pan"):
+            self.assertEqual(pose(name,0),((0.,0.,0.),0.))
+            delta=embedding(name,[0,40,80,120],121,32,64,"cpu").reshape(6,4,32,64)
+            m,d=delta[:3],delta[3:]
+            torch.testing.assert_close(d.norm(dim=0),torch.ones_like(d[0]))
+            torch.testing.assert_close((m*d).sum(dim=0),torch.zeros_like(d[0]),atol=1.e-6,rtol=0.)
+            self.assertEqual(bool(m.any()),name not in ("static","pan"))
+            self.assertEqual(torch.equal(d[:,0],d[:,-1]),name not in ("pan","orbit"))
+        for t in (0,.25,.5,.75,1):
+            (x,y,z),yaw=pose("orbit",t)
+            self.assertAlmostEqual(x+2.2*math.sin(yaw),0)
+            self.assertAlmostEqual(z+2.2*math.cos(yaw),2.2)
+
+    def test_project_before_diffusion(self):
+        import torch
+        import torch.nn.functional as F
+        from scripts.phase29audit.camera import split
+        from scripts.phase29audit.cases import optics_worker
+        raw=(Path(__file__).resolve().parents[1]/"scripts/phase29/wan.py").read_bytes()
+        self.assertIn(b"model,motion=load",optics_worker(worker(raw)))
+        rng=torch.Generator().manual_seed(74)
+        x=torch.randn(1,100,2,6,8,generator=rng,dtype=torch.float64)
+        w=torch.randn(4,100,1,2,2,generator=rng,dtype=torch.float64)
+        a,b=split(w)
+        bias=torch.randn(4,generator=rng,dtype=torch.float64)
+        conv=lambda x,w,b=None:F.conv3d(x,w,b,stride=(1,2,2))
+        torch.testing.assert_close(conv(x,w,bias),conv(x[:,:48],a,bias)+conv(x[:,48:],b))

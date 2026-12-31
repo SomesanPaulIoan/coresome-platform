@@ -119,6 +119,10 @@ def prepare(t,a):
         return
     t.files["control.py"]=worker(t.files["wan.py"])
     t.add(HERE/"exchange.py")
+    if a.mode=="optics":
+        return optics(t,a,original)
+    if a.mode=="finishing":
+        return finishing(t,a,original)
     if a.mode in ("cross","solo"):
         assert a.count==(1 if a.mode=="solo" else PRO[a.rig])
         jobs=[dict(s,target=[1280,736,121],worker="control.py") for s in original]
@@ -135,3 +139,70 @@ def prepare(t,a):
             t.batches=[jobs,branch]
         return
     raise ValueError("Unknown study")
+
+
+def verified_files(t,*,optics=False):
+    from scripts.phase297 import trials as base
+    t.add(base.HERE/"weights.py","upstream.py")
+    t.add(base.ROOT/"scripts/phase2912/weights.py")
+    t.add(HERE/"fetch.py","setup_case.py")
+    record=read(HERE/"expert.json")
+    t.params={"verified":[[*record[:2],{"precision.safetensors":record[2]["precision.safetensors"]}]]}
+    if optics:
+        t.params["verified"].append(read(HERE/"optics.json"))
+
+
+def optics_worker(raw):
+    s=raw.decode()
+    start=s.index('    model = comfy.sd.load_diffusion_model(')
+    end=s.index('    model = ModelSamplingSD3()',start)
+    s=s[:start]+'''    from camera import load
+    model,motion=load(settings,vae,latent,reference)
+'''+s[end:]
+    s=replace(s,'("uni_pc", "simple", 5.), ("uni_pc", "simple", 3.5),',
+                 '("uni_pc", "simple", 6.), ("uni_pc", "simple", 3.5),')
+    s=replace(s,'return dict(execution=info,','''assert motion["calls"]==info["forwards"] and motion["calls"]>0
+    return dict(pose_control=motion,execution=info,''')
+    compile(s,"optical.py","exec")
+    return s.encode()
+
+
+def optics(t,a,original):
+    assert a.count==PRO[a.rig]
+    verified_files(t,optics=True)
+    t.add(HERE/"camera.py")
+    t.files["optical.py"]=optics_worker(t.files["control.py"])
+    def path(index,mode):
+        row=original[index]
+        return dict(row,output=row["output"].replace(".mp4","-"+mode+".mp4"),
+                    steps=50,sampling=["uni_pc","simple",6.],target=[1280,736,121],
+                    full_text=True,camera=mode,worker="optical.py")
+    jobs=[path(0,"static"),path(0,"approach"),path(2,"static"),path(2,"orbit")]
+    if a.count==5:
+        jobs.append(path(0,"dolly"))
+    t.batches=[jobs]
+    t.limit=2150
+
+
+def finishing(t,a,original):
+    assert a.count==PRO[a.rig]
+    folder=a.output.parent/(a.rig+"-cross")
+    prior=read(folder/"trial.json")
+    assert prior["mode"]=="cross" and prior["rig"]==a.rig and prior["exact_devices"]
+    assert prior["mining_restored"] and prior["storage_released"] and prior["closed_intervals"]==1 and not prior["guard"]
+    dance=dict(original[1],worker="control.py")
+    parent=next(r for r in prior["batches"][0]["shots"] if r["output"]==dance["output"])
+    assert all(parent[k]==v for k,v in dance.items() if k!="target")
+    assert parent["target"]==[1280,736,121] and not parent.get("enhancement")
+    assert prior["input_sha256"][dance["source"]]==hashlib.sha256(t.files[dance["source"]]).hexdigest()
+    t.add(folder/parent["output"],"stage1.mp4")
+    assert hashlib.sha256(t.files["stage1.mp4"]).hexdigest()==parent["sha256"]==prior["artifacts"][parent["output"]]
+    verified_files(t)
+    jobs=[dict(dance,steps=36,output="steps.mp4"),
+          dict(dance,full_text=True,output="encoder.mp4"),
+          dict(dance,steps=36,full_text=True,output="both.mp4"),
+          dict(dance,steps=20,refine="stage1.mp4",denoise=.32,output="refined.mp4")]
+    if a.count==5:
+        jobs.append(dict(dance,steps=20,refine="stage1.mp4",denoise=.5,output="stronger.mp4"))
+    t.batches=[jobs]
+    t.limit=2880

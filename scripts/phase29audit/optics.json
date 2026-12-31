@@ -1,0 +1,11 @@
+[
+  "alibaba-pai/Wan2.2-Fun-5B-Control-Camera",
+  "4dde4056e00166c04fe5bebe48ca04575c6c58ea",
+  {
+    "optics.safetensors": [
+      "diffusion_pytorch_model.safetensors",
+      10491690400,
+      "5d85c374cc1ccef0ce4347a934ea23ce2ff58e9f621891c1385c029e47c2b75b"
+    ]
+  }
+]

@@ -18,7 +18,7 @@ def negative(worker):
     if worker in ("chain.py","memory.py"):
         return ("cross dissolve, ghosting, duplicated people, changing clothes, crowd, extra limbs, "
                 "synchronized marching, static photograph, "+NEGATIVE)
-    if worker not in (None,"paired.py","repeat.py","bounded.py","control.py"):
+    if worker not in (None,"paired.py","repeat.py","bounded.py","control.py","optical.py"):
         raise ValueError(f"Unknown worker {worker}")
     return NEGATIVE
 
