@@ -289,3 +289,39 @@ class PlacementTests(unittest.TestCase):
             self.assertFalse(right.nbytes)
         for name in ("blocks.37.attn.qkv.weight","x_embedder.proj.weight"):
             self.assertNotEqual(left.destination(name)[2],right.destination(name)[2])
+
+
+@unittest.skipUnless(all(find_spec(k) for k in ("av","numpy","cv2")),"Media environment required")
+class ExitTests(unittest.TestCase):
+    def test_departure_requires_edge_approach_and_no_returns(self):
+        from scripts.phase29audit.exit_review import examine,spans
+        def person(x):
+            return dict(box=[x,30,x+80,300],joints=[[x+25,100,0]]*17)
+        def row(xs):
+            return dict(bodies=list(map(person,xs)),color=["green","white","burgundy"][:len(xs)],
+                        faces=len(xs),identical=False,luma=90)
+        samples=[row([100,230,380]) for _ in range(15)]+[row([1,100,230]),row([1,100]),row([1])]+[row([]) for _ in range(12)]
+        result=examine(samples,1)
+        self.assertEqual(result["count_events"],[])
+        self.assertEqual(result["empty_tail_frames"],12)
+        self.assertEqual(spans([0,0,1]),[[0,1,0],[2,2,1]])
+        samples[6]=row([])
+        samples[-1]=row([214])
+        flags=examine(samples,1)
+        self.assertIn([6,"loss away from left border"],flags["count_events"])
+        self.assertIn([7,"appearance"],flags["count_events"])
+        self.assertEqual(flags["final_visible"],1)
+        with self.assertRaises(ValueError):
+            examine(samples[:-1],1)
+
+    def test_garment_abstains_when_hidden(self):
+        from scripts.phase29audit.exit_review import wardrobe
+        import numpy as np
+        b=dict(joints=[[0.,0.,0.]]*17)
+        image=np.full((64,64,3),[72,199,92],dtype="uint8")
+        self.assertIsNone(wardrobe(image,b))
+        for i,x,y in [(5,10,5),(6,50,5),(11,10,45),(12,50,45)]:
+            b["joints"][i]=[x,y,.9]
+        self.assertEqual(wardrobe(image,b),"green")
+        image[:]=[140,200,75]
+        self.assertIsNone(wardrobe(image,b))
