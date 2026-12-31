@@ -1,0 +1,198 @@
+{
+  "pace-4090": {
+    "frames": 240,
+    "source": "28862624245bba89e37acc9d2ac4efc9113cfae69ed320fbfd3d0a44753be1ea",
+    "sha256": "ab47a3774b9f5ae3f3ccd4b16aa4ecbae88879c99f6cb4511856527c768e7446",
+    "seeds": [
+      [
+        223,
+        58
+      ],
+      [
+        320,
+        67
+      ],
+      [
+        419,
+        65
+      ]
+    ],
+    "max_zoom": 1.1723,
+    "before": {
+      "center_px": 38.052,
+      "span_fraction": 0.04959,
+      "weakest_match": 0.80507,
+      "max_offset_px": 57.41,
+      "last_distance_px": 503.13
+    },
+    "after": {
+      "center_px": 1.586,
+      "span_fraction": 0.006,
+      "weakest_match": 0.80747,
+      "max_offset_px": 7.62,
+      "last_distance_px": 587.35
+    },
+    "geometry_pass": true,
+    "chrome": {
+      "drift95ms": 0,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    }
+  },
+  "pace-5080": {
+    "frames": 240,
+    "source": "2763be601c6fe869b3abc84e022eca6e8c55525a93c8e1e848f6a23d3e8ef06a",
+    "sha256": "e44083ef8d96e413776cce93f8e3a60e19df5bdbfa4ba45a118b206eca7d61f6",
+    "seeds": [
+      [
+        223,
+        58
+      ],
+      [
+        320,
+        67
+      ],
+      [
+        419,
+        65
+      ]
+    ],
+    "max_zoom": 1.1728,
+    "before": {
+      "center_px": 37.751,
+      "span_fraction": 0.0495,
+      "weakest_match": 0.8109,
+      "max_offset_px": 57.26,
+      "last_distance_px": 503.3
+    },
+    "after": {
+      "center_px": 1.422,
+      "span_fraction": 0.00675,
+      "weakest_match": 0.81456,
+      "max_offset_px": 7.47,
+      "last_distance_px": 587.57
+    },
+    "geometry_pass": true,
+    "chrome": {
+      "drift95ms": 0,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    }
+  },
+  "slow-4090": {
+    "frames": 240,
+    "source": "e3bff169f66c25e30d60e085fc9381cde4eb59f270da314882fa9c7090f47ee6",
+    "sha256": "766dc89617781ce19edc74df83cfa4de45210ee410e2e2cdda86b467d9fbdba4",
+    "seeds": [
+      [
+        223,
+        58
+      ],
+      [
+        320,
+        67
+      ],
+      [
+        419,
+        65
+      ]
+    ],
+    "max_zoom": 1.25,
+    "before": {
+      "center_px": 36.888,
+      "span_fraction": 0.05003,
+      "weakest_match": 0.81462,
+      "max_offset_px": 70.14,
+      "last_distance_px": 428.96
+    },
+    "after": {
+      "center_px": 1.422,
+      "span_fraction": 0.00792,
+      "weakest_match": 0.81441,
+      "max_offset_px": 7.61,
+      "last_distance_px": 534.43
+    },
+    "geometry_pass": true,
+    "chrome": {
+      "drift95ms": 0,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    }
+  },
+  "slow-5080": {
+    "frames": 240,
+    "source": "7945df859019ef94d4757a63da31ce20da05b7e6b6b9d38400f30a87207ece7d",
+    "sha256": "2000aee5b4f4216f0602dbb01a683ae5d57c80be55fc1ae6c01cca1fce8bcd08",
+    "seeds": [
+      [
+        223,
+        58
+      ],
+      [
+        320,
+        67
+      ],
+      [
+        419,
+        65
+      ]
+    ],
+    "max_zoom": 1.25,
+    "before": {
+      "center_px": 36.308,
+      "span_fraction": 0.04994,
+      "weakest_match": 0.77447,
+      "max_offset_px": 68.22,
+      "last_distance_px": 424.39
+    },
+    "after": {
+      "center_px": 1.851,
+      "span_fraction": 0.00834,
+      "weakest_match": 0.77959,
+      "max_offset_px": 7.44,
+      "last_distance_px": 527.73
+    },
+    "geometry_pass": true,
+    "chrome": {
+      "drift95ms": 0,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    }
+  }
+}

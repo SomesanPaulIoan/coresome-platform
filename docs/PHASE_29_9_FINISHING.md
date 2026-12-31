@@ -97,3 +97,18 @@ Reproduce with `python -m scripts.phase299.packshot ROOT rig2 NEW_FILE.mp4` or `
 ## Group framing study
 
 Before measuring the next framing treatment, hold the untouched walk, its first continuation and the alternate deceleration on both configurations. Use the same three first-picture selections and a constant output aspect ratio. A useful treatment must reduce median horizontal group-centre error and median relative span error by at least 50% each, cap scale at 1.25, preserve the picture count and avoid cutting into the visible heads and feet. Check previously unseen pictures manually. Do not equate steady screen position with a moving physical camera, proof of identity, natural anatomy or successful deceleration.
+
+### What changed on screen
+
+The [four measured comparisons](evidence/phase299/group.json) use a normalized template match around three manually selected heads in the first frame. The camera fit uses the outer pair, their apparent sizes and a smoothed path. The path is constrained to the source raster. Measurements were repeated on the decoded results. They are an internal check using the same measurement method. The method is a screen-space tracker and makes no face identification decision.
+
+| Request | Device | Median horizontal offset, px | Median span error | Peak zoom |
+|---|---|---:|---:|---:|
+| Hold pace | 4090 | 38.05 → 1.59 | 4.96% → 0.60% | 1.1723× |
+| Hold pace | 5080 | 37.75 → 1.42 | 4.95% → 0.68% | 1.1728× |
+| Slow | 4090 | 36.89 → 1.42 | 5.00% → 0.79% | 1.25× |
+| Slow | 5080 | 36.31 → 1.85 | 4.99% → 0.83% | 1.25× |
+
+All four improved both medians by more than half, retained 240 pictures each and played side by side in desktop Chrome. All four reported zero dropped presentations and 17 ms 95th percentile display mismatch. At five evenly spaced inspections per clip I saw the three heads and feet inside the frame. The slower branch comes close to the lower edge around picture 179. Its last spacing shrinks to 528–534 pixels even after correction, compared with about 588 pixels at the start. The limit prevents over-cropping. The near foot and planted ankle sometimes merge with their reflections. The camera treatment does not fix that defect or prove that the performers stopped. Low-confidence matches and large jumps stop the study. Keep the separate originals for review.
+
+Run `python -m scripts.phase299.group HD_SOURCE TARGET` using an independently verified master and sidecar, or use `--plan` for the geometry estimate only. A 25% maximum zoom is specific to this experiment. Nothing was added to the customer camera selector.
