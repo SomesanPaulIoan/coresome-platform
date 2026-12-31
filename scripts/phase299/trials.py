@@ -65,7 +65,7 @@ class Trial(base.Trial):
         self.probe=(base.HERE/"probe.py").read_text().replace("for x in values.values()) < 82","for x in values.values()) < 80")
         assert "for x in values.values()) < 80" in self.probe
         self.digest=hashlib.sha256(self.probe.encode()).hexdigest()
-        if (a.rig=="rig1") != (a.mode=="seam"):
+        if (a.rig=="rig1") != (a.mode in ("seam","coverage")):
             raise ValueError("Unexpected qualification placement")
         if a.mode=="first":
             self.limit=1350 if a.count==4 else 1660
@@ -99,6 +99,23 @@ class Trial(base.Trial):
             if a.count==5:
                 jobs.append(long("prism","Slow elegant dolly toward the single amber perfume bottle. The bottle rests motionless on natural stone. The copper cap stays closed. An arc of sunlight refracted by a prism sweeps diagonally across the plinth. Long moving shadows and an amber glow, high end macro photography.","Perfume-native.png",29924))
             self.batches=[jobs]
+        elif a.mode=="coverage":
+            from coresome import creator_storyboard_cpu,creator_music
+            from scripts.phase299.director import BRIEF,PIN
+            from scripts.phase299.build import instrument
+            self.limit=1570
+            self.pins["qwen3-0.6b"]=creator_storyboard_cpu.REVISION
+            self.pins[creator_music.MODEL]=creator_music.REVISION
+            self.params["brief"]=BRIEF
+            self.ref(a,"drone.png")
+            assert hashlib.sha256(self.files["drone.png"]).hexdigest()==PIN
+            self.add(Path(__file__).with_name("director.py"),"setup_case.py")
+            self.add(base.ROOT/"scripts/phase298/score.py")
+            for name in ("creator_storyboard_cpu.py","creator_music.py"):
+                self.add(base.ROOT/"coresome"/name)
+            self.add(Path(__file__).with_name("window.py"))
+            self.files["bounded.py"]=instrument(self.files["wan.py"])
+            self.batches=[[shot("waterline","","waterline.png",29962,steps=18,worker="bounded.py",stream_weights=True)]]
         elif a.mode=="session":
             from scripts.phase299.reuse import setup
             setup(self,a,shot,WALK)
@@ -154,7 +171,7 @@ class Trial(base.Trial):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("rig",choices=HOSTS)
-    p.add_argument("mode",choices=["first","long","seam","extend","session"])
+    p.add_argument("mode",choices=["first","long","seam","extend","session","coverage"])
     p.add_argument("output",type=Path)
     p.add_argument("--data",type=Path,default=Path("/mnt/data"))
     p.add_argument("--attended-internal-trial",action="store_true",required=True)

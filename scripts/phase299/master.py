@@ -13,7 +13,7 @@ SIZE=(1920,1080)
 
 
 def verified(root, reference):
-    if not re.fullmatch(r"rig[124]-(first|long|seam|extend|session)/[a-z0-9-]+", reference):
+    if not re.fullmatch(r"rig[124]-(first|long|seam|extend|session|coverage)/[a-z0-9-]+", reference):
         raise ValueError("Choose an internal take")
     src=root/(reference+".mp4")
     r=json.loads((src.parent/"trial.json").read_bytes())
