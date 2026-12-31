@@ -78,6 +78,19 @@ class LocalEditTests(unittest.TestCase):
             finally:
                 q.close()
 
+    def test_local_edit_release_switch_is_server_owned(self):
+        from unittest.mock import patch, Mock
+        from coresome import application_server as app
+        for setting, advertised in (({},False),({"creator_local_edits":1},False),
+                                    ({"creator_local_edits":"true"},False),({"creator_local_edits":True},True)):
+            factory=Mock()
+            with patch.multiple(app, CREATOR=None, CreatorQueue=factory, _creator_selected=lambda:True,
+                                _application_config=lambda:setting, _creator_model=lambda:"test",
+                                _music_enabled=lambda _:False, _effects_enabled=lambda _:False,
+                                _upstream_port=lambda:0), patch.object(app.creator_capabilities,"workspace_models",return_value=[]):
+                self.assertIs(app._creator(),factory.return_value)
+                self.assertIs(factory.call_args.kwargs["local_edits"],advertised)
+
     def test_drawn_mask(self):
         src, _ = frame(0)
         tracker = region.Tracker(dict(self.spec,outline=[[26/192,29/108],[51/192,29/108],[40/192,68/108]]))

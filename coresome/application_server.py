@@ -767,6 +767,7 @@ def _creator() -> CreatorQueue:
                 model=_creator_model(), models=creator_capabilities.workspace_models(_creator_model(), _application_config()),
                 device=_application_config().get("creator_device"),
                 enhancement_key=_application_config().get("creator_enhancement"),
+                local_edits=_application_config().get("creator_local_edits") is True,
                 music_enabled=_music_enabled(_creator_model()), effects_enabled=_effects_enabled(_creator_model()),
                 music_seconds=creator_capabilities.MUSIC_SECONDS.get(_creator_model(), (30,)), progress_port=_upstream_port(),
             )
