@@ -337,6 +337,8 @@ class CameraReview:
     """Advisory screen-space motion for the editor's unambiguous direction presets."""
 
     presets = {
+        "translate left with a level lens": ("Truck left", 0, 1),
+        "translate right with a level lens": ("Truck right", 0, -1),
         "pan left from a fixed position": ("Pan left", 0, 1),
         "pan right from a fixed position": ("Pan right", 0, -1),
         "tilt up from a fixed position": ("Tilt up", 1, 1),
@@ -364,9 +366,10 @@ class CameraReview:
         self.frames = self.windows = 0
         self.anchor = None
         self.samples = []
+        self.uniform = 0
 
     @staticmethod
-    def fit(a, b):
+    def fit(a, b, *, evidence=False):
         """Estimate translation and expansion from textured perimeter patches."""
         import numpy as np
         h, w = a.shape
@@ -415,7 +418,14 @@ class CameraReview:
                 use &= error < max(.7, min(2.5, 2*np.median(error[use])))
         if np.median(error[use]) > .8:
             return None
-        return float(fit[0]/w), float(fit[1]/h), float(fit[2])
+        step = float(fit[0]/w), float(fit[1]/h), float(fit[2])
+        if evidence:
+            # Include rejected textured patches here. Otherwise a well-fitted
+            # coplanar subset could hide a moving foreground at the perimeter.
+            flat = (textured.sum() >= 14 and use.sum() >= .85*textured.sum()
+                    and np.quantile(error[textured], .85) < .48)
+            return step, bool(flat)
+        return step
 
     def observe(self, y):
         due = self.frames % self.every == 0
@@ -424,9 +434,11 @@ class CameraReview:
             return
         if self.anchor is not None and self.anchor.shape == y.shape:
             self.windows += 1
-            step = self.fit(self.anchor, y)
-            if step is not None:
+            motion = self.fit(self.anchor, y, evidence=True)
+            if motion is not None:
+                step, uniform = motion
                 self.samples.append(step)
+                self.uniform += int(uniform)
         self.anchor = y
 
     def result(self):
@@ -447,6 +459,10 @@ class CameraReview:
             return f"Review {label.lower()}. The framing drifts more than it moves in the requested direction."
         if abs(signed) < .01:
             return f"Review {label.lower()}. Very little motion was detected in that direction."
+        if self.uniform >= max(4, .8*self.windows) and (axis == 2 or label.startswith("Truck ")):
+            kind = "zoom" if axis == 2 else "slide"
+            return (f"Review {label.lower()}. Background motion resembles a flat {kind}. "
+                    "Check that nearby objects reveal or hide details behind them.")
         return None
 
 
@@ -460,12 +476,22 @@ class ShotReview:
         self.change = self.peak = 0.0
         self.detail = self.delta = None
         self.unstable = self.run = self.first = 0
+        self.last_dark = self.dropout = None
+        self.seen_light = False
 
     def observe(self, frame):
         import numpy as np
         gray = frame.reformat(width=96, height=54, format="gray").to_ndarray().astype(np.int16)
         self.frames += 1
         self.flat += int(gray.max() - gray.min() < 5)
+        if gray.max() <= 6:
+            if self.seen_light and self.last_dark is None:
+                self.last_dark = self.frames - 1
+        elif gray.mean() >= 20:
+            if self.last_dark is not None and self.dropout is None:
+                self.dropout = self.last_dark
+            self.seen_light = True
+            self.last_dark = None
         if self.previous is not None:
             delta = float(np.abs(gray - self.previous).mean())
             self.change += delta
@@ -501,6 +527,8 @@ class ShotReview:
             messages.append("Most frames have almost no contrast.")
         elif self.longest >= fps or self.change / (self.frames - 1) < .5:
             messages.append("Check for very little movement or a frozen frame.")
+        if self.dropout is not None:
+            messages.append(f"Check for a black frame inside the shot near {float(self.dropout/fps):.2f} s.")
         if self.peak >= 30:
             messages.append("Check for an abrupt change within the shot.")
         if self.unstable >= max(4, fps / 3):
