@@ -51,3 +51,20 @@ Rollback of the miner limits is separate from controller rollback. Fence the idl
 The same Rig 2 4090 showed 3°C of slowdown margin at 14:02:00 UTC and 0°C at 14:50:11 on the two mining returns. At the second event core was only 68°C, the fan was around 990 RPM, and the software slowdown counter advanced by about 3.29 seconds. There was no hardware slowdown. The thermal controller cut the limit from 250 to 220 W and margin recovered to 12°C. This is why the temperature of the GPU core alone is inadequate for a restart decision.
 
 Applied the existing per-UUID [idle override](evidence/phase299/thermal/handoff.json) to that board alone. The goal is to enter mining at 190 W while the fan is catching up. Keep all workload profiles and the normal controller's recovery hysteresis. Both snapshots had the same five miner identities and enforced limits. The post-change host inspection found a single CUDA miner on each board, active controller, successful guard, no Xids and no PCIe errors. No forced restart. For rollback, with all five miners healthy and no rental, review the dry run of `sudo -n python3 -IB - --undo <scripts/phase299/handoff.py` before using `--apply --undo`. The helper checks host, exact alias, live ownership, file protections and policy, saves a root-only backup and changes only the idle map. Do not copy the host configuration into evidence.
+
+## Sustained mining verification
+
+The [one-second witness and minute history](evidence/phase299/thermal/recovery.json) cover 14:01:04.819 through 15:50:55.819 UTC. There were 6,592 successive observations spanning 109 minutes and 51 seconds. The longest sample gap was 1.007 seconds. Exactly one mining start and no stops were present in the interval. The core peaked at 78°C during the original ramp. There was no 80°C reading, isolation, hardware thermal slowdown time, software thermal slowdown time or power brake time. Rig 3 kernel journal inspection for this window found zero NVIDIA Xids, zero fallen-off-bus reports and zero PCIe errors referencing 81:00. A second 15-minute receipt verified the isolated CUDA miner on each of the six UUIDs and the independent guard. There was no customer job on the target.
+
+| Graphics ceiling during mining | One-second samples | Mean core | Mean draw | Miner rate samples | Accepted / rejected |
+|---|---:|---:|---:|---|---:|
+| Original ramp | 75 | 71.52°C | 207.48 W | None in this interval | 0 / 0 |
+| 2100 MHz | 305 | 68.64°C | 171.51 W | 5, mean 185 TH/s including transition | 1 / 0 |
+| 2175 MHz | 302 | 70.00°C | 177.61 W | 5, mean 183.2 TH/s | 1 / 0 |
+| 2250 MHz | 5,910 | 70.92°C | 184.23 W | 92, mean 189 TH/s | 56 / 0 |
+
+All four stages used the 252 W supported power limit. The final 98.5 minutes ranged from 66 to 72°C, 178.43 to 185.60 W and 186 to 190 TH/s. Both fans remained automatic at 49–51% with mean speeds of 1,859 rpm each. The recorded minimum margin to slowdown was 16°C during this final stage. The miner accepted all 58 acknowledged submissions across the full window. The two early rates are rolling miner displays with carry-over from the preceding profile. Do not rank the first two caps by those small samples. The sustained temperature was higher than the founder's early 68°C observation and remained inside the safety envelope. The installed driver did not expose a distinct memory or hotspot reading for this card. Missing channels are reported as unavailable. Ambient temperature, cooler contact and paste condition have no direct measurements. The thermal limit and clock cap remain in place.
+
+## First observed 190 W handoff on Rig 2
+
+The idle override reached 190 W at 15:15:37 UTC. The miner returned at 15:15:42, with 190 W under load by 15:15:59. Over 68 five-second observations through 15:21:13 the minimum slowdown margin was 19°C and the peak core temperature was 59°C. No throttle counters advanced and the controller stepped up to 195 W after sustained headroom. A different 4090 briefly reached 2°C margin at 15:16:12, received a 285 to 255 W reduction and cleared admission by 15:21:17. Continue measuring these transitions. No whole-rig power setting was changed.
