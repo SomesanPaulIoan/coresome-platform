@@ -20,6 +20,43 @@ def available():
         return False
 
 
+# Only explicit exclusions are enforced. No identity, intent or demographic inference.
+EXCLUSIONS = (
+    (r"(?:people|humans|persons|characters)", "people",
+     r"people|humans?|persons?|characters?|figures?|crowds?|tourists?|hikers?|travell?ers?|"
+     r"pedestrians?|visitors?|women|woman|men|man|boys?|girls?|children|child|workers?"),
+    (r"boats?", "boats", r"boats?|yachts?|sailboats?|ships?|canoes?|kayaks?|speedboats?"),
+)
+
+
+def exclusions(brief):
+    # A local direction such as "no people in the opening" must not ban later actors.
+    blocked = {}
+    for names, name, words in EXCLUSIONS:
+        pattern = r"\b(?:no|without|exclude)\s+(?:any\s+)?(?:" + names + r")\b"
+        for match in re.finditer(pattern, brief, re.I):
+            prefix = re.split(r"[.!?\n]", brief[:match.start()])[-1]
+            if re.search(r"\b(?:scene|shot|act|first|last|opening|ending|start|begin|then|until|before|after)\b", prefix, re.I):
+                continue
+            if re.match(r"\s*(?:$|[.,!?\n]|and (?:no|without|exclude)\b|or (?:text|lettering|titles)\b|throughout\b)", brief[match.end():], re.I):
+                blocked[name] = words
+    return blocked
+
+
+def conflicts(brief, scenes):
+    """Check proposed positive descriptions before a shot can incur generation cost."""
+    blocked = exclusions(brief)
+    result = []
+    for i,scene in enumerate(scenes):
+        fields = (scene.get("visual_prompt",""),scene.get("camera",""),scene.get("subject",""))
+        for name,words in blocked.items():
+            term = r"\b(?:"+words+r")\b"
+            negative = r"\b(?:no|without|exclude)\s+(?:any\s+)?"+term
+            if any(re.search(term,re.sub(negative,"",field,flags=re.I),re.I) for field in fields):
+                result.append((i,name))
+    return result
+
+
 def propose(prompt, count, retry):
     env = dict(os.environ, CUDA_VISIBLE_DEVICES="", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", USE_HUB_KERNELS="NO",
                TOKENIZERS_PARALLELISM="false", OPENBLAS_NUM_THREADS="4", OMP_NUM_THREADS="4", MKL_NUM_THREADS="4")
@@ -45,7 +82,7 @@ def propose(prompt, count, retry):
             return None
         if not all(isinstance(value, str) and value.strip() for value in scene.values()):
             return None
-    return scenes
+    return None if conflicts(prompt,scenes) else scenes
 
 
 def _worker():
@@ -66,6 +103,10 @@ def _worker():
         'the string keys "title", "visual_prompt", "camera". Each visual prompt should describe '
         'specific visible action, lighting and surroundings. No markdown or commentary.'
     )
+    forbidden = exclusions(request["prompt"])
+    if forbidden:
+        instructions += (" Strictly omit " + " and ".join(forbidden) +
+                         " from all shots. Describe only what should be visible. Never introduce a spectator.")
     if request["retry"]:
         instructions += ' Use one short sentence per field. End the last object and close the JSON array.'
     tokens = tokenizer.apply_chat_template(
