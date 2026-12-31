@@ -70,3 +70,34 @@ if __name__ == "__main__":
     p.add_argument("names",nargs="+")
     cv2.setNumThreads(1)
     analyze(**vars(p.parse_args()))
+
+
+def crossing(folder, model):
+    """Report consecutive count runs, including the final seconds of the editorial move."""
+    if digest(model)!=MODEL:
+        raise ValueError("Check detector pin")
+    cv2.setNumThreads(1)
+    detector=cv2.FaceDetectorYN.create(str(model),"",(832,480),.62,.3,80)
+    src=folder/"crossing.mp4"
+    source=digest(src)
+    assert source==json.loads(src.with_suffix(".json").read_bytes())["sha256"]
+    runs=[]
+    frames=[]
+    with av.open(str(src)) as clip:
+        clip.streams.video[0].codec_context.thread_count=2
+        previous=None
+        for i,frame in enumerate(clip.decode(video=0)):
+            assert i==frame.pts*frame.time_base*24
+            image=frame.to_ndarray(format="bgr24")
+            _,faces=detector.detect(image)
+            centers=sorted([round(float(b[0]+b[2]/2),1) for b in faces] if faces is not None else [])
+            if not runs or runs[-1]["count"]!=len(centers):
+                runs.append(dict(start=i,count=len(centers)))
+            runs[-1]["end"]=i
+            change=round(float(cv2.absdiff(image,previous).mean()),3) if i else None
+            previous=image
+            frames.append(dict(i=i,x=centers,change=change))
+    assert len(frames)==600
+    report=dict(review_only=True,model=MODEL,source=source,threshold=.62,runs=runs,frames=frames)
+    (folder/"detections.json").write_text(json.dumps(report,indent=2)+"\n")
+    print(folder.name,len(runs),runs[-10:])

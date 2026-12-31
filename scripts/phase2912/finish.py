@@ -25,12 +25,23 @@ CAMPAIGNS = {
 
 def resolve(root, path):
     path = root/path
+    if path.parent.name in ("Panorama","PanoramaB") and path.name=="crossing.mp4":
+        receipt = json.loads(path.with_suffix(".json").read_bytes())
+        assert digest(path)==receipt["sha256"] and not receipt["camera_generated"]
+        assert all(digest(root/s["source"])==s["sha256"] for s in receipt["sources"])
+        return dict(sha256=receipt["sha256"],decoded=600,target=[832,480,600],technique=receipt["technique"])
+    if path.parent.name == "Maquette" and path.name in {f"view{i}.mp4" for i in range(7)}:
+        receipt = json.loads((path.parent/"geometry.json").read_bytes())
+        assert digest(path)==receipt["angles"][path.name] and receipt["source"]==digest(Path(__file__).with_name("house.cpp"))
+        return dict(sha256=digest(path),decoded=120,target=[1920,1080,120],technique="Original architectural scale model, ray traced")
     if path.parent.name == "Product" and path.name in {f"angle{i}.mp4" for i in range(3)}:
         return dict(sha256=digest(path), decoded=120, target=[1920,1080,120], technique="3D ray tracing")
     record = json.loads((path.parent/"trial.json").read_bytes())
     shot = verified(path, record)
     w,h,_ = shot["target"]
     technique = "native Full HD crop" if (w,h) == (1920,1088) else f"{w} × {h} generated, spatial resize"
+    if shot.get("guide"):
+        technique=f"Video-to-video from {shot['guide']}, denoise {shot['denoise']}, spatial resize"
     return dict(shot, technique=technique)
 
 
@@ -135,7 +146,8 @@ def render(root, name, programme, *, output=None, automatic=None):
         total += length
     assert total%24 == 0
     duration = total//24
-    beats = measure(score,duration,bpm,[c["at"]/24 for c in cuts[1:]])
+    beats = (measure(score,duration,bpm,[c["at"]/24 for c in cuts[1:]]) if len(cuts)>1 else
+             dict(stem=score.name,sha256=digest(score),requested_bpm=bpm,cuts_seconds=[]))
     edit = dict(quality="high",crf=15,max_mbps=35,provenance="Coresome Video Studio | HD edit | private review",
                 audio=[dict(kind="background",file=score.name,offset_ms=0,trim_ms=0,length_ms=duration*1000,
                             volume=.87,fade_in_ms=180,fade_out_ms=1200,loop=False,normalize=True)])
@@ -156,8 +168,33 @@ def render(root, name, programme, *, output=None, automatic=None):
                      audio_peak=float(abs(pcm).max()),audio_rms=float(np.sqrt((pcm**2).mean())),sync=sync,
                      director=automatic,human_selection=automatic is None,title=[word,sub],native_master=False)
         (stage/"film.mp4").rename(target)
-        target.with_suffix(".json").write_text(json.dumps(stats,indent=2)+"\n")
+        target.with_suffix(".json").write_text(json.dumps(stats,indent=2,allow_nan=False)+"\n")
         print(target.name,total,round(stats["audio_peak"],4),flush=True)
+
+
+def campaign(root,name):
+    # Manual trims of freshly generated coverage only. Keep enough handle on each
+    # cut to move by up to three frames towards a measured musical attack.
+    A,B,C,D="rig2-coverage","rig4-second","rig2-turn","rig4-turn"
+    line = {
+        "road":[(C,"hairpin",9,72), (A,"chrome",62,54), (B,"bend",8,96),
+                (B,"road",5,40), (A,"run",10,96), (A,"chrome",6,54),
+                (C,"headlamp",35,28), (B,"run",27,84), (C,"overtake",7,108),
+                (B,"park",17,88)],
+        "villa":[(C,"overhead",78,36), (A,"villa3",11,96), (C,"front",5,48),
+                 (A,"villa1",11,96), (C,"hall",10,106), (C,"water",9,104),
+                 (A,"villa2",12,96), (D,"overhead",85,30), (B,"villa6",7,108)]
+    }[name]
+    assert sum(c[3] for c in line)==720
+    cue,bpm=CAMPAIGNS[name][2:]
+    original=np.cumsum([c[3] for c in line])[:-1]
+    measured=measure(root/"rig3-score"/(cue+".wav"),30,bpm,(original/24).tolist())
+    adjusted=[0,*measured["nearby_frames"],720]
+    cuts=[]
+    for i,(folder,shot,first,_) in enumerate(line):
+        n=adjusted[i+1]-adjusted[i]
+        cuts.append((f"{folder}/{shot}.mp4",min(first,121-n),n))
+    return cuts
 
 
 def chain(folder):
@@ -175,6 +212,10 @@ if __name__ == "__main__":
         render(a.root,a.name,selections,automatic=decision,output=a.version)
     elif a.name == "silk":
         render(a.root,a.name,chain("rig2-coverage"),output=a.version)
+    elif a.name in ("road","villa"):
+        render(a.root,a.name,campaign(a.root,a.name),output=a.version)
+    elif a.name == "model":
+        render(a.root,"villa",[(f"Maquette/view{i}.mp4",0,120) for i in range(7)],output="villa-model")
     elif a.name == "glass":
         render(a.root,a.name,[("rig2-coverage/light.mp4",3,72),("Product/angle0.mp4",0,120),
                               ("Product/angle1.mp4",0,120),("Product/angle2.mp4",0,120)],output=a.version)
