@@ -189,9 +189,31 @@ try {
   await button("Undo").click();await checkTime(641);
   await seek(555);
   receipt.replacement={rate:.75,duration:161,linked:true,undo:true};
+  await room.locator(".cut-reframe summary").click();
+  await room.getByLabel("Digital move",{exact:true}).selectOption("right");
+  await room.getByLabel("Pace",{exact:true}).selectOption("decelerate");
+  await expect.poll(async()=> (await state()).clips.find(c=>c.at===480)?.reframe?.ease).toBe("decelerate");
+  for(const index of [0,80,160]){
+    await seek(index+480);
+    const data=await page.locator(".cut-picture").evaluate(c=>c.toDataURL("image/png").split(",")[1]);
+    writeFileSync(join(dir,"canvas-"+index+".png"),Buffer.from(data,"base64"));
+  }
+  await seek(560);await snap("framing");
+  await button("Split").click();await checkTime(641);
+  await expect.poll(async()=>{
+    const halves=(await state()).clips.filter(c=>c.track==="video"&&c.at>=480);
+    return [halves[0]?.reframe?.end,halves[1]?.reframe?.start];
+  }).toEqual([79/160,80/160]);
+  await button("Undo").click();
+  await button("Export MP4").click();
+  await scope.selectOption("selected");
+  await expect(page.locator(".delivery-summary")).toContainText("00:06.71");
+  await button("Queue MP4",page).click();
+  await expect(page.locator(".cut-export")).toBeHidden();
+  await seek(555);
   await tool("Generate");await snap("studio");
   await room.getByLabel("Creation",{exact:true}).selectOption("motion");
-  const camera=room.locator(".cut-camera");
+  const camera=room.locator(".cut-generate .cut-camera");
   await button("Orbit",camera).click();
   await camera.getByLabel("Movement",{exact:true}).selectOption("decelerate");
   await room.getByLabel("Prompt",{exact:true}).first().fill("An amber perfume bottle on limestone.");

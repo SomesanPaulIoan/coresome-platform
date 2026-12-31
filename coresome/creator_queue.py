@@ -714,7 +714,7 @@ class CreatorQueue:
             projects.sort(key=lambda project: project["updated_at"] or 0, reverse=True)
             profile = self._enhancement_profile()
             return {"paused": self._paused(), "jobs": jobs, "projects": projects, "timeline_reference": 1,
-                    "retiming": 1, "export_selection": 1,
+                    "retiming": 1, "export_selection": 1, "reframe": 1,
                     "video_tools": {"variants": 4, "auto_assemble": True, "scene_export": True,
                                     **({"reference_matching": True} if self.reference_matcher and self.image_conditioning else {})},
                     "enhancement": profile.public() if profile else None}

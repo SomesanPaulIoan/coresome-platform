@@ -34,6 +34,13 @@
     c.fadeIn=Math.min(c.fadeIn||0,c.duration);
     c.fadeOut=Math.min(c.fadeOut||0,c.duration-c.fadeIn);
   }
+  function cropWindow(path,progress) {
+    let t=(path.start??0)+((path.end??1)-(path.start??0))*clamp(progress,0,1);
+    t={linear:t,smooth:t*t*(3-2*t),accelerate:t*t,decelerate:t*(2-t)}[path.ease];
+    const inset=path.amount/100*({in:t,out:1-t}[path.move]??1);
+    return [inset*({right:t,left:1-t}[path.move]??.5),
+      inset*({down:t,up:1-t}[path.move]??.5),1-inset];
+  }
   function retime(d,c,output,speed,stop=sourceOut(c,output,d.fps)) {
     const oldEnd=end(c), oldLength=c.duration;
     c.sourceEnd=stop;
@@ -966,6 +973,12 @@
       const id = uid();
       edit((d,c)=>{
         const right = {...c, id, duration:end(c)-tick,at:tick,fadeIn:0,dissolve:0};
+        if(c.reframe) {
+          // Keep the same eased path on a split, including both samples at the join.
+          const path=c.reframe, start=path.start??0, delta=((path.end??1)-start)/(c.duration-1);
+          right.reframe={...path,start:Math.min(1,start+(tick-c.at)*delta)};
+          c.reframe={...path,end:Math.min(1,start+(tick-c.at-1)*delta)};
+        }
         c.duration = tick-c.at; c.fadeOut=0;
         if (right.asset || sound(c.track)) {
           right.offset=(c.offset||0)+c.duration*sourceStep(c);
@@ -1092,6 +1105,30 @@
         if(doc().clips.some(x=>x.linkedTo===c.id)&&c.speed!==0)
           make("small",timing,"","Linked sound · pitch preserved");
         if(!speed.disabled&&stop<job.output.frames-1e-7)command(timing,"Use through last frame",()=>change("full"));
+        if(queue?.reframe===1){
+          const panel=make("details",selection,"cut-camera cut-reframe");
+          make("summary",panel,"","Move within frame");
+          const path=c.reframe||{amount:10,ease:"smooth"};
+          panel.open=!!path.move;
+          const move=choices(panel,"Digital move",[["","None"],["in","Zoom in"],["out","Zoom out"],
+            ["left","Pan left"],["right","Pan right"],["up","Tilt up"],["down","Tilt down"]],path.move||"");
+          move.onchange=()=>edit((d,clip)=>{
+            if(!move.value)delete clip.reframe;
+            else clip.reframe={move:move.value,amount:path.amount,ease:path.ease};
+          });
+          if(path.move){
+            const amount=field(panel,"Crop (%)","number",path.amount);
+            Object.assign(amount,{min:1,max:25,step:1});
+            amount.onchange=()=>{
+              if(amount.value!==""&&amount.checkValidity())change("reframe",{...path,amount:amount.valueAsNumber});
+              else amount.value=path.amount;
+            };
+            const ease=choices(panel,"Pace",[["linear","Constant"],["smooth","Ease in and out"],
+              ["accelerate","Speed up"],["decelerate","Slow down"]],path.ease);
+            ease.onchange=()=>change("reframe",{...path,ease:ease.value});
+          }
+          make("small",panel,"","Crops the picture over the clip’s duration. Extension uses the original source frame.");
+        }
         const track = choices(selection,"Video track",[["video","Main"],["overlay","Overlay"]],c.track);
         track.onchange = () => change("track",track.value);
         if (doc().clips.some(x=>x.track===c.track && x.at<c.at)) {
@@ -1586,7 +1623,13 @@
         const factor=job?(c.framing==="contain"?Math.min:Math.max)(W/w,H/h)*scale:Math.min(1,W*scale/w,H/h);
         ctx.save();
         if(job){ctx.beginPath();ctx.rect(x-W*scale/2,y-H*scale/2,W*scale,H*scale);ctx.clip();}
-        ctx.drawImage(p,x-w*factor/2,y-h*factor/2,w*factor,h*factor);ctx.restore();
+        if(job&&c.reframe) {
+          const [sx,sy,part]=cropWindow(c.reframe,(now-c.at)/Math.max(1,c.duration-1));
+          const vw=Math.min(w,W*scale/factor),vh=Math.min(h,H*scale/factor);
+          ctx.drawImage(p,(w-vw)/2+vw*sx,(h-vh)/2+vh*sy,vw*part,vh*part,
+            x-vw*factor/2,y-vh*factor/2,vw*factor,vh*factor);
+        }else ctx.drawImage(p,x-w*factor/2,y-h*factor/2,w*factor,h*factor);
+        ctx.restore();
       }
       ctx.globalAlpha=1;
     }

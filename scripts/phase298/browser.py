@@ -43,11 +43,11 @@ def run(folder, engine, width, reference):
                                     engine, str(width), project["id"]], cwd=ROOT, check=True)
                     for _ in range(600):
                         exports = [j for j in queue.snapshot()["jobs"] if j["kind"] == "timeline"]
-                        if len(exports)==2 and all(j["state"] in ("completed", "failed") for j in exports):
+                        if len(exports)==3 and all(j["state"] in ("completed", "failed") for j in exports):
                             break
                         time.sleep(.1)
-                    assert len(exports) == 2 and all(j["state"] == "completed" for j in exports), [j.get("error") for j in exports]
-                    selected, export = sorted(exports, key=lambda x:x["output"]["frames"])
+                    assert len(exports) == 3 and all(j["state"] == "completed" for j in exports), [j.get("error") for j in exports]
+                    selected, move, export = sorted(exports, key=lambda x:x["output"]["frames"])
                     import av
                     clip = folder/"selection.mp4"
                     shutil.copyfile(queue.outputs/selected["output"]["filename"], clip)
@@ -64,6 +64,21 @@ def run(folder, engine, width, reference):
                     ids, row = readback(target)
                     assert ids == [n//2 for n in range(480)] and abs(row["cue_s"]-10) < .05, row
                     row["selection"] = dict(seconds=5, frames=len(frames), last=frames[-1], audio=False)
+                    from PIL import Image
+                    import numpy as np
+                    path = folder/"framing.mp4"
+                    shutil.copyfile(queue.outputs/move["output"]["filename"], path)
+                    errors = []
+                    def pixels(im):
+                        return np.asarray(im.convert("RGB").resize((192,108)), dtype=np.float32)
+                    with av.open(str(path)) as clip:
+                        assert clip.streams.video[0].frames == 161
+                        for i, frame in enumerate(clip.decode(video=0)):
+                            if i in (0, 80, 160):
+                                with Image.open(folder/f"canvas-{i}.png") as canvas:
+                                    errors.append(round(float(abs(pixels(canvas)-pixels(frame.to_image())).mean()),3))
+                    assert len(errors)==3 and max(errors)<6, errors
+                    row["framing"] = dict(frames=161, inspected=[0,80,160], canvas_mae_rgb=errors)
                     (folder/"readback.json").write_text(json.dumps(row, indent=2)+"\n")
                     print("Verified queue MP4", row, flush=True)
                 finally:

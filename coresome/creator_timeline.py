@@ -60,6 +60,40 @@ def source_end(item, offset, duration, step, maximum):
     return stop
 
 
+def reframe(raw):
+    """A bounded digital crop, never a request for new scene geometry."""
+    if not isinstance(raw, dict) or set(raw)-{"move", "amount", "ease", "start", "end"}:
+        raise ValueError("Invalid framing path.")
+    start = number(raw.get("start", 0), 0, 1, integer=False)
+    return dict(move=choice(raw.get("move"), ("in", "out", "left", "right", "up", "down")),
+                amount=number(raw.get("amount"), 1, 25), ease=choice(raw.get("ease"), ("linear", "smooth", "accelerate", "decelerate")),
+                start=start, end=number(raw.get("end", 1), start, 1, integer=False))
+
+
+def crop_window(path, progress):
+    """Return left, top and width as fractions of the original bounds."""
+    t = path["start"] + (path["end"]-path["start"])*max(0., min(1., float(progress)))
+    t = {"linear": t, "smooth": t*t*(3-2*t), "accelerate": t*t, "decelerate": t*(2-t)}[path["ease"]]
+    move = path["move"]
+    inset = path["amount"]/100 * {"in": t, "out": 1-t}.get(move, 1)
+    return (inset*{"right": t, "left": 1-t}.get(move, .5),
+            inset*{"down": t, "up": 1-t}.get(move, .5), 1-inset)
+
+
+def move_layer(layer, bounds, clip, progress):
+    from PIL import Image
+    ratio = (min if clip.get("framing") == "contain" else max)(
+        bounds[0]/layer.width, bounds[1]/layer.height)
+    size = tuple(max(1, min(n, round(d*ratio))) for n, d in zip(bounds, layer.size))
+    x, y, portion = crop_window(clip["reframe"], progress)
+    w, h = layer.size
+    view_w, view_h = min(w, bounds[0]/ratio), min(h, bounds[1]/ratio)
+    left = (w-view_w)/2 + view_w*x
+    top = (h-view_h)/2 + view_h*y
+    box = (left, top, min(w, left+view_w*portion), min(h, top+view_h*portion))
+    return layer.resize(size, Image.Resampling.LANCZOS, box=box)
+
+
 def validate(document, resolve, *, source_clock=False):
     if not isinstance(document, dict) or type(document.get("schema")) is not int or document.get("schema") != 1:
         raise ValueError("This timeline needs a compatible editor.")
@@ -136,6 +170,8 @@ def validate(document, resolve, *, source_clock=False):
                         clip["sourceEnd"] = source_end(item, offset, duration, step, output["frames"])
                     if "framing" in item:
                         clip["framing"] = choice(item["framing"], ("contain", "cover"))
+                    if "reframe" in item:
+                        clip["reframe"] = reframe(item["reframe"])
                     clip.update(asset=source["id"], offset=offset, speed=speed,
                                 dissolve=number(item.get("dissolve", 0), 0, min(duration, 3 * fps)))
         result["clips"].append(clip)
@@ -424,7 +460,11 @@ def composite(settings, base, outputs, check, *, engine=None, indices=None):
                         frame, _ = position(clip, source, local, settings["clock"], final=final)
                         layer = readers[uid].frame(frame, check)
                     bounds = tuple(round(v * clip["scale"] / 100) for v in size)
-                    layer = (ImageOps.contain if clip.get("framing") == "contain" else ImageOps.fit)(layer, bounds)
+                    if "reframe" in clip:
+                        progress = 1 if final else local / max(1, clip["duration"]-1)
+                        layer = move_layer(layer, bounds, clip, progress)
+                    else:
+                        layer = (ImageOps.contain if clip.get("framing") == "contain" else ImageOps.fit)(layer, bounds)
                 elif uid in graphics:
                     layer = graphics[uid]
                 elif clip.get("file"):
