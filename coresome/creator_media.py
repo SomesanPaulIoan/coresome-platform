@@ -307,10 +307,128 @@ def _mix_audio(root, tracks, seconds, check):
     return music
 
 
+class CameraReview:
+    """Advisory screen-space motion for the editor's unambiguous direction presets."""
+
+    presets = {
+        "pan left from a fixed position": ("Pan left", 0, 1),
+        "pan right from a fixed position": ("Pan right", 0, -1),
+        "tilt up from a fixed position": ("Tilt up", 1, 1),
+        "tilt down from a fixed position": ("Tilt down", 1, -1),
+        "move closer to the subject on a straight dolly": ("Dolly in", 2, 1),
+        "pull back on a straight dolly": ("Dolly out", 2, -1),
+        "hold a locked tripod shot": ("Tripod", None, 0),
+    }
+
+    @classmethod
+    def for_prompt(cls, prompt, fps):
+        # Only the existing preset prefix has a defined direction. Guessing
+        # physical camera poses from free-form instructions gives false alarms.
+        if not isinstance(prompt, str):
+            return None
+        text = prompt.lower().removeprefix("single unbroken shot. ")
+        for prefix, intent in cls.presets.items():
+            if text.startswith("camera: " + prefix + ","):
+                return cls(intent, fps)
+        return None
+
+    def __init__(self, intent, fps):
+        self.intent = intent
+        self.every = max(1, round(float(fps) / 3))
+        self.frames = self.windows = 0
+        self.anchor = None
+        self.samples = []
+
+    @staticmethod
+    def fit(a, b):
+        """Estimate translation and expansion from textured perimeter patches."""
+        import numpy as np
+        h, w = a.shape
+        # Small local phase correlations. Ignore the centre where the main
+        # subject tends to move independently. No unbounded search or model.
+        points = [(x, y) for y in np.linspace(20, h-20, 5, dtype=int)
+                  for x in np.linspace(20, w-20, 7, dtype=int)
+                  if x in (20, w-20) or y in (20, h-20)]
+        def patches(image):
+            raw = np.stack([image[y-20:y+20, x-20:x+20] for x, y in points])
+            return raw-raw.mean(axis=(1, 2), keepdims=True)
+        left, right = patches(a), patches(b)
+        textured = np.minimum(left.std(axis=(1, 2)), right.std(axis=(1, 2))) >= 5
+        if textured.sum() < 7:
+            return None
+        taper = np.hanning(40)
+        weight = np.outer(taper, taper)
+        cross = np.fft.rfft2(right*weight) * np.fft.rfft2(left*weight).conj()
+        corr = np.fft.irfft2(cross / np.maximum(abs(cross), 1e-6))
+        peak = np.argmax(corr.reshape(len(points), -1), axis=1)
+        batch = np.arange(len(points))
+        y, x = np.divmod(peak, 40)
+        strength = corr[batch, y, x]
+        def offset(k, lo, hi):
+            adjust = .5*(hi-lo)/np.maximum(2*strength-hi-lo, 1e-6)
+            return (k+20)%40-20 + np.clip(adjust, -.5, .5)
+        dx = offset(x, corr[batch, y, x-1], corr[batch, y, (x+1)%40])
+        dy = offset(y, corr[batch, y-1, x], corr[batch, (y+1)%40, x])
+        use = textured & (strength >= .16) & (np.hypot(dx, dy) < 14)
+        # Fit a similarity transform with a rotation nuisance term, then
+        # reject local movement. Require support on both sides of the frame.
+        x, y = np.asarray(points, dtype=float).T
+        x, y = x-w/2, y-h/2
+        ones = np.ones_like(x)
+        zeros = np.zeros_like(x)
+        rows = np.stack([np.column_stack([ones, zeros, x, -y]),
+                         np.column_stack([zeros, ones, y, x])], axis=1)
+        obs = np.column_stack([dx, dy])
+        for iteration in range(3):
+            if (use.sum() < 7 or use.sum() < .5*textured.sum()
+                    or np.ptp(x[use]) < .48*w or np.ptp(y[use]) < .48*h):
+                return None
+            fit = np.linalg.lstsq(rows[use].reshape(-1, 4), obs[use].ravel(), rcond=None)[0]
+            error = np.linalg.norm(rows @ fit-obs, axis=1)
+            if iteration < 2:
+                use &= error < max(.7, min(2.5, 2*np.median(error[use])))
+        if np.median(error[use]) > .8:
+            return None
+        return float(fit[0]/w), float(fit[1]/h), float(fit[2])
+
+    def observe(self, y):
+        due = self.frames % self.every == 0
+        self.frames += 1
+        if not due:
+            return
+        if self.anchor is not None and self.anchor.shape == y.shape:
+            self.windows += 1
+            step = self.fit(self.anchor, y)
+            if step is not None:
+                self.samples.append(step)
+        self.anchor = y
+
+    def result(self):
+        import numpy as np
+        label, axis, sign = self.intent
+        if len(self.samples) < max(3, self.windows*.7):
+            return None
+        steps = np.asarray(self.samples)
+        totals = steps.sum(axis=0)
+        if axis is None:
+            unstable = np.max(abs(steps.cumsum(axis=0))) > .035
+            return "Check the tripod shot. The background appears to move." if unstable else None
+        signed = sign*totals[axis]
+        if signed < -.015:
+            return f"Review {label.lower()}. The visible motion may run in the opposite direction."
+        drift = max(abs(totals[i]) for i in (0, 1) if i != axis)
+        if drift > max(.05, 1.4*abs(signed)):
+            return f"Review {label.lower()}. The framing drifts more than it moves in the requested direction."
+        if abs(signed) < .01:
+            return f"Review {label.lower()}. Very little motion was detected in that direction."
+        return None
+
+
 class ShotReview:
     """Advisory on a single generated shot, never on cuts between shots or user imports."""
 
-    def __init__(self):
+    def __init__(self, camera=None):
+        self.camera = camera
         self.previous = None
         self.frames = self.flat = self.still = self.longest = 0
         self.change = self.peak = 0.0
@@ -334,6 +452,8 @@ class ShotReview:
         # Motion over fine detail may also trigger this advisory.
         w, h = (320, 180) if frame.width >= frame.height else (180, 320)
         y = frame.reformat(width=w, height=h, format="gray").to_ndarray().astype(np.float32)
+        if self.camera:
+            self.camera.observe(y)
         if self.detail is not None and self.detail.shape == y.shape:
             delta = y - self.detail
             if self.delta is not None:
@@ -359,6 +479,8 @@ class ShotReview:
             messages.append("Check for an abrupt change within the shot.")
         if self.unstable >= max(4, fps / 3):
             messages.append(f"Check for flicker or unstable detail near {float(self.first/fps):.2f} s.")
+        if self.camera and (message := self.camera.result()):
+            messages.append(message)
         return messages
 
 
@@ -387,7 +509,7 @@ class Filmstrip:
 
 
 def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=None, edit=None, audio_root=None,
-               trim_boundaries=False, composition=None, operation=None, progress=None, filmstrip=None):
+               trim_boundaries=False, composition=None, operation=None, progress=None, filmstrip=None, camera_prompt=None):
     """Encode and validate the full export and save the selected native frames."""
     import av
 
@@ -580,7 +702,7 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
             raise ValueError("The MP4 format could not be verified.")
         if stream.duration is None or stream.duration * stream.time_base != Fraction(count, fps):
             raise ValueError("The MP4 duration does not match its frame count.")
-        review = ShotReview() if opening and continuity else None
+        review = ShotReview(CameraReview.for_prompt(camera_prompt, fps)) if opening and continuity else None
         strip = Filmstrip(count, fps, size) if filmstrip and count else None
         decoded = 0
         for frame in verified.decode(video=0):

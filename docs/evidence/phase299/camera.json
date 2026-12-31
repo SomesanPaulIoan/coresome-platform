@@ -1,0 +1,513 @@
+{
+  "controls": {
+    "down": {
+      "width": 1920,
+      "height": 1080,
+      "frames": 120,
+      "fps": 24,
+      "duration_seconds": 5.0,
+      "bytes": 3544128,
+      "encode_seconds": 15.568,
+      "codec": "h264",
+      "assessment": {
+        "sha256": "6d460fe4c83c048b3a01b584f28025f7d4c10cc729180114a28399b36eaf78fb",
+        "intent": "Tilt down",
+        "interval": [
+          0,
+          120
+        ],
+        "samples": 14,
+        "windows": 14,
+        "warning": null,
+        "review": [],
+        "measured_percent": [
+          -0.003,
+          -11.072,
+          -0.002
+        ],
+        "review_seconds": 1.3822
+      },
+      "framing": {
+        "reframe": {
+          "move": "down",
+          "amount": 10,
+          "ease": "smooth",
+          "start": 0,
+          "end": 1
+        }
+      },
+      "passed": true,
+      "source": "a29b01f3b1c3629debed008b9986b986d8dfc41d6047d210110e49b0bf3312d2"
+    },
+    "fixed": {
+      "width": 1920,
+      "height": 1080,
+      "frames": 120,
+      "fps": 24,
+      "duration_seconds": 5.0,
+      "bytes": 3738762,
+      "encode_seconds": 11.118,
+      "codec": "h264",
+      "assessment": {
+        "sha256": "c0d09fcce7101c5ae18a5671299b7c023b39ee5e188ab51794d3f8eac4914ca1",
+        "intent": "Tripod",
+        "interval": [
+          0,
+          120
+        ],
+        "samples": 14,
+        "windows": 14,
+        "warning": null,
+        "review": [
+          "Check for very little movement or a frozen frame."
+        ],
+        "measured_percent": [
+          -0.001,
+          -0.004,
+          -0.002
+        ],
+        "review_seconds": 1.2982
+      },
+      "framing": {},
+      "passed": true,
+      "source": "a29b01f3b1c3629debed008b9986b986d8dfc41d6047d210110e49b0bf3312d2"
+    },
+    "in": {
+      "width": 1920,
+      "height": 1080,
+      "frames": 120,
+      "fps": 24,
+      "duration_seconds": 5.0,
+      "bytes": 4059279,
+      "encode_seconds": 16.056,
+      "codec": "h264",
+      "assessment": {
+        "sha256": "1f65a3011297765f5fd4abe332357274b6469583677cbd77b939f1a96b5d7c29",
+        "intent": "Dolly in",
+        "interval": [
+          0,
+          120
+        ],
+        "samples": 14,
+        "windows": 14,
+        "warning": null,
+        "review": [],
+        "measured_percent": [
+          0.02,
+          -0.059,
+          10.007
+        ],
+        "review_seconds": 1.2976
+      },
+      "framing": {
+        "reframe": {
+          "move": "in",
+          "amount": 10,
+          "ease": "smooth",
+          "start": 0,
+          "end": 1
+        }
+      },
+      "passed": true,
+      "source": "a29b01f3b1c3629debed008b9986b986d8dfc41d6047d210110e49b0bf3312d2"
+    },
+    "left": {
+      "width": 1920,
+      "height": 1080,
+      "frames": 120,
+      "fps": 24,
+      "duration_seconds": 5.0,
+      "bytes": 3676099,
+      "encode_seconds": 15.826,
+      "codec": "h264",
+      "assessment": {
+        "sha256": "6c0af5cce259f7f5198346ede4c2922242556a7f8d5ba235a461f6072191be0c",
+        "intent": "Pan left",
+        "interval": [
+          0,
+          120
+        ],
+        "samples": 14,
+        "windows": 14,
+        "warning": null,
+        "review": [],
+        "measured_percent": [
+          10.799,
+          -0.01,
+          -0.056
+        ],
+        "review_seconds": 1.2717
+      },
+      "framing": {
+        "reframe": {
+          "move": "left",
+          "amount": 10,
+          "ease": "smooth",
+          "start": 0,
+          "end": 1
+        }
+      },
+      "passed": true,
+      "source": "a29b01f3b1c3629debed008b9986b986d8dfc41d6047d210110e49b0bf3312d2"
+    },
+    "out": {
+      "width": 1920,
+      "height": 1080,
+      "frames": 120,
+      "fps": 24,
+      "duration_seconds": 5.0,
+      "bytes": 4080047,
+      "encode_seconds": 15.941,
+      "codec": "h264",
+      "assessment": {
+        "sha256": "788154219d68e2595595f2420f7744384acbb77c012b36a9f5487f09b5cbcb87",
+        "intent": "Dolly out",
+        "interval": [
+          0,
+          120
+        ],
+        "samples": 14,
+        "windows": 14,
+        "warning": null,
+        "review": [],
+        "measured_percent": [
+          -0.011,
+          -0.014,
+          -10.012
+        ],
+        "review_seconds": 1.2603
+      },
+      "framing": {
+        "reframe": {
+          "move": "out",
+          "amount": 10,
+          "ease": "smooth",
+          "start": 0,
+          "end": 1
+        }
+      },
+      "passed": true,
+      "source": "a29b01f3b1c3629debed008b9986b986d8dfc41d6047d210110e49b0bf3312d2"
+    },
+    "right": {
+      "width": 1920,
+      "height": 1080,
+      "frames": 120,
+      "fps": 24,
+      "duration_seconds": 5.0,
+      "bytes": 3715914,
+      "encode_seconds": 15.673,
+      "codec": "h264",
+      "assessment": {
+        "sha256": "8eace0e005e6179b4eef56b88d275b7761dd6e679dfc093b3f3a1542933435f2",
+        "intent": "Pan right",
+        "interval": [
+          0,
+          120
+        ],
+        "samples": 14,
+        "windows": 14,
+        "warning": null,
+        "review": [],
+        "measured_percent": [
+          -10.808,
+          -0.016,
+          0.035
+        ],
+        "review_seconds": 1.2377
+      },
+      "framing": {
+        "reframe": {
+          "move": "right",
+          "amount": 10,
+          "ease": "smooth",
+          "start": 0,
+          "end": 1
+        }
+      },
+      "passed": true,
+      "source": "a29b01f3b1c3629debed008b9986b986d8dfc41d6047d210110e49b0bf3312d2"
+    },
+    "up": {
+      "width": 1920,
+      "height": 1080,
+      "frames": 120,
+      "fps": 24,
+      "duration_seconds": 5.0,
+      "bytes": 3522047,
+      "encode_seconds": 15.13,
+      "codec": "h264",
+      "assessment": {
+        "sha256": "0301389fb7fb41993ec54d56556045afcd288ba1766149152ab0c1b0380e6ca4",
+        "intent": "Tilt up",
+        "interval": [
+          0,
+          120
+        ],
+        "samples": 14,
+        "windows": 14,
+        "warning": null,
+        "review": [],
+        "measured_percent": [
+          -0.001,
+          11.036,
+          -0.027
+        ],
+        "review_seconds": 1.268
+      },
+      "framing": {
+        "reframe": {
+          "move": "up",
+          "amount": 10,
+          "ease": "smooth",
+          "start": 0,
+          "end": 1
+        }
+      },
+      "passed": true,
+      "source": "a29b01f3b1c3629debed008b9986b986d8dfc41d6047d210110e49b0bf3312d2"
+    }
+  },
+  "originals": {
+    "rig2-first/terrace": {
+      "sha256": "8b1a96f6d502c57f5c9e00aba1e12902482c1b07f763613d32bc0d26dccf78d0",
+      "intent": "Dolly in",
+      "interval": [
+        0,
+        120
+      ],
+      "samples": 14,
+      "windows": 14,
+      "warning": "Review dolly in. The framing drifts more than it moves in the requested direction.",
+      "review": [
+        "Review dolly in. The framing drifts more than it moves in the requested direction."
+      ],
+      "measured_percent": [
+        -0.355,
+        13.929,
+        8.918
+      ],
+      "review_seconds": 1.2898
+    },
+    "rig2-first/linen": {
+      "sha256": "f42a8e1eaa0d155e7bc9aa930ba9731610b86a92ad8ea6d5e9f15d80c25bce9b",
+      "intent": "Tripod",
+      "interval": [
+        0,
+        120
+      ],
+      "samples": 14,
+      "windows": 14,
+      "warning": null,
+      "review": [
+        "Check for very little movement or a frozen frame."
+      ],
+      "measured_percent": [
+        -0.057,
+        0.051,
+        -0.199
+      ],
+      "review_seconds": 1.2806
+    },
+    "rig2-extend/pool": {
+      "sha256": "c9c08ab71ce90d0ebea48b42f2fc0e9737e30877dbb2f90d361e9b92dea43f98",
+      "intent": "Tilt down",
+      "interval": [
+        0,
+        120
+      ],
+      "samples": 14,
+      "windows": 14,
+      "warning": null,
+      "review": [],
+      "measured_percent": [
+        0.114,
+        -13.356,
+        0.038
+      ],
+      "review_seconds": 1.2897
+    },
+    "rig2-long/blue": {
+      "sha256": "a29b01f3b1c3629debed008b9986b986d8dfc41d6047d210110e49b0bf3312d2",
+      "intent": "Tripod",
+      "interval": [
+        0,
+        240
+      ],
+      "samples": 29,
+      "windows": 29,
+      "warning": null,
+      "review": [
+        "Check for very little movement or a frozen frame."
+      ],
+      "measured_percent": [
+        0.001,
+        -0.005,
+        0.001
+      ],
+      "review_seconds": 2.8433
+    },
+    "rig2-long/headland": {
+      "sha256": "f0202eb6b9c066729bf50ddbd526bce8bc925d267fb7062e25b42768de00c929",
+      "intent": "Dolly in",
+      "interval": [
+        0,
+        240
+      ],
+      "samples": 29,
+      "windows": 29,
+      "warning": "Review dolly in. Very little motion was detected in that direction.",
+      "review": [
+        "Check for very little movement or a frozen frame.",
+        "Review dolly in. Very little motion was detected in that direction."
+      ],
+      "measured_percent": [
+        0.564,
+        0.009,
+        -0.566
+      ],
+      "review_seconds": 2.8244
+    },
+    "rig2-first/glass": {
+      "sha256": "a2f99668e84689ccb92792689bde6a21cc98658dc029026c2527c35517baff1a",
+      "intent": "Pan right",
+      "interval": [
+        0,
+        120
+      ],
+      "samples": 10,
+      "windows": 14,
+      "warning": "Review pan right. Very little motion was detected in that direction.",
+      "review": [
+        "Check for very little movement or a frozen frame.",
+        "Review pan right. Very little motion was detected in that direction."
+      ],
+      "measured_percent": [
+        -0.073,
+        -4.118,
+        -1.747
+      ],
+      "review_seconds": 1.2775
+    },
+    "rig4-first/terrace": {
+      "sha256": "6a9ab907f401517a7162306475cb27e221d3615ae3bf3b4b3e48dbfef8b37fb7",
+      "intent": "Dolly in",
+      "interval": [
+        0,
+        120
+      ],
+      "samples": 14,
+      "windows": 14,
+      "warning": "Review dolly in. The framing drifts more than it moves in the requested direction.",
+      "review": [
+        "Review dolly in. The framing drifts more than it moves in the requested direction."
+      ],
+      "measured_percent": [
+        -0.378,
+        13.999,
+        8.937
+      ],
+      "review_seconds": 1.3936
+    },
+    "rig4-first/linen": {
+      "sha256": "74aacc402b4c306d5baa7e31346e3edbe7e5408e76ded03ad5ea97882b2621f0",
+      "intent": "Tripod",
+      "interval": [
+        0,
+        120
+      ],
+      "samples": 14,
+      "windows": 14,
+      "warning": null,
+      "review": [
+        "Check for very little movement or a frozen frame."
+      ],
+      "measured_percent": [
+        -0.057,
+        0.116,
+        -0.192
+      ],
+      "review_seconds": 1.2762
+    },
+    "rig4-extend/pool": {
+      "sha256": "f7dc5a051366cc1b6b0e18b08fc47007ee6196dd60345143cf90a7e2273075e8",
+      "intent": "Tilt down",
+      "interval": [
+        0,
+        120
+      ],
+      "samples": 14,
+      "windows": 14,
+      "warning": null,
+      "review": [],
+      "measured_percent": [
+        0.1,
+        -13.313,
+        -0.051
+      ],
+      "review_seconds": 1.2791
+    },
+    "rig4-long/blue": {
+      "sha256": "6efc3344b0f5d99443cd209377b90bbdd3bf03595a80c1d4a6ee81885d64b833",
+      "intent": "Tripod",
+      "interval": [
+        0,
+        240
+      ],
+      "samples": 29,
+      "windows": 29,
+      "warning": null,
+      "review": [
+        "Check for very little movement or a frozen frame."
+      ],
+      "measured_percent": [
+        0.001,
+        -0.01,
+        -0.006
+      ],
+      "review_seconds": 2.7571
+    },
+    "rig4-long/headland": {
+      "sha256": "74cd48a742510d15075e740e9f41e03b72f62551d97e84e4019015e3fdb68ff6",
+      "intent": "Dolly in",
+      "interval": [
+        0,
+        240
+      ],
+      "samples": 29,
+      "windows": 29,
+      "warning": "Review dolly in. Very little motion was detected in that direction.",
+      "review": [
+        "Check for very little movement or a frozen frame.",
+        "Review dolly in. Very little motion was detected in that direction."
+      ],
+      "measured_percent": [
+        0.658,
+        -0.099,
+        -0.763
+      ],
+      "review_seconds": 2.8364
+    },
+    "rig4-first/glass": {
+      "sha256": "e664b42a6cb665115ae88ced2de1e3d40d7f31a6394d4b0abab7d45b38d055c8",
+      "intent": "Pan right",
+      "interval": [
+        0,
+        120
+      ],
+      "samples": 10,
+      "windows": 14,
+      "warning": "Review pan right. Very little motion was detected in that direction.",
+      "review": [
+        "Check for very little movement or a frozen frame.",
+        "Review pan right. Very little motion was detected in that direction."
+      ],
+      "measured_percent": [
+        -0.057,
+        -4.035,
+        -1.216
+      ],
+      "review_seconds": 1.264
+    }
+  }
+}

@@ -2008,6 +2008,7 @@ class CreatorQueue:
                 output = media.encode_mp4(sources, scratch, (settings["output_width"], settings["output_height"]),
                                           settings["fps"], lambda: self._check(job_id, space=True), continuity=continuity,
                                           opening=opening, filmstrip=stage / "filmstrip.png" if opening else None,
+                                          camera_prompt=settings.get("prompt") if opening else None,
                                           edit=edit, audio_root=self.base,
                                           trim_boundaries=settings.get("extension_sequence", False) and not edit)
             duplicate = False
