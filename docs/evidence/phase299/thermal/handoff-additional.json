@@ -1,0 +1,33 @@
+{
+  "changes": [
+    {
+      "alias": "95cc03f1ddc913c9",
+      "idle_w": 190,
+      "unchanged_workload_profiles": 5,
+      "miner_count": 5,
+      "applied": true,
+      "prior_requested": 270.0,
+      "prior_core": 63.0,
+      "prior_margin": 8.0
+    },
+    {
+      "alias": "74d03a90e62a3ae9",
+      "idle_w": 190,
+      "unchanged_workload_profiles": 5,
+      "miner_count": 5,
+      "applied": true,
+      "prior_requested": 240.0,
+      "prior_core": 69.0,
+      "prior_margin": 8.0
+    }
+  ],
+  "verified": {
+    "unchanged_miners": 5,
+    "unchanged_limits": 5,
+    "single_cuda_miners": 5,
+    "guard": "success",
+    "release": "0.4.75-trend-rig2",
+    "errors_in_final_10_minutes": 0
+  },
+  "next_handoff": "unobserved"
+}

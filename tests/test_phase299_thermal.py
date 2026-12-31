@@ -152,3 +152,21 @@ class LowMarginHandoff(unittest.TestCase):
             for raw,key in ((base,"other"),(updated,uid),(b'{"host_id":"another"}',uid)):
                 with self.assertRaises(ValueError):
                     handoff.config_delta(raw,key)
+
+    def test_return_profiles_are_identity_scoped_and_undo_preserves_other_overrides(self):
+        import hashlib
+        import json
+        from unittest.mock import patch
+        from scripts.phase299 import handoff
+        keys=("original","return-1","return-2")
+        self.assertEqual(len({handoff.identity(k)[0] for k in keys}),3)
+        self.assertEqual([handoff.identity(k)[1] for k in keys],["82:00.0","c1:00.0","01:00.0"])
+        identity={k:(hashlib.sha256(k.encode()).hexdigest()[:16],"unused") for k in keys}
+        raw=b'{"host_id":"rig2"}'
+        with patch.object(handoff,"identity",identity.__getitem__):
+            for key in keys:
+                raw=handoff.config_delta(raw,key,profile=key)
+            with self.assertRaises(ValueError):
+                handoff.config_delta(raw,"return-1",profile="return-2",undo=True)
+            out=json.loads(handoff.config_delta(raw,"return-2",profile="return-2",undo=True))
+            self.assertEqual(out[handoff.FIELD],{"original":190,"return-1":190})
