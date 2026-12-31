@@ -249,6 +249,55 @@ class ImageWorkspaceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.store.validate_request(dict(self.request,**changes))
 
+    def test_video_references_from_signed_assets_and_retry(self):
+        from coresome import creator_portability as transfer
+        from coresome.creator_queue import CreatorQueue
+        from PIL import Image
+        from unittest.mock import patch
+        second = dict(self.store.save_image(Image.new("RGB",(70,50),"gold")),name="second")
+        self.doc["assets"].append(second)
+        saved = self.store.save(self.doc)
+        body = dict(id=saved["id"],version=saved["version"])
+        digest = self.store.archive(body,"prepare")["digest"]
+        secret = os.urandom(32)
+        receipt = dict(digest=digest,seal=project_receipt(secret,"owner",digest))
+        name = self.store.archive({**body,**receipt},"export")["filename"]
+        other = self.base.parent/"private-video"
+        other.mkdir()
+        q = CreatorQueue(other/"ComfyUI",None,None,start=False)
+        self.addCleanup(q.close)
+        folder = q.base/"input"
+        source = folder/name
+        shutil.copyfile(self.base/"output"/name,source)
+        def copy(inspect=False,**updates):
+            payload = dict(receipt,file=name,kind="image-v1",images=[1,0],confirm=True)
+            return transfer.image_references(q,dict(payload,**updates),studio.archive_index,inspect=inspect)
+        self.assertEqual([x["name"] for x in copy(True)["images"]],["original","second"])
+        for update in (dict(file="../"+name),dict(confirm=False),dict(images=[True]),dict(images=[0,0]),
+                       dict(images=[-1]),dict(images=[2]),dict(seal=project_receipt(secret,"other",digest))):
+            with self.assertRaises(ValueError):
+                copy(**update)
+        with patch.object(q,"_workspace_space",side_effect=ValueError("quota")),self.assertRaises(ValueError):
+            copy()
+        self.assertFalse(list(folder.glob("*.png")))
+        original = folder/("ImageStudio-"+self.asset["src"]+".png")
+        original.write_bytes(b"existing file")
+        with self.assertRaises(ValueError):
+            copy()
+        self.assertEqual(list(folder.glob("*.png")),[original])
+        self.assertEqual(original.read_bytes(),b"existing file")
+        original.unlink()
+        first = copy()
+        self.assertEqual(first,copy())
+        self.assertEqual(len(first["files"]),2)
+        for path,asset in zip(first["files"],(second,self.asset)):
+            self.assertEqual((folder/path).read_bytes(),(self.store.root/(asset["src"]+".png")).read_bytes())
+        raw = source.read_bytes()
+        source.write_bytes(raw[:-1]+bytes([raw[-1]^1]))
+        for inspect in (True,False):
+            with self.assertRaisesRegex(ValueError,"media changed"):
+                copy(inspect=inspect)
+
     def test_archive_roundtrip_account_binding_tamper_and_retry(self):
         body = dict(id=self.doc["id"],version=1)
         digest = self.store.archive(body,"prepare")["digest"]

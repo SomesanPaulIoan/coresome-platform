@@ -2598,6 +2598,9 @@
       setMode("studio");
       editor = window.mountCreatorEditor({
         base, caps, shell, post, get, media, node, button, label, option, action, announce, changed,
+        importReference: name=>request(prefix+"references/import",{
+          method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({folder:"input",name})
+        }),
         project: () => project, save: saveProject, load: loadProject, poll, preview, inspect,
         referencePicker, uploadFile, fileDownloadUrl, fileRequest, roots, openFiles,
         isDirty: () => dirty || Boolean(saving),

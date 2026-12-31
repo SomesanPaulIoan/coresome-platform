@@ -721,6 +721,7 @@ def _creator_controls(model):
     controls["models"] = creator_capabilities.model_registry(model, models, ready, device=device)
     if _application_config().get("creator_portability") is True:
         controls["project_portability"] = True
+        controls["image_reference_transfer"] = True
     return controls
 
 
@@ -2383,6 +2384,17 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 if route in ("portable/prepare", "portable/export"):
                     result = creator_portability.export(queue, body, prepare=route == "portable/prepare")
+                elif route in ("portable/inspect", "portable/import") and body.get("kind") == "image-v1":
+                    if __package__:
+                        from .image_studio import archive_index
+                    else:
+                        sys.path.insert(0, str(Path(__file__).resolve().parent))
+                        try:
+                            from image_studio import archive_index
+                        finally:
+                            sys.path.pop(0)
+                    result = creator_portability.image_references(queue, body, archive_index,
+                                                                  inspect=route == "portable/inspect")
                 elif route in ("portable/inspect", "portable/import"):
                     result = creator_portability.restore(queue, body, inspect=route == "portable/inspect")
                 else:

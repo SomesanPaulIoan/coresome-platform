@@ -174,6 +174,29 @@ def validate_project(doc):
     return refs
 
 
+def archive_index(stream, body):
+    """Read the account-sealed index. The caller must verify payload hashes before use."""
+    expected, seal = portable._envelope(body)
+    header = stream.read(portable.HEADER.size)
+    require(len(header) == portable.HEADER.size)
+    magic, digest, signature, length = portable.HEADER.unpack(header)
+    require(magic == MAGIC and digest == expected.encode() and hmac.compare_digest(signature, seal.encode())
+            and length <= portable.MANIFEST_LIMIT, "Check the account and project signature.")
+    manifest = stream.read(length)
+    require(hashlib.sha256(manifest).hexdigest() == expected)
+    content = parse(manifest)
+    require(isinstance(content, dict) and set(content) == {"kind", "project", "files"} and content["kind"] == "image-v1")
+    refs = sorted(validate_project(content["project"]))
+    files = content["files"]
+    require(isinstance(files, list) and all(isinstance(item, list) and len(item)==2 for item in files)
+            and [item[0] for item in files] == refs)
+    masters={a["src"]: (a["width"],a["height"]) for a in content["project"]["assets"]
+             if max(a["width"],a["height"])>4096}
+    size = sum(scalar(n, 1, MAX_MASTER if digest in masters else MAX_ASSET, integer=True) for digest,n in files)
+    require(size <= portable.LIMIT and stream.tell()+size == os.fstat(stream.fileno()).st_size)
+    return content["project"], files, masters, size
+
+
 def decode(raw, *, master=False):
     require(0 < len(raw) <= (MAX_MASTER if master else MAX_ASSET))
     from PIL import Image
@@ -1472,24 +1495,7 @@ class Store:
             return {k: current[k] for k in ("id", "version", "saved")}
 
     def _inspect(self, stream, body, restore):
-        expected, seal = portable._envelope(body)
-        header = stream.read(portable.HEADER.size)
-        require(len(header) == portable.HEADER.size)
-        magic, digest, signature, length = portable.HEADER.unpack(header)
-        require(magic == MAGIC and digest == expected.encode() and hmac.compare_digest(signature, seal.encode())
-                and length <= portable.MANIFEST_LIMIT, "Check the account and project signature.")
-        manifest = stream.read(length)
-        require(hashlib.sha256(manifest).hexdigest() == expected)
-        content = parse(manifest)
-        require(isinstance(content, dict) and set(content) == {"kind", "project", "files"} and content["kind"] == "image-v1")
-        refs = sorted(validate_project(content["project"]))
-        files = content["files"]
-        require(isinstance(files, list) and all(isinstance(item, list) and len(item)==2 for item in files)
-                and [item[0] for item in files] == refs)
-        masters={a["src"]: (a["width"],a["height"]) for a in content["project"]["assets"]
-                 if max(a["width"],a["height"])>4096}
-        size = sum(scalar(n, 1, MAX_MASTER if digest in masters else MAX_ASSET, integer=True) for digest,n in files)
-        require(size <= portable.LIMIT and stream.tell()+size == os.fstat(stream.fileno()).st_size)
+        project, files, masters, size = archive_index(stream, body)
         if restore:
             require(shutil.disk_usage(self.root).free > size+2**26, "Free space before importing.")
         for digest, n in files:
@@ -1500,7 +1506,7 @@ class Store:
                 require(image.size==masters[digest], "Invalid master dimensions.")
             if restore:
                 self.store_png(digest, raw, image)
-        return content["project"]
+        return project
 
     def bundle(self, body):
         import zipfile

@@ -223,6 +223,60 @@ def _envelope(body):
     return fields
 
 
+def image_references(q, body, read_index, *, inspect):
+    """Extract selected signed PNGs into this rental only, with no scheduler or source workspace access."""
+    name = body.get("file")
+    if not isinstance(name, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9. _-]{0,169}\.csproject", name):
+        raise ValueError("Choose an Image Studio project in Inputs.")
+    with media.open_owned(q.base, "input", name) as stream:
+        project, files, _, total = read_index(stream, body)
+        positions = {}
+        for digest, size in files:
+            positions[digest] = stream.tell(), size
+            if _copy(stream, size) != digest:
+                raise ValueError("Project media changed. Upload the original file.")
+        if stream.read(1):
+            raise ValueError("Unexpected project data.")
+        images = project["assets"]
+        allowed = {i for i, a in enumerate(images) if positions[a["src"]][1] <= media.MAX_REFERENCE_BYTES
+                   and max(a["width"],a["height"]) <= media.MAX_IMAGE_EDGE}
+        if inspect:
+            return dict(title=project["title"], bytes=total, skipped=len(images)-len(allowed),
+                        images=[dict(index=i, name=images[i]["name"], width=images[i]["width"],
+                                     height=images[i]["height"]) for i in sorted(allowed)])
+        picks = body.get("images")
+        if (body.get("confirm") is not True or not isinstance(picks, list) or not 1 <= len(picks) <= 8 or
+                any(type(i) is not int or i not in allowed for i in picks) or len(set(picks)) != len(picks)):
+            raise ValueError("Choose up to eight eligible Image Studio assets.")
+        selected = {images[i]["src"]:images[i] for i in picks}
+        names = []
+        with q.lock, _directory(q.base, "input") as directory, contextlib.ExitStack() as rollback:
+            q._workspace_space(sum(positions[d][1] for d in selected), include_queue=True)
+            for digest, asset in selected.items():
+                offset, size = positions[digest]
+                stream.seek(offset)
+                raw = stream.read(size)
+                if len(raw) != size or hashlib.sha256(raw).hexdigest() != digest:
+                    raise ValueError("The selected image changed. Check the original file.")
+                import io
+                from PIL import Image
+                with Image.open(io.BytesIO(raw), formats=["PNG"]) as image:
+                    if image.size != (asset["width"],asset["height"]) or image.n_frames != 1:
+                        raise ValueError("Check the original image size.")
+                    image.load()
+                target = "ImageStudio-"+digest+".png"
+                try:
+                    with media.open_owned(q.base, "input", target) as old:
+                        if os.fstat(old.fileno()).st_size != size or _copy(old,size) != digest:
+                            raise ValueError("A different file uses this name. Rename it in Inputs first.")
+                except FileNotFoundError:
+                    with _create(directory, target, rollback) as file:
+                        file.write(raw)
+                names.append(target)
+            rollback.pop_all()
+        return dict(files=names)
+
+
 def export(q, body, *, prepare=False):
     with q.lock:
         raw, files, assets, size = _records(q, body)

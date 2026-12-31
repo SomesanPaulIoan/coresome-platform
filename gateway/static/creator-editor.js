@@ -57,7 +57,7 @@
     }
     fitFades(c);
   }
-  function mount({ base, caps, shell, post, get, media, node, button, label, option, action, announce,
+  function mount({ base, caps, shell, post, get, media, node, button, label, option, action, announce, importReference,
     project, save, load, changed, poll, preview, inspect, referencePicker, uploadFile, fileDownloadUrl, fileRequest, roots, isDirty }) {
     const models = caps.models.filter(m => m.cache_ready);
     const assets = new Map(), audioTakes = new Map(), peaks = new Map(), pendingInserts = new Map(), undo = [], redo = [];
@@ -1709,6 +1709,71 @@
       if(e.dataTransfer.files.length!==1)return announce("Drop one file at a time.",true);
       ingest(e.dataTransfer.files[0]);
     };
+    if(caps.project_portability&&caps.image_reference_transfer){
+      const panel=make("details",library,"cut-camera cut-image-transfer");
+      make("summary",panel,"","From Image Studio");
+      make("small",panel,"","Choose an editable .csproject exported on this account. The archive stays in Inputs. Select original images to use as references.");
+      const source=field(panel,"Image Studio project","file","");
+      source.accept=".csproject";
+      const status=make("small",panel,"");
+      status.setAttribute("role","status");
+      const options=make("div",panel,"cut-export-picks");
+      const submit=command(panel,"Import images",()=>run(submit,async()=>{
+        const images=checked();
+        if(!pending||!images.length||images.length>8)throw new Error("Choose one to eight images.");
+        const job=pending;
+        source.disabled=true;
+        try {
+          status.textContent="Verifying the selected originals…";
+          const result=await post("portable/import",{...job,images,confirm:true});
+          pending=null;
+          options.hidden=submit.hidden=true;
+          status.textContent=result.files.length+" imported. Choose Use as reference to start a shot.";
+          search.value=currentSearch="";
+          kind.value=filter="image";
+          await refreshMedia();
+        } finally {source.disabled=false;}
+      }));
+      let pending;
+      const checked=()=>Array.from(options.querySelectorAll("input:checked"),input=>Number(input.value));
+      options.hidden=submit.hidden=true;
+      options.onchange=()=>{
+        const n=checked().length;
+        submit.disabled=!n||n>8;
+        submit.textContent=n>8?"Choose up to eight images":n?"Import selected ("+n+")":"Import images";
+      };
+      source.onchange=()=>{
+        const file=source.files[0];
+        if(!file)return;
+        source.value="";
+        pending=null;
+        options.replaceChildren();options.hidden=submit.hidden=true;
+        run(source,async()=>{
+          status.textContent="Checking file…";
+          const head=new TextDecoder().decode(await file.slice(0,72).arrayBuffer());
+          if(!/^CORESI01[a-f0-9]{64}$/.test(head)||file.size>513*1024**2||!file.name.endsWith(".csproject")){
+            status.textContent="Choose an Image Studio project with up to 512 MiB of media.";
+            return;
+          }
+          try{
+            const uploaded=await uploadFile(file,({uploaded,total})=>{status.textContent="Uploading · "+Math.round(uploaded*100/total)+"%";});
+            status.textContent="Checking ownership and images…";
+            const request={kind:"image-v1",file:uploaded.entry.name,digest:head.slice(8)};
+            const result=await post("portable/inspect",request);
+            status.textContent=result.title+" · "+result.images.length+" eligible"+
+              (result.skipped?" · "+result.skipped+" exceed 16 MiB or 4096 px per side.":"");
+            if(!result.images.length)return;
+            pending=request;
+            for(const image of result.images){
+              const label=(image.name||"Image "+(image.index+1))+" · "+image.width+" × "+image.height;
+              const input=field(options,label,"checkbox",image.index);
+              input.checked=result.images.length===1;
+            }
+            options.hidden=submit.hidden=false;options.onchange();
+          }catch(error){status.textContent=error.message;throw error;}
+        });
+      };
+    }
     const search=field(library,"Search media","search");
     const kind=choices(library,"Filter",[["","All media"],["video","Clips"],["export","Exports"],["image","Images"],["audio","Audio"],["input","Source files"]]);
     const grid=make("div",library,"cut-grid cut-bin");
@@ -1830,7 +1895,8 @@
         if(!audio&&!video&&!/\.(jpe?g|png|webp)$/i.test(file.name))continue;
         if(!filter&&!currentSearch&&(imported.has(file.name)||stems.has(file.name)))continue;
         const job=audio&&audioTakes.get(file.name);
-        const title=stems.has(file.name)?"Audio · "+stems.get(file.name):takeLabel(job,true)||file.name;
+        const title=stems.has(file.name)?"Audio · "+stems.get(file.name):takeLabel(job,true)||
+          file.name.replace(/^ImageStudio-([0-9a-f]{6})[0-9a-f]{58}\.png$/,"Image Studio · $1");
         const box=card(title,audio?"audio":video?"video":"image",video?"":inputUrl(file.name),fileDownloadUrl(file.path,false),file.name);
         if(!box)continue;
         if(audio) {
@@ -1855,7 +1921,7 @@
         else {
           command(box,"Add logo",()=>insert({id:uid(),file:file.name,at:tick,duration:fps()*3,scale:20,x:80,y:18,track:"overlay"}));
           if(models.some(m=>m.image_conditioning))command(box,"Use as reference",e=>run(e.currentTarget,async()=>{
-            reference(await post("references/import",{folder:"input",name:file.name}));
+            reference(await importReference(file.name));
           }));
         }
       }
