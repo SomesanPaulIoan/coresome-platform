@@ -101,7 +101,7 @@ def title(name):
     return np.asarray(plate)
 
 
-def compose(root, name, cuts, total):
+def compose(root, name, cuts, total, curves=None):
     text = title(name)
     shade = np.array((3,12,22) if name!="ember" else (20,9,6),np.uint8)
     lut = np.empty((1,256,3), np.uint8)
@@ -122,6 +122,10 @@ def compose(root, name, cuts, total):
                     break
                 assert frame.pts*frame.time_base*24 == i and [frame.width,frame.height]==cut["raster"][:2]
                 rgb = frame.to_ndarray(format="rgb24")
+                if curves and n in curves:
+                    y,goal,gain = curves[n]
+                    adjust = np.clip(np.rint(goal+(np.arange(256)-y)*gain),0,255).astype("uint8")
+                    rgb = cv2.LUT(rgb,adjust)
                 h,w = rgb.shape[:2]
                 if w*9 < h*16:
                     y = (h-round(w*9/16))//2
@@ -143,7 +147,7 @@ def compose(root, name, cuts, total):
         raise ValueError("Incomplete film")
 
 
-def render(root, name, programme, *, output=None, automatic=None):
+def render(root, name, programme, *, output=None, automatic=None, coast=None):
     cv2.setNumThreads(1)
     target = root/((output or name)+".mp4")
     if target.exists() or target.with_suffix(".json").exists():
@@ -152,6 +156,16 @@ def render(root, name, programme, *, output=None, automatic=None):
     score = root/("rig1-short" if name=="rime" else "rig3-score")/(cue+".wav")
     audio = json.loads((score.parent/"trial.json").read_bytes())
     assert audio["storage_released"] and audio["mining_restored"] and digest(score)==audio["artifacts"][score.name]
+    curves = {}
+    if coast is not None:
+        from scripts.phase2912.chains import cuts as chain_cuts
+        assert name=="silk" and coast in (2,4) and automatic is None
+        assert programme==chain_cuts(root/f"rig{coast}-full",32)
+        grade = root/"compare"/f"coast{coast}.json"
+        proof = json.loads(grade.read_bytes())
+        assert digest(root/"Chains"/f"rig{coast}-full-32.mp4")==proof["sha256"]
+        curves = {n:(y,goal,gain) for n,y,goal,gain in proof["curves"]}
+        assert sorted(curves)==list(range(600,720))
     total, cuts = 0, []
     for path,start,length in programme:
         shot = resolve(root,path)
@@ -172,7 +186,7 @@ def render(root, name, programme, *, output=None, automatic=None):
         (stage/"input").mkdir()
         shutil.copyfile(score,stage/"input"/score.name)
         stats = media.encode_mp4([],stage/"film.mp4",(1920,1080),24,lambda:None,edit=edit,audio_root=stage,
-                                 composition=(total,compose(root,name,cuts,total)),rgb_composition=True)
+                                 composition=(total,compose(root,name,cuts,total,curves)),rgb_composition=True)
         with av.open(str(stage/"film.mp4")) as film:
             stream, = film.streams.audio
             assert stream.start_time==0 and stream.duration*stream.time_base==duration
@@ -183,6 +197,9 @@ def render(root, name, programme, *, output=None, automatic=None):
         stats.update(sha256=digest(stage/"film.mp4"),cuts=cuts,score=cue,beat_analysis=beats,
                      audio_peak=float(abs(pcm).max()),audio_rms=float(np.sqrt((pcm**2).mean())),sync=sync,
                      director=automatic,human_selection=automatic is None,title=[word,sub],native_master=False)
+        if curves:
+            stats["editorial_grade"]=dict(source=str(grade.relative_to(root)),sha256=digest(grade),
+                first=600,frames=120,method="Reference exposure and contrast match before HD grade")
         (stage/"film.mp4").rename(target)
         target.with_suffix(".json").write_text(json.dumps(stats,indent=2,allow_nan=False)+"\n")
         print(target.name,total,round(stats["audio_peak"],4),flush=True)
