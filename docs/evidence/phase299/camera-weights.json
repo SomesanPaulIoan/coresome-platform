@@ -1,0 +1,61 @@
+{
+  "alibaba-pai/Wan2.2-Fun-5B-Control-Camera": {
+    "revision": "4dde4056e00166c04fe5bebe48ca04575c6c58ea",
+    "declaration": "apache-2.0",
+    "base": [
+      "Wan-AI/Wan2.2-TI2V-5B"
+    ],
+    "repo_bytes": 24693942041,
+    "large_files": [
+      {
+        "path": "Wan2.2_VAE.pth",
+        "bytes": 2818839170,
+        "published_sha256": "20eb789667fa5e60e7516bf509512f6cb61f01b0aa0695eadaea930c13892b36"
+      },
+      {
+        "path": "diffusion_pytorch_model.safetensors",
+        "bytes": 10491690400,
+        "published_sha256": "5d85c374cc1ccef0ce4347a934ea23ce2ff58e9f621891c1385c029e47c2b75b"
+      },
+      {
+        "path": "models_t5_umt5-xxl-enc-bf16.pth",
+        "bytes": 11361920418,
+        "published_sha256": "7cace0da2b446bbbbc57d031ab6cf163a3d59b366da94e5afe36745b746fd81d"
+      }
+    ],
+    "checked": "Author repository metadata only",
+    "decision": "Quarantine"
+  },
+  "alibaba-pai/Wan2.2-Fun-A14B-Control-Camera": {
+    "revision": "da1f119dcf5626b2fa41219ce42ac175752f3892",
+    "declaration": "apache-2.0",
+    "base": [
+      "Wan-AI/Wan2.2-I2V-A14B"
+    ],
+    "repo_bytes": 71060183454,
+    "large_files": [
+      {
+        "path": "Wan2.1_VAE.pth",
+        "bytes": 507609880,
+        "published_sha256": "38071ab59bd94681c686fa51d75a1968f64e470262043be31f7a094e442fd981"
+      },
+      {
+        "path": "high_noise_model/diffusion_pytorch_model.safetensors",
+        "bytes": 29584580312,
+        "published_sha256": "b242a310d161460d3ecf8430d4f8ee01398bebc3925a479c267b71318e8e30ad"
+      },
+      {
+        "path": "low_noise_model/diffusion_pytorch_model.safetensors",
+        "bytes": 29584580312,
+        "published_sha256": "277a7b0374f9d0d5ba0e769fa9648687301cfff8b32d32c9b57d122dbea24c02"
+      },
+      {
+        "path": "models_t5_umt5-xxl-enc-bf16.pth",
+        "bytes": 11361920418,
+        "published_sha256": "7cace0da2b446bbbbc57d031ab6cf163a3d59b366da94e5afe36745b746fd81d"
+      }
+    ],
+    "checked": "Author repository metadata only",
+    "decision": "Quarantine"
+  }
+}
