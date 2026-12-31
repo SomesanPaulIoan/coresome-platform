@@ -116,7 +116,7 @@ def verify(path,src,count):
                 median_downsample_mae=round(float(np.median(deltas)),4),last_mae=round(deltas[-1],4))
 
 
-def run(root,name,ffmpeg):
+def run(root,name,ffmpeg,*,compact=False):
     cv2.setNumThreads(1)
     start=time.monotonic()
     target=root/"finish"/(name+"-4k.mp4")
@@ -133,9 +133,14 @@ def run(root,name,ffmpeg):
         tmp=Path(tmp)
         stage=tmp/"video.mp4"
         delivered=tmp/"master.mp4"
+        # Reserve a two-second VBV buffer plus container and AAC overhead.
+        limit = min(55, 1000//(count//24+2)) if compact else 55
+        crf = 18 if compact else 15
         stats=media.encode_mp4([],stage,(3840,2160),24,lambda:None,
-            edit=dict(crf=15,max_mbps=55,provenance="Coresome | edited HD to 4K | private"),
-            composition=(count,pictures(src,edges,read_model(model))))
+            edit=dict(crf=crf,max_mbps=limit,provenance="Coresome | edited HD to 4K | private"),
+            composition=(count,pictures(src,edges,read_model(model))),rgb_composition=compact)
+        if compact:
+            stats.update(crf=crf,max_mbps=limit)
         audio=mux(ffmpeg,stage,src,delivered,count//24)
         checks=verify(delivered,src,count)
         stats.update(source=decisions["sha256"],sha256=digest(delivered),native=False,
