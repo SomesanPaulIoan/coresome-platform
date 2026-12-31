@@ -12,6 +12,7 @@ import av
 from PIL import Image, ImageOps
 
 from scripts.phase298.production import digest
+from scripts.phase298 import guide
 
 HERE = Path(__file__).parent
 ROOT = HERE.parents[1]
@@ -55,7 +56,7 @@ def build(data, out):
             duration = min(duration, t)
             if (w, h) != (w2, h2):
                 size += f"  →  {w2} × {h2}"
-        poster = out/"Frames"/(hashlib.sha256(title.encode()).hexdigest()[:16]+".jpg")
+        poster = out/"Frames"/(hashlib.sha256(f"{title}@{take}".encode()).hexdigest()[:16]+".jpg")
         poster.parent.mkdir(exist_ok=True)
         if not poster.exists() or poster.stat().st_mtime < path.stat().st_mtime:
             with av.open(str(path)) as f:
@@ -84,7 +85,8 @@ def build(data, out):
     for name, title, desc in (("azul", "Azul", "A thirty-second villa spot. A direct aerial, architecture, a generated interior and a pool at dusk. The cut mixes native and resized sources, with digital moves and a new local score. The first 400 ms of the stem are trimmed for timing."),
                               ("neroli", "Néroli", "Glass, citrus, blossom and resin. A brief part of the 4090 orbit leads into a stable closing take. The rest of the orbit is held due to changing geometry. Three cuts moved to match accents in the new local score.")):
         if (now/(name+".mp4")).exists():
-            add(g,title,"New · assembled",now/(name+".mp4"),desc,music=now/"rig1-coverage"/(name+".wav"))
+            add(g,title,"New · assembled",now/(name+".mp4"),desc,music=now/"rig1-coverage"/(name+".wav"),
+                take=.81 if name=="neroli" else .27)
     if (now/"soleil-final.json").exists():
         add(g, "Soleil · alternate ending", "New · review cut", now/"soleil-final.mp4",
             "The DPM++ 2M continuation clears the frame. Watch the woman in teal as the group crosses, the accelerated turn and the shift in sky color. Held for review. Compare with the failed first cut.", take=.8)
@@ -266,7 +268,7 @@ def build(data, out):
         if path.exists():
             dest=out/"Review"/(k+".md")
             dest.parent.mkdir(exist_ok=True,parents=True)
-            dest.write_text(path.read_text().replace("evidence/phase298/","Evidence/").replace("PHASE_29_8_",""))
+            dest.write_text(guide.portable(path.read_text().replace("evidence/phase298/","Evidence/").replace("PHASE_29_8_","")))
             copied.add(dest)
     if (ROOT/".git").exists():
         version=out/"Review/Revision.txt"
@@ -277,6 +279,9 @@ def build(data, out):
             ("modified" if revision("status","--short","-uno") else "clean")+"\n\n"+
             revision("log","--format=%h %s","1dff185..HEAD")+"\n")
         copied.add(version)
+        copied.add(guide.write(out, records))
+    else:
+        raise ValueError("Build from the checkout to include revision provenance.")
     page=(HERE/"room.html").read_text().replace("__FILMS__",json.dumps(records,ensure_ascii=False).replace("<","\\u003c"))
     (out/"index.html").write_text(page)
     (out/"START HERE.txt").write_text("Coresome Video Studio  /  Phase 29.8\n\nExtract the complete folder, then open index.html in Chrome or Safari. No installation or login is required.\n\nChoose a film from the list. Drag across a comparison or use A, Wipe and B. Use Space to play and the arrow keys to step when the page has focus. Save your notes before closing this tab. The browser recordings are silent.\n\nMedia contains the full-resolution files. Studio contains the screenshots and recordings. Review contains the decision and evidence. This package is private. All experimental material is held for review.\n")
@@ -376,6 +381,7 @@ def verify(target):
                 if row[key] and row[key] not in hashes:
                     raise ValueError(f"Missing media for {row['title']}")
         for href in re.findall(r'href="([^"]+)"',page):
+            href=href.split("#",1)[0]
             assert prefix+href in z.namelist() or href.endswith("/") and any(p.startswith(href) for p in hashes), href
         print(target.name,len(records),"entries",len(hashes),"verified hashes")
 
