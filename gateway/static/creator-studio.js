@@ -182,7 +182,7 @@
 
     const get = (path) => request(prefix + path);
     const safeMedia = (path) => typeof path === "string" &&
-      /^api\/creator\/media\/[a-f0-9-]{36}\/(video|start-frame|last-frame|frame-[0-9]{1,9}|reference|prepared|srt|vtt)$/.test(path);
+      /^api\/creator\/media\/[a-f0-9-]{36}\/(video|start-frame|last-frame|filmstrip|frame-[0-9]{1,9}|reference|prepared|srt|vtt)$/.test(path);
 
     function media(path, download) {
       return safeMedia(path) ? base + "/proxy/" + path + (download ? "?download=1" : "") : "";

@@ -362,8 +362,32 @@ class ShotReview:
         return messages
 
 
+class Filmstrip:
+    """Small timeline previews sampled during the existing verification pass."""
+
+    def __init__(self, count, fps, size):
+        from PIL import Image
+        n = min(count, 48, max(2, 1 + (count - 1) * 4 // fps))
+        self.samples = {round(i * (count - 1) / max(1, n - 1)): i for i in range(n)}
+        self.width = max(1, min(144, round(72 * size[0] / size[1])))
+        self.columns = min(n, 8)
+        self.image = Image.new("RGB", (self.width * self.columns, 72 * ((n + self.columns - 1) // self.columns)))
+
+    def observe(self, frame, index):
+        tile = self.samples.get(index)
+        if tile is not None:
+            from PIL import ImageOps
+            preview = ImageOps.fit(frame.to_image(), (self.width, 72))
+            self.image.paste(preview, (self.width * (tile % self.columns), 72 * (tile // self.columns)))
+
+    def save(self, path):
+        with path.open("xb") as f:
+            self.image.save(f, format="PNG", compress_level=2)
+        return dict(width=self.width, height=72, columns=self.columns, samples=list(self.samples))
+
+
 def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=None, edit=None, audio_root=None,
-               trim_boundaries=False, composition=None, operation=None, progress=None):
+               trim_boundaries=False, composition=None, operation=None, progress=None, filmstrip=None):
     """Encode and validate the full export and save the selected native frames."""
     import av
 
@@ -557,6 +581,7 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
         if stream.duration is None or stream.duration * stream.time_base != Fraction(count, fps):
             raise ValueError("The MP4 duration does not match its frame count.")
         review = ShotReview() if opening and continuity else None
+        strip = Filmstrip(count, fps, size) if filmstrip and count else None
         decoded = 0
         for frame in verified.decode(video=0):
             check()
@@ -566,6 +591,8 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
                 raise ValueError("The MP4 has invalid frame timestamps.")
             if review:
                 review.observe(frame)
+            if strip:
+                strip.observe(frame, decoded)
             decoded += 1
         if decoded != count or count == 0:
             raise ValueError("The MP4 could not be decoded in full.")
@@ -591,6 +618,8 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
               "encode_seconds": round(time.monotonic() - started, 3), "codec": "h264"}
     if review and (warnings := review.warnings(fps)):
         result["review"] = warnings
+    if strip:
+        result["filmstrip"] = strip.save(filmstrip)
     if trim_boundaries:
         result.update(overlap_frames_removed=trimmed, overlap_frames_removed_by_clip=trimmed_by_clip)
     return result

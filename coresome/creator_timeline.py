@@ -705,6 +705,6 @@ def import_video(base, name, target, stage, check, progress=None):
                         frame.to_image().save(stage/"last-frame.png")
                     yield frame.reformat(format="yuv420p")
             output = media.encode_mp4([],target,size,rate,check,composition=(count,frames()),edit=edit,
-                                      audio_root=stage,progress=progress)
+                                      audio_root=stage,progress=progress,filmstrip=stage/"filmstrip.png")
             output["source_info"] = meta
             return output

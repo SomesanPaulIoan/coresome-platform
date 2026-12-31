@@ -751,6 +751,18 @@
     .cut-room .cut button.cut-clip {justify-content:flex-start;gap:7px;border-radius:6px}
     .cut-room .cut button.cut-clip img {border-radius:3px;flex-shrink:0}
     .cut-room .cut .cut-end-thumb {margin-left:auto}
+    .cut-room .cut-lane[data-track=video] {height:64px}
+    .cut-room .cut .cut-lane[data-track=video] button.cut-clip {height:56px}
+    .cut-room .cut .cut-film {position:absolute;top:0;height:100%;pointer-events:none}
+    .cut-room .cut button.cut-clip.illustrated {align-items:end;isolation:isolate;padding:0 6px 4px;color:#fff}
+    .cut-room .cut button.cut-clip.illustrated::before {
+      content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,#061526da 95%);z-index:1;pointer-events:none
+    }
+    .cut-room .cut .cut-clip.illustrated span {z-index:2;text-shadow:0 1px 3px #000;line-height:1.35}
+    .cut-room .cut button.cut-clip[aria-pressed=true] {outline:2px solid #ffc867;outline-offset:0}
+    .cut-room .cut button.cut-clip:focus-visible {outline:3px solid var(--blue);outline-offset:1px}
+    .cut-room .cut .cut-clip .cut-overlap {z-index:3}
+    .cut-room .cut .cut-clip:has(.cut-wave) span {background:#0b3642dc;border-radius:4px;padding:2px 6px}
     .cut-room .cut .cut-time {font-variant-numeric:tabular-nums;font-weight:550;letter-spacing:-.02em}
     /* Video Studio shares Image Studio's rail, subdued workspace and contextual inspector. */
     :root:not([data-theme=light]) .cut-room {--bg:#101216;--surface:#191c21;--soft:#23272e;--border:#343a44;--text:#f4f6fb;--muted:#b0b8c6;--blue:#92bbff}

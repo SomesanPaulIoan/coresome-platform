@@ -360,6 +360,8 @@ class CreatorQueue:
             if frame and job["kind"] in ("video", "import"):
                 return self._frame_preview(job, int(frame[1])), "frame.png"
             frame_files = {"start-frame": "start-frame.png", "last-frame": "last-frame.png", "prepared": "reference.png"}
+            if output.get("filmstrip"):
+                frame_files["filmstrip"] = "filmstrip.png"
             if kind in frame_files and job["kind"] in ("video", "import"):
                 name = frame_files[kind]
                 return media.open_owned(self.staging, object_id, name), name
@@ -1909,7 +1911,7 @@ class CreatorQueue:
                     os.close(fd)
             except FileNotFoundError:
                 pass
-        for frame in ("start-frame.png", "last-frame.png"):
+        for frame in ("start-frame.png", "last-frame.png", "filmstrip.png"):
             (stage / frame).unlink(missing_ok=True)
 
     @staticmethod
@@ -2005,7 +2007,7 @@ class CreatorQueue:
             else:
                 output = media.encode_mp4(sources, scratch, (settings["output_width"], settings["output_height"]),
                                           settings["fps"], lambda: self._check(job_id, space=True), continuity=continuity,
-                                          opening=opening,
+                                          opening=opening, filmstrip=stage / "filmstrip.png" if opening else None,
                                           edit=edit, audio_root=self.base,
                                           trim_boundaries=settings.get("extension_sequence", False) and not edit)
             duplicate = False
@@ -2054,6 +2056,8 @@ class CreatorQueue:
                 if continuity:
                     output["last_frame_url"] = f"api/creator/media/{job_id}/last-frame"
                     output["start_frame_url"] = f"api/creator/media/{job_id}/start-frame"
+                    if output.get("filmstrip"):
+                        output["filmstrip"]["url"] = f"api/creator/media/{job_id}/filmstrip"
                 if job["kind"] == "import":
                     job["settings"].update(width=output["width"], height=output["height"],
                                            fps=output["fps"], length=output["frames"])

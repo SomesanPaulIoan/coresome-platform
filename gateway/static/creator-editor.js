@@ -144,7 +144,20 @@
     safe.title = "Toggle the title-safe guide";
     const scale=choices(transport,"Preview scale",[[1,"Fit"],[1.25,"125%"],[1.5,"150%"],[2,"200%"]]);
     scale.onchange=()=>{canvas.style.transform="scale("+scale.value+")";};
-    const monitorClip=()=>active()?.asset?active():doc()?.clips.find(c=>c.track==="video"&&tick>=c.at&&tick<end(c));
+    // Transport actions belong to the visible main shot. The inspector
+    // deliberately keeps its selection while scrubbing across other edits.
+    function monitorClip(){
+      const d=doc();
+      if(!d||d.tracks.video?.muted)return;
+      const now=Math.min(tick,Math.max(0,max()-1));
+      let chosen;
+      for(const c of d.clips){
+        if(c.track!=="video"||c.at>now||now>=end(c)||c.opacity===0)continue;
+        if(!chosen||c.at>chosen.at&&(!c.dissolve||now-c.at>=c.dissolve/2)||
+           c.at<chosen.at&&chosen.dissolve&&now-chosen.at<chosen.dissolve/2)chosen=c;
+      }
+      return chosen;
+    }
     const nextBtn = command(monitor,"Continue this shot",()=>{
       const c=monitorClip();next(assets.get(c?.asset),c);
     },"primary");
@@ -522,7 +535,7 @@
     }
     let frameToken=0, frameReady=false, picked=null;
     function frameOf(job,clip,point) {
-      const local=point==="playhead"?tick-clip.at:point==="first"?0:clip?clip.duration-1:0;
+      const local=point==="playhead"?Math.min(tick,Math.max(0,max()-1))-clip.at:point==="first"?0:clip?clip.duration-1:0;
       if(clip && (local<0||local>=clip.duration))return null;
       const index=clip?sampleIndex(clip,local,job.output,fps()):
         point==="first"?0:job.output.frames-1;
@@ -563,7 +576,7 @@
       image.src=media("api/creator/media/"+job.id+"/frame-"+index);
     }
     function useTimeline(point) {
-      const clip=point==="playhead"?doc().clips.find(c=>c.track==="video"&&tick>=c.at&&tick<end(c)):monitorClip();
+      const clip=monitorClip();
       const job=assets.get(clip?.asset);
       if(!job||clip.track!=="video"||!queue?.timeline_reference)return announce("Select a main video clip in an updated workspace first.",true);
       picked=frameOf(job,clone(clip),point);
@@ -863,6 +876,7 @@
       if (projectKey !== key) {
         if (!(typeof projectKey === "object" && projectKey?.id === p.id && p.id)) {
           undo.length = redo.length = 0; selected = continuation = clipboard = null; tick = 0; pause();
+          filmCache.clear();
           for(const id of players.keys())release(id);
           ctx.clearRect(0,0,canvas.width,canvas.height);
           picked=null;ref.set(null);prompt.value="";scroll.scrollLeft = 0;
@@ -1067,9 +1081,11 @@
       if(c&&job){
         const info=make("div",selection,"cut-current");
         if(job.output.start_frame_url){
-          const img=make("img",info);img.alt="";img.src=media(job.output.start_frame_url);
+          const img=make("img",info);img.alt="";
+          const at=Math.floor(c.offset||0);
+          img.src=media(at?"api/creator/media/"+job.id+"/frame-"+at:job.output.start_frame_url);
         }
-        const name=make("div",info,"",job.settings.title||"Selected video");
+        const name=make("div",info,"",displayName(job)||"Selected video");
         make("small",name,"",dims(visibleSize(job))+" · "+job.output.fps+" fps");
         if(job.output.review?.length){
           const warning=make("details",selection,"cut-review");
@@ -1276,7 +1292,7 @@
           });
         }
 
-      } else if (c.file) make("small",selection,"",c.file);
+      } else if (c.file) make("small",selection,"",audioLabel(c)).title=c.file;
     }
     const px = t => t*zoom/fps();
     const fromClient = x=>Math.max(0,Math.round((x-strip.getBoundingClientRect().left-100)*fps()/zoom));
@@ -1316,6 +1332,63 @@
         const h=Math.round(Math.sqrt((sample||0)/full)*33);
         paint.fillRect(x,(34-h)/2,1.5,h);
       }
+    }
+    // One small verified sheet per take. Visible cells never seek, play or
+    // fetch a full video. A split or trim can only show samples inside it.
+    const filmCache=new Map();
+    function drawFilm(clip,output,box,floor,ceiling){
+      const sheet=output.filmstrip;
+      if(!sheet?.url||!sheet.samples?.length||clip.speed===0)return false;
+      const start=sampleIndex(clip,0,output,fps());
+      const finish=sampleIndex(clip,clip.duration-1,output,fps());
+      const samples=sheet.samples.map((frame,i)=>({frame,i})).filter(s=>s.frame>=start&&s.frame<=finish);
+      if(!samples.length)return false;
+      const width=px(clip.duration), count=Math.max(1,Math.round(width/(sheet.width/sheet.height*51)));
+      const step=width/count;
+      const from=Math.max(0,Math.floor((floor-px(clip.at))/step));
+      const until=Math.min(count,Math.ceil((ceiling-px(clip.at))/step));
+      if(from>=until)return false;
+      const canvas=make("canvas",box,"cut-film");
+      canvas.setAttribute("aria-hidden","true");
+      canvas.width=clamp(Math.round((until-from)*step*1.5),1,4096);canvas.height=81;
+      canvas.style.width=(until-from)*step+"px";canvas.style.left=from*step+"px";
+      const clockRate=fps(), owner=projectKey;
+      const show=image=>{
+        if(!canvas.isConnected||owner!==projectKey||!image.naturalWidth)return;
+        const paint=canvas.getContext("2d");
+        const cells=[];
+        const x=i=>Math.round(canvas.width*(i-from)/(until-from));
+        for(let i=from;i<until;i++){
+          const local=count===1?0:Math.round((clip.duration-1)*i/(count-1));
+          const frame=sampleIndex(clip,local,output,clockRate);
+          const which=samples.reduce((a,b)=>Math.abs(a.frame-frame)<=Math.abs(b.frame-frame)?a:b);
+          cells.push(which.frame);
+          const ratio=step/54;
+          const w=Math.min(sheet.width,sheet.height*ratio),h=Math.min(sheet.height,sheet.width/ratio);
+          paint.drawImage(image,(which.i%sheet.columns)*sheet.width+(sheet.width-w)/2,
+            Math.floor(which.i/sheet.columns)*sheet.height+(sheet.height-h)/2,w,h,
+            x(i),0,x(i+1)-x(i),canvas.height);
+        }
+        canvas.dataset.frames=cells.join(",");
+        box.classList.add("illustrated");
+      };
+      let image=filmCache.get(sheet.url);
+      if(!image){
+        image=new Image();
+        image.decoding="async";
+        if(filmCache.size>=16)filmCache.delete(filmCache.keys().next().value);
+        filmCache.set(sheet.url,image);
+        image.src=media(sheet.url);
+      }
+      if(image.complete)show(image);
+      else image.addEventListener("load",()=>show(image),{once:true});
+      return true;
+    }
+    function audioLabel(clip) {
+      const job=assets.get(clip.linkedTo&&doc().clips.find(c=>c.id===clip.linkedTo)?.asset)
+        || Array.from(assets.values()).find(j=>j.output?.audio_file===clip.file);
+      if(job)return "Audio · "+displayName(job);
+      return takeLabel(audioTakes.get(clip.file))||clip.file;
     }
     function drawTracks() {
       if (!doc()) return;
@@ -1364,18 +1437,19 @@
         lane.onpointerdown=e=>{if(e.target===lane) seek(fromClient(e.clientX));};
         for(const clip of doc().clips.filter(c=>c.track===k && px(end(c))>=floor && px(c.at)<=ceiling).sort((a,b)=>a.at-b.at)) {
           const job=assets.get(clip.asset);
-          const title=job?.settings.title || clip.text || takeLabel(audioTakes.get(clip.file)) || clip.file || tracks[k];
+          const title=(job&&displayName(job)) || clip.text || (clip.file&&audioLabel(clip)) || tracks[k];
           const box=command(lane,"",e=>{if(e.detail===0) select(clip.id);},"cut-clip");
           box.style.left=(100+px(clip.at))+"px"; box.style.width=Math.max(3,px(clip.duration))+"px";
           box.dataset.clip=clip.id;box.setAttribute("aria-pressed",String(clip.id===selected));
           box.title=title+" · "+clock(clip.at/fps())+" · "+clip.duration+" frames";
-          if(job?.output.start_frame_url) {
+          const strip=job&&drawFilm(clip,job.output,box,floor,ceiling);
+          if(!strip&&job?.output.start_frame_url&&!(clip.offset>=1)) {
             const thumbnail=make("img",box,"");thumbnail.src=media(job.output.start_frame_url);thumbnail.alt="";
             thumbnail.loading="lazy";
           }
           if(sound(k)) drawWave(clip,box);
           make("span",box,"",title+" · "+(clip.duration/fps()).toFixed(2)+"s"+(clip.speed!=null&&clip.speed!==1?" · "+(clip.speed?clip.speed+"×":"Still"):""));
-          if(job?.output.last_frame_url&&px(clip.duration)>200&&clip.speed!==0&&
+          if(!strip&&job?.output.last_frame_url&&px(clip.duration)>200&&clip.speed!==0&&
               sourceOut(clip,job.output,fps())>=job.output.frames-1e-7){
             const tail=make("img",box,"cut-end-thumb");
             tail.src=media(job.output.last_frame_url);tail.alt="";tail.loading="lazy";
@@ -1665,7 +1739,10 @@
       empty.hidden=!!max();
       scrub.max=max();scrub.value=tick;scrub.disabled=!max();
       playBtn.disabled=!max();
-      nextBtn.hidden=!assets.get(monitorClip()?.asset)?.output.last_frame_url;
+      const showing=assets.get(monitorClip()?.asset);
+      nextBtn.hidden=!showing?.output.last_frame_url;
+      const hint=showing?"Continue "+displayName(showing):"";
+      if(nextBtn.title!==hint)nextBtn.title=hint;
       if(!fromTimeline.hidden)for(const control of fromTimeline.children)if(control!==resetFrame)control.hidden=nextBtn.hidden;
       const now=Math.min(tick,Math.max(0,max()-1));
       const visible=schedule(now);

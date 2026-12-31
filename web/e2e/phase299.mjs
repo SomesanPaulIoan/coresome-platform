@@ -69,6 +69,11 @@ try {
   await checkTime(216);
   await speed.selectOption("0.5");
   await checkTime(432);
+  const cells=()=>room.locator('[data-track="video"] .cut-film[data-frames]').evaluateAll(list=>
+    list.map(canvas=>canvas.dataset.frames.split(",").map(Number)));
+  await expect.poll(async()=> (await cells()).length).toBe(1);
+  const [trimmed]=await cells();
+  assert(trimmed.length>=3&&trimmed.every(f=>f>=24&&f<240));
   await tool("Edit with AI");
   await room.getByLabel("From (seconds)").fill("2");
   await room.getByLabel("To (seconds)").fill("3.5");
@@ -120,6 +125,22 @@ try {
     receipt.reopened.push([tick,id]);
   }
   await seek(64);await snap("retake");
+  await expect.poll(async()=> (await cells()).length).toBe(3);
+  receipt.thumbnails=await cells();
+  for (const [i,[start,stop]] of [[24,48],[0,36],[66,240]].entries()){
+    const row=receipt.thumbnails[i];
+    assert(row.length&&row.every((frame,n)=>frame>=start&&frame<stop&&(!n||row[n-1]<=frame)));
+  }
+  const extend=button("Continue this shot",room.locator(".cut-monitor"));
+  await expect(extend).toHaveAttribute("title",/stride/i);
+  await extend.click();
+  const reference=room.locator('img[alt="Selected reference frame"]');
+  await expect(reference).toHaveAttribute("src",/\/frame-35$/);
+  await expect.poll(()=>reference.evaluate(p=>p.complete&&p.naturalWidth>0)).toBe(true);
+  receipt.continuation=35;
+  await seek(432);
+  await expect(extend).toHaveAttribute("title",/clock/i);
+  await seek(64);
   await button("Export MP4").click();
   await button("Queue MP4",page).click();
   await page.waitForTimeout(650);
