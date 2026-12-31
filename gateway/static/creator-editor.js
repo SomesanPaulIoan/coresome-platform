@@ -158,7 +158,29 @@
       }
       return chosen;
     }
-    const nextBtn = command(monitor,"Continue this shot",()=>{
+    const shots = make("div",monitor,"cut-shots");
+    shots.setAttribute("role","group");
+    shots.setAttribute("aria-label","Shot in the preview");
+    let shotOrder=[];
+    function moveShot(direction) {
+      const current=monitorClip();
+      const index=shotOrder.findIndex(c=>c.id===current?.id);
+      const target=index<0?null:shotOrder[index+direction];
+      if(!target)return;
+      // Land where the incoming image has at least half the mix.
+      select(target.id,true,target.at+Math.ceil((target.dissolve||0)/2));
+    }
+    const previousShot=command(shots,"‹",()=>moveShot(-1));
+    const selectShot=command(shots,"Select shot",()=>{
+      const c=monitorClip();
+      if(c)select(c.id,true,tick);
+    });
+    const nextShot=command(shots,"›",()=>moveShot(1));
+    for(const [control,label] of [[previousShot,"Previous shot"],[nextShot,"Next shot"]]){
+      control.setAttribute("aria-label",label);control.title=label;
+    }
+    selectShot.classList.add("cut-shown");
+    const nextBtn = command(shots,"Continue this shot",()=>{
       const c=monitorClip();next(assets.get(c?.asset),c);
     },"primary");
     const right = make("aside",desk,"cut-inspector");
@@ -1056,7 +1078,7 @@
     function addText(track) {
       insert({id:uid(),track,text:track==="title"?"Your title":"Caption",at:tick,duration:fps()*2,y:track==="title"?50:85});
     }
-    function select(id,reveal=false) {
+    function select(id,reveal=false,position) {
       selected=id;
       if (!active()) return;
       if (matchMedia("(max-width: 1020px)").matches) {
@@ -1064,7 +1086,7 @@
         inspectorButton.setAttribute("aria-pressed","true");
         right.scrollTop=0;
       }
-      seek(active().at);
+      seek(position??active().at);
       if (reveal) {
         const x=active().at*zoom/fps();
         if (x<scroll.scrollLeft || x>scroll.scrollLeft+scroll.clientWidth-140) scroll.scrollLeft=Math.max(0,x-45);
@@ -1739,7 +1761,23 @@
       empty.hidden=!!max();
       scrub.max=max();scrub.value=tick;scrub.disabled=!max();
       playBtn.disabled=!max();
-      const showing=assets.get(monitorClip()?.asset);
+      const current=monitorClip(), showing=assets.get(current?.asset);
+      shots.hidden=!showing;
+      if(showing){
+        const index=shotOrder.findIndex(c=>c.id===current.id);
+        const label=(index>=0?(index+1)+" / "+shotOrder.length+"  ·  ":"")+displayName(showing);
+        const matched=selected===current.id;
+        const name=(matched?"Selected":"Select")+"  ·  "+label;
+        if(selectShot.textContent!==name){
+          selectShot.textContent=name;
+          selectShot.title="Inspect "+label+" at the current frame";
+          selectShot.setAttribute("aria-label","Inspect shot in preview, "+label);
+          selectShot.setAttribute("aria-pressed",String(matched));
+        }
+        previousShot.hidden=nextShot.hidden=shotOrder.length<2;
+        previousShot.disabled=index<=0;
+        nextShot.disabled=index<0||index>=shotOrder.length-1;
+      }
       nextBtn.hidden=!showing?.output.last_frame_url;
       const hint=showing?"Continue "+displayName(showing):"";
       if(nextBtn.title!==hint)nextBtn.title=hint;
@@ -1794,6 +1832,7 @@
     }
     function paint() {
       if(!doc()) return;
+      shotOrder=doc().clips.filter(c=>c.track==="video"&&c.opacity!==0).sort((a,b)=>a.at-b.at);
       controls();drawTracks();draw();
       detail.textContent= (active()?tracks[active().track]+" · "+active().duration+" frames":"No clip selected")+
         "   /   "+fps()+" fps timeline   /   "+doc().clips.length+" clips";
