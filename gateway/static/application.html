@@ -586,6 +586,19 @@
     .compare-pair:fullscreen .compare-viewport {max-height:calc(100dvh - 80px);margin:auto;width:100%}
     .compare-split:fullscreen::after {display:none}
     .compare-video input[type=range] {padding-inline:0;accent-color:var(--action)}
+    .compare-video .review-transport {margin-block:14px 12px;gap:8px 10px}
+    .review-transport button[aria-pressed=true] {border-color:var(--action);background:var(--action);color:white}
+    .review-transport .compare-time {letter-spacing:.02em}
+    .compare-video .review-transport label {min-width:0;font-size:12px}
+    .compare-video .review-transport select {width:100%;min-width:0}
+    @media(max-width:900px) {
+      .compare-video .review-transport {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+      .review-transport .compare-time {grid-column:1/-1}
+      .review-transport label:nth-of-type(2) {grid-column:span 2}
+      .compare-video .review-transport :is(select,button) {padding:6px;min-height:40px}
+      .compare-video .review-transport button[data-short] {font-size:0}
+      .review-transport button[data-short]::after {content:attr(data-short);font-size:13px}
+    }
     @media(max-width:600px) {
       .cut-export[open],.compare-video {padding:14px;gap:12px}
       .delivery-flow {padding:10px;gap:6px}
@@ -593,6 +606,11 @@
       .delivery-actions button {padding:8px;font-size:12px}
       .compare-pair {grid-template-columns:1fr;margin-block:12px}
       .compare-viewport {max-height:22dvh;margin-inline:auto}
+      .compare-video h2 {font-size:16px}
+      .compare-video .review-transport label {font-size:11px;white-space:nowrap}
+      .compare-video .review-transport {gap:6px;margin-block:8px}
+      .compare-video .review-transport select {font-size:12px;padding-inline:4px}
+      .compare-pair:not(.compare-split):not(.compare-single) .compare-viewport {max-height:18dvh}
     }
     .cut-transport label {font-size:0!important}
     .cut-room .cut .cut-transport select {padding:2px 6px;max-width:72px}

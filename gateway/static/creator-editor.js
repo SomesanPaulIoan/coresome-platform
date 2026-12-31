@@ -722,9 +722,20 @@
     make("h3",editPanel,"","Replace a range");
     make("small",editPanel,"","Select a range in the original clip. The replacement starts at its first frame. The original audio stays in place.");
     const replacement=choices(editPanel,"Take from Assets",[]);
+    function replacementRange() {
+      const clip=active(), take=assets.get(replacement.value);
+      if(!take||!clip?.asset||clip.track!=="video")return;
+      const rate=fps(),a=Math.round(start.valueAsNumber*rate),b=Math.round(finish.valueAsNumber*rate);
+      const usable=Math.round(take.output.frames*rate/take.output.fps);
+      if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<=a||b>clip.duration||b-a>usable) {
+        announce("Choose a range inside the clip that fits the replacement.",true);
+        return;
+      }
+      return {clip:clone(clip),take,a,b,rate};
+    }
     const compareTake=command(editPanel,"Compare source and take",()=>{
-      const take=assets.get(replacement.value), original=assets.get(active()?.asset);
-      if(take && original)compare(take,original);
+      const range=replacementRange();
+      if(range)compare(range.take,range);
     });
     const interval=make("div",editPanel,"cut-pair");
     const start=field(interval,"From (seconds)","number",0);
@@ -741,12 +752,9 @@
     }
     replacement.onchange=fitTake;
     const applyTake=command(editPanel,"Replace range",()=>{
-      const clip=active(), take=assets.get(replacement.value);
-      if(!take||!clip||!clip.asset||clip.track!=="video")return;
-      const a=Math.round(start.valueAsNumber*fps()), b=Math.round(finish.valueAsNumber*fps());
-      const usable=Math.round(take.output.frames*fps()/take.output.fps);
-      if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<=a||b>clip.duration||b-a>usable)
-        return announce("Choose a range inside the clip that fits the replacement.",true);
+      const range=replacementRange();
+      if(!range)return;
+      const {clip,take,a,b}=range;
       if(clip.dissolve||clip.fadeIn||clip.fadeOut||doc().clips.some(c=>c.track==="video"&&c.dissolve&&c.at<end(clip)&&c.at>clip.at))
         return announce("Remove fades and dissolves on this shot before replacing a range.",true);
       const id=uid();
@@ -754,14 +762,24 @@
         d.clips=d.clips.filter(x=>x.id!==c.id);
         // This is a picture-only replacement. Keep the existing mix intact.
         for(const audio of d.clips)if(audio.linkedTo===c.id)delete audio.linkedTo;
-        if(a)d.clips.push({...c,duration:a,sourceEnd:c.speed===0?c.sourceEnd:(c.offset||0)+a*sourceStep(c)});
-        d.clips.push({...c,id,asset:take.id,at:c.at+a,offset:0,duration:b-a,speed:1,
+        // A picture replacement does not restart the camera move at each cut.
+        const portion=(from,to)=>{
+          const part={...c,at:c.at+from,duration:to-from};
+          if(c.reframe) {
+            const path=c.reframe, lo=path.start??0, hi=path.end??1;
+            const at=i=>clamp(lo+(hi-lo)*i/Math.max(1,c.duration-1),lo,hi);
+            part.reframe={...path,start:at(from),end:at(to-1)};
+          }
+          return part;
+        };
+        if(a)d.clips.push({...portion(0,a),sourceEnd:c.speed===0?c.sourceEnd:(c.offset||0)+a*sourceStep(c)});
+        d.clips.push({...portion(a,b),id,asset:take.id,offset:0,speed:1,
           sourceEnd:Math.min(take.output.frames,(b-a)*take.output.fps/fps())});
-        if(b<c.duration)d.clips.push({...c,id:uid(),at:c.at+b,duration:c.duration-b,offset:(c.offset||0)+b*sourceStep(c)});
+        if(b<c.duration)d.clips.push({...portion(b,c.duration),id:uid(),offset:(c.offset||0)+b*sourceStep(c)});
       });
       if(doc().clips.some(x=>x.id===id))select(id,true);
     },"primary");
-    let editKey="";
+    let editKey="", editOptions="";
     function refreshEdit(){
       if(currentPane!=="Edit"||!doc())return;
       const clip=active(), job=clip?.track==="video"&&assets.get(clip.asset);
@@ -774,15 +792,21 @@
       extend.disabled=!canUse||!models.some(m=>qualified(m,"next"));
       mark.disabled=!inside;
       const options=[...assets.values()].reverse().filter(j=>j.output?.url&&j.id!==job?.id&&["import","video"].includes(j.kind));
-      const key=JSON.stringify([clip,options.map(o=>o.id)]);
-      if(key===editKey)return;
-      editKey=key;
+      // Saves can normalize field order and finish unrelated jobs while a
+      // comparison is open. Neither operation changes the selected interval.
+      const key=JSON.stringify([project()?.id,clip?.id,clip?.asset,clip?.duration,clip?.offset||0,
+        clip?.speed??1,fps(),!!job]);
+      const optionKey=JSON.stringify(options.map(o=>o.id));
+      if(key===editKey&&optionKey===editOptions)return;
+      const sameSource=key===editKey;
+      editKey=key;editOptions=optionKey;
       editHint.textContent=job?displayName(job)+" · "+(clip.duration/fps()).toFixed(2)+" s":"Add a video in Assets and select it on the timeline.";
       const chosen=replacement.value;
       replacement.replaceChildren(...options.map(j=>option(j.id,displayName(j)+" · "+(j.output.frames/j.output.fps).toFixed(2)+" s")));
       if(options.some(o=>o.id===chosen))replacement.value=chosen;
       compareTake.disabled=replacement.disabled=start.disabled=finish.disabled=applyTake.disabled=!job||!options.length;
       if(!options.length)replacement.append(option("","Add another take first"));
+      if(sameSource&&chosen&&replacement.value===chosen)return;
       start.value=inside?((tick-clip.at)/fps()).toFixed(3):"0";
       finish.value="0";fitTake();
     }
@@ -2297,9 +2321,10 @@
       }
     }
 
-    function compare(job,original=null) {
+    function compare(job,range=null) {
       pause();
-      const out=job.output,data=original?{}:out.enhancement,source=original||assets.get(data.original);
+      const original=range&&assets.get(range.clip.asset);
+      const out=job.output,data=range?{}:out.enhancement,source=range?original:assets.get(data.original);
       const afterLabel=original?"Take":"Enhanced";
       if(!source)return announce("Open the project containing this source.",true);
       const modal=make("dialog",shell,"creator-review compare-video");
@@ -2317,38 +2342,77 @@
         video.setAttribute("aria-label",i?afterLabel+" video":"Original video");
         return video;
       });
-      const tools=make("div",modal,"delivery-actions");
-      const last=original?Math.min(out.frames-1,Math.floor((source.output.frames-1)*out.fps/source.output.fps)):out.frames-1;
-      const limit=last/out.fps;
-      const offset=(data.preview_start||0)/source.output.fps;
+      const tools=make("div",modal,"delivery-actions review-transport");
+      const rate=range?.rate??out.fps, last=range?range.b-range.a-1:out.frames-1;
+      const speed=range?.clip.speed??1, input=source.output;
+      const replacementClip=range&&{speed:1,duration:last+1,sourceEnd:Math.min(out.frames,(last+1)*out.fps/rate)};
+      const originalFrame=i=>range?sampleIndex(range.clip,range.a+i,input,rate):
+        Math.min(input.frames-1,(data.preview_start||0)+Math.floor(i*input.fps/rate+1e-8));
+      const takeFrame=i=>range?sampleIndex(replacementClip,i,out,rate):i;
       const timecode=make("output",tools,"compare-time");
-      const display=t=>{
-        const i=clamp(Math.round(t*out.fps),0,last);
+      const display=i=>{
         slider.value=i;
-        timecode.value=clock(i/out.fps)+"  ·  "+(i+1)+" / "+(last+1);
+        timecode.value=clock(i/rate)+"  ·  "+(i+1)+" / "+(last+1);
+        slider.setAttribute("aria-valuetext","Frame "+(i+1)+" of "+(last+1));
       };
-      let animation;
-      function stop(){left.pause();right.pause();play.textContent="Play";cancelAnimationFrame(animation);}
-      function seekBoth(time) {
-        stop();const t=clamp(time,0,limit);
-        left.currentTime=Math.min(t+offset,(source.output.frames-1)/source.output.fps);
-        right.currentTime=t;display(t);
+      let animation, generation=0, running=false;
+      function stop(){
+        ++generation;running=false;cancelAnimationFrame(animation);
+        left.pause();right.pause();play.textContent="Play";
+      }
+      function seekBoth(frame) {
+        stop();
+        const i=clamp(frame,0,last);
+        left.currentTime=originalFrame(i)/input.fps;
+        right.currentTime=takeFrame(i)/out.fps;
+        display(i);
+      }
+      function complete(){
+        if(!running)return;
+        if(loop.getAttribute("aria-pressed")==="true"&&last>0) {
+          seekBoth(0);begin();
+        } else seekBoth(last);
       }
       function follow(){
-        if(!modal.open)return;
-        if(original && right.currentTime>=limit)return seekBoth(limit);
-        display(right.currentTime);
-        if(Math.abs(left.currentTime-right.currentTime-offset)>1/source.output.fps&&!left.seeking)left.currentTime=right.currentTime+offset;
-        if(!right.ended)animation=requestAnimationFrame(follow);
+        if(!modal.open||!running)return;
+        const i=Math.floor(right.currentTime*rate+1e-6);
+        if(i>last||right.ended)return complete();
+        display(i);
+        const target=originalFrame(i)/input.fps;
+        if(Math.abs(left.currentTime-target)>Math.max(1/input.fps,speed/rate)+.002&&!left.seeking)left.currentTime=target;
+        animation=requestAnimationFrame(follow);
       }
-      const play=command(tools,"Play",async()=>{
-        if(!right.paused)return stop();
-        if(right.currentTime>=limit)seekBoth(0);
-        try{await Promise.all([left.play(),right.play()]);play.textContent="Pause";follow();}
-        catch{stop();feedback.textContent="Playback unavailable. Download the files to compare.";}
-      },"primary");
-      command(tools,"Previous frame",()=>seekBoth((Number(slider.value)-1)/out.fps));
-      command(tools,"Next frame",()=>seekBoth((Number(slider.value)+1)/out.fps));
+      async function begin(){
+        if(+slider.value>=last)seekBoth(0);
+        const token=++generation;
+        running=true;play.textContent="Pause";
+        try{
+          const slow=Number(reviewRate.value);
+          right.playbackRate=slow;
+          if(speed)left.playbackRate=speed*slow;
+          // Start on the project clock even when a take uses a different fps.
+          right.currentTime=Math.min(+slider.value/rate,(out.frames-1)/out.fps);
+          // A secondary decoder can leave play() pending even while the
+          // master advances. Enforce the selected out point independently.
+          const starting=Promise.all([speed?left.play():null,right.play()]);
+          animation=requestAnimationFrame(follow);
+          await starting;
+        }catch{
+          if(token!==generation)return;
+          stop();feedback.textContent="Playback unavailable. Download the files to compare.";
+        }
+      }
+      const play=command(tools,"Play",()=>running?seekBoth(+slider.value):begin(),"primary");
+      for(const [name,step] of [["Previous frame",-1],["Next frame",1]]){
+        const key=command(tools,name,()=>seekBoth(+slider.value+step));
+        key.setAttribute("aria-label",name);key.title=name;
+        key.dataset.short=step===-1?"−1f":"+1f";
+      }
+      const loop=command(tools,"Loop",()=>loop.setAttribute("aria-pressed",String(loop.getAttribute("aria-pressed")!=="true")));
+      loop.setAttribute("aria-pressed","false");
+      const reviewRate=choices(tools,"Review speed",[[1,"1×"],[.5,"0.5×"],[.25,"0.25×"]]);
+      for(const o of reviewRate.options)o.disabled=!!speed&&speed*Number(o.value)<.25;
+      reviewRate.onchange=()=>{if(running){seekBoth(+slider.value);begin();}};
       const layout=choices(tools,"View",[["pair","Side by side"],["split","Split screen"],["before","Original only"],["after",afterLabel+" only"]]);
       const zoom=choices(tools,"Detail",[[1,"Fit"],[2,"2×"],[4,"4×"]]);
       const divider=field(modal,"Split position","range",50);
@@ -2397,7 +2461,7 @@
           } else if(e.pointerType==="mouse"&&!e.buttons)pan(x,y);
         };
       }
-      if(document.fullscreenEnabled)command(tools,"Fullscreen",async()=>{
+      if(document.fullscreenEnabled)command(top,"Fullscreen",async()=>{
         try {
           if(document.fullscreenElement)await document.exitFullscreen();
           else await pair.requestFullscreen();
@@ -2406,16 +2470,16 @@
       modal.onkeydown=e=>{
         if(e.target.closest("input,select")||e.altKey||e.ctrlKey||e.metaKey)return;
         if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
-          e.preventDefault();seekBoth((+slider.value+(e.key==="ArrowLeft"?-1:1))/out.fps);
+          e.preventDefault();seekBoth(+slider.value+(e.key==="ArrowLeft"?-1:1));
         }else if(e.key===" "&&!e.target.closest("button,a")){e.preventDefault();play.click();}
       };
       const slider=field(modal,"Output frame","range",0);
-      Object.assign(slider,{min:0,max:last,step:1});slider.oninput=()=>seekBoth(+slider.value/out.fps);
-      const feedback=make("p",modal,"note",original?"Both sources start at frame one. Playback ends with the shorter clip.":data.models.map(m=>m.name).join(" + ")+" · "+data.quality+
+      Object.assign(slider,{min:0,max:last,step:1});slider.oninput=()=>seekBoth(+slider.value);
+      const feedback=make("p",modal,"note",range?"Selected range · "+clock(range.a/rate)+" – "+clock(range.b/rate)+" · "+(speed?speed+"× source":"Frozen source")+" · Before timeline effects":data.models.map(m=>m.name).join(" + ")+" · "+data.quality+
         " · "+Number(data.processing_seconds).toFixed(1)+" s processing · "+(out.bytes/1048576).toFixed(2)+" MiB");
       const download=make("a",modal,"download",original?"Download take":data.preview?"Download sample":"Download enhanced MP4");download.href=media(out.url,true);download.download="";
       if(!original)deliveryReport(modal,out);
-      right.onended=stop;
+      right.onended=()=>{if(right.ended)complete();};
       modal.onclose=()=>{stop();for(const video of [left,right]){video.removeAttribute("src");video.load();}modal.remove();};
       modal.showModal();seekBoth(0);
     }
