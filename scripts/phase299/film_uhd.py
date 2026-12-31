@@ -39,7 +39,7 @@ def neighbors(sequence,edges):
         index+=1
 
 
-def pictures(src,edges,filters):
+def pictures(src,edges,filters,*,fps=24):
     def process(rgb,others):
         if rgb.shape!=(1080,1920,3):
             raise ValueError("Check input raster")
@@ -47,7 +47,7 @@ def pictures(src,edges,filters):
         return reconstruct(rgb,y,change,support(y),filters)
     # Threads share immutable source arrays. Limit both work in flight and
     # reorder buffers. No inter-shot neighbours, including at a fade boundary.
-    with ThreadPoolExecutor(max_workers=3) as pool, closing(frames(src)) as sequence:
+    with ThreadPoolExecutor(max_workers=3) as pool, closing(frames(src,fps=fps)) as sequence:
         source=neighbors(sequence,edges)
         waiting=deque()
         i=0
@@ -62,7 +62,7 @@ def pictures(src,edges,filters):
             rgb=waiting.popleft().result()
             yield av.VideoFrame.from_ndarray(rgb,format="rgb24").reformat(format="yuv420p")
             i+=1
-            if i%24==0:
+            if i%fps==0:
                 print(src.name,i,flush=True)
 
 
@@ -95,17 +95,17 @@ def mux(ffmpeg,video,src,target,seconds):
     return reference
 
 
-def verify(path,src,count):
+def verify(path,src,count,*,fps=24):
     deltas=[]
     with av.open(str(path)) as clip, av.open(str(src)) as original:
         stream,=clip.streams.video
-        if ((stream.width,stream.height)!=(3840,2160) or stream.average_rate!=24 or
-                stream.frames!=count or stream.duration*stream.time_base!=Fraction(count,24)):
+        if ((stream.width,stream.height)!=(3840,2160) or stream.average_rate!=fps or
+                stream.frames!=count or stream.duration*stream.time_base!=Fraction(count,fps)):
             raise ValueError("Check master format")
         for s in (stream,original.streams.video[0]):
             s.codec_context.thread_count=2
         for i,(after,before) in enumerate(zip(clip.decode(video=0),original.decode(video=0),strict=True)):
-            if after.pts*after.time_base*24!=i or before.pts*before.time_base*24!=i:
+            if after.pts*after.time_base*fps!=i or before.pts*before.time_base*fps!=i:
                 raise ValueError("Lost cadence")
             def gray(pic):
                 return pic.reformat(width=480,height=270,format="gray").to_ndarray().astype(np.float32)

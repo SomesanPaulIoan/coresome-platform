@@ -60,12 +60,12 @@ def writing(stack, path, size, crf):
     return write
 
 
-def frames(path):
+def frames(path, *, fps=24):
     with av.open(str(path)) as clip:
         v = clip.streams.video[0]
         v.codec_context.thread_count = 2
         for i, f in enumerate(clip.decode(video=0)):
-            assert i == f.time*24 or abs(i-f.time*24)<1e-5
+            assert f.pts*f.time_base*fps==i
             yield f.to_ndarray(format="rgb24")
 
 
