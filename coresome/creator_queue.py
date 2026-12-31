@@ -93,7 +93,7 @@ def safe_name(name):
 class CreatorQueue:
     def __init__(self, base: Path, upstream, workflow, *, model=caps.WAN, models=None, music_enabled=False,
                  music_seconds=(30,), effects_enabled=False, progress_port=None, start=True, device=None,
-                 enhancement_key=None):
+                 enhancement_key=None, reference_matcher=None):
         self.base = base
         self.workspace = base.parent
         self.private = self.workspace / ".coresome-creator"
@@ -114,6 +114,8 @@ class CreatorQueue:
         self.device = device
         self.enhancement_key = enhancement_key
         self.capabilities = caps.capability(model, studio=True, device=device)
+        # Only the trusted worker can install a reviewed local matcher. A project never selects model code.
+        self.reference_matcher = reference_matcher
         self.image_conditioning = self.capabilities["image_conditioning"]
         self.image_required = self.capabilities.get("image_required", False)
         self.benchmarks = {
@@ -454,6 +456,18 @@ class CreatorQueue:
                 key, digest, saved = self._existing("local-storyboard", body)
                 if saved is not None:
                     return saved
+            refs = body.get("reference_ids", [])
+            if not isinstance(refs, list) or len(refs)>12 or any(not isinstance(k,str) for k in refs) or len(set(refs))!=len(refs):
+                raise ValueError("Choose up to twelve distinct reference images.")
+            if refs and not (self.image_conditioning and self.reference_matcher):
+                raise ValueError("Visual reference planning is unavailable on this worker.")
+            images = []
+            for reference_id in refs:
+                owned = self.get_reference(reference_id)
+                with media.open_owned(self.references, owned["id"]+".png") as file:
+                    image = media.decode_reference(file)
+                    image.thumbnail((512,512))
+                    images.append(image)
             proposed = None
             for retry in (False, True):
                 proposed = creator_storyboard_cpu.propose(prompt, len(lengths), retry)
@@ -472,6 +486,13 @@ class CreatorQueue:
                     else "upload" if self.image_required else "none",
                 })
             result = creator_storyboard.validate({"scenes": scenes}, len(lengths), durations)
+            if images and not fallback:
+                # The matcher returns offsets into this request, never filesystem paths or arbitrary asset IDs.
+                selected = self.reference_matcher(images, proposed)["selected"]
+                if (not isinstance(selected,list) or len(selected)!=len(scenes) or
+                        any(type(k) is not int or not 0<=k<len(refs) for k in selected)):
+                    raise ValueError("Visual planner returned an invalid reference selection.")
+                result["matches"] = [refs[k] for k in selected]
             if fallback:
                 result["source"] = "fallback"
             with self.transaction():
@@ -692,7 +713,8 @@ class CreatorQueue:
             projects.sort(key=lambda project: project["updated_at"] or 0, reverse=True)
             profile = self._enhancement_profile()
             return {"paused": self._paused(), "jobs": jobs, "projects": projects, "timeline_reference": 1,
-                    "video_tools": {"variants": 4, "auto_assemble": True, "scene_export": True},
+                    "video_tools": {"variants": 4, "auto_assemble": True, "scene_export": True,
+                                    **({"reference_matching": True} if self.reference_matcher and self.image_conditioning else {})},
                     "enhancement": profile.public() if profile else None}
 
     def _project(self, project_id):

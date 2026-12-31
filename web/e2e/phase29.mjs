@@ -6,7 +6,7 @@ const errors=[];
 try {
   for (const [width,theme] of [[1440,"dark"],[390,"light"]]){
     const context=await browser.newContext({viewport:{width,height:width===390?844:940},
-      ...(mode==="after"&&width===1440?{recordVideo:{dir,size:{width,height:940}}}:{})});
+      ...(mode!=="before"&&width===1440?{recordVideo:{dir,size:{width,height:940}}}:{})});
     const page=await context.newPage();
     const recording=page.video();
     page.setDefaultTimeout(7500);
@@ -31,7 +31,7 @@ try {
     await tool("Generate");
     await room.getByLabel("Prompt",{exact:true}).first().fill("Glide slowly over the pool toward the terrace as golden light moves across the villa.");
     await snap("generate");
-    if(mode==="after"){
+    if(mode!=="before"){
       await room.getByLabel("Variants").selectOption("3");
       await room.getByText("Advanced settings",{exact:true}).filter({visible:true}).first().click();
       await room.getByLabel("Denoising steps").fill("13");
@@ -44,9 +44,15 @@ try {
       await btn("Next frame",compare).click();
       await expect(compare.getByLabel("Output frame")).toHaveValue("1");
       await snap("comparison");
+      if(mode==="night"){
+        await btn("Play",compare).click();
+        await expect(compare.getByLabel("Output frame")).toHaveValue("32");
+        await compare.locator("select").filter({hasText:"Split screen"}).selectOption("split");
+        await snap("split");
+      }
       await btn("Close",compare).click();
-      await room.getByLabel("From (seconds)").fill("3");
-      await room.getByLabel("To (seconds)").fill("5");
+      await room.getByLabel("From (seconds)").fill(mode==="night"?"0.25":"3");
+      await room.getByLabel("To (seconds)").fill(mode==="night"?"1.0":"5");
       await btn("Replace range").click();
       await expect(room.locator("[data-clip]")).toHaveCount(3);
       await snap("edit");

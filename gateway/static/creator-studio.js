@@ -661,6 +661,7 @@
       if (queueMark === mark) return;
       queueMark = mark;
       latestQueue = snapshot;
+      syncDirectorImages();
       editor?.queue(snapshot);
       const jobs = [...snapshot.jobs].sort((a, b) => {
         const aGroup = working.has(a.state) ? 0 : 1;
@@ -881,6 +882,9 @@
     }
 
     function loadProjectFields(restoreLeft) {
+      if (directorOwner !== project && (!project.id || directorOwner?.id !== project.id)) directorImages.value = "";
+      directorOwner = project;
+      syncDirectorImages();
       editor?.sync(project);
       $("creator-project-title").value = project.title;
       $("creator-story-idea").value = project.instruction || "";
@@ -1202,6 +1206,7 @@
           return;
         }
         draft.id = current.id;
+        if (directorOwner === draft) directorOwner = current;
         project = current;
         dirty = false;
         if (!managedProjects || !$("creator-project").contains(document.activeElement)) loadProjectFields();
@@ -2106,6 +2111,7 @@
         if (!localStoryboard) select.append(option("", "Unable to check Ollama workspaces"));
       } finally {
         $("creator-refresh-providers").disabled = false;
+        syncDirectorImages();
       }
     }
 
@@ -2314,7 +2320,49 @@
       return {outline, expand, negative, tracking};
     }
 
-    let planning = false;
+    let planning = false, directorOwner;
+    const directorImages = node("input");
+    directorImages.type = "file";
+    directorImages.multiple = true;
+    directorImages.accept = "image/png,image/jpeg,image/webp";
+    const directorLabel = label("Match up to 12 images to scenes on this instance", directorImages);
+    directorLabel.hidden = true;
+    $("creator-planner-settings").before(directorLabel);
+    function syncDirectorImages() {
+      const local = $("creator-story-provider").value === "local";
+      const enabled = local && latestQueue?.video_tools?.reference_matching && !project?.archived_at;
+      directorLabel.hidden = !enabled;
+      show(directorLabel, Boolean(enabled));
+      directorImages.disabled = planning || !enabled;
+    }
+    $("creator-story-provider").addEventListener("change", syncDirectorImages);
+    directorImages.addEventListener("change", () => { projectEdit++; });
+    async function visualInputs(check, meter) {
+      if (directorLabel.hidden) return [];
+      const files = Array.from(directorImages.files);
+      if (!files.length) {
+        return [...new Set(project.scenes.map(s => s.reference_strategy === "upload" && s.reference).filter(Boolean))];
+      }
+      if (files.length > 12 || files.some(file => !/\.(png|jpe?g|webp)$/i.test(file.name) || !file.size || file.size > 16 * 1024 ** 2))
+        throw new Error("Choose up to twelve PNG, JPEG or WebP images of 16 MiB or less per file.");
+      const ids = [];
+      for (const file of files) {
+        check();
+        const label = "Uploading reference " + (ids.length+1) + " of " + files.length;
+        meter.update(label);
+        const uploaded = await uploadFile(file, ({uploaded: sent, total}) => {
+          if (total) meter.update(label + " · " + Math.floor(100 * sent / total) + "%");
+        });
+        check();
+        const name = uploaded.entry?.name || String(uploaded.path || "").split("/").pop();
+        const ref = await request(prefix + "references/import", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({folder:"input", name, category:"general"}),
+        });
+        ids.push(ref.id);
+      }
+      return [...new Set(ids)];
+    }
     async function generatePlan() {
       if (planning || workingAction || !project || project.archived_at) return;
       const automatic = latestQueue?.video_tools?.auto_assemble && localStoryboard && $("vs-director").value==="automatic";
@@ -2353,12 +2401,17 @@
         const canvas = projectCanvas.settings();
         const template = storyTemplates[$("creator-story-template").value] || "";
         const plan = director(idea, feedback, exclusions, length.length);
+        syncDirectorImages();
         const scenes = [];
         let usedFallback = false;
         const check = () => {
           if (cancelled) throw new Error("Planning cancelled. Your existing scenes are unchanged.");
           if (project !== current || projectEdit !== edit) throw new Error("The project changed. Generate a new plan for the updated project.");
+          if ($("creator-story-provider").value !== workspace) throw new Error("The storyboard workspace changed. Generate a new plan.");
         };
+        const planRefs = workspace === "local" ? await visualInputs(check, meter) : [];
+        if (planRefs.length > 12) throw new Error("Use up to twelve references for local visual planning.");
+        check();
         while (scenes.length < length.length) {
           check();
           const offset = scenes.length;
@@ -2379,7 +2432,7 @@
           const label = `Planning scenes ${offset + 1}–${offset + part.length} of ${length.length}`;
           meter.update(label);
           status.textContent = label + " · " + offset + " validated";
-          const batchPlan = workspace === "local" ? await post("storyboard/generate", { prompt, canvas, lengths: part }) : await planRequest({
+          const batchPlan = workspace === "local" ? await post("storyboard/generate", { prompt, canvas, lengths: part, ...(planRefs.length && {reference_ids: planRefs}) }) : await planRequest({
             workspace, prompt, count:part.length, durations:[...new Set(part.map(frames => Number((frames/caps.fps).toFixed(4))))],
           });
           check();
@@ -2389,7 +2442,16 @@
           check();
           if (group.length !== part.length) throw new Error("The validated plan is incomplete.");
           usedFallback ||= batchPlan.source === "fallback";
-          scenes.push(...group.map((shot, i) => plan.expand(shot, offset+i, batchPlan.source === "fallback")));
+          scenes.push(...group.map((shot, i) => {
+            const expanded = plan.expand(shot, offset+i, batchPlan.source === "fallback");
+            const reference = batchPlan.matches?.[i];
+            if (reference && planRefs.includes(reference) && (!plan.tracking || !offset && !i)) {
+              expanded.reference = reference;
+              expanded.reference_strategy = "upload";
+              expanded.continuity = "Preserve the selected subject, materials and screen direction.";
+            }
+            return expanded;
+          }));
         }
         check();
         const previousScenes = project.scenes, selection = activeScene;
@@ -2416,6 +2478,7 @@
             ? " Each following clip uses the previous final frame. Motion may vary."
             : " These clips render independently. Use Continuous shot for one native take.") : "");
         host.replaceChildren();
+        if(!usedFallback) directorImages.value = "";
         if(automatic && !usedFallback)await review(undefined,undefined,true);
         else if(automatic)status.textContent+=" Review the fallback shots before rendering.";
       } catch (error) {
@@ -2424,6 +2487,7 @@
         announce(error.message, !cancelled);
       } finally {
         planning = false;
+        syncDirectorImages();
         control.disabled = !!project.archived_at;
         renderSceneStatus();
       }

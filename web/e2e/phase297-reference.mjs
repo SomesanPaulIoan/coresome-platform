@@ -1,0 +1,30 @@
+import {chromium,expect} from "@playwright/test";
+import {join} from "node:path";
+const [, ,port,dir,...images]=process.argv;
+const browser=await chromium.launch({channel:"chrome",args:["--disable-gpu"]});
+const errors=[];
+try {
+  const page=await browser.newPage({viewport:{width:1440,height:1040}});
+  page.setDefaultTimeout(10000);
+  page.on("pageerror",error=>errors.push(error.message));
+  page.on("dialog", dialog=>dialog.accept());
+  page.on("response",response=>{if(response.status()>=400) console.warn(response.status(),new URL(response.url()).pathname);});
+  await page.goto("http://127.0.0.1:"+port+"/app/");
+  await page.locator(".cut-nav").getByRole("button",{name:"AI Director",exact:true}).click();
+  const picker=page.getByLabel("Match up to 12 images to scenes on this instance");
+  await expect(picker).toBeVisible();
+  await page.getByLabel("Project name",{exact:true}).fill("Visual plan");
+  await page.locator("#creator-story-idea").fill("A villa commercial. Start above a tropical island. Show the entrance by the pool, then the house at dusk.");
+  await page.locator("#creator-story-duration").selectOption("15");
+  await picker.setInputFiles(images);
+  const generate=page.locator("#creator-generate-story");
+  await generate.evaluate(el=>el.scrollIntoView({block:"center"}));
+  await page.waitForTimeout(500);
+  await page.screenshot({path:join(dir,"reference-inputs.png"),animations:"disabled",fullPage:true});
+  await generate.click();
+  const status=page.locator("#creator-story-status");
+  await expect(status).toContainText("scenes are ready to edit",{timeout:18000});
+  expect(await picker.evaluate(e=>e.files.length)).toBe(0);
+  await page.screenshot({path:join(dir,"reference-plan.png"),animations:"disabled",fullPage:true});
+  expect(errors).toEqual([]);
+} finally {await browser.close();}

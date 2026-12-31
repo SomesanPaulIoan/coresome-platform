@@ -1,0 +1,16 @@
+[
+  "ByteDance/Bernini-R-1.3B-Diffusers",
+  "ff4c5d4d2d31365c2ffeb30e9753065ee18f58ce",
+  {
+    "0.safetensors": [
+      "transformer/diffusion_pytorch_model-00001-of-00002.safetensors",
+      5387151416,
+      "4170c80a25e7e0f58a6728cfdc33bba84033090196841c09656e6935afb8642f"
+    ],
+    "1.safetensors": [
+      "transformer/diffusion_pytorch_model-00002-of-00002.safetensors",
+      288919192,
+      "7d5bef54ec13a33391ecd3c82dcca2c6b71610cda7e8a7485417e30d111f6406"
+    ]
+  }
+]

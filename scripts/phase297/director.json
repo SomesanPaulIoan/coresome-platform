@@ -1,0 +1,15 @@
+{
+  "title": "Casa Marea | Automatic draft",
+  "theme": "water",
+  "fps": 24,
+  "duration": 30,
+  "size": [832, 480],
+  "cuts": [
+    ["rig1-planned/take-1a", 0, 120],
+    ["rig1-planned/take-1b", 0, 120],
+    ["rig1-planned/take-2a", 0, 120],
+    ["rig1-planned/take-2b", 0, 120],
+    ["rig1-planned/take-3a", 0, 120],
+    ["rig1-planned/take-3b", 0, 120]
+  ]
+}

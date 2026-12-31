@@ -1,0 +1,20 @@
+{
+  "title": "Ambre",
+  "theme": "honey",
+  "fps": 24,
+  "duration": 30,
+  "size": [
+    720,
+    1280
+  ],
+  "cuts": [
+    ["rig3-scent/glint", 18, 50],
+    ["rig3-duet/silk", 4, 50],
+    ["rig3-duet/fruit", 1, 120],
+    ["rig3-duet/petals", 0, 118],
+    ["rig3-scent/resin", 0, 120],
+    ["rig3-duet/pulse", 0, 120],
+    ["rig3-duet/silk", 93, 22],
+    ["rig3-duet/glass", 1, 120]
+  ]
+}

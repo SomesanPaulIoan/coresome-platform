@@ -1,0 +1,19 @@
+{
+  "title": "Casa Marea",
+  "theme": "water",
+  "fps": 24,
+  "duration": 30,
+  "size": [
+    1920,
+    1080
+  ],
+  "cuts": [
+    ["rig2-cinema4/lagoon", 0, 120],
+    ["rig3-cinema/canopy", 14, 66],
+    ["rig3-cinema/rooms", 4, 114],
+    ["rig2-cinema4/pool", 42, 77],
+    ["rig3-cinema/curtain", 5, 112],
+    ["rig2-cinema4/facade", 8, 111],
+    ["rig2-cinema4/dusk", 0, 120]
+  ]
+}

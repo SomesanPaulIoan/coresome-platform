@@ -88,10 +88,8 @@ def reserve_cost(rows, rig, count, limit):
     return used
 
 
-def run(args, bridge, tmp):
+def original_inputs(args):
     rig, count, mode = args.rig, args.count, args.mode
-    assert count in TARGETS[rig]
-    batches = jobs(count, mode)
     files = {f.name:f.read_bytes() for f in [HERE/"wan.py", *(ROOT/"coresome"/("creator_"+k+".py")
              for k in ("media","coefficients","inference"))]}
     files["source.mp4"] = (ROOT/"docs/evidence/phase21-2/wan-a14b-managed.mp4").read_bytes()
@@ -114,6 +112,14 @@ def run(args, bridge, tmp):
         files["lucerne.webp"] = (ROOT/"web/public/studio282/lucerne-680.webp").read_bytes()
         files["night.png"] = args.night.read_bytes()
         assert hashlib.sha256(files["night.png"]).hexdigest()=="2a6d7393bb7477c6769bc310cb6c887d391c10f4a37c83a5a318c3e64a2a204d"
+    return files
+
+
+def run(args, bridge, tmp, campaign=None):
+    rig, count, mode = args.rig, args.count, args.mode
+    assert count in TARGETS[rig]
+    batches = jobs(count, mode) if campaign is None else campaign.batches
+    files = campaign.files if campaign is not None else original_inputs(args)
     def api(path, body=None, label=None):
         code, result = bridge.request("GET" if body is None else "POST","/api/v1/"+path,
                                       body=body,idempotency=label)
@@ -125,10 +131,14 @@ def run(args, bridge, tmp):
         host = next(h for h in view["hosts"] if h["host_id"]==rig)
         return host, [g for g in view["gpus"] if g["host_id"]==rig], view["instances"]
     before = host_snapshot(rig,AUDIT)
-    limit = {"post":180, "short":240, "text":240, "long":390, "comparison":360, "film":950, "duration":850, "director":1060, "edit":340}[mode]
-    used = reserve_cost(api("usage")["intervals"],rig,count,limit)
+    limit = {"post":180, "short":240, "text":240, "long":390, "comparison":360, "film":950, "duration":850, "director":1060, "edit":340}.get(mode)
+    if campaign is None:
+        used = reserve_cost(api("usage")["intervals"],rig,count,limit)
+    else:
+        limit = campaign.limit
+        used = campaign.reserve(api("usage")["intervals"],rig,count,limit)
     host, boards, instances = inventory()
-    assert not any(i["name"].startswith(PREFIX+rig+"-") and i["status"]!="TERMINATED" for i in instances)
+    assert not any(i["name"].startswith((PREFIX+rig+"-", "video297-"+rig+"-")) and i["status"]!="TERMINATED" for i in instances)
     assert all(g["state"]=="MINING" and not g.get("instance_id") and not g.get("orphaned_local_claim") for g in boards)
     assert set(before["miners"]) == {miner_name(g["uuid"]) for g in boards}
     available = [g for g in boards if not reason(host,g) and g["commercial_qualified"]]
@@ -140,8 +150,8 @@ def run(args, bridge, tmp):
     selected = [g["uuid"] for g in devices]
     models = sorted(set(g["model"] for g in devices))
     assert len(set(selected))==count
-    pins = dict([caps.WAN_CACHE])
-    if mode=="director":
+    pins = dict([caps.WAN_CACHE]) if campaign is None else campaign.pins
+    if campaign is None and mode=="director":
         from coresome import creator_storyboard_cpu
         pins["qwen3-0.6b"]=creator_storyboard_cpu.REVISION
     current = {e["cache_id"]:e["revision"] for e in host["model_cache"]["entries"] if e["state"]=="ready"}
@@ -154,7 +164,7 @@ def run(args, bridge, tmp):
     unaffected = {k:v for k,v in before["miners"].items() if k not in map(miner_name,selected)}
     digest = caps.WAN_IMAGE
     image = "100.106.202.56:9500/phase20/comfyui-remediated@"+digest
-    label = PREFIX+rig+"-"+uuid.uuid4().hex[:12]
+    label = (PREFIX if campaign is None else campaign.prefix)+rig+"-"+uuid.uuid4().hex[:12]
     local = digest if rig in ("rig1","rig2") else caps.CLASSIC_CREATIVE_IMAGE
     contract = dict(qualification_id=label, template_id="comfyui-video",template_version="phase5s",
         image=image,registry_digest=digest,image_digest=local, gpu_count=count,
@@ -171,12 +181,18 @@ def run(args, bridge, tmp):
                 ssh_public_key=key.with_suffix(".pub").read_text().strip(),model_cache_ids=list(pins))
     if pins:
         body.update(model_id=caps.WAN_SCOPE)
-    script = script_for(selected,files,batches,limit)
+    if campaign is not None:
+        body.update(model_id=campaign.scope)
+        script = campaign.script(selected)
+    else:
+        script = script_for(selected,files,batches,limit)
     report = dict(rig=rig,count=count,mode=mode,models=models,cpu=cpu,ram_mib=memory,ssd_gib=disk,
                   gpu_seconds_before=used,manifest=digest,local=local,pins=pins,
                   devices=[hashlib.sha256(uid.encode()).hexdigest()[:16] for uid in selected],
                   input_sha256={k:hashlib.sha256(v).hexdigest() for k,v in files.items()},
                   probe_sha256=hashlib.sha256((HERE/"probe.py").read_bytes()).hexdigest())
+    if campaign is not None:
+        report.update(probe_sha256=campaign.digest, billing_group=campaign.prefix)
     def save():
         (args.output/"trial.json").write_text(json.dumps(report,indent=2)+"\n")
     save()
@@ -203,6 +219,9 @@ def run(args, bridge, tmp):
         media = result.pop("files")
         report.update(result)
         save()
+        if campaign is not None:
+            campaign.collect(args.output, result, media)
+            return
         for name, receipt in result.get("films",{}).items():
             assert name in ("daylight-30.mp4","daylight-60.mp4","arrival-30.mp4","retaken.mp4","dusk-cut.mp4","detail-4x.mp4")
             raw = base64.b64decode(media.pop(name),validate=True)
@@ -248,6 +267,9 @@ def run(args, bridge, tmp):
             assert unaffected.items()<=after["miners"].items() and set(before["miners"])==set(after["miners"])
             usage = [i for i in api("usage")["intervals"] if i["instance_id"]==created["id"]]
             assert all(i["stopped_at"] for i in usage)
+            if campaign is not None:
+                report.update(intervals=[dict(started_at=x["started_at"],stopped_at=x["stopped_at"],
+                    seconds=x["billable_seconds"],count=x["gpu_count"]) for x in usage])
             report.update(ready_seconds=sum(float(i["billable_seconds"]) for i in usage),closed_intervals=len(usage),
                           mining_restored=True,storage_released=True,unaffected_miners=len(unaffected),
                           adaptive_changes=sum(after["power_limits"][k]!=v for k,v in before["power_limits"].items()))

@@ -23,6 +23,8 @@ def test(output, mode, source):
                 scenes=[dict(id=str(uuid.uuid4()))],canvas={"aspect":"16:9"}))
             shots = [source] if mode=="before" else [source.parent.parent/"rig2-film"/"04-a.mp4",
                                                      source.parent.parent/"rig2-edit"/"retake.mp4"]
+            if mode=="night":
+                shots = [source, source.with_name("nightfall.mp4")]
             for index, take in enumerate(shots):
                 project = queue.project(project["id"])
                 path = queue.base/"input"/("Villa.mp4" if index==0 else "Pool.mp4")
@@ -40,7 +42,7 @@ def test(output, mode, source):
                 try:
                     subprocess.run(["node","web/e2e/phase29.mjs",str(server.server_port),str(output),mode],
                                    cwd=ROOT,check=True)
-                    if mode=="after":
+                    if mode in ("after","night"):
                         for _ in range(200):
                             exports = [j for j in queue.snapshot()["jobs"] if j["kind"]=="timeline"]
                             if len(exports)==2 and all(j["state"]=="completed" for j in exports):
@@ -52,7 +54,7 @@ def test(output, mode, source):
                             saved = queue.project(export["settings"]["project_id"])
                             assert len(saved["timeline"]["clips"])==3
                         for j in exports:
-                            assert j["output"]["frames"]==121
+                            assert j["output"]["frames"]==(121 if mode=="after" else 33)
                         shutil.copyfile(queue.outputs/exports[0]["output"]["filename"],output/"timeline-export.mp4")
                         print("Verified both browser exports and the persisted three-clip timeline.")
                 finally:

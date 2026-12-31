@@ -1,0 +1,177 @@
+{
+  "poster_frame": {
+    "casa-marea": 550,
+    "ambre": 36,
+    "the-blue-bowl": 179,
+    "director": 80
+  },
+  "films": {
+    "casa-marea": "Direct generation with a four-row top and bottom trim. No enlargement or frame interpolation.",
+    "ambre": "Portrait fragrance study, reframed by removing eight columns per side.",
+    "the-blue-bowl": "A potter remembers her mother. A returning portrait anchors the cast. Object and hand continuity need review.",
+    "director": "An automatic storyboard and six generated takes with a separately prepared soundtrack. Draft resolution."
+  },
+  "sections": {
+    "How much detail survives?": {
+      "description": "Identical Caribbean reference, text, seed, 16 steps, shift 8 and 24 fps. The motion path can change with the latent grid. Use the same playback position to compare how the camera, sand, rigging and foliage evolve.",
+      "items": [
+        [
+          "Three direct samples",
+          "The native grids are 832 × 480, 1280 × 736 and 1920 × 1088. The player scales them to fit.",
+          "rig4-refine/lagoon.mp4",
+          "rig2-matched/lagoon.mp4",
+          "rig3-cinema/lagoon.mp4"
+        ],
+        [
+          "Same scene on the two Pro rentals",
+          "Four RTX 4090s on the left. Five RTX 5080s on the right. One independent worker rendered the coast on each rental.",
+          "rig2-cinema4/lagoon.mp4",
+          "rig3-cinema/lagoon.mp4"
+        ],
+        [
+          "Direct and refined",
+          "The right-hand shot starts from the 1280 × 736 video, re-encodes and enlarges its latents, then runs a second diffusion pass.",
+          "rig3-cinema/lagoon.mp4",
+          "rig4-refine/refined.mp4"
+        ],
+        [
+          "Full HD for ten seconds",
+          "Direct 241-frame sampling on a single 4090, staged weights and overlapping VAE decode. Inspect boat motion and how little the camera moves.",
+          "rig2-stage10/approach10.mp4"
+        ],
+        [
+          "Ten seconds in one take",
+          "A separate shot with 241 generated frames at 24 fps. Compare camera movement with the approach above.",
+          "rig3-cinema/long.mp4"
+        ],
+        [
+          "History at a join",
+          "One conditioning frame on the left, nine on the right. Look for an unexpected breaking wave. This compares the raw continuation windows, including the input context.",
+          "rig3-history/tail-1.mp4",
+          "rig3-history/tail-9.mp4"
+        ]
+      ]
+    },
+    "Instruction edits": {
+      "description": "These are synchronized, short engineering comparisons. Original and altered media are separate files. The archive also includes the full input footage.",
+      "items": [
+        [
+          "Edit reel",
+          "Nine Bernini-R tests and one masked Wan VACE test. The hand, water and edges are useful places to check for drift.",
+          "editing.mp4"
+        ],
+        [
+          "Replace the stopper",
+          "Inspect how the fingers pass over the crystal.",
+          "rig4-objects2/cap-input.mp4",
+          "rig4-objects2/cap.mp4"
+        ],
+        [
+          "Replace the background",
+          "Check the face, hairline and collar.",
+          "rig4-bernini/garden-input.mp4",
+          "rig4-bernini/garden.mp4"
+        ],
+        [
+          "Change the time of day",
+          "Glazing and stone geometry remain visible as the lighting changes.",
+          "rig4-bernini/nightfall-input.mp4",
+          "rig4-bernini/nightfall.mp4"
+        ],
+        [
+          "Insert a seaplane",
+          "The aircraft drifts away from the requested position.",
+          "rig4-objects2/air-input.mp4",
+          "rig4-objects2/air.mp4"
+        ],
+        [
+          "Remove one boat",
+          "The middle clip shows the region tracked in the first. The treatment affects only the right boat.",
+          "originals/caribbean.mp4",
+          "rig4-vace/tracking.mp4",
+          "rig4-vace/remove.mp4"
+        ],
+        [
+          "Tracked subject and new setting",
+          "BiRefNet Lite estimates the foreground on each frame. The middle panel is the temporally filtered matte.",
+          "rig4-plates/studio.mp4",
+          "rig4-plates/matte.mp4",
+          "rig4-plates/terrace.mp4"
+        ],
+        [
+          "Mask-conditioned replacement",
+          "The exterior was copied back from the decoded source before compression.",
+          "rig4-plates/amber.mp4",
+          "rig4-plates/vessel.mp4"
+        ],
+        [
+          "Insertion on an imperfect plate",
+          "Removal left a bottle-shaped silhouette. A flower and vase were generated inside that same mask.",
+          "rig4-plates/clear.mp4",
+          "rig4-plates/flower.mp4"
+        ]
+      ]
+    },
+    "Held takes": {
+      "description": "These are technically valid videos that failed visual review.",
+      "items": [
+        [
+          "Loss of place",
+          "The pool cuts to an unrelated object. The dusk facade transforms into another property.",
+          "rig2-matched/approach.mp4",
+          "rig2-matched/evening.mp4"
+        ],
+        [
+          "Missed focus",
+          "Most of each clip loses the subject.",
+          "rig3-scent/citrus.mp4",
+          "rig3-scent/jasmine.mp4"
+        ],
+        [
+          "Five seconds at 512 × 288",
+          "Eight steps and shift 8, 24 steps and shift 8, then 24 steps and shift 5. All three lose the building.",
+          "rig4-controls/control-5-8-8.mp4",
+          "rig4-controls/control-5-24-8.mp4",
+          "rig4-controls/control-5-24-5.mp4"
+        ],
+        [
+          "Longer is not always more dynamic",
+          "These 10- and 20-second drafts preserve the property better. Neither substantiates high resolution at the same duration.",
+          "rig4-controls/control-10-24-5.mp4",
+          "rig4-controls/control-20-8-5.mp4"
+        ]
+      ]
+    },
+    "Workspace recording": {
+      "description": "The local browser harness imports the genuine before and after shots. It exercises comparison, timeline replacement, undo, redo and export. The recording excludes inference and checkout.",
+      "items": [
+        [
+          "From source to export",
+          "Recorded in Chrome on a loopback test workspace.",
+          "browser/workspace.webm"
+        ]
+      ]
+    }
+  },
+  "also": [
+    "coast-comparison.jpg",
+    "browser/timeline-export.mp4",
+    "originals/Caribbean-native.png",
+    "originals/Portrait-native.png",
+    "originals/Perfume-native.png",
+    "originals/drone.png",
+    "originals/entrance.png",
+    "originals/night.png",
+    "originals/portrait.mp4",
+    "originals/villa.mp4",
+    "originals/ambre.mp4",
+    "casa-marea-frames.jpg",
+    "ambre-frames.jpg",
+    "the-blue-bowl-frames.jpg",
+    "director-frames.jpg",
+    "reference-inputs.png",
+    "reference-plan.png",
+    "before/before-1440-dark-generate.png",
+    "before/before-390-light-generate.png"
+  ]
+}

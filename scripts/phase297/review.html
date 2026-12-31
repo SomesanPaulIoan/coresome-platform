@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; media-src 'self' file:">
+<title>Coresome Video Studio · Private screening</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:16px/1.55 system-ui,sans-serif;background:#0d1016;color:#edf2fa}
+body{margin:auto;max-width:1550px;padding:32px clamp(16px,5vw,86px) 96px}
+header,nav,.row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header{justify-content:space-between;font-size:14px;font-weight:600;padding:0 0 24px;border-bottom:1px solid #343943}
+header b{letter-spacing:.07em;color:#e8c38b;font-size:12px}
+nav{margin:18px 0 48px}a{color:#97beff;text-underline-offset:4px;text-decoration-thickness:1px}
+nav a{font-size:14px}h1{font-size:clamp(38px,6vw,82px);letter-spacing:-.05em;line-height:1.04;font-weight:520;margin:60px 0 18px}
+h2{letter-spacing:-.035em;font-weight:540;font-size:clamp(26px,3vw,42px);margin:56px 0 0}
+h3{margin:0 0 3px;font-size:22px;font-weight:540;letter-spacing:-.022em}
+p{color:#aeb8c7;max-width:80ch;margin:0 0 18px}article{padding:clamp(12px,2.1vw,30px);margin:22px 0;border-radius:17px;border:1px solid #2c333d;background:#161b23}
+figure{margin:0;min-width:0;flex:1 1 270px}video{display:block;width:100%;height:auto;max-height:76vh;border-radius:8px;background:#07080a}
+figcaption{font-size:13px;margin:10px 0 0;overflow-wrap:anywhere}
+button{font:600 14px system-ui;cursor:pointer;background:#accbff;color:#0b1a31;border:0;border-radius:8px;padding:12px 18px;margin:18px 0 0}
+button:hover{background:#d7e6ff}button:focus-visible,a:focus-visible{outline:2px solid #ffca88;outline-offset:3px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+td,th{padding:12px 14px;border-bottom:1px solid #333a47;text-align:right;white-space:nowrap}td:first-child,th:first-child{text-align:left}
+th{color:#c3cedc;background:#1a222f}tr:nth-child(even){background:#141922}table+p,.scroll+p{margin:16px 0}
+</style></head>
+<body>
+<header><span>Coresome &nbsp; / &nbsp; Video Studio</span><b>PRIVATE REVIEW &nbsp; · &nbsp; 29.7</b></header>
+<h1>Picture and sound</h1>
+<p>The Coresome rigs generated these shots locally. These are review copies. Customer release remains on hold.</p>
+<nav><a href="Report.pdf">Founder report</a><a href="runs.json" download>Measurements</a><a href="Models.md" download>Model review</a><a href="fleet.json" download>Fleet reconciliation</a></nav>
+<!-- SCREENINGS -->
+<script>
+for(const card of document.querySelectorAll("article")){
+  const button=card.querySelector("button");
+  if(!button)continue;
+  const players=[...card.querySelectorAll("video")];
+  const scrub=document.createElement("input"),position=document.createElement("output");
+  scrub.type="range";scrub.min=0;scrub.step="any";scrub.max=1;scrub.value=0;
+  scrub.setAttribute("aria-label","Seek comparison by seconds");
+  scrub.style.cssText="display:block;width:100%;margin:16px 0 2px;accent-color:#accbff";
+  position.style.cssText="font-size:13px;font-variant-numeric:tabular-nums;color:#aeb8c7";
+  function display(t){
+    scrub.value=t;position.textContent=t.toFixed(2)+" s / "+Number(scrub.max).toFixed(2)+" s";
+  }
+  function length(){
+    if(players.every(v=>Number.isFinite(v.duration))){
+      scrub.max=Math.min(...players.map(v=>v.duration));display(0);
+    }
+  }
+  for(const v of players)v.addEventListener("loadedmetadata",length);
+  length();button.before(scrub,position,document.createElement("br"));
+  scrub.oninput=()=>{
+    stop();const t=Number(scrub.value);
+    for(const v of players)v.currentTime=t;
+    display(t);
+  };
+  let frame=0,active=false;
+  const stop=()=>{
+    active=false;cancelAnimationFrame(frame);
+    for(const v of players){v.pause();v.playbackRate=1}
+    button.textContent="Play together";
+  };
+  const follow=()=>{
+    if(!active)return;
+    const earliest=Math.min(...players.map(v=>v.currentTime));
+    display(earliest);
+    for(const v of players){
+      // A stalled decoder should hold the rest of the comparison at the same moment.
+      const lead=v.currentTime-earliest;
+      const speed=lead>.045 ? 0 : lead>.02 ? .75 : 1;
+      if(v.playbackRate!==speed)v.playbackRate=speed;
+    }
+    frame=requestAnimationFrame(follow);
+  };
+  async function prepare(v){
+    v.muted=true;
+    const start=Number(scrub.value)>=Number(scrub.max)-.06 ? 0 : Number(scrub.value);
+    if(Math.abs(v.currentTime-start)>.005)v.currentTime=start;
+    if(v.readyState>=3&&!v.seeking)return;
+    await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>finish(false),12000);
+      function finish(ok){
+        clearTimeout(timer);
+        v.removeEventListener("canplay",ready);
+        v.removeEventListener("error",failed);
+        ok?resolve():reject(new Error("Cannot load comparison"));
+      }
+      const ready=()=>finish(true),failed=()=>finish(false);
+      v.addEventListener("canplay",ready);
+      v.addEventListener("error",failed);
+      v.preload="auto";
+    });
+  }
+  button.onclick=async()=>{
+    if(active){stop();return}
+    button.disabled=true;
+    button.textContent="Loading…";
+    try{
+      players.forEach(v=>v.pause());
+      await Promise.all(players.map(prepare));
+      // Start at low speed until even the largest file has begun presenting frames.
+      for(const v of players)v.playbackRate=0;
+      await Promise.all(players.map(v=>v.play()));
+      for(const v of players)v.playbackRate=1;
+      active=true;button.textContent="Pause";follow();
+    }catch{stop();button.textContent="Retry playback"}
+    finally{button.disabled=false}
+  };
+  for(const v of players){
+    v.addEventListener("ended",()=>{if(active){stop();display(Number(scrub.max))}});
+    v.addEventListener("pause",()=>{if(active&&v.paused)stop()});
+  }
+}
+</script>
+</body></html>

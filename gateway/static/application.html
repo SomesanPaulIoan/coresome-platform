@@ -372,7 +372,7 @@
       .monitor-stack,body[data-workspace="comfyui"] #result-panel {position:sticky;top:80px}
       .creator-shell:has(#creator-studio-mode[aria-pressed=true]) .creator-screen {max-height:36vh}
       .creator-shell:has(#creator-studio-mode[aria-pressed=true]) .creator-screen video {max-height:36vh}
-      .creator-shell:has(#creator-studio-mode[aria-pressed=true]) .creator-editor {max-height:calc(100dvh - 140px)}
+      .creator-shell:has(#creator-studio-mode[aria-pressed=true]):not(:has(.cut)) .creator-editor {max-height:calc(100dvh - 140px)}
     }
     @media(max-width:900px){
       .studio-page,body.training-active .studio-page {width:calc(100% - 28px);margin-top:16px}
@@ -430,7 +430,7 @@
     @media(min-width:901px){
       .creator-shell .tool-rail {margin-bottom:2px}
       .creator-workspace {grid-template-columns:minmax(365px,34%) minmax(0,1fr)}
-      .creator-shell:has(#creator-studio-mode[aria-pressed=true]) #creator-project {max-height:calc(100dvh - 190px);min-height:425px}
+      .creator-shell:has(#creator-studio-mode[aria-pressed=true]):not(:has(.cut)) #creator-project {max-height:calc(100dvh - 190px);min-height:425px}
       .creator-shell .creator-editor .project-commands {position:sticky;bottom:-18px;padding-bottom:14px;z-index:1}
       .creator-editor {scroll-padding-bottom:180px}
     }
@@ -488,7 +488,7 @@
     .cut-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     .cut-fields label:has(input[type=checkbox]),.cut-export label:has(input[type=checkbox]) {display:flex;align-items:center;gap:8px}
     .cut-fields input[type=checkbox],.cut-export input[type=checkbox] {width:16px}
-    .cut-room .cut #creator-project {min-height:0;max-height:none;overflow:visible}
+    .cut-room .cut #creator-project {flex:none;min-height:0;max-height:none;overflow:visible}
     .cut-left :is(.row,.creator-actions) {display:flex;flex-wrap:wrap}
     .cut-left :is(.row,.creator-actions)>* {min-width:0;flex:1 1 98px}
     .cut-room .cut-left button {white-space:normal;overflow-wrap:anywhere}
