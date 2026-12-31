@@ -91,6 +91,10 @@ def plan(trial,a):
                 task["stream_weights"]=True
     trial.limit=1160
     schedule(trial,lanes)
+    install(trial)
+
+
+def install(trial):
     # This branch is confined to the private study. Preserve the causal history
     # already inserted by the worker, then seed only the unfrozen time range.
     code=trial.files["chain.py"].decode()
@@ -112,6 +116,73 @@ def plan(trial,a):
 '''+where)
     compile(code,"chain.py","exec")
     trial.files["chain.py"]=code.encode()
+
+
+def windows(root):
+    """Five full consecutive guides, with exact causal context for each continuation."""
+    src=root/"PanoramaB/crossing.mp4"
+    assert digest(src)==json.loads(src.with_suffix(".json").read_bytes())["sha256"]
+    folder=root/"Guides"
+    records={}
+    with av.open(str(src)) as f:
+        f.streams.video[0].codec_context.thread_count=2
+        pictures=[v.to_ndarray(format="bgr24") for v in f.decode(video=0)]
+    assert len(pictures)==600
+    for i in range(5):
+        start=max(0,i*120-17)
+        frames=pictures[start:(i+1)*120]
+        if i==0:
+            frames=[frames[0],*frames]
+        assert len(frames)==(137 if i else 121)
+        file=folder/f"block{i}.mp4"
+        write(file,np.stack(frames))
+        records[file.name]=dict(first=start,duplicate_head=i==0,frames=len(frames),
+                                source=digest(src),sha256=digest(file))
+    (folder/"windows.json").write_text(json.dumps(records,indent=2)+"\n")
+
+
+def full(trial,a):
+    from scripts.phase2912.programme import take,add_reference
+    from scripts.phase2912.lanes import schedule
+    assert (a.rig,a.count) in {("rig2",4),("rig4",5)}
+    source=a.data/"Guides"
+    windows=json.loads((source/"windows.json").read_bytes())
+    for i in range(5):
+        file=source/f"block{i}.mp4"
+        row=windows[file.name]
+        assert digest(file)==row["sha256"] and digest(a.data/"PanoramaB/crossing.mp4")==row["source"]
+        trial.add(file)
+    prompts=[
+        "The camera tracks backwards smoothly along a tropical shoreline in front of exactly three adult women. "
+        "Brunette in emerald on left, blonde in white in centre, redhead in burgundy on right. Natural walking, "
+        "individual timing, arms and hair swinging at different rates, each woman walking straight ahead.",
+        "The camera continues travelling backwards while the same three adult women walk barefoot in green, white "
+        "and burgundy summer dresses. Natural wind in the hair, small rippling waves on the right.",
+        "The three women in green, white and burgundy gradually slow their walking on wet sand in the sun, "
+        "each looking in a slightly different direction. The camera decelerates. Sea to the right.",
+        "The camera swings steadily to the right to reveal the sea. All three women continue straight past "
+        "the left boundary one by one. The view moves away from the women towards the empty water.",
+        "The camera completes a right pan, the edge of a burgundy dress slips off the far left side and the view "
+        "is entirely filled with empty coastline and a straight ocean horizon. Small natural breaking waves.",
+        "The camera holds on an empty seashore in bright sunlight. Foam rolls up a tropical beach. Level horizon. "
+        "Only the turquoise ocean, sand and sky are visible."]
+    lanes=[]
+    for level in (32,52,72,0,1)[:a.count]:
+        ref=add_reference(trial,a,"cast1" if level==0 else "cast3") if level<=1 else None
+        name="take"+str(level)
+        lane=[]
+        for i,prompt in enumerate(prompts):
+            job=take(name+"w"+str(i),prompt,ref if not i else lane[-1]["output"],30800+i,
+                     steps=14,overlap=17 if i else 0,carry=bool(i))
+            if level>1 and i<5:
+                job.update(guide=f"block{i}.mp4",denoise=level/100,shift=3.)
+            if a.count==5:
+                job["stream_weights"]=True
+            lane.append(job)
+        lanes.append(lane)
+    trial.limit=1390
+    schedule(trial,lanes)
+    install(trial)
 
 
 if __name__=="__main__":

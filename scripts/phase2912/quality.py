@@ -41,7 +41,7 @@ def verified(path, record):
         raise ValueError("Unverified take")
     if row.get("guide"):
         detail=row["enhancement"]
-        if (record["mode"]!="guided" or detail["method"]!="motion guide"
+        if (record["mode"] not in ("guided","full") or detail["method"]!="motion guide"
                 or detail["sha256"]!=record["input_sha256"][row["guide"]]
                 or detail["sha256"]!=digest(path.parent.parent/"Guides"/row["guide"])
                 or detail["denoise"]!=row["denoise"] or detail["input"]!=row["decoded_shape"]

@@ -16,3 +16,11 @@ The main trials above continue to require unoccupied hosts. For the dedicated Ri
 
 * Treat a motion guide as video-to-video. Compare identical seeds at 0.22, 0.42 and 0.62 denoise for the departure. Preserve 17 context frames and continue five seconds beyond the guide. Mark new people, unmotivated loss of identity, motion reversal, hard cuts and structural changes as failures. The 15-second lead-in is an editorial composite. The additional five seconds have no future guide. Compare the 0.55 architecture pass against its 3D source and the extra 0.78 control on five cards.
 * Run a separate 30-second travel commission on one Essential worker. Require a machine-readable three-act plan in at most two attempts, six five-second shots, one 30-second original cue and at most one retry for a failed or flagged shot. Use only its own footage for a 15-second automatic cutdown. Preserve every draft, attempt, final output and source decision. A complete technical render cannot pass the creative gate alone.
+
+## Thirty-second follow-up · frozen before dispatch
+
+The short guided departure preserved the exit order on the first reviewed five-card run. Test whether a complete resample retains the same count from the very beginning. Use three matched guidance strengths (0.32, 0.52, 0.72) with fresh seeds across five consecutive windows. Continue for another five seconds without a future guide. Compare an independent prompt-only chain beginning from cast reference 1 on each Pro host and another starting from reference 3 on the fifth 5080. Compare identical settings on common lanes. Preserve all takes. Require three subjects through the approach, three successive crossings in the original order, a clean ending, no added people and continuous motion. Count screens are advisory. A guide-assisted success remains labeled as such.
+
+## Separate planner regression
+
+Rime returned a structured first act containing a lone figure, in conflict with the negative brief. Preserve the completed original programme and its automatic retry. After adding a text exclusion check, re-plan once with at most two text attempts. If that still fails, stop before rendering. Otherwise regenerate only the two first-act shots with their original seeds, without any further retry. Retain four shots, the score and the original decisions. Count this as a separate attended intervention.

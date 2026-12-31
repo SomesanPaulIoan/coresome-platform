@@ -4,6 +4,9 @@ from scripts.phase2912.brief import BRIEF
 
 
 def plan(trial, a):
+    if a.mode=="repair":
+        from scripts.phase2912.repair import schedule_repair
+        return schedule_repair(trial,a)
     if a.mode=="short":
         from coresome import creator_storyboard_cpu, creator_music
         from scripts.phase2912.shortform import PROMPT
@@ -22,6 +25,9 @@ def plan(trial, a):
         schedule(trial,[jobs])
         retakes(trial,1)
         return
+    if a.mode=="full":
+        from scripts.phase2912.guides import full
+        return full(trial,a)
     if a.mode=="guided":
         from scripts.phase2912.guides import plan as guided
         return guided(trial,a)
