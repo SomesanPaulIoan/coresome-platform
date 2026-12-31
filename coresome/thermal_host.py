@@ -334,6 +334,10 @@ def event(s, r, role, wall, kind, reason):
         draw=r.get("draw"),
         cap=s.get("cap"),
         memory=r.get("memory"),
+        hotspot=r.get("hotspot"),
+        minimum=r.get("minimum"),
+        min_fan_rpm=r.get("min_fan_rpm"),
+        trend=s.get("trend"),
         xid=r.get("xid"),
         fan=r.get("fan"),
         graphics_mhz=r.get("graphics_mhz"),
@@ -344,6 +348,15 @@ def event(s, r, role, wall, kind, reason):
     )
     s["events"] = (s.get("events", []) + [e])[-12:]
     return e
+
+
+def floor_warning(s, now, wall):
+    """Leave a running, hot GPU under independent supervision and alert early."""
+    if (s["isolate"] or now - s.get("floor_since", now) < 120
+            or wall - s.get("floor_alert", 0) < 900):
+        return False
+    s["floor_alert"] = wall
+    return True
 
 
 def tick(*, boot=False, watchdog=False):
@@ -564,6 +577,8 @@ def tick(*, boot=False, watchdog=False):
                 )
             if not prior and s["status"] == "protecting" and s["reason"] == "Holding reduced power":
                 reason = "Retained lower board limit"
+            if not changing and u not in actions and floor_warning(s, now, wall):
+                changing, kind, reason = True, "persistent", "Above target at minimum power, inspect airflow"
             if changing or u in actions:
                 e = event(s, r, role, wall, kind, reason or "Thermal status changed")
                 e.update(requested_before=before, enforced_before=enforced_before,

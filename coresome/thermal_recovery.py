@@ -21,6 +21,7 @@ def protect(old, state, sensor, now, role, *, safe, fault, minimum, reset):
     gap = reset or not 0 < now - old.get("at", -100) <= MAX_GAP
     fan = sensor.get("fan")
     powered = sensor["requested"] == sensor["enforced"]
+    repeated = trip and not held and now - old.get("last_core_stop", -3600) < 3600
     failed = (
         gap or fault or not powered
         or type(fan) not in (int, float) or not 0 <= fan <= 100
@@ -28,13 +29,15 @@ def protect(old, state, sensor, now, role, *, safe, fault, minimum, reset):
         or (trip and not fan)
         or (held and sensor["requested"] != minimum)
         or (trip and held and (held.get("cooled") or now - held["at"] >= 15))
-        or (trip and not held and now - old.get("last_core_stop", -3600) < 3600)
+        or repeated
     )
     state.update(cap=minimum, blocked=True, urgent_latch=True, isolate=True,
                  status="critical", reason="Core stop, waiting for stable cooling")
     state.pop("admission_since", None)
     if failed:
         state.update(inspection=True, reason="Core stop with unsafe or incomplete recovery")
+        if repeated and powered and sensor["requested"] == minimum and not gap and not fault:
+            state["reason"] = "Second core stop within one hour at minimum power, inspect cooling"
         state.pop("cooldown", None)
         return
     if not held:

@@ -1,0 +1,977 @@
+{
+  "records": [
+    {
+      "utc": "2026-12-31T11:36:01.027+00:00",
+      "ths": 224.0,
+      "session_accepted": 375.0,
+      "session_rejected": 1.0,
+      "core": 70.0,
+      "draw": 275.0,
+      "limit": 275.0,
+      "fan_percent": 54.0
+    },
+    {
+      "utc": "2026-12-31T11:37:04.047+00:00",
+      "ths": 224.0,
+      "session_accepted": 376.0,
+      "session_rejected": 1.0,
+      "core": 69.0,
+      "draw": 275.0,
+      "limit": 275.0,
+      "fan_percent": 53.0
+    },
+    {
+      "utc": "2026-12-31T11:38:04.591+00:00",
+      "ths": 224.0,
+      "session_accepted": 376.0,
+      "session_rejected": 1.0,
+      "core": 70.0,
+      "draw": 275.0,
+      "limit": 275.0,
+      "fan_percent": 52.0
+    },
+    {
+      "utc": "2026-12-31T11:39:04.691+00:00",
+      "ths": 222.0,
+      "session_accepted": 377.0,
+      "session_rejected": 1.0,
+      "core": 76.0,
+      "draw": 260.0,
+      "limit": 260.0,
+      "fan_percent": 55.0
+    },
+    {
+      "utc": "2026-12-31T11:40:04.830+00:00",
+      "ths": 216.0,
+      "session_accepted": 377.0,
+      "session_rejected": 1.0,
+      "core": 76.0,
+      "draw": 260.0,
+      "limit": 260.0,
+      "fan_percent": 55.0
+    },
+    {
+      "utc": "2026-12-31T11:41:10.802+00:00",
+      "ths": 215.0,
+      "session_accepted": 378.0,
+      "session_rejected": 1.0,
+      "core": 77.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 58.0
+    },
+    {
+      "utc": "2026-12-31T11:42:15.908+00:00",
+      "ths": 215.0,
+      "session_accepted": 379.0,
+      "session_rejected": 1.0,
+      "core": 77.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 60.0
+    },
+    {
+      "utc": "2026-12-31T11:43:21.309+00:00",
+      "ths": 215.0,
+      "session_accepted": 379.0,
+      "session_rejected": 1.0,
+      "core": 76.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 61.0
+    },
+    {
+      "utc": "2026-12-31T11:44:24.610+00:00",
+      "ths": 215.0,
+      "session_accepted": 380.0,
+      "session_rejected": 1.0,
+      "core": 77.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 61.0
+    },
+    {
+      "utc": "2026-12-31T11:45:30.701+00:00",
+      "ths": 215.0,
+      "session_accepted": 380.0,
+      "session_rejected": 1.0,
+      "core": 76.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 62.0
+    },
+    {
+      "utc": "2026-12-31T11:46:35.174+00:00",
+      "ths": 215.0,
+      "session_accepted": 380.0,
+      "session_rejected": 1.0,
+      "core": 77.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 62.0
+    },
+    {
+      "utc": "2026-12-31T11:47:39.811+00:00",
+      "ths": 215.0,
+      "session_accepted": 381.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 62.0
+    },
+    {
+      "utc": "2026-12-31T11:48:45.120+00:00",
+      "ths": 215.0,
+      "session_accepted": 381.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 62.0
+    },
+    {
+      "utc": "2026-12-31T11:49:47.723+00:00",
+      "ths": 215.0,
+      "session_accepted": 381.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T11:50:55.054+00:00",
+      "ths": 215.0,
+      "session_accepted": 383.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T11:52:01.194+00:00",
+      "ths": 215.0,
+      "session_accepted": 383.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T11:53:05.406+00:00",
+      "ths": 215.0,
+      "session_accepted": 386.0,
+      "session_rejected": 1.0,
+      "core": 76.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T11:54:10.088+00:00",
+      "ths": 215.0,
+      "session_accepted": 387.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T11:55:14.648+00:00",
+      "ths": 214.0,
+      "session_accepted": 387.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T11:56:19.589+00:00",
+      "ths": 215.0,
+      "session_accepted": 388.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T11:57:19.626+00:00",
+      "ths": 215.0,
+      "session_accepted": 389.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T11:58:27.414+00:00",
+      "ths": 215.0,
+      "session_accepted": 389.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T11:59:30.652+00:00",
+      "ths": 215.0,
+      "session_accepted": 389.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:00:34.708+00:00",
+      "ths": 215.0,
+      "session_accepted": 390.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:01:38.619+00:00",
+      "ths": 215.0,
+      "session_accepted": 390.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:02:43.847+00:00",
+      "ths": 215.0,
+      "session_accepted": 390.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:03:49.057+00:00",
+      "ths": 215.0,
+      "session_accepted": 392.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 64.0
+    },
+    {
+      "utc": "2026-12-31T12:04:51.101+00:00",
+      "ths": 215.0,
+      "session_accepted": 394.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 64.0
+    },
+    {
+      "utc": "2026-12-31T12:05:51.198+00:00",
+      "ths": 215.0,
+      "session_accepted": 394.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 64.0
+    },
+    {
+      "utc": "2026-12-31T12:06:51.939+00:00",
+      "ths": 215.0,
+      "session_accepted": 394.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 64.0
+    },
+    {
+      "utc": "2026-12-31T12:07:52.328+00:00",
+      "ths": 215.0,
+      "session_accepted": 396.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:08:58.093+00:00",
+      "ths": 215.0,
+      "session_accepted": 396.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:10:02.158+00:00",
+      "ths": 215.0,
+      "session_accepted": 396.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:11:07.344+00:00",
+      "ths": 215.0,
+      "session_accepted": 397.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:12:11.218+00:00",
+      "ths": 215.0,
+      "session_accepted": 400.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:13:14.416+00:00",
+      "ths": 216.0,
+      "session_accepted": 402.0,
+      "session_rejected": 1.0,
+      "core": 77.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:14:19.556+00:00",
+      "ths": 215.0,
+      "session_accepted": 402.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:15:23.268+00:00",
+      "ths": 215.0,
+      "session_accepted": 404.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:16:27.315+00:00",
+      "ths": 215.0,
+      "session_accepted": 406.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:17:31.686+00:00",
+      "ths": 215.0,
+      "session_accepted": 406.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:18:34.737+00:00",
+      "ths": 215.0,
+      "session_accepted": 407.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:19:40.445+00:00",
+      "ths": 215.0,
+      "session_accepted": 409.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:20:41.180+00:00",
+      "ths": 215.0,
+      "session_accepted": 410.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:21:50.826+00:00",
+      "ths": 215.0,
+      "session_accepted": 410.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:22:55.703+00:00",
+      "ths": 215.0,
+      "session_accepted": 410.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:23:59.983+00:00",
+      "ths": 215.0,
+      "session_accepted": 410.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:25:04.927+00:00",
+      "ths": 215.0,
+      "session_accepted": 410.0,
+      "session_rejected": 1.0,
+      "core": 77.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:26:10.585+00:00",
+      "ths": 215.0,
+      "session_accepted": 412.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:27:13.026+00:00",
+      "ths": 215.0,
+      "session_accepted": 412.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:28:15.788+00:00",
+      "ths": 215.0,
+      "session_accepted": 412.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:29:20.028+00:00",
+      "ths": 215.0,
+      "session_accepted": 412.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:30:26.521+00:00",
+      "ths": 215.0,
+      "session_accepted": 412.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:31:30.445+00:00",
+      "ths": 215.0,
+      "session_accepted": 412.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 63.0
+    },
+    {
+      "utc": "2026-12-31T12:32:35.057+00:00",
+      "ths": 215.0,
+      "session_accepted": 412.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 64.0
+    },
+    {
+      "utc": "2026-12-31T12:33:38.493+00:00",
+      "ths": 215.0,
+      "session_accepted": 412.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 64.0
+    },
+    {
+      "utc": "2026-12-31T12:34:43.561+00:00",
+      "ths": 215.0,
+      "session_accepted": 413.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 64.0
+    },
+    {
+      "utc": "2026-12-31T12:35:48.448+00:00",
+      "ths": 215.0,
+      "session_accepted": 413.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 64.0
+    },
+    {
+      "utc": "2026-12-31T12:36:53.629+00:00",
+      "ths": 215.0,
+      "session_accepted": 413.0,
+      "session_rejected": 1.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 64.0
+    },
+    {
+      "utc": "2026-12-31T12:43:48.842+00:00",
+      "ths": 215.0,
+      "session_accepted": 1.0,
+      "session_rejected": 0.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 60.0
+    },
+    {
+      "utc": "2026-12-31T12:44:53.742+00:00",
+      "ths": 215.0,
+      "session_accepted": 2.0,
+      "session_rejected": 0.0,
+      "core": 78.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 60.0
+    },
+    {
+      "utc": "2026-12-31T12:45:54.724+00:00",
+      "ths": 215.0,
+      "session_accepted": 2.0,
+      "session_rejected": 0.0,
+      "core": 79.0,
+      "draw": 252.0,
+      "limit": 252.0,
+      "fan_percent": 62.0
+    }
+  ],
+  "submissions": [
+    {
+      "utc": "2026-12-31T11:35:27.515+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T11:36:34.729+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T11:38:31.049+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T11:41:07.275+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T11:41:50.205+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T11:43:50.553+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T11:47:21.821+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T11:49:49.200+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T11:50:17.219+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T11:52:01.520+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T11:52:18.242+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T11:52:58.493+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T11:53:30.356+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T11:55:20.781+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T11:56:46.850+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T11:59:52.228+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:02:46.902+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:03:29.908+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:03:58.409+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:04:40.568+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:06:59.609+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:07:43.538+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:10:27.284+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:11:17.477+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:11:26.977+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:11:39.670+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:12:13.789+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:13:12.316+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:14:26.631+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:15:21.174+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:15:41.282+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:15:58.656+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:17:51.822+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:18:43.513+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:19:18.577+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:20:07.483+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:25:12.649+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:25:47.901+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:33:41.555+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:43:27.102+00:00",
+      "accepted": true
+    },
+    {
+      "utc": "2026-12-31T12:44:16.852+00:00",
+      "accepted": true
+    }
+  ],
+  "transitions": [
+    {
+      "utc": "2026-12-31T12:37:15.763+00:00",
+      "action": "Stopped"
+    },
+    {
+      "utc": "2026-12-31T12:42:24.443+00:00",
+      "action": "Started"
+    },
+    {
+      "utc": "2026-12-31T12:46:45.728+00:00",
+      "action": "Stopped"
+    }
+  ],
+  "alias": "a1b3d11aacd7eb7b",
+  "bus": "00000000:81:00.0",
+  "events": [
+    {
+      "utc": "2026-12-31T11:38:38.847+00:00",
+      "kind": "protecting",
+      "reason": "Above target",
+      "role": "mining",
+      "core": 76.0,
+      "margin": 12.0,
+      "draw": 274.98,
+      "cap": 260,
+      "xid": null
+    },
+    {
+      "utc": "2026-12-31T11:39:08.847+00:00",
+      "kind": "protecting",
+      "reason": "Above target",
+      "role": "mining",
+      "core": 77.0,
+      "margin": 11.0,
+      "draw": 260.01,
+      "cap": 252,
+      "xid": null
+    },
+    {
+      "utc": "2026-12-31T11:44:43.847+00:00",
+      "kind": "urgent",
+      "reason": "Above urgent threshold",
+      "role": "mining",
+      "core": 79.0,
+      "margin": 9.0,
+      "draw": 251.51,
+      "cap": 252,
+      "xid": null
+    },
+    {
+      "utc": "2026-12-31T11:44:48.848+00:00",
+      "kind": "protecting",
+      "reason": "Verifying sustained thermal recovery",
+      "role": "mining",
+      "core": 78.0,
+      "margin": 10.0,
+      "draw": 252.01,
+      "cap": 252,
+      "xid": null
+    },
+    {
+      "utc": "2026-12-31T11:59:43.848+00:00",
+      "kind": "maintenance",
+      "reason": "Unable to recover, inspect cooling",
+      "role": "mining",
+      "core": 78.0,
+      "margin": 10.0,
+      "draw": 252.04,
+      "cap": 252,
+      "xid": null
+    },
+    {
+      "utc": "2026-12-31T12:16:13.847+00:00",
+      "kind": "urgent",
+      "reason": "Above urgent threshold",
+      "role": "mining",
+      "core": 79.0,
+      "margin": 9.0,
+      "draw": 251.21,
+      "cap": 252,
+      "xid": null
+    },
+    {
+      "utc": "2026-12-31T12:16:18.848+00:00",
+      "kind": "protecting",
+      "reason": "Verifying sustained thermal recovery",
+      "role": "mining",
+      "core": 78.0,
+      "margin": 10.0,
+      "draw": 252.04,
+      "cap": 252,
+      "xid": null
+    },
+    {
+      "utc": "2026-12-31T12:34:13.847+00:00",
+      "kind": "urgent",
+      "reason": "Above urgent threshold",
+      "role": "mining",
+      "core": 79.0,
+      "margin": 10.0,
+      "draw": 251.99,
+      "cap": 252,
+      "xid": null
+    },
+    {
+      "utc": "2026-12-31T12:34:18.848+00:00",
+      "kind": "protecting",
+      "reason": "Verifying sustained thermal recovery",
+      "role": "mining",
+      "core": 78.0,
+      "margin": 10.0,
+      "draw": 252.0,
+      "cap": 252,
+      "xid": null
+    },
+    {
+      "utc": "2026-12-31T12:37:13.847+00:00",
+      "kind": "critical",
+      "reason": "Core stop, waiting for stable cooling",
+      "role": "mining",
+      "core": 80.0,
+      "margin": 8.0,
+      "draw": 251.83,
+      "cap": 252,
+      "xid": null
+    },
+    {
+      "utc": "2026-12-31T12:42:23.848+00:00",
+      "kind": "protecting",
+      "reason": "Verifying stability at minimum power",
+      "role": "idle",
+      "core": 48.0,
+      "margin": 40.0,
+      "draw": 14.43,
+      "cap": 252,
+      "xid": null
+    },
+    {
+      "utc": "2026-12-31T12:43:48.847+00:00",
+      "kind": "urgent",
+      "reason": "Above urgent threshold",
+      "role": "mining",
+      "core": 79.0,
+      "margin": 9.0,
+      "draw": 251.87,
+      "cap": 252,
+      "xid": null
+    },
+    {
+      "utc": "2026-12-31T12:44:38.848+00:00",
+      "kind": "persistent",
+      "reason": "Still hot after reduction",
+      "role": "mining",
+      "core": 79.0,
+      "margin": 9.0,
+      "draw": 251.99,
+      "cap": 252,
+      "xid": null
+    },
+    {
+      "utc": "2026-12-31T12:46:43.848+00:00",
+      "kind": "critical",
+      "reason": "Core stop with unsafe or incomplete recovery",
+      "role": "mining",
+      "core": 80.0,
+      "margin": 8.0,
+      "draw": 252.01,
+      "cap": 252,
+      "xid": null
+    },
+    {
+      "utc": "2026-12-31T12:46:48.847+00:00",
+      "kind": "inspection",
+      "reason": "Physical inspection required",
+      "role": "idle",
+      "core": 58.0,
+      "margin": 30.0,
+      "draw": 59.72,
+      "cap": 252,
+      "xid": null
+    }
+  ],
+  "observed": "2026-12-31T13:47:59.495+00:00",
+  "role": "idle",
+  "nominal": 320,
+  "driver_minimum": 252.0,
+  "limits": {
+    "critical": 83,
+    "hotspot": 95,
+    "margin": 3,
+    "memory": 95,
+    "recover": 72,
+    "target": 75,
+    "urgent": 80
+  },
+  "independent_stop": 80
+}

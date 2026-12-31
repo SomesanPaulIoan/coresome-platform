@@ -124,6 +124,9 @@ def decide(
             "slow_since",
             "trend",
             "danger_since",
+            "floor_since",
+            "rising_since",
+            "early_cut",
             "admission_since",
         ):
             s.pop(key, None)
@@ -157,6 +160,8 @@ def decide(
         s.pop("lost_since", None)
         s.pop("lost_count", None)
     if not valid:
+        for key in ("floor_since", "rising_since", "early_cut"):
+            s.pop(key, None)
         s.pop("resume_miner", None)
         s.setdefault("lost_since", now)
         s["lost_count"] = s.get("lost_count", 0) + 1
@@ -239,6 +244,19 @@ def decide(
         else (0.65 * s.get("trend", 0) + 0.35 * (core - s["previous"]) * 30 / (now - old["at"]))
     )
     s.update(previous=core, trend=round(trend, 3))
+    # Two consecutive observations near the top of the operating band.
+    # A single large change after idle must not become a recurring derate.
+    loaded = role in ("mining", "ai")
+    if loaded and target - 1 <= core <= target and trend >= 2 and not warn and not fast:
+        s.setdefault("rising_since", now)
+    else:
+        s.pop("rising_since", None)
+    # Only time actually measured at the driver floor counts. Oscillation
+    # between warning and urgent must not reset the cooling advisory.
+    if loaded and core > target and current == sensor["enforced"] == low:
+        s.setdefault("floor_since", now)
+    else:
+        s.pop("floor_since", None)
     hot = (
         min(margins) <= 0
         or now - s.get("hw_since", now) >= 15
@@ -323,13 +341,20 @@ def decide(
     elif warn:
         s.update(status="protecting", reason="Above target")
         wait = 30 if trend >= 1 else 60 if trend < -0.5 else 45
+        if s.get("early_cut") and trend >= 1:
+            wait = 15
         if now - s["last_change"] >= wait:
             cap = max(low, cap - (15 if trend >= 2 and prev == "protecting" else 10))
+    elif (cap > low and now - s.get("rising_since", now) >= 5
+          and now - s["last_change"] >= 30 and core >= old.get("previous", core)):
+        cap = max(low, cap - 5)
+        s.update(status="protecting", reason="Rapid rise near target", early_cut=True)
     elif cap < high or s.get("urgent_latch"):
         s.update(status="protecting", reason="Holding reduced power")
         cautious = s.get("maintenance", False)
         if (
             safe
+            and trend < 1
             and now - s["cool"] >= STABLE_SECONDS
             and not s.get("urgent_latch")
             and now - s["last_change"] >= (300 if cautious else 60)
@@ -347,6 +372,8 @@ def decide(
         s.update(status="protecting", reason="Verifying sustained thermal recovery")
     if cap != old.get("cap", current) or current != cap:
         s["last_change"] = now
+        if s["reason"] != "Rapid rise near target":
+            s.pop("early_cut", None)
     s.update(cap=cap, blocked=bool(s.get("inspection") or s.get("urgent_latch")))
     protect(old, s, sensor, now, role, safe=safe,
             fault=brake or slow or recent_slowdown or min(margins[1:], default=7) < 6
