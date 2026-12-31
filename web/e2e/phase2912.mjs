@@ -46,6 +46,9 @@ try {
     const r=await canvas.boundingBox();
     await page.mouse.click(r.x+x*r.width,r.y+y*r.height);
   }
+  await dlg.locator("summary").filter({hasText:"Mask and limitations"}).click();
+  await dlg.getByLabel("Colour tolerance").fill("63");
+  await dlg.locator("summary").filter({hasText:"Mask and limitations"}).click();
   await snap("selection");
   const response=page.waitForResponse(r=>r.url().endsWith("/projects/local-edit"));
   await button("Create a separate take",dlg).click();
@@ -65,9 +68,17 @@ try {
   await page.reload();await room.waitFor();await tool("Edit with AI");
   await expect.poll(async()=> (await pieces())[0].asset).toBe(take.id);
   await snap("restored");
+  await button("Export MP4").click();
+  const delivery=page.getByRole("dialog",{name:"Export timeline"});
+  await delivery.locator("summary").filter({hasText:"Project files"}).click();
+  await button("Project media ZIP",delivery).click();
+  await expect(delivery.getByRole("link",{name:/Download ZIP/})).toHaveAttribute("download",/^media-[a-f0-9]{64}\.zip$/);
+  await snap("package");
+  await button("Editable project",delivery).click();
+  await expect(delivery.getByRole("link",{name:/Download project/})).toHaveAttribute("download",/^project-[a-f0-9]{64}\.csproject$/);
   assert.deepEqual(errors,[]);
   writeFileSync(join(dir,"browser.json"),JSON.stringify({engine,width,build:browser.version(),
-    theme:mobile?"light":"dark",range:[0,72],restored:true,undo:true,redo:true,errors},null,2)+"\n");
+    theme:mobile?"light":"dark",range:[0,72],restored:true,undo:true,redo:true,zip:true,editable:true,errors},null,2)+"\n");
 } catch(e) {
   console.error(errors);await page.screenshot({path:join(dir,"diagnostic.png"),fullPage:true});throw e;
 } finally {

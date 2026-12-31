@@ -721,6 +721,8 @@ def _creator_controls(model):
     controls["models"] = creator_capabilities.model_registry(model, models, ready, device=device)
     if _application_config().get("creator_portability") is True:
         controls["project_portability"] = True
+        if _application_config().get("creator_asset_packages") is True:
+            controls["asset_packages"] = True
         controls["image_reference_transfer"] = True
     return controls
 
@@ -2383,7 +2385,15 @@ class Handler(BaseHTTPRequestHandler):
             body["seal"] = self.headers.get("X-Project-Receipt")
             try:
                 if route in ("portable/prepare", "portable/export"):
-                    result = creator_portability.export(queue, body, prepare=route == "portable/prepare")
+                    if body.get("format") == "media-zip":
+                        if _application_config().get("creator_asset_packages") is not True:
+                            raise FileNotFoundError
+                        handler = creator_portability.export_media
+                    elif "format" in body:
+                        raise ValueError("Unknown export format.")
+                    else:
+                        handler = creator_portability.export
+                    result = handler(queue, body, prepare=route == "portable/prepare")
                 elif route in ("portable/inspect", "portable/import") and body.get("kind") == "image-v1":
                     if __package__:
                         from .image_studio import archive_index

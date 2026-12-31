@@ -739,7 +739,8 @@
       await poll();
     }
     // Retakes are new image-conditioned takes. The original source and untouched timeline ranges survive.
-    make("p",editPanel,"","Start a new take from the playhead or extend a clip. A single frame guides motion. Everything in the new take can change.");
+    const editIntro=make("p",editPanel,"","Start a new take from the playhead or extend a clip. A single frame guides motion. Everything in the new take can change.");
+    const takeIntro=editIntro.textContent;
     const editHint=make("small",editPanel);
     const retake=command(editPanel,"Retake from playhead",()=>{
       const c=active(), job=assets.get(c?.asset);
@@ -954,6 +955,9 @@
     }
     function checkLocal(snapshot){
       localButton.hidden=snapshot.local_edits!==1;
+      retake.classList.toggle("primary",localButton.hidden);
+      editIntro.textContent=localButton.hidden?takeIntro:
+        "Select a colour to follow, blur or remove a small mark. Retakes and extensions generate a new shot from one frame.";
       localButton.disabled=active()?.track!=="video"||!assets.has(active()?.asset);
       if(!pendingLocal)return;
       const {id,owner,clip,rate,a,b}=pendingLocal;
@@ -2402,6 +2406,45 @@
     const short=command(actions,"Preview 2 s",()=>deliver(true));
     const mixExport=command(actions,"Queue WAV",()=>deliver(false,true));
     const submitExport=command(actions,"Queue MP4",()=>deliver(false),"primary");
+    const packageOptions=make("details",exports,"");
+    make("summary",packageOptions,"","Project files");
+    const packages=make("div",packageOptions,"cut-fields");
+    make("small",packages,"note","Save a private copy in Outputs. Editable projects include prompts, linked media and the latest delivery. Limit 512 MiB.");
+    const packageActions=make("div",packages,"cut-actions");
+    const packageStatus=make("small",packages,"note");
+    packageStatus.setAttribute("role","status");
+    function pack(label,zip=false){
+      const button=command(packageActions,label,()=>run(button,async()=>{
+        try {
+          const owner=project();
+          packageStatus.textContent="Checking the saved project and media…";
+          await save();
+          if(owner.id!==project()?.id||isDirty())throw new Error("Save this project and try again.");
+          const identity={id:project().id,version:project().version,...(zip?{format:"media-zip"}:{})};
+          const plan=await post("portable/prepare",identity);
+          if(!exports.open||identity.id!==project()?.id||identity.version!==project()?.version||isDirty())
+            throw new Error("The project changed. Prepare it again.");
+          packageStatus.textContent="Packing "+plan.files+" files…";
+          const file=await post("portable/export",{...identity,digest:plan.digest});
+          const valid=zip?/^media-[0-9a-f]{64}\.zip$/:/^project-[0-9a-f]{64}\.csproject$/;
+          if(!valid.test(file.filename))throw new Error("Download unavailable.");
+          if(identity.id!==project()?.id||!exports.open)return;
+          packageStatus.replaceChildren();
+          const link=make("a",packageStatus,"download","Download "+(zip?"ZIP":"project")+" · "+
+            (file.bytes/1048576).toFixed(1)+" MiB");
+          link.href=fileDownloadUrl(roots.output+"/"+file.filename,false);
+          link.download=file.filename;
+          link.focus();
+        }catch(error){packageStatus.textContent=error.message;}
+      }));
+    }
+    if(caps.project_portability){
+      pack("Editable project");
+      if(caps.asset_packages){
+        pack("Project media ZIP",true);
+        make("small",packages,"note","The ZIP includes referenced media, completed takes and exports in their saved formats.");
+      }
+    }
     function outputClips() {
       if(clipSource||exportScope.value==="timeline")return null;
       const ids=new Set(exportScope.value==="selected"?[exportScope.dataset.clip]:
@@ -2554,6 +2597,8 @@
     };
     function openExport(job) {
       pause();clipSource=job?.output?job:null;profile=queue?.enhancement;
+      packageOptions.hidden=!!clipSource||!caps.project_portability;
+      packageOptions.open=false;packageStatus.replaceChildren();
       heading.textContent=clipSource?"Enhance clip":"Export timeline";
       exportScope.parentElement.hidden=includeSound.parentElement.hidden=!!clipSource||queue?.export_selection!==1;
       exportScope.value="timeline";
@@ -2796,6 +2841,14 @@
       };
       const slider=field(modal,"Output frame","range",0);
       Object.assign(slider,{min:0,max:last,step:1});slider.oninput=()=>seekBoth(+slider.value);
+      const tracking=range&&range.take.output.tracking;
+      if(tracking&&tracking.minimum_support!=null){
+        const detail=tracking.held_frames?
+          "Skipped "+tracking.held_frames+" frames · First pause at "+clock(tracking.first_hold/rate):
+          "No pauses detected";
+        make("small",modal,"note","Colour tracking · "+detail+" · Lowest support "+
+          Math.round(tracking.minimum_support*100)+"% · Check the edges before replacing.");
+      }
       const feedback=make("p",modal,"note",range?"Selected range · "+clock(range.a/rate)+" – "+clock(range.b/rate)+" · "+(speed?speed+"× source":"Frozen source")+" · Before timeline effects":data.models.map(m=>m.name).join(" + ")+" · "+data.quality+
         " · "+Number(data.processing_seconds).toFixed(1)+" s processing · "+(out.bytes/1048576).toFixed(2)+" MiB");
       const download=make("a",modal,"download",original?"Download take":data.preview?"Download sample":"Download enhanced MP4");download.href=media(out.url,true);download.download="";

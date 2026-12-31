@@ -14,6 +14,7 @@ import re
 import struct
 import time
 import uuid
+import zipfile
 
 if __package__:
     from . import creator_capabilities as caps, creator_media as media, creator_timeline as timeline
@@ -60,7 +61,7 @@ def _media_size(kind, size):
         raise ValueError("A project file is empty or outside its size limit.")
 
 
-def _records(q, body):
+def _records(q, body, *, package=False):
     source = q._project(body["id"])
     if source["version"] != body.get("version"):
         raise ValueError("Save the current revision before exporting.")
@@ -80,7 +81,10 @@ def _records(q, body):
         files.append(opener)
         return len(files) - 1
 
+    included = set()
+
     def job_files(job, kind):
+        included.add(job["id"])
         if job["state"] != "completed" or not job.get("output"):
             raise ValueError("Finish or detach incomplete media before exporting.")
         output = job["output"]
@@ -179,6 +183,23 @@ def _records(q, body):
             project["delivery"] = job_files(assembly, "export")
         elif assembly["state"] not in ("cancelled","failed"):
             raise ValueError("Wait for the current export to finish.")
+    if package:
+        # Include every completed take attached to this project, even unused variants.
+        # The signed, editable project format remains unchanged.
+        for job in history:
+            kind, out = job["kind"], job["output"]
+            if kind in ("music", "effect", "mixdown"):
+                name = out.get("file")
+            elif kind in ("import", "video", "timeline", "assembly", "ambient"):
+                if job["id"] not in included:
+                    job_files(job, "export" if kind in ("timeline", "assembly", "ambient") else "clip")
+                name = out.get("audio_file")
+            else:
+                continue
+            if name and name not in audio:
+                name = timeline.filename(name, tuple(media.AUDIO_FORMATS))
+                audio[name] = add("audio", lambda n=name: media.open_owned(q.base,"input",n),
+                                  extension=Path(name).suffix.lower())
     profile = caps.video_scope(q.model, q.device)
     if len(assets) > 130:
         raise ValueError("A portable project can include up to 130 media files.")
@@ -275,6 +296,56 @@ def image_references(q, body, read_index, *, inspect):
                 names.append(target)
             rollback.pop_all()
         return dict(files=names)
+
+
+def export_media(q, body, *, prepare=False):
+    """Output-only ZIP. No paths, prompts, receipts, settings or customer identifiers in the index."""
+    with q.lock:
+        raw, files, assets, total = _records(q, body, package=True)
+        if not files:
+            raise ValueError("Add media to this project first.")
+        digest = hashlib.sha256(b"video-media-zip-v1\0"+raw).hexdigest()
+        if prepare:
+            return dict(digest=digest, bytes=sum(e["size"] for e in assets), files=len(files))
+        if _envelope(body)[0] != digest:
+            raise ValueError("Project media changed. Review the current version and try again.")
+        # Bounded central directory and index. No compression of encoded media.
+        q._workspace_space(total+1024**2, include_queue=True)
+        with _directory(q.base, "output") as output:
+            fd = os.open(".", os.O_TMPFILE | os.O_RDWR, 0o600, dir_fd=output)
+            with os.fdopen(fd, "w+b") as target:
+                index = []
+                with zipfile.ZipFile(target, "w", allowZip64=False) as package:
+                    for n, (opener, entry) in enumerate(zip(files, assets, strict=True), 1):
+                        role = entry["kind"]
+                        if role == "audio":
+                            ext = entry["extension"]
+                            if ext not in media.AUDIO_FORMATS:
+                                raise ValueError("Unsupported audio type.")
+                        else:
+                            ext = TYPES[role]
+                        member = f"{n:03d}-{role}{ext}"
+                        with opener() as source, package.open(zipfile.ZipInfo(member), "w") as stream:
+                            if _copy(source, entry["size"], stream) != entry["sha256"] or source.read(1):
+                                raise ValueError("Media changed during export.")
+                        index.append(dict(file=member, bytes=entry["size"], sha256=entry["sha256"]))
+                    package.writestr(zipfile.ZipInfo("index.json"), json.dumps(index, indent=2)+"\n")
+                target.flush()
+                size = target.tell()
+                if size > LIMIT + 1024**2:
+                    raise ValueError("Archive exceeds the project size limit.")
+                target.seek(0)
+                checksum = _copy(target, size)
+                name = "media-"+checksum+".zip"
+                os.fsync(fd)
+                try:
+                    os.link(f"/proc/self/fd/{fd}", name, dst_dir_fd=output, follow_symlinks=True)
+                    os.fsync(output)
+                except FileExistsError:
+                    with media.open_owned(q.base,"output",name) as previous:
+                        if _copy(previous, size) != checksum or previous.read(1):
+                            raise ValueError("The previous archive changed. Move it before exporting again.")
+                return dict(filename=name, bytes=size, files=len(index))
 
 
 def export(q, body, *, prepare=False):
