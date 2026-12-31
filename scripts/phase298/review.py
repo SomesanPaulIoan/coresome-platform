@@ -18,10 +18,10 @@ HERE = Path(__file__).parent
 ROOT = HERE.parents[1]
 
 
-def build(data, out):
+def collection(data, out, *, edition="298"):
     out.mkdir(exist_ok=True, parents=True)
     records, copied = [], set()
-    now, old = data/"phase298", data/"phase297"
+    now = data/("phase"+edition)
 
     def copy(path, rel=None):
         path = Path(path)
@@ -30,8 +30,8 @@ def build(data, out):
         if rel is None and path.is_relative_to(now/"Studio"):
             rel = path.relative_to(now)
         if rel is None:
-            prefix = "298" if path.is_relative_to(now) else "297"
-            rel = Path("Media")/prefix/path.relative_to(now if prefix == "298" else old)
+            prefix=next(k for k in ("297","298",edition) if path.is_relative_to(data/("phase"+k)))
+            rel = Path("Media")/prefix/path.relative_to(data/("phase"+prefix))
         dest = out/rel
         if not dest.resolve().is_relative_to(out.resolve()):
             raise ValueError("Invalid asset path")
@@ -78,6 +78,12 @@ def build(data, out):
                             a=left, b=right, speed=speed, music=copy(music) if music else None,
                             details=copy(details) if details else None))
 
+    return records, copied, copy, add
+
+
+def build(data, out):
+    now, old = data/"phase298", data/"phase297"
+    records,copied,copy,add=collection(data,out)
     g = "Films"
     add(g, "Soleil", "New · enhanced 1080p", now/"soleil-15.mp4",
         "Three generated shots, each five seconds. I chose the starting photograph from four new Image Studio candidates. The next two takes use nine frames of history each. Watch the feet, faces and the change in framing. The rejected exit is in the failure reel.",
@@ -358,10 +364,10 @@ def highlights(room, out, encoder, *, speed=False):
     return copied
 
 
-def verify(target):
+def verify(target, *, phase="29.8"):
     """Resolve the room like a fresh extraction. Validate each member against its digest."""
     with zipfile.ZipFile(target) as z:
-        prefix="Coresome 29.8/"
+        prefix=f"Coresome {phase}/"
         def read(name):
             return z.read(prefix+name).decode("utf-8")
         lines=read("SHA256SUMS.txt").splitlines()
@@ -373,25 +379,28 @@ def verify(target):
             with z.open(prefix+path) as stream:
                 if hashlib.file_digest(stream,"sha256").hexdigest()!=digest:
                     raise ValueError(f"Incorrect content in {path}")
-        page=read("index.html")
-        records=json.loads(page.split("const films=",1)[1].split(";\nconst el=",1)[0])
-        assert records and len({row["title"] for row in records})==len(records)
-        for row in records:
-            for key in ("file","second","poster","details","music"):
-                if row[key] and row[key] not in hashes:
-                    raise ValueError(f"Missing media for {row['title']}")
-        for href in re.findall(r'href="([^"]+)"',page):
-            href=href.split("#",1)[0]
-            assert prefix+href in z.namelist() or href.endswith("/") and any(p.startswith(href) for p in hashes), href
+        for view in (*sorted(k for k in hashes if re.fullmatch(r"Review-[AB]\.html",k)), "index.html"):
+            page=read(view)
+            records=json.JSONDecoder().raw_decode(page.split("const films=",1)[1])[0]
+            assert records and len({row["title"] for row in records})==len(records)
+            for row in records:
+                if "contentHash" in row and hashes[row["file"]]!=row["contentHash"]:
+                    raise ValueError("Voting page source changed")
+                for key in ("file","second","poster","details","music"):
+                    if row[key] and row[key] not in hashes:
+                        raise ValueError(f"Missing media for {row['title']}")
+            for href in re.findall(r'href="([^"]+)"',page):
+                href=href.split("#",1)[0]
+                assert prefix+href in z.namelist() or href.endswith("/") and any(p.startswith(href) for p in hashes), href
         print(target.name,len(records),"entries",len(hashes),"verified hashes")
 
 
-def package(out, paths, target):
+def package(out, paths, target, *, phase="29.8"):
     with zipfile.ZipFile(target,"w",allowZip64=True) as z:
         for path in sorted(paths):
             method = zipfile.ZIP_STORED if path.suffix in (".mp4",".webm",".jpg",".png") else zipfile.ZIP_DEFLATED
-            z.write(path, "Coresome 29.8/"+path.relative_to(out).as_posix(), compress_type=method)
-    verify(target)
+            z.write(path, f"Coresome {phase}/"+path.relative_to(out).as_posix(), compress_type=method)
+    verify(target, phase=phase)
 
 
 if __name__ == "__main__":

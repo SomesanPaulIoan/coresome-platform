@@ -1,0 +1,4028 @@
+{
+  "method": "Latest full desktop Chrome playback per distinct screening title, using a local offline room. Clocks, display callback timing and drops are playback diagnostics. No human acceptance is inferred.",
+  "runs": [
+    {
+      "run": "watch1",
+      "completed": 11
+    },
+    {
+      "run": "watch2",
+      "completed": 11
+    },
+    {
+      "run": "watch3",
+      "completed": 7
+    },
+    {
+      "run": "watch4",
+      "completed": 12
+    },
+    {
+      "run": "watch5",
+      "completed": 10
+    },
+    {
+      "run": "watch6",
+      "completed": 10
+    },
+    {
+      "run": "watch7",
+      "completed": 6
+    },
+    {
+      "run": "watch8",
+      "completed": 10
+    },
+    {
+      "run": "watch9",
+      "completed": 6
+    },
+    {
+      "run": "watch10",
+      "completed": 3
+    },
+    {
+      "run": "watch11",
+      "completed": 7
+    },
+    {
+      "run": "watch12",
+      "completed": 6
+    },
+    {
+      "run": "watch13",
+      "completed": 6
+    },
+    {
+      "run": "watch14",
+      "completed": 63
+    },
+    {
+      "run": "watch15",
+      "completed": 5
+    },
+    {
+      "run": "watch16",
+      "completed": 4
+    },
+    {
+      "run": "watch17",
+      "completed": 2
+    },
+    {
+      "run": "watch19",
+      "completed": 7
+    },
+    {
+      "run": "watch20",
+      "completed": 11
+    },
+    {
+      "run": "watch21",
+      "completed": 1
+    },
+    {
+      "run": "watch22",
+      "completed": 10
+    },
+    {
+      "run": "watch23",
+      "completed": 8
+    }
+  ],
+  "entries": 192,
+  "paired": 117,
+  "display_pairs": 117,
+  "max_pair_display_p95_ms": 50,
+  "max_pair_clock_p95_ms": 20,
+  "total_presentations": 60792,
+  "dropped": 18,
+  "entries_with_drop": 8,
+  "seconds": 1712.861,
+  "checks": [
+    {
+      "name": "Casa Lume",
+      "count": 1,
+      "speed": 1,
+      "seconds": 30,
+      "fps": 24,
+      "position": 30,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          720,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Verre",
+      "count": 1,
+      "speed": 1,
+      "seconds": 15,
+      "fps": 24,
+      "position": 15,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          360,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Mar\u00e9",
+      "count": 1,
+      "speed": 1,
+      "seconds": 15,
+      "fps": 24,
+      "position": 15,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          360,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Casa Lume \u00b7 Director",
+      "count": 1,
+      "speed": 1,
+      "seconds": 30,
+      "fps": 24,
+      "position": 30,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          720,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Casa Lume \u00b7 First assembly",
+      "count": 1,
+      "speed": 1,
+      "seconds": 30,
+      "fps": 24,
+      "position": 30,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          720,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Azure",
+      "count": 1,
+      "speed": 1,
+      "seconds": 30,
+      "fps": 24,
+      "position": 30,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          720,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Casa Lume \u00b7 4K master",
+      "count": 2,
+      "speed": 1,
+      "seconds": 30,
+      "fps": 24,
+      "position": 30,
+      "samples": 601,
+      "drift95ms": 0,
+      "presented": 954,
+      "display95ms": 17,
+      "decode": [
+        [
+          720,
+          0
+        ],
+        [
+          720,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Mar\u00e9 \u00b7 4K master",
+      "count": 2,
+      "speed": 1,
+      "seconds": 15,
+      "fps": 24,
+      "position": 15,
+      "samples": 301,
+      "drift95ms": 20,
+      "presented": 453,
+      "display95ms": 33,
+      "decode": [
+        [
+          360,
+          0
+        ],
+        [
+          360,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Verre \u00b7 4K master",
+      "count": 2,
+      "speed": 1,
+      "seconds": 15,
+      "fps": 24,
+      "position": 15,
+      "samples": 301,
+      "drift95ms": 0,
+      "presented": 473,
+      "display95ms": 17,
+      "decode": [
+        [
+          360,
+          0
+        ],
+        [
+          360,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Walking \u00b7 UHD",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 157,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Walking \u00b7 60 fps",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 60,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 415,
+      "display95ms": 8,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          300,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "Half speed \u00b7 30 fps",
+      "count": 2,
+      "speed": 0.5,
+      "seconds": 10,
+      "fps": 30,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 215,
+      "display95ms": 50,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          300,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Walking \u00b7 4K 60 fps",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 60,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 314,
+      "display95ms": 8,
+      "decode": [
+        [
+          120,
+          1
+        ],
+        [
+          300,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "Tail at 60 fps",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 60,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 592,
+      "display95ms": 0,
+      "decode": [
+        [
+          300,
+          3
+        ],
+        [
+          300,
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Tail at half speed",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 30,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 597,
+      "display95ms": 0,
+      "decode": [
+        [
+          300,
+          0
+        ],
+        [
+          300,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Stride \u00b7 Original",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 164,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Stride \u00b7 Blend",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 168,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Stride \u00b7 Spatial",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 163,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Stride \u00b7 Aligned",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 157,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Stride \u00b7 Patch",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 164,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Stride \u00b7 Reference",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 162,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Stride \u00b7 Temporal UHD",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 172,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          1
+        ],
+        [
+          120,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "Terrace \u00b7 Original",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 161,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Terrace \u00b7 Blend",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 159,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Terrace \u00b7 Spatial",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 166,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Terrace \u00b7 Aligned",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 161,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Terrace \u00b7 Patch",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 160,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Terrace \u00b7 Reference",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 161,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Terrace \u00b7 Temporal UHD",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 156,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Glass \u00b7 Original",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 164,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Glass \u00b7 Blend",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 157,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Glass \u00b7 Spatial",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 163,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Glass \u00b7 Aligned",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 161,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Glass \u00b7 Patch",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 157,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Glass \u00b7 Reference",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 160,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Glass \u00b7 Temporal UHD",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 161,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Atrium \u00b7 Adaptive",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 161,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Glass \u00b7 Adaptive",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 158,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Portrait \u00b7 Adaptive",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 159,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Prism \u00b7 Adaptive",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 161,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Stride \u00b7 Adaptive",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 164,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Terrace \u00b7 Adaptive",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 158,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Verre \u00b7 4090",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 1,
+      "presented": 160,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Verre \u00b7 5080",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 160,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Remove the yacht",
+      "count": 2,
+      "speed": 1,
+      "seconds": 3,
+      "fps": 24,
+      "position": 3,
+      "samples": 60,
+      "drift95ms": 0,
+      "presented": 97,
+      "display95ms": 17,
+      "decode": [
+        [
+          72,
+          0
+        ],
+        [
+          72,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Yacht \u00b7 Selection",
+      "count": 2,
+      "speed": 1,
+      "seconds": 3,
+      "fps": 24,
+      "position": 3,
+      "samples": 60,
+      "drift95ms": 0,
+      "presented": 99,
+      "display95ms": 17,
+      "decode": [
+        [
+          72,
+          0
+        ],
+        [
+          72,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Violet",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 161,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Violet \u00b7 first pass",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 163,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Inside the matte",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 157,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Remove one boat",
+      "count": 2,
+      "speed": 1,
+      "seconds": 1.375,
+      "fps": 24,
+      "position": 1.375,
+      "samples": 27,
+      "drift95ms": 0,
+      "presented": 44,
+      "display95ms": 17,
+      "decode": [
+        [
+          33,
+          0
+        ],
+        [
+          33,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Remove both boats",
+      "count": 2,
+      "speed": 1,
+      "seconds": 1.375,
+      "fps": 24,
+      "position": 1.375,
+      "samples": 28,
+      "drift95ms": 0,
+      "presented": 47,
+      "display95ms": 17,
+      "decode": [
+        [
+          33,
+          0
+        ],
+        [
+          33,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Background",
+      "count": 2,
+      "speed": 1,
+      "seconds": 1.375,
+      "fps": 24,
+      "position": 1.375,
+      "samples": 28,
+      "drift95ms": 0,
+      "presented": 45,
+      "display95ms": 17,
+      "decode": [
+        [
+          33,
+          0
+        ],
+        [
+          33,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Recolour perfume",
+      "count": 2,
+      "speed": 1,
+      "seconds": 1.375,
+      "fps": 24,
+      "position": 1.375,
+      "samples": 28,
+      "drift95ms": 0,
+      "presented": 44,
+      "display95ms": 17,
+      "decode": [
+        [
+          33,
+          0
+        ],
+        [
+          33,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Day into night",
+      "count": 2,
+      "speed": 1,
+      "seconds": 1.375,
+      "fps": 24,
+      "position": 1.375,
+      "samples": 28,
+      "drift95ms": 0,
+      "presented": 45,
+      "display95ms": 17,
+      "decode": [
+        [
+          33,
+          0
+        ],
+        [
+          33,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Insert a seaplane",
+      "count": 2,
+      "speed": 1,
+      "seconds": 1.375,
+      "fps": 24,
+      "position": 1.375,
+      "samples": 28,
+      "drift95ms": 0,
+      "presented": 45,
+      "display95ms": 17,
+      "decode": [
+        [
+          33,
+          0
+        ],
+        [
+          33,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Replace the stopper",
+      "count": 2,
+      "speed": 1,
+      "seconds": 1.375,
+      "fps": 24,
+      "position": 1.375,
+      "samples": 28,
+      "drift95ms": 0,
+      "presented": 47,
+      "display95ms": 17,
+      "decode": [
+        [
+          33,
+          0
+        ],
+        [
+          33,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Replace the product",
+      "count": 2,
+      "speed": 1,
+      "seconds": 1.375,
+      "fps": 24,
+      "position": 1.375,
+      "samples": 28,
+      "drift95ms": 0,
+      "presented": 43,
+      "display95ms": 17,
+      "decode": [
+        [
+          33,
+          0
+        ],
+        [
+          33,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Pan left",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 157,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Pan right",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 159,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Tilt up",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 157,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Tilt down",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 162,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          1
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Zoom in",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 160,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Zoom out",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 176,
+      "display95ms": 25,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Stride \u00b7 Shake",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 165,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Stride \u00b7 Steady target",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 161,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Terrace \u00b7 Shake",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 158,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Terrace \u00b7 Steady target",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 158,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Glass \u00b7 Shake",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 157,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Glass \u00b7 Steady target",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 100,
+      "drift95ms": 0,
+      "presented": 167,
+      "display95ms": 17,
+      "decode": [
+        [
+          120,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Rig1 \u00b7 linen",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.041666666666667,
+      "fps": 24,
+      "position": 5.041,
+      "samples": 101,
+      "drift95ms": 0,
+      "presented": 163,
+      "display95ms": 17,
+      "decode": [
+        [
+          121,
+          0
+        ],
+        [
+          121,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Rig2 \u00b7 amber",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.375,
+      "fps": 24,
+      "position": 5.375,
+      "samples": 108,
+      "drift95ms": 0,
+      "presented": 170,
+      "display95ms": 17,
+      "decode": [
+        [
+          129,
+          0
+        ],
+        [
+          129,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Rig2 \u00b7 pace",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.375,
+      "fps": 24,
+      "position": 5.375,
+      "samples": 108,
+      "drift95ms": 0,
+      "presented": 174,
+      "display95ms": 17,
+      "decode": [
+        [
+          129,
+          0
+        ],
+        [
+          129,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Rig2 \u00b7 pool",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.041666666666667,
+      "fps": 24,
+      "position": 5.041,
+      "samples": 101,
+      "drift95ms": 0,
+      "presented": 160,
+      "display95ms": 17,
+      "decode": [
+        [
+          121,
+          0
+        ],
+        [
+          121,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Rig2 \u00b7 slow",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.708333333333333,
+      "fps": 24,
+      "position": 5.708,
+      "samples": 114,
+      "drift95ms": 0,
+      "presented": 182,
+      "display95ms": 17,
+      "decode": [
+        [
+          137,
+          0
+        ],
+        [
+          137,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Rig4 \u00b7 amber",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.375,
+      "fps": 24,
+      "position": 5.375,
+      "samples": 108,
+      "drift95ms": 0,
+      "presented": 173,
+      "display95ms": 17,
+      "decode": [
+        [
+          129,
+          0
+        ],
+        [
+          129,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Rig4 \u00b7 foam",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.041666666666667,
+      "fps": 24,
+      "position": 5.041,
+      "samples": 101,
+      "drift95ms": 0,
+      "presented": 162,
+      "display95ms": 17,
+      "decode": [
+        [
+          121,
+          0
+        ],
+        [
+          121,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Rig4 \u00b7 pace",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.375,
+      "fps": 24,
+      "position": 5.375,
+      "samples": 108,
+      "drift95ms": 0,
+      "presented": 175,
+      "display95ms": 17,
+      "decode": [
+        [
+          129,
+          0
+        ],
+        [
+          129,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Rig4 \u00b7 pool",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.041666666666667,
+      "fps": 24,
+      "position": 5.041,
+      "samples": 101,
+      "drift95ms": 0,
+      "presented": 160,
+      "display95ms": 17,
+      "decode": [
+        [
+          121,
+          0
+        ],
+        [
+          121,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Rig4 \u00b7 slow",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.708333333333333,
+      "fps": 24,
+      "position": 5.708,
+      "samples": 114,
+      "drift95ms": 0,
+      "presented": 185,
+      "display95ms": 17,
+      "decode": [
+        [
+          137,
+          0
+        ],
+        [
+          137,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Amber 4090",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Amber 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Amberlight 4090",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Amberlight 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Atrium 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Atrium",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Blue 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Blue",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Breeze 4090",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Breeze 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Citrus 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Exit 4090",
+      "count": 1,
+      "speed": 1,
+      "seconds": 25,
+      "fps": 24,
+      "position": 25,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          600,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Exit 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 25,
+      "fps": 24,
+      "position": 25,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          600,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Facade 4090",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Facade 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Foam 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Follow 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 15,
+      "fps": 24,
+      "position": 15,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          360,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Glass 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Glass",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Hands 4090",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Hands 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Headland 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Headland",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Linen 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Linen",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Orbit 4090",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Orbit 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Pace 4090",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Pace 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Passage 4090",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Passage 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Pool 4090",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Pool 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Portrait 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Portrait",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Prism 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Slow 4090",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Slow 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Stride 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Stride",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Terrace 5080",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Terrace",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Waterline",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Pace-4090 \u00b7 Group",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 314,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Pace-5080 \u00b7 Group",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 317,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Slow-4090 \u00b7 Group",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 316,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Slow-5080 \u00b7 Group",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 322,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Mar\u00e9 \u00b7 Working shot",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 321,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Amber-4090 \u00b7 Two replacements",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 321,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Amber-5080 \u00b7 Two replacements",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 324,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Pace-4090 \u00b7 Two replacements",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 319,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Pace-5080 \u00b7 Two replacements",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 310,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Slow-4090 \u00b7 Two replacements",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 320,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Slow-5080 \u00b7 Two replacements",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 319,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Amber-4090 \u00b7 Balanced motion",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 316,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Amber-5080 \u00b7 Balanced motion",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 313,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Pace-4090 \u00b7 Balanced motion",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 319,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Pace-5080 \u00b7 Balanced motion",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 315,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Slow-4090 \u00b7 Balanced motion",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 318,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Slow-5080 \u00b7 Balanced motion",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 326,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Amber-4090 \u00b7 Local motion",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 329,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Amber-5080 \u00b7 Local motion",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 318,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Pace-4090 \u00b7 Local motion",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 319,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Pace-5080 \u00b7 Local motion",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 311,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Slow-4090 \u00b7 Local motion",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 313,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Slow-5080 \u00b7 Local motion",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 200,
+      "drift95ms": 0,
+      "presented": 329,
+      "display95ms": 17,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "First \u00b7 citrus",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5.041666666666667,
+      "fps": 24,
+      "position": 5.041,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          121,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "First \u00b7 glass",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.041666666666667,
+      "fps": 24,
+      "position": 5.041,
+      "samples": 101,
+      "drift95ms": 0,
+      "presented": 156,
+      "display95ms": 17,
+      "decode": [
+        [
+          121,
+          0
+        ],
+        [
+          121,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "First \u00b7 linen",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.041666666666667,
+      "fps": 24,
+      "position": 5.041,
+      "samples": 101,
+      "drift95ms": 0,
+      "presented": 160,
+      "display95ms": 17,
+      "decode": [
+        [
+          121,
+          0
+        ],
+        [
+          121,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "First \u00b7 stride",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.041666666666667,
+      "fps": 24,
+      "position": 5.041,
+      "samples": 101,
+      "drift95ms": 0,
+      "presented": 168,
+      "display95ms": 17,
+      "decode": [
+        [
+          121,
+          0
+        ],
+        [
+          121,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "First \u00b7 terrace",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.041666666666667,
+      "fps": 24,
+      "position": 5.041,
+      "samples": 101,
+      "drift95ms": 0,
+      "presented": 159,
+      "display95ms": 17,
+      "decode": [
+        [
+          121,
+          0
+        ],
+        [
+          121,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Long \u00b7 atrium",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10.041666666666666,
+      "fps": 24,
+      "position": 10.041,
+      "samples": 201,
+      "drift95ms": 0,
+      "presented": 326,
+      "display95ms": 17,
+      "decode": [
+        [
+          241,
+          0
+        ],
+        [
+          241,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Long \u00b7 blue",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10.041666666666666,
+      "fps": 24,
+      "position": 10.041,
+      "samples": 201,
+      "drift95ms": 0,
+      "presented": 330,
+      "display95ms": 17,
+      "decode": [
+        [
+          241,
+          0
+        ],
+        [
+          241,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Long \u00b7 headland",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10.041666666666666,
+      "fps": 24,
+      "position": 10.041,
+      "samples": 201,
+      "drift95ms": 0,
+      "presented": 328,
+      "display95ms": 17,
+      "decode": [
+        [
+          241,
+          0
+        ],
+        [
+          241,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Long \u00b7 portrait",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10.041666666666666,
+      "fps": 24,
+      "position": 10.041,
+      "samples": 201,
+      "drift95ms": 0,
+      "presented": 326,
+      "display95ms": 17,
+      "decode": [
+        [
+          241,
+          0
+        ],
+        [
+          241,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Long \u00b7 prism",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10.041666666666666,
+      "fps": 24,
+      "position": 10.041,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          241,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Extend \u00b7 amber",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.375,
+      "fps": 24,
+      "position": 5.375,
+      "samples": 108,
+      "drift95ms": 0,
+      "presented": 169,
+      "display95ms": 17,
+      "decode": [
+        [
+          129,
+          0
+        ],
+        [
+          129,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Extend \u00b7 foam",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5.041666666666667,
+      "fps": 24,
+      "position": 5.041,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          121,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Extend \u00b7 pace",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.375,
+      "fps": 24,
+      "position": 5.375,
+      "samples": 108,
+      "drift95ms": 0,
+      "presented": 169,
+      "display95ms": 17,
+      "decode": [
+        [
+          129,
+          0
+        ],
+        [
+          129,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Extend \u00b7 pool",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.041666666666667,
+      "fps": 24,
+      "position": 5.041,
+      "samples": 101,
+      "drift95ms": 0,
+      "presented": 159,
+      "display95ms": 17,
+      "decode": [
+        [
+          121,
+          0
+        ],
+        [
+          121,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Extend \u00b7 slow",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.708333333333333,
+      "fps": 24,
+      "position": 5.708,
+      "samples": 114,
+      "drift95ms": 0,
+      "presented": 184,
+      "display95ms": 17,
+      "decode": [
+        [
+          137,
+          0
+        ],
+        [
+          137,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Session \u00b7 amberlight",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10.041666666666666,
+      "fps": 24,
+      "position": 10.041,
+      "samples": 201,
+      "drift95ms": 0,
+      "presented": 318,
+      "display95ms": 17,
+      "decode": [
+        [
+          241,
+          1
+        ],
+        [
+          241,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Session \u00b7 breeze",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.041666666666667,
+      "fps": 24,
+      "position": 5.041,
+      "samples": 101,
+      "drift95ms": 0,
+      "presented": 163,
+      "display95ms": 17,
+      "decode": [
+        [
+          121,
+          0
+        ],
+        [
+          121,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Session \u00b7 exit",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10.375,
+      "fps": 24,
+      "position": 10.375,
+      "samples": 208,
+      "drift95ms": 0,
+      "presented": 328,
+      "display95ms": 17,
+      "decode": [
+        [
+          249,
+          0
+        ],
+        [
+          249,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Session \u00b7 facade",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10.041666666666666,
+      "fps": 24,
+      "position": 10.041,
+      "samples": 201,
+      "drift95ms": 0,
+      "presented": 317,
+      "display95ms": 17,
+      "decode": [
+        [
+          241,
+          0
+        ],
+        [
+          241,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "Session \u00b7 follow",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10.375,
+      "fps": 24,
+      "position": 10.375,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          249,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Session \u00b7 hands",
+      "count": 2,
+      "speed": 1,
+      "seconds": 10.041666666666666,
+      "fps": 24,
+      "position": 10.041,
+      "samples": 201,
+      "drift95ms": 0,
+      "presented": 322,
+      "display95ms": 17,
+      "decode": [
+        [
+          241,
+          0
+        ],
+        [
+          241,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Session \u00b7 orbit",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.041666666666667,
+      "fps": 24,
+      "position": 5.041,
+      "samples": 101,
+      "drift95ms": 0,
+      "presented": 163,
+      "display95ms": 17,
+      "decode": [
+        [
+          121,
+          0
+        ],
+        [
+          121,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Session \u00b7 passage",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.375,
+      "fps": 24,
+      "position": 5.375,
+      "samples": 108,
+      "drift95ms": 0,
+      "presented": 171,
+      "display95ms": 17,
+      "decode": [
+        [
+          129,
+          0
+        ],
+        [
+          129,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Session \u00b7 turn",
+      "count": 2,
+      "speed": 1,
+      "seconds": 5.375,
+      "fps": 24,
+      "position": 5.375,
+      "samples": 108,
+      "drift95ms": 0,
+      "presented": 169,
+      "display95ms": 17,
+      "decode": [
+        [
+          129,
+          0
+        ],
+        [
+          129,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Session \u00b7 walk",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5.041666666666667,
+      "fps": 24,
+      "position": 5.041,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          121,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Waterline \u00b7 Original",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5.041666666666667,
+      "fps": 24,
+      "position": 5.041,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          121,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Source and retimed export",
+      "count": 2,
+      "speed": 0.5,
+      "seconds": 20,
+      "fps": 24,
+      "position": 20,
+      "samples": 402,
+      "drift95ms": 8,
+      "presented": 517,
+      "display95ms": 42,
+      "decode": [
+        [
+          240,
+          0
+        ],
+        [
+          480,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "10 seconds at 0.25\u00d7",
+      "count": 1,
+      "speed": 1,
+      "seconds": 40,
+      "fps": 24,
+      "position": 40,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          960,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "10 seconds at 0.5\u00d7",
+      "count": 1,
+      "speed": 1,
+      "seconds": 20,
+      "fps": 24,
+      "position": 20,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          480,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "10 seconds at 0.75\u00d7",
+      "count": 1,
+      "speed": 1,
+      "seconds": 13.333333333333334,
+      "fps": 24,
+      "position": 13.333,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          323,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "10 seconds at 1\u00d7",
+      "count": 1,
+      "speed": 1,
+      "seconds": 10,
+      "fps": 24,
+      "position": 10,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "10 seconds at 1.5\u00d7",
+      "count": 1,
+      "speed": 1,
+      "seconds": 6.666666666666667,
+      "fps": 24,
+      "position": 6.666,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          165,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "10 seconds at 2\u00d7",
+      "count": 1,
+      "speed": 1,
+      "seconds": 5,
+      "fps": 24,
+      "position": 5,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          120,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Mixed speeds",
+      "count": 1,
+      "speed": 1,
+      "seconds": 8,
+      "fps": 30,
+      "position": 8,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          240,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Retimed replacement",
+      "count": 1,
+      "speed": 1,
+      "seconds": 18,
+      "fps": 24,
+      "position": 18,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          432,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Chrome \u00b7 1440 px",
+      "count": 1,
+      "speed": 1,
+      "seconds": 18.64,
+      "fps": 25,
+      "position": 18.64,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          466,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Chrome \u00b7 390 px",
+      "count": 1,
+      "speed": 1,
+      "seconds": 17.96,
+      "fps": 25,
+      "position": 17.96,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          449,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Firefox \u00b7 1440 px",
+      "count": 1,
+      "speed": 1,
+      "seconds": 19.316,
+      "fps": 22.828,
+      "position": 19.316,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          441,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Firefox \u00b7 390 px",
+      "count": 1,
+      "speed": 1,
+      "seconds": 19.428571428571427,
+      "fps": 24.5,
+      "position": 19.428,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          476,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "WebKit \u00b7 1440 px",
+      "count": 1,
+      "speed": 1,
+      "seconds": 25.683,
+      "fps": 25.991,
+      "position": 25.683,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          669,
+          2
+        ]
+      ]
+    },
+    {
+      "name": "WebKit \u00b7 390 px",
+      "count": 1,
+      "speed": 1,
+      "seconds": 21.2,
+      "fps": 31.385,
+      "position": 21.2,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          666,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Fit music \u00b7 1440 px",
+      "count": 1,
+      "speed": 1,
+      "seconds": 6.84,
+      "fps": 25,
+      "position": 6.84,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          171,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Fit music \u00b7 390 px",
+      "count": 1,
+      "speed": 1,
+      "seconds": 6.72,
+      "fps": 25,
+      "position": 6.72,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          168,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Casa Lume \u00b7 Timeline",
+      "count": 1,
+      "speed": 1,
+      "seconds": 30,
+      "fps": 24,
+      "position": 30,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          720,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Casa Lume \u00b7 1440 px",
+      "count": 1,
+      "speed": 1,
+      "seconds": 24.4,
+      "fps": 25,
+      "position": 24.4,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          610,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Casa Lume \u00b7 390 px",
+      "count": 1,
+      "speed": 1,
+      "seconds": 17.84,
+      "fps": 25,
+      "position": 17.84,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          446,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Casa Lume \u00b7 Aerial fault",
+      "count": 1,
+      "speed": 1,
+      "seconds": 30,
+      "fps": 24,
+      "position": 30,
+      "samples": 0,
+      "drift95ms": 0,
+      "presented": 0,
+      "display95ms": null,
+      "decode": [
+        [
+          720,
+          0
+        ]
+      ]
+    }
+  ]
+}

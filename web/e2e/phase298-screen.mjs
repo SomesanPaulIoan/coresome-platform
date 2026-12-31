@@ -5,6 +5,8 @@ import {mkdirSync,readFileSync,writeFileSync} from "node:fs";
 import assert from "node:assert/strict";
 const [, , room, out, ...targets]=process.argv;
 mkdirSync(out,{recursive:true});
+const seat=process.env.STUDIO_REVIEWER;
+if(seat)assert(["A","B"].includes(seat));
 const browser=await chromium.launch({channel:"chrome",args:["--disable-gpu"]});
 const context=await browser.newContext({offline:true,viewport:{width:1440,height:950},acceptDownloads:true});
 const page=await context.newPage(),errors=[];
@@ -14,10 +16,19 @@ page.on("request",r=>{if(/^https?:/.test(r.url()))errors.push("Network access at
 const ready=()=>page.waitForFunction(()=>readers().every(p=>!p.seeking&&p.readyState>=2),null,{timeout:15000});
 const snap=name=>page.screenshot({path:join(out,name+".jpg"),quality:90});
 try{
-  await page.goto(pathToFileURL(resolve(room,"index.html")).href);
+  await page.goto(pathToFileURL(resolve(room,seat?"Review-"+seat+".html":"index.html")).href);
   await ready();
   await snap("first");
   const items=await page.evaluate(()=>films.map(f=>f.title));
+  if(seat){
+    assert.equal(items.length,45);
+    assert(items.every((name,i)=>name==="Take "+String(i+1).padStart(2,"0")));
+    assert.equal(await page.locator("#links a").count(),0);
+    await page.locator("#search").fill("rig4");
+    assert.equal(await page.locator(".item").count(),0);
+    await page.locator("#search").fill("");
+    assert.equal(await page.locator("#feedback").count(),1);
+  }
   assert(targets.every(t=>items.includes(t)),"Unknown screening title");
   for(let i=0;i<items.length;i++){
     const name=items[i];
@@ -77,22 +88,50 @@ try{
     }
     await page.locator("#next").click();await ready();
     await page.locator("#prev").click();await ready();
+    if(seat){
+      const buttons=page.locator("#chapters button");
+      assert.equal(await buttons.count(),3);
+      for(let j=0;j<3;j++){
+        await buttons.nth(j).click();await ready();
+        assert(await page.evaluate(i=>Math.abs(left.currentTime-current.chapters[i].at)<.002,j));
+      }
+      assert.equal(await page.locator("#links a").count(),0);
+    }
     stats.push({name,full:!!full,...check});
     writeFileSync(join(out,"screen.json"),JSON.stringify(stats,null,2)+"\n");
     console.log(i,name,check.drift95ms??"seek",check.decode??"");
   }
-  await page.locator("summary").click();
+  if(!seat)await page.locator("summary").click();
   await page.locator("#verdict").selectOption("Hold");
   await page.locator("#stamp").click();
   assert((await page.locator("textarea").inputValue()).length>4);
   const download=page.waitForEvent("download");
   await page.locator("#save").click();
   const feedback=await download;
-  assert.equal(feedback.suggestedFilename(),"Coresome-feedback.json");
+  assert.equal(feedback.suggestedFilename(),seat?"Coresome-review-"+seat+".json":"Coresome-feedback.json");
   const votes=JSON.parse(readFileSync(await feedback.path(),"utf8")).votes;
+  if(seat)assert.match(votes[0].source,/^[0-9a-f]{64}$/);
   assert.equal(votes.length,1);
   assert.equal(votes[0].verdict,"Hold");
   assert(votes[0].notes.length>4);
+  const search=page.locator("#search"),file=page.locator("#feedback");
+  await search.fill("missing-test-asset-1829");
+  assert.equal(await page.locator(".item").count(),0);
+  await search.fill(votes[0].title);
+  assert((await page.locator(".item").count())>=1);
+  await search.fill("");
+  await page.locator("textarea").fill("");
+  await page.locator("#verdict").selectOption("");
+  await file.setInputFiles(await feedback.path());
+  await page.locator("#notesResult").filter({hasText:"Restored 1"}).waitFor();
+  assert.equal(await page.locator("#verdict").inputValue(),"Hold");
+  assert.equal(await page.locator("textarea").inputValue(),votes[0].notes);
+  await page.locator("textarea").fill("Preserve current edits");
+  await file.setInputFiles(await feedback.path());
+  await page.locator("#notesResult").filter({hasText:"Restored 0"}).waitFor();
+  await file.setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from("{}")});
+  await page.locator("#notesResult").filter({hasText:"Check the notes"}).waitFor();
+  assert.equal(await page.locator("textarea").inputValue(),"Preserve current edits");
   await page.setViewportSize({width:390,height:844});
   await page.locator(".item").first().click();await ready();
   await page.evaluate(()=>scrollTo(0,0));await snap("phone");

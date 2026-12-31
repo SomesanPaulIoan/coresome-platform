@@ -49,13 +49,20 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointe
 h1{font:400 clamp(29px,3vw,51px)/1.08 Georgia,serif;letter-spacing:-.035em;margin:9px 0 12px}
 #desc{margin:0 0 16px;font-size:15px;color:#c1c6ce;max-width:76ch}
 #info{margin-top:22px}
+#chapters{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding:3px 2px 6px}
+#chapters:empty{display:none}
+#chapters button{font-size:12px;white-space:nowrap;flex:1;padding:9px 10px;text-align:left;background:#191c20}
+#chapters span{display:block;color:var(--soft);font-size:10px;font-variant-numeric:tabular-nums;margin-bottom:3px}
+#chapters button[aria-current=true]{border-color:var(--hi);color:var(--hi)}
 #links{gap:8px;font-size:13px}
 #links a{background:transparent}
 #noteBox{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 #noteBox summary{cursor:pointer;color:var(--soft);font-size:14px}
 textarea{background:#0e1013;border:1px solid var(--line);border-radius:9px;padding:12px;resize:vertical;display:block;width:100%;margin:12px 0}
 aside{min-width:0;max-height:calc(100vh - 112px);position:sticky;top:18px;display:flex;flex-direction:column}
-aside label{font-size:13px}#filter{width:100%;margin:8px 0 12px;padding:10px 12px}
+aside label{font-size:13px}#filter,#search{width:100%;margin:8px 0 0;padding:10px 12px}
+#search{background:transparent;color:inherit;font:inherit;border:1px solid #444d54;border-radius:8px}
+#search::placeholder{color:#aab1b6}#matches{margin:8px 0;color:#b8c2c7;font-size:12px}
 #items{overflow:auto;scrollbar-width:thin;padding-right:6px}
 .item{border:1px solid transparent;display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;text-align:left;width:100%;padding:9px;background:transparent;align-items:center;line-height:1.28;margin-bottom:3px}
 .item[aria-pressed=true]{background:var(--card);border-color:#4c605d}
@@ -80,19 +87,24 @@ footer{width:94%;margin:30px auto;border-top:1px solid var(--line);padding:16px 
 <div id="transport"><input id="bar" type="range" min="0" value="0" max="100" step=".001" aria-label="Current time">
 <div class="row"><button id="prev" title="Previous frame" aria-label="Previous frame">−1</button><button id="play">Play</button><button id="next" title="Next frame" aria-label="Next frame">+1</button>
 <output id="time"></output><button id="sound">Mute</button><button id="full">Full screen</button></div></div></div>
+<nav id="chapters" aria-label="Jump to a shot"></nav>
 <div id="info"><div class="eyebrow" id="category"></div><h1 id="title"></h1><p id="desc"></p><div id="links" class="row"></div></div>
 <details id="noteBox"><summary>Review notes</summary>
 <div class="row"><label for="verdict">Verdict for this take</label>
 <select id="verdict"><option value="">Unreviewed</option><option>Accept</option><option>Hold</option><option>Reject</option></select>
 <span id="reviewCount" aria-live="polite"></span></div>
 <textarea id="notes" rows="3" placeholder="Mark an issue or a preferred take…" aria-label="Review notes"></textarea>
-<div class="row"><button id="stamp">Add timecode</button><button id="save">Save notes</button><small id="notesResult">Keep this tab open until you save your notes.</small></div></details>
+<div class="row"><button id="stamp">Add timecode</button><button id="save">Save notes</button><button id="resume">Open notes</button>
+<input hidden type="file" id="feedback" accept="application/json,.json"><small role="status" id="notesResult">Keep this tab open until you save your notes.</small></div></details>
 </article>
-<aside><label for="filter">Browse the collection</label><select id="filter"></select><nav id="items" aria-label="Videos"></nav></aside>
+<aside><label for="filter">Browse the collection</label><select id="filter"></select>
+<input id="search" type="search" maxlength="100" aria-label="Find footage" placeholder="Search shots, formats or subjects">
+<div id="matches" role="status"></div><nav id="items" aria-label="Videos"></nav></aside>
 </main>
 <footer><a href="Review/Guide.html">Founder report</a><a href="Review/Guide.html#MODELS">Model review</a><a href="Review/Guide.html#GATES">Release criteria</a><a href="Review/Evidence/">Evidence</a><a href="Studio/">Studio recordings &amp; screenshots</a><a href="Media/">Full-resolution media</a><a href="SHA256SUMS.txt">File checksums</a></footer>
 <script>
 "use strict";
+const sheet=document.body.dataset.reviewer;
 const films=__FILMS__;
 const el=k=>document.getElementById(k), left=el("first"),right=el("second"),display=el("stage"),pos=el("bar");
 let current,serial=0,wants=false,notes={},ratings={},dragging=false,paired=false;
@@ -107,7 +119,16 @@ function seek(t){
   if(paired){right.playbackRate=1;right.currentTime=t;}
   pos.value=t;show(t);
 }
-function show(t){setText("time",time(t)+" / "+time(current.duration));}
+function show(t){
+  setText("time",time(t)+" / "+time(current.duration));
+  if(current.chapters){
+    const buttons=el("chapters").children;
+    for(let i=0;i<buttons.length;i++){
+      const active=t>=current.chapters[i].at&&(!current.chapters[i+1]||t<current.chapters[i+1].at);
+      if(buttons[i].getAttribute("aria-current")!==String(active))buttons[i].setAttribute("aria-current",String(active));
+    }
+  }
+}
 async function toggle(){
   if(wants){pause();return;}
   if(left.currentTime/current.speed>=current.duration-.01||left.ended)seek(0);
@@ -142,6 +163,13 @@ function view(at){
 function select(i){
   pause();serial++;current=films[i];paired=!!current.second;
   location.hash="v"+i;
+  el("chapters").replaceChildren();
+  for(const chapter of current.chapters||[]){
+    const b=document.createElement("button"), start=document.createElement("span");
+    start.textContent=time(chapter.at);b.append(start,chapter.title);
+    b.onclick=()=>{pause();seek(chapter.at);};
+    el("chapters").append(b);
+  }
   pos.max=current.duration;pos.value=0;show(0);
   display.classList.toggle("pair",paired);
   display.classList.toggle("crop",paired&&current.group==="Enhancement");
@@ -159,25 +187,31 @@ function select(i){
   el("verdict").value=ratings[current.title]||"";reviewCount();
   el("links").replaceChildren();
   for(const [name,path] of [[paired?"Open A":"Open video",current.file],["Open B",current.second],["Source details",current.details],["Soundtrack",current.music]]){
-    if(!path)continue;
+    if(!path||sheet)continue;
     const a=document.createElement("a");a.textContent=name;a.href=path;a.className="link";a.target="_blank";a.rel="noopener";el("links").append(a);
   }
   document.querySelectorAll(".item").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.i===i)));
 }
 function list(){
-  const nav=el("items");nav.replaceChildren();let group;
+  const nav=el("items");nav.replaceChildren();let group,count=0;
+  const terms=el("search").value.trim().toLowerCase().split(/\s+/);
   films.forEach((f,i)=>{
     if(el("filter").value&&el("filter").value!==f.group)return;
+    const text=[f.title,f.group,f.badge,f.note,f.size,sheet?"":f.file,sheet?"":f.second,...(f.chapters||[]).map(c=>c.title)].join(" ").toLowerCase();
+    if(!terms.every(word=>text.includes(word)))return;
+    count++;
     if(f.group!==group){group=f.group;const h=document.createElement("h2");h.textContent=group;nav.append(h);}
     const b=document.createElement("button"),img=document.createElement("img"),desc=document.createElement("span"),title=document.createElement("strong"),sub=document.createElement("small");
     b.className="item";b.dataset.i=i;b.setAttribute("aria-pressed",String(current===f));img.src=f.poster;img.alt="";img.loading="lazy";
     title.textContent=f.title;sub.textContent=f.badge+"  ·  "+time(f.duration);desc.append(title,sub);b.append(img,desc);
     b.onclick=()=>select(i);nav.append(b);
   });
+  setText("matches",count?count+" of "+films.length+" entries":"No matches. Try another term or collection.");
 }
 el("filter").append(new Option("All films and comparisons",""));
 for(const name of new Set(films.map(f=>f.group)))el("filter").append(new Option(name,name));
 el("filter").onchange=list;
+el("search").oninput=list;
 document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>view(b.dataset.p));
 el("divider").oninput=e=>view(e.target.value);
 el("play").onclick=toggle;
@@ -196,12 +230,43 @@ document.addEventListener("keydown",e=>{
 el("notes").oninput=e=>notes[current.title]=e.target.value;
 el("verdict").onchange=e=>{ratings[current.title]=e.target.value;reviewCount();};
 el("stamp").onclick=()=>{const box=el("notes");box.value+=(box.value?"\n":"")+time(+pos.value)+"  ";notes[current.title]=box.value;box.focus();};
+el("resume").onclick=()=>el("feedback").click();
+el("feedback").onchange=async e=>{
+  const file=e.target.files[0];e.target.value="";
+  if(!file)return;
+  try{
+    if(file.size>4194304)throw Error();
+    const data=JSON.parse(await file.text());
+    if(data?.phase!=="29.8"||data.reviewer!==sheet||!Array.isArray(data.votes)||data.votes.length>1000)throw Error();
+    const seen=new Set(),pending=[];
+    for(const vote of data.votes){
+      if(!vote||typeof vote.notes!=="string"||vote.notes.length>50000||
+         !["Unreviewed","Accept","Hold","Reject"].includes(vote.verdict)||seen.has(vote.title))throw Error();
+      seen.add(vote.title);
+      const film=films.find(f=>f.title===vote.title&&(f.contentHash||f.file)===vote.source&&f.second===vote.comparison);
+      if(film&&!notes[film.title]&&!ratings[film.title])pending.push(vote);
+    }
+    for(const vote of pending){
+      notes[vote.title]=vote.notes;
+      ratings[vote.title]=vote.verdict==="Unreviewed"?"":vote.verdict;
+    }
+    el("notes").value=notes[current.title]||"";
+    el("verdict").value=ratings[current.title]||"";
+    reviewCount();
+    setText("notesResult","Restored "+pending.length+" of "+data.votes.length+" entries. Existing notes were kept.");
+  }catch{setText("notesResult","Check the notes file and screening room edition.");}
+};
 el("save").onclick=()=>{
   const votes=films.filter(f=>ratings[f.title]||notes[f.title]).map(f=>({
-    title:f.title,source:f.file,comparison:f.second,verdict:ratings[f.title]||"Unreviewed",notes:notes[f.title]||""
+    title:f.title,source:f.contentHash||f.file,comparison:f.second,verdict:ratings[f.title]||"Unreviewed",notes:notes[f.title]||""
   }));
-  const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify({phase:"29.8",votes},null,2)],{type:"application/json"}));
-  a.href=url;a.download="Coresome-feedback.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify({phase:"29.8",reviewer:sheet,votes},null,2)],{type:"application/json"}));
+  a.href=url;a.download=sheet?"Coresome-review-"+sheet+".json":"Coresome-feedback.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 };
+if(sheet){
+  el("noteBox").open=true;
+  el("search").placeholder="Find a take or prompt";
+  setText("notesResult","Watch each take at normal speed and check the three marked frames. Mark the first defect. Save before closing.");
+}
 list();let initial=Number(location.hash.slice(2));select(films[initial]?initial:0);update();
 </script></body></html>
