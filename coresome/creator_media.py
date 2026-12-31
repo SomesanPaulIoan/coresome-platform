@@ -238,6 +238,40 @@ def _mix_audio(root, tracks, seconds, check):
     return music
 
 
+class ShotReview:
+    """Advisory on a single generated shot, never on cuts between shots or user imports."""
+
+    def __init__(self):
+        self.previous = None
+        self.frames = self.flat = self.still = self.longest = 0
+        self.change = self.peak = 0.0
+
+    def observe(self, frame):
+        import numpy as np
+        gray = frame.reformat(width=96, height=54, format="gray").to_ndarray().astype(np.int16)
+        self.frames += 1
+        self.flat += int(gray.max() - gray.min() < 5)
+        if self.previous is not None:
+            delta = float(np.abs(gray - self.previous).mean())
+            self.change += delta
+            self.peak = max(self.peak, delta)
+            self.still = self.still + 1 if delta < .05 else 0
+            self.longest = max(self.longest, self.still)
+        self.previous = gray
+
+    def warnings(self, fps):
+        if self.frames < 2:
+            return []
+        messages = []
+        if self.flat >= .8 * self.frames:
+            messages.append("Most frames have almost no contrast.")
+        elif self.longest >= fps or self.change / (self.frames - 1) < .5:
+            messages.append("Check for very little movement or a frozen frame.")
+        if self.peak >= 30:
+            messages.append("Check for an abrupt change within the shot.")
+        return messages
+
+
 def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=None, edit=None, audio_root=None,
                trim_boundaries=False, composition=None, operation=None, progress=None):
     """Encode and validate the full export and save the selected native frames."""
@@ -432,6 +466,7 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
             raise ValueError("The MP4 format could not be verified.")
         if stream.duration is None or stream.duration * stream.time_base != Fraction(count, fps):
             raise ValueError("The MP4 duration does not match its frame count.")
+        review = ShotReview() if opening and continuity else None
         decoded = 0
         for frame in verified.decode(video=0):
             check()
@@ -439,6 +474,8 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
                 raise ValueError("The MP4 dimensions or pixel format changed during export.")
             if frame.pts is None or frame.pts * frame.time_base != Fraction(decoded, fps):
                 raise ValueError("The MP4 has invalid frame timestamps.")
+            if review:
+                review.observe(frame)
             decoded += 1
         if decoded != count or count == 0:
             raise ValueError("The MP4 could not be decoded in full.")
@@ -462,6 +499,8 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
     result = {"width": size[0], "height": size[1], "frames": count, "fps": fps,
               "duration_seconds": count / fps, "bytes": target.stat().st_size,
               "encode_seconds": round(time.monotonic() - started, 3), "codec": "h264"}
+    if review and (warnings := review.warnings(fps)):
+        result["review"] = warnings
     if trim_boundaries:
         result.update(overlap_frames_removed=trimmed, overlap_frames_removed_by_clip=trimmed_by_clip)
     return result

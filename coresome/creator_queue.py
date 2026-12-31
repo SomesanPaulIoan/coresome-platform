@@ -523,8 +523,26 @@ class CreatorQueue:
                 if endpoint not in ("first", "last"):
                     raise ValueError("Choose a first or last reference frame.")
                 settings["endpoint"] = endpoint
-            self._outstanding(1)
+            count = body.get("variants", 1)
+            if type(count) is not int or not 1 <= count <= 4:
+                raise ValueError("Choose one to four takes.")
+            self._outstanding(count)
+            if count > 1:
+                if settings["seed"] is None:
+                    settings["seed"] = int.from_bytes(os.urandom(4), "big")
+                title = settings["title"][:79]
+                settings["title"] = f"{title} · 1/{count}"
             job = self._enqueue("video", settings)
+            if count > 1:
+                # The first take alone may change the timeline. Alternatives remain in Assets.
+                ids = [job["id"]]
+                for index in range(1, count):
+                    alternate = dict(settings, seed=(settings["seed"] + index) % 2**32,
+                                     title=f"{title} · {index + 1}/{count}", place="library")
+                    alternate.pop("after", None)
+                    ids.append(self._enqueue("video", alternate)["id"])
+                job["variant_ids"] = ids
+                self._put(job)
             self._remember(key, digest, {"id": job["id"]})
         self.wake.set()
         return job
@@ -674,6 +692,7 @@ class CreatorQueue:
             projects.sort(key=lambda project: project["updated_at"] or 0, reverse=True)
             profile = self._enhancement_profile()
             return {"paused": self._paused(), "jobs": jobs, "projects": projects, "timeline_reference": 1,
+                    "video_tools": {"variants": 4, "auto_assemble": True, "scene_export": True},
                     "enhancement": profile.public() if profile else None}
 
     def _project(self, project_id):
@@ -1157,9 +1176,15 @@ class CreatorQueue:
                     usable = True
                 prior = scene.get("job_id")
                 prior_usable = usable
-            if jobs:
-                self._save(project)
             result = {"id": project["id"], "jobs": jobs}
+            automatic = body.get("auto_assemble", False)
+            if type(automatic) is not bool or automatic and selected_ids:
+                raise ValueError("Automatic assembly requires the full storyboard.")
+            if automatic:
+                clips = [s["job_id"] for s in project["scenes"]]
+                result["assembly_id"] = self._queue_assembly(project, clips)["id"]
+            if jobs or automatic:
+                self._save(project)
             self._remember(key, digest, result)
         self.wake.set()
         return result
@@ -1246,50 +1271,69 @@ class CreatorQueue:
             if saved:
                 return self._get(saved["id"])
             project = self._editable_project(body)
-            clips = []
-            for item in self._project_states(project):
+            selected = self._selected_scenes(project, body)
+            clips, scenes = [], []
+            for scene, item in zip(project["scenes"], self._project_states(project)):
+                if selected and scene["id"] not in selected:
+                    continue
                 job = item["job"]
                 if not job or item["stale"] or job["state"] != "completed":
-                    raise Conflict("Generate every current scene before assembling the final video.")
+                    raise Conflict("Generate every selected scene before assembling this video." if selected else
+                                   "Generate every current scene before assembling the final video.")
                 clips.append(job["id"])
-            edit = self._project_edit(project)
-            if edit and edit["playback_ms"] > 120100:
-                raise ValueError("This export supports projects up to 120 seconds.")
-            if project.get("assembly_id"):
-                existing = self._get(project["assembly_id"])
-                if (existing["settings"]["clips"] == clips and existing["settings"].get("edit") == edit
-                        and existing["state"] not in ("cancelled", "failed")):
-                    self._remember(key, digest, {"id": existing["id"]})
-                    return existing
-            self._outstanding(1)
-            settings = {**project["canvas"], "clips": clips, "title": project["title"], "project_id": project["id"]}
-            if edit:
-                width, height = settings["output_width"], settings["output_height"]
-                ratio_unit = math.gcd(width, height)
-                w, h = {"vertical": (9, 16), "landscape": (16, 9), "square": (1, 1)}.get(
-                    edit["preset"], (width // ratio_unit, height // ratio_unit))
-                if edit["resolution"] == 2160 and (
-                    (w, h) not in ((9, 16), (16, 9)) or edit["playback_ms"] > 30000 or edit["fps"] == 60
-                ):
-                    raise ValueError("4K upscaling supports vertical or landscape projects up to 30 seconds at up to 30 FPS.")
-                if edit["fps"] == 60:
-                    if (w, h) not in ((9, 16), (16, 9)) or edit["playback_ms"] > 30000 or edit["resolution"] > 720 or any(
-                        not 9 <= shot["length"] <= 180 for shot in project["scenes"]
-                    ) or width * height > 832 * 480:
-                        raise ValueError("60 FPS interpolation supports short vertical or landscape 480p clips and exports up to 720p.")
-                if edit["preset"] != "project" or edit["resolution"]:
-                    edge = edit["resolution"] or min(width, height)
-                    factor = max(2, 2 * round(edge / min(w, h) / 2))
-                    settings.update(output_width=w * factor, output_height=h * factor)
-                max_edge = 3840 if edit["resolution"] == 2160 else 2560
-                if max(settings["output_width"], settings["output_height"]) > max_edge:
-                    raise ValueError("Choose a smaller resolution for this aspect ratio.")
-                settings.update(fps=edit["fps"] or settings["fps"], edit=edit)
-            job = self._enqueue("assembly", settings)
-            project["assembly_id"] = job["id"]
-            self._save(project)
+                scenes.append(scene)
+            if selected:
+                # The full-film audio clock cannot be reused across omitted intervals. Rebase
+                # per-shot captions on a partial copy and retain the original delivery pointer.
+                options = project.get("export_options") or self._export_options({})
+                excerpt = dict(project, scenes=scenes, title=project["title"][:74] + " · Selection",
+                               assembly_id=None, export_options=dict(options, audio=[]))
+                job = self._queue_assembly(excerpt, clips)
+            else:
+                previous = project.get("assembly_id")
+                job = self._queue_assembly(project, clips)
+                if job["id"] != previous:
+                    self._save(project)
             self._remember(key, digest, {"id": job["id"]})
         self.wake.set()
+        return job
+
+    def _queue_assembly(self, project, clips):
+        """Freeze ordered inputs and delivery settings inside the caller’s project transaction."""
+        edit = self._project_edit(project)
+        if edit and edit["playback_ms"] > 120100:
+            raise ValueError("This export supports projects up to 120 seconds.")
+        if project.get("assembly_id"):
+            existing = self._get(project["assembly_id"])
+            if (existing["settings"]["clips"] == clips and existing["settings"].get("edit") == edit
+                    and existing["state"] not in ("cancelled", "failed")):
+                return existing
+        self._outstanding(1)
+        settings = {**project["canvas"], "clips": clips, "title": project["title"], "project_id": project["id"]}
+        if edit:
+            width, height = settings["output_width"], settings["output_height"]
+            ratio_unit = math.gcd(width, height)
+            w, h = {"vertical": (9, 16), "landscape": (16, 9), "square": (1, 1)}.get(
+                edit["preset"], (width // ratio_unit, height // ratio_unit))
+            if edit["resolution"] == 2160 and (
+                (w, h) not in ((9, 16), (16, 9)) or edit["playback_ms"] > 30000 or edit["fps"] == 60
+            ):
+                raise ValueError("4K upscaling supports vertical or landscape projects up to 30 seconds at up to 30 FPS.")
+            if edit["fps"] == 60:
+                if (w, h) not in ((9, 16), (16, 9)) or edit["playback_ms"] > 30000 or edit["resolution"] > 720 or any(
+                    not 9 <= shot["length"] <= 180 for shot in project["scenes"]
+                ) or width * height > 832 * 480:
+                    raise ValueError("60 FPS interpolation supports short vertical or landscape 480p clips and exports up to 720p.")
+            if edit["preset"] != "project" or edit["resolution"]:
+                edge = edit["resolution"] or min(width, height)
+                factor = max(2, 2 * round(edge / min(w, h) / 2))
+                settings.update(output_width=w * factor, output_height=h * factor)
+            max_edge = 3840 if edit["resolution"] == 2160 else 2560
+            if max(settings["output_width"], settings["output_height"]) > max_edge:
+                raise ValueError("Choose a smaller resolution for this aspect ratio.")
+            settings.update(fps=edit["fps"] or settings["fps"], edit=edit)
+        job = self._enqueue("assembly", settings)
+        project["assembly_id"] = job["id"]
         return job
 
     def _extension_plan(self, body):
@@ -1435,12 +1479,16 @@ class CreatorQueue:
         with self.transaction():
             if self._paused():
                 return None
-            while row := self.db.execute("SELECT data FROM jobs WHERE state='queued' ORDER BY ordinal LIMIT 1").fetchone():
+            # A pending parent blocks only its descendants, never an independent shot.
+            for row in self.db.execute("SELECT data FROM jobs WHERE state='queued' ORDER BY ordinal").fetchall():
                 job = json.loads(row["data"])
                 parent = job["settings"].get("continue_from")
                 dependencies = job["settings"].get("clips", []) if job["kind"] == "assembly" else [parent] if parent else []
-                if any(self._get(dependency)["state"] != "completed" for dependency in dependencies):
+                states = [self._get(dependency)["state"] for dependency in dependencies]
+                if any(state in ("failed", "cancelled") for state in states):
                     self._finish(job, "failed", "The preceding clip did not complete. Generate it before retrying this scene.")
+                    continue
+                if any(state != "completed" for state in states):
                     continue
                 job.update(state="preparing", started_at=time.time())
                 if job["kind"] == "video" and job["settings"]["seed"] is None:

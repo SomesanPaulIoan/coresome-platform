@@ -477,6 +477,17 @@ def catalog_workspace(host, gpu_model, count, model_id, revisions, cache_ready, 
     return None
 
 
+def video_edition(gpu, count):
+    """Commercial shape only. An edition never grants a host, runtime or account access."""
+    if type(count) is not int:
+        return None
+    if count == 1 and gpu in ("RTX 4080", "RTX 4080 SUPER", "RTX 5080", "RTX 4090"):
+        return "Essential"
+    if (gpu, count) in (("RTX 4090", 4), ("RTX 5080", 5)):
+        return "Pro"
+    return None
+
+
 def studio_package(config, host, model_id, count, contract):
     """Describe a released hardware package. This never issues an editor grant."""
     policy = config.get("creator_editor")
@@ -491,7 +502,8 @@ def studio_package(config, host, model_id, count, contract):
                   and (contract.get("image_digest"), contract.get("registry_digest")) in s.runtime_images
                   and contract.get("registry_digest") == AUDIO_IMAGES[s]), None)
     pins = contract.get("cache_revisions")
-    if not scope or not isinstance(pins, dict) or not all(pins.get(k) == v for k, v in scope.caches):
+    if (not scope or video_edition(scope.gpu, count) != ("Pro" if scope in PRO_WORKSPACES else "Essential")
+            or not isinstance(pins, dict) or not all(pins.get(k) == v for k, v in scope.caches)):
         return None
     required = dict(scope.caches)
     if scope in PRO_WORKSPACES:
@@ -520,7 +532,7 @@ def studio_comparison(package, ready, granted):
     rows = model_registry(scope.renderer, (scope.renderer, *SWITCHING_RELEASES.get(scope, ())),
                           lambda _: ready, device=scope.gpu)
     fields = ("id", "name", "fps", "text_to_video", "image_conditioning", "native_sizes")
-    return {"tier": "Pro" if scope in PRO_WORKSPACES else "Essential",
+    return {"tier": video_edition(scope.gpu, scope.count),
             "models": [{key: row[key] for key in fields} for row in rows],
             "music": True, "effects": True, "studio_package": True,
             **({"editor": EDITOR_RELEASE} if granted else {})}
