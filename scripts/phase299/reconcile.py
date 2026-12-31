@@ -7,7 +7,7 @@ from pathlib import Path
 
 from scripts.phase298.reconcile import account
 from scripts.phase299.telemetry import ALIAS
-from scripts.phase299.trials import HOSTS, PREFIX, TRANCHE
+from scripts.phase299.trials import HOSTS, PREFIX, SESSION_CEILING
 
 
 def witness(directory):
@@ -26,8 +26,10 @@ def witness(directory):
 
 
 def close(root, directory):
-    result = account(root, directory/"before.json", prefix=PREFIX, opening=Decimal("7.60"),
+    result = account(root, directory/"before.json", prefix=PREFIX, opening=Decimal("9.26"),
                      recovered=witness(directory))
+    result["pilot_usd"] = "7.60"
+    result["above_pilot_usd"] = str(max(Decimal(0),Decimal(result["internal_usd"])-Decimal("7.60")))
     seconds = {rig: Decimal(0) for rig in HOSTS}
     for path in sorted(root.glob("rig*/trial.json")):
         r = json.loads(path.read_bytes())
@@ -42,7 +44,7 @@ def close(root, directory):
         assert abs(sum(i["seconds"] for i in r["intervals"])-r["ready_seconds"]) < .0001
         seconds[node] += Decimal(str(r["ready_seconds"]))
         run["mode"] = r["mode"]
-    assert all(t <= (3000 if rig=="rig1" else TRANCHE) for rig,t in seconds.items())
+    assert all(t <= (3000 if rig=="rig1" else SESSION_CEILING) for rig,t in seconds.items())
     result["ready_seconds"] = {k:str(v) for k,v in seconds.items()}
     return result
 

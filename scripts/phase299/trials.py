@@ -17,11 +17,12 @@ from scripts.phase298.trials import Bridge, BRACKET, WALK
 PREFIX="video299-"
 SHAPES={"rig2":(4, Decimal("1.40")), "rig4":(5, Decimal("1.35"))}
 TRANCHE=9900
+SESSION_CEILING=11900
 HOSTS={**SHAPES, "rig1": (1, Decimal("0.20"))}
 TILE=dict(tile_x=44,tile_y=40,overlap=8,tile_t=12,overlap_t=3)
 
 
-def reserve(rows, rig, count, limit):
+def reserve(rows, rig, count, limit, *, session=False):
     if rig not in HOSTS or count != HOSTS[rig][0] or type(limit) is not int or limit<=0:
         raise ValueError("Check approved shape or duration")
     seconds=0
@@ -37,7 +38,8 @@ def reserve(rows, rig, count, limit):
         if not row["stopped_at"] or not t.is_finite() or t<0:
             raise ValueError("Reconcile open or invalid Ready time")
         seconds+=math.ceil(t)
-    if seconds+limit+180>(3000 if rig=="rig1" else TRANCHE):
+    ceiling = SESSION_CEILING if session else TRANCHE
+    if seconds+limit+180>(3000 if rig=="rig1" else ceiling):
         raise ValueError("Next run exceeds the remaining host tranche")
     return seconds*count
 
@@ -97,6 +99,9 @@ class Trial(base.Trial):
             if a.count==5:
                 jobs.append(long("prism","Slow elegant dolly toward the single amber perfume bottle. The bottle rests motionless on natural stone. The copper cap stays closed. An arc of sunlight refracted by a prism sweeps diagonally across the plinth. Long moving shadows and an amber glow, high end macro photography.","Perfume-native.png",29924))
             self.batches=[jobs]
+        elif a.mode=="session":
+            from scripts.phase299.reuse import setup
+            setup(self,a,shot,WALK)
         elif a.mode in ("seam","extend"):
             from scripts.phase299.build import paired, paired_probe
             self.files["paired.py"]=paired(self.files["wan.py"])
@@ -143,13 +148,13 @@ class Trial(base.Trial):
             raise ValueError("Unknown study")
 
     def reserve(self,rows,rig,count,limit):
-        return reserve(rows,rig,count,limit)
+        return reserve(rows,rig,count,limit,session=self.mode=="session")
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("rig",choices=HOSTS)
-    p.add_argument("mode",choices=["first","long","seam","extend"])
+    p.add_argument("mode",choices=["first","long","seam","extend","session"])
     p.add_argument("output",type=Path)
     p.add_argument("--data",type=Path,default=Path("/mnt/data"))
     p.add_argument("--attended-internal-trial",action="store_true",required=True)
