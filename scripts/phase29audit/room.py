@@ -100,6 +100,25 @@ class Room:
         self.rows.append(dict(title=title,group=group,subtitle=f"Comparison {serial:02d}",sources=files,note=note))
 
     def long_views(self):
+        for kind,name in (("shore","Beach walk"),("tour","Poolside"),("drive","Coastal drive")):
+            if self.small and kind!="shore":
+                continue
+            files=[]
+            for rig,label in LABELS.items():
+                path=self.root/"Sequences"/f"{rig}-memory-{kind}.mp4"
+                if not path.exists():
+                    break
+                r=read(path.with_suffix(".json"))
+                key=(r["origin"],[(s["prompt"],s["seed"],s["steps"],s["fixed_prefix"],s["offset"])
+                                   for s in r["records"]])
+                if len(key[1])!=6 or (files and previous!=key):
+                    raise ValueError("Mismatched hardware comparison")
+                previous=key
+                files.append(dict(name=label+" · one card",file=self.add(path,r["sha256"]),
+                                  record=self.add(path.with_suffix(".json")),note=r["note"]))
+            if len(files)==2:
+                self.blind("Blind · continuity",name+" · 30 s",files,
+                           "Same prompts, original reference and seeds. Each rig ran independent workers.")
         for rig,label in LABELS.items():
             folder=self.root/"Sequences"
             files=[]
