@@ -67,3 +67,21 @@ The first repair reconstructed just two pictures after the cut. In all six trial
 | 5080 bottle | 2.474 | 2.906 | 3.279 | 1.792 |
 
 The [full-window check](evidence/phase299/junctions.json) uses the same direct local median as denominator for all four columns. Its ten intervals include the return to untouched motion. The initial four-interval estimate in the early media sidecars is superseded. The local variant reduced the original peak in six of six cases, though the second method better preserved the pace of steady walking. All six full-length split views for the local method played in desktop Chrome with zero dropped presentations reported and 17 ms 95th-percentile presentation difference. Watch for edge doubling, the apparent distance to the walkers and the lack of actual product motion. This evidence is advisory. Reconstructing a join cannot make a model obey a camera instruction. All derived comparisons remain private and are marked as interpolated.
+
+## Controlled shake results
+
+The [known-motion study](evidence/phase299/steady.json) retained the same 96.667% field of view for the untouched, shaken and corrected versions. Each five-second input was subjected to repeatable whole-pixel translation. The estimator received only the displaced pictures. It fits perimeter movement with forward and backward tracking, rejects insufficient support or a major discontinuity and removes short-period deviation from a 17-sample symmetric path. Linear travel is preserved by construction. The border check includes the correction, the synthetic displacement and the interpolation footprint. All nine 120-picture files decoded with their expected clock.
+
+| Subject | Vibration RMS in pixels | Residual RMS | Reduction | Temporal luma error before → after | Adjustment on untouched source |
+|---|---:|---:|---:|---:|---:|
+| Walk | 5.657 | 1.140 | 79.85% | 6.686 → 1.196 | 0.351 px RMS |
+| Villa | 5.752 | 0.806 | 85.98% | 16.305 → 2.662 | 0.152 px RMS |
+| Glass | 5.745 | 0.878 | 84.71% | 3.081 → 0.639 | 0.070 px RMS |
+
+Three of three cleared the synthetic study threshold. Motion on the untouched walk can still influence the estimate. The residual includes independent subject movement and tracker noise. Rotation, real handheld footage, scene cuts in production material and user-controlled crop limits require separate evaluation before shipping.
+
+## Selective water repair
+
+The opening aerial also provided a short local removal study. I outlined the hull, mast and mooring line relative to the original hull centre and selected the first three seconds where the shape could be tracked. The centre moved from approximately (1346, 869) to (1280, 857). The matte followed a measured centre with short symmetric smoothing. A harmonic fill uses uncontaminated boundary colour and a moving patch of nearby water supplies high frequencies. This is a guided visual-effects operation. It does not infer general object semantics or use a new generative checkpoint.
+
+All 72 images were unchanged outside the feather before encoding. The two other boats remain. Check the softer patch above the hull at two seconds, where textured water crosses the mast. The tracker intentionally stops on an inadequate observation. It cannot safely cover the entire original ten seconds as the model changes the yacht into ripples. The room includes the selection, the rendered water and the original. The first automatic assembly preserves the actual disappearance.
