@@ -6,6 +6,60 @@ from scripts.phase298.trials import budget
 
 
 class Sampling(unittest.TestCase):
+    def test_isolation_is_evidence_of_a_failed_fleet_gate(self):
+        from pathlib import Path
+        import tempfile
+        from unittest.mock import patch
+        from scripts.phase297 import reconcile as ledger
+        boards = {ledger.alias(str(i)):dict(miner=str(i), orphan=False, claimed=False, hashrate=1,
+                      limit=295, thermal="normal", eligible=True) for i in range(20)}
+        first = dict(utc="2026-12-31T12:00:00+00:00", boards=boards)
+        key = ledger.alias("1")
+        final = dict(boards)
+        final[key] = dict(boards[key], miner=None, thermal="inspection", eligible=False)
+        safety = dict(status="inspection", blocked=True, isolate=True, reason="Inspection", bus="fixture",
+                      last_event_at=10)
+        view = dict(instances=[], hosts=[], gpus=[dict(uuid="1", host_id="rig3", state="AVAILABLE",thermal=safety)])
+        with tempfile.TemporaryDirectory() as work, patch.object(ledger,"snapshot",return_value=dict(boards=final)), \
+                patch.object(ledger,"TARGETS",[]), patch.object(ledger,"ControlBridge") as connect:
+            connect.return_value.request.side_effect=lambda method,path: (200,view if path.endswith("overview") else {"intervals":[]})
+            with self.assertRaises(AssertionError):
+                ledger.audit(first, Path(work))
+            result = ledger.audit(first, Path(work), diagnose_inspection=True)
+            self.assertFalse(result["all_mining"])
+            self.assertEqual(result["unique_miners"],19)
+            self.assertEqual(list(result["independent_inspection_holds"]),[key])
+            safety["isolate"]=False
+            with self.assertRaises(AssertionError):
+                ledger.audit(first, Path(work), diagnose_inspection=True)
+            safety["isolate"]=True
+            final[key]["orphan"]=True
+            with self.assertRaises(AssertionError):
+                ledger.audit(first, Path(work), diagnose_inspection=True)
+
+    def test_controller_timeout_retries_read_and_termination_never_create(self):
+        from unittest.mock import patch, Mock
+        from scripts.phase298 import trials
+        for action, path in (("GET","/api/v1/usage"),("POST","/api/v1/instances/fixture/terminate"),
+                             ("POST","/api/v1/instances")):
+            broken, recovered = Mock(), Mock()
+            broken.request.side_effect = TimeoutError("no response")
+            recovered.request.return_value = (200, {"ok":True})
+            with patch.object(trials.q, "ControlBridge",side_effect=[broken,recovered]) as connect, patch.object(trials.time,"sleep"):
+                client = trials.Bridge()
+                try:
+                    if path.endswith("/instances"):
+                        with self.assertRaises(TimeoutError):
+                            client.request(action,path)
+                        self.assertEqual(connect.call_count,1)
+                        recovered.request.assert_not_called()
+                    else:
+                        self.assertEqual(client.request(action,path), (200,{"ok":True}))
+                        recovered.request.assert_called_once_with(action,path)
+                    broken.request.assert_called_once_with(action,path)
+                finally:
+                    client.close()
+
     def test_sampler_bracket_keeps_reference_seed_and_grid(self):
         from pathlib import Path
         import hashlib

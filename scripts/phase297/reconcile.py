@@ -11,7 +11,7 @@ from scripts.phase29.qualify import ControlBridge, KEY, CONTROL, TARGETS, reason
 from scripts.phase297.trials import PREFIX
 
 
-def audit(before, trials):
+def audit(before, trials, *, prefix=PREFIX, diagnose_inspection=False):
     after = snapshot()
     bridge = ControlBridge(KEY, CONTROL)
     try:
@@ -19,8 +19,8 @@ def audit(before, trials):
         rows = bridge.request("GET", "/api/v1/usage")[1]["intervals"]
     finally:
         bridge.close()
-    ledger = [i for i in rows if i["name"].startswith(PREFIX)]
-    ended = [i for i in view["instances"] if i["name"].startswith(PREFIX)]
+    ledger = [i for i in rows if i["name"].startswith(prefix)]
+    ended = [i for i in view["instances"] if i["name"].startswith(prefix)]
     hosts = {h["host_id"]:h for h in view["hosts"]}
     assert all(x["status"]=="TERMINATED" for x in ended)
     assert all(x["stopped_at"] for x in ledger)
@@ -35,18 +35,30 @@ def audit(before, trials):
     assert start.keys()==finish.keys() and len(finish)==20 and claimed<=finish.keys()
     # A legitimate independent rental may start after the initial snapshot. Require a
     # live authoritative READY record and a matching interval for every such device.
-    other={i["id"] for i in view["instances"] if i["status"]=="READY" and not i["name"].startswith(PREFIX)}
+    other={i["id"] for i in view["instances"] if i["status"]=="READY" and not i["name"].startswith(prefix)}
     billed={r["instance_id"] for r in rows if not r["stopped_at"]}
     occupied={alias(g["uuid"]) for g in view["gpus"] if g["state"]=="RENTED" and g.get("instance_id") in other & billed}
     assert occupied=={k for k,g in finish.items() if g["claimed"]}
-    assert all(not g["orphan"] and bool(g["miner"])==(k not in occupied) for k,g in finish.items())
-    mining=set(finish)-occupied
+    # A safety isolation must still fail the fleet gate. In diagnostic mode only,
+    # preserve the rest of the evidence for an independently isolated board.
+    safety={}
+    if diagnose_inspection:
+        for g in view["gpus"]:
+            key=alias(g["uuid"])
+            t=g.get("thermal") or {}
+            if (key not in claimed|occupied and not g.get("instance_id") and not finish[key]["miner"]
+                    and t.get("status")==finish[key]["thermal"]=="inspection"
+                    and t.get("blocked") and t.get("isolate") and not finish[key]["eligible"]):
+                safety[key]=dict(host=g["host_id"], bus=t["bus"], reason=t["reason"],
+                                 last_event_at=t["last_event_at"], events=t.get("events",[])[-3:])
+    mining=set(finish)-occupied-set(safety)
+    assert all(not g["orphan"] and bool(g["miner"])==(k in mining) for k,g in finish.items())
     assert len({finish[k]["miner"] for k in mining})==len(mining)
-    # Account for completed independent rentals as well. A miner can legitimately
+    # Include independent rentals already open at the first snapshot. A miner can legitimately
     # restart only on the exact GPUs assigned in the authoritative interval.
     boundary=datetime.fromisoformat(before["utc"]).timestamp()
-    completed={r["instance_id"] for r in rows if r["stopped_at"] and float(r["started_at"])>=boundary
-               and not r["name"].startswith(PREFIX)}
+    completed={r["instance_id"] for r in rows if r["stopped_at"] and float(r["stopped_at"])>=boundary
+               and not r["name"].startswith(prefix)}
     independent={alias(g["gpu_uuid"]) for i in view["instances"] if i["id"] in completed
                  and i["status"]=="TERMINATED" for g in i["gpus"]}
     untouched=mining-claimed-independent
@@ -59,6 +71,7 @@ def audit(before, trials):
         counts[host] = dict(physical=len(boards), eligible=len(boards)-len(holds), holds=holds,
                             attempts=sum(r["rig"]==host for r in records))
     return dict(before=before, after=after, fleet=counts, attempts=len(ended), closed_intervals=len(ledger), open_test_intervals=0,
+                all_mining=len(mining)==20, independent_inspection_holds=safety,
                 active_test_instances=0, unique_miners=len(mining), untouched_devices=len(untouched),
                 external_turnover_devices=len(changed),
                 untouched_miner_changes=0, test_claims=0, other_active_claims=len(occupied), orphans=0,
