@@ -12,7 +12,7 @@ Choose [Apps](/apps) to start with a task and compare tested setups for a model.
 
 - NVIDIA GeForce RTX 4080, RTX 4080 SUPER, RTX 4090 and RTX 5080 compute sold by GPU-hour.
 - Encrypted local SSD on the same host as the allocated GPUs.
-- Qualified Ubuntu/CUDA, PyTorch, JupyterLab, vLLM, Ollama, Coresome Image Studio, Coresome Creator Studio, standalone ComfyUI, audio and fine-tuning environments.
+- Qualified Ubuntu/CUDA, PyTorch, JupyterLab, vLLM, Ollama, Coresome Image Studio, Coresome Video Studio, standalone ComfyUI, audio and fine-tuning environments.
 - A browser workspace with a real terminal, file manager and supported applications.
 - Public SSH, SCP and SFTP with per-deployment host keys and public-key authentication.
 - Prepaid USD credits, Revolut Hosted Checkout, automatic SmartBill invoices and billing notification email.

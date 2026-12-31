@@ -49,7 +49,7 @@ Black Forest Labs FLUX.2 Klein 4B FP8 distribution revision `5b4408e59397a4a37cc
 
 ## Advanced image generation
 
-Qwen-Image-2512 FP8 generated a **1024 × 1024** product image in Creator Studio on **four RTX 5080 GPUs**. The managed job took **67.02 seconds** with a warm model cache. Loading took **10.83 seconds**. Text encoding and 28 denoising steps took **48.76 seconds**. The transformer was split over two devices, with the text encoder and VAE on the other two. Peak container memory reached **20.29 GiB**, including temporary loading.
+Qwen-Image-2512 FP8 generated a **1024 × 1024** product image in Video Studio on **four RTX 5080 GPUs**. The managed job took **67.02 seconds** with a warm model cache. Loading took **10.83 seconds**. Text encoding and 28 denoising steps took **48.76 seconds**. The transformer was split over two devices, with the text encoder and VAE on the other two. Peak container memory reached **20.29 GiB**, including temporary loading.
 
 ![A cobalt perfume bottle beside a BLUE HOUR card rendered by Qwen-Image-2512](/docs/benchmarks/qwen-2512-blue-hour.jpg)
 
@@ -59,7 +59,7 @@ The same prompt, seed and canvas on one RTX 5080 with FLUX.2 Klein 4B FP8 took *
 
 Wan 2.2 TI2V 5B used the Comfy repack at revision `5df3a4a3ed0628002308022198249dbbbd045d09` with FP16 diffusion weights and an FP8 text encoder. Text-to-video took **36.07 seconds** for **832 × 480, 49 frames and 20 steps** on one RTX 4090. Peak device memory was **23,164 MiB**. All 49 VP9 frames decoded. The separate internal 1280 × 704 run at 25 frames and 12 steps took **21.04 seconds** in a warmed workload and peaked at **24,060 MiB**. Different frame counts and sampling settings make these separate examples.
 
-Wan 2.2 T2V-A14B used the Comfy scaled-FP8 repack at revision `5df3a4a3ed0628002308022198249dbbbd045d09` on **four RTX 4090s**. Creator Studio produced a silent **832 × 480** H.264 MP4 with **49 native frames at 16 fps**. The two ten-step denoising stages took **203.29 seconds**. Component loading and CUDA materialization took **10.77 seconds**. The application job took **226.27 seconds** through full MP4 validation. At an hourly rate of $1.40, a job of that length represents about **$0.088** of a ready instance’s rental time. Actual billing uses the full elapsed READY interval.
+Wan 2.2 T2V-A14B used the Comfy scaled-FP8 repack at revision `5df3a4a3ed0628002308022198249dbbbd045d09` on **four RTX 4090s**. Video Studio produced a silent **832 × 480** H.264 MP4 with **49 native frames at 16 fps**. The two ten-step denoising stages took **203.29 seconds**. Component loading and CUDA materialization took **10.77 seconds**. The application job took **226.27 seconds** through full MP4 validation. At an hourly rate of $1.40, a job of that length represents about **$0.088** of a ready instance’s rental time. Actual billing uses the full elapsed READY interval.
 
 The matched December 27 run used that same revision, FP8 weights, prompt, seed, 832 × 480 native canvas and 20 steps. All configurations decoded 49 frames at 16 fps from an exact 832 × 468 crop.
 
@@ -94,7 +94,7 @@ A commercial-resource retest used the signed ComfyUI runtime and verified files 
 
 ComfyUI configured CPU as the offload destination for the text encoder and VAE. The run did not quantify transferred weights or activations. See the [FLUX.2 image guide](/docs/comfyui) and [Wan video guide](/docs/video-generation) for the corresponding presets.
 
-The five-RTX 5080 Creator Studio demonstration produced nine sequential I2V clips with verified final-frame handoffs. Each clip used 49 native frames at 832 × 480 and 16 fps. Creator Studio exported a **27.5625-second 1080p** MP4 at 16 fps and verified both the video and original surf audio tracks. At **$1.35/hour**, the generation jobs across the T2V reference and I2V project corresponded to **$1.0957**. The equivalent for both full READY intervals was **$1.1525**. The demonstration used internal qualification with no customer charge.
+The five-RTX 5080 Video Studio demonstration produced nine sequential I2V clips with verified final-frame handoffs. Each clip used 49 native frames at 832 × 480 and 16 fps. Video Studio exported a **27.5625-second 1080p** MP4 at 16 fps and verified both the video and original surf audio tracks. At **$1.35/hour**, the generation jobs across the T2V reference and I2V project corresponded to **$1.0957**. The equivalent for both full READY intervals was **$1.1525**. The demonstration used internal qualification with no customer charge.
 
 ## First Light landscape measurements
 
@@ -120,12 +120,12 @@ PyTorch 2.14.0 with CUDA 13.0 and NCCL 2.30.7 returned the expected sum in a sam
 
 See [benchmark methodology](/docs/benchmark-methodology) for how to interpret measured throughput, memory and context.
 
-### Creator Studio vertical assembly
+### Video Studio vertical assembly
 
 An RTX 4090 generated nineteen new vertical scenes with Wan 2.2 TI2V 5B.
 The native 480 × 832 clips used 49 or 81 frames and ran at 24 fps. Each
 continuation used the actual final frame of the preceding native clip.
-Creator Studio cropped the output to exact 9:16 at 468 × 832 and verified
+Video Studio cropped the output to exact 9:16 at 468 × 832 and verified
 every H.264 frame.
 
 | Target | Scenes | Exported length | Decoded frames | Assembly and validation |
@@ -156,7 +156,7 @@ The largest CUDA allocation peak was **16.15 GiB** on one GPU. The complete
 3.0625-second export decoded successfully. The scheduler recorded
 **236.68 seconds** in READY, equivalent to **$0.092** at $1.40/h for the four
 GPUs. This test used warm verified model files and a separate experimental
-runner. The managed Creator Studio result appears under Guided video generation.
+runner. The managed Video Studio result appears under Guided video generation.
 
 ![An amber lantern over a teal lagoon, decoded from the four-RTX 4090 Wan A14B test](/docs/benchmarks/wan-a14b-lantern.jpg)
 

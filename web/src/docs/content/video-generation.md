@@ -1,10 +1,10 @@
 # Video generation with Wan
 
-Open [Video Generation](/apps/video). Choose **Creator Studio Essential** for Wan 2.2 TI2V 5B on a single RTX 4080 SUPER, RTX 5080 or RTX 4090. Choose **Creator Studio Pro** on five RTX 5080s or four RTX 4090s to also use Wan 2.2 T2V-A14B FP8 and I2V-A14B FP8. Both tiers include the [multitrack editor](/docs/creator-studio-projects), ACE-Step instrumental music, environmental sound synthesis and narration in five languages. Select hardware, choose **Launch Creator Studio**, then review the signed rate and confirm. Only approved accounts can launch.
+Open [Video Studio](/apps/video). Choose **Video Studio Essential** for Wan 2.2 TI2V 5B on a single RTX 4080 SUPER, RTX 5080 or RTX 4090. Choose **Video Studio Pro** on five RTX 5080s or four RTX 4090s to also use Wan 2.2 T2V-A14B FP8 and I2V-A14B FP8. Both editions include the [multitrack editor](/docs/creator-studio-projects), ACE-Step instrumental music, environmental sound synthesis and narration in five languages. Select hardware, choose **Launch Video Studio**, then review the signed rate and confirm. Only approved accounts can launch.
 
 ## Generate a premium landscape clip
 
-In either Pro workspace, open **Generate** and choose **Wan 2.2 T2V-A14B FP8**. Describe the shot and select **Generate clip**. The measured preset uses 20 sampling steps and produces 49 frames at 16 fps, for about 3.06 seconds per clip. Choose the 832 × 480 native canvas with **Custom** or use the centered 832 × 468 landscape export.
+In either Pro workspace, open **Generate**, expand **Advanced settings** and choose **Wan 2.2 T2V-A14B FP8**. Describe the shot and select **Generate clip**. The measured preset uses 20 sampling steps and produces 49 frames at 16 fps, for about 3.06 seconds per clip. Choose the 832 × 480 native canvas with **Custom** or use the centered 832 × 468 landscape export.
 
 On the four-RTX 4090 profile, choose **Vertical** for the measured 81-frame preset. It generates natively at 480 × 832 and exports at 468 × 832 for exact 9:16. At 16 fps it plays for about 5.06 seconds. One measured render took 446 seconds including model load and output verification. The same profile offers **Landscape** choices of 49, 81 or 121 frames. These play for 3.06, 5.06 and 7.56 seconds. All three use 832 × 480 native frames and an exact 832 × 468 export. The measured 121-frame job took 823 seconds.
 
@@ -18,13 +18,13 @@ Select the clip in the timeline and choose **Continue this shot**. Describe the 
 
 ## Animate a reference with Wan 2.2 I2V-A14B
 
-In **Generate**, choose **Animate image**. Select **Wan 2.2 I2V-A14B FP8** on Pro or a compatible TI2V profile. Drop a PNG, JPEG or WebP up to 16 MiB, choose **Saved images** or select **Use as reference** from **Media**. With a video selected, you can also use its final visible frame or the playhead. Describe how the subject or camera should move. The model generates 49 landscape frames at 16 fps with 20 sampling steps. Its native canvas is 832 × 480. Older standalone image deployments may also offer a vertical preset.
+In **Generate**, choose **Animate image**. Select **Wan 2.2 I2V-A14B FP8** on Pro or a compatible TI2V profile. Drop a PNG, JPEG or WebP up to 16 MiB, choose **Saved images** or select **Use as reference** from **Assets**. With a video selected, you can also use its final visible frame or the playhead. Describe how the subject or camera should move. The model generates 49 landscape frames at 16 fps with 20 sampling steps. Its native canvas is 832 × 480. Older standalone image deployments may also offer a vertical preset.
 
 In Studio, select an image for the first scene and choose **Continue from previous scene** for later scenes. Review the timeline before sending it to the queue. A two-scene sequence produces about 6.13 seconds at the model's native frame rate. For faster iterations and the validated 15–60 second workflows, choose Wan 2.2 TI2V 5B.
 
 ## Generate your first MP4
 
-1. Select **Creator Studio Essential** or **Pro** in [Video Generation](/apps/video). Review the GPU and included resources, then confirm deployment. In **Instances**, find **Coresome Creator Studio**. When ready, choose **Open Creator Studio** and select TI2V 5B.
+1. Select **Video Studio Essential** or **Pro** in [Video Studio](/apps/video). Review the GPU and included resources, then confirm deployment. In **Instances**, find **Coresome Video Studio**. When ready, choose **Open Video Studio** and select TI2V 5B.
 2. In **Generate**, describe the subject, environment and motion. For example, “A slow glide over a teal river toward layered alpine mountains at amber sunrise.”
 3. Choose an aspect ratio and a duration. Select **Generate clip**. You can add another request while the first one runs.
 4. In the queue, select **Preview** or download the MP4. The preview shows the clip’s dimensions, frame count, frame rate, duration, size, date and settings. The MP4 uses silent H.264 at 24 fps.
@@ -71,7 +71,7 @@ For a continuous shot, describe the camera movement in both prompts. For example
 
 1. In **Studio**, add a project title and choose one canvas. Enter scene prompts with the action, subject, lighting and camera direction you want for each shot.
 2. Enter a story idea. Choose a story template, aspect ratio and target playback duration. The editor shows how many native clips it will assemble and the resulting duration.
-3. Select **Generate storyboard**. New qualified Wan Creator Studio deployments include the local Qwen3 0.6B planner, including the five- and six-RTX 5080 T2V-A14B offers. Select **This instance · included CPU** to plan while video generation is idle. The planner uses the same rental. Add optional **Visual direction** to share a character, setting or style across every shot. Older deployments can have been created without the planner cache. Use **Import or export storyboard JSON** or edit scenes manually to keep working in that workspace. A separately rented Ollama workspace is an optional alternate provider.
+3. Select **Generate storyboard**. New qualified Wan Video Studio deployments include the local Qwen3 0.6B planner, including the five- and six-RTX 5080 T2V-A14B offers. Select **This instance · included CPU** to plan while video generation is idle. The planner uses the same rental. Add optional **Visual direction** to share a character, setting or style across every shot. Older deployments can have been created without the planner cache. Use **Import or export storyboard JSON** or edit scenes manually to keep working in that workspace. A separately rented Ollama workspace is an optional alternate provider.
 4. Review the scenes in the timeline before sending them for video generation. You can edit prompts, duplicate or move scenes, change clip duration and choose the reference source. Open **Import or export storyboard JSON** if you want to copy a structured scene list between projects.
 5. Give the first scene an original prompt or image. Select **Review & generate** to see estimated runtime, storage and cost before queueing.
 6. If you regenerate a scene, later scenes that used its previous frame are marked outdated. Regenerate those scenes to restore the current sequence. Successful older clips remain in Outputs.
@@ -79,8 +79,8 @@ For a continuous shot, describe the camera movement in both prompts. For example
 
 ## Cost and model limits
 
-Creator Studio uses the existing GPU rental. Encoding, export and included storage have no separate fee. The review shows your selected instance’s hourly rate, available service credit and estimated account runtime. An estimate of 120 seconds at $0.35 per instance-hour is about $0.012 of elapsed compute time. Actual billing uses the entire READY period, including warm-up, queue wait and idle time. Other running instances affect how long your available credit will last.
+Video Studio uses the existing GPU rental. Encoding, export and included storage have no separate fee. The review shows your selected instance’s hourly rate, available service credit and estimated account runtime. An estimate of 120 seconds at $0.35 per instance-hour is about $0.012 of elapsed compute time. Actual billing uses the entire READY period, including warm-up, queue wait and idle time. Other running instances affect how long your available credit will last.
 
 Stop the instance when you are finished. New included-resource instances have zero current charges while stopped and keep completed files. Older deployments retain the terms of their original quote. See [Credits and hourly pricing](/docs/credits-and-pricing) and [Storage and data persistence](/docs/storage-and-persistence).
 
-Creator Studio shows the measured canvas and duration controls for the selected profile. If the workspace shows Wan 2.1 controls, use that application’s supported dimensions and WebM export.
+Video Studio shows the measured canvas and duration controls for the selected profile. If the workspace shows Wan 2.1 controls, use that application’s supported dimensions and WebM export.

@@ -1,36 +1,42 @@
-# Creator Studio projects and exports
+# Video Studio projects and exports
 
-Open [Video Generation](/apps/video). Choose **Creator Studio Essential** for short clips, image animation and connected scenes with TI2V. Choose **Creator Studio Pro** for larger A14B models. Both tiers include the editor. Select hardware first. Choose a generation model after opening the project.
+Open [Video Studio](/apps/video) and choose an edition. **Essential** uses one GPU for everyday video creation. **Pro** uses multiple GPUs and supports larger generation models. Both editions share the same project format, editor and export tools.
 
-Choose **Launch Creator Studio** to review the signed quote. Confirm the price and hardware before deployment. An occupied setup stays visible until capacity returns. **Best value** compares measured work per dollar. **Fastest** compares speed on the same workload. When measurements cannot be compared, speed and value labels are omitted.
+Choose **Hardware** to see current availability, included storage and price. Expand **Included models and native durations** to check shot lengths. Select **Launch Video Studio** to review your signed quote before confirming.
 
 The signed quote fixes the selected hardware and hourly rate. The meter runs for all READY time, including editing and idle time. Check the stop and storage terms before confirming. The available models and native durations depend on the exact workspace. Existing single-model rentals retain that model. Opening the editor or another project does not start a rental.
 
 ## Work in the multitrack editor
 
-Sign in before choosing hardware. Look for **Multitrack editor** on the configuration. The new tools are available on selected Founding Beta accounts and new rentals. If your workspace has the earlier controls, use the scene instructions below. Existing rentals keep their quoted software and model choices.
+The editor is available on selected Founding Beta accounts and new rentals. Existing workspaces may show earlier controls.
 
-1. Choose **Projects**, start or open a project, and give it a name. Wait for **Saved**. In **Generate**, choose a model, enter your prompt, and check the native size and duration. Choose whether to insert the result or keep an alternative in **Media**. Use **Storyboard** to plan a sequence before approving generation.
+1. In **Projects**, start or open a project and give it a name. Wait for **Saved**. Open **Generate**, describe a shot, then check its native size and duration. Under **Advanced settings** you can change the model and save the take as an alternative. If **Variants** is available, only the first take can enter the timeline automatically. Extra takes use more workspace time.
 2. Select the main video clip on the timeline and choose **Continue this shot** below the preview. Check the last visible frame, describe what comes next, choose a native duration and select **Generate continuation**. Later video moves to make room. Audio and titles keep their positions. To start fresh, switch **Creation** to **New shot from text**.
 3. On either Pro configuration, start with T2V-A14B, continue with I2V-A14B and choose TI2V 5B for a later take. These models load one at a time in the same rental. **Queue** shows the current operation and lets you cancel. The 49-frame landscape continuation takes about 3.06 seconds to play with I2V and 2.04 seconds with TI2V. Generation takes longer. An unavailable model cannot be added by changing a prompt.
 4. Drag media to the timeline. Drag the middle of a clip to move it or the edges to trim. Use the ruler to seek, the arrows to step one frame and **S** to split. Choose **Undo** to reverse an edit. On an incoming clip, set **Cross dissolve** in frames. Leave it at zero for a cut. Source media stay in the library.
 5. On **Audio**, select an available voice, preview it and generate narration with captions. For music, describe an original instrumental and choose **Generate soundtrack**. Available lengths are 10, 30 and 60 seconds. Matching a shorter project or clip trims the take. For **Generate sound effect**, describe a supported sound such as surf, wind, rain, birds or footsteps. Choose a length from 1 to 60 seconds and an intensity. The local language model directs a synthesizer.
-6. Listen in **Media**. Use **Regenerate** for another take. **Add audio** places a clip on the music or effects track. Use **Add as ambience** for a background effect. Set gain and fades in the inspector. Overlap the end of one sound and the start of the next with opposite fades to crossfade. Use mute and solo to check the mix.
+6. Listen in **Assets**. Use **Regenerate** for another take. **Add audio** places a clip on the music or effects track. Use **Add as ambience** for a background effect. Set gain and fades in the inspector. Overlap the end of one sound and the start of the next with opposite fades to crossfade. Use mute and solo to check the mix.
 7. Add a title or a caption and set its position, size, timing and opacity. Import an authorized transparent PNG and use **Add logo**. Preview the full sequence with **Space**. Choose **Export MP4**, set the output name, aspect, resolution, frame rate and captions, then **Queue MP4**. Exporting a smaller source at 1080p enlarges it. Download the finished video from **Queue**.
 
 On larger screens, drag a divider to give the preview, inspector or timeline more space. Focus a divider and press an arrow key for a smaller adjustment. On narrow screens, open **Inspector** to edit the selected clip.
 
 Return to **Projects** after a refresh or Stop/Start. A stopped workspace may still incur storage charges. Permanent termination deletes workspace files. Download the finished video and any sources you want to keep. Use the account-bound transfer option where offered.
 
+### Compare and replace part of a clip
+
+Open **Timeline**, select a main video clip and position the playhead. In **Edit with AI**, choose **Retake from playhead** to create a new take from the visible frame. Describe what should happen next. A single reference frame cannot lock the subject or preserve individual objects.
+
+After generation, select the original clip and choose the new take under **Take from Assets**. **Compare source and take** plays both source files from the start. Use **Start at playhead** or enter start and end times relative to the selected clip. **Replace range** keeps the surrounding footage and the original audio. Remove fades and dissolves on the affected clip first. The originals stay in Assets.
+
 ### Continue a trimmed shot
 
-Set your trim and playback speed before choosing **Continue this shot**. The frame number shown is the position in the source clip. To use a different picture, choose the first visible frame, a frame at the playhead or **Replace with an image**. Starting from **Media** uses the entire source take. Use the timeline to respect a cut.
+Set your trim and playback speed before choosing **Continue this shot**. The frame number shown is the position in the source clip. To use a different picture, choose the first visible frame, a frame at the playhead or **Replace with an image**. Starting from **Assets** uses the entire source take. Use the timeline to respect a cut.
 
 The editor selects an available image-conditioned model. On Pro, a 49-frame Wan I2V continuation runs at 16 fps. If the original is 1280 × 720, **Fit entire frame** adapts a copy to the 832 × 468 picture inside an 832 × 480 native frame. The original stays at its original resolution. Different aspect ratios can add padding. Check the reference and confirm the change before generating. Exporting this sequence at 1080p enlarges the smaller clips.
 
-Choose a motion suggestion and describe a specific change in the scene. The model sees one still frame. Motion direction, timing and lighting can drift. Preview each join before continuing. If you change the source trim during generation, check **Media** for the finished take. If generation fails, check **Queue**, correct the problem and retry. A continuation always needs a reference.
+Choose a motion suggestion and describe a specific change in the scene. The model sees one still frame. Motion direction, timing and lighting can drift. Preview each join before continuing. If you change the source trim during generation, check **Assets** for the finished take. If generation fails, check **Queue**, correct the problem and retry. A continuation always needs a reference.
 
-## Compare qualified Creator Studio video configurations
+## Compare qualified Video Studio configurations
 
 Choose one hardware package. Both Pro options include Wan 2.2 T2V-A14B FP8, I2V-A14B FP8 and TI2V 5B. Choose the model for each shot inside the editor. Switching loads the next model on the same GPUs and keeps the project and rate unchanged.
 
@@ -50,20 +56,24 @@ The signed quote confirms the current rate and included resources. Storyboard an
 
 Choose **Continuous shot** for one native generation. Select a camera path or describe the motion yourself. Keep one subject, one direction and one action in the prompt. A forward glide along a shoreline works well as a starting point. Use **Negative prompt** to exclude equipment or lettering. Check landmarks, the horizon and motion before keeping a take. The model can still produce jumps or artifacts.
 
-Choose the aspect before setting **Clip duration**. On four RTX 4090s, T2V-A14B offers 49, 81 and 121 frames at 832 × 480. They play for 3.06, 5.06 and 7.56 seconds at 16 fps. The 16:9 output is center-cropped to 832 × 468. The native 1280 × 720 landscape profile supports 49 frames (3.06 seconds). The longer 161–321 frame options require smaller vertical canvases. The controls show only tested durations for the current model, hardware and canvas.
+Choose the aspect before setting **Native duration**. On four RTX 4090s, T2V-A14B offers 49, 81 and 121 frames at 832 × 480. They play for 3.06, 5.06 and 7.56 seconds at 16 fps. The 16:9 output is center-cropped to 832 × 468. The native 1280 × 720 landscape profile supports 49 frames (3.06 seconds). The longer 161–321 frame options require smaller vertical canvases. The controls show only tested durations for the current model, hardware and canvas.
 
 An existing workspace may still show an earlier runtime. Save your work before updating it. For a 7.56-second aerial shot, select **16:9 Landscape** and choose **121 frames** under **Clip duration**. Confirm that the selected time has changed before generating. Choosing **16:9 HD** switches to 49 frames. On five or six RTX 5080s the standard text-to-video canvas offers 49 or 81 frames. A different export resolution leaves that time unchanged.
 
-Each submission queues one clip. Extending an existing clip starts a separate generation from its final frame on compatible image-conditioned models. A frame can guide composition but cannot preserve camera velocity or guarantee matching geometry. Looping repeats existing content. Interpolation adds intermediate frames within the existing playback time.
+Each take queues one clip. Extending an existing clip starts a separate generation from its final frame on compatible image-conditioned models. A frame can guide composition but cannot preserve camera velocity or guarantee matching geometry. Looping repeats existing content. Interpolation adds intermediate frames within the existing playback time.
 
 ## Plan an original short video
 
-1. Open **Studio** and enter a project name. Pick an aspect ratio for your destination.
+**Guided** lets you edit the storyboard before queuing shots. If your local planner offers **Automatic**, review the time and cost estimate and choose **Render and assemble** to queue the whole storyboard and its MP4. A fallback plan needs manual review. A failed shot prevents automatic assembly. You can keep completed takes and retry the missing shots.
+
+1. Open **AI Director** and enter a project name. Pick an aspect ratio for your destination.
 2. Describe a subject, setting and action in **Story idea**. Add recurring clothing, palette and lighting in **Visual direction**.
 3. Add feedback and exclusions under the storyboard controls. Select **Generate storyboard**. Watch the current group, elapsed time and number of validated scenes. Cancellation discards the plan after the current request returns. Review each prompt and its exclusions before generating video.
 4. Arrange the clips on the timeline and generate a sample scene first. Review its framing and movement before spending instance time on the rest of the sequence.
 
 Use the arrow keys to move through a timeline. Home and End take you to the first and last scenes. Watch the save status before leaving. Returning to a saved project in the same tab restores your scene when browser storage is available.
+
+When **Export selected scenes** is available, add completed scenes to a batch, save your changes and choose that command in the scene controls. It renders a separate silent MP4 in storyboard order, with captions timed to the selected scenes. Your complete film and audio mix stay unchanged.
 
 **Generate missing scenes** leaves completed clips in place. Review replacements before generating all scenes. The queue runs in order. Pause between jobs, cancel a job, or retry failed scenes. A native step counter appears only when the worker reports steps. The project counter tracks completed scenes separately. Estimates use comparable timings where available. Your bill covers all Ready time, including editing and waiting.
 

@@ -32,7 +32,7 @@ From **Apps**, deploy a qualified application configuration, wait for READY and 
 
 - **Ollama** for the reviewed small language model;
 - **Coresome Image Studio** for multi-model image workflows. Choose **Open Image Studio**.
-- **Coresome Creator Studio** for video projects. Choose **Open Creator Studio**.
+- **Coresome Video Studio** for video projects. Choose **Open Video Studio**.
 - **ComfyUI** for standalone workflows. Choose **Open ComfyUI**.
 - **JupyterLab** for notebooks and Python notebooks;
 - **Audio Transcription** for the qualified Whisper workflow.

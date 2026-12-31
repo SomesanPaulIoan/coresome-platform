@@ -80,7 +80,7 @@ Choose **Export** to flatten the visible **Current image**, or download **Select
 
 Choose **Editable project** to keep layers, masks and editing state in the signed project archive. Download it before terminating. In another eligible workspace on the same account, select the archive under Projects, inspect the title and confirm import. Keep the original archive until you check the imported media. A missing asset, mismatched account or damaged archive requires the original media or a fresh export.
 
-To use an image in Creator Studio Video, download a PNG. In an existing compatible video workspace, upload the PNG as a first frame, still or overlay. For a return trip, import a downloaded still into Image Studio. Each rental has its own files and billing.
+To use an image in Video Studio, download a PNG. In an existing compatible video workspace, upload the PNG as a first frame, still or overlay. For a return trip, import a downloaded still into Image Studio. Each rental has its own files and billing.
 
 ### Recover from an interruption
 

@@ -14,9 +14,9 @@ Select a model to compare every qualified setup. Each row shows device count, me
 
 **Lowest hourly price** compares rental rates. **Fastest measured** compares throughput for matching workloads. **Lowest cost/job** combines measured generation time with the hourly rate. The benchmark excludes other billable Ready time. Your prompt and settings can change the result. A busy setup remains visible for comparison. Only the scheduler can confirm capacity at launch.
 
-## Managed Creator Studio video
+## Managed Video Studio
 
-The five qualified Wan Creator Studio video configurations include the same CPU storyboard, multilingual voice-over, project timeline and export tools. Review the [configuration matrix](/docs/creator-studio-projects#compare-qualified-creator-studio-video-configurations) for native canvas sizes, frame counts, available continuation workflows and current offer rates. The Wan 2.1 guided workflow is a separate application.
+The qualified Video Studio configurations include the same CPU storyboard, multilingual voice-over, project timeline and export tools. Review the [configuration matrix](/docs/creator-studio-projects#compare-qualified-video-studio-configurations) for native canvas sizes, frame counts, available continuation workflows and current offer rates. The Wan 2.1 guided workflow is a separate application.
 
 ## Cache and license status
 

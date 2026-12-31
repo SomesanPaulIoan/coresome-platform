@@ -694,6 +694,7 @@
         const dimensions = job.settings.output_width ? `${job.settings.output_width} × ${job.settings.output_height}` : "";
         identity.append(node("strong", job.settings.title || "Video"),
           node("span", (job.kind === "ambient" ? "Long-form loop · " : job.kind === "assembly" ? "Final assembly · " : "") + dimensions + seconds, "note"));
+        for(const note of job.output?.review||[]) identity.append(node("small",note,"note"));
         if (job.progress && ["generating","encoding"].includes(job.state) && !job.cancel_requested) {
           identity.append(node("span", `${job.progress.unit === "frames" ? "Encoded frame" : "Denoising step"} ${job.progress.step} of ${job.progress.steps}`, "note"));
         }
@@ -1088,6 +1089,9 @@
       $("creator-batch-toggle").textContent = selectedForBatch ? "Remove scene from batch" : "Add scene to batch";
       $("creator-batch-toggle").setAttribute("aria-pressed", String(selectedForBatch));
       $("creator-batch-review").textContent = `Review batch (${batch.size})`;
+      const excerpt=project.scenes.filter(item=>batch.has(item.id));
+      show($("creator-batch-export"), managedProjects && !readOnly && !!latestQueue?.video_tools?.scene_export && excerpt.length>0);
+      $("creator-batch-export").disabled=dirty||excerpt.some(item=>item.stale||item.job?.state!=="completed");
       show($("creator-batch-toggle"), managedProjects && !readOnly);
       show($("creator-batch-review"), managedProjects && !readOnly && batch.size > 0);
       $("creator-scene-editor").querySelectorAll("input,textarea,select").forEach((input) => { input.disabled = readOnly; });
@@ -1828,9 +1832,10 @@
       await poll();
     }));
 
-    async function review(shotId, sceneIds) {
+    async function review(shotId, sceneIds, automatic=false) {
       await saveProject();
       const scope = { id: project.id, version: project.version, scene_id: shotId, scene_ids: sceneIds };
+      if(automatic)scope.auto_assemble=true;
       const estimate = await post("projects/estimate", scope);
       if (!estimate.new_jobs) {
         announce("All current scenes have completed or are already queued.");
@@ -1867,6 +1872,8 @@
       } else {
         $("creator-review-error").classList.remove("show");
       }
+      if(automatic)$("creator-review-scope").textContent+=" After all shots succeed, assemble the storyboard into a separate MP4.";
+      $("creator-review-confirm").textContent=automatic?"Render and assemble":"Queue generation";
       reviewAction = scope;
       $("creator-review").showModal();
     }
@@ -2310,6 +2317,7 @@
     let planning = false;
     async function generatePlan() {
       if (planning || workingAction || !project || project.archived_at) return;
+      const automatic = latestQueue?.video_tools?.auto_assemble && localStoryboard && $("vs-director").value==="automatic";
       const idea = $("creator-story-idea").value.trim();
       const workspace = $("creator-story-provider").value;
       const length = storyLengths();
@@ -2408,6 +2416,8 @@
             ? " Each following clip uses the previous final frame. Motion may vary."
             : " These clips render independently. Use Continuous shot for one native take.") : "");
         host.replaceChildren();
+        if(automatic && !usedFallback)await review(undefined,undefined,true);
+        else if(automatic)status.textContent+=" Review the fallback shots before rendering.";
       } catch (error) {
         status.textContent = error.message;
         host.replaceChildren();
@@ -2481,13 +2491,21 @@
         await post("projects/generate", reviewAction);
         $("creator-review").close();
         await loadProject(reviewAction.id);
-        announce("Scenes added to the generation queue.");
+        announce(reviewAction.auto_assemble?"Shots and final MP4 queued.":"Scenes added to the generation queue.");
+        if(reviewAction.auto_assemble)editor?.pane("Queue");
         await poll();
       } catch (error) {
         const box = $("creator-review-error");
         box.textContent = error.message;
         box.classList.add("show");
       }
+    }));
+    $("creator-batch-export").addEventListener("click", event=>void action(event.currentTarget,async()=>{
+      const ids=project.scenes.filter(shot=>batch.has(shot.id)).map(shot=>shot.id);
+      if(!ids.length||!window.confirm("Export "+ids.length+" selected scenes in storyboard order? This silent MP4 uses the scene export settings and omits the full-film audio mix."))return;
+      await post("projects/assemble",{id:project.id,version:project.version,scene_ids:ids});
+      announce("Selected scenes queued for export. The complete film stays in your project.");
+      await poll();
     }));
     $("creator-assemble").addEventListener("click", (event) => void action(event.currentTarget, async () => {
       if (project.assembly?.output && !project.assembly_stale) { followLatest = false; preview(project.assembly); return; }

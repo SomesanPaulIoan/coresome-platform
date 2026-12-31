@@ -401,7 +401,7 @@
     #creator-project:not([data-inspector=plan]) :is(.project-meta,.planner-panel),
     #creator-project:not([data-inspector=scene]) #creator-scene-editor,
     #creator-project:not([data-inspector=audio]) :is(#creator-exports-wrap,#creator-export-settings),
-    #creator-project:not([data-inspector=scene]) :is(#creator-regenerate-scene,#creator-batch-toggle,#creator-batch-review),
+    #creator-project:not([data-inspector=scene]) :is(#creator-regenerate-scene,#creator-batch-toggle,#creator-batch-review,#creator-batch-export),
     #creator-project:not([data-inspector=audio]) #creator-assemble {display:none}
     .project-meta {display:grid;gap:10px}
     .creator-heading .project-index {display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
@@ -690,6 +690,88 @@
     .cut-room .cut-fields small {line-height:1.45}
     .cut-room .cut-inspector :is(p,strong,small) {overflow-wrap:anywhere}
     @media(pointer:coarse){.cut-actions button,.cut-submit button {min-height:44px}}
+    /* Video Studio shares Image Studio's rail, subdued workspace and contextual inspector. */
+    :root:not([data-theme=light]) .cut-room {--bg:#101216;--surface:#191c21;--soft:#23272e;--border:#343a44;--text:#f4f6fb;--muted:#b0b8c6;--blue:#92bbff}
+    :root[data-theme=light] .cut-room {--bg:#e9edf4;--surface:#fff;--soft:#f4f6fa;--border:#d3d9e3;--text:#162032;--muted:#4e5e75;--blue:#004fc9}
+    .cut-room :is(.cut,header,.cut-export) {font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+    .cut-room .cut {grid-template-columns:94px minmax(0,1fr);grid-template-rows:auto 0 auto minmax(290px,1fr) 0 auto;min-height:568px}
+    .cut-room .cut.editing {grid-template-rows:auto 0 auto minmax(290px,1fr) var(--cut-height,clamp(182px,29dvh,345px)) auto}
+    .cut-room .cut-bar {grid-column:1/-1;padding:8px 18px;gap:12px}
+    .cut-room .cut-bar>label input {font-size:14px;background:transparent;border-color:transparent}
+    .cut-room .cut-bar>label input:hover {border-color:var(--border)}
+    .cut-room .cut-bar :is(button,input) {border-radius:8px;min-height:35px}
+    .cut-room .cut-bar button.primary {padding-inline:19px}
+    .cut-room .cut-nav {grid-column:1;grid-row:3/7;flex-direction:column;justify-content:flex-start;background:var(--surface);gap:4px;padding:12px 6px;border-right:1px solid var(--border);overflow:auto}
+    .cut-room .cut .cut-nav button {width:100%;min-height:64px;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:11.5px;line-height:1.2;padding:8px 2px;font-weight:550;position:relative;border-radius:10px}
+    .cut-room .cut-nav button:not(.cut-inspect-toggle) {display:flex}
+    .cut-room .cut .cut-nav button[aria-pressed=true]:not(.cut-inspect-toggle) {box-shadow:none;background:color-mix(in srgb,var(--blue) 14%,transparent)}
+    .cut-nav svg,.vs-symbol {width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .cut-nav button[data-count]:not([data-count=""]):after {content:attr(data-count);position:absolute;top:3px;right:9px;padding:2px 5px;border-radius:10px;background:var(--action);color:white}
+    .cut-room .cut-notices,.cut-room .cut-detail,.cut-room .cut-desk,.cut-room .cut-timeline {grid-column:2}
+    .cut-room .cut-detail {padding:7px 18px;background:var(--surface)}
+    .cut-room .cut:not(.editing) :is(.cut-timeline,.cut-inspector,.grip-right,.grip-bottom,.cut-inspect-toggle) {display:none!important}
+    .cut-room .cut:not(.editing) .cut-desk {grid-template-columns:var(--cut-left,clamp(322px,27vw,414px)) minmax(0,1fr)}
+    .cut-room .cut:not(.editing) .cut-left {display:block}
+    .cut-room .cut-left>.cut-fields {padding:22px 18px;gap:16px}
+    .cut-room .cut-left>.cut-generate {padding-bottom:0}
+    .cut-room .cut-left label {font-size:13px;font-weight:550;gap:7px}
+    .cut-room .cut-left :is(select,input:not([type=checkbox]),textarea) {font-size:13px;font-weight:400;background:var(--soft);border-radius:9px;padding:9px 10px;min-height:40px}
+    .cut-room .cut-left .cut-generate textarea {min-height:115px;line-height:1.55}
+    .cut-room .cut-left .cut-pair {grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:10px}
+    .cut-room .cut .vs-heading {font-size:20px;letter-spacing:-.04em;font-weight:650;margin:0 0 2px}
+    .cut-room .cut .cut-submit {padding:13px 0 16px}
+    .cut-room .cut .cut-submit button {min-height:44px;font-size:14px;border-radius:10px}
+    .cut-room .cut .cut-left details.cut-fields {padding:12px;background:var(--soft);border-radius:9px}
+    .cut-room .cut-left .vs-size {margin-top:-7px}
+    .cut-room .cut-monitor {padding:clamp(14px,2vw,34px);gap:14px;justify-content:center;background:radial-gradient(var(--border) .7px, transparent .8px) 0 0/17px 17px}
+    .cut-room .cut-frame {border-radius:12px;box-shadow:0 6px 24px #0001;flex:0 1 auto;max-height:100%;aspect-ratio:16/9}
+    .cut-room .cut-frame:fullscreen {height:100%;width:100%;border-radius:0}
+    .cut-room .cut-frame:has(.cut-empty:not([hidden])) {background:radial-gradient(ellipse at center,#1d293c,#101721 68%);border:1px solid #39465b}
+    .cut-empty {gap:11px;max-width:380px;justify-items:center}
+    .cut-empty strong {font-size:22px;letter-spacing:-.035em}
+    .cut-empty span {font-size:14px;line-height:1.5}
+    .cut-empty svg {width:38px;height:38px;color:#90baff;margin-bottom:8px}
+    .cut-room .cut .vs-scrub {width:100%;font-size:0;height:12px;gap:0;display:block}
+    .cut-room .cut .vs-scrub input {display:block;padding:0;accent-color:var(--action);min-height:12px;height:12px;cursor:pointer;width:100%;margin:0}
+    .cut-room .cut-transport {background:var(--surface);border:1px solid var(--border);border-radius:12px;justify-content:center;flex-wrap:wrap;gap:4px;padding:5px 8px}
+    .cut-room .cut-transport button[aria-pressed=true] {background:var(--soft);color:var(--blue)}
+    .cut-room .cut-transport button:hover:not(:disabled) {color:var(--text);background:var(--soft)}
+    .cut-room .cut-transport .cut-time {margin-inline:6px}
+    .cut-room .cut-transport label {display:flex;align-items:center}
+    .cut-room .cut.editing .cut-monitor {gap:6px;padding:10px}
+    .cut-room .cut .cut-monitor>button {background:var(--surface);color:var(--blue);border:1px solid var(--border);padding-inline:16px}
+    .cut-room .cut-left>.cut-fields:has(#creator-project) .project-meta {display:none}
+    .cut-room .cut-left>.cut-fields:has(#creator-project) .project-index {display:none}
+    .cut-room .cut-left .cut-tools {padding:0;flex-wrap:wrap}
+    @media(min-width:801px) and (max-width:1160px){
+      .cut-room .cut:not(.editing) .cut-desk {grid-template-columns:285px minmax(0,1fr)}
+      .cut-room .cut .cut-monitor {gap:8px;padding:12px}
+      .cut-room .cut .cut-left>.cut-fields {padding:14px 12px;gap:12px}
+    }
+    @media(max-width:800px){
+      .cut-room .cut,.cut-room .cut.editing {height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto 0 auto}
+      .cut-room .cut.editing {grid-template-rows:auto auto auto auto 263px auto}
+      .cut-room .cut-nav {grid-row:2;grid-column:1;flex-direction:row;padding:6px 12px;border-right:none}
+      .cut-room .cut .cut-nav button:not(.cut-inspect-toggle) {display:none}
+      .cut-room .cut .cut-nav .cut-inspect-toggle {width:auto;min-height:36px;padding:6px 12px}
+      .cut-room .cut-notices,.cut-room .cut-detail,.cut-room .cut-desk,.cut-room .cut-timeline {grid-column:1}
+      .cut-room .cut .cut-bar {padding:6px 10px}
+      .cut-room .cut .cut-bar .cut-cost {font-size:10px;line-height:1.25}
+      .cut-room .cut .cut-bar button.primary {padding:6px 10px}
+      .cut-room .cut:not(.editing) .cut-desk {grid-template-columns:minmax(0,1fr)}
+      .cut-room .cut .cut-monitor {gap:8px;padding:10px;min-height:0}
+      .cut-room .cut .cut-frame {min-height:0;max-height:38vh;aspect-ratio:16/9}
+      .cut-room .cut .cut-left,.cut-room .cut .cut-inspector {grid-row:2;max-height:none;overflow:visible}
+      .cut-room .cut.editing .cut-left,.cut-room .cut.editing .cut-inspector {max-height:42vh;overflow:auto}
+      .cut-room .cut .cut-left>.cut-fields {padding:14px;gap:12px}
+      .cut-room .cut-transport {width:100%;gap:2px}
+      .cut-room .cut .cut-transport button {min-height:34px}
+      .cut-room .cut .cut-transport label {font-size:0}
+      .cut-empty {gap:6px}
+      .cut-empty svg {width:26px;height:26px}
+      .cut-empty strong {font-size:18px}
+      .cut-empty span {font-size:13px}
+    }
 </style>
 </head>
 <body>
@@ -721,7 +803,7 @@
           <div class="panel creation-panel" id="controls">
             <div class="creation-head"><div><h2 id="setup-title">Create</h2><p id="setup-description">Charges apply throughout the READY interval, including time between jobs.</p></div></div>
             <div id="message" class="message" role="status"></div>
-            <section id="creator-shell" class="creator-shell hidden" aria-label="Creator Studio">
+            <section id="creator-shell" class="creator-shell hidden" aria-label="Video Studio">
               <div class="creator-switch">
                 <div class="creator-mode-tabs" role="group" aria-label="Creation mode">
                   <button type="button" id="creator-simple-mode" aria-pressed="true">Simple</button>
@@ -788,6 +870,10 @@
                   </div>
                   <section class="form planner-panel" aria-labelledby="creator-storyboard-title">
                     <div class="creator-heading"><h2 id="creator-storyboard-title">Storyboard</h2></div>
+                    <label class="hidden" id="vs-director-mode">Production mode<select id="vs-director">
+                      <option value="guided">Guided · Edit storyboard first</option>
+                      <option value="automatic">Automatic · Render and assemble</option>
+                    </select></label>
                     <label>Story idea<textarea id="creator-story-idea" maxlength="2000" placeholder="Describe the story you want to tell"></textarea></label>
                     <label>Visual direction <input id="creator-visual-guide" maxlength="500" placeholder="Shared characters, clothing, setting, lighting and style"></label>
                     <details class="advanced-settings" id="director-settings">
@@ -962,6 +1048,7 @@
                     <button class="secondary" id="creator-regenerate-scene" type="button">Generate selected scene</button>
                       <button class="secondary hidden" id="creator-batch-toggle" type="button">Add scene to batch</button>
                       <button class="secondary hidden" id="creator-batch-review" type="button">Review selected scenes</button>
+                      <button class="secondary hidden" id="creator-batch-export" type="button">Export selected scenes</button>
                     <button class="primary" id="creator-generate-project" type="button">Review &amp; generate</button>
                     <button class="secondary" id="creator-assemble" type="button">Assemble MP4</button>
                   </div>
@@ -1115,7 +1202,7 @@
               <p class="note">Ollama binds to loopback only. From Web Terminal use <code>ollama list</code> and <code>ollama run</code>.</p>
             </form>
             <details id="ollama-storyboard" class="advanced-settings hidden">
-              <summary>Plan a Creator Studio storyboard</summary>
+              <summary>Plan a Video Studio storyboard</summary>
               <form id="ollama-storyboard-form" class="form">
                 <p class="note">Uses your existing local Ollama model. Copy the resulting JSON into your video project, then review every scene before generating.</p>
                 <label>Story idea<textarea id="ollama-story-prompt" maxlength="2000" required></textarea></label>

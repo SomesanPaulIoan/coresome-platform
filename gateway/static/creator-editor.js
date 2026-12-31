@@ -83,6 +83,9 @@
     const empty = make("div",previewFrame,"cut-empty");
     make("strong",empty,"","Start with a shot");
     make("span",empty,"","Describe a scene, plan a storyboard or add media.");
+    const scrub=field(monitor,"Playhead","range",0);
+    scrub.parentElement.classList.add("vs-scrub");
+    scrub.min=0;scrub.step=1;scrub.oninput=()=>seek(scrub.valueAsNumber);
     const transport = make("div",monitor,"cut-transport");
     keyButton(transport,"−1 frame","←",()=>seek(tick-1));
     const playBtn = keyButton(transport,"Play","Space",toggle);
@@ -220,13 +223,42 @@
     const notices = make("div",room,"cut-notices");
     notices.append($("creator-activity"),$("creator-planning"),$("message"));
     const tabs = new Map();
-    const mobilePane=choices(nav,"Editing tool",["Generate","Media","Storyboard","Audio","Queue","Source","Projects","Workspace files"].map(k=>[k,k]));
-    mobilePane.parentElement.classList.add("cut-mobile-tool");
-    mobilePane.onchange=()=>{
-      const tab=tabs.get(mobilePane.value);
-      if(tab)tab[1].click();
-      else {$("creator-files-toggle").click();mobilePane.value=currentPane;}
+    const icons={
+      Generate:"M10 3l2.4 6.6L19 12l-6.6 2.4L10 21l-2.4-6.6L1 12l6.6-2.4Z M19 2v6 M16 5h6",
+      Storyboard:"M3 5h18v15H3z M3 10h18 M4 10l4-5 M11 10l4-5 M18 10l3-4",
+      Edit:"M3 6h9 M17 6h4 M3 12h3 M11 12h10 M3 18h10 M18 18h3 M13 4v4 M7 10v4 M14 16v4",
+      Enhance:"M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6 M12 7v10 M7 12h10",
+      Audio:"M3 10v4 M7 6v12 M12 3v18 M17 7v10 M21 10v4",
+      Media:"M3 4h18v16H3z M3 17l5-5 4 4 4-6 5 6 M8 8h.1",
+      Projects:"M2 6a2 2 0 012-2h6l2 3h8a2 2 0 012 2v9a2 2 0 01-2 2H4a2 2 0 01-2-2Z",
+      Queue:"M4 5h2 M10 5h10 M4 12h2 M10 12h10 M4 19h2 M10 19h10",
+      Source:"M4 4h16v16H4z M10 9l5 3-5 3Z",
     };
+    function icon(parent,key) {
+      const ns="http://www.w3.org/2000/svg";
+      const svg=document.createElementNS(ns,"svg"), path=document.createElementNS(ns,"path");
+      svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");
+      path.setAttribute("d",icons[key]);svg.append(path);parent.prepend(svg);
+    }
+    icon(empty,"Source");
+    empty.firstChild.classList.add("vs-symbol");
+    const editPanel=make("div",left,"cut-fields");
+    const enhance=make("div",left,"cut-fields");
+    const paneLabels={Storyboard:"AI Director",Media:"Assets",Edit:"Edit with AI"};
+    const titles=["Generate","Storyboard","Edit","Enhance","Audio","Media","Projects","Queue","Source"];
+    const mobilePane=choices(nav,"Editing tool",titles.map(k=>[k,paneLabels[k]||k]));
+    mobilePane.parentElement.classList.add("cut-mobile-tool");
+    mobilePane.onchange=()=>tabs.get(mobilePane.value)[1].click();
+    const timelineToggle=command(transport,"Timeline",()=>timeline(!room.classList.contains("editing")));
+    function timeline(open){
+      room.classList.toggle("editing",open);
+      timelineToggle.setAttribute("aria-pressed",String(open));
+      if(!open){
+        desk.classList.remove("show-inspector");
+        inspectorButton.setAttribute("aria-pressed","false");
+      }
+      requestAnimationFrame(()=>{if(doc())drawTracks();});
+    }
     function pane(key) {
       mobilePane.value=key;
       currentPane = key;
@@ -238,13 +270,22 @@
       }
       if (key === "Media") void refreshMedia();
       if (key === "Storyboard") inspect("plan");
+      if (key === "Edit" || key === "Audio") timeline(true);
+      if (key === "Edit") refreshEdit();
+      if (key === "Enhance") refreshEnhance();
       left.scrollTop = 0;
     }
-    for (const [title, element] of [["Generate",generator],["Media",library],["Storyboard",board],
-      ["Audio",audio],["Queue",jobs],["Source",source]]) {
-      tabs.set(title,[element,command(nav,title,()=>pane(title))]);
+    function addTool(title,element,action=()=>pane(title)) {
+      const display=paneLabels[title]||title;
+      const tab=command(nav,display,action);
+      icon(tab,title);
+      tabs.set(title,[element,tab]);
+      const heading=node("h2",display,"vs-heading");
+      element.prepend(heading);
     }
-    command(nav,"Workspace files",()=>$("creator-files-toggle").click());
+    for (const [title, element] of [["Generate",generator],["Storyboard",board],["Edit",editPanel],["Enhance",enhance],
+      ["Audio",audio],["Media",library]]) addTool(title,element);
+    command(library,"Workspace files",()=>$("creator-files-toggle").click());
     const recents=make("div",left,"cut-fields");
     const findProject=field(recents,"Search projects","search");
     const recentList=make("div",recents,"cut-grid");
@@ -269,8 +310,11 @@
     }
     findProject.oninput=recentProjects;
     command(recents,"New project",()=>{$("creator-new-project").click();pane("Storyboard");});
-    command(recents,"Manage current project",()=>pane("Storyboard"));
-    tabs.set("Projects",[recents,command(nav,"Projects",()=>{pane("Projects");recentProjects();findProject.focus();})]);
+    recents.append(original.querySelector(".project-meta"));
+    addTool("Projects",recents,()=>{pane("Projects");recentProjects();findProject.focus();});
+    addTool("Queue",jobs);
+    addTool("Source",source);
+    timeline(false);
     pane("Generate");
     generator.classList.add("cut-generate");
     let formRevision=0;
@@ -316,6 +360,22 @@
     const steps = field(advanced,"Denoising steps","number");
     steps.min=4;steps.max=40;
     const placement = choices(generator,"When complete",[["insert","Insert on main track"],["library","Save as an alternative"]]);
+    const presetQuality=choices(generator,"Quality",[["8","Fast"],["","Balanced"],["28","Cinematic"]],"");
+    const variants=choices(generator,"Variants",[[1,"One take"]]);
+    variants.parentElement.hidden=true;
+    const pair=make("div",generator,"cut-pair");
+    pair.append(aspect.parentElement,duration.parentElement);
+    const outputNote=make("small",generator,"vs-size");
+    const qualityRow=make("div",generator,"cut-pair");
+    qualityRow.append(presetQuality.parentElement,variants.parentElement);
+    advanced.querySelector("summary").after(selector.parentElement);
+    advanced.append(placement.parentElement);
+    generator.append(advanced);
+    presetQuality.onchange=()=>{steps.value=presetQuality.value;};
+    const customQuality=option("custom","Custom");
+    customQuality.disabled=true;
+    presetQuality.append(customQuality);
+    steps.oninput=()=>{presetQuality.value=["","8","28"].includes(steps.value)?steps.value:"custom";};
     const genNote = make("small",generator);
     const dock = make("div",generator,"cut-submit");
     const generate = command(dock,"Generate clip",()=>run(generate,async()=>{
@@ -341,7 +401,7 @@
     function lengths(preferred) {
       const preset = currentProfile();
       const row = model?.native_sizes.find(r=>r.size.join() === preset?.native.join());
-      duration.replaceChildren(...(row?.frames||[]).map(n=>option(n, (n/model.fps).toFixed(3) + " s · " + n + " frames at " + model.fps + " fps")));
+      duration.replaceChildren(...(row?.frames||[]).map(n=>option(n, (n/model.fps).toFixed(2) + " s · " + n + " frames")));
       if (row?.frames.includes(preferred)) duration.value = preferred;
     }
     function chooseModel(preferType, preset, frames, preferredId=selector.value) {
@@ -358,7 +418,8 @@
       aspect.replaceChildren(...valid.map(p=>option(p.id,p.id+" · "+dims(p.native))));
       if(type.value==="next")aspect.value=fitted(model,continuation.job).id;
       else if(valid.some(p=>p.id===preset))aspect.value=preset;
-      steps.value=model.fixed_steps||"";steps.readOnly=!!model.fixed_steps;
+      if(model.fixed_steps || presetQuality.value!=="custom")steps.value=model.fixed_steps||presetQuality.value;steps.readOnly=!!model.fixed_steps;
+      presetQuality.parentElement.hidden=!!model.fixed_steps;
       lengths(frames);generationType();
     }
     let frameToken=0, frameReady=false, picked=null;
@@ -434,6 +495,8 @@
         if(replacement)make("strong",sourceRow,"",continuation.job.settings.title||"Selected shot");
       }
       const preset=currentProfile();
+      outputNote.textContent="Native "+dims(preset.native)+" · "+model.fps+" fps"+
+        (preset.output.join()!==preset.native.join()?" · Crop to "+dims(preset.output):"");
       adaptation.hidden=!frame||matches(frame.job,preset);
       if(!adaptation.hidden){
         const {job}=frame;
@@ -518,6 +581,10 @@
             ". Preserve scene geometry, horizon, lighting and color. "+settings.prompt;
         }
       }
+      if(Number(variants.value)>1){
+        settings.variants=Number(variants.value);
+        if(!window.confirm("Queue "+settings.variants+" takes using paid workspace time? Additional takes will stay in Assets."))return;
+      }
       if(seed.value)settings.seed=Number(seed.value);
       if(steps.value)settings.steps=Number(steps.value);
       if(settings.place==="insert"&&!project().timeline&&doc().clips.length){project().timeline=clone(doc());changed();}
@@ -528,6 +595,96 @@
       if(settings.place==="insert")pendingInserts.set(accepted.id,submitted);
       announce("Queued on this workspace. Review progress in Queue.");
       await poll();
+    }
+    // Retakes are new image-conditioned takes. The original source and untouched timeline ranges survive.
+    make("p",editPanel,"","Start a new take from the playhead or extend a clip. A single frame guides motion. Everything in the new take can change.");
+    const editHint=make("small",editPanel);
+    const retake=command(editPanel,"Retake from playhead",()=>{
+      const c=active(), job=assets.get(c?.asset);
+      if(!c||!job||tick<c.at||tick>=end(c))return announce("Move inside the selected shot.",true);
+      chooseModel("image",null,undefined,models.find(m=>m.image_conditioning)?.id);
+      picked=frameOf(job,clone(c),"playhead");
+      ref.set(null);placement.value="library";prompt.value="";
+      generationType();pane("Generate");prompt.focus();
+      announce("Describe the new action. Save the take to Assets, then replace the selected range in Edit with AI.");
+    },"primary");
+    const extend=command(editPanel,"Extend selected shot",()=>next(assets.get(active()?.asset),active()));
+    const extract=make("a",editPanel,"download","Download frame for Image Studio");
+    extract.download="frame.png";
+    command(editPanel,"Browse assets",()=>pane("Media"));
+    make("h3",editPanel,"","Replace a range");
+    make("small",editPanel,"","Select a range in the original clip. The replacement starts at its first frame. The original audio stays in place.");
+    const replacement=choices(editPanel,"Take from Assets",[]);
+    const compareTake=command(editPanel,"Compare source and take",()=>{
+      const take=assets.get(replacement.value), original=assets.get(active()?.asset);
+      if(take && original)compare(take,original);
+    });
+    const interval=make("div",editPanel,"cut-pair");
+    const start=field(interval,"From (seconds)","number",0);
+    const finish=field(interval,"To (seconds)","number",0);
+    for(const input of [start,finish]){input.min=0;input.step="0.001";}
+    const mark=command(editPanel,"Start at playhead",()=>{
+      start.value=((tick-active().at)/fps()).toFixed(3);
+      fitTake();
+    });
+    function fitTake(){
+      const take=assets.get(replacement.value);
+      if(!take||!active())return;
+      finish.value=Math.min(active().duration/fps(),Number(start.value)+take.output.frames/take.output.fps).toFixed(3);
+    }
+    replacement.onchange=fitTake;
+    const applyTake=command(editPanel,"Replace range",()=>{
+      const clip=active(), take=assets.get(replacement.value);
+      if(!take||!clip||!clip.asset||clip.track!=="video")return;
+      const a=Math.round(start.valueAsNumber*fps()), b=Math.round(finish.valueAsNumber*fps());
+      const usable=Math.round(take.output.frames*fps()/take.output.fps);
+      if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<=a||b>clip.duration||b-a>usable)
+        return announce("Choose a range inside the clip that fits the replacement.",true);
+      if(clip.dissolve||clip.fadeIn||clip.fadeOut||doc().clips.some(c=>c.track==="video"&&c.dissolve&&c.at<end(clip)&&c.at>clip.at))
+        return announce("Remove fades and dissolves on this shot before replacing a range.",true);
+      const id=uid();
+      edit((d,c)=>{
+        d.clips=d.clips.filter(x=>x.id!==c.id);
+        if(a)d.clips.push({...c,duration:a});
+        d.clips.push({...c,id,asset:take.id,at:c.at+a,offset:0,duration:b-a,speed:1});
+        if(b<c.duration)d.clips.push({...c,id:uid(),at:c.at+b,duration:c.duration-b,offset:(c.offset||0)+b*sourceStep(c)});
+      });
+      if(doc().clips.some(x=>x.id===id))select(id,true);
+    },"primary");
+    let editKey="";
+    function refreshEdit(){
+      if(currentPane!=="Edit"||!doc())return;
+      const clip=active(), job=clip?.track==="video"&&assets.get(clip.asset);
+      const inside=job&&tick>=clip.at&&tick<end(clip);
+      const canUse=job&&["video","import"].includes(job.kind)&&queue?.timeline_reference;
+      const index=inside&&frameOf(job,clip,"playhead")?.index;
+      extract.hidden=!canUse||!Number.isInteger(index);
+      if(!extract.hidden)extract.href=media("api/creator/media/"+job.id+"/frame-"+index,true);
+      retake.disabled=!canUse||!inside||!models.some(m=>m.image_conditioning);
+      extend.disabled=!canUse||!models.some(m=>qualified(m,"next"));
+      mark.disabled=!inside;
+      const options=[...assets.values()].reverse().filter(j=>j.output?.url&&j.id!==job?.id&&["import","video"].includes(j.kind));
+      const key=JSON.stringify([clip,options.map(o=>o.id)]);
+      if(key===editKey)return;
+      editKey=key;
+      editHint.textContent=job?displayName(job)+" · "+(clip.duration/fps()).toFixed(2)+" s":"Add a video in Assets and select it on the timeline.";
+      const chosen=replacement.value;
+      replacement.replaceChildren(...options.map(j=>option(j.id,displayName(j)+" · "+(j.output.frames/j.output.fps).toFixed(2)+" s")));
+      if(options.some(o=>o.id===chosen))replacement.value=chosen;
+      compareTake.disabled=replacement.disabled=start.disabled=finish.disabled=applyTake.disabled=!job||!options.length;
+      if(!options.length)replacement.append(option("","Add another take first"));
+      start.value=inside?((tick-clip.at)/fps()).toFixed(3):"0";
+      finish.value="0";fitTake();
+    }
+    const enhanceInfo=make("p",enhance);
+    const enhanceClip=command(enhance,"Enhance selected clip",()=>openExport(assets.get(active()?.asset)),"primary");
+    command(enhance,"Timeline export settings",()=>openExport());
+    function refreshEnhance(){
+      const job=assets.get(active()?.asset);
+      enhanceClip.hidden=!job||!queue?.enhancement||!["video","import"].includes(job.kind);
+      enhanceInfo.textContent=(job?"Source · "+describe(job.output)+". ":"")+(queue?.enhancement?
+        "Choose a qualified enhancement in Export. Review a short sample before rendering.":
+        "AI enhancement is unavailable in this workspace. Export can resize your edit to HD or Full HD without generating detail.");
     }
     function remember(job) {
       if(!job?.output)return;
@@ -1146,7 +1303,11 @@
     function draw() {
       if(!doc()) return;
       positionHead();
+      refreshEdit();
+      if(currentPane==="Enhance")refreshEnhance();
       empty.hidden=!!max();
+      scrub.max=max();scrub.value=tick;scrub.disabled=!max();
+      playBtn.disabled=!max();
       nextBtn.hidden=!assets.get(monitorClip()?.asset)?.output.last_frame_url;
       if(!fromTimeline.hidden)for(const control of fromTimeline.children)if(control!==resetFrame)control.hidden=nextBtn.hidden;
       const now=Math.min(tick,Math.max(0,max()-1));
@@ -1319,6 +1480,7 @@
         if(!box) continue;
         box.draggable=true;box.ondragstart=e=>e.dataTransfer.setData("application/x-creator-asset",job.id);
         make("small",box,"",describe(o)+" · "+clock(o.frames/o.fps));
+        for(const warning of o.review||[])make("small",box,"",warning);
         if(o.source_info){
           const m=o.source_info;
           const matrix=({1:"BT.709",5:"BT.470 BG",6:"SMPTE 170M"})[m.matrix]||"Matrix unspecified";
@@ -1672,9 +1834,10 @@
       }
     }
 
-    function compare(job) {
+    function compare(job,original=null) {
       pause();
-      const out=job.output,data=out.enhancement,source=assets.get(data.original);
+      const out=job.output,data=original?{}:out.enhancement,source=original||assets.get(data.original);
+      const afterLabel=original?"Take":"Enhanced";
       if(!source)return announce("Open the project containing this source.",true);
       const modal=make("dialog",shell,"creator-review compare-video");
       modal.setAttribute("aria-label","Compare versions");
@@ -1684,21 +1847,22 @@
       const pair=make("div",modal,"compare-pair");
       const [left,right]=[source.output,out].map((o,i)=>{
         const panel=make("div",pair,"");
-        make("strong",panel,"",(i?"Enhanced":"Original")+" · "+describe(o));
+        make("strong",panel,"",(i?afterLabel:"Original")+" · "+describe(o));
         const viewport=make("div",panel,"compare-viewport");
         const video=make("video",viewport,"");
         video.muted=true;video.playsInline=true;video.preload="auto";video.src=media(o.url);
-        video.setAttribute("aria-label",i?"Enhanced video":"Original video");
+        video.setAttribute("aria-label",i?afterLabel+" video":"Original video");
         return video;
       });
       const tools=make("div",modal,"delivery-actions");
-      const limit=(out.frames-1)/out.fps;
+      const last=original?Math.min(out.frames-1,Math.floor((source.output.frames-1)*out.fps/source.output.fps)):out.frames-1;
+      const limit=last/out.fps;
       const offset=(data.preview_start||0)/source.output.fps;
       const timecode=make("output",tools,"compare-time");
       const display=t=>{
-        const i=clamp(Math.round(t*out.fps),0,out.frames-1);
+        const i=clamp(Math.round(t*out.fps),0,last);
         slider.value=i;
-        timecode.value=clock(i/out.fps)+"  ·  "+(i+1)+" / "+out.frames;
+        timecode.value=clock(i/out.fps)+"  ·  "+(i+1)+" / "+(last+1);
       };
       let animation;
       function stop(){left.pause();right.pause();play.textContent="Play";cancelAnimationFrame(animation);}
@@ -1709,6 +1873,7 @@
       }
       function follow(){
         if(!modal.open)return;
+        if(original && right.currentTime>=limit)return seekBoth(limit);
         display(right.currentTime);
         if(Math.abs(left.currentTime-right.currentTime-offset)>1/source.output.fps&&!left.seeking)left.currentTime=right.currentTime+offset;
         if(!right.ended)animation=requestAnimationFrame(follow);
@@ -1721,7 +1886,7 @@
       },"primary");
       command(tools,"Previous frame",()=>seekBoth((Number(slider.value)-1)/out.fps));
       command(tools,"Next frame",()=>seekBoth((Number(slider.value)+1)/out.fps));
-      const layout=choices(tools,"View",[["pair","Side by side"],["split","Split screen"],["before","Original only"],["after","Enhanced only"]]);
+      const layout=choices(tools,"View",[["pair","Side by side"],["split","Split screen"],["before","Original only"],["after",afterLabel+" only"]]);
       const zoom=choices(tools,"Detail",[[1,"Fit"],[2,"2×"],[4,"4×"]]);
       const divider=field(modal,"Split position","range",50);
       Object.assign(divider,{min:0,max:100,step:1});
@@ -1782,11 +1947,11 @@
         }else if(e.key===" "&&!e.target.closest("button,a")){e.preventDefault();play.click();}
       };
       const slider=field(modal,"Output frame","range",0);
-      Object.assign(slider,{min:0,max:out.frames-1,step:1});slider.oninput=()=>seekBoth(+slider.value/out.fps);
-      const feedback=make("p",modal,"note",data.models.map(m=>m.name).join(" + ")+" · "+data.quality+
+      Object.assign(slider,{min:0,max:last,step:1});slider.oninput=()=>seekBoth(+slider.value/out.fps);
+      const feedback=make("p",modal,"note",original?"Both sources start at frame one. Playback ends with the shorter clip.":data.models.map(m=>m.name).join(" + ")+" · "+data.quality+
         " · "+Number(data.processing_seconds).toFixed(1)+" s processing · "+(out.bytes/1048576).toFixed(2)+" MiB");
-      const download=make("a",modal,"download",data.preview?"Download sample":"Download enhanced MP4");download.href=media(out.url,true);download.download="";
-      deliveryReport(modal,out);
+      const download=make("a",modal,"download",original?"Download take":data.preview?"Download sample":"Download enhanced MP4");download.href=media(out.url,true);download.download="";
+      if(!original)deliveryReport(modal,out);
       right.onended=stop;
       modal.onclose=()=>{stop();for(const video of [left,right]){video.removeAttribute("src");video.load();}modal.remove();};
       modal.showModal();seekBoth(0);
@@ -1819,7 +1984,16 @@
     return {sync,remember,add,next,reference,narration,pane,queue(snapshot){
       const refresh=JSON.stringify(queue?.projects)!==JSON.stringify(snapshot.projects);
       queue=snapshot;
+      $("vs-director-mode").classList.toggle("hidden",!caps.local_storyboard||!snapshot.video_tools?.auto_assemble);
+      const limit=snapshot.video_tools?.variants||1;
+      if(variants.options.length!==limit){
+        variants.replaceChildren(...Array.from({length:limit},(_,i)=>option(i+1,i?i+1+" takes":"One take")));
+        variants.parentElement.hidden=limit<=1;
+      }
+      const total=snapshot.jobs.filter(j=>["queued","preparing","generating","encoding"].includes(j.state)).length;
+      tabs.get("Queue")[1].dataset.count=total||"";
       progress(snapshot);
+      if(currentPane==="Edit")refreshEdit();
       if(refresh&&currentPane==="Projects")recentProjects();
       snapshot.jobs.slice().reverse().forEach(remember);
       for(const item of snapshot.jobs)if(item.error||item.state==="cancelled"||item.placement_notice)pendingInserts.delete(item.id);
