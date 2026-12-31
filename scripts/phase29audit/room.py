@@ -66,7 +66,8 @@ class Room:
             data=read(p)
             is_grid=p.stem.startswith("grid-")
             preview=p.stem.startswith("preview-")
-            if self.small and (preview or p.stem.startswith(("first-","grid-4-"))):
+            if self.small and (preview or p.stem.startswith(("first-","grid-4-","hardware-")) or
+                               p.stem.endswith("-4") and p.stem.rsplit("-",1)[0] not in ("longcat","expert","direct-hd","dolly")):
                 continue
             if is_grid:
                 _,rig,key=p.stem.split("-")
@@ -87,11 +88,52 @@ class Room:
                     label=s["label"] if is_grid else data["labels"][j]
                     note=" × ".join(str(x) for x in s["grid"][:2])+"  ·  "+str(s["fps"] if "fps" in s else 24)+" fps"
                     files.append(dict(name=label,file=self.add(f,s["sha256"]),record=self.add(p),note=note))
-                self.rows.append(dict(title=title,group="Blind · regression" if is_grid else "Blind · new trials",subtitle=tag,
-                                      sources=files,note=data.get("note","")))
-            if not self.small or is_grid or p.stem.startswith(("expert-","longcat-")):
+                self.blind("Blind · regression" if is_grid else "Blind · new trials",title,files,data.get("note",""))
+            if not self.small or is_grid or p.stem.startswith(("expert-2","longcat-2","direct-hd-2")):
                 self.single("Synchronized crops",title,tag,"Full picture above and 1:1 delivery crop below. Use full screen.",
                         p.with_suffix(".mp4"),data["sha256"],data.get("note",""),p)
+
+    def blind(self,group,title,files,note):
+        serial=1+sum(row["group"]==group for row in self.rows)
+        if len(files)!=2:
+            raise ValueError("Two sources required")
+        self.rows.append(dict(title=title,group=group,subtitle=f"Comparison {serial:02d}",sources=files,note=note))
+
+    def long_views(self):
+        for rig,label in LABELS.items():
+            folder=self.root/"Sequences"
+            files=[]
+            for kind,name in (("shore","History and persistent reference"),("coast","History alone")):
+                p=folder/f"{rig}-memory-{kind}.mp4"
+                if not p.is_file():
+                    break
+                r=read(p.with_suffix(".json"))
+                if [row["offset"] for row in r["records"]]!=[0,120,240,360,480,600]:
+                    raise ValueError("Missing interval")
+                key=[(row["seed"],row["prompt"],row["initial_sha"]) for row in r["records"]]
+                if files and key!=previous:
+                    raise ValueError("Unmatched beach scene")
+                previous=key
+                files.append(dict(name=name+" · "+label,file=self.add(p,r["sha256"]),
+                                  record=self.add(p.with_suffix(".json")),note=r["note"]))
+            if len(files)==2:
+                self.blind("Blind · continuity","Beach walk · 30 s",files,
+                           "Inspect all five boundaries and the last five seconds. Each side uses one worker.")
+        if self.small:
+            return
+        folder=self.root/"Masters"
+        for p in sorted(folder.glob("*-4k.mp4")):
+            hd=p.with_name(p.name.removesuffix("-4k.mp4")+"-hd.mp4")
+            files=[]
+            for f,name in ((hd,"HD"),(p,"Enhanced 4K")):
+                record=f.with_suffix(".json")
+                r=read(record)
+                if files and r["source"]!=source:
+                    raise ValueError("Mismatched master")
+                source=r["sha256"]
+                files.append(dict(name=name,file=self.add(f,source),record=self.add(record),note=r["note"]))
+            self.blind("Blind · finishing","Maré · detail",files,
+                       "Check each original at actual size. The larger file uses temporal enhancement.")
 
     def history(self):
         lineage=read(PHASE/"lineage.json")
@@ -148,7 +190,7 @@ class Room:
                 r=read(path.with_suffix(".json"))
                 self.single(label,path.stem.replace("-"," ").title(),label,r["note"],path,r["sha256"],
                             record=path.with_suffix(".json"))
-        for folder in ("Geometry","Motion"):
+        for folder in ("Geometry","Motion","Exits"):
             for path in (self.root/folder).glob("*.json"):
                 self.add(path)
 
@@ -157,6 +199,8 @@ class Room:
             ("Investigation","docs/PHASE_30_REGRESSION.md"),("Production register","docs/evidence/phase30/productions.csv"),
             ("Findings","docs/PHASE_30_RESULTS.md"),("Test protocol","docs/PHASE_29_QUALITY_PROTOCOL.md"),
             ("Model rights","docs/PHASE_30_MODELS.md"),("Trials and costs","docs/evidence/phase30/accounting.json"),
+            ("Performance","docs/evidence/phase30/measurements.json"),
+            ("Take register","docs/evidence/phase30/takes.csv"),
             ("Original settings","docs/evidence/phase30/lineage.json"),("Weight manifest","docs/evidence/phase30/weights.json")]:
             p=REPO/filename
             if p.exists():
@@ -166,6 +210,7 @@ class Room:
                 *(REPO/f"docs/evidence/phase{phase}/accounting.json" for phase in ("299","2912"))]:
             self.add(p)
         self.pairs()
+        self.long_views()
         self.current()
         self.history()
         template=(HERE/"review.html").read_text()

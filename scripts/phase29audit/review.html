@@ -35,6 +35,7 @@ aside{min-width:0}aside select{width:100%;margin:12px 0}#list{max-height:75vh;ov
 <input id="time" type="range" min="0" max="5" step=".001" value="0" aria-label="Seek both clips" style="flex:1;accent-color:#aeefd1"><output id="seconds" for="time">0.00 s</output><button id="reveal">Reveal sources</button>
 </div>
 <div id="status" role="status" aria-live="polite"></div>
+<div id="boundaries" class="row" hidden><small>Play through a join</small></div>
 <div id="rating">
 <small>Which would you publish?</small>
 <div class="row"><button data-pick="A">A</button><button data-pick="B">B</button><button data-pick="Tie">Tie</button><button data-pick="Neither">Neither</button></div>
@@ -95,6 +96,7 @@ function select(i){
  session++;pause();current=i;const item=data.items[i],sources=order[i];dual=sources.length===2;
  shown=!dual||revealed.has(i);
  el("switch").hidden=!dual;el("rating").hidden=!dual;el("reveal").hidden=shown;
+ el("boundaries").hidden=item.group!=="Blind · continuity";
  el("title").textContent=item.title;el("tag").textContent=item.group;
  el("directions").textContent=dual?"Compare at normal speed. Use A or B to see either source at full width.":item.description;
  el("status").textContent="";
@@ -124,16 +126,26 @@ for(const v of [first,second]){
  v.onended=()=>{if(dual)pause()};
  v.onerror=()=>{if(v.getAttribute("src"))el("status").textContent="This browser could not decode a file. Open the original in a local player."}
 }
-el("time").oninput=()=>{
- pause();const t=el("time").valueAsNumber;
+function seek(t){
+ pause();el("time").value=t;
  for(const v of [first,second])if(v.readyState>=1)v.currentTime=t;
  el("seconds").textContent=t.toFixed(2)+" s"
-};
+}
+el("time").oninput=()=>seek(el("time").valueAsNumber);
+for(const boundary of [5,10,15,20,25]){
+ const b=node("button",boundary+" s");
+ b.onclick=()=>{
+  if(first.readyState<1||second.readyState<1)return;
+  seek(boundary-1);toggle()
+ };
+ el("boundaries").append(b)
+}
 for(const v of [first,second])v.onloadedmetadata=()=>{
  if(dual&&first.readyState>=1&&second.readyState>=1)el("time").max=Math.min(first.duration,second.duration)
 };
 setInterval(()=>{
  if(!dual||!playing||first.seeking||second.seeking)return;
+ if(first.currentTime>=Math.min(first.duration,second.duration)){pause();return}
  el("time").value=first.currentTime;el("seconds").textContent=first.currentTime.toFixed(2)+" s";
  if(Math.abs(first.currentTime-second.currentTime)>.06&&performance.now()-lastSync>500){
   lastSync=performance.now();second.currentTime=first.currentTime

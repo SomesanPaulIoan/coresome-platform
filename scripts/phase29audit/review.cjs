@@ -21,6 +21,8 @@ async function check(name) {
   page.on("request",r=>{if(/^https?:/.test(r.url()))network.push(r.url())})
   await page.goto(home,{waitUntil:"domcontentloaded"})
   const manifest=await page.locator("#data").textContent().then(JSON.parse)
+  for(const entry of manifest.items.filter(x=>x.sources.length===2))
+   assert.match(entry.subtitle,/^Comparison \d+$/)
   const paths=manifest.items.flatMap(x=>x.sources.flatMap(s=>s.record?[s.file,s.record]:[s.file]))
   for(const file of [...paths,...manifest.links.map(x=>x[1])]){
    assert.ok(path.resolve(input,file).startsWith(input+path.sep))
@@ -45,6 +47,14 @@ async function check(name) {
   assert.equal(contents.length,1)
   assert.equal(contents[0].revealedBeforeVote,false)
   assert.equal(contents[0].choice,"Neither")
+  if(manifest.items.some(i=>i.group==="Blind · continuity")){
+   await page.selectOption("#category","Blind · continuity")
+   await page.waitForFunction(()=>[...document.querySelectorAll("video")].every(v=>v.readyState>=1&&v.duration===30))
+   await page.locator("#boundaries button").nth(2).click()
+   await page.waitForFunction(()=>[...document.querySelectorAll("video")].every(v=>v.currentTime>15&&v.currentTime<19&&!v.paused))
+   await page.locator("#primary").click()
+   assert.equal(await page.locator("#info a").count(),0)
+  }
   await page.setViewportSize({width:378,height:720})
   for(const label of new Set(manifest.items.map(x=>x.group))){
    await page.selectOption("#category",label)
