@@ -122,3 +122,17 @@ Run `python -m scripts.phase299.group HD_SOURCE TARGET` using an independently v
 The two files each contain 360 pictures at 24 fps and 15 seconds of stereo audio. Score alignment at 1, 7 and 12 seconds had zero measured shift in both, with a minimum normalized correlation above 0.998. The onset search favoured 160 and 134.83 bpm respectively, with modest correlations of 0.332 and 0.195, versus the 120 and 100 requests. I treated attack locations as timing hints. The evidence does not establish exact tempo, music originality or commercial clearance.
 
 Regenerate the timing treatment with the private cadence experiment and run `scripts.phase299.group` on its verified pace file. The finished variant has its own Motion directory and carries both the direct and the timing source hashes. Run `python -m scripts.phase299.cuts ROOT mare verre` in a fresh output set. The converter rejects altered parent hashes or changed interpolated intervals. The projects are review decisions, not authenticated customer asset transfers.
+
+## Full-length enhanced 4K masters
+
+The [film checks](evidence/phase299/films.json) cover six HD edits, including rejected first assemblies, and three enhanced versions. The UHD sources are the finished HD edits, including titles and transitions. They are explicitly labelled as enhanced. The small learned filter bank uses aligned temporal neighbours, with no neighbour borrowed across a cut or a dissolve boundary. The training and holdout comparison above limits what this treatment can claim about restoration.
+
+| Film | Pictures at 24 fps | CPU elapsed seconds | Maximum mean luma difference |
+|---|---:|---:|---:|
+| Casa Lume | 720 | 731.311 | 3.3845 |
+| Maré | 360 | 378.282 | 2.1870 |
+| Verre | 360 | 366.086 | 1.5504 |
+
+Each 3840 × 2160 master was decoded alongside the HD parent. Every timestamp matched. The luma difference is measured after reducing both to 480 × 270. This checks alignment and gross changes only. The stereo AAC data, packet times and durations matched the HD source for all three films. The final signal metadata identifies the measured limited-range conversion on these authored edits. Hashes of the decoded YUV planes before and after the metadata repair matched on all nine exports. Generated camera originals remain untouched.
+
+For a fresh experiment use `python -m scripts.phase299.film_uhd ROOT casa-r2 --ffmpeg PATH` after the private reconstruction and editorial steps. Run `python -m scripts.phase299.colour_master ROOT PATH casa-r2` and repeat with `--uhd`. The latter tool only handles our verified private compositor outputs. Applying these tags to arbitrary imports could introduce a colour error.

@@ -1,0 +1,356 @@
+{
+  "automatic-r2": {
+    "frames": 720,
+    "fps": 24,
+    "width": 1920,
+    "height": 1080,
+    "duration_seconds": 30.0,
+    "bytes": 43352725,
+    "sha256": "0d7b435d3ca8b88ac72b4cd796dc5c93f1a39d2ced8e57a7f5bdb216aad4e30c",
+    "pre_tag_sha256": "5d1d22e2240b11104dab784f3227a5e40b870fd670f861578d609793ed959a64",
+    "colour": {
+      "matrix": "SMPTE 170M",
+      "range": "limited",
+      "trc": "BT.709",
+      "primaries": "BT.709",
+      "decoded_planes_sha256": "8ddc0f37833b200db8e906be5df23ef2c4e0dd6771f4feaa3ecfcaa27e83f397",
+      "aac": {
+        "packets": 1408,
+        "sha256": "a506bf644cf49951c01e921106df4eb06d143212308689516f556b8a8ad1d659"
+      }
+    },
+    "sync": {
+      "trim_ms": 0,
+      "file": "automatic-r2.mp4",
+      "sha256": "0d7b435d3ca8b88ac72b4cd796dc5c93f1a39d2ced8e57a7f5bdb216aad4e30c",
+      "checks": [
+        {
+          "second": 2.958333333333333,
+          "offset_ms": 0.0,
+          "correlation": 0.9893
+        },
+        {
+          "second": 15.958333333333334,
+          "offset_ms": 0.0,
+          "correlation": 0.9994
+        },
+        {
+          "second": 26.958333333333332,
+          "offset_ms": 0.0,
+          "correlation": 0.9951
+        }
+      ],
+      "unmeasurable_quiet_stem_seconds": []
+    }
+  },
+  "automatic": {
+    "frames": 720,
+    "fps": 24,
+    "width": 1920,
+    "height": 1080,
+    "duration_seconds": 30.0,
+    "bytes": 47358188,
+    "sha256": "b8a78ee2fef693b7e05990744106c3028fa16604594ff4c2dd18ae8113836df0",
+    "pre_tag_sha256": "64786c6ee83d0b6449843ccfb1b7d4300b0ceda4925f6c7fa83df0d90370b181",
+    "colour": {
+      "matrix": "SMPTE 170M",
+      "range": "limited",
+      "trc": "BT.709",
+      "primaries": "BT.709",
+      "decoded_planes_sha256": "8a7fe12b35c8e8c53034a1a78da70cbe99e0d4e6c46f103219c34f370abdff05",
+      "aac": {
+        "packets": 1408,
+        "sha256": "a506bf644cf49951c01e921106df4eb06d143212308689516f556b8a8ad1d659"
+      }
+    },
+    "sync": {
+      "trim_ms": 0,
+      "file": "automatic.mp4",
+      "sha256": "b8a78ee2fef693b7e05990744106c3028fa16604594ff4c2dd18ae8113836df0",
+      "checks": [
+        {
+          "second": 2.958333333333333,
+          "offset_ms": 0.0,
+          "correlation": 0.9893
+        },
+        {
+          "second": 15.958333333333334,
+          "offset_ms": 0.0,
+          "correlation": 0.9994
+        },
+        {
+          "second": 26.958333333333332,
+          "offset_ms": 0.0,
+          "correlation": 0.9951
+        }
+      ],
+      "unmeasurable_quiet_stem_seconds": []
+    }
+  },
+  "casa-r2-4k": {
+    "frames": 720,
+    "fps": 24,
+    "width": 3840,
+    "height": 2160,
+    "duration_seconds": 30.0,
+    "bytes": 106355700,
+    "sha256": "26d0dcb69cabdb3dd5545a9db960da3532c1e957811c63a95428526d6e40c4a3",
+    "pre_tag_sha256": "a2eb024327072d276c9297ae2e58d6e339cf71149b830d8c8daeb7d90d36dd92",
+    "colour": {
+      "matrix": "SMPTE 170M",
+      "range": "limited",
+      "trc": "BT.709",
+      "primaries": "BT.709",
+      "decoded_planes_sha256": "2de2f2d1afb05b8c25c78f36f0db2e383ed1dc3f24c640bb3b242511d5afd53d",
+      "aac": {
+        "packets": 1408,
+        "sha256": "13976b2936a7981f29f1f47d9c4b9804ba428c18e967d44543d8652ee3494404"
+      }
+    },
+    "model": "75ccb509fb5474d0f7d9990cddf4fb863f2ff711c770d8dc4fb903517e64c544",
+    "treatment": "Local 2x temporal reconstruction from edited HD",
+    "verification": {
+      "decoded": 720,
+      "max_downsample_mae": 3.3845,
+      "median_downsample_mae": 1.2159,
+      "last_mae": 0.3147
+    },
+    "wall_s": 731.311
+  },
+  "casa-r2": {
+    "frames": 720,
+    "fps": 24,
+    "width": 1920,
+    "height": 1080,
+    "duration_seconds": 30.0,
+    "bytes": 46370233,
+    "sha256": "b818e43204c152b6dab640d2243f491236750522428e9c9fd2d26a1824760be3",
+    "pre_tag_sha256": "744ccf3db0612954e2512f6207e75861f1bcaf7671e0a04baba8f8efb1cd4e2f",
+    "colour": {
+      "matrix": "SMPTE 170M",
+      "range": "limited",
+      "trc": "BT.709",
+      "primaries": "BT.709",
+      "decoded_planes_sha256": "097d6c6b41aa896f960d3b1f151f2a6618f91d2dad917a6599d20d924a61d038",
+      "aac": {
+        "packets": 1408,
+        "sha256": "13976b2936a7981f29f1f47d9c4b9804ba428c18e967d44543d8652ee3494404"
+      }
+    },
+    "sync": {
+      "trim_ms": 0,
+      "file": "casa-r2.mp4",
+      "sha256": "b818e43204c152b6dab640d2243f491236750522428e9c9fd2d26a1824760be3",
+      "checks": [
+        {
+          "second": 4.5,
+          "offset_ms": 0.0,
+          "correlation": 0.858
+        },
+        {
+          "second": 16.5,
+          "offset_ms": 0.0,
+          "correlation": 0.9994
+        },
+        {
+          "second": 26.5,
+          "offset_ms": 0.0,
+          "correlation": 0.9961
+        }
+      ],
+      "unmeasurable_quiet_stem_seconds": []
+    }
+  },
+  "casa": {
+    "frames": 720,
+    "fps": 24,
+    "width": 1920,
+    "height": 1080,
+    "duration_seconds": 30.0,
+    "bytes": 48616287,
+    "sha256": "01e3517471794933de95a0fec0d60f038a739a4266f54e66f7dcd3f92f168b00",
+    "pre_tag_sha256": "c051d41ed2a8e6fefb9c21df1961cabe372654d580f0fecdc1682810e6d9950c",
+    "colour": {
+      "matrix": "SMPTE 170M",
+      "range": "limited",
+      "trc": "BT.709",
+      "primaries": "BT.709",
+      "decoded_planes_sha256": "f7ad768ee5d89eb66d01de51ce26cc66db5d6d7a3ab9e7217d0f405a697d1529",
+      "aac": {
+        "packets": 1408,
+        "sha256": "13976b2936a7981f29f1f47d9c4b9804ba428c18e967d44543d8652ee3494404"
+      }
+    },
+    "sync": {
+      "trim_ms": 0,
+      "file": "casa.mp4",
+      "sha256": "01e3517471794933de95a0fec0d60f038a739a4266f54e66f7dcd3f92f168b00",
+      "checks": [
+        {
+          "second": 4.5,
+          "offset_ms": 0.0,
+          "correlation": 0.858
+        },
+        {
+          "second": 16.5,
+          "offset_ms": 0.0,
+          "correlation": 0.9994
+        },
+        {
+          "second": 26.5,
+          "offset_ms": 0.0,
+          "correlation": 0.9961
+        }
+      ],
+      "unmeasurable_quiet_stem_seconds": []
+    }
+  },
+  "mare-4k": {
+    "frames": 360,
+    "fps": 24,
+    "width": 3840,
+    "height": 2160,
+    "duration_seconds": 15.0,
+    "bytes": 53997028,
+    "sha256": "938319c9d5ca022aebdea6846f9079904bf840454414f293dc6de3689c93abe2",
+    "pre_tag_sha256": "de170a8a6cc874b00f8e0b0500b7f046604a0978e8b0c04b22d8e9730f6a2533",
+    "colour": {
+      "matrix": "SMPTE 170M",
+      "range": "limited",
+      "trc": "BT.709",
+      "primaries": "BT.709",
+      "decoded_planes_sha256": "1b241f7ab44852f687aa5cacf1f1bb0afe9913fa18a2b1883ac5005be1c72c0d",
+      "aac": {
+        "packets": 705,
+        "sha256": "86946842ecd0943460d3fb875667a0f3969260e6b29e37f93736d06b263e3f23"
+      }
+    },
+    "model": "75ccb509fb5474d0f7d9990cddf4fb863f2ff711c770d8dc4fb903517e64c544",
+    "treatment": "Local 2x temporal reconstruction from edited HD",
+    "verification": {
+      "decoded": 360,
+      "max_downsample_mae": 2.187,
+      "median_downsample_mae": 1.1717,
+      "last_mae": 2.187
+    },
+    "wall_s": 378.282
+  },
+  "mare": {
+    "frames": 360,
+    "fps": 24,
+    "width": 1920,
+    "height": 1080,
+    "duration_seconds": 15.0,
+    "bytes": 22088877,
+    "sha256": "db7f20b5928c60a4b90aa4f057b2ce81ed5f18d65ed701454b495f1859960098",
+    "pre_tag_sha256": "25b6365369576e830b34fe3864e97282da228e95682887c966c691b52418d4de",
+    "colour": {
+      "matrix": "SMPTE 170M",
+      "range": "limited",
+      "trc": "BT.709",
+      "primaries": "BT.709",
+      "decoded_planes_sha256": "174b6cf272bbbf4eaf2be3f4b913531b5795f05afc85e533babda52e173876d3",
+      "aac": {
+        "packets": 705,
+        "sha256": "86946842ecd0943460d3fb875667a0f3969260e6b29e37f93736d06b263e3f23"
+      }
+    },
+    "sync": {
+      "trim_ms": 0,
+      "file": "mare.mp4",
+      "sha256": "db7f20b5928c60a4b90aa4f057b2ce81ed5f18d65ed701454b495f1859960098",
+      "checks": [
+        {
+          "second": 1.0,
+          "offset_ms": 0.0,
+          "correlation": 0.9995
+        },
+        {
+          "second": 7.0,
+          "offset_ms": 0.0,
+          "correlation": 0.9992
+        },
+        {
+          "second": 12.0,
+          "offset_ms": 0.0,
+          "correlation": 0.9994
+        }
+      ],
+      "unmeasurable_quiet_stem_seconds": []
+    }
+  },
+  "verre-4k": {
+    "frames": 360,
+    "fps": 24,
+    "width": 3840,
+    "height": 2160,
+    "duration_seconds": 15.0,
+    "bytes": 34990890,
+    "sha256": "b189cc477ed37a2174c4d74f3f06628987f86d94b6e5268494e30861857e7a4c",
+    "pre_tag_sha256": "8646b9f8f6d392b3376a4c4f6eca197f9e793a0c98ae7c2f2b48c1dfac406456",
+    "colour": {
+      "matrix": "SMPTE 170M",
+      "range": "limited",
+      "trc": "BT.709",
+      "primaries": "BT.709",
+      "decoded_planes_sha256": "4f91476fed8c1e3c1971e13287bcdb47de25e9eed7e852caeff4997536f9e9cc",
+      "aac": {
+        "packets": 705,
+        "sha256": "6a96f76be3f0f3b4f1981f42e86414c8e8a1bfd04969e04b083ca933d43ea50f"
+      }
+    },
+    "model": "75ccb509fb5474d0f7d9990cddf4fb863f2ff711c770d8dc4fb903517e64c544",
+    "treatment": "Local 2x temporal reconstruction from edited HD",
+    "verification": {
+      "decoded": 360,
+      "max_downsample_mae": 1.5504,
+      "median_downsample_mae": 1.2193,
+      "last_mae": 1.3294
+    },
+    "wall_s": 366.086
+  },
+  "verre": {
+    "frames": 360,
+    "fps": 24,
+    "width": 1920,
+    "height": 1080,
+    "duration_seconds": 15.0,
+    "bytes": 13388345,
+    "sha256": "d1d8d72a63ff68d34f9461699abc57b0cf900b10c31d006505f534c0ce7c9516",
+    "pre_tag_sha256": "38414e34640e8ed242dd54215a2099dcf4140ad310724cc41fb6e67c61b6ea21",
+    "colour": {
+      "matrix": "SMPTE 170M",
+      "range": "limited",
+      "trc": "BT.709",
+      "primaries": "BT.709",
+      "decoded_planes_sha256": "d885a662f5d43032ae8d019c2d6dcbbb53396eac51dfaef4d63f4dfbbd0a5956",
+      "aac": {
+        "packets": 705,
+        "sha256": "6a96f76be3f0f3b4f1981f42e86414c8e8a1bfd04969e04b083ca933d43ea50f"
+      }
+    },
+    "sync": {
+      "trim_ms": 0,
+      "file": "verre.mp4",
+      "sha256": "d1d8d72a63ff68d34f9461699abc57b0cf900b10c31d006505f534c0ce7c9516",
+      "checks": [
+        {
+          "second": 1.0,
+          "offset_ms": 0.0,
+          "correlation": 0.9997
+        },
+        {
+          "second": 7.0,
+          "offset_ms": 0.0,
+          "correlation": 0.9999
+        },
+        {
+          "second": 12.0,
+          "offset_ms": 0.0,
+          "correlation": 0.9989
+        }
+      ],
+      "unmeasurable_quiet_stem_seconds": []
+    }
+  }
+}
