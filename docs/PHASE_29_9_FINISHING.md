@@ -50,3 +50,20 @@ The new interpolation experiment uses bidirectional optical flow on a half-width
 The mask reduced moving-pixel error relative to unmasked RIFE on all six, with an especially small difference on the villa. It beat linear blending on five of six. Prism still lost to a simple blend. Whole-frame luma error also increased against RIFE on the atrium and prism. This is a private experiment. No customer preset or speed control has changed its interpolation policy.
 
 The three 3840 × 2160 patch reconstructions use the frozen filters on the five-second HD walk, facade and perfume. Each has 120 pictures and carries the input and filter hashes. The 300-picture 4K 60 fps walk is a separate Detail 1 and RIFE pipeline. All four are enlargements. The 540p challenge measures recovery against a real HD target. There is no independent UHD ground truth for these four files.
+
+## Motion at a continuation
+
+The first walking child uses nine pictures of the preceding shot. The separate deceleration request gets seventeen. The perfume child uses nine. The generated histories differ a little from their sources and are entirely excluded from the delivered cut. The raw ten-second comparison retains the final parent picture and all 120 new ones. The first jump was largest in the longer-context walking branch. The two instructions differ, so this does not isolate a causal effect of context length.
+
+The first repair reconstructed just two pictures after the cut. In all six trials this deferred a visible jump. The second estimated motion over nine intervals, reassigned presentation positions along a monotone curve, then interpolated adjacent pairs. The third kept this timing and limited inferred corrections to local motion, blending in the original YUV domain elsewhere. All endpoints, output clocks and lengths were checked.
+
+| Peak change relative to local movement | Direct | Two replacements | Balanced timing | Local motion |
+|---|---:|---:|---:|---:|
+| 4090 walk | 1.925 | 2.464 | 1.511 | 1.617 |
+| 5080 walk | 2.107 | 2.660 | 1.505 | 1.671 |
+| 4090 slow down | 3.134 | 3.708 | 2.002 | 1.902 |
+| 5080 slow down | 2.968 | 3.519 | 2.108 | 2.081 |
+| 4090 bottle | 2.318 | 3.032 | 3.270 | 1.879 |
+| 5080 bottle | 2.474 | 2.906 | 3.279 | 1.792 |
+
+The [full-window check](evidence/phase299/junctions.json) uses the same direct local median as denominator for all four columns. Its ten intervals include the return to untouched motion. The initial four-interval estimate in the early media sidecars is superseded. The local variant reduced the original peak in six of six cases, though the second method better preserved the pace of steady walking. All six full-length split views for the local method played in desktop Chrome with zero dropped presentations reported and 17 ms 95th-percentile presentation difference. Watch for edge doubling, the apparent distance to the walkers and the lack of actual product motion. This evidence is advisory. Reconstructing a join cannot make a model obey a camera instruction. All derived comparisons remain private and are marked as interpolated.
