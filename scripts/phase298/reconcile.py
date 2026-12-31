@@ -9,20 +9,19 @@ from scripts.phase297.measure import rate
 from scripts.phase298.trials import Bridge, PREFIX
 
 
-def account(root, before):
-    snapshot = audit(json.loads(before.read_bytes()), root, prefix=PREFIX, diagnose_inspection=True)
+def account(root, before, *, prefix=PREFIX, opening=Decimal("0.431848863525639619388888889"), recovered=None):
+    snapshot = audit(json.loads(before.read_bytes()), root, prefix=prefix, diagnose_inspection=True, recovered=recovered)
     bridge = Bridge()
     try:
         code, result = bridge.request("GET", "/api/v1/usage")
         assert code == 200
     finally:
         bridge.close()
-    ledger = [i for i in result["intervals"] if i["name"].startswith(PREFIX)]
+    ledger = [i for i in result["intervals"] if i["name"].startswith(prefix)]
     files = sorted(root.glob("rig*/trial.json"))
     records = {f.parent.name:json.loads(f.read_bytes()) for f in files}
     assert sorted((r["started_at"], r["stopped_at"], r["gpu_count"], r["billable_seconds"]) for r in ledger) == sorted(
         (i["started_at"], i["stopped_at"], i["count"], i["seconds"]) for r in records.values() for i in r["intervals"])
-    opening = Decimal("0.431848863525639619388888889")
     total = Decimal(0)
     attempts = {}
     for key, r in records.items():

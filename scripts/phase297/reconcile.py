@@ -11,7 +11,20 @@ from scripts.phase29.qualify import ControlBridge, KEY, CONTROL, TARGETS, reason
 from scripts.phase297.trials import PREFIX
 
 
-def audit(before, trials, *, prefix=PREFIX, diagnose_inspection=False):
+def verified_recoveries(start, finish, claimed, mining, recovered):
+    """Only exempt a separately witnessed transition from inspection to mining."""
+    for uid, miner in recovered.items():
+        if (uid not in mining or uid in claimed or not miner or start[uid]["miner"]
+                or start[uid]["thermal"]!="inspection" or start[uid]["claimed"]
+                or start[uid]["orphan"] or start[uid]["eligible"]
+                or finish[uid]["host"]!=start[uid]["host"] or finish[uid]["miner"]!=miner
+                or finish[uid]["thermal"]=="inspection" or finish[uid]["claimed"]
+                or finish[uid]["orphan"] or float(finish[uid]["hashrate"] or 0)<=0):
+            raise ValueError("Recovery does not match the independent witness")
+    return set(recovered)
+
+
+def audit(before, trials, *, prefix=PREFIX, diagnose_inspection=False, recovered=None):
     after = snapshot()
     bridge = ControlBridge(KEY, CONTROL)
     try:
@@ -61,8 +74,10 @@ def audit(before, trials, *, prefix=PREFIX, diagnose_inspection=False):
                and not r["name"].startswith(prefix)}
     independent={alias(g["gpu_uuid"]) for i in view["instances"] if i["id"] in completed
                  and i["status"]=="TERMINATED" for g in i["gpus"]}
-    untouched=mining-claimed-independent
-    changed={k for k in mining-claimed if finish[k]["miner"]!=start[k]["miner"]}
+    restored=verified_recoveries(start,finish,claimed,mining,recovered or {})
+    assert not restored & independent
+    untouched=mining-claimed-independent-restored
+    changed={k for k in mining-claimed-restored if finish[k]["miner"]!=start[k]["miner"]}
     assert changed<=independent and all(finish[k]["miner"]==start[k]["miner"] for k in untouched)
     counts = {}
     for host in TARGETS:
@@ -73,7 +88,7 @@ def audit(before, trials, *, prefix=PREFIX, diagnose_inspection=False):
     return dict(before=before, after=after, fleet=counts, attempts=len(ended), closed_intervals=len(ledger), open_test_intervals=0,
                 all_mining=len(mining)==20, independent_inspection_holds=safety,
                 active_test_instances=0, unique_miners=len(mining), untouched_devices=len(untouched),
-                external_turnover_devices=len(changed),
+                external_turnover_devices=len(changed), witnessed_recoveries=sorted(restored),
                 untouched_miner_changes=0, test_claims=0, other_active_claims=len(occupied), orphans=0,
                 positive_hashrates=sum(float(finish[k]["hashrate"] or 0)>0 for k in mining),
                 adaptive_limit_differences=sum(start[k]["limit"]!=finish[k]["limit"] for k in finish))

@@ -115,7 +115,7 @@ def trace(host, uid, seconds):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode",choices=("incident","fans","fleet"))
+    parser.add_argument("mode",choices=("incident","fans","fleet","recovery"))
     parser.add_argument("--seconds",type=int,default=120)
     args=parser.parse_args()
     if not 0<=args.seconds<=14400:
@@ -136,6 +136,9 @@ def main():
     uid,= [key for key in host.snapshot() if alias(key)==ALIAS]
     if args.mode=="incident":
         print(json.dumps(evidence(host,uid),indent=2))
+    elif args.mode=="recovery":
+        print(json.dumps(readings(journal("coresome-miner@"+uid+".service",
+                                          "2026-12-31 14:01:02 UTC","now"))))
     else:
         trace(host,uid,args.seconds)
 

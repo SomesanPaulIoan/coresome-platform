@@ -110,3 +110,22 @@ class MiningClock(unittest.TestCase):
             for device in ("81:00.0","", "GPU-"+"a"*32):
                 with self.assertRaises(ValueError):
                     identify(device,"rig3")
+
+
+class Witness(unittest.TestCase):
+    def test_only_exact_verified_recovery_can_explain_new_miner(self):
+        from scripts.phase297.reconcile import verified_recoveries
+        start = dict(host="test", miner=None, thermal="inspection", orphan=False, eligible=False, claimed=False)
+        finish = dict(start, miner="new", thermal="healthy", hashrate=1, eligible=True)
+        def verify(a=start, b=finish, claimed=frozenset()):
+            return verified_recoveries({"gpu":a},{"gpu":b},claimed,{"gpu"},{"gpu":"new"})
+        self.assertEqual(verify(), {"gpu"})
+        for key, value in (("miner","old"),("thermal","healthy"),("orphan",True),("claimed",True),("eligible",True)):
+            with self.assertRaises(ValueError):
+                verify(a={**start,key:value})
+        for key, value in (("host","other"),("miner","another"),("thermal","inspection"),("hashrate",0),
+                           ("orphan",True),("claimed",True)):
+            with self.assertRaises(ValueError):
+                verify(b={**finish,key:value})
+        with self.assertRaises(ValueError):
+            verify(claimed={"gpu"})
