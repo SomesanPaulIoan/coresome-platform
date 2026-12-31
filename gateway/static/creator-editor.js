@@ -71,6 +71,7 @@
       const el = node(type === "textarea" ? "textarea" : "input");
       if (type !== "textarea") el.type = type;
       el.value = value;
+      el.setAttribute("aria-label", title);
       parent.append(label(title, el));
       return el;
     }
@@ -78,6 +79,7 @@
       const el = node("select");
       el.append(...values.map(([k,v]) => option(k, v)));
       if (value != null) el.value = value;
+      el.setAttribute("aria-label", title);
       parent.append(label(title, el));
       return el;
     }
@@ -377,9 +379,62 @@
     const prompt = field(generator,"Prompt","textarea");
     prompt.maxLength = 1750;
     const motion = choices(generator,"Camera motion",["Continue existing motion","Move forward","Move backward","Move left","Move right",
-      "Ascend","Descend","Slowly turn","Static camera","New cinematic angle","Follow the action"].map(v=>[v,v]));
-    const camera = choices(generator,"Camera direction",["Forward glide","Backward glide","Lateral movement","Orbit","Reveal",
-      "Slow push-in","Pullback","Static shot","Custom instructions in prompt"].map(v=>[v,v]));
+      "Ascend","Descend","Slowly turn","Static camera","New cinematic angle","Follow the action",
+      "Continue walking in the same direction","Gradually slow down","Continue the existing camera rotation",
+      "Follow the subject","Move the camera farther away","Let the subjects naturally exit the frame",
+      "Continue the previous scene into a new environment","Use only my instructions"].map(v=>[v,v]));
+    const directions=[
+      ["Dolly in","↗","move closer to the subject on a straight dolly, with natural parallax"],
+      ["Dolly out","↙","pull back on a straight dolly, widening the view around the subject"],
+      ["Track","⇆","track alongside the subject, matching their pace and maintaining the composition"],
+      ["Pan left","←","pan left from a fixed position, keeping the horizon level"],
+      ["Pan right","→","pan right from a fixed position, keeping the horizon level"],
+      ["Orbit","↻","arc clockwise around the subject, holding the subject in the center while the background shifts"],
+      ["Tilt up","↑","tilt up from a fixed position, revealing the view overhead"],
+      ["Tilt down","↓","tilt down from a fixed position, revealing the ground"],
+      ["Crane","⤴","rise in a smooth crane movement, revealing the scene behind the subject"],
+      ["Forward","⇡","glide straight forward through the scene at eye level"],
+      ["Backward","⇣","track backward in front of the approaching subject, keeping a stable distance"],
+      ["Aerial","◩","fly forward high above the landscape, with a level horizon and a gentle downward view"],
+      ["Tripod","⊙","hold a locked tripod shot, framing fixed while the scene moves naturally"],
+      ["Handheld","≈","follow the subject with subtle handheld sway and a steady horizon"],
+      ["Custom","✎",""]
+    ];
+    const camera=make("details",generator,"cut-camera");
+    const cameraHeader=make("summary",camera,"","Camera direction");
+    const moves=make("div",camera,"cut-moves");
+    moves.setAttribute("role","group");
+    moves.setAttribute("aria-label","Camera prompt");
+    const pace=choices(camera,"Movement",[
+      ["slow","Slow and smooth"],["steady","Steady"],["brisk","Brisk"],
+      ["accelerate","Gradually speed up"],["decelerate","Gradually slow down"]
+    ]);
+    const wording=make("small",camera,"cut-direction");
+    wording.setAttribute("aria-live","polite");
+    let direction=directions.length-1;
+    const movement=()=>{
+      const clause=directions[direction][2];
+      if(!clause)return "";
+      if(directions[direction][0]==="Tripod")return "Camera: "+clause+". ";
+      return "Camera: "+clause+", "+({slow:"moving slowly and smoothly",steady:"at a constant speed",
+        brisk:"at a brisk pace",accelerate:"starting slowly and gradually accelerating",
+        decelerate:"gradually slowing to a gentle stop"})[pace.value]+". ";
+    };
+    function updateDirection() {
+      const current=directions[direction][0];
+      cameraHeader.textContent=current==="Custom"?"Camera direction":"Camera · "+current;
+      for(const [i,b] of [...moves.children].entries())b.setAttribute("aria-pressed",String(i===direction));
+      pace.parentElement.hidden=["Tripod","Custom"].includes(current);
+      wording.textContent=movement()||"Describe camera movement in your prompt.";
+    }
+    directions.forEach(([title,symbol],i)=>{
+      const b=command(moves,"",()=>{direction=i;formRevision++;updateDirection();});
+      make("span",b,"",symbol).setAttribute("aria-hidden","true");
+      make("span",b,"",title);
+    });
+    pace.onchange=updateDirection;
+    updateDirection();
+    make("small",camera,"","Included in the prompt. The generated movement may vary.");
     const duration = choices(generator,"Native duration",[]);
     const aspect = choices(generator,"Aspect & native resolution",[]);
     const adaptation = make("section",generator,"cut-adapt");
@@ -437,7 +492,7 @@
     function lengths(preferred) {
       const preset = currentProfile();
       const row = model?.native_sizes.find(r=>r.size.join() === preset?.native.join());
-      duration.replaceChildren(...(row?.frames||[]).map(n=>option(n, (n/model.fps).toFixed(2) + " s · " + n + " frames")));
+      duration.replaceChildren(...(row?.frames||[]).map(n=>option(n, (n/model.fps).toFixed(2) + " s")));
       if (row?.frames.includes(preferred)) duration.value = preferred;
     }
     function chooseModel(preferType, preset, frames, preferredId=selector.value) {
@@ -522,7 +577,8 @@
       resetFrame.hidden=!picked;
       for(const control of fromTimeline.children)if(control!==resetFrame)control.hidden=!monitorClip()?.asset;
       motion.parentElement.hidden=!connected;
-      camera.parentElement.hidden=type.value!=="motion";
+      camera.hidden=connected;
+      if(type.value==="motion")camera.open=true;
       placement.parentElement.hidden=connected;
       consent.checked=false;
       if(frame||connected&&!replacement)showFrame(frame);
@@ -594,7 +650,11 @@
       const settings={renderer:model.id,prompt:prompt.value.trim(),aspect:aspect.value,length:Number(duration.value),
         negative_prompt:negative.value,place:connected?"insert":placement.value,framing:"contain",
         after:connected?continuation.clip?.id||null:active()?.track==="video"?selected:null};
-      if(type.value==="motion")settings.prompt="Single unbroken shot. "+(camera.selectedIndex<8?camera.value+". ":"")+settings.prompt;
+      if(!connected){
+        const note=movement();
+        if(note)settings.title=settings.prompt.slice(0,70);
+        settings.prompt=(type.value==="motion"?"Single unbroken shot. ":"")+note+settings.prompt;
+      }
       if(connected||type.value==="image"){
         settings.conditioning_required=true;
         if(!qualified(model,type.value))throw new Error("Select an image-conditioned model first.");
@@ -613,8 +673,12 @@
         }
         if(connected){
           settings.title=settings.prompt.slice(0,70);
-          settings.prompt=(motion.selectedIndex?motion.value:"Continue at the same speed and heading")+
-            ". Preserve scene geometry, horizon, lighting and color. "+settings.prompt;
+          const move=motion.value;
+          const keep=move.includes("new environment")?"Preserve the subject, clothing and movement through the transition.":
+            "Preserve identity, clothing, scene geometry, horizon, lighting and color.";
+          // An explicit change in pace or direction must not compete with an implicit speed lock.
+          const prefix=motion.selectedIndex&&move!=="Use only my instructions"?move+". ":"";
+          settings.prompt=prefix+(move==="Use only my instructions"?"":keep+" ")+settings.prompt;
         }
       }
       if(Number(variants.value)>1){
@@ -954,6 +1018,19 @@
       undoBtn.disabled = !undo.length;
       redoBtn.disabled = !redo.length;
       make("strong",selection,"",c ? tracks[c.track] + " · Inspector" : "Inspector");
+      if(c&&job){
+        const info=make("div",selection,"cut-current");
+        if(job.output.start_frame_url){
+          const img=make("img",info);img.alt="";img.src=media(job.output.start_frame_url);
+        }
+        const name=make("div",info,"",job.settings.title||"Selected video");
+        make("small",name,"",dims(visibleSize(job))+" · "+job.output.fps+" fps");
+        if(job.output.review?.length){
+          const warning=make("details",selection,"cut-review");
+          make("summary",warning,"","Review this shot");
+          for(const note of job.output.review)make("small",warning,"",note);
+        }
+      }
       if (!c) {
         make("small",selection,"","Select a clip to trim it or adjust its position, volume and transitions.");
         make("small",selection,"","Space plays or pauses. Use ← and → to move one frame. S splits at the playhead.");
@@ -1133,7 +1210,10 @@
         const mark=make("span",ruler,"",clock(n).slice(0,5));mark.style.left=(100+n*zoom)+"px";
       }
       lanes.replaceChildren();
-      const keys=Object.keys(tracks).filter(k=>["video","overlay","title","music","voice"].includes(k)||doc().clips.some(c=>c.track===k));
+      // Keep linked sound and populated layers within reach above empty drop targets.
+      const used=new Set(["video",...doc().clips.map(c=>c.track)]);
+      const keys=Object.keys(tracks).filter(k=>used.has(k)||["overlay","title","music","voice"].includes(k))
+        .sort((a,b)=>Number(used.has(b))-Number(used.has(a)));
       for(const k of keys) {
         const lane=make("div",lanes,"cut-lane");
         lane.dataset.track=k;
@@ -1170,9 +1250,15 @@
           box.title=title+" · "+clock(clip.at/fps())+" · "+clip.duration+" frames";
           if(job?.output.start_frame_url) {
             const thumbnail=make("img",box,"");thumbnail.src=media(job.output.start_frame_url);thumbnail.alt="";
+            thumbnail.loading="lazy";
           }
           if(sound(k)) drawWave(clip,box);
           make("span",box,"",title+" · "+(clip.duration/fps()).toFixed(2)+"s"+(clip.speed!=null&&clip.speed!==1?" · "+(clip.speed?clip.speed+"×":"Still"):""));
+          if(job?.output.last_frame_url&&px(clip.duration)>200&&clip.speed!==0&&
+              sourceOut(clip,job.output,fps())>=job.output.frames-1e-7){
+            const tail=make("img",box,"cut-end-thumb");
+            tail.src=media(job.output.last_frame_url);tail.alt="";tail.loading="lazy";
+          }
           if(clip.dissolve) make("i",box,"cut-overlap").style.width=px(clip.dissolve)+"px";
           box.onpointerdown=e=>{
             if(e.button!==0) return;
@@ -1264,6 +1350,7 @@
       players.delete(id);
       const frame=presented.get(p);
       if(frame)p.cancelVideoFrameCallback(frame.callback);
+      clearTimeout(p.seekGuard);
       p.onloadedmetadata=p.onloadeddata=p.oncanplay=p.onseeked=p.onload=p.onerror=null;
       p.pause?.();
       p.removeAttribute("src");
@@ -1315,7 +1402,8 @@
       if(p||!url)return p;
       p=node(job?"video":sound(c.track)?"audio":"img");
       p.dataset.url=url;p.muted=!!job;p.playsInline=true;p.preload="auto";
-      p.onloadedmetadata=p.onloadeddata=p.oncanplay=p.onseeked=p.onload=refreshStill;
+      p.onloadedmetadata=p.onloadeddata=p.oncanplay=p.onload=refreshStill;
+      p.onseeked=()=>{clearTimeout(p.seekGuard);p.seekRetried=false;refreshStill();};
       p.onerror=()=>{p.dataset.failed="true";refreshStill();};
       players.set(c.id,p);
       p.src=url;
@@ -1348,7 +1436,7 @@
       // packet. Let the linked stem finish while the picture lands on its out point.
       if(sound(c.track)&&!upcoming&&playing&&!c.loop&&p.readyState>=2&&
          p.duration-p.currentTime<=.1&&Math.abs(p.currentTime-timeOf(c,frame,fps(),fps()))<.1)return true;
-      if(p.readyState<1||p.seeking)return runningSound;
+      if(p.readyState<1)return runningSound;
       if(!upcoming&&p.readyState>=2&&atTrim(c,p,frame)) {
         if(!p.paused)p.pause();
         return true;
@@ -1366,14 +1454,27 @@
       // jitter down with the playback rate causes a seek/pause loop at 0.25×.
       const tolerance=exact||upcoming||p.paused||p.playbackRate===0 ? .002 :
         Math.max(.080,(1/fps()+.035)*(c.speed||1));
-      const finalSample=playing&&!upcoming&&c.asset&&frame===end(c)-1&&
-        Math.floor(p.currentTime*rate)===Math.floor(target*rate)&&p.readyState>=2;
+      // An earlier seek can stall in the last packet on WebKit. A new playhead
+      // request supersedes that seek, even if the old decoder still says seeking.
+      if(p.seeking&&Math.abs(p.currentTime-target)<=tolerance)return runningSound;
+      const finalSample=!upcoming&&c.asset&&frame===end(c)-1&&p.readyState>=2&&
+        (Math.round(presented.get(p)?.time*rate)===Math.floor(target*rate)||
+         (playing&&Math.floor(p.currentTime*rate)===Math.floor(target*rate)));
       if(!finalSample&&Math.abs(p.currentTime-target)>tolerance && target<p.duration) {
         const sample=presented.get(p);
         if(sample)sample.time=undefined;
+        clearTimeout(p.seekGuard);
         p.currentTime=target;
+        p.seekGuard=setTimeout(()=>{
+          if(players.get(c.id)!==p||!p.seeking)return;
+          // Re-open this media element once. The timeline and queue stay intact.
+          if(p.seekRetried)p.dataset.failed="true";
+          else {p.seekRetried=true;p.load();}
+          refreshStill();
+        },3000);
         return runningSound;
       }
+      if(p.seeking)return runningSound;
       if(c.asset&&(!p.videoWidth||!p.videoHeight))return false;
       if(p.readyState<2)return false;
       if(!playing||c.speed===0||p.readyState>=3||p.duration-target<=1/rate)return true;
@@ -1652,10 +1753,10 @@
           command(box,"Add audio",()=>addAudio(file.name,effect?"effects":"music"));
           if(effect)command(box,"Add as ambience",()=>addAudio(file.name,"ambience"));
           if(job && (effect?caps.effects:caps.music))command(box,"Regenerate",e=>run(e.currentTarget,async()=>{
-            const {prompt,seconds,intensity}=job.settings;
+            const {prompt,seconds,intensity,bpm}=job.settings;
             if(!seconds)throw new Error("Open Audio and choose a duration for this older take.");
             await save();
-            await post(effect?"projects/effect":"projects/soundtrack",{id:project().id,version:project().version,prompt,seconds,intensity});
+            await post(effect?"projects/effect":"projects/soundtrack",{id:project().id,version:project().version,prompt,seconds,intensity,bpm});
             pane("Queue");await poll();
           }));
         }
@@ -1718,13 +1819,16 @@
       const energy=choices(tools,"Energy",["Gentle","Moderate","High"].map(x=>[x,x]));
       const seconds=choices(tools,"Music duration",caps.music.seconds.map(n=>[n,n+" s"]));
       const match=choices(tools,"When adding to timeline",[["full","Full track"],["project","Trim to project"],["clip","Trim to selected clip"]]);
+      const tempo=field(tools,"Tempo · BPM","number",88);
+      Object.assign(tempo,{min:60,max:160,step:1});
       const musicSeed=field(tools,"Music seed (optional)","number");
       const create=command(tools,"Generate soundtrack",()=>run(create,async()=>{
         if(!idea.value.trim())throw new Error("Describe the music to generate.");
+        if(!tempo.value||!tempo.checkValidity())throw new Error("Choose a tempo between 60 and 160 BPM.");
         const prompt=[idea.value.trim(),mood.value.trim(),genre.value.trim(),energy.value+" energy"].filter(Boolean).join(", ");
         await save();
         await post("projects/soundtrack",{id:project().id,version:project().version,prompt,seconds:Number(seconds.value),
-          seed:musicSeed.value?Number(musicSeed.value):null});
+          bpm:tempo.valueAsNumber,seed:musicSeed.value?Number(musicSeed.value):null});
         pane("Queue");await poll();
       }),"primary");
       seconds.value=caps.music.seconds.includes(30)?"30":seconds.value;

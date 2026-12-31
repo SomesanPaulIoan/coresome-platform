@@ -159,6 +159,26 @@ try {
   await speed.selectOption("0.75");
   await seek(555);await snap("coast");
   await tool("Generate");await snap("studio");
+  await room.getByLabel("Creation",{exact:true}).selectOption("motion");
+  const camera=room.locator(".cut-camera");
+  await button("Orbit",camera).click();
+  await camera.getByLabel("Movement",{exact:true}).selectOption("decelerate");
+  await room.getByLabel("Prompt",{exact:true}).first().fill("An amber perfume bottle on limestone.");
+  await expect(camera).toContainText("arc clockwise");
+  await expect(camera).toContainText("slowing to a gentle stop");
+  await snap("direction");
+  // Exercise the real submission path but stop before any inference in this CPU fixture.
+  let sent;
+  await page.route("**/api/creator/jobs",route=>{
+    if(route.request().method()!=="POST")return route.continue();
+    sent=route.request().postDataJSON();
+    return route.fulfill({status:409,json:{error:"Offline inspection. No job submitted."}});
+  });
+  await button("Generate continuous shot").click();
+  await expect.poll(()=>sent?.prompt).toContain("arc clockwise");
+  assert.match(sent.prompt,/slowing to a gentle stop/);
+  assert.match(sent.prompt,/amber perfume bottle/);
+  receipt.cameraInstruction=sent.prompt;
   assert.deepEqual(errors,[]);
   writeFileSync(join(dir,"browser.json"),JSON.stringify(receipt,null,2)+"\n");
 } catch(e) {

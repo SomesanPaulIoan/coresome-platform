@@ -693,6 +693,24 @@
     .cut-room .cut-speed small {font-size:12px;color:var(--muted)}
     .cut-room .cut-inspector :is(p,strong,small) {overflow-wrap:anywhere}
     @media(pointer:coarse){.cut-actions button,.cut-submit button {min-height:44px}}
+    .cut-room .cut-camera {padding:10px 12px;border:1px solid var(--border);border-radius:10px}
+    .cut-camera summary,.cut-review summary {cursor:pointer;font-size:13px;font-weight:600}
+    .cut-room .cut-camera[open] {display:grid;gap:12px}
+    .cut-room .cut-camera[hidden] {display:none}
+    .cut-room .cut-moves {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-block:8px}
+    .cut-room .cut .cut-moves button {display:grid;justify-items:center;gap:2px;min-height:48px;min-width:0;padding:5px 1px;font-size:11px;font-weight:550;border-radius:8px}
+    .cut-room .cut-moves button span:first-child {font-size:17px;font-family:system-ui;line-height:1.1}
+    .cut-room .cut .cut-moves button[aria-pressed=true] {border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--surface));color:var(--blue)}
+    .cut-room .cut-direction {display:block;margin:8px 0 2px;color:var(--text)}
+    .cut-room .cut-current {display:flex;align-items:center;font-size:13px;gap:10px;overflow:hidden}
+    .cut-room .cut-current img {width:64px;height:42px;border-radius:6px;object-fit:cover}
+    .cut-room .cut-current div {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}
+    .cut-room .cut-current small,.cut-review small {display:block;margin-top:3px;font-size:12px;font-weight:400}
+    .cut-room .cut-review {padding:10px;border-left:3px solid #d5a040;background:var(--soft);border-radius:5px}
+    .cut-room .cut button.cut-clip {justify-content:flex-start;gap:7px;border-radius:6px}
+    .cut-room .cut button.cut-clip img {border-radius:3px;flex-shrink:0}
+    .cut-room .cut .cut-end-thumb {margin-left:auto}
+    .cut-room .cut .cut-time {font-variant-numeric:tabular-nums;font-weight:550;letter-spacing:-.02em}
     /* Video Studio shares Image Studio's rail, subdued workspace and contextual inspector. */
     :root:not([data-theme=light]) .cut-room {--bg:#101216;--surface:#191c21;--soft:#23272e;--border:#343a44;--text:#f4f6fb;--muted:#b0b8c6;--blue:#92bbff}
     :root[data-theme=light] .cut-room {--bg:#e9edf4;--surface:#fff;--soft:#f4f6fa;--border:#d3d9e3;--text:#162032;--muted:#4e5e75;--blue:#004fc9}

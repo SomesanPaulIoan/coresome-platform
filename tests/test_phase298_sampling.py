@@ -8,7 +8,8 @@ from scripts.phase298.trials import budget
 class Sampling(unittest.TestCase):
     def test_tempo(self):
         params = dict(prompt="instrumental", seed=5, seconds=30)
-        self.assertEqual(creator_music.settings(params)["bpm"], 88)
+        self.assertNotIn("bpm", creator_music.settings(params))
+        self.assertEqual(creator_music.settings(dict(params, bpm=88))["bpm"], 88)
         self.assertEqual(creator_music.settings(dict(params, bpm=120))["bpm"], 120)
         for bpm in (True, 20, "120", 242, 120.5):
             with self.assertRaises(ValueError):

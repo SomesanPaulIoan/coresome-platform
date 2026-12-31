@@ -39,7 +39,12 @@ def settings(body):
         seed = int.from_bytes(os.urandom(4), "big")
     if type(seed) is not int or not 0 <= seed < 2**32:
         raise ValueError("Choose a 32-bit seed.")
-    return dict(prompt=prompt.strip(), seconds=seconds, seed=seed, bpm=bpm, renderer=MODEL, revision=REVISION)
+    values = dict(prompt=prompt.strip(), seconds=seconds, seed=seed, renderer=MODEL, revision=REVISION)
+    # Legacy takes and signed portable projects predate the optional field.
+    # Preserve their exact settings shape and apply 88 BPM at render time.
+    if "bpm" in body:
+        values["bpm"] = bpm
+    return values
 
 
 def render(values, target, weights=WEIGHTS):
