@@ -1,0 +1,71 @@
+{
+  "scope": "Private founder delivery. All ZIP members checked by CRC and SHA-256 before publication. External sha256sum verification passed. No customer release.",
+  "archives": {
+    "Coresome-Phase29-12-Review.zip": {
+      "bytes": 2424529428,
+      "sha256": "2c3e705a1b752fb3c020dfc95bb18dcd32aa6ad4ec502f27bf7203674be6932d",
+      "entries": 709,
+      "mp4": 337,
+      "chrome_offline": [
+        {
+          "width": 1440,
+          "items": 129,
+          "checks": [
+            {
+              "text": "Fabric and faces \u00b7 Actual-size crops",
+              "delta": 0
+            },
+            {
+              "text": "Refine the outline",
+              "delta": 0
+            },
+            {
+              "text": "Road motion",
+              "delta": 0
+            }
+          ],
+          "errors": []
+        },
+        {
+          "width": 390,
+          "items": 129,
+          "checks": [
+            {
+              "text": "Fabric and faces \u00b7 Actual-size crops",
+              "delta": 0
+            },
+            {
+              "text": "Refine the outline",
+              "delta": 0
+            },
+            {
+              "text": "Road motion",
+              "delta": 0
+            }
+          ],
+          "errors": []
+        }
+      ]
+    },
+    "Coresome-Phase29-12-Highlights.zip": {
+      "bytes": 51189992,
+      "sha256": "34fb56edc37845f35d2061ebb755dfdffd91bf8321bdd48b6761f30b7a4c2028",
+      "entries": 69,
+      "mp4": 13,
+      "chrome_offline": [
+        {
+          "width": 1440,
+          "items": 12,
+          "checks": [],
+          "errors": []
+        },
+        {
+          "width": 390,
+          "items": 12,
+          "checks": [],
+          "errors": []
+        }
+      ]
+    }
+  }
+}

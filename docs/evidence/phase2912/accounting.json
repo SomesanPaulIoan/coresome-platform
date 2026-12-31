@@ -1,0 +1,2550 @@
+{
+  "attempts": 31,
+  "rounded_ready_seconds": {
+    "rig1": 1566,
+    "rig2": 4512,
+    "rig3": 3500,
+    "rig4": 4056
+  },
+  "internal_usd": "3.476248643588357533111111110",
+  "internal_limit_usd": "10.74",
+  "remaining_usd": "7.263751356411642466888888890",
+  "customer_debits": 0,
+  "physical_cost_basis": "Internal Ready intervals at existing GPU rates. No metered energy or lost-mining valuation.",
+  "completed_returns": 23,
+  "returned_slots": 198,
+  "reported_slots": 199,
+  "fleet": {
+    "fleet": {
+      "rig1": {
+        "physical": 4,
+        "eligible": 4,
+        "holds": [],
+        "attempts": 4
+      },
+      "rig2": {
+        "physical": 5,
+        "eligible": 5,
+        "holds": [],
+        "attempts": 11
+      },
+      "rig3": {
+        "physical": 6,
+        "eligible": 6,
+        "holds": [],
+        "attempts": 9
+      },
+      "rig4": {
+        "physical": 5,
+        "eligible": 5,
+        "holds": [],
+        "attempts": 7
+      }
+    },
+    "attempts": 31,
+    "closed_intervals": 30,
+    "open_test_intervals": 0,
+    "all_mining": true,
+    "independent_inspection_holds": {},
+    "active_test_instances": 0,
+    "unique_miners": 20,
+    "untouched_devices": 7,
+    "external_turnover_devices": 0,
+    "witnessed_recoveries": [],
+    "untouched_miner_changes": 0,
+    "test_claims": 0,
+    "other_active_claims": 0,
+    "orphans": 0,
+    "positive_hashrates": 20,
+    "adaptive_limit_differences": 9
+  },
+  "runs": {
+    "rig1-base": {
+      "model": "RTX 4080",
+      "boards": 1,
+      "outcome": "Returned",
+      "rate": 0.18,
+      "ready_s": 359.189617,
+      "usd": 0.0179594809,
+      "closed": 1,
+      "unaffected": 3,
+      "returned": 3,
+      "job_slots": 3,
+      "peak_mib": 7938.0,
+      "peak_c": 74.0,
+      "peak_w": 267.24,
+      "wall_s": 348.2384,
+      "jobs_per_hour": 31.013,
+      "measured_host_peak_bytes": 14442110976,
+      "samples": {
+        "cold": {
+          "n": 1,
+          "medians_s": {
+            "prep_s": 10.7963,
+            "sample_s": 77.1011,
+            "seconds": 117.0267
+          }
+        },
+        "warm": {
+          "n": 2,
+          "medians_s": {
+            "prep_s": 0.6534,
+            "sample_s": 82.8838,
+            "seconds": 114.1628
+          }
+        }
+      },
+      "intervals": [
+        {
+          "started_at": 1798740941.2464893,
+          "stopped_at": 1798741300.4361067,
+          "seconds": 359.189617395401,
+          "count": 1
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 3.829030116321519,
+          "sm": [
+            8,
+            9
+          ]
+        }
+      ],
+      "adaptive_changes": 0
+    },
+    "rig1-repair": {
+      "model": "RTX 4080 SUPER",
+      "boards": 1,
+      "outcome": "new plan \u00b7 ValueError",
+      "rate": 0.2,
+      "ready_s": 67.624365,
+      "usd": 0.0037569091,
+      "closed": 1,
+      "unaffected": 3,
+      "returned": 0,
+      "job_slots": 0,
+      "peak_mib": null,
+      "peak_c": null,
+      "peak_w": null,
+      "wall_s": null,
+      "jobs_per_hour": null,
+      "measured_host_peak_bytes": null,
+      "samples": {},
+      "intervals": [
+        {
+          "started_at": 1798742431.8926575,
+          "stopped_at": 1798742499.5170221,
+          "seconds": 67.6243646144867,
+          "count": 1
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 5.266409512842074,
+          "sm": [
+            8,
+            9
+          ]
+        }
+      ],
+      "adaptive_changes": 0,
+      "phase": "new plan",
+      "drafts": [
+        null,
+        null
+      ]
+    },
+    "rig1-short": {
+      "model": "RTX 4080 SUPER",
+      "boards": 1,
+      "outcome": "Returned",
+      "rate": 0.2,
+      "ready_s": 768.62331,
+      "usd": 0.042701295,
+      "closed": 1,
+      "unaffected": 3,
+      "returned": 7,
+      "job_slots": 7,
+      "peak_mib": 14000.0,
+      "peak_c": 67.0,
+      "peak_w": 294.88,
+      "wall_s": 749.528,
+      "jobs_per_hour": 33.621,
+      "measured_host_peak_bytes": 14337748992,
+      "samples": {
+        "cold": {
+          "n": 2,
+          "medians_s": {
+            "prep_s": 10.3448,
+            "sample_s": 67.7335,
+            "seconds": 104.5119
+          }
+        },
+        "warm": {
+          "n": 5,
+          "medians_s": {
+            "prep_s": 0.169,
+            "sample_s": 67.669,
+            "seconds": 94.7987
+          }
+        }
+      },
+      "intervals": [
+        {
+          "started_at": 1798741476.3054194,
+          "stopped_at": 1798742244.9287293,
+          "seconds": 768.6233098506927,
+          "count": 1
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 5.269424873404205,
+          "sm": [
+            8,
+            9
+          ]
+        }
+      ],
+      "adaptive_changes": 1,
+      "phase": "takes",
+      "flagged": [
+        "rime03.mp4"
+      ],
+      "drafts": [
+        [
+          {
+            "title": "Black Veins",
+            "visual_prompt": "Black volcanic rocks with glowing light, a glacial lagoon at the edge, and a lone figure standing at the edge of the lagoon.",
+            "camera": "Low-angle shot from the ground, capturing the landscape and the figure."
+          },
+          {
+            "title": "Luminous Ice",
+            "visual_prompt": "Floating icebergs with soft light, glowing in the water, and the scene transitioning to a peaceful atmosphere.",
+            "camera": "Close-up of the icebergs, showing their reflective surfaces and the surrounding light."
+          },
+          {
+            "title": "Aurora Light",
+            "visual_prompt": "A green aurora reflecting off the water, with the scene transitioning to a dramatic, ethereal glow.",
+            "camera": "Wide shot of the aurora, capturing its movement and the surrounding environment."
+          }
+        ]
+      ],
+      "planning_s": 21.94647198705934
+    },
+    "rig1-super": {
+      "model": "RTX 4080 SUPER",
+      "boards": 1,
+      "outcome": "Takes returned, neighbour ended",
+      "rate": 0.2,
+      "ready_s": 368.877625,
+      "usd": 0.0204932014,
+      "closed": 1,
+      "unaffected": 2,
+      "returned": 3,
+      "job_slots": 3,
+      "peak_mib": 7976.0,
+      "peak_c": 67.0,
+      "peak_w": 277.28,
+      "wall_s": 342.4848,
+      "jobs_per_hour": 31.534,
+      "measured_host_peak_bytes": 14441562112,
+      "samples": {
+        "cold": {
+          "n": 1,
+          "medians_s": {
+            "prep_s": 10.7398,
+            "sample_s": 76.5916,
+            "seconds": 115.8392
+          }
+        },
+        "warm": {
+          "n": 2,
+          "medians_s": {
+            "prep_s": 0.6351,
+            "sample_s": 81.9876,
+            "seconds": 111.8143
+          }
+        }
+      },
+      "intervals": [
+        {
+          "started_at": 1798740472.2546992,
+          "stopped_at": 1798740841.1323245,
+          "seconds": 368.8776252269745,
+          "count": 1
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 5.283042002702132,
+          "sm": [
+            8,
+            9
+          ]
+        }
+      ],
+      "adaptive_changes": 1,
+      "neighbor_ready_during": true,
+      "neighbor_unchanged": false,
+      "coexistence_gate": "failed, independent interval closed during test",
+      "reconciliation": "Separate scheduler, usage and three miner snapshots. Original postcondition failed."
+    },
+    "rig2-coverage": {
+      "model": "RTX 4090",
+      "boards": 4,
+      "outcome": "Returned",
+      "rate": 1.4,
+      "ready_s": 521.678479,
+      "usd": 0.2028749641,
+      "closed": 1,
+      "unaffected": 1,
+      "returned": 20,
+      "job_slots": 20,
+      "peak_mib": 15824.0,
+      "peak_c": 71.0,
+      "peak_w": 332.08,
+      "wall_s": 493.3827,
+      "jobs_per_hour": 145.931,
+      "measured_host_peak_bytes": 69396520960,
+      "samples": {
+        "cold": {
+          "n": 4,
+          "medians_s": {
+            "prep_s": 14.9632,
+            "sample_s": 59.2227,
+            "seconds": 101.5558
+          }
+        },
+        "warm": {
+          "n": 16,
+          "medians_s": {
+            "prep_s": 0.2348,
+            "sample_s": 62.9176,
+            "seconds": 89.6421
+          }
+        }
+      },
+      "intervals": [
+        {
+          "started_at": 1798737971.6837876,
+          "stopped_at": 1798738493.3622668,
+          "seconds": 521.6784791946411,
+          "count": 4
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 2.5850138772511855,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 2.5760887510841712,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 1.3554567558458075,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 1.3666195009136572,
+          "sm": [
+            8,
+            9
+          ]
+        }
+      ],
+      "adaptive_changes": 4
+    },
+    "rig2-decode": {
+      "model": "RTX 4090",
+      "boards": 4,
+      "outcome": "Returned",
+      "rate": 1.4,
+      "ready_s": 323.472557,
+      "usd": 0.1257948833,
+      "closed": 1,
+      "unaffected": 1,
+      "returned": 0,
+      "job_slots": 0,
+      "peak_mib": 9064.0,
+      "peak_c": 61.0,
+      "peak_w": 328.32,
+      "wall_s": 293.8844,
+      "jobs_per_hour": null,
+      "measured_host_peak_bytes": 16540139520,
+      "samples": {},
+      "intervals": [
+        {
+          "started_at": 1798741391.4733987,
+          "stopped_at": 1798741714.9459558,
+          "seconds": 323.4725570678711,
+          "count": 4
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 2.5895871222019196,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 2.5780480063986033,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 1.3436078879749402,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 1.3220186228863895,
+          "sm": [
+            8,
+            9
+          ]
+        }
+      ],
+      "adaptive_changes": 0,
+      "decoding": {
+        "serial": {
+          "wall_s": 130.8277,
+          "workers": [
+            [
+              {
+                "start": 0,
+                "decode_s": 25.3187,
+                "total_s": 27.5449
+              },
+              {
+                "start": 6,
+                "decode_s": 25.5065,
+                "total_s": 27.5856
+              },
+              {
+                "start": 12,
+                "decode_s": 25.362,
+                "total_s": 27.4153
+              },
+              {
+                "start": 18,
+                "decode_s": 25.2847,
+                "total_s": 27.2905
+              },
+              {
+                "start": 24,
+                "decode_s": 19.3075,
+                "total_s": 20.9535
+              }
+            ],
+            [],
+            [],
+            []
+          ]
+        },
+        "parallel": {
+          "wall_s": 47.959,
+          "workers": [
+            [
+              {
+                "start": 0,
+                "decode_s": 25.6052,
+                "total_s": 27.5379
+              },
+              {
+                "start": 24,
+                "decode_s": 18.8643,
+                "total_s": 20.4052
+              }
+            ],
+            [
+              {
+                "start": 6,
+                "decode_s": 23.0508,
+                "total_s": 24.4617
+              }
+            ],
+            [
+              {
+                "start": 12,
+                "decode_s": 24.0207,
+                "total_s": 25.4874
+              }
+            ],
+            [
+              {
+                "start": 18,
+                "decode_s": 16.4346,
+                "total_s": 17.8635
+              }
+            ]
+          ],
+          "delta": {
+            "max_abs": 0,
+            "mae": 0.0,
+            "channel_values": 983900160
+          }
+        },
+        "repeat": {
+          "wall_s": 47.6269,
+          "workers": [
+            [
+              {
+                "start": 0,
+                "decode_s": 25.4297,
+                "total_s": 27.4979
+              },
+              {
+                "start": 24,
+                "decode_s": 18.5187,
+                "total_s": 20.1074
+              }
+            ],
+            [
+              {
+                "start": 6,
+                "decode_s": 23.2874,
+                "total_s": 24.8237
+              }
+            ],
+            [
+              {
+                "start": 12,
+                "decode_s": 24.3017,
+                "total_s": 25.8467
+              }
+            ],
+            [
+              {
+                "start": 18,
+                "decode_s": 16.3527,
+                "total_s": 17.7217
+              }
+            ]
+          ],
+          "delta": {
+            "max_abs": 0,
+            "mae": 0.0,
+            "channel_values": 983900160
+          }
+        }
+      },
+      "phase": "done",
+      "warmup_s": 18.2204,
+      "speedup": [
+        2.7279,
+        2.7469
+      ]
+    },
+    "rig2-director": {
+      "model": "RTX 4090",
+      "boards": 4,
+      "outcome": "Interrupted before return",
+      "rate": 1.4,
+      "ready_s": 99.482439,
+      "usd": 0.0386876151,
+      "closed": 1,
+      "unaffected": 1,
+      "returned": 0,
+      "job_slots": 0,
+      "peak_mib": null,
+      "peak_c": null,
+      "peak_w": null,
+      "wall_s": null,
+      "jobs_per_hour": null,
+      "measured_host_peak_bytes": null,
+      "samples": {},
+      "intervals": [
+        {
+          "started_at": 1798738598.08008,
+          "stopped_at": 1798738697.5625188,
+          "seconds": 99.48243880271912,
+          "count": 4
+        }
+      ],
+      "telemetry": null,
+      "adaptive_changes": 0
+    },
+    "rig2-ember": {
+      "model": "RTX 4090",
+      "boards": 4,
+      "outcome": "Returned",
+      "rate": 1.4,
+      "ready_s": 545.489076,
+      "usd": 0.2121346405,
+      "closed": 1,
+      "unaffected": 1,
+      "returned": 16,
+      "job_slots": 16,
+      "peak_mib": 14772.0,
+      "peak_c": 64.0,
+      "peak_w": 331.43,
+      "wall_s": 524.7858,
+      "jobs_per_hour": 109.759,
+      "measured_host_peak_bytes": 70564536320,
+      "samples": {
+        "cold": {
+          "n": 5,
+          "medians_s": {
+            "prep_s": 15.8946,
+            "sample_s": 69.5913,
+            "seconds": 111.4705
+          }
+        },
+        "warm": {
+          "n": 11,
+          "medians_s": {
+            "prep_s": 0.1725,
+            "sample_s": 65.6636,
+            "seconds": 90.7055
+          }
+        }
+      },
+      "intervals": [
+        {
+          "started_at": 1798738808.026359,
+          "stopped_at": 1798739353.5154347,
+          "seconds": 545.4890756607056,
+          "count": 4
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 2.5843353796517476,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 2.5780441355891526,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 1.3787172501906753,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 1.3657457457156852,
+          "sm": [
+            8,
+            9
+          ]
+        }
+      ],
+      "adaptive_changes": 0,
+      "flagged": [
+        "ember01.mp4"
+      ]
+    },
+    "rig2-essential": {
+      "model": "RTX 4090",
+      "boards": 1,
+      "outcome": "Returned",
+      "rate": 0.35,
+      "ready_s": 415.778682,
+      "usd": 0.0404229274,
+      "closed": 1,
+      "unaffected": 4,
+      "returned": 3,
+      "job_slots": 3,
+      "peak_mib": 15824.0,
+      "peak_c": 58.0,
+      "peak_w": 227.52,
+      "wall_s": 400.9882,
+      "jobs_per_hour": 26.933,
+      "measured_host_peak_bytes": 19586101248,
+      "samples": {
+        "cold": {
+          "n": 1,
+          "medians_s": {
+            "prep_s": 14.4515,
+            "sample_s": 91.7644,
+            "seconds": 142.394
+          }
+        },
+        "warm": {
+          "n": 2,
+          "medians_s": {
+            "prep_s": 0.6333,
+            "sample_s": 92.9578,
+            "seconds": 126.9812
+          }
+        }
+      },
+      "intervals": [
+        {
+          "started_at": 1798743111.0199006,
+          "stopped_at": 1798743526.798582,
+          "seconds": 415.77868151664734,
+          "count": 1
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 1.3805937487632036,
+          "sm": [
+            8,
+            9
+          ]
+        }
+      ],
+      "adaptive_changes": 2
+    },
+    "rig2-full": {
+      "model": "RTX 4090",
+      "boards": 4,
+      "outcome": "Returned",
+      "rate": 1.4,
+      "ready_s": 704.035267,
+      "usd": 0.2737914929,
+      "closed": 1,
+      "unaffected": 1,
+      "returned": 24,
+      "job_slots": 24,
+      "peak_mib": 15836.0,
+      "peak_c": 68.0,
+      "peak_w": 331.07,
+      "wall_s": 671.2326,
+      "jobs_per_hour": 128.718,
+      "measured_host_peak_bytes": 75511808000,
+      "samples": {
+        "cold": {
+          "n": 4,
+          "medians_s": {
+            "prep_s": 21.0648,
+            "sample_s": 65.8885,
+            "seconds": 119.4218
+          }
+        },
+        "warm": {
+          "n": 20,
+          "medians_s": {
+            "prep_s": 5.5002,
+            "sample_s": 62.526,
+            "seconds": 98.5493
+          }
+        }
+      },
+      "intervals": [
+        {
+          "started_at": 1798742308.6125453,
+          "stopped_at": 1798743012.6478126,
+          "seconds": 704.0352673530579,
+          "count": 4
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 2.5835016276687384,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 2.576621511252597,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 1.3608904991997406,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 1.3622567494167015,
+          "sm": [
+            8,
+            9
+          ]
+        }
+      ],
+      "adaptive_changes": 0
+    },
+    "rig2-guided": {
+      "model": "RTX 4090",
+      "boards": 4,
+      "outcome": "Returned",
+      "rate": 1.4,
+      "ready_s": 386.398809,
+      "usd": 0.1502662036,
+      "closed": 1,
+      "unaffected": 1,
+      "returned": 12,
+      "job_slots": 12,
+      "peak_mib": 15836.0,
+      "peak_c": 64.0,
+      "peak_w": 331.25,
+      "wall_s": 365.0296,
+      "jobs_per_hour": 118.347,
+      "measured_host_peak_bytes": 72774402048,
+      "samples": {
+        "cold": {
+          "n": 4,
+          "medians_s": {
+            "prep_s": 19.8399,
+            "sample_s": 66.2734,
+            "seconds": 118.6301
+          }
+        },
+        "warm": {
+          "n": 8,
+          "medians_s": {
+            "prep_s": 3.7623,
+            "sample_s": 74.3868,
+            "seconds": 109.1797
+          }
+        }
+      },
+      "intervals": [
+        {
+          "started_at": 1798741810.4546094,
+          "stopped_at": 1798742196.8534186,
+          "seconds": 386.3988091945648,
+          "count": 4
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 2.5841070018941537,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 2.631144496263005,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 1.3784225011477247,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 1.367061006021686,
+          "sm": [
+            8,
+            9
+          ]
+        }
+      ],
+      "adaptive_changes": 0
+    },
+    "rig2-native": {
+      "model": "RTX 4090",
+      "boards": 4,
+      "outcome": "No Ready interval",
+      "rate": 1.4,
+      "ready_s": 0,
+      "usd": 0.0,
+      "closed": 0,
+      "unaffected": 1,
+      "returned": 0,
+      "job_slots": 0,
+      "peak_mib": null,
+      "peak_c": null,
+      "peak_w": null,
+      "wall_s": null,
+      "jobs_per_hour": null,
+      "measured_host_peak_bytes": null,
+      "samples": {},
+      "intervals": [],
+      "telemetry": null,
+      "adaptive_changes": 0
+    },
+    "rig2-native-2": {
+      "model": "RTX 4090",
+      "boards": 4,
+      "outcome": "Returned",
+      "rate": 1.4,
+      "ready_s": 974.912105,
+      "usd": 0.3791324852,
+      "closed": 1,
+      "unaffected": 1,
+      "returned": 4,
+      "job_slots": 4,
+      "peak_mib": 11576.0,
+      "peak_c": 72.0,
+      "peak_w": 327.12,
+      "wall_s": 956.5583,
+      "jobs_per_hour": 15.054,
+      "measured_host_peak_bytes": 54314131456,
+      "samples": {
+        "cold": {
+          "n": 4,
+          "medians_s": {
+            "prep_s": 14.144,
+            "sample_s": 769.5804,
+            "seconds": 892.5229
+          }
+        }
+      },
+      "intervals": [
+        {
+          "started_at": 1798740227.0746517,
+          "stopped_at": 1798741201.9867566,
+          "seconds": 974.912104845047,
+          "count": 4
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 2.5839975132839754,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 2.5767460028873757,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 1.3592678733402863,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 1.3673356297658756,
+          "sm": [
+            8,
+            9
+          ]
+        }
+      ],
+      "adaptive_changes": 0
+    },
+    "rig2-stills": {
+      "model": "RTX 4090",
+      "boards": 1,
+      "outcome": "Returned",
+      "rate": 0.35,
+      "ready_s": 75.975333,
+      "usd": 0.0073864907,
+      "closed": 1,
+      "unaffected": 4,
+      "returned": 0,
+      "job_slots": 0,
+      "peak_mib": 14989.0,
+      "peak_c": 58.0,
+      "peak_w": 280.47,
+      "wall_s": 67.3342,
+      "jobs_per_hour": null,
+      "measured_host_peak_bytes": 15118401536,
+      "samples": {},
+      "intervals": [
+        {
+          "started_at": 1798737761.845093,
+          "stopped_at": 1798737837.820426,
+          "seconds": 75.97533297538757,
+          "count": 1
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 1.374430998112075,
+          "sm": [
+            8,
+            9
+          ]
+        }
+      ],
+      "adaptive_changes": 0
+    },
+    "rig2-turn": {
+      "model": "RTX 4090",
+      "boards": 4,
+      "outcome": "Returned",
+      "rate": 1.4,
+      "ready_s": 460.51337,
+      "usd": 0.1790885328,
+      "closed": 1,
+      "unaffected": 1,
+      "returned": 12,
+      "job_slots": 12,
+      "peak_mib": 15824.0,
+      "peak_c": 65.0,
+      "peak_w": 332.43,
+      "wall_s": 430.0413,
+      "jobs_per_hour": 100.455,
+      "measured_host_peak_bytes": 62113292288,
+      "samples": {
+        "cold": {
+          "n": 4,
+          "medians_s": {
+            "prep_s": 15.6446,
+            "sample_s": 86.2081,
+            "seconds": 133.8458
+          }
+        },
+        "warm": {
+          "n": 8,
+          "medians_s": {
+            "prep_s": 0.2431,
+            "sample_s": 87.375,
+            "seconds": 119.9594
+          }
+        }
+      },
+      "intervals": [
+        {
+          "started_at": 1798739446.1277761,
+          "stopped_at": 1798739906.6411462,
+          "seconds": 460.51337003707886,
+          "count": 4
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 2.6011081354226917,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 2.5838763685896993,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 1.3319086137926206,
+          "sm": [
+            8,
+            9
+          ]
+        },
+        {
+          "roundtrip_ms": 1.4000789960846305,
+          "sm": [
+            8,
+            9
+          ]
+        }
+      ],
+      "adaptive_changes": 0
+    },
+    "rig3-bernini": {
+      "model": "RTX 5080",
+      "boards": 1,
+      "outcome": "weights \u00b7 URLError",
+      "rate": 0.27,
+      "ready_s": 20.466985,
+      "usd": 0.0015350239,
+      "closed": 1,
+      "unaffected": 5,
+      "returned": 0,
+      "job_slots": 0,
+      "peak_mib": null,
+      "peak_c": null,
+      "peak_w": null,
+      "wall_s": null,
+      "jobs_per_hour": null,
+      "measured_host_peak_bytes": null,
+      "samples": {},
+      "intervals": [
+        {
+          "started_at": 1798738117.7372026,
+          "stopped_at": 1798738138.2041879,
+          "seconds": 20.46698522567749,
+          "count": 1
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 4.797415007487871,
+          "sm": [
+            12,
+            0
+          ]
+        }
+      ],
+      "adaptive_changes": 1,
+      "phase": "weights"
+    },
+    "rig3-edit-2": {
+      "model": "RTX 5080",
+      "boards": 1,
+      "outcome": "Returned",
+      "rate": 0.27,
+      "ready_s": 484.005003,
+      "usd": 0.0363003752,
+      "closed": 1,
+      "unaffected": 5,
+      "returned": 0,
+      "job_slots": 0,
+      "peak_mib": 7693.0,
+      "peak_c": 76.0,
+      "peak_w": 260.89,
+      "wall_s": 461.374,
+      "jobs_per_hour": null,
+      "measured_host_peak_bytes": 15185702912,
+      "samples": {},
+      "intervals": [
+        {
+          "started_at": 1798739513.2206078,
+          "stopped_at": 1798739997.2256107,
+          "seconds": 484.00500297546387,
+          "count": 1
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 4.795798871782608,
+          "sm": [
+            12,
+            0
+          ]
+        }
+      ],
+      "adaptive_changes": 1,
+      "phase": "done",
+      "download_s": 58.98284606600646,
+      "edits": {
+        "dusk": {
+          "seed": 30470,
+          "prompt": "Transform daylight into dark blue twilight. Illuminate the existing windows with warm light. Preserve walls, landscaping and motion.",
+          "sample_s": 61.045904616010375,
+          "steps": 24,
+          "shift": 5,
+          "guidance": 4
+        },
+        "vessel": {
+          "seed": 30471,
+          "prompt": "Replace the entire fragrance bottle with a cobalt blue ceramic vase. Preserve the hand, background and camera motion.",
+          "sample_s": 61.55914796702564,
+          "steps": 24,
+          "shift": 5,
+          "guidance": 4
+        },
+        "studio": {
+          "seed": 30472,
+          "prompt": "Replace the room behind the woman with a lush sunlit forest. Preserve her face, hair, clothing and movement.",
+          "sample_s": 61.632020200951956,
+          "steps": 24,
+          "shift": 5,
+          "guidance": 4
+        },
+        "sail": {
+          "seed": 30473,
+          "prompt": "Add one large triangular red sail on a white sailing yacht to the blue water in the lower left. Keep the shoreline unchanged.",
+          "sample_s": 61.55794198391959,
+          "steps": 24,
+          "shift": 5,
+          "guidance": 4
+        },
+        "beach": {
+          "seed": 30474,
+          "prompt": "Erase the boats from the sea, filling the area with rippling ocean water. Preserve camera motion.",
+          "sample_s": 61.479734604014084,
+          "steps": 24,
+          "shift": 5,
+          "guidance": 4
+        },
+        "colour": {
+          "seed": 30475,
+          "prompt": "Recolour only the centre woman's coral swimsuit to purple. Keep the two other women, all faces, motion and beach unchanged.",
+          "sample_s": 61.53944651898928,
+          "steps": 24,
+          "shift": 5,
+          "guidance": 4
+        }
+      }
+    },
+    "rig3-essential": {
+      "model": "RTX 5080",
+      "boards": 1,
+      "outcome": "Returned",
+      "rate": 0.27,
+      "ready_s": 372.098551,
+      "usd": 0.0279073913,
+      "closed": 1,
+      "unaffected": 5,
+      "returned": 3,
+      "job_slots": 3,
+      "peak_mib": 8016.0,
+      "peak_c": 69.0,
+      "peak_w": 327.84,
+      "wall_s": 347.2418,
+      "jobs_per_hour": 31.102,
+      "measured_host_peak_bytes": 14714953728,
+      "samples": {
+        "cold": {
+          "n": 1,
+          "medians_s": {
+            "prep_s": 13.2093,
+            "sample_s": 76.1969,
+            "seconds": 117.7079
+          }
+        },
+        "warm": {
+          "n": 2,
+          "medians_s": {
+            "prep_s": 0.5889,
+            "sample_s": 83.7153,
+            "seconds": 112.8176
+          }
+        }
+      },
+      "intervals": [
+        {
+          "started_at": 1798742018.133086,
+          "stopped_at": 1798742390.2316368,
+          "seconds": 372.0985507965088,
+          "count": 1
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 4.764450000948273,
+          "sm": [
+            12,
+            0
+          ]
+        }
+      ],
+      "adaptive_changes": 0
+    },
+    "rig3-native": {
+      "model": "RTX 5080",
+      "boards": 1,
+      "outcome": "Worker error",
+      "rate": 0.27,
+      "ready_s": 846.329251,
+      "usd": 0.0634746938,
+      "closed": 1,
+      "unaffected": 5,
+      "returned": 0,
+      "job_slots": 1,
+      "peak_mib": 8850.0,
+      "peak_c": 68.0,
+      "peak_w": 326.96,
+      "wall_s": 828.3936,
+      "jobs_per_hour": null,
+      "measured_host_peak_bytes": 17179869184,
+      "samples": {},
+      "intervals": [
+        {
+          "started_at": 1798738472.8214183,
+          "stopped_at": 1798739319.1506693,
+          "seconds": 846.3292510509491,
+          "count": 1
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 4.763941513374448,
+          "sm": [
+            12,
+            0
+          ]
+        }
+      ],
+      "adaptive_changes": 1
+    },
+    "rig3-native-2": {
+      "model": "RTX 5080",
+      "boards": 1,
+      "outcome": "Returned",
+      "rate": 0.27,
+      "ready_s": 940.509917,
+      "usd": 0.0705382438,
+      "closed": 1,
+      "unaffected": 5,
+      "returned": 1,
+      "job_slots": 1,
+      "peak_mib": 8728.0,
+      "peak_c": 69.0,
+      "peak_w": 327.51,
+      "wall_s": 918.5286,
+      "jobs_per_hour": 3.919,
+      "measured_host_peak_bytes": 14512549888,
+      "samples": {
+        "cold": {
+          "n": 1,
+          "medians_s": {
+            "prep_s": 12.9083,
+            "sample_s": 766.8714,
+            "seconds": 914.9938
+          }
+        }
+      },
+      "intervals": [
+        {
+          "started_at": 1798740299.949337,
+          "stopped_at": 1798741240.4592545,
+          "seconds": 940.5099174976349,
+          "count": 1
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 4.763917240779847,
+          "sm": [
+            12,
+            0
+          ]
+        }
+      ],
+      "adaptive_changes": 0
+    },
+    "rig3-score": {
+      "model": "RTX 5080",
+      "boards": 1,
+      "outcome": "Returned",
+      "rate": 0.27,
+      "ready_s": 211.430681,
+      "usd": 0.0158573011,
+      "closed": 1,
+      "unaffected": 5,
+      "returned": 0,
+      "job_slots": 0,
+      "peak_mib": 15404.0,
+      "peak_c": 53.0,
+      "peak_w": 118.91,
+      "wall_s": 184.3501,
+      "jobs_per_hour": null,
+      "measured_host_peak_bytes": 6092816384,
+      "samples": {},
+      "intervals": [
+        {
+          "started_at": 1798737801.0014377,
+          "stopped_at": 1798738012.4321191,
+          "seconds": 211.43068146705627,
+          "count": 1
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 4.777545866090804,
+          "sm": [
+            12,
+            0
+          ]
+        }
+      ],
+      "adaptive_changes": 0,
+      "drafts": [
+        [
+          {
+            "title": "Furnace Flame",
+            "visual_prompt": "A glowing orange molten glass flows from a furnace, casting warm light on the workshop floor. The scene is set in a glassworks environment with soft lighting and a warm, industrial atmosphere.",
+            "camera": "low-angle shot from the furnace's side, capturing the molten glass as it rises."
+          },
+          {
+            "title": "Shaping the Sphere",
+            "visual_prompt": "A blowpipe is used to shape a glowing sphere of amber glass. The sphere is surrounded by soft, diffused light, and the scene shows the process of molding the glass.",
+            "camera": "mid-angle shot from the blowpipe, showing the sphere being formed with precision."
+          },
+          {
+            "title": "Finished Glass",
+            "visual_prompt": "A handblown amber glass globe is placed on a workbench, lit by morning sunlight. The scene is set in a quiet, open workshop with soft lighting and a calm atmosphere.",
+            "camera": "wide-angle shot from the workshop's front, showing the finished product in a natural light setting."
+          }
+        ]
+      ]
+    },
+    "rig3-vace": {
+      "model": "RTX 5080",
+      "boards": 1,
+      "outcome": "Interrupted before return",
+      "rate": 0.27,
+      "ready_s": 21.747906,
+      "usd": 0.001631093,
+      "closed": 1,
+      "unaffected": 5,
+      "returned": 0,
+      "job_slots": 0,
+      "peak_mib": null,
+      "peak_c": null,
+      "peak_w": null,
+      "wall_s": null,
+      "jobs_per_hour": null,
+      "measured_host_peak_bytes": null,
+      "samples": {},
+      "intervals": [
+        {
+          "started_at": 1798738289.8483167,
+          "stopped_at": 1798738311.5962229,
+          "seconds": 21.74790620803833,
+          "count": 1
+        }
+      ],
+      "telemetry": null,
+      "adaptive_changes": 0
+    },
+    "rig3-vace-3": {
+      "model": "RTX 5080",
+      "boards": 1,
+      "outcome": "download \u00b7 RuntimeError",
+      "rate": 0.27,
+      "ready_s": 65.624753,
+      "usd": 0.0049218565,
+      "closed": 1,
+      "unaffected": 5,
+      "returned": 0,
+      "job_slots": 0,
+      "peak_mib": null,
+      "peak_c": null,
+      "peak_w": null,
+      "wall_s": null,
+      "jobs_per_hour": null,
+      "measured_host_peak_bytes": null,
+      "samples": {},
+      "intervals": [
+        {
+          "started_at": 1798740134.79627,
+          "stopped_at": 1798740200.421023,
+          "seconds": 65.62475299835205,
+          "count": 1
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 4.7721632436150685,
+          "sm": [
+            12,
+            0
+          ]
+        }
+      ],
+      "adaptive_changes": 0,
+      "phase": "download",
+      "boat_track": [
+        [
+          583,
+          383
+        ],
+        [
+          584,
+          383
+        ],
+        [
+          584,
+          384
+        ],
+        [
+          584,
+          384
+        ],
+        [
+          585,
+          385
+        ],
+        [
+          585,
+          386
+        ],
+        [
+          585,
+          386
+        ],
+        [
+          584,
+          387
+        ],
+        [
+          585,
+          387
+        ],
+        [
+          584,
+          387
+        ],
+        [
+          584,
+          387
+        ],
+        [
+          585,
+          387
+        ],
+        [
+          585,
+          388
+        ],
+        [
+          585,
+          388
+        ],
+        [
+          584,
+          388
+        ],
+        [
+          585,
+          388
+        ],
+        [
+          585,
+          388
+        ],
+        [
+          585,
+          389
+        ],
+        [
+          585,
+          389
+        ],
+        [
+          586,
+          389
+        ],
+        [
+          585,
+          390
+        ],
+        [
+          585,
+          390
+        ],
+        [
+          585,
+          390
+        ],
+        [
+          586,
+          390
+        ],
+        [
+          586,
+          391
+        ],
+        [
+          586,
+          391
+        ],
+        [
+          586,
+          392
+        ],
+        [
+          586,
+          392
+        ],
+        [
+          586,
+          392
+        ],
+        [
+          587,
+          392
+        ],
+        [
+          587,
+          393
+        ],
+        [
+          587,
+          393
+        ],
+        [
+          587,
+          393
+        ],
+        [
+          587,
+          393
+        ],
+        [
+          587,
+          394
+        ],
+        [
+          587,
+          394
+        ],
+        [
+          587,
+          394
+        ],
+        [
+          587,
+          394
+        ],
+        [
+          587,
+          394
+        ],
+        [
+          587,
+          395
+        ],
+        [
+          587,
+          395
+        ],
+        [
+          587,
+          395
+        ],
+        [
+          587,
+          395
+        ],
+        [
+          586,
+          395
+        ],
+        [
+          586,
+          395
+        ],
+        [
+          587,
+          396
+        ],
+        [
+          587,
+          396
+        ],
+        [
+          587,
+          396
+        ],
+        [
+          587,
+          396
+        ]
+      ]
+    },
+    "rig3-vace-4": {
+      "model": "RTX 5080",
+      "boards": 1,
+      "outcome": "Returned",
+      "rate": 0.27,
+      "ready_s": 532.970975,
+      "usd": 0.0399728231,
+      "closed": 1,
+      "unaffected": 5,
+      "returned": 0,
+      "job_slots": 0,
+      "peak_mib": 9367.0,
+      "peak_c": 69.0,
+      "peak_w": 324.61,
+      "wall_s": 507.9887,
+      "jobs_per_hour": null,
+      "measured_host_peak_bytes": 17179869184,
+      "samples": {},
+      "intervals": [
+        {
+          "started_at": 1798741384.1078188,
+          "stopped_at": 1798741917.078794,
+          "seconds": 532.9709751605988,
+          "count": 1
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 4.773129505338147,
+          "sm": [
+            12,
+            0
+          ]
+        }
+      ],
+      "adaptive_changes": 0,
+      "phase": "done",
+      "download_s": 82.82825680496171,
+      "edits": {
+        "remove": {
+          "seed": 30440,
+          "prompt": "An aerial tracking shot of a tropical green island and uninterrupted deep blue ocean water, just small natural waves across empty water.",
+          "sample_s": 118.819438926992,
+          "steps": 28,
+          "total_s": 141.67632106808014,
+          "changed_exterior_pixels": 0,
+          "mask_fraction": 0.014610877403846154
+        },
+        "insert": {
+          "seed": 30441,
+          "prompt": "A bright red sailboat with a tall red triangular sail floats in the turquoise water near the beach of a forested island. Aerial cinematic view.",
+          "sample_s": 116.36316564597655,
+          "steps": 28,
+          "total_s": 138.41727943404112,
+          "changed_exterior_pixels": 0,
+          "mask_fraction": 0.03618038862179487
+        },
+        "replace": {
+          "seed": 30442,
+          "prompt": "A small sleek yellow motor speedboat with black windshield floating on dark turquoise sea. Top down aerial island view, small ripples.",
+          "sample_s": 116.39553612994496,
+          "steps": 28,
+          "total_s": 138.5039532959927,
+          "changed_exterior_pixels": 0,
+          "mask_fraction": 0.03618038862179487
+        }
+      },
+      "boat_track": [
+        [
+          583,
+          383
+        ],
+        [
+          584,
+          383
+        ],
+        [
+          584,
+          384
+        ],
+        [
+          584,
+          384
+        ],
+        [
+          585,
+          385
+        ],
+        [
+          585,
+          386
+        ],
+        [
+          585,
+          386
+        ],
+        [
+          584,
+          387
+        ],
+        [
+          585,
+          387
+        ],
+        [
+          584,
+          387
+        ],
+        [
+          584,
+          387
+        ],
+        [
+          585,
+          387
+        ],
+        [
+          585,
+          388
+        ],
+        [
+          585,
+          388
+        ],
+        [
+          584,
+          388
+        ],
+        [
+          585,
+          388
+        ],
+        [
+          585,
+          388
+        ],
+        [
+          585,
+          389
+        ],
+        [
+          585,
+          389
+        ],
+        [
+          586,
+          389
+        ],
+        [
+          585,
+          390
+        ],
+        [
+          585,
+          390
+        ],
+        [
+          585,
+          390
+        ],
+        [
+          586,
+          390
+        ],
+        [
+          586,
+          391
+        ],
+        [
+          586,
+          391
+        ],
+        [
+          586,
+          392
+        ],
+        [
+          586,
+          392
+        ],
+        [
+          586,
+          392
+        ],
+        [
+          587,
+          392
+        ],
+        [
+          587,
+          393
+        ],
+        [
+          587,
+          393
+        ],
+        [
+          587,
+          393
+        ],
+        [
+          587,
+          393
+        ],
+        [
+          587,
+          394
+        ],
+        [
+          587,
+          394
+        ],
+        [
+          587,
+          394
+        ],
+        [
+          587,
+          394
+        ],
+        [
+          587,
+          394
+        ],
+        [
+          587,
+          395
+        ],
+        [
+          587,
+          395
+        ],
+        [
+          587,
+          395
+        ],
+        [
+          587,
+          395
+        ],
+        [
+          586,
+          395
+        ],
+        [
+          586,
+          395
+        ],
+        [
+          587,
+          396
+        ],
+        [
+          587,
+          396
+        ],
+        [
+          587,
+          396
+        ],
+        [
+          587,
+          396
+        ]
+      ]
+    },
+    "rig4-coverage": {
+      "model": "RTX 5080",
+      "boards": 5,
+      "outcome": "Interrupted before return",
+      "rate": 1.35,
+      "ready_s": 572.072671,
+      "usd": 0.2145272516,
+      "closed": 1,
+      "unaffected": 0,
+      "returned": 0,
+      "job_slots": 0,
+      "peak_mib": null,
+      "peak_c": null,
+      "peak_w": null,
+      "wall_s": null,
+      "jobs_per_hour": null,
+      "measured_host_peak_bytes": null,
+      "samples": {},
+      "intervals": [
+        {
+          "started_at": 1798738005.3292265,
+          "stopped_at": 1798738577.4018974,
+          "seconds": 572.0726709365845,
+          "count": 5
+        }
+      ],
+      "telemetry": null,
+      "adaptive_changes": 2
+    },
+    "rig4-decode": {
+      "model": "RTX 5080",
+      "boards": 5,
+      "outcome": "Returned",
+      "rate": 1.35,
+      "ready_s": 281.824384,
+      "usd": 0.1056841439,
+      "closed": 1,
+      "unaffected": 0,
+      "returned": 0,
+      "job_slots": 0,
+      "peak_mib": 8402.0,
+      "peak_c": 71.0,
+      "peak_w": 329.5,
+      "wall_s": 250.771,
+      "jobs_per_hour": null,
+      "measured_host_peak_bytes": 19300270080,
+      "samples": {},
+      "intervals": [
+        {
+          "started_at": 1798741286.5774739,
+          "stopped_at": 1798741568.4018576,
+          "seconds": 281.82438373565674,
+          "count": 5
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 2.4234630109276623,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 2.41749788983725,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 4.736693372251466,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 4.814894491573796,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 2.416571107460186,
+          "sm": [
+            12,
+            0
+          ]
+        }
+      ],
+      "adaptive_changes": 2,
+      "decoding": {
+        "serial": {
+          "wall_s": 129.4361,
+          "workers": [
+            [
+              {
+                "start": 0,
+                "decode_s": 25.2285,
+                "total_s": 27.195
+              },
+              {
+                "start": 6,
+                "decode_s": 25.1139,
+                "total_s": 27.1375
+              },
+              {
+                "start": 12,
+                "decode_s": 25.1849,
+                "total_s": 27.1091
+              },
+              {
+                "start": 18,
+                "decode_s": 25.3669,
+                "total_s": 27.3058
+              },
+              {
+                "start": 24,
+                "decode_s": 19.0984,
+                "total_s": 20.6591
+              }
+            ],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        "parallel": {
+          "wall_s": 27.4975,
+          "workers": [
+            [
+              {
+                "start": 0,
+                "decode_s": 25.5273,
+                "total_s": 27.4809
+              }
+            ],
+            [
+              {
+                "start": 6,
+                "decode_s": 22.4187,
+                "total_s": 24.7167
+              }
+            ],
+            [
+              {
+                "start": 12,
+                "decode_s": 22.8456,
+                "total_s": 24.7232
+              }
+            ],
+            [
+              {
+                "start": 18,
+                "decode_s": 22.3706,
+                "total_s": 24.7041
+              }
+            ],
+            [
+              {
+                "start": 24,
+                "decode_s": 17.8614,
+                "total_s": 19.0444
+              }
+            ]
+          ],
+          "delta": {
+            "max_abs": 0,
+            "mae": 0.0,
+            "channel_values": 983900160
+          }
+        },
+        "repeat": {
+          "wall_s": 27.4871,
+          "workers": [
+            [
+              {
+                "start": 0,
+                "decode_s": 25.3765,
+                "total_s": 27.4517
+              }
+            ],
+            [
+              {
+                "start": 6,
+                "decode_s": 22.3486,
+                "total_s": 24.5795
+              }
+            ],
+            [
+              {
+                "start": 12,
+                "decode_s": 22.8091,
+                "total_s": 24.5833
+              }
+            ],
+            [
+              {
+                "start": 18,
+                "decode_s": 22.2476,
+                "total_s": 24.5472
+              }
+            ],
+            [
+              {
+                "start": 24,
+                "decode_s": 17.7157,
+                "total_s": 18.936
+              }
+            ]
+          ],
+          "delta": {
+            "max_abs": 0,
+            "mae": 0.0,
+            "channel_values": 983900160
+          }
+        }
+      },
+      "phase": "done",
+      "warmup_s": 17.5656,
+      "speedup": [
+        4.7072,
+        4.709
+      ]
+    },
+    "rig4-full": {
+      "model": "RTX 5080",
+      "boards": 5,
+      "outcome": "Returned",
+      "rate": 1.35,
+      "ready_s": 713.006063,
+      "usd": 0.2673772738,
+      "closed": 1,
+      "unaffected": 0,
+      "returned": 30,
+      "job_slots": 30,
+      "peak_mib": 8036.0,
+      "peak_c": 73.0,
+      "peak_w": 332.68,
+      "wall_s": 685.1735,
+      "jobs_per_hour": 157.624,
+      "measured_host_peak_bytes": 69010771968,
+      "samples": {
+        "cold": {
+          "n": 5,
+          "medians_s": {
+            "prep_s": 19.7527,
+            "sample_s": 55.4893,
+            "seconds": 99.1233
+          }
+        },
+        "warm": {
+          "n": 25,
+          "medians_s": {
+            "prep_s": 1.1205,
+            "sample_s": 65.9861,
+            "seconds": 98.6967
+          }
+        }
+      },
+      "intervals": [
+        {
+          "started_at": 1798742301.8340592,
+          "stopped_at": 1798743014.8401227,
+          "seconds": 713.0060634613037,
+          "count": 5
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 2.422086865408346,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 2.4166265211533755,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 4.73652861546725,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 4.817580251256004,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 2.416010102024302,
+          "sm": [
+            12,
+            0
+          ]
+        }
+      ],
+      "adaptive_changes": 0
+    },
+    "rig4-guided": {
+      "model": "RTX 5080",
+      "boards": 5,
+      "outcome": "Returned",
+      "rate": 1.35,
+      "ready_s": 361.432643,
+      "usd": 0.1355372411,
+      "closed": 1,
+      "unaffected": 0,
+      "returned": 15,
+      "job_slots": 15,
+      "peak_mib": 8036.0,
+      "peak_c": 72.0,
+      "peak_w": 331.93,
+      "wall_s": 340.2873,
+      "jobs_per_hour": 158.689,
+      "measured_host_peak_bytes": 67605192704,
+      "samples": {
+        "cold": {
+          "n": 5,
+          "medians_s": {
+            "prep_s": 20.3948,
+            "sample_s": 56.8806,
+            "seconds": 105.0473
+          }
+        },
+        "warm": {
+          "n": 10,
+          "medians_s": {
+            "prep_s": 4.015,
+            "sample_s": 64.6029,
+            "seconds": 97.3869
+          }
+        }
+      },
+      "intervals": [
+        {
+          "started_at": 1798741697.7819464,
+          "stopped_at": 1798742059.2145894,
+          "seconds": 361.43264293670654,
+          "count": 5
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 2.4227183603215963,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 2.4162598710972816,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 4.749058367451653,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 4.81546187074855,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 3.04100351058878,
+          "sm": [
+            12,
+            0
+          ]
+        }
+      ],
+      "adaptive_changes": 0
+    },
+    "rig4-native": {
+      "model": "RTX 5080",
+      "boards": 5,
+      "outcome": "Returned",
+      "rate": 1.35,
+      "ready_s": 1025.744866,
+      "usd": 0.3846543247,
+      "closed": 1,
+      "unaffected": 0,
+      "returned": 5,
+      "job_slots": 5,
+      "peak_mib": 8870.0,
+      "peak_c": 73.0,
+      "peak_w": 332.37,
+      "wall_s": 990.7203,
+      "jobs_per_hour": 18.169,
+      "measured_host_peak_bytes": 68321501184,
+      "samples": {
+        "cold": {
+          "n": 5,
+          "medians_s": {
+            "prep_s": 14.7843,
+            "sample_s": 750.8097,
+            "seconds": 899.6719
+          }
+        }
+      },
+      "intervals": [
+        {
+          "started_at": 1798740114.9789264,
+          "stopped_at": 1798741140.7237923,
+          "seconds": 1025.7448658943176,
+          "count": 5
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 2.421321260044351,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 2.416133735096082,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 4.739258001791313,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 4.81342151761055,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 2.4174524878617376,
+          "sm": [
+            12,
+            0
+          ]
+        }
+      ],
+      "adaptive_changes": 0
+    },
+    "rig4-second": {
+      "model": "RTX 5080",
+      "boards": 5,
+      "outcome": "Returned",
+      "rate": 1.35,
+      "ready_s": 675.855662,
+      "usd": 0.2534458732,
+      "closed": 1,
+      "unaffected": 0,
+      "returned": 25,
+      "job_slots": 25,
+      "peak_mib": 8036.0,
+      "peak_c": 74.0,
+      "peak_w": 332.32,
+      "wall_s": 650.7891,
+      "jobs_per_hour": 138.294,
+      "measured_host_peak_bytes": 68476739584,
+      "samples": {
+        "cold": {
+          "n": 5,
+          "medians_s": {
+            "prep_s": 16.2729,
+            "sample_s": 73.5377,
+            "seconds": 116.2404
+          }
+        },
+        "warm": {
+          "n": 20,
+          "medians_s": {
+            "prep_s": 0.2728,
+            "sample_s": 71.5959,
+            "seconds": 98.3756
+          }
+        }
+      },
+      "intervals": [
+        {
+          "started_at": 1798738756.0034955,
+          "stopped_at": 1798739431.8591573,
+          "seconds": 675.8556618690491,
+          "count": 5
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 2.4293001333717257,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 2.4181511253118515,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 4.735780996270478,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 4.81332337949425,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 2.419060474494472,
+          "sm": [
+            12,
+            0
+          ]
+        }
+      ],
+      "adaptive_changes": 1
+    },
+    "rig4-turn": {
+      "model": "RTX 5080",
+      "boards": 5,
+      "outcome": "Returned",
+      "rate": 1.35,
+      "ready_s": 422.380297,
+      "usd": 0.1583926115,
+      "closed": 1,
+      "unaffected": 0,
+      "returned": 15,
+      "job_slots": 15,
+      "peak_mib": 8036.0,
+      "peak_c": 73.0,
+      "peak_w": 331.35,
+      "wall_s": 390.6041,
+      "jobs_per_hour": 138.247,
+      "measured_host_peak_bytes": 66949079040,
+      "samples": {
+        "cold": {
+          "n": 5,
+          "medians_s": {
+            "prep_s": 15.3836,
+            "sample_s": 74.0354,
+            "seconds": 117.4492
+          }
+        },
+        "warm": {
+          "n": 10,
+          "medians_s": {
+            "prep_s": 0.2551,
+            "sample_s": 71.4102,
+            "seconds": 99.0491
+          }
+        }
+      },
+      "intervals": [
+        {
+          "started_at": 1798739557.7933986,
+          "stopped_at": 1798739980.173696,
+          "seconds": 422.38029742240906,
+          "count": 5
+        }
+      ],
+      "telemetry": [
+        {
+          "roundtrip_ms": 2.422895369818434,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 2.4187575036194175,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 4.739772732136771,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 4.814523505046964,
+          "sm": [
+            12,
+            0
+          ]
+        },
+        {
+          "roundtrip_ms": 2.4162314948625863,
+          "sm": [
+            12,
+            0
+          ]
+        }
+      ],
+      "adaptive_changes": 0
+    }
+  }
+}

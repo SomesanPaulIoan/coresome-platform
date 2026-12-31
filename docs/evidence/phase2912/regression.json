@@ -1,0 +1,535 @@
+{
+  "suite": {
+    "modules": [
+      "test_phase29_video",
+      "test_phase21_creator",
+      "test_phase25_studio",
+      "test_phase251_studio",
+      "test_phase252_studio",
+      "test_phase254_continuation",
+      "test_phase285_identity",
+      "test_phase241_portability",
+      "test_phase242_durations",
+      "test_phase27_enhancement",
+      "test_phase271_delivery",
+      "test_phase284_release",
+      "test_image_studio",
+      "test_image_studio_281",
+      "test_image_studio_282",
+      "test_image_studio_284",
+      "test_phase253_thermal",
+      "test_phase251_activation",
+      "test_phase251_power",
+      "test_phase242_candidates",
+      "test_commercial_platform",
+      "test_phase297_creative",
+      "test_phase298_retiming",
+      "test_phase298_sampling",
+      "test_phase298_quality",
+      "test_phase299_video",
+      "test_phase299_thermal",
+      "test_phase299_session",
+      "test_phase299_finishing",
+      "test_phase299_strip",
+      "test_phase299_director",
+      "test_phase299_reconstruction",
+      "test_phase299_production",
+      "test_phase299_joins",
+      "test_phase299_camera",
+      "test_phase299_selection",
+      "test_phase299_steady",
+      "test_phase299_mixdown",
+      "test_phase299_packshot",
+      "test_phase299_group",
+      "test_phase299_colour",
+      "test_phase299_master",
+      "test_phase299_evidence",
+      "test_phase2912_region",
+      "test_phase2912_package",
+      "test_phase2912_isolation",
+      "test_phase2912_camera",
+      "test_phase2912_trials",
+      "test_phase2912_story",
+      "test_phase2912_screening"
+    ],
+    "tests": 344,
+    "seconds": 115.13,
+    "passed": true
+  },
+  "scope": "Loopback fixture, local media queue, no customer release or screen reader certification.",
+  "browsers": [
+    {
+      "engine": "chrome",
+      "width": 1440,
+      "build": "158.0.8127.107",
+      "theme": "dark",
+      "range": [
+        0,
+        72
+      ],
+      "restored": true,
+      "undo": true,
+      "redo": true,
+      "zip": true,
+      "editable": true,
+      "beatGuide": true,
+      "errors": [],
+      "recording": "27180a612c63d0383a5014469bcc69f139dd4efa6e95050d4090a2b48f8d4d00",
+      "tracking": {
+        "first_hold": null,
+        "held_frames": 0,
+        "minimum_support": 0.769
+      }
+    },
+    {
+      "engine": "chrome",
+      "width": 390,
+      "build": "158.0.8127.107",
+      "theme": "light",
+      "range": [
+        0,
+        72
+      ],
+      "restored": true,
+      "undo": true,
+      "redo": true,
+      "zip": true,
+      "editable": true,
+      "beatGuide": true,
+      "errors": [],
+      "recording": "e60cd2a68bce1b2a6cdb6776ab79c843da0bb179c98cdb884e6fe1116fefc91e",
+      "tracking": {
+        "first_hold": null,
+        "held_frames": 0,
+        "minimum_support": 0.769
+      }
+    },
+    {
+      "engine": "firefox",
+      "width": 1440,
+      "build": "141.0",
+      "theme": "dark",
+      "range": [
+        0,
+        72
+      ],
+      "restored": true,
+      "undo": true,
+      "redo": true,
+      "zip": true,
+      "editable": true,
+      "beatGuide": true,
+      "errors": [],
+      "recording": "3bf5cdf04cf418ad3a90d449ae4884b105f60db652466401af559c9898090029",
+      "tracking": {
+        "first_hold": null,
+        "held_frames": 0,
+        "minimum_support": 0.769
+      }
+    },
+    {
+      "engine": "firefox",
+      "width": 390,
+      "build": "141.0",
+      "theme": "light",
+      "range": [
+        0,
+        72
+      ],
+      "restored": true,
+      "undo": true,
+      "redo": true,
+      "zip": true,
+      "editable": true,
+      "beatGuide": true,
+      "errors": [],
+      "recording": "1673aa62d867dbb061d82e998f8f710e7f2cac9ecc892335db87e4db3002db32",
+      "tracking": {
+        "first_hold": null,
+        "held_frames": 0,
+        "minimum_support": 0.769
+      }
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "build": "26.0",
+      "theme": "dark",
+      "range": [
+        0,
+        72
+      ],
+      "restored": true,
+      "undo": true,
+      "redo": true,
+      "zip": true,
+      "editable": true,
+      "beatGuide": true,
+      "errors": [],
+      "recording": "b58e010726ae7cd085a5adc0a5641fcfaa03108091360df0f0fcdf72e81fd511",
+      "tracking": {
+        "first_hold": null,
+        "held_frames": 0,
+        "minimum_support": 0.769
+      }
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "build": "26.0",
+      "theme": "light",
+      "range": [
+        0,
+        72
+      ],
+      "restored": true,
+      "undo": true,
+      "redo": true,
+      "zip": true,
+      "editable": true,
+      "beatGuide": true,
+      "errors": [],
+      "recording": "f10a8974f42ab25374b6fb1a6ba15b00015722b16ded159bbe193bc0e11bd9b9",
+      "tracking": {
+        "first_hold": null,
+        "held_frames": 0,
+        "minimum_support": 0.769
+      }
+    }
+  ],
+  "retime": {
+    "speed-0.25": {
+      "seconds": 40.0,
+      "frames": 960,
+      "fps": 24.0,
+      "av_end_delta_ms": 0,
+      "first": 0,
+      "last": 239,
+      "pitch_hz": 440.0,
+      "cue_s": 20.007229,
+      "cue_error_ms": 7.23
+    },
+    "speed-0.5": {
+      "seconds": 20.0,
+      "frames": 480,
+      "fps": 24.0,
+      "av_end_delta_ms": 0,
+      "first": 0,
+      "last": 239,
+      "pitch_hz": 440.0,
+      "cue_s": 10.002979,
+      "cue_error_ms": 2.98
+    },
+    "speed-0.75": {
+      "seconds": 13.333333333333334,
+      "frames": 320,
+      "fps": 24.0,
+      "av_end_delta_ms": 0,
+      "first": 0,
+      "last": 239,
+      "pitch_hz": 440.0,
+      "cue_s": 6.669583,
+      "cue_error_ms": 2.92
+    },
+    "speed-1": {
+      "seconds": 10.0,
+      "frames": 240,
+      "fps": 24.0,
+      "av_end_delta_ms": 0,
+      "first": 0,
+      "last": 239,
+      "pitch_hz": 440.0,
+      "cue_s": 5.000188,
+      "cue_error_ms": 0.19
+    },
+    "speed-1.5": {
+      "seconds": 6.666666666666667,
+      "frames": 160,
+      "fps": 24.0,
+      "av_end_delta_ms": 0,
+      "first": 0,
+      "last": 239,
+      "pitch_hz": 440.0,
+      "cue_s": 3.335,
+      "cue_error_ms": 1.67
+    },
+    "speed-2": {
+      "seconds": 5.0,
+      "frames": 120,
+      "fps": 24.0,
+      "av_end_delta_ms": 0,
+      "first": 0,
+      "last": 239,
+      "pitch_hz": 440.0,
+      "cue_s": 2.502104,
+      "cue_error_ms": 2.1
+    },
+    "speed-4": {
+      "seconds": 2.5,
+      "frames": 60,
+      "fps": 24.0,
+      "av_end_delta_ms": 0,
+      "first": 0,
+      "last": 239,
+      "pitch_hz": 440.0,
+      "cue_s": 1.246813,
+      "cue_error_ms": -3.19
+    },
+    "cuts": {
+      "seconds": 8.0,
+      "frames": 240,
+      "fps": 30.0,
+      "av_end_delta_ms": 0,
+      "first": 48,
+      "last": 119,
+      "pitch_hz": 440.0,
+      "cue_s": null
+    }
+  },
+  "preview": {
+    "retime": {
+      "readback": {
+        "seconds": 20.0,
+        "frames": 480,
+        "fps": 24.0,
+        "av_end_delta_ms": 0,
+        "first": 0,
+        "last": 239,
+        "pitch_hz": 440.0,
+        "cue_s": 10.002771,
+        "selection": {
+          "seconds": 5,
+          "frames": 120,
+          "last": 239,
+          "audio": false
+        },
+        "framing": {
+          "frames": 161,
+          "inspected": [
+            0,
+            80,
+            160
+          ],
+          "canvas_mae_rgb": [
+            2.623,
+            2.635,
+            2.421
+          ]
+        }
+      },
+      "preview": {
+        "browser": "158.0.8127.107",
+        "engine": "chrome",
+        "width": 1440,
+        "changes": [
+          {
+            "rate": 0.25,
+            "ticks": 960,
+            "last": 239
+          },
+          {
+            "rate": 0.5,
+            "ticks": 480,
+            "last": 239
+          },
+          {
+            "rate": 0.75,
+            "ticks": 320,
+            "last": 239
+          },
+          {
+            "rate": 1,
+            "ticks": 240,
+            "last": 239
+          },
+          {
+            "rate": 1.5,
+            "ticks": 160,
+            "last": 239
+          },
+          {
+            "rate": 2,
+            "ticks": 120,
+            "last": 239
+          },
+          {
+            "rate": 4,
+            "ticks": 60,
+            "last": 239
+          },
+          {
+            "rate": 0,
+            "ticks": 60,
+            "last": 0
+          },
+          {
+            "rate": 1,
+            "ticks": 240,
+            "last": 239
+          },
+          {
+            "rate": 0.5,
+            "ticks": 480,
+            "last": 239
+          }
+        ],
+        "playing": [
+          [
+            "VIDEO",
+            0.5,
+            true,
+            0.399348
+          ],
+          [
+            "AUDIO",
+            0.5,
+            true,
+            0.378827
+          ]
+        ],
+        "playbackMs": 21158,
+        "seeks": {
+          "VIDEO": 2,
+          "AUDIO": 1
+        },
+        "replacement": {
+          "rate": 0.75,
+          "duration": 161,
+          "linked": true,
+          "undo": true
+        },
+        "cameraInstruction": "Single unbroken shot. Camera: arc clockwise around the subject, holding the subject in the center while the background shifts, gradually slowing to a gentle stop. An amber perfume bottle on limestone."
+      },
+      "recording": "b9f5dff7bef0eb04636b8971f42bec2b15c104671434904ba4733495a10808bb"
+    },
+    "legacy": {
+      "readback": {
+        "seconds": 20.0,
+        "frames": 480,
+        "fps": 24.0,
+        "av_end_delta_ms": 0,
+        "first": 0,
+        "last": 239,
+        "pitch_hz": 440.0,
+        "cue_s": 10.002771,
+        "selection": {
+          "seconds": 5,
+          "frames": 120,
+          "last": 239,
+          "audio": false
+        },
+        "framing": {
+          "frames": 161,
+          "inspected": [
+            0,
+            80,
+            160
+          ],
+          "canvas_mae_rgb": [
+            2.623,
+            2.635,
+            2.421
+          ]
+        }
+      },
+      "preview": {
+        "browser": "158.0.8127.107",
+        "engine": "chrome",
+        "width": 390,
+        "changes": [
+          {
+            "rate": 0.25,
+            "ticks": 960,
+            "last": 239
+          },
+          {
+            "rate": 0.5,
+            "ticks": 480,
+            "last": 239
+          },
+          {
+            "rate": 0.75,
+            "ticks": 320,
+            "last": 239
+          },
+          {
+            "rate": 1,
+            "ticks": 240,
+            "last": 239
+          },
+          {
+            "rate": 1.5,
+            "ticks": 160,
+            "last": 239
+          },
+          {
+            "rate": 2,
+            "ticks": 120,
+            "last": 239
+          },
+          {
+            "rate": 4,
+            "ticks": 60,
+            "last": 239
+          },
+          {
+            "rate": 0,
+            "ticks": 60,
+            "last": 0
+          },
+          {
+            "rate": 1,
+            "ticks": 240,
+            "last": 239
+          },
+          {
+            "rate": 0.5,
+            "ticks": 480,
+            "last": 239
+          }
+        ],
+        "legacy": {
+          "previousLast": 119,
+          "recoveredLast": 239
+        },
+        "playing": [
+          [
+            "VIDEO",
+            0.5,
+            true,
+            0.394422
+          ],
+          [
+            "AUDIO",
+            0.5,
+            true,
+            0.371124
+          ]
+        ],
+        "playbackMs": 21105,
+        "seeks": {
+          "VIDEO": 2,
+          "AUDIO": 1
+        },
+        "replacement": {
+          "rate": 0.75,
+          "duration": 161,
+          "linked": true,
+          "undo": true
+        },
+        "cameraInstruction": "Single unbroken shot. Camera: arc clockwise around the subject, holding the subject in the center while the background shifts, gradually slowing to a gentle stop. An amber perfume bottle on limestone."
+      },
+      "recording": "7a1145a1d421ae559d27c7b0c0fbd50b563660f91b18787c66429b3faaf6b303"
+    }
+  },
+  "earlier_attempts": [
+    "First capture timed out on submission. See Browser/ux1.",
+    "Second outline leaked colour onto skin despite tracking support. See Browser/ux2.",
+    "Final outline has 13 corners. Some source colour remains at the edge."
+  ],
+  "holds": [
+    "Independent access and accessibility review",
+    "Full cold, warm, cancellation and fault matrix",
+    "Staged deployment, rollback, signed runtime and founder approval"
+  ]
+}
