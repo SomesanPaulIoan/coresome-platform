@@ -15,7 +15,7 @@ from coresome import creator_inference as inference, creator_timeline as timelin
 from scripts.phase298.reference_test import digest, frames, luma, writing
 
 
-def compare(source, start, out, engine):
+def compare(source, start, out, engine, *, adapt=None):
     receipt = json.loads((source.parent/"trial.json").read_bytes())
     original = digest(source)
     if original != receipt["artifacts"][source.name]:
@@ -25,6 +25,8 @@ def compare(source, start, out, engine):
     a = next(stream)
     h, w, _ = a.shape
     errors = {key:[] for key in ("hold", "blend", "motion")}
+    if adapt:
+        errors["adaptive"]=[]
     holds = []
     initial = engine.metrics.copy()
     with ExitStack() as stack:
@@ -38,6 +40,10 @@ def compare(source, start, out, engine):
             else:
                 prediction = np.asarray(engine.render(left, right, .5))
             candidates = dict(actual=true, hold=a, blend=cv2.addWeighted(a,.5,b,.5,0), motion=prediction)
+            if adapt:
+                # The candidate only sees the two bracketing pictures and the
+                # model prediction, never the withheld picture.
+                candidates["adaptive"]=prediction if i+1 in holds else adapt(a,b,prediction,.5)
             target = luma(true).astype(np.float32)
             movement = cv2.absdiff(luma(a),luma(b))>=12
             for key, picture in candidates.items():
@@ -58,6 +64,9 @@ def compare(source, start, out, engine):
             worst_odd_frame=int(2*mae.argmax()+1), worst_mae_y=round(float(mae.max()),4))
     scores["motion"]["wins_over_hold"] = sum(x[0]<y[0] for x,y in zip(errors["motion"],errors["hold"]))
     scores["motion"]["wins_over_blend"] = sum(x[0]<y[0] for x,y in zip(errors["motion"],errors["blend"]))
+    if adapt:
+        for key in ("motion","blend"):
+            scores["adaptive"]["wins_over_"+key]=sum(x[0]<y[0] for x,y in zip(errors["adaptive"],errors[key]))
     report = dict(source=source.name, source_sha256=original, start=start, frames=120, fps=24,
         width=w, height=h, hidden=60, guard_holds=holds, scores=scores,
         moving_fraction=round(float(count.sum()/(w*h*60)),4),

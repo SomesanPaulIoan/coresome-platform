@@ -21,3 +21,32 @@ Require no worse mean temporal luma error or 95th percentile temporal error, no 
 ## Temporal interpolation
 
 [Withheld odd frames](evidence/phase299/holdouts.json) cover 60 pictures per scene. At each missing instant the inference routine sees the two bracketing pictures, never the missing reference. On the walk the mean luma error on moving pixels fell from 7.65 with a blend to 3.38 with RIFE. On the facade it fell from 9.23 to 2.87. The interpolator beat the blend in whole-picture luma error on all 120 withheld images from those two shots. It lost on 50 of the 60 perfume images. The average moving-region error rose from 5.83 to 6.40. A single always-on inference recipe is inappropriate. The source and reconstructed sequences are separate from the speed correction.
+
+## Results of the held-out restoration study
+
+Fitted 1,440,000 locations in the two earlier sequences using deterministic sampling. The [frozen filters](evidence/phase299/patch-fit.json) estimate the four output luma samples inside one source pixel from a 5 × 5 neighbourhood and a second 5 × 5 neighbourhood of motion-compensated changes. Forward and inverse flow have to agree. Cuts and disocclusions lose neighbour support. A continuous weight based on local variance mixes two linear estimates, with the original colour retained. There are no downloaded weights and no face synthesis.
+
+| Unseen take | PSNR dB | Block SSIM | Mean temporal error | 95th percentile temporal error | Decision |
+|---|---:|---:|---:|---:|---|
+| Walk | 32.948 → 33.144 | .927534 → .929705 | 1.99250 → 1.94764 | 2.34700 → 2.27099 | 4 of 4 |
+| Facade | 28.861 → 29.132 | .890768 → .893192 | 4.58809 → 4.48131 | 5.13411 → 5.00394 | 4 of 4 |
+| Glass | 35.133 → 35.172 | .960353 → .959812 | .90251 → .90049 | 1.20466 → 1.20295 | Hold |
+
+The arrows compare Lanczos to the fitted reconstruction. The [four-way results](evidence/phase299/restoration.json) include conventional spatial and aligned model baselines. Only two of three cases met all four thresholds. The temporal error is the absolute change in luma residual against the known target, averaged over pixels. Inspect walk frame 95, facade frame 70 and glass frame 83. The new estimate gives a modest improvement in the slats. All methods lose the fine strands of hair, facial detail and the brushed texture of the copper cap. This is a material limitation even where all metrics pass. Six full-length split views, each with 120 pictures per side, played in Chrome with zero dropped presentations reported and 17 ms 95th-percentile clock difference. No claim of 4K detail recovery follows from the 2× low-bitrate test.
+
+## Motion confidence and 4K viewing copies
+
+The new interpolation experiment uses bidirectional optical flow on a half-width copy and local brightness differences to weight the inferred midpoint. It blends the two sources directly in low-motion regions. It leaves each supplied endpoint unchanged. No reference picture participates in the estimate. The first three cases informed this design. Three different subjects from the ten-second jobs provided a second check. All [360 withheld samples](evidence/phase299/adaptive.json) use the same second-stage recipe and input pairs as the controls in their folder.
+
+| Moving-pixel mean absolute luma error | Blend | RIFE | Adaptive | Role |
+|---|---:|---:|---:|---|
+| Glass | 5.8262 | 6.3972 | 5.4591 | Development |
+| Three walkers | 7.6507 | 3.3811 | 3.3583 | Development |
+| Villa | 9.2303 | 2.8686 | 2.8679 | Development |
+| Prism | 8.7506 | 10.6121 | 8.8311 | Additional check |
+| Portrait | 6.3505 | 6.0932 | 5.3990 | Additional check |
+| Atrium | 7.2144 | 7.2485 | 7.0826 | Additional check |
+
+The mask reduced moving-pixel error relative to unmasked RIFE on all six, with an especially small difference on the villa. It beat linear blending on five of six. Prism still lost to a simple blend. Whole-frame luma error also increased against RIFE on the atrium and prism. This is a private experiment. No customer preset or speed control has changed its interpolation policy.
+
+The three 3840 × 2160 patch reconstructions use the frozen filters on the five-second HD walk, facade and perfume. Each has 120 pictures and carries the input and filter hashes. The 300-picture 4K 60 fps walk is a separate Detail 1 and RIFE pipeline. All four are enlargements. The 540p challenge measures recovery against a real HD target. There is no independent UHD ground truth for these four files.

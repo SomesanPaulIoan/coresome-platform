@@ -1,0 +1,182 @@
+{
+  "stride": {
+    "lanczos": {
+      "frames": 120,
+      "psnr_y_db": 32.9484,
+      "block_ssim_y": 0.927534,
+      "temporal_error_y": 1.9925,
+      "temporal_p95_y": 2.347,
+      "sha256": "1937238d777ba134772c39dfbfbbd556939ad0f4df8301b4f98e881cdf3805b7"
+    },
+    "detail": {
+      "frames": 120,
+      "psnr_y_db": 32.9014,
+      "block_ssim_y": 0.926855,
+      "temporal_error_y": 1.99358,
+      "temporal_p95_y": 2.34867,
+      "sha256": "6262a8a60fb2e5b9c2e2fdd42d65cd01281d6b799e3b13886d2a4d84ed0c3e64"
+    },
+    "temporal": {
+      "frames": 120,
+      "psnr_y_db": 32.9236,
+      "block_ssim_y": 0.927949,
+      "temporal_error_y": 1.95489,
+      "temporal_p95_y": 2.2917,
+      "sha256": "cb281616eaea2fc47aa94a607431ae6a3f7b5e8fb9ff2a694c79b9831613b4f1"
+    },
+    "source_sha256": "3d4a7c602cae2a280c6a5364e5915717dfdd27800cff072580336a6572bb40dc",
+    "reference_sha256": "31e90ee4ffbcfcb2c8581d0a1229cab922f23fac51722b2e217185b46b321e14",
+    "compressed_sha256": "12af6a0ee0d6a4eec17cac0f41af29109140a52d1b7130c39841c86e4a50a8f6",
+    "seconds": 304.937,
+    "model": {
+      "intermediate_frames": 0,
+      "upscaled_frames": 240,
+      "cut_holds": 0,
+      "restored_frames": 0,
+      "source_samples": 0,
+      "duplicate_holds": 0,
+      "endpoint_holds": 0,
+      "motion_seconds": 0.0,
+      "spatial_seconds": 162.17535465513356,
+      "restore_seconds": 0.0,
+      "load_seconds": 0.004
+    },
+    "patch": {
+      "model": "75ccb509fb5474d0f7d9990cddf4fb863f2ff711c770d8dc4fb903517e64c544",
+      "seconds": 83.334,
+      "source": "12af6a0ee0d6a4eec17cac0f41af29109140a52d1b7130c39841c86e4a50a8f6",
+      "frames": 120,
+      "psnr_y_db": 33.144,
+      "block_ssim_y": 0.929705,
+      "temporal_error_y": 1.94764,
+      "temporal_p95_y": 2.27099,
+      "sha256": "84d97c6360446272fe47262c97f21fbe4e155fe79fcd7399eef02f6375b2b016",
+      "versus_resize": {
+        "psnr_y_db": true,
+        "block_ssim_y": true,
+        "temporal_error_y": true,
+        "temporal_p95_y": true
+      }
+    }
+  },
+  "terrace": {
+    "lanczos": {
+      "frames": 120,
+      "psnr_y_db": 28.8606,
+      "block_ssim_y": 0.890768,
+      "temporal_error_y": 4.58809,
+      "temporal_p95_y": 5.13411,
+      "sha256": "a483fe79ac6faa773ae4ab2e903119d1e1c8de10cda51efbddfdf9d5d9356e64"
+    },
+    "detail": {
+      "frames": 120,
+      "psnr_y_db": 28.8167,
+      "block_ssim_y": 0.889388,
+      "temporal_error_y": 4.58632,
+      "temporal_p95_y": 5.10975,
+      "sha256": "85c2c0767d56e5303ede0902171c4ee774b35f73cf824ccc62079af699b1d7ac"
+    },
+    "temporal": {
+      "frames": 120,
+      "psnr_y_db": 28.7301,
+      "block_ssim_y": 0.887997,
+      "temporal_error_y": 4.53724,
+      "temporal_p95_y": 5.04242,
+      "sha256": "8450f98eebbc4818de33a068344ab31064e75105b3628e6f3a0a8fdcded1b87b"
+    },
+    "source_sha256": "8b1a96f6d502c57f5c9e00aba1e12902482c1b07f763613d32bc0d26dccf78d0",
+    "reference_sha256": "79820cc67059d8250a830cfbc3dc557768fdc1a1bf0532ff34f1e7d835956e2a",
+    "compressed_sha256": "dc3cfe126665718467cbbf70c3906468035eac1aa26ebb104ef81a40a74de358",
+    "seconds": 308.638,
+    "model": {
+      "intermediate_frames": 0,
+      "upscaled_frames": 240,
+      "cut_holds": 0,
+      "restored_frames": 0,
+      "source_samples": 0,
+      "duplicate_holds": 0,
+      "endpoint_holds": 0,
+      "motion_seconds": 0.0,
+      "spatial_seconds": 163.79439627018292,
+      "restore_seconds": 0.0,
+      "load_seconds": 0.004
+    },
+    "patch": {
+      "model": "75ccb509fb5474d0f7d9990cddf4fb863f2ff711c770d8dc4fb903517e64c544",
+      "seconds": 83.697,
+      "source": "dc3cfe126665718467cbbf70c3906468035eac1aa26ebb104ef81a40a74de358",
+      "frames": 120,
+      "psnr_y_db": 29.1315,
+      "block_ssim_y": 0.893192,
+      "temporal_error_y": 4.48131,
+      "temporal_p95_y": 5.00394,
+      "sha256": "49be825638b86e7da822b47b984c5902708ba1b7c1007736d32d427e8010fc77",
+      "versus_resize": {
+        "psnr_y_db": true,
+        "block_ssim_y": true,
+        "temporal_error_y": true,
+        "temporal_p95_y": true
+      }
+    }
+  },
+  "glass": {
+    "lanczos": {
+      "frames": 120,
+      "psnr_y_db": 35.1332,
+      "block_ssim_y": 0.960353,
+      "temporal_error_y": 0.90251,
+      "temporal_p95_y": 1.20466,
+      "sha256": "c5f39e8fd0b7147deed2c7ab345831679243cb364c8a4f4d98c61140967e801c"
+    },
+    "detail": {
+      "frames": 120,
+      "psnr_y_db": 35.245,
+      "block_ssim_y": 0.960622,
+      "temporal_error_y": 0.89393,
+      "temporal_p95_y": 1.20618,
+      "sha256": "27b12948c35becc86c7c2525042943a7ffa16a66a2418f1c42a09928e2e09526"
+    },
+    "temporal": {
+      "frames": 120,
+      "psnr_y_db": 35.1358,
+      "block_ssim_y": 0.960053,
+      "temporal_error_y": 0.88996,
+      "temporal_p95_y": 1.20856,
+      "sha256": "10b56be65cee93e3be367b147e1a59c561ae43e81d91176d872a46a406920713"
+    },
+    "source_sha256": "a2f99668e84689ccb92792689bde6a21cc98658dc029026c2527c35517baff1a",
+    "reference_sha256": "74fc6c7b9b0933dddb54028eac915218d6e730c0eb58c80ed2e2f50d4e4f080a",
+    "compressed_sha256": "a8d895f6153ce0cfc34f3af27ad9b6f78dabd1c25088e1b9078c20854621f5f2",
+    "seconds": 295.436,
+    "model": {
+      "intermediate_frames": 0,
+      "upscaled_frames": 240,
+      "cut_holds": 0,
+      "restored_frames": 0,
+      "source_samples": 0,
+      "duplicate_holds": 0,
+      "endpoint_holds": 0,
+      "motion_seconds": 0.0,
+      "spatial_seconds": 162.18451020435896,
+      "restore_seconds": 0.0,
+      "load_seconds": 0.003
+    },
+    "patch": {
+      "model": "75ccb509fb5474d0f7d9990cddf4fb863f2ff711c770d8dc4fb903517e64c544",
+      "seconds": 78.887,
+      "source": "a8d895f6153ce0cfc34f3af27ad9b6f78dabd1c25088e1b9078c20854621f5f2",
+      "frames": 120,
+      "psnr_y_db": 35.1717,
+      "block_ssim_y": 0.959812,
+      "temporal_error_y": 0.90049,
+      "temporal_p95_y": 1.20295,
+      "sha256": "a579eb4061bcc0d0e75c39455881f7f325a89a1bd3cf374753326f11a224bd7c",
+      "versus_resize": {
+        "psnr_y_db": true,
+        "block_ssim_y": false,
+        "temporal_error_y": true,
+        "temporal_p95_y": true
+      }
+    }
+  }
+}
