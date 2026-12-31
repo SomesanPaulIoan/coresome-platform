@@ -129,3 +129,26 @@ class Witness(unittest.TestCase):
                 verify(b={**finish,key:value})
         with self.assertRaises(ValueError):
             verify(claimed={"gpu"})
+
+
+class LowMarginHandoff(unittest.TestCase):
+    def test_idle_limit_is_local_and_reversible(self):
+        import hashlib
+        import json
+        from unittest.mock import patch
+        from scripts.phase299 import handoff
+        uid="GPU-test-target"
+        settings=dict(host_id="rig2",other={"enabled":True},idle_power_limit_w_by_uuid={"other":210})
+        base=json.dumps(settings).encode()
+        with patch.object(handoff,"TARGET",hashlib.sha256(uid.encode()).hexdigest()[:16]):
+            updated=handoff.config_delta(base,uid)
+            cfg=json.loads(updated)
+            pair=dict(ai=320,mining=320)
+            self.assertEqual(host.workload_limit(cfg,uid,None,pair,"idle"),190)
+            for role in ("ai","mining"):
+                self.assertEqual(host.workload_limit(cfg,uid,None,pair,role),320)
+            self.assertEqual(host.workload_limit(cfg,"other",None,pair,"idle"),210)
+            self.assertEqual(json.loads(handoff.config_delta(updated,uid,undo=True)),settings)
+            for raw,key in ((base,"other"),(updated,uid),(b'{"host_id":"another"}',uid)):
+                with self.assertRaises(ValueError):
+                    handoff.config_delta(raw,key)
