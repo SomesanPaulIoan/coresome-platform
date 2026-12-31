@@ -858,10 +858,11 @@
     function remember(job) {
       if(!job?.output)return;
       assets.set(job.id,job);
-      if(["music","effect"].includes(job.kind)&&job.output.file)audioTakes.set(job.output.file,job);
+      if(["music","effect","mixdown"].includes(job.kind)&&job.output.file)audioTakes.set(job.output.file,job);
     }
     function takeLabel(take, source=false) {
       if(!take)return "";
+      if(take.kind==="mixdown")return "Mix · "+take.settings.title;
       const kind=take.kind==="music"?"Soundtrack":"Effect";
       const {seconds,prompt}=take.settings;
       return [kind,source&&seconds?seconds+"s":"",prompt].filter(Boolean).join(" · ");
@@ -2102,14 +2103,14 @@
         if(audio) {
           box.draggable=true;
           box.ondragstart=e=>e.dataTransfer.setData("application/x-creator-audio",file.name);
-          if(job){
+          if(job&&job.kind!=="mixdown"){
             box.title=file.name+" · "+job.settings.prompt;
             make("small",box,"","Seed "+job.settings.seed);
           }
           const effect=job?.kind==="effect";
           command(box,"Add audio",()=>addAudio(file.name,effect?"effects":"music"));
           if(effect)command(box,"Add as ambience",()=>addAudio(file.name,"ambience"));
-          if(job && (effect?caps.effects:caps.music))command(box,"Regenerate",e=>run(e.currentTarget,async()=>{
+          if(job && job.kind!=="mixdown" && (effect?caps.effects:caps.music))command(box,"Regenerate",e=>run(e.currentTarget,async()=>{
             const {prompt,seconds,intensity,bpm}=job.settings;
             if(!seconds)throw new Error("Open Audio and choose a duration for this older take.");
             await save();
@@ -2245,6 +2246,7 @@
     command(actions,"Cancel",()=>exports.close());
     let clipSource=null, profile=null, selectedMode="", estimateVersion=0, deliveryBudget=null;
     const short=command(actions,"Preview 2 s",()=>deliver(true));
+    const mixExport=command(actions,"Queue WAV",()=>deliver(false,true));
     const submitExport=command(actions,"Queue MP4",()=>deliver(false),"primary");
     function outputClips() {
       if(clipSource||exportScope.value==="timeline")return null;
@@ -2252,18 +2254,18 @@
         [...pickClips.querySelectorAll("input:checked")].map(x=>x.value));
       return doc().clips.filter(c=>c.track==="video"&&c.asset&&ids.has(c.id)).sort((a,b)=>a.at-b.at);
     }
-    function deliver(preview) {
-      const mode=selectedMode;
+    function deliver(preview,audioOnly=false) {
+      const mode=audioOnly?"":selectedMode;
       const chosen=outputClips();
       const scope=clipSource||queue?.export_selection!==1?{}:{include_sound:includeSound.checked,...(chosen?{clip_ids:chosen.map(c=>c.id)}:{})};
       const snapshot=JSON.stringify(doc());
-      const options={resolution:Number(resolution.value),fps:Number(rate.value),preset:ratio.value,quality:quality.value,burn:burn.checked};
+      const options=audioOnly?{format:"wav"}:{resolution:Number(resolution.value),fps:Number(rate.value),preset:ratio.value,quality:quality.value,burn:burn.checked};
       if(mode)Object.assign(options,{mode,profile:profile.id,preview,...(clipSource?{asset:clipSource.id}:{})});
       if(mode&&restore.checked&&mode!=="restore")options.restore=true;
       if(clipSource)options.framing=framing.value;
       if(preview&&clipSource)options.preview_start=clamp(Math.round(+previewStart.value*clipSource.output.fps),0,clipSource.output.frames-1);
       const owner=project();
-      run(preview?short:submitExport,async()=>{
+      run(audioOnly?mixExport:preview?short:submitExport,async()=>{
         try {
           if(!clipSource&&!owner.timeline) {owner.timeline=clone(doc());changed();}
           await save();
@@ -2346,6 +2348,12 @@
       short.disabled=!!reason||badStart;
       previewStart.setAttribute("aria-invalid",String(badStart));
       submitExport.disabled=!!reason||!!long;
+      const solo=Object.entries(doc().tracks).some(([k,p])=>sound(k)&&p.solo);
+      const audible=doc().clips.some(c=>sound(c.track)&&c.speed!==0&&c.gain!==0&&
+        (!chosen||chosen.some(z=>z.id===c.linkedTo))&&!doc().tracks[c.track]?.muted&&
+        doc().tracks[c.track]?.gain!==0&&(!solo||doc().tracks[c.track]?.solo));
+      mixExport.hidden=queue?.audio_mixdown!==1||queue?.export_selection!==1||!!clipSource||!audible||
+        !includeSound.checked||!seconds||seconds>300||!!(chosen&&doc().tracks.video?.muted);
       warning.textContent=reason||(badStart?"Choose a preview start inside the clip.":long?"This profile supports up to "+profile.max_seconds+" seconds. Shorten the edit or preview a clip.":"");
       const limit=mode?profile.max_mbps[quality.value]:8;
       const budget=deliveryBudget;
@@ -2353,6 +2361,7 @@
       summary.textContent=clock(seconds)+" · MP4 · "+limit+" Mbps video cap · Allow about "+size+" MB. "+
         (budget?"$"+budget.instance_hourly_usd.toFixed(2)+"/hr. ":"Rate unavailable. ")+
         "Processing and previews use paid READY time. No separate fee.";
+      if(!mixExport.hidden)summary.textContent+=" WAV · audio only, 48 kHz stereo · "+Math.ceil(seconds*.192+.000044)+" MB.";
       if(!short.hidden&&!short.disabled) {
         const sampleSeconds=Math.min(2,(input.frames-Math.round(previewStart.valueAsNumber*baseRate))/baseRate);
         summary.textContent+=" Sample · "+sampleSeconds.toFixed(2)+" s · allow about "+Math.ceil((limit+.16)*sampleSeconds/8)+" MB.";

@@ -692,7 +692,7 @@
         const identity = node("div");
         const seconds = job.estimated_seconds
           ? ` · about ${job.estimated_seconds}s based on ${job.estimate_source === "workspace" ? "recent jobs" : "qualification"}` : "";
-        const dimensions = job.settings.output_width ? `${job.settings.output_width} × ${job.settings.output_height}` : "";
+        const dimensions = job.kind === "mixdown" ? "WAV · stereo · 48 kHz" : job.settings.output_width ? `${job.settings.output_width} × ${job.settings.output_height}` : "";
         identity.append(node("strong", job.settings.title || "Video"),
           node("span", (job.kind === "ambient" ? "Long-form loop · " : job.kind === "assembly" ? "Final assembly · " : "") + dimensions + seconds, "note"));
         for(const note of job.output?.review||[]) identity.append(node("small",note,"note"));
@@ -708,7 +708,7 @@
         }
         if (job === primary) {
           const settings = job.settings;
-          const name = job.kind === "effect" ? "Sound effect" : job.kind === "music" ? "Instrumental soundtrack" : job.kind === "assembly" ? "Assembling MP4" : job.kind === "ambient" ? "Exporting loop" :
+          const name = job.kind === "mixdown" ? "Audio mix" : job.kind === "effect" ? "Sound effect" : job.kind === "music" ? "Instrumental soundtrack" : job.kind === "assembly" ? "Assembling MP4" : job.kind === "ambient" ? "Exporting loop" :
             settings.continue_from || settings.extend_source ? "Continuing scene" : "Video";
           const steps = ["generating","encoding"].includes(job.state) && !job.cancel_requested ? job.progress : null;
           const encoding = job.state === "encoding" && !job.cancel_requested;
@@ -754,7 +754,7 @@
           addAction("Retry", async () => { await post("jobs/" + job.id + "/retry", {}); await poll(); });
         }
         if (job.kind === "video" && !editor) addAction("Duplicate settings", () => duplicate(job));
-        if (["music","effect"].includes(job.kind) && job.output) {
+        if (["music","effect","mixdown"].includes(job.kind) && job.output) {
           addAction("Open audio", () => editor?.pane("Media"));
           const link = node("a", "WAV");
           link.href = fileDownloadUrl(roots.input + "/" + job.output.file, false);
@@ -771,7 +771,7 @@
       }
       queue.replaceChildren(...cards);
       if (active) [...queue.querySelectorAll("button")].find((item) => item.dataset.queueAction === active)?.focus({ preventScroll: true });
-      const newest = jobs.find((job) => job.state === "completed" && !["music","effect"].includes(job.kind));
+      const newest = jobs.find((job) => job.state === "completed" && !["music","effect","mixdown"].includes(job.kind));
       const completedExport = jobs.find((job) => job.id === followExport && !working.has(job.state));
       if (completedExport) {
         followExport = null;

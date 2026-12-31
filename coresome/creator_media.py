@@ -307,6 +307,32 @@ def _mix_audio(root, tracks, seconds, check):
     return music
 
 
+def mix_wav(root, tracks, duration, target, check):
+    """Write the same pre-AAC stereo bus as a timeline export, at the exact project clock."""
+    import wave
+    import numpy as np
+
+    if not tracks or not 0 < duration <= 300:
+        raise ValueError("Choose an audible selection up to five minutes long.")
+    count = round(duration * AUDIO_RATE)
+    bus = _mix_audio(root, tracks, duration, check)
+    if bus.shape != (2, count) or not np.isfinite(bus).all():
+        raise ValueError("Check the audio mix.")
+    check()
+    with target.open("xb") as file, wave.open(file, "wb") as stream:
+        stream.setparams((2, 2, AUDIO_RATE, count, "NONE", "not compressed"))
+        for offset in range(0, count, AUDIO_RATE):
+            check()
+            block = bus[:, offset:offset+AUDIO_RATE].T
+            stream.writeframesraw(np.rint(np.clip(block, -1, 1)*32767).astype("<i2").tobytes())
+    with wave.open(str(target), "rb") as stream:
+        if (stream.getparams()[:4] != (2, 2, AUDIO_RATE, count)
+                or target.stat().st_size != count*4+44):
+            raise ValueError("Incomplete audio mix. Retry this export.")
+    return dict(duration_seconds=count/AUDIO_RATE, sample_rate=AUDIO_RATE, channels=2,
+                samples=count, bytes=target.stat().st_size)
+
+
 class CameraReview:
     """Advisory screen-space motion for the editor's unambiguous direction presets."""
 

@@ -8,6 +8,7 @@ import tempfile
 import threading
 import time
 import uuid
+import wave
 
 import av
 import numpy as np
@@ -103,6 +104,17 @@ def verify(file,root,decision):
     return dict(frames=720,size=size,seconds=30,rate=24,anchors=checks,audio=sync)
 
 
+class MixFixture(Fixture):
+    def do_GET(self):
+        if self.path.startswith("/app/files/download?"):
+            queue = self.server.queue
+            for job in queue.snapshot()["jobs"]:
+                if job["kind"] == "mixdown" and job["state"] == "completed":
+                    name = job["output"]["file"]
+                    self.server.inputs["/ComfyUI/input/" + name] = queue.base/"input"/name
+        super().do_GET()
+
+
 def run(root,output):
     output.mkdir(parents=True,exist_ok=False)
     with tempfile.TemporaryDirectory() as work:
@@ -110,7 +122,8 @@ def run(root,output):
         app._creator=lambda:queue
         try:
             project,decision=prepare(queue,root)
-            with app.Server(("127.0.0.1",0),Fixture) as server:
+            with app.Server(("127.0.0.1",0),MixFixture) as server:
+                server.queue=queue
                 server.inputs={"/ComfyUI/input/"+p.name:p for p in (queue.base/"input").iterdir()}
                 threading.Thread(target=server.serve_forever,daemon=True).start()
                 try:
@@ -125,6 +138,16 @@ def run(root,output):
                     target=output/"assembly.mp4"
                     shutil.copyfile(queue.outputs/wait(queue,job)["output"]["filename"],target)
                     report=verify(target,root,decision)
+                    mix,=[j for j in queue.snapshot()["jobs"] if j["kind"]=="mixdown"]
+                    wav=output/"soundtrack.wav"
+                    shutil.copyfile(queue.base/"input"/wait(queue,mix)["output"]["file"],wav)
+                    if digest(wav)!=digest(output/"1440/delivered.wav"):
+                        raise ValueError("Check browser audio download")
+                    with wave.open(str(wav),"rb") as sound:
+                        if sound.getparams()[:4]!=(2,2,48000,1440000):
+                            raise ValueError("Check lossless clock")
+                    report["wav"]=dict(samples=1440000,rate=48000,channels=2,sha256=digest(wav),
+                                       decoded_aac=verify_mix(target,wav,0,30))
                     (output/"export.json").write_text(json.dumps(report,indent=2)+"\n")
                     print(report,flush=True)
                 finally:

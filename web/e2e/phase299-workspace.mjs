@@ -64,7 +64,22 @@ try{
     const dialog=page.locator("dialog.cut-export");
     await dialog.getByLabel("Resolution",{exact:true}).selectOption("1080");
     await expect(dialog.locator(".delivery-flow strong").last()).toContainText(/1920\s*×\s*1080/);
+    const sound=dialog.getByLabel("Include sound",{exact:true});
+    await sound.uncheck();
+    await expect(button("Queue WAV",page)).toBeHidden();
+    await sound.check();
+    await expect(dialog.locator(".delivery-summary")).toContainText("48 kHz stereo");
     await snapshot("export");
+    await button("Queue WAV",page).click();
+    await expect(dialog).toBeHidden();
+    const mix=page.getByRole("link",{name:"WAV",exact:true}).first();
+    await expect(mix).toBeVisible();
+    const download=await page.request.get(await mix.evaluate(el=>el.href));
+    assert.equal(download.status(),200);
+    writeFileSync(join(dir,"delivered.wav"),await download.body());
+    await snapshot("mix");
+    await button("Export MP4").click();
+    await dialog.getByLabel("Resolution",{exact:true}).selectOption("1080");
     await button("Queue MP4",page).click();
     await page.waitForTimeout(850);
   }

@@ -167,7 +167,21 @@ class CreatorQueue:
         with self.transaction():
             for row in self.db.execute("SELECT data FROM jobs WHERE state IN ('preparing','generating','encoding')").fetchall():
                 job = json.loads(row["data"])
-                if job["settings"].get("enhancement") or job["kind"]=="import":
+                if job["kind"] == "mixdown":
+                    try:
+                        fd = os.open(self.staging / identifier(job["id"]), os.O_DIRECTORY | os.O_NOFOLLOW)
+                        try:
+                            dest = os.open(self.base / "input", os.O_DIRECTORY | os.O_NOFOLLOW)
+                            try:
+                                self._unlink_owned_link("mix.wav", dest, "Mix-" + job["id"] + ".wav", fd)
+                            finally:
+                                os.close(dest)
+                            os.unlink("mix.wav", dir_fd=fd)
+                        finally:
+                            os.close(fd)
+                    except FileNotFoundError:
+                        pass
+                elif job["settings"].get("enhancement") or job["kind"]=="import":
                     # Only the partial scratch file belonging to this interrupted job.
                     try:
                         fd = os.open(self.staging / identifier(job["id"]), os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -350,7 +364,7 @@ class CreatorQueue:
             output = job.get("output")
             if job["state"] != "completed" or not output:
                 raise FileNotFoundError("Video output not found.")
-            if kind == "video" and job["kind"] not in ("music", "effect"):
+            if kind == "video" and job["kind"] not in ("music", "effect", "mixdown"):
                 filename = safe_name(output["filename"])
                 return media.open_owned(self.outputs, filename), filename
             if kind in ("srt", "vtt") and output.get(f"{kind}_url"):
@@ -716,7 +730,7 @@ class CreatorQueue:
             projects.sort(key=lambda project: project["updated_at"] or 0, reverse=True)
             profile = self._enhancement_profile()
             return {"paused": self._paused(), "jobs": jobs, "projects": projects, "timeline_reference": 1,
-                    "retiming": 1, "export_selection": 1, "reframe": 1,
+                    "retiming": 1, "export_selection": 1, "reframe": 1, "audio_mixdown": 1,
                     "video_tools": {"variants": 4, "auto_assemble": True, "scene_export": True,
                                     **({"reference_matching": True} if self.reference_matcher and self.image_conditioning else {})},
                     "enhancement": profile.public() if profile else None}
@@ -1105,7 +1119,14 @@ class CreatorQueue:
             if "asset" in raw and (selected is not None or audio is not True):
                 raise ValueError("Clip enhancement always uses the original media.")
             project = timeline.selection(project, self._get, selected, audio)
-            if "profile" in raw or "mode" in raw:
+            mixdown = raw.get("format") == "wav"
+            if mixdown:
+                if set(raw) != {"format"} or not audio:
+                    raise ValueError("WAV exports use only the sound in the chosen range.")
+                # Derive clips, trims, links and solo/mute state from the versioned project.
+                # Do not accept client-supplied filenames, clocks or mixer instructions.
+                settings = timeline.mix_settings(project, self._get, title)
+            elif "profile" in raw or "mode" in raw:
                 settings = enhancement.plan(project, self._get, title, raw, self._enhancement_profile(),
                                             self._native_canvas)
                 original = settings["enhancement"].get("original")
@@ -1132,10 +1153,40 @@ class CreatorQueue:
                     raise ValueError("Unrecognized export settings. Reopen Export.")
                 settings = timeline.render_settings(project, self._get, title, self._export_options(raw))
             self._outstanding(1)
-            job = self._enqueue("timeline", settings)
+            job = self._enqueue("mixdown" if mixdown else "timeline", settings)
             self._remember(key, digest, {"id": job["id"]})
         self.wake.set()
         return job
+
+    def _render_mixdown(self, job_id, settings, stage):
+        track = stage / "mix.wav"
+        name = "Mix-" + job_id + ".wav"
+        self._state(job_id, "encoding")
+        self._operation(job_id, "Mixing timeline audio")
+        self._workspace_space(WORKING_BYTES)
+        try:
+            result = media.mix_wav(self.base, settings["tracks"], Fraction(settings["ticks"], settings["clock"]),
+                                   track, lambda: self._check(job_id, space=True))
+            directory = os.open(self.base / "input", os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                linked = False
+                try:
+                    with self.transaction():
+                        job = self._get(job_id)
+                        if job["cancel_requested"] or self.closed.is_set():
+                            raise Cancelled
+                        os.link(track, name, dst_dir_fd=directory, follow_symlinks=False)
+                        linked = True
+                        job["output"] = dict(result, file=name)
+                        self._finish(job, "completed")
+                except BaseException:
+                    if linked:
+                        self._unlink_owned_link(track, directory, name)
+                    raise
+            finally:
+                os.close(directory)
+        finally:
+            track.unlink(missing_ok=True)
 
     def estimate(self, body):
         with self.lock:
@@ -1891,6 +1942,16 @@ class CreatorQueue:
         if tracks:
             return enhancement.content_hash(self.base / "input", tracks[0]["file"], check, sound=True)
 
+    @staticmethod
+    def _unlink_owned_link(source, directory, name, source_fd=None):
+        try:
+            original = os.stat(source, dir_fd=source_fd, follow_symlinks=False)
+            current = os.stat(name, dir_fd=directory, follow_symlinks=False)
+            if os.path.samestat(original, current):
+                os.unlink(name, dir_fd=directory)
+        except FileNotFoundError:
+            pass
+
     def _rollback_import(self, job, stage):
         # A failed second publication or database commit must leave neither
         # linked file behind. Never delete a replacement or a pre-existing file.
@@ -1901,12 +1962,9 @@ class CreatorQueue:
             (stage / "encoding.mp4", self.outputs, name),
         ):
             try:
-                original = os.stat(source, follow_symlinks=False)
                 fd = os.open(parent, os.O_DIRECTORY | os.O_NOFOLLOW)
                 try:
-                    current = os.stat(target, dir_fd=fd, follow_symlinks=False)
-                    if os.path.samestat(original, current):
-                        os.unlink(target, dir_fd=fd)
+                    self._unlink_owned_link(source, fd, target)
                 finally:
                     os.close(fd)
             except FileNotFoundError:
@@ -1939,6 +1997,8 @@ class CreatorQueue:
             self._check(job_id, space=True)
             if job["kind"] in ("music", "effect"):
                 return self._render_music(job_id, settings, stage, effect=job["kind"] == "effect")
+            if job["kind"] == "mixdown":
+                return self._render_mixdown(job_id, settings, stage)
             if job["kind"] == "video":
                 sources = [self._generate(job, stage)]
                 continuity = stage / "last-frame.png"

@@ -237,6 +237,52 @@ def selection(project, resolve, clip_ids, include_sound=True):
     return dict(project, timeline=document)
 
 
+def _audio_plan(document):
+    clock = document["fps"]
+    def ms(ticks):
+        return round(ticks * 1000 / clock)
+    audio = []
+    solo = any(t.get("solo") for k, t in document["tracks"].items() if k in SOUND)
+    decode_budget = 0
+    for clip in document["clips"]:
+        track = clip["track"]
+        props = document["tracks"].get(track, {})
+        if track not in SOUND or props.get("muted"):
+            continue
+        if clip.get("speed") == 0 or (solo and not props.get("solo")):
+            continue
+        audio.append(dict(file=clip["file"], kind="narration" if track == "voice" else "background",
+                          volume=clip["gain"] * props.get("gain", 1), offset_ms=ms(clip["at"]),
+                          length_ms=ms(clip["duration"]), trim_ms=ms(clip["offset"]),
+                          fade_in_ms=ms(clip["fadeIn"]), fade_out_ms=ms(clip["fadeOut"]),
+                          loop=clip["loop"], normalize=clip["normalize"]))
+        # Milliseconds remain presentation metadata. Use absolute sample positions for
+        # consecutive trims so independently rounded millisecond values cannot drift.
+        def samples(t):
+            return round(t * media.AUDIO_RATE / clock)
+        speed = clip.get("speed", 1)
+        stop = clip.get("sourceEnd", clip["offset"] + speed * clip["duration"])
+        if stop > LIMIT * clock and speed != 1:
+            raise ValueError("Shorten the retimed audio source.")
+        audio[-1].update(speed=speed, start_sample=samples(clip["at"]),
+                         end_sample=samples(clip["at"] + clip["duration"]),
+                         trim_sample=samples(clip["offset"]),
+                         source_samples=max(1, samples(stop) - samples(clip["offset"])))
+        decode_budget += ms(stop)
+    if decode_budget > 1800000 or len(audio) > 64:
+        raise ValueError("Reduce the number or source lengths of the edits in this export.")
+    return audio, decode_budget
+
+
+def mix_settings(project, resolve, title):
+    document = validate(project.get("timeline"), resolve)
+    tracks, _ = _audio_plan(document)
+    if not any(t["volume"] > 0 for t in tracks):
+        raise ValueError("Add or unmute audio in the selected range.")
+    return dict(title=title, project_id=project["id"], project_version=project["version"],
+                tracks=tracks, ticks=duration(document), clock=document["fps"])
+
+
 def render_settings(project, resolve, title, options, *, enhanced=False):
     document = validate(project.get("timeline"), resolve, source_clock=enhanced)
     clock = document["fps"]
@@ -253,35 +299,11 @@ def render_settings(project, resolve, title, options, *, enhanced=False):
         raise ValueError("Choose a timeline output up to 1080p and 30 fps.")
     def ms(ticks):
         return round(ticks * 1000 / clock)
-    audio, captions, sources, layers = [], [], {}, []
-    solo = any(t.get("solo") for k, t in document["tracks"].items() if k in SOUND)
-    decode_budget = 0
+    audio, decode_budget = _audio_plan(document)
+    captions, sources, layers = [], {}, []
     for clip in document["clips"]:
         track = clip["track"]
-        props = document["tracks"].get(track, {})
-        if props.get("muted"):
-            continue
-        if track in SOUND:
-            if clip.get("speed") == 0 or (solo and not props.get("solo")):
-                continue
-            audio.append(dict(file=clip["file"], kind="narration" if track == "voice" else "background",
-                              volume=clip["gain"] * props.get("gain", 1), offset_ms=ms(clip["at"]),
-                              length_ms=ms(clip["duration"]), trim_ms=ms(clip["offset"]),
-                              fade_in_ms=ms(clip["fadeIn"]), fade_out_ms=ms(clip["fadeOut"]),
-                              loop=clip["loop"], normalize=clip["normalize"]))
-            # Milliseconds remain presentation metadata. Use absolute sample positions for
-            # consecutive trims so independently rounded millisecond values cannot drift.
-            def samples(t):
-                return round(t * media.AUDIO_RATE / clock)
-            speed = clip.get("speed", 1)
-            stop = clip.get("sourceEnd", clip["offset"] + speed * clip["duration"])
-            if stop > LIMIT * clock and speed != 1:
-                raise ValueError("Shorten the retimed audio source.")
-            audio[-1].update(speed=speed, start_sample=samples(clip["at"]),
-                             end_sample=samples(clip["at"] + clip["duration"]),
-                             trim_sample=samples(clip["offset"]),
-                             source_samples=max(1, samples(stop) - samples(clip["offset"])))
-            decode_budget += ms(stop)
+        if track in SOUND or document["tracks"].get(track, {}).get("muted"):
             continue
         if track == "caption":
             captions.append(dict(text=clip["text"], start_ms=ms(clip["at"]), end_ms=ms(clip["at"] + clip["duration"])))
@@ -292,7 +314,7 @@ def render_settings(project, resolve, title, options, *, enhanced=False):
             sources[clip["asset"]] = {k: output[k] for k in ("filename", "width", "height", "frames", "fps")}
             decode_budget += int(clip["offset"] / output["fps"] * 1000)
         layers.append(clip)
-    if decode_budget > 1800000 or len(audio) > 64:
+    if decode_budget > 1800000:
         raise ValueError("Reduce the number or source lengths of the edits in this export.")
     return dict(title=title, project_id=project["id"], project_version=project["version"],
                 output_width=size[0], output_height=size[1], fps=rate, length=max(1, round(Fraction(frames * rate, clock))),

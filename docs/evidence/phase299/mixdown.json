@@ -1,0 +1,69 @@
+{
+  "frames": 720,
+  "size": [
+    1920,
+    1080
+  ],
+  "seconds": 30,
+  "rate": 24,
+  "anchors": {
+    "48": 2.4516,
+    "146": 3.0581,
+    "235": 2.7982,
+    "347": 1.3797,
+    "440": 1.2585,
+    "580": 2.8033
+  },
+  "audio": {
+    "trim_ms": 0,
+    "file": "assembly.mp4",
+    "sha256": "24dc3d866c98139a980216ec765f7b1713ad33acf0bb53525fb31dae1caa7d3a",
+    "checks": [
+      {
+        "second": 2.958333333333333,
+        "offset_ms": 0.0,
+        "correlation": 0.9893
+      },
+      {
+        "second": 15.958333333333334,
+        "offset_ms": 0.0,
+        "correlation": 0.9994
+      },
+      {
+        "second": 26.958333333333332,
+        "offset_ms": 0.0,
+        "correlation": 0.9951
+      }
+    ],
+    "unmeasurable_quiet_stem_seconds": []
+  },
+  "wav": {
+    "samples": 1440000,
+    "rate": 48000,
+    "channels": 2,
+    "sha256": "22da3e451ec016c5fed8d9e7d1c7fe066c4abf3acff8f393119ad0499f287828",
+    "decoded_aac": {
+      "trim_ms": 0,
+      "file": "assembly.mp4",
+      "sha256": "24dc3d866c98139a980216ec765f7b1713ad33acf0bb53525fb31dae1caa7d3a",
+      "checks": [
+        {
+          "second": 1,
+          "offset_ms": 0.0,
+          "correlation": 0.9993
+        },
+        {
+          "second": 15,
+          "offset_ms": 0.0,
+          "correlation": 0.9996
+        },
+        {
+          "second": 27,
+          "offset_ms": 0.0,
+          "correlation": 0.9999
+        }
+      ],
+      "unmeasurable_quiet_stem_seconds": []
+    }
+  }
+}
