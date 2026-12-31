@@ -1667,12 +1667,36 @@
       ingest(e.dataTransfer.files[0]);
     };
     const search=field(library,"Search media","search");
-    const kind=choices(library,"Filter",[["","All media"],["video","Clips"],["export","Exports"],["image","Images"],["audio","Audio"]]);
-    const grid=make("div",library,"cut-grid");
+    const kind=choices(library,"Filter",[["","All media"],["video","Clips"],["export","Exports"],["image","Images"],["audio","Audio"],["input","Source files"]]);
+    const grid=make("div",library,"cut-grid cut-bin");
     search.oninput=kind.onchange=()=>{currentSearch=search.value.toLowerCase();filter=kind.value;list();};
     const files = new Map();
-    const librarySwitch=command(library,"List / grid",()=>grid.classList.toggle("list"));
-    grid.before(librarySwitch);
+    const layoutTools=make("div",library,"cut-bin-tools");
+    grid.before(layoutTools);layoutTools.append(kind.parentElement);
+    const librarySwitch=command(layoutTools,"List / grid",()=>{
+      librarySwitch.setAttribute("aria-pressed",String(grid.classList.toggle("list")));
+    });
+    librarySwitch.setAttribute("aria-pressed","false");
+    const expandedMedia=new Set();
+    function replacePicture(job, withSound) {
+      if(!active()?.asset)return announce("Select a video clip first.",true);
+      const o=job.output, target=active(), rate=target.speed??1;
+      const stop=target.duration*rate*o.fps/fps();
+      if(rate && (stop-o.frames)*fps()/(rate*o.fps)>.5)
+        return announce("This take is shorter than the selection. Trim the selection first or add the take to the timeline.",true);
+      edit((d,c)=>{
+        const audio=d.clips.find(x=>x.linkedTo===c.id);
+        if(withSound&&o.audio_file) {
+          if(audio)audio.file=o.audio_file;
+          else d.clips.push({track:"audio",file:o.audio_file,id:uid(),linkedTo:c.id});
+        } else if(audio) {
+          // Picture-only changes preserve the original mix at its exact time.
+          delete audio.linkedTo;
+        }
+        c.asset=job.id;c.offset=0;
+        c.sourceEnd=rate?Math.min(o.frames,stop):o.frames;
+      });
+    }
     async function importVideo(file) {
       await save();
       await post("projects/import-video",{id:project().id,version:project().version,file});
@@ -1699,16 +1723,24 @@
       .replace(/^Take-(.+)-[0-9a-f]{8}-[0-9a-f-]{27}(\.(?:mov|webm|mp4))$/i,"$1$2");
     function list() {
       grid.replaceChildren();
+      const imported=new Set(), stems=new Map();
+      for(const job of assets.values())if(job.kind==="import"&&job.output?.url){
+        imported.add(job.settings.file);
+        if(job.output.audio_file)stems.set(job.output.audio_file,displayName(job));
+      }
       function card(title,category,url,download,filename="") {
-        if(filter&&category!==filter||!(title+" "+filename).toLowerCase().includes(currentSearch))return;
+        if((filter==="input"?!filename:filter&&category!==filter)||!(title+" "+filename).toLowerCase().includes(currentSearch))return;
         const box=make("article",grid,"cut-asset");
+        box.setAttribute("aria-label",title);
         if(category==="image"||category==="video"||category==="export") {
           if(url){const img=make("img",box,"");img.loading="lazy";img.alt="";img.src=url;}
         } else {
           const player=make("audio",box,"");player.controls=true;player.preload="none";player.src=url;
         }
-        make("strong",box,"",title);
-        const link=make("a",box,"","Download");link.href=download;link.download="";
+        const head=make("div",box,"cut-bin-head");
+        make("strong",head,"",title).title=title;
+        const link=make("a",head,"","↓");link.href=download;link.download="";
+        link.title="Download";link.setAttribute("aria-label","Download");
         return box;
       }
       for(const job of [...assets.values()].reverse()) {
@@ -1718,31 +1750,45 @@
           o.start_frame_url?media(o.start_frame_url):"",media(o.url,true));
         if(!box) continue;
         box.draggable=true;box.ondragstart=e=>e.dataTransfer.setData("application/x-creator-asset",job.id);
-        make("small",box,"",describe(o)+" · "+clock(o.frames/o.fps));
+        const image=box.querySelector("img");
+        const show=command(box,"Preview",()=>{preview(job);pane("Source");},"secondary cut-bin-preview");
+        if(image){
+          show.replaceChildren(image);box.prepend(show);
+          show.setAttribute("aria-label","Preview");show.title="Preview "+displayName(job);
+          make("span",show,"",clock(o.frames/o.fps));
+        }
+        make("small",box,"",describe(o)+(image?"":" · "+clock(o.frames/o.fps)));
         for(const warning of o.review||[])make("small",box,"",warning);
+        command(box,"Add to timeline",()=>add(job),"secondary cut-bin-add");
+        enhancementActions(box,job);
+        const more=make("details",box,"cut-bin-more");
+        make("summary",more,"","Clip options");
+        more.open=expandedMedia.has(job.id);
+        more.ontoggle=()=>{
+          if(more.isConnected)more.open?expandedMedia.add(job.id):expandedMedia.delete(job.id);
+        };
+        if(o.last_frame_url)command(more,"Continue this shot",()=>next(job));
+        if(active()?.asset&&!o.enhancement?.original){
+          command(more,"Replace selected",()=>replacePicture(job,false));
+          make("small",more,"","Keep the current timing and soundtrack.");
+          if(o.audio_file)command(more,"Replace with sound",()=>replacePicture(job,true));
+        }
         if(o.source_info){
           const m=o.source_info;
           const matrix=({1:"BT.709",5:"BT.470 BG",6:"SMPTE 170M"})[m.matrix]||"Matrix unspecified";
           const range=({1:"limited",2:"full"})[m.color_range]||"range unspecified";
-          make("small",box,"",[m.aspect,m.container.toUpperCase(),m.codec.toUpperCase(),
+          make("small",more,"",[m.aspect,m.container.toUpperCase(),m.codec.toUpperCase(),
             m.audio?m.audio_codec.toUpperCase()+" · "+m.channels+" ch":"Silent",matrix,range].join(" · "));
         }
-        command(box,"Preview",()=>{preview(job);pane("Source");});
-        command(box,"Add to timeline",()=>add(job));
-        if(active()?.asset&&!o.enhancement?.original)command(box,"Replace selected",()=>edit((d,c)=>{
-          for(const audio of d.clips)if(audio.linkedTo===c.id)delete audio.linkedTo;
-          c.asset=job.id;c.speed=1;c.offset=0;c.duration=Math.min(c.duration,Math.max(1,Math.round(o.frames*fps()/o.fps)));
-          delete c.sourceEnd;
-          c.sourceEnd=sourceOut(c,o,fps());
-        }));
-        enhancementActions(box,job);
-        if(o.last_frame_url)command(box,"Continue this shot",()=>next(job));
+        if(more.childElementCount===1)more.remove();
       }
       for(const file of files.values()) {
         const audio=fileAudio.test(file.name),video=fileVideo.test(file.name);
         if(!audio&&!video&&!/\.(jpe?g|png|webp)$/i.test(file.name))continue;
+        if(!filter&&!currentSearch&&(imported.has(file.name)||stems.has(file.name)))continue;
         const job=audio&&audioTakes.get(file.name);
-        const box=card(takeLabel(job,true)||file.name,audio?"audio":video?"video":"image",video?"":inputUrl(file.name),fileDownloadUrl(file.path,false),file.name);
+        const title=stems.has(file.name)?"Audio · "+stems.get(file.name):takeLabel(job,true)||file.name;
+        const box=card(title,audio?"audio":video?"video":"image",video?"":inputUrl(file.name),fileDownloadUrl(file.path,false),file.name);
         if(!box)continue;
         if(audio) {
           box.draggable=true;

@@ -173,6 +173,22 @@ try {
   await add(/lagoon/i);
   await speed.selectOption("0.75");
   await seek(555);await snap("coast");
+  await tool("Assets");
+  const clockCard=room.locator(".cut-bin .cut-asset").filter({hasText:"clock.mp4"}).filter({hasText:"Add to timeline"}).first();
+  await clockCard.locator("summary").filter({hasText:"Clip options"}).click();
+  await button("Replace with sound",clockCard).click();
+  await checkTime(641);
+  await editor();await expect(speed).toHaveValue("0.75");
+  await seek(640);await expect.poll(frame).toBe(120);
+  await expect.poll(async()=>{
+    const clips=(await state()).clips;
+    const clip=clips.find(c=>c.at===480&&c.track==="video");
+    const sound=clips.find(a=>a.linkedTo===clip?.id&&a.track==="audio");
+    return [clip?.speed,clip?.duration,sound?.at,sound?.duration,sound?.speed];
+  }).toEqual([.75,161,480,161,.75]);
+  await button("Undo").click();await checkTime(641);
+  await seek(555);
+  receipt.replacement={rate:.75,duration:161,linked:true,undo:true};
   await tool("Generate");await snap("studio");
   await room.getByLabel("Creation",{exact:true}).selectOption("motion");
   const camera=room.locator(".cut-camera");

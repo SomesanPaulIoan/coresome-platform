@@ -688,6 +688,25 @@
     .cut-room .cut-generate textarea {min-height:78px}
     .cut-room :is(.cut-inspector,.cut-left) :is(input,select,textarea,button,summary):focus-visible {outline:2px solid var(--blue);outline-offset:2px}
     .cut-room .cut-fields small {line-height:1.45}
+    .cut-room .cut-bin {gap:12px;align-items:start}
+    .cut-bin .cut-asset {gap:7px;padding:8px;overflow:hidden}
+    .cut-room .cut-bin .cut-bin-head,.cut-bin-tools {display:flex;align-items:center;gap:6px;justify-content:space-between}
+    .cut-bin-tools {align-items:flex-end;gap:10px}
+    .cut-bin-tools label {flex:1;min-width:0}
+    .cut-bin-tools button {flex:none}
+    .cut-room .cut-bin-head strong {font-size:13px;line-height:1.4;-webkit-line-clamp:2}
+    .cut-bin-head a {font:600 16px system-ui;text-decoration:none;flex:none;width:26px;height:26px;border-radius:6px;display:grid;place-items:center;background:var(--soft)}
+    .cut-room .cut .cut-bin button.cut-bin-preview:has(img) {display:block;position:relative;padding:0;border:0;align-self:stretch;background:#0a0a0c;aspect-ratio:16/9;overflow:hidden}
+    .cut-room .cut-bin-preview img {display:block;max-height:none;object-fit:contain;position:absolute;inset:0;width:100%;height:100%}
+    .cut-bin-preview span {position:absolute;right:5px;bottom:5px;color:white;font:550 11px system-ui;font-variant-numeric:tabular-nums;background:#06080bda;border-radius:4px;padding:3px 5px}
+    .cut-bin-preview:hover img,.cut-bin-preview:focus-visible img {opacity:.68}
+    .cut-bin-preview:has(img):hover::after,.cut-bin-preview:has(img):focus-visible::after {content:"▶";position:absolute;inset:0;display:grid;place-items:center;font-size:23px;color:white}
+    .cut-room .cut-bin .cut-asset small {font-size:12px}
+    .cut-room .cut .cut-asset .cut-bin-add {color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--surface));border-color:transparent}
+    .cut-room .cut .cut-asset .cut-bin-add:hover {border-color:var(--blue)}
+    .cut-bin-more {font-size:12px}
+    .cut-bin-more summary {cursor:pointer;color:var(--muted);padding-block:5px;font-weight:550}
+    .cut-bin-more[open]>*:not(summary) {display:block;width:100%;margin-top:7px}
     .cut-room .cut-speed {display:grid;gap:4px;padding:10px 12px;border-radius:9px;background:var(--soft);font-variant-numeric:tabular-nums}
     .cut-room .cut-speed strong {color:var(--blue);font-size:14px}
     .cut-room .cut-speed small {font-size:12px;color:var(--muted)}
