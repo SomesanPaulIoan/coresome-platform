@@ -16,6 +16,7 @@ SOUND = ("music", "voice", "effects", "ambience", "audio")
 TRACKS = ("video", "overlay", "title", "caption", *SOUND)
 LIMIT = 300
 MAX_CLIPS = 240
+SPEEDS = (0, .25, .5, .75, 1, 1.5, 2, 4)
 
 
 def number(value, lower, upper, *, integer=True):
@@ -48,6 +49,15 @@ def filename(name, extensions):
             or Path(name).suffix.lower() not in extensions):
         raise ValueError("Choose a supported file from workspace Inputs.")
     return name
+
+
+def source_end(item, offset, duration, step, maximum):
+    """Exclusive source out survives rate changes, including fractional project ticks."""
+    stop = number(item["sourceEnd"], 0, maximum, integer=False)
+    # A split can leave one rounded tick on the right. Reject fabricated holds.
+    if stop <= offset or (step and abs((stop - offset) / step - duration) >= 1 + 1e-7):
+        raise ValueError("Check the source out point and playback speed.")
+    return stop
 
 
 def validate(document, resolve, *, source_clock=False):
@@ -85,9 +95,15 @@ def validate(document, resolve, *, source_clock=False):
             raise ValueError("Fades must fit the clip.")
         if track in SOUND:
             clip.update(file=filename(item.get("file"), media.AUDIO_FORMATS),
-                        offset=number(item.get("offset", 0), 0, LIMIT * fps),
+                        offset=number(item.get("offset", 0), 0, LIMIT * fps, integer=False),
                         gain=number(item.get("gain", 1), 0, 2, integer=False),
                         loop=flag(item.get("loop", False)), normalize=flag(item.get("normalize", False)))
+            if "linkedTo" in item:
+                clip["linkedTo"] = key(item["linkedTo"])
+            if "speed" in item:
+                clip["speed"] = choice(number(item["speed"], 0, 4, integer=False), SPEEDS)
+            if "sourceEnd" in item:
+                clip["sourceEnd"] = source_end(item, clip["offset"], duration, clip.get("speed", 1), LIMIT * fps)
         else:
             clip.update(x=number(item.get("x", 50), 0, 100, integer=False),
                         y=number(item.get("y", 85 if track == "caption" else 50), 0, 100, integer=False),
@@ -111,15 +127,27 @@ def validate(document, resolve, *, source_clock=False):
                         raise ValueError("Choose a completed video from this workspace.")
                     output = source["output"]
                     speed = number(item.get("speed", 1), 0, 4, integer=False)
-                    choice(speed, (0, .5, 1, 1.5, 2, 4))
-                    offset = number(item.get("offset", 0), 0, output["frames"] - 1, integer=False)
-                    if offset + (duration - 1) * speed * output["fps"] / fps >= output["frames"]:
+                    choice(speed, SPEEDS)
+                    offset = number(item.get("offset", 0), 0, output["frames"], integer=False)
+                    step = speed * output["fps"] / fps
+                    if offset >= output["frames"] or offset + (duration - 1) * step >= output["frames"]:
                         raise ValueError("Trim the clip to fit its source media.")
+                    if "sourceEnd" in item:
+                        clip["sourceEnd"] = source_end(item, offset, duration, step, output["frames"])
                     if "framing" in item:
                         clip["framing"] = choice(item["framing"], ("contain", "cover"))
                     clip.update(asset=source["id"], offset=offset, speed=speed,
                                 dissolve=number(item.get("dissolve", 0), 0, min(duration, 3 * fps)))
         result["clips"].append(clip)
+    videos = {c["id"]: c for c in result["clips"] if "asset" in c}
+    linked = set()
+    for c in result["clips"]:
+        if "linkedTo" in c:
+            video = videos.get(c["linkedTo"])
+            if (not video or video["id"] in linked or c["loop"] or
+                    (c["at"], c["duration"], c.get("speed", 1)) != (video["at"], video["duration"], video["speed"])):
+                raise ValueError("Check the linked video and audio timing.")
+            linked.add(video["id"])
     result["clips"].sort(key=lambda c: (TRACKS.index(c["track"]), c["at"]))
     for track in TRACKS:
         previous = None
@@ -170,14 +198,26 @@ def render_settings(project, resolve, title, options, *, enhanced=False):
         if props.get("muted"):
             continue
         if track in SOUND:
-            if solo and not props.get("solo"):
+            if clip.get("speed") == 0 or (solo and not props.get("solo")):
                 continue
             audio.append(dict(file=clip["file"], kind="narration" if track == "voice" else "background",
                               volume=clip["gain"] * props.get("gain", 1), offset_ms=ms(clip["at"]),
                               length_ms=ms(clip["duration"]), trim_ms=ms(clip["offset"]),
                               fade_in_ms=ms(clip["fadeIn"]), fade_out_ms=ms(clip["fadeOut"]),
                               loop=clip["loop"], normalize=clip["normalize"]))
-            decode_budget += ms(clip["duration"] + clip["offset"])
+            # Milliseconds remain presentation metadata. Use absolute sample positions for
+            # consecutive trims so independently rounded millisecond values cannot drift.
+            def samples(t):
+                return round(t * media.AUDIO_RATE / clock)
+            speed = clip.get("speed", 1)
+            stop = clip.get("sourceEnd", clip["offset"] + speed * clip["duration"])
+            if stop > LIMIT * clock and speed != 1:
+                raise ValueError("Shorten the retimed audio source.")
+            audio[-1].update(speed=speed, start_sample=samples(clip["at"]),
+                             end_sample=samples(clip["at"] + clip["duration"]),
+                             trim_sample=samples(clip["offset"]),
+                             source_samples=max(1, samples(stop) - samples(clip["offset"])))
+            decode_budget += ms(stop)
             continue
         if track == "caption":
             captions.append(dict(text=clip["text"], start_ms=ms(clip["at"]), end_ms=ms(clip["at"] + clip["duration"])))
@@ -252,14 +292,20 @@ class Reader:
         return self.image
 
 
-def position(clip, source, local, clock):
+def position(clip, source, local, clock, *, final=False):
     """Only sample the half-open, trimmed source interval of this layer."""
     step = Fraction(str(clip["speed"])) * source["fps"] / clock
     start = Fraction(str(clip["offset"]))
     point = start + local * step
-    last = min(source["frames"] - 1, math.ceil(start + clip["duration"] * step) - 1)
+    stop = Fraction(str(clip["sourceEnd"])) if "sourceEnd" in clip else start + clip["duration"] * step
+    last = max(int(start), min(source["frames"] - 1, math.ceil(stop - Fraction(1, 10**8)) - 1))
     if not step:
         return int(start), Fraction(0)
+    if final and local > 0:
+        return last, Fraction(0)
+    # Normalize tiny errors from a fractional frame offset saved by the browser.
+    if abs(point-round(point)) < Fraction(1, 10**8):
+        point = Fraction(round(point))
     return min(int(point), last), point % 1 if int(point) < last else Fraction(0)
 
 
@@ -281,8 +327,8 @@ def scene_cut(a, b):
     return bool(energy and (x*y).sum() < .18*energy)
 
 
-def enhanced_layer(reader, clip, source, local, clock, engine, check):
-    index, part = position(clip, source, local, clock)
+def enhanced_layer(reader, clip, source, local, clock, engine, check, *, final=False):
+    index, part = position(clip, source, local, clock, final=final)
     if not engine.motion:
         part = Fraction(0)
     if getattr(reader, "pair_index", -1) != index:
@@ -328,20 +374,27 @@ def composite(settings, base, outputs, check, *, engine=None, indices=None):
             for clip in active:
                 uid, local = clip["id"], moment - clip["at"]
                 alpha = clip["opacity"]
-                for fade, position in ((clip["fadeIn"], local), (clip["fadeOut"], clip["duration"] - local),
+                for fade, elapsed in ((clip["fadeIn"], local), (clip["fadeOut"], clip["duration"] - local),
                                        (clip.get("dissolve"), local)):
                     if fade:
-                        alpha *= min(1, float(position / fade))
+                        alpha *= min(1, float(elapsed / fade))
                 center = (round(clip["x"] * width / 100), round(clip["y"] * height / 100))
                 if clip.get("asset"):
                     source = settings["sources"][clip["asset"]]
                     if uid not in readers:
                         readers[uid] = Reader(outputs, source)
+                    # At fast rates a naive floor skips the last source picture. Pin the
+                    # first and last *delivered* samples even when delivery and edit clocks differ.
+                    stride = Fraction(settings["clock"], settings["fps"])
+                    first = local < stride
+                    final = not first and (index == settings["length"]-1 or local + stride >= clip["duration"])
+                    if first:
+                        local = Fraction(0)
                     if engine is not None:
-                        layer = enhanced_layer(readers[uid], clip, source, local, settings["clock"], engine, check)
+                        layer = enhanced_layer(readers[uid], clip, source, local, settings["clock"], engine, check, final=final)
                     else:
-                        frame = math.floor(clip["offset"] + float(local) * source["fps"] * clip["speed"] / settings["clock"])
-                        layer = readers[uid].frame(min(frame, source["frames"] - 1), check)
+                        frame, _ = position(clip, source, local, settings["clock"], final=final)
+                        layer = readers[uid].frame(frame, check)
                     bounds = tuple(round(v * clip["scale"] / 100) for v in size)
                     layer = (ImageOps.contain if clip.get("framing") == "contain" else ImageOps.fit)(layer, bounds)
                 elif uid in graphics:

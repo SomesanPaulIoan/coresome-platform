@@ -598,10 +598,11 @@ class CreatorQueue:
             local = spec.get("local") if point == "playhead" else (0 if point == "first" else anchor["duration"] - 1)
             if type(local) is not int or not 0 <= local < anchor["duration"]:
                 raise ValueError("Move the playhead inside the selected shot.")
-            expected = math.floor(anchor["offset"] + local * output["fps"] * anchor["speed"] / clock)
+            expected, _ = timeline.position(anchor, output, local, clock,
+                                            final="sourceEnd" in anchor and local == anchor["duration"] - 1)
             if expected != index:
                 raise Conflict("The trim changed. Select the shot again to refresh its reference.")
-            settings["anchor_edit"] = {key: anchor[key] for key in ("asset", "offset", "duration", "speed")}
+            settings["anchor_edit"] = {key: anchor[key] for key in ("asset", "offset", "duration", "speed", "sourceEnd") if key in anchor}
         elif point != "playhead" and index != (0 if point == "first" else output["frames"] - 1):
             raise Conflict("Select the timeline clip to use a trimmed reference.")
         native = CreatorQueue._native_canvas(source)
@@ -1852,7 +1853,7 @@ class CreatorQueue:
             anchor = next((c for c in videos if c["id"] == settings["after"]), None)
             if not anchor:
                 raise Conflict("Insertion point changed.")
-            if any(anchor[k] != v for k, v in settings.get("anchor_edit", {}).items()):
+            if any(anchor.get(k) != v for k, v in settings.get("anchor_edit", {}).items()):
                 raise Conflict("Insertion point changed.")
             at = anchor["at"] + anchor["duration"]
         else:
@@ -1864,8 +1865,13 @@ class CreatorQueue:
             # An incoming dissolve can start before the outgoing clip ends.
             if clip["at"] >= at or (clip["at"] < at < clip["at"] + clip["duration"]):
                 clip["at"] += length
+        starts = {c["id"]: c["at"] for c in videos}
+        for clip in document["clips"]:
+            if clip.get("linkedTo") in starts:
+                clip["at"] = starts[clip["linkedTo"]]
         document["clips"].append(dict(id=str(uuid.uuid4()), asset=job["id"], track="video", at=at,
-                                      duration=length, offset=offset, framing=settings.get("framing", "cover")))
+                                      duration=length, offset=offset, sourceEnd=output["frames"],
+                                      framing=settings.get("framing", "cover")))
         project["timeline"] = timeline.validate(document, self._get)
         self._save(project)
 

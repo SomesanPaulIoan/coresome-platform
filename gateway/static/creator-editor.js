@@ -9,11 +9,47 @@
   const end = c => c.at + c.duration;
   const length = doc => Math.max(0, ...doc.clips.map(end));
   const clone = value => structuredClone(value);
-  const clock = seconds => [Math.floor(seconds/60),Math.floor(seconds%60)].map(n=>String(n).padStart(2,"0")).join(":") +
-    "." + String(Math.floor(seconds*100)%100).padStart(2,"0");
+  const clock = seconds => {
+    const cs=Math.round(seconds*100);
+    return [Math.floor(cs/6000), Math.floor(cs/100)%60, cs%100]
+      .map(n=>String(n).padStart(2,"0")).join(":").replace(/:(\d\d)$/,".$1");
+  };
   const fileVideo = /\.(mp4|mov|webm)$/i, fileAudio = /\.(wav|mp3|m4a|flac|ogg|aac|opus)$/i;
   const clamp = (n,low,high) => Math.max(low,Math.min(n,high));
   const timeOf = (clip, tick, fps, rate) => (clip.offset || 0)/rate + (tick - clip.at)/fps * (clip.speed ?? 1);
+  // Source intervals are in native frames, half open. Never recover a trim
+  // from a rounded project duration after an explicit rate change.
+  function sourceOut(c, output, clock) {
+    return c.sourceEnd ?? Math.min(output.frames,
+      (c.offset||0) + c.duration * (c.speed || 1) * output.fps / clock);
+  }
+  function sampleIndex(c, local, output, clock) {
+    const start=c.offset||0;
+    if(c.speed===0)return Math.floor(start);
+    const last=Math.max(Math.floor(start),Math.ceil(sourceOut(c,output,clock)-1e-8)-1);
+    if(local>0 && local===c.duration-1)return last;
+    return Math.min(last,Math.floor(start+local*(c.speed??1)*output.fps/clock+1e-8));
+  }
+  function fitFades(c) {
+    c.fadeIn=Math.min(c.fadeIn||0,c.duration);
+    c.fadeOut=Math.min(c.fadeOut||0,c.duration-c.fadeIn);
+  }
+  function retime(d,c,output,speed,stop=sourceOut(c,output,d.fps)) {
+    const oldEnd=end(c), oldLength=c.duration;
+    c.sourceEnd=stop;
+    c.speed=speed;
+    if(!speed)return;
+    const span=stop-(c.offset||0);
+    c.duration=Math.max(1,Math.round(span*d.fps/output.fps/speed));
+    const delta=c.duration-oldLength;
+    for(const other of d.clips) {
+      // Preserve same-lane gaps and overlaps, and move later cues with the cut.
+      // An independent bed spanning the edit retains its authored length.
+      if(other.track===c.track ? other.at>c.at : c.track==="video" && other.at>=oldEnd)
+        other.at+=delta;
+    }
+    fitFades(c);
+  }
   function mount({ base, caps, shell, post, get, media, node, button, label, option, action, announce,
     project, save, load, changed, poll, preview, inspect, referencePicker, uploadFile, fileDownloadUrl, fileRequest, roots, isDirty }) {
     const models = caps.models.filter(m => m.cache_ready);
@@ -426,7 +462,7 @@
     function frameOf(job,clip,point) {
       const local=point==="playhead"?tick-clip.at:point==="first"?0:clip?clip.duration-1:0;
       if(clip && (local<0||local>=clip.duration))return null;
-      const index=clip?Math.floor((clip.offset||0)+local*job.output.fps*(clip.speed??1)/fps()):
+      const index=clip?sampleIndex(clip,local,job.output,fps()):
         point==="first"?0:job.output.frames-1;
       if(index<0||index>=job.output.frames)return null;
       return {job,clip,point,local,index};
@@ -645,8 +681,11 @@
       const id=uid();
       edit((d,c)=>{
         d.clips=d.clips.filter(x=>x.id!==c.id);
-        if(a)d.clips.push({...c,duration:a});
-        d.clips.push({...c,id,asset:take.id,at:c.at+a,offset:0,duration:b-a,speed:1});
+        // This is a picture-only replacement. Keep the existing mix intact.
+        for(const audio of d.clips)if(audio.linkedTo===c.id)delete audio.linkedTo;
+        if(a)d.clips.push({...c,duration:a,sourceEnd:c.speed===0?c.sourceEnd:(c.offset||0)+a*sourceStep(c)});
+        d.clips.push({...c,id,asset:take.id,at:c.at+a,offset:0,duration:b-a,speed:1,
+          sourceEnd:Math.min(take.output.frames,(b-a)*take.output.fps/fps())});
         if(b<c.duration)d.clips.push({...c,id:uid(),at:c.at+b,duration:c.duration-b,offset:(c.offset||0)+b*sourceStep(c)});
       });
       if(doc().clips.some(x=>x.id===id))select(id,true);
@@ -762,12 +801,40 @@
         if(x<scroll.scrollLeft || x>scroll.scrollLeft+scroll.clientWidth-140)scroll.scrollLeft=Math.max(0,x-45);
       }
     }
+    function linkImports(d) {
+      // Old projects have no link IDs. Only infer an unambiguous original
+      // stem at the same untouched placement. Never commandeer music or VO.
+      for(const c of d.clips.filter(x=>x.asset && x.sourceEnd==null)) {
+        const o=assets.get(c.asset)?.output;
+        if(!o)continue;
+        c.sourceEnd=sourceOut(c,o,d.fps);
+        if(!o.audio_file || (c.speed??1)!==1 || c.offset)continue;
+        const pairs=d.clips.filter(x=>x.track==="audio"&&!x.linkedTo&&!x.loop&&!x.offset&&
+          x.file===o.audio_file&&x.at===c.at&&x.duration===c.duration);
+        if(pairs.length===1)pairs[0].linkedTo=c.id;
+      }
+    }
+    function syncSound(d) {
+      const byId=new Map(d.clips.filter(c=>c.asset).map(c=>[c.id,c]));
+      d.clips=d.clips.filter(c=>!c.linkedTo||byId.has(c.linkedTo));
+      for(const audio of d.clips.filter(c=>c.linkedTo)) {
+        const c=byId.get(audio.linkedTo),o=assets.get(c.asset).output;
+        const info=o.enhancement;
+        const base=(info?.preview_start||0)/(assets.get(info?.original)?.output.fps||o.fps);
+        Object.assign(audio,{at:c.at,duration:c.duration,speed:c.speed??1,
+          offset:(base+(c.offset||0)/o.fps)*d.fps,
+          sourceEnd:(base+sourceOut(c,o,d.fps)/o.fps)*d.fps});
+        fitFades(audio);
+      }
+    }
     function edit(fn) {
       if (!doc() || project().archived_at) return announce("Open an editable project first.",true);
       pause();
       const next = clone(doc());
+      linkImports(next);
       const c = next.clips.find(x=>x.id === selected);
       if (fn(next,c) === false) return;
+      syncSound(next);
       if (next.clips.length > 240 || length(next)>300*next.fps) return announce("Use up to 240 clips and five minutes.",true);
       for (const track of Object.keys(tracks).filter(k=>!sound(k))) {
         let last;
@@ -780,22 +847,37 @@
           last = item;
         }
       }
-      undo.push(clone(doc())); if (undo.length>60) undo.shift();
+      undo.push(snapshotEdit()); if (undo.length>60) undo.shift();
       redo.length = 0; apply(next);
+    }
+    function snapshotEdit() {
+      return {document:clone(doc()),selected,tick};
     }
     function history(from,to) {
       if (!from.length || project().archived_at) return;
-      pause();to.push(clone(doc())); apply(from.pop());
+      pause();
+      to.push(snapshotEdit());
+      const previous=from.pop();
+      selected=previous.selected;
+      tick=previous.tick;
+      apply(previous.document);
     }
     function apply(next) {
       project().timeline = draft = next;
       tick = Math.min(tick,max());
       changed(); paint();
     }
-    function copy() { if (active()) clipboard = clone(active()); }
+    function copy() {
+      if (!active())return;
+      const d=clone(doc());
+      linkImports(d);
+      clipboard=clone({clip:d.clips.find(x=>x.id===selected),audio:d.clips.find(x=>x.linkedTo===selected)});
+    }
     function paste(at=tick) {
       if (!clipboard) return;
-      insert({...clipboard,id:uid(),at:typeof at==="number"?at:tick,dissolve:0});
+      const id=uid(), clip={...clipboard.clip,id,at:typeof at==="number"?at:tick,dissolve:0};
+      delete clip.linkedTo;
+      insert(clip,clipboard.audio?{...clipboard.audio,id:uid(),linkedTo:id}:null);
     }
     function insert(clip, accompanying) {
       edit(d=>{
@@ -813,7 +895,7 @@
       });
     }
     function sourceStep(c) {
-      return c.asset ? (assets.get(c.asset)?.output.fps || fps()) / fps() * (c.speed ?? 1) : 1;
+      return (c.asset ? (assets.get(c.asset)?.output.fps || fps()) / fps() : 1) * (c.speed ?? 1);
     }
     function split() {
       if (!active() || tick<=active().at || tick>=end(active())) return announce("Place the playhead inside the selected clip.",true);
@@ -821,7 +903,16 @@
       edit((d,c)=>{
         const right = {...c, id, duration:end(c)-tick,at:tick,fadeIn:0,dissolve:0};
         c.duration = tick-c.at; c.fadeOut=0;
-        if (right.asset || sound(c.track)) right.offset=(c.offset||0)+c.duration*sourceStep(c);
+        if (right.asset || sound(c.track)) {
+          right.offset=(c.offset||0)+c.duration*sourceStep(c);
+          if(c.speed!==0)c.sourceEnd=right.offset;
+          if(sound(c.track)){delete c.linkedTo;delete right.linkedTo;}
+          const audio=d.clips.find(x=>x.linkedTo===c.id);
+          if(audio){
+            d.clips.push({...audio,id:uid(),linkedTo:id,fadeIn:0});
+            audio.fadeOut=0;
+          }
+        }
         c.fadeIn=Math.min(c.fadeIn||0,c.duration); right.fadeOut=Math.min(right.fadeOut||0,right.duration);
         d.clips.push(right);
       });
@@ -834,8 +925,9 @@
       const info=job.output.enhancement;
       const original=info?.original?assets.get(info.original):job;
       const wav=original?.output.audio_file;
-      insert({id:uid(),asset:job.id,track:"video",framing:"contain",at:start,duration},
-        wav?{id:uid(),track:"audio",file:wav,at:start,duration,offset:Math.round((info?.preview_start||0)*fps()/original.output.fps)}:null);
+      const id=uid();
+      insert({id,asset:job.id,track:"video",framing:"contain",at:start,duration,sourceEnd:job.output.frames},
+        wav?{id:uid(),track:"audio",file:wav,at:start,duration,linkedTo:id}:null);
     }
     function addText(track) {
       insert({id:uid(),track,text:track==="title"?"Your title":"Caption",at:tick,duration:fps()*2,y:track==="title"?50:85});
@@ -869,6 +961,12 @@
       }
       function change(prop, value) {
         edit((d,clip)=>{
+          if(prop==="speed"||prop==="full"){
+            retime(d,clip,job.output,prop==="full"?clip.speed||1:value,
+              prop==="full"?job.output.frames:undefined);
+            return;
+          }
+          if(sound(clip.track)&&["at","duration","offset","loop"].includes(prop))delete clip.linkedTo;
           clip[prop] = value;
           if (prop==="dissolve") {
             const previous = d.clips.filter(x=>x.track===clip.track && x.at<clip.at).sort((a,b)=>b.at-a.at)[0];
@@ -879,8 +977,11 @@
           if (clip.asset && (clip.offset||0)+(clip.duration-1)*sourceStep(clip)>=job.output.frames) {
             if (sourceStep(clip)>0) clip.duration = Math.max(1,Math.ceil((job.output.frames-(clip.offset||0))/sourceStep(clip)));
           }
-          clip.fadeIn = Math.min(clip.fadeIn||0,clip.duration);
-          clip.fadeOut = Math.min(clip.fadeOut||0,clip.duration-clip.fadeIn);
+          if(["duration","offset"].includes(prop)){
+            if(clip.speed!==0||prop==="offset")delete clip.sourceEnd;
+            if(clip.asset)clip.sourceEnd=sourceOut(clip,job.output,d.fps);
+          }
+          fitFades(clip);
         });
       }
       function number(parent,title,key,value,min,max,step=1) {
@@ -901,8 +1002,17 @@
           c.asset ? job.output.frames-1 : 300*fps(),c.asset?"any":1);
       }
       if (c.asset) {
-        const speed = choices(selection,"Speed",[[0,"Freeze frame"],[.5,"0.5×"],[1,"1×"],[1.5,"1.5×"],[2,"2×"],[4,"4×"]],c.speed??1);
-        speed.onchange = () => change("speed",Number(speed.value));
+        const speed = choices(selection,"Speed",[[0,"Freeze frame"],...[.25,.5,.75,1,1.5,2,4].map(n=>[n,n+"×"])],c.speed??1);
+        speed.setAttribute("aria-label","Speed");
+        speed.onchange = () => {change("speed",Number(speed.value));speed.value=active().speed??1;};
+        const stop=sourceOut(c,job.output,fps());
+        const timing=make("div",selection,"cut-speed");
+        make("strong",timing,"",((stop-(c.offset||0))/job.output.fps).toFixed(2)+" s → "+(c.duration/fps()).toFixed(2)+" s");
+        make("small",timing,"",c.speed===0?"Still frame · linked audio muted":
+          "Source → timeline · following clips move with the cut");
+        if(doc().clips.some(x=>x.linkedTo===c.id)&&c.speed!==0)
+          make("small",timing,"","Linked sound · pitch preserved");
+        if(stop<job.output.frames-1e-7)command(timing,"Use through last frame",()=>change("full"));
         const track = choices(selection,"Video track",[["video","Main"],["overlay","Overlay"]],c.track);
         track.onchange = () => change("track",track.value);
         if (doc().clips.some(x=>x.track===c.track && x.at<c.at)) {
@@ -910,6 +1020,8 @@
         }
       }
       if (sound(c.track)) {
+        if(c.linkedTo)command(selection,"Unlink sound",()=>edit((d,clip)=>{delete clip.linkedTo;}));
+        if(c.speed!=null&&c.speed!==1)make("small",selection,"",c.speed?c.speed+"× · Pitch preserved":"Muted freeze frame");
         const track = choices(selection,"Audio track",Object.entries(tracks).filter(([k])=>sound(k)),c.track);
         track.onchange = () => change("track",track.value);
         number(selection,"Clip gain","gain",c.gain??1,0,2,.05);
@@ -921,6 +1033,7 @@
             Object.assign(cross,{min:0,max:limit,step:1});
             cross.onchange=()=>{if(cross.value!==""&&cross.checkValidity())edit((d,clip)=>{
               const prior=d.clips.find(x=>x.id===previous.id);
+              delete clip.linkedTo;
               prior.fadeOut=clip.fadeIn=cross.valueAsNumber;
               clip.at=end(prior)-clip.fadeIn;
             });};
@@ -1000,7 +1113,7 @@
       const paint=wave.getContext("2d"); paint.fillStyle="#7de8c6";
       const full=Math.max(.0001,...result.peaks);
       for(let x=0;x<wave.width;x+=2) {
-        const t=((clip.offset||0)+clip.duration*x/wave.width)/fps();
+        const t=((clip.offset||0)+clip.duration*(clip.speed??1)*x/wave.width)/fps();
         const sample=result.peaks[Math.floor((clip.loop?t%result.seconds:t)*result.peaks.length/result.seconds)];
         const h=Math.round(Math.sqrt((sample||0)/full)*33);
         paint.fillRect(x,(34-h)/2,1.5,h);
@@ -1059,7 +1172,7 @@
             const thumbnail=make("img",box,"");thumbnail.src=media(job.output.start_frame_url);thumbnail.alt="";
           }
           if(sound(k)) drawWave(clip,box);
-          make("span",box,"",title+" · "+(clip.duration/fps()).toFixed(2)+"s");
+          make("span",box,"",title+" · "+(clip.duration/fps()).toFixed(2)+"s"+(clip.speed!=null&&clip.speed!==1?" · "+(clip.speed?clip.speed+"×":"Still"):""));
           if(clip.dissolve) make("i",box,"cut-overlap").style.width=px(clip.dissolve)+"px";
           box.onpointerdown=e=>{
             if(e.button!==0) return;
@@ -1086,6 +1199,7 @@
               if(!delta) {select(clip.id);return;}
               selected=clip.id;
               edit((d,c)=>{
+                if(sound(k))delete c.linkedTo;
                 if(trim==="start") {
                   delta=clamp(delta,Math.max(-c.at,sourceStep(c)?-Math.floor((c.offset||0)/sourceStep(c)):-c.at),c.duration-1);
                   c.at+=delta;c.duration-=delta;
@@ -1093,6 +1207,8 @@
                 } else if(trim==="end") {
                   const limit=c.asset&&sourceStep(c)?Math.ceil((job.output.frames-(c.offset||0))/sourceStep(c)):300*fps();
                   c.duration=clamp(c.duration+delta,1,limit);
+                  if(c.speed!==0)delete c.sourceEnd;
+                  if(c.asset)c.sourceEnd=sourceOut(c,job.output,d.fps);
                 } else {
                   const at=Math.max(0,c.at+delta);
                   const dest=d.clips.find(other=>other.id!==c.id&&other.track===k&&at>=other.at&&at<end(other));
@@ -1164,7 +1280,12 @@
       for(const p of players.values()) p.pause?.();
       status();
     }
-    function seek(frame) { pause();tick=clamp(Math.round(frame),0,max());draw(); }
+    function followPlayhead() {
+      const x=px(tick), room=scroll.clientWidth-128;
+      if(room>0&&(x<scroll.scrollLeft||x>scroll.scrollLeft+room))
+        scroll.scrollLeft=Math.max(0,x-room*.3);
+    }
+    function seek(frame) { pause();tick=clamp(Math.round(frame),0,max());followPlayhead();draw(); }
     function toggle() {
       if(playing) return pause();
       if(!max()) return;
@@ -1176,7 +1297,8 @@
     function loop() {
       if(!playing)return;
       if(startTime!==undefined)tick=Math.min(max(),Math.floor((performance.now()-startTime)*fps()/1000));
-      if(tick>=max()){pause();positionHead();return;}
+      followPlayhead();
+      if(tick>=max()){pause();draw();return;}
       draw();
       if(playing)animation=requestAnimationFrame(loop);
     }
@@ -1214,35 +1336,48 @@
     // decoder. The project clock still owns the cut, the other layers and audio.
     function atTrim(c,p,frame) {
       if(!playing||!c.asset||frame!==end(c)-1||c.speed===0)return false;
-      const {fps:rate,frames}=assets.get(c.asset).output;
-      const out=Math.min(frames,Math.ceil((c.offset||0)+c.duration*(c.speed??1)*rate/fps()));
-      return Math.round(presented.get(p)?.time*rate)===out-1;
+      const output=assets.get(c.asset).output;
+      return Math.round(presented.get(p)?.time*output.fps)===sampleIndex(c,frame-c.at,output,fps());
     }
     function prepare(c,p,frame,upcoming=false) {
       if(!p.play)return p.complete&&p.naturalWidth>0;
-      if(p.readyState<1||p.seeking)return false;
+      // Correct an audio device clock independently once transport has started.
+      // Pausing all decoders for that seek compounds drift on slow-motion clips.
+      const runningSound=sound(c.track)&&playing&&!upcoming&&!p.paused&&startTime!==undefined;
+      // A decoder may never signal seeked for a seek inside the last PCM
+      // packet. Let the linked stem finish while the picture lands on its out point.
+      if(sound(c.track)&&!upcoming&&playing&&!c.loop&&p.readyState>=2&&
+         p.duration-p.currentTime<=.1&&Math.abs(p.currentTime-timeOf(c,frame,fps(),fps()))<.1)return true;
+      if(p.readyState<1||p.seeking)return runningSound;
       if(!upcoming&&p.readyState>=2&&atTrim(c,p,frame)) {
         if(!p.paused)p.pause();
         return true;
       }
       const rate=assets.get(c.asset)?.output.fps||fps();
       let target=timeOf(c,frame,fps(),rate);
+      const exact=c.asset&&(!playing||upcoming||frame===end(c)-1||c.speed===0);
+      if(exact)target=(sampleIndex(c,frame-c.at,assets.get(c.asset).output,fps())+.1)/rate;
       const offset=(c.offset||0)/rate;
       if(c.loop&&p.duration>offset)target=offset+(target-offset)%(p.duration-offset);
       // The audio file may be shorter than its non-looping timeline region.
       if(sound(c.track)&&target>=p.duration){p.pause();return true;}
       // A paused or cued shot must have completed the exact source seek.
-      // Running clocks can differ by one timeline tick plus a display refresh.
-      const tolerance=upcoming||p.paused||p.playbackRate===0 ? .002 : (1/fps()+.035)*(c.speed||1);
-      if(Math.abs(p.currentTime-target)>tolerance && target<p.duration) {
+      // Native decoders also report time in quantized packets. Scaling that
+      // jitter down with the playback rate causes a seek/pause loop at 0.25×.
+      const tolerance=exact||upcoming||p.paused||p.playbackRate===0 ? .002 :
+        Math.max(.080,(1/fps()+.035)*(c.speed||1));
+      const finalSample=playing&&!upcoming&&c.asset&&frame===end(c)-1&&
+        Math.floor(p.currentTime*rate)===Math.floor(target*rate)&&p.readyState>=2;
+      if(!finalSample&&Math.abs(p.currentTime-target)>tolerance && target<p.duration) {
         const sample=presented.get(p);
         if(sample)sample.time=undefined;
         p.currentTime=target;
-        return false;
+        return runningSound;
       }
       if(c.asset&&(!p.videoWidth||!p.videoHeight))return false;
       if(p.readyState<2)return false;
       if(!playing||c.speed===0||p.readyState>=3||p.duration-target<=1/rate)return true;
+      if(p.readyState===2&&p.duration-target<=.1&&!upcoming)return true;
       // WebKit can stay at HAVE_CURRENT_DATA after a paused seek until play().
       // A decoded frame and buffered continuation are sufficient to resume.
       const ranges=p.buffered;
@@ -1264,7 +1399,7 @@
     }
     function schedule(now) {
       const solo=Object.entries(doc().tracks).some(([k,p])=>sound(k)&&p.solo);
-      const eligible=doc().clips.filter(c=>now<end(c)&&!doc().tracks[c.track]?.muted&&
+      const eligible=doc().clips.filter(c=>now<end(c)&&!(sound(c.track)&&c.speed===0)&&!doc().tracks[c.track]?.muted&&
         (!sound(c.track)||!solo||doc().tracks[c.track]?.solo));
       const visible=eligible.filter(c=>c.at<=now).sort((a,b)=>
         Object.keys(tracks).indexOf(a.track)-Object.keys(tracks).indexOf(b.track)||a.at-b.at);
@@ -1333,8 +1468,9 @@
         if(p.play) {
           // Promote only after all layers are ready, in the same paint as the cut.
           if(p.playbackRate!==(c.speed||1))p.playbackRate=c.speed||1;
+          if(sound(c.track))p.preservesPitch=true;
           if(sound(c.track)) p.volume=Math.min(1,(c.gain??1)*(doc().tracks[c.track]?.gain??1)*opacity);
-          if(playing&&p.paused&&c.speed!==0&&!atTrim(c,p,now)&&(!p.ended||c.loop)&&
+          if(playing&&p.paused&&c.speed!==0&&(!job||now!==end(c)-1)&&!atTrim(c,p,now)&&(!p.ended||c.loop)&&
               (job||c.loop||timeOf(c,now,fps(),fps())<p.duration)) {
             void p.play().catch(error=>{
               if(players.get(c.id)===p&&error.name!=="AbortError"){p.dataset.failed="true";refreshStill();}
@@ -1491,7 +1627,10 @@
         command(box,"Preview",()=>{preview(job);pane("Source");});
         command(box,"Add to timeline",()=>add(job));
         if(active()?.asset&&!o.enhancement?.original)command(box,"Replace selected",()=>edit((d,c)=>{
-          c.asset=job.id;c.speed=1;c.offset=0;c.duration=Math.min(c.duration,Math.round(o.frames*fps()/o.fps));
+          for(const audio of d.clips)if(audio.linkedTo===c.id)delete audio.linkedTo;
+          c.asset=job.id;c.speed=1;c.offset=0;c.duration=Math.min(c.duration,Math.max(1,Math.round(o.frames*fps()/o.fps)));
+          delete c.sourceEnd;
+          c.sourceEnd=sourceOut(c,o,fps());
         }));
         enhancementActions(box,job);
         if(o.last_frame_url)command(box,"Continue this shot",()=>next(job));
@@ -1709,7 +1848,8 @@
         mode&&(!samples.length||sources.some(s=>s.output.enhancement||!["video","import"].includes(s.kind)))?"Restore the original takes before enhancing.":
         mode&&samples.some(o=>o.width*o.height>profile.max_pixels||Math.min(o.width,o.height)<64||Math.max(o.width,o.height)>1920||!profile.inputs.includes(o.fps))?"Use a smaller source or a supported source rate.":
         mode&&(Math.max(w,h)>3840||w*h>3840*2160)?"Choose an aspect ratio that fits inside UHD.":
-        interpolation.checked&&!samples.some(o=>target>o.fps)?"Choose a frame rate above the source rate.":
+        interpolation.checked&&!(clipSource?target>clipSource.output.fps:doc().clips.some(c=>c.asset&&!doc().tracks[c.track]?.muted&&
+          c.speed!==0&&target>assets.get(c.asset).output.fps*(c.speed??1)))?"Choose a rate above the effective playback rate.":
         spatial.checked&&!samples.some(o=>w*h>o.width*o.height)?"Choose a larger resolution for super resolution.":"";
       const long=mode&&seconds>profile.max_seconds;
       short.hidden=!clipSource||seconds<=2;
@@ -1794,7 +1934,10 @@
       const offset=(clip.offset||0)*job.output.fps/old.output.fps;
       if(offset+(clip.duration-1)*(clip.speed??1)*job.output.fps/fps()>=job.output.frames)
         return announce("Trim the selected clip to fit this version first.",true);
-      edit((d,c)=>{c.asset=job.id;c.offset=offset;});
+      edit((d,c)=>{
+        c.sourceEnd=Math.min(job.output.frames,sourceOut(c,old.output,fps())*job.output.fps/old.output.fps);
+        c.asset=job.id;c.offset=offset;
+      });
     }
     function deliveryReport(box,out) {
       const data=out.enhancement;

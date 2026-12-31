@@ -178,8 +178,9 @@ def plan(project, resolve, title, raw, profile, native):
         spec["native"] = native(job)
         if spec not in originals:
             originals.append(spec)
-    if motion and not any(rate > src["fps"] for src in originals):
-        raise ValueError("Choose an output rate above the source rate for interpolation.")
+    if motion and not any(c.get("asset") and c["speed"] and rate > sources[c["asset"]]["fps"] * c["speed"]
+                          for c in settings["layers"]):
+        raise ValueError("Choose an output rate above the playback rate for interpolation.")
     if spatial and not any(w*h > src["width"]*src["height"] for src in originals):
         raise ValueError("Choose a larger delivery size for super resolution.")
     if not spatial and (max(w, h) > 1920 or min(w, h) > 1080):

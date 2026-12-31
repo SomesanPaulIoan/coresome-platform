@@ -146,6 +146,65 @@ def _caption_overlay(value, size, style):
     return layer
 
 
+def _tempo(samples, speed, length, check):
+    """WSOLA time stretch of only the selected PCM. The edit clock owns the final sample count."""
+    import av
+    import numpy as np
+
+    if speed not in (.25, .5, .75, 1.5, 2, 4):
+        raise ValueError("Unsupported audio speed.")
+    # Keep every stage in the 0.5–2 range. Larger atempo factors can skip samples.
+    factors = {.25: (.5, .5), 4: (2, 2)}.get(speed, (speed,))
+    graph = av.filter.Graph()
+    clock = Fraction(1, AUDIO_RATE)
+    src = graph.add_abuffer(sample_rate=AUDIO_RATE, format="fltp", layout="stereo", time_base=clock)
+    sink = graph.add("abuffersink")
+    graph.link_nodes(src, *(graph.add("atempo", str(n)) for n in factors),
+                     graph.add("aformat", "sample_fmts=fltp"), sink)
+    graph.configure()
+    result = np.zeros((2, length), dtype=np.float32)
+    # At 48 kHz atempo uses a 2048-sample overlap window. Slowing advances
+    # transients by approximately half a window per stage, scaled by later
+    # stages. Align those windows instead of leaving silence at the tail.
+    lead = min(round(1024 * max(0, 1/speed-1)), length//4, samples.shape[1]//2)
+    pos = lead
+
+    def drain():
+        nonlocal pos
+        while True:
+            check()
+            try:
+                block = sink.pull().to_ndarray()
+            except (av.error.BlockingIOError, av.error.EOFError):
+                return
+            size = min(block.shape[1], length - pos)
+            result[:, pos:pos+size] = block[:, :size]
+            pos += size
+
+    # Flush the analysis window even for very short cuts. Never borrow audio from the next clip.
+    for offset in range(0, samples.shape[1] + 8192, 4096):
+        check()
+        chunk = samples[:, offset:offset+4096]
+        if chunk.shape[1] < 4096:
+            chunk = np.pad(chunk, ((0, 0), (0, 4096-chunk.shape[1])))
+        frame = av.AudioFrame.from_ndarray(np.ascontiguousarray(chunk), format="fltp", layout="stereo")
+        frame.sample_rate, frame.time_base, frame.pts = AUDIO_RATE, clock, offset
+        src.push(frame)
+        drain()
+    src.push(None)
+    drain()
+    if lead:
+        # Keep the original attack and crossfade into the stretched signal.
+        fade = min(1024, lead)
+        result[:, :lead] = samples[:, :lead]
+        mix = np.linspace(0, 1, fade, dtype=np.float32)
+        result[:, lead:lead+fade] = ((1-mix)*samples[:, lead:lead+fade]
+                                    + mix*result[:, lead:lead+fade])
+    if pos == lead or not np.isfinite(result).all():
+        raise ValueError("Could not retime the selected audio.")
+    return result
+
+
 def _mix_audio(root, tracks, seconds, check):
     import av
     import numpy as np
@@ -154,9 +213,16 @@ def _mix_audio(root, tracks, seconds, check):
     music = np.zeros((2, count), dtype=np.float32)
     narration = np.zeros_like(music)
     for track in tracks:
-        begin = track["offset_ms"] * AUDIO_RATE // 1000
-        trim = track["trim_ms"] * AUDIO_RATE // 1000
-        maximum = min(count - begin, track["length_ms"] * AUDIO_RATE // 1000)
+        begin = track.get("start_sample", track["offset_ms"] * AUDIO_RATE // 1000)
+        trim = track.get("trim_sample", track["trim_ms"] * AUDIO_RATE // 1000)
+        end_sample = track.get("end_sample", begin + track["length_ms"] * AUDIO_RATE // 1000)
+        maximum = min(count, end_sample) - begin
+        speed = track.get("speed", 1)
+        source_count = track.get("source_samples", maximum)
+        if speed == 1:
+            source_count = min(source_count, maximum)
+        if not 0 < source_count <= 300 * AUDIO_RATE:
+            raise ValueError("Invalid source audio length.")
         if maximum <= 0:
             raise ValueError("An audio track starts beyond the end of the video.")
         rendered = 0
@@ -172,14 +238,14 @@ def _mix_audio(root, tracks, seconds, check):
                 stream.codec_context.thread_count = 1
                 resampler = av.AudioResampler(format="fltp", layout="stereo", rate=AUDIO_RATE)
                 target = narration if track["kind"] == "narration" else music
-                clip = np.zeros((2, maximum), dtype=np.float32)
+                clip = np.zeros((2, max(source_count, maximum) if speed == 1 else source_count), dtype=np.float32)
 
                 def add(frame):
                     nonlocal read, rendered
                     samples = frame.to_ndarray()
                     start = min(samples.shape[1], max(0, trim - read))
                     read += samples.shape[1]
-                    samples = samples[:, start:start + maximum - rendered]
+                    samples = samples[:, start:start + source_count - rendered]
                     size = samples.shape[1]
                     if not np.isfinite(samples).all():
                         raise ValueError("Invalid audio samples.")
@@ -192,13 +258,16 @@ def _mix_audio(root, tracks, seconds, check):
                         raise ValueError("The audio source has unsupported channels or sample rate.")
                     for converted in resampler.resample(frame):
                         add(converted)
-                    if rendered >= maximum:
+                    if rendered >= source_count:
                         break
-                if rendered < maximum:
+                if rendered < source_count:
                     for converted in resampler.resample(None):
                         add(converted)
         if not rendered:
             raise ValueError("An audio trim starts beyond the end of its source.")
+        if speed != 1:
+            clip = _tempo(clip[:, :rendered], speed, maximum, check)
+            rendered = min(maximum, max(1, round(rendered / speed)))
         if track.get("loop"):
             while rendered < maximum:
                 check()
