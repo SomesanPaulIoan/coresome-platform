@@ -2447,6 +2447,7 @@ class Handler(BaseHTTPRequestHandler):
             "projects/assemble": (queue.assemble, 202),
             "projects/soundtrack": (queue.soundtrack, 202),
             "projects/effect": (queue.sound_effect, 202),
+            "projects/local-edit": (queue.local_edit, 202),
             "projects/import-video": (queue.import_video, 202),
             "projects/export-timeline": (queue.export_timeline, 202),
             "extensions/estimate": (queue.estimate_extension, 200),

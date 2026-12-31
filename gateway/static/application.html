@@ -32,6 +32,13 @@
     .native-takes input[type=radio] {grid-row:1/3;min-height:0;width:17px;height:17px;margin:0;accent-color:var(--action)}
     #creator-extension-preserve {width:18px;height:18px;min-height:0}
     @media(max-width:600px){.creator-switch>.creator-actions {gap:4px}.creator-switch>.creator-actions button {padding:6px 9px;font-size:12px}}
+    .cut-local[open]{display:grid;gap:12px;width:min(760px,94vw);max-height:92dvh;overflow:auto;padding:clamp(14px,3vw,26px)}
+    .cut-local h2,.cut-local p{margin:0}
+    .cut-local h2{flex:1;font-size:19px}
+    .cut-local canvas{display:block;width:100%;max-width:100%;height:auto;max-height:42dvh;object-fit:fill;touch-action:none;cursor:crosshair;border-radius:10px;background:#101521}
+    .cut-local canvas:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+    .cut-local summary{cursor:pointer}
+    .cut-local .cut-actions{flex-wrap:wrap}
   </style>
   <style>
     :root{--brand-lockup:url("brand/coresome-horizontal-dark.svg")}

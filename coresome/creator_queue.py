@@ -93,7 +93,8 @@ def safe_name(name):
 class CreatorQueue:
     def __init__(self, base: Path, upstream, workflow, *, model=caps.WAN, models=None, music_enabled=False,
                  music_seconds=(30,), effects_enabled=False, progress_port=None, start=True, device=None,
-                 enhancement_key=None, reference_matcher=None):
+                 enhancement_key=None, reference_matcher=None, local_edits=False):
+        self.local_edits = local_edits is True
         self.base = base
         self.workspace = base.parent
         self.private = self.workspace / ".coresome-creator"
@@ -730,7 +731,7 @@ class CreatorQueue:
             projects.sort(key=lambda project: project["updated_at"] or 0, reverse=True)
             profile = self._enhancement_profile()
             return {"paused": self._paused(), "jobs": jobs, "projects": projects, "timeline_reference": 1,
-                    "retiming": 1, "export_selection": 1, "reframe": 1, "audio_mixdown": 1,
+                    "retiming": 1, "export_selection": 1, "reframe": 1, "audio_mixdown": 1, "local_edits": int(self.local_edits),
                     "video_tools": {"variants": 4, "auto_assemble": True, "scene_export": True,
                                     **({"reference_matching": True} if self.reference_matcher and self.image_conditioning else {})},
                     "enhancement": profile.public() if profile else None}
@@ -1078,6 +1079,38 @@ class CreatorQueue:
                 self._finish(job, "completed")
         finally:
             track.unlink(missing_ok=True)
+
+    def local_edit(self, body):
+        if not self.local_edits:
+            raise ValueError("Local takes are unavailable in this workspace.")
+        if __package__:
+            from . import creator_region
+        else:
+            import creator_region
+        with self.transaction():
+            key, digest, saved = self._existing("local-edit", body)
+            if saved:
+                return self._get(saved["id"])
+            project = self._editable_project(body)
+            settings = creator_region.settings(project, body, self._get)
+            self._outstanding(1)
+            job = self._enqueue("import", settings)
+            self._remember(key, digest, {"id": job["id"]})
+        self.wake.set()
+        return job
+
+    def _local_take(self, settings, scratch, stage, check, progress):
+        if not self.local_edits:
+            raise ValueError("Local takes are unavailable in this workspace.")
+        if __package__:
+            from . import creator_region
+        else:
+            import creator_region
+        with self.lock:
+            source = self._get(settings["source_id"])
+            if source["state"] != "completed" or source["kind"] not in ("video", "import"):
+                raise ValueError("The original clip is unavailable.")
+        return creator_region.render(settings, source["output"], self.outputs, scratch, stage, check, progress)
 
     def import_video(self, body):
         with self.transaction():
@@ -2015,11 +2048,15 @@ class CreatorQueue:
             self._state(job_id, "encoding")
             edit = settings.get("edit")
             if job["kind"] == "import":
-                self._operation(job_id, "Checking video and audio")
                 self._workspace_space(WORKING_BYTES)
-                output = timeline.import_video(self.base, settings["file"], scratch, stage,
-                                              lambda: self._check(job_id, space=True),
-                                              lambda n,total: self._encoded(job_id,n,total))
+                check = lambda: self._check(job_id, space=True)
+                progress = lambda n, total: self._encoded(job_id, n, total)
+                if settings.get("local_edit"):
+                    self._operation(job_id, "Rendering a local edit")
+                    output = self._local_take(settings, scratch, stage, check, progress)
+                else:
+                    self._operation(job_id, "Checking video and audio")
+                    output = timeline.import_video(self.base, settings["file"], scratch, stage, check, progress)
                 continuity = stage / "last-frame.png"
             elif job["kind"] == "timeline":
                 check = lambda: self._check(job_id, space=True)

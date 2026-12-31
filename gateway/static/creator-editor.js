@@ -814,6 +814,159 @@
       });
       if(doc().clips.some(x=>x.id===id))select(id,true);
     },"primary");
+    const localButton=command(editPanel,"Edit a moving region",()=>openLocal(),"primary");
+    editHint.after(localButton);
+    localButton.hidden=true;
+    let pendingLocal;
+    function openLocal(){
+      const clip=clone(active()), job=assets.get(clip.asset), owner=project().id, rate=fps();
+      if(!job||clip.track!=="video"||!queue?.local_edits)return;
+      pause();
+      const dlg=make("dialog",shell,"creator-review cut-local");
+      dlg.setAttribute("aria-label","Edit a moving region");
+      const head=make("div",dlg,"cut-actions");
+      make("h2",head,"","Edit a moving region");
+      command(head,"Cancel",()=>dlg.close());
+      make("p",dlg,"note","Drag a box around a distinct colour. Keep its centre on the subject. Tracking pauses when the colour disappears.");
+      const refine=make("div",dlg,"cut-actions");
+      const outlineMode=command(refine,"Refine outline",()=>{
+        outlining=!outlining;points=[];
+        outlineMode.setAttribute("aria-pressed",String(outlining));
+        note.textContent=outlining?"Click 3–32 corners inside the selection to trace the object.":"Drag to move the box.";
+        draw();
+      });
+      outlineMode.setAttribute("aria-pressed","false");
+      command(refine,"Undo point",()=>{points.pop();draw();});
+      const surface=make("canvas",dlg,"");
+      surface.tabIndex=0;
+      surface.setAttribute("aria-label","Object selection. Use arrow keys to move and Shift with arrows to resize.");
+      const sourceImage=new Image();
+      const fields=make("div",dlg,"cut-pair");
+      const from=field(fields,"Edit from (seconds)","number"), to=field(fields,"Edit until (seconds)","number");
+      const local=tick>=clip.at&&tick<end(clip)?tick-clip.at:0;
+      from.value=(local/rate).toFixed(3);
+      to.value=(Math.min(clip.duration,local+rate*5)/rate).toFixed(3);
+      for(const f of [from,to])Object.assign(f,{min:0,step:.001,max:(clip.duration/rate).toFixed(3)});
+      const words=field(dlg,"What should change?","text");
+      words.placeholder="Make the dress violet";words.maxLength=160;
+      const examples=make("div",dlg,"cut-actions");
+      for(const text of ["Make it teal","Blur this object","Remove the spot","Make it night"])
+        command(examples,text,()=>{words.value=text;words.focus();});
+      const advanced=make("details",dlg);
+      make("summary",advanced,"","Mask and limitations");
+      make("p",advanced,"note","Arrow keys move the box. Shift and arrows resize it. Removal blends nearby pixels on simple surfaces. Night grades the whole frame. This guided edit uses colour tracking, without generative fill.");
+      const tolerance=field(advanced,"Colour tolerance","range",38);
+      Object.assign(tolerance,{min:8,max:90});
+      const feather=field(advanced,"Feather (pixels)","range",3);
+      Object.assign(feather,{min:0,max:18});
+      const note=make("small",dlg,"note");
+      note.setAttribute("role","status");
+      const submit=command(dlg,"Create a separate take",()=>run(submit,async()=>{
+        try {
+          const a=Math.round(from.valueAsNumber*rate),b=Math.round(to.valueAsNumber*rate);
+          if(!valid()||a!==loaded||drag||!words.value.trim())throw new Error("Check the range, first frame and instruction.");
+          const body={clip:clip.id,start:a,stop:b,instruction:words.value,box:[...box],
+            feather:feather.valueAsNumber,tolerance:tolerance.valueAsNumber};
+          if(outlining){
+            if(points.length<3)throw new Error("Add at least three corners or switch off Refine outline.");
+            body.outline=points.map(p=>[...p]);
+          }
+          if(!project().timeline){project().timeline=clone(doc());changed();}
+          await save();
+          if(!dlg.open||project()?.id!==owner||!sameLocal(clip,rate))throw new Error("The clip changed. Reopen this edit.");
+          const accepted=await post("projects/local-edit",{...body,id:owner,version:project().version});
+          pendingLocal={id:accepted.id,clip,owner,rate,a,b};
+          dlg.close();
+          announce("Creating a separate take. Your original stays on the timeline.");
+          await poll();
+        }catch(error){note.textContent=error.message;}
+      }),"primary");
+      let box=[.4,.32,.2,.36],drag,loaded,revision=0,outlining=false,points=[];
+      function draw(){
+        if(loaded===undefined)return;
+        const g=surface.getContext("2d"),w=surface.width,h=surface.height;
+        g.drawImage(sourceImage,0,0,w,h);
+        const [x,y,a,b]=box.map((n,i)=>n*(i%2?h:w));
+        g.fillStyle="#07172c66";g.beginPath();g.rect(0,0,w,h);g.rect(x,y,a,b);g.fill("evenodd");
+        g.lineWidth=Math.max(2,w/350);g.strokeStyle="#72f5d1";g.strokeRect(x,y,a,b);
+        g.beginPath();g.arc(x+a/2,y+b/2,w/160,0,Math.PI*2);g.stroke();
+        if(points.length){
+          g.strokeStyle="#fff";g.beginPath();g.fillStyle="#29c9a247";
+          for(const [u,v] of points){g.lineTo(u*w,v*h);g.fillRect(u*w-4,v*h-4,8,8);}
+          g.closePath();g.stroke();g.fill();
+        }
+      }
+      function valid(){
+        const a=Math.round(from.valueAsNumber*rate), b=Math.round(to.valueAsNumber*rate);
+        return a>=0&&b>a&&b<=clip.duration&&b-a<=30*rate;
+      }
+      function loadFrame(){
+        const a=Math.round(from.valueAsNumber*rate),request=++revision;
+        loaded=undefined;surface.width=640;surface.height=360;
+        if(!valid()){note.textContent="Choose up to 30 seconds within this clip.";return;}
+        const index=sampleIndex(clip,a,job.output,rate);
+        note.textContent="Loading the first frame…";
+        sourceImage.onload=()=>{
+          if(request!==revision||!dlg.open)return;
+          surface.width=sourceImage.naturalWidth;surface.height=sourceImage.naturalHeight;
+          loaded=a;draw();note.textContent="Review the new take before replacing any footage.";
+        };
+        sourceImage.onerror=()=>{note.textContent="Frame unavailable. Check the original and choose the range again.";};
+        sourceImage.src=media("api/creator/media/"+job.id+"/frame-"+index);
+      }
+      from.onchange=to.onchange=loadFrame;
+      function point(e){
+        const r=surface.getBoundingClientRect();
+        return [clamp((e.clientX-r.left)/r.width,0,1),clamp((e.clientY-r.top)/r.height,0,1)];
+      }
+      surface.onpointerdown=e=>{
+        if(e.button!==0||loaded===undefined)return;
+        if(outlining){
+          const [u,v]=point(e),[x,y,a,b]=box;
+          if(points.length<32&&u>=x&&u<=x+a&&v>=y&&v<=y+b)points.push([u,v]);
+          note.textContent=points.length+" corners · Keep the outline inside the box.";draw();return;
+        }
+        surface.setPointerCapture(e.pointerId);drag=point(e);
+      };
+      surface.onpointermove=e=>{
+        if(!drag)return;
+        const [x,y]=point(e);
+        box=[Math.min(drag[0],x),Math.min(drag[1],y),Math.abs(x-drag[0]),Math.abs(y-drag[1])];draw();
+      };
+      surface.onlostpointercapture=()=>{drag=null;};
+      surface.onkeydown=e=>{
+        const i=["ArrowLeft","ArrowUp","ArrowRight","ArrowDown"].indexOf(e.key);
+        if(i<0||outlining)return;
+        e.preventDefault();
+        const n=i%2, step=i<2?-.01:.01;
+        if(e.shiftKey)box[n+2]=clamp(box[n+2]+step,.02,1-box[n]);
+        else box[n]=clamp(box[n]+step,0,1-box[n+2]);
+        draw();
+      };
+      dlg.onclose=()=>{revision++;sourceImage.removeAttribute("src");dlg.remove();};
+      dlg.showModal();loadFrame();words.focus();
+    }
+    function sameLocal(clip,rate){
+      const c=active();
+      const o=assets.get(clip.asset)?.output;
+      return fps()===rate&&c&&o&&c.id===clip.id&&c.asset===clip.asset&&c.duration===clip.duration&&
+        (c.speed??1)===(clip.speed??1)&&(c.offset||0)===(clip.offset||0)&&sourceOut(c,o,rate)===sourceOut(clip,o,rate);
+    }
+    function checkLocal(snapshot){
+      localButton.hidden=snapshot.local_edits!==1;
+      localButton.disabled=active()?.track!=="video"||!assets.has(active()?.asset);
+      if(!pendingLocal)return;
+      const {id,owner,clip,rate,a,b}=pendingLocal;
+      const job=snapshot.jobs.find(j=>j.id===id);
+      if(!job||!["completed","failed","cancelled"].includes(job.state))return;
+      pendingLocal=null;
+      if(job.state!=="completed"){announce(job.error||"Edit cancelled. The original is unchanged.",true);return;}
+      if(currentPane==="Edit"&&project()?.id===owner&&sameLocal(clip,rate)){
+        refreshEdit();replacement.value=id;
+        start.value=(a/rate).toFixed(3);finish.value=(b/rate).toFixed(3);
+        announce(job.output.review?.[0]||"Your take is ready. Compare it with the original before replacing the range.");
+      }else announce("Your local edit is ready in Assets.");
+    }
     let editKey="", editOptions="";
     function refreshEdit(){
       if(currentPane!=="Edit"||!doc())return;
@@ -826,6 +979,7 @@
       retake.disabled=!canUse||!inside||!models.some(m=>m.image_conditioning);
       extend.disabled=!canUse||!models.some(m=>qualified(m,"next"));
       mark.disabled=!inside;
+      localButton.disabled=!job;
       const options=[...assets.values()].reverse().filter(j=>j.output?.url&&j.id!==job?.id&&["import","video"].includes(j.kind));
       // Saves can normalize field order and finish unrelated jobs while a
       // comparison is open. Neither operation changes the selected interval.
@@ -2691,6 +2845,7 @@
       if(currentPane==="Edit")refreshEdit();
       if(refresh&&currentPane==="Projects")recentProjects();
       snapshot.jobs.slice().reverse().forEach(remember);
+      checkLocal(snapshot);
       // The selected clip can be restored before its first capability snapshot.
       // Do not rebuild focused controls on ordinary progress polls.
       if(toolsChanged&&active()?.asset)controls();
