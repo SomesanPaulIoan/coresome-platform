@@ -714,6 +714,7 @@ class CreatorQueue:
             projects.sort(key=lambda project: project["updated_at"] or 0, reverse=True)
             profile = self._enhancement_profile()
             return {"paused": self._paused(), "jobs": jobs, "projects": projects, "timeline_reference": 1,
+                    "retiming": 1, "export_selection": 1,
                     "video_tools": {"variants": 4, "auto_assemble": True, "scene_export": True,
                                     **({"reference_matching": True} if self.reference_matcher and self.image_conditioning else {})},
                     "enhancement": profile.public() if profile else None}
@@ -1095,6 +1096,13 @@ class CreatorQueue:
             raw = body.get("options", {})
             if not isinstance(raw, dict):
                 raise ValueError("Choose valid export settings.")
+            selected = body.get("clip_ids")
+            audio = body.get("include_sound", True)
+            if "clip_ids" in body and selected is None:
+                raise ValueError("Choose clips or the complete timeline.")
+            if "asset" in raw and (selected is not None or audio is not True):
+                raise ValueError("Clip enhancement always uses the original media.")
+            project = timeline.selection(project, self._get, selected, audio)
             if "profile" in raw or "mode" in raw:
                 settings = enhancement.plan(project, self._get, title, raw, self._enhancement_profile(),
                                             self._native_canvas)

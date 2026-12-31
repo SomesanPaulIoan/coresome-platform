@@ -173,6 +173,34 @@ def duration(document):
     return max((c["at"] + c["duration"] for c in document["clips"]), default=0)
 
 
+def selection(project, resolve, clip_ids, include_sound=True):
+    """Derive a delivery-only copy from a locked, version-checked project."""
+    flag(include_sound)
+    if clip_ids is None and include_sound:
+        return project
+    document = validate(project.get("timeline"), resolve)
+    if clip_ids is not None:
+        if not isinstance(clip_ids, list) or not 1 <= len(clip_ids) <= MAX_CLIPS:
+            raise ValueError("Select one or more main video clips.")
+        requested = {key(i) for i in clip_ids}
+        chosen = [c for c in document["clips"] if c["id"] in requested and c["track"] == "video" and c.get("asset")]
+        if len(chosen) != len(clip_ids) or document["tracks"].get("video", {}).get("muted"):
+            raise ValueError("The clip selection changed. Reopen Export.")
+        linked = {c["linkedTo"]: c for c in document["clips"] if c.get("linkedTo")}
+        output = []
+        at = 0
+        # The server decides timeline order and ownership. Hard cuts only.
+        for clip in chosen:
+            output.append(dict(clip, at=at, dissolve=0))
+            if include_sound and clip["id"] in linked:
+                output.append(dict(linked[clip["id"]], at=at))
+            at += clip["duration"]
+        document["clips"] = output
+    elif not include_sound:
+        document["clips"] = [c for c in document["clips"] if c["track"] not in SOUND]
+    return dict(project, timeline=document)
+
+
 def render_settings(project, resolve, title, options, *, enhanced=False):
     document = validate(project.get("timeline"), resolve, source_clock=enhanced)
     clock = document["fps"]

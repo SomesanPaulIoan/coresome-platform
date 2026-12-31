@@ -153,6 +153,21 @@ try {
   await seek(119);await expect.poll(frame).toBe(239);
   await seek(120);await expect.poll(frame).toBe(0);
   await snap("join");
+  // The playhead is on the other shot. The export must follow the actual selection.
+  await button("Export MP4").click();
+  const scope=page.getByLabel("Export range",{exact:true});
+  await scope.selectOption("choose");
+  const checks=page.locator(".cut-export-picks input");
+  await expect(checks).toHaveCount(2);
+  await checks.nth(1).check();
+  await expect(page.locator(".delivery-summary")).toContainText("00:25.00");
+  await scope.selectOption("selected");
+  await expect(page.locator(".delivery-summary")).toContainText("00:05.00");
+  await page.getByLabel("Include sound",{exact:true}).uncheck();
+  await snap("selection");
+  await button("Queue MP4",page).click();
+  await expect(page.locator(".cut-export")).toBeHidden();
+  await editor();
   await button("Undo").click();await button("Undo").click();
   await checkTime(480);
   await add(/lagoon/i);

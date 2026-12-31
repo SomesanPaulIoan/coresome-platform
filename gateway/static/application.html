@@ -693,6 +693,10 @@
     .cut-room .cut-speed small {font-size:12px;color:var(--muted)}
     .cut-room .cut-inspector :is(p,strong,small) {overflow-wrap:anywhere}
     @media(pointer:coarse){.cut-actions button,.cut-submit button {min-height:44px}}
+    .cut-export-picks {max-height:160px;overflow:auto;display:grid;gap:8px;padding:8px;background:var(--soft);border-radius:8px}
+    .cut-export-picks[hidden] {display:none}
+    .cut-export-picks label {overflow-wrap:anywhere;line-height:1.4}
+    .cut-export-picks input {flex-shrink:0}
     .cut-room .cut-camera {padding:10px 12px;border:1px solid var(--border);border-radius:10px}
     .cut-camera summary,.cut-review summary {cursor:pointer;font-size:13px;font-weight:600}
     .cut-room .cut-camera[open] {display:grid;gap:12px}

@@ -62,6 +62,25 @@ class Retiming(unittest.TestCase):
                 self.assertLess(abs(row["cue_error_ms"]), 50)
                 self.assertAlmostEqual(row["pitch_hz"], 440, delta=4.4)
 
+    def test_selection_rebases_audio_and_video_without_modifying_the_saved_cut(self):
+        second = dict(self.video, id=str(uuid4()), at=150, speed=.5, duration=480)
+        doc = dict(schema=1, fps=24, tracks={}, clips=[self.video, self.audio, second])
+        project = dict(timeline=doc)
+        def select(ids, sound=True):
+            return timeline.selection(project, lambda _: self.source, ids, sound)["timeline"]["clips"]
+        first, last = self.video["id"], second["id"]
+        self.assertEqual([(c["at"],c["track"]) for c in select([last,first])],
+                         [(0,"video"), (0,"audio"), (120,"video")])
+        self.assertEqual([(c["at"],c["speed"]) for c in select([last])], [(0,.5)])
+        self.assertEqual(len(select([first],False)),1)
+        self.assertEqual(len(select(None,False)),2)
+        self.assertEqual(second["at"],150)
+        for invalid in ([],[last,last],[self.audio["id"]],[str(uuid4())],True):
+            with self.assertRaises(ValueError):
+                select(invalid)
+        with self.assertRaises(ValueError):
+            select([first],1)
+
     def test_cancel_during_tempo(self):
         import numpy as np
         stop = RuntimeError("cancel")

@@ -43,15 +43,27 @@ def run(folder, engine, width, reference):
                                     engine, str(width), project["id"]], cwd=ROOT, check=True)
                     for _ in range(600):
                         exports = [j for j in queue.snapshot()["jobs"] if j["kind"] == "timeline"]
-                        if exports and all(j["state"] in ("completed", "failed") for j in exports):
+                        if len(exports)==2 and all(j["state"] in ("completed", "failed") for j in exports):
                             break
                         time.sleep(.1)
-                    assert len(exports) == 1 and exports[0]["state"] == "completed", [j.get("error") for j in exports]
-                    export = exports[0]
+                    assert len(exports) == 2 and all(j["state"] == "completed" for j in exports), [j.get("error") for j in exports]
+                    selected, export = sorted(exports, key=lambda x:x["output"]["frames"])
+                    import av
+                    clip = folder/"selection.mp4"
+                    shutil.copyfile(queue.outputs/selected["output"]["filename"], clip)
+                    with av.open(str(clip)) as file:
+                        v = file.streams.video[0]
+                        assert not file.streams.audio and v.frames == 120 and v.duration*v.time_base == 5
+                        frames = []
+                        for f in file.decode(video=0):
+                            pix = f.reformat(width=320, height=180, format="gray").to_ndarray()
+                            frames.append(sum(1<<n for n in range(8) if pix[148, 36+34*n]>128))
+                        assert frames == list(range(0, 238, 2)) + [239]
                     target = folder/"timeline.mp4"
                     shutil.copyfile(queue.outputs/export["output"]["filename"], target)
                     ids, row = readback(target)
                     assert ids == [n//2 for n in range(480)] and abs(row["cue_s"]-10) < .05, row
+                    row["selection"] = dict(seconds=5, frames=len(frames), last=frames[-1], audio=False)
                     (folder/"readback.json").write_text(json.dumps(row, indent=2)+"\n")
                     print("Verified queue MP4", row, flush=True)
                 finally:

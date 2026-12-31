@@ -1081,6 +1081,8 @@
       if (c.asset) {
         const speed = choices(selection,"Speed",[[0,"Freeze frame"],...[.25,.5,.75,1,1.5,2,4].map(n=>[n,n+"×"])],c.speed??1);
         speed.setAttribute("aria-label","Speed");
+        speed.disabled=queue?.retiming!==1;
+        if(speed.disabled)make("small",selection,"","Speed changes need an updated workspace.");
         speed.onchange = () => {change("speed",Number(speed.value));speed.value=active().speed??1;};
         const stop=sourceOut(c,job.output,fps());
         const timing=make("div",selection,"cut-speed");
@@ -1089,7 +1091,7 @@
           "Source → timeline · following clips move with the cut");
         if(doc().clips.some(x=>x.linkedTo===c.id)&&c.speed!==0)
           make("small",timing,"","Linked sound · pitch preserved");
-        if(stop<job.output.frames-1e-7)command(timing,"Use through last frame",()=>change("full"));
+        if(!speed.disabled&&stop<job.output.frames-1e-7)command(timing,"Use through last frame",()=>change("full"));
         const track = choices(selection,"Video track",[["video","Main"],["overlay","Overlay"]],c.track);
         track.onchange = () => change("track",track.value);
         if (doc().clips.some(x=>x.track===c.track && x.at<c.at)) {
@@ -1848,6 +1850,10 @@
     make("small",audio,"","Mix files you have rights to use. The export lowers background audio under narration and limits peaks.");
     const exports=make("dialog",shell,"creator-review cut-export");
     const heading=make("h2",exports,"","Export timeline");
+    const exportScope=choices(exports,"Export range",[["timeline","Complete timeline"],["selected","Selected clip"],["choose","Choose main clips"]]);
+    const pickClips=make("div",exports,"cut-export-picks");
+    const scopeNote=make("small",exports,"note");
+    const includeSound=field(exports,"Include sound","checkbox");
     const flow=make("div",exports,"delivery-flow");
     function spec(label) {
       const area=make("div",flow,"");
@@ -1885,8 +1891,17 @@
     let clipSource=null, profile=null, selectedMode="", estimateVersion=0, deliveryBudget=null;
     const short=command(actions,"Preview 2 s",()=>deliver(true));
     const submitExport=command(actions,"Queue MP4",()=>deliver(false),"primary");
+    function outputClips() {
+      if(clipSource||exportScope.value==="timeline")return null;
+      const ids=new Set(exportScope.value==="selected"?[exportScope.dataset.clip]:
+        [...pickClips.querySelectorAll("input:checked")].map(x=>x.value));
+      return doc().clips.filter(c=>c.track==="video"&&c.asset&&ids.has(c.id)).sort((a,b)=>a.at-b.at);
+    }
     function deliver(preview) {
       const mode=selectedMode;
+      const chosen=outputClips();
+      const scope=clipSource||queue?.export_selection!==1?{}:{include_sound:includeSound.checked,...(chosen?{clip_ids:chosen.map(c=>c.id)}:{})};
+      const snapshot=JSON.stringify(doc());
       const options={resolution:Number(resolution.value),fps:Number(rate.value),preset:ratio.value,quality:quality.value,burn:burn.checked};
       if(mode)Object.assign(options,{mode,profile:profile.id,preview,...(clipSource?{asset:clipSource.id}:{})});
       if(mode&&restore.checked&&mode!=="restore")options.restore=true;
@@ -1897,8 +1912,9 @@
         try {
           if(!clipSource&&!owner.timeline) {owner.timeline=clone(doc());changed();}
           await save();
-          if(owner.id!==project().id)throw new Error("The project changed. Reopen Export.");
-          const result=await post("projects/export-timeline",{id:project().id,version:project().version,title:exportName.value,options});
+          if(owner.id!==project().id||(!clipSource&&JSON.stringify(doc())!==snapshot))
+            throw new Error("The project changed. Reopen Export.");
+          const result=await post("projects/export-timeline",{id:project().id,version:project().version,title:exportName.value,options,...scope});
           exports.close();
           await poll();
           if(result.output?.enhancement?.original)compare(result);
@@ -1908,11 +1924,22 @@
     }
     const describe=o=>o.width+" × "+o.height+" · "+o.fps+" fps";
     function configure() {
-      const sources=clipSource?[clipSource]:[...new Set(doc().clips.filter(c=>c.asset&&!doc().tracks[c.track]?.muted)
+      const chosen=outputClips();
+      const visible=chosen||doc().clips;
+      pickClips.hidden=!!clipSource||exportScope.value!=="choose";
+      scopeNote.hidden=!!clipSource||!chosen;
+      burn.parentElement.hidden=!!clipSource||!!chosen;
+      if(chosen){
+        const title=chosen.length===1&&assets.has(chosen[0].asset)?displayName(assets.get(chosen[0].asset)):chosen.length+" clips";
+        scopeNote.textContent=title+" · In timeline order, with trims and speed. "+
+          (includeSound.checked?"Linked sound only. ":"Silent. ")+"No transitions, overlays or separate tracks.";
+      }
+      const sources=clipSource?[clipSource]:[...new Set(visible.filter(c=>c.asset&&!doc().tracks[c.track]?.muted)
         .map(c=>assets.get(c.asset)))].filter(Boolean);
       const samples=sources.map(s=>s.output);
       const input=clipSource?.output||{width:canvas.width,height:canvas.height,fps:fps()};
-      const baseRate=input.fps, seconds=clipSource?input.frames/baseRate:max()/fps();
+      const baseRate=input.fps, seconds=clipSource?input.frames/baseRate:
+        (chosen?chosen.reduce((n,c)=>n+c.duration,0):max())/fps();
       const specs=[...new Set(samples.map(describe))];
       before.textContent=specs.length>1?specs.length+" source formats":specs[0]||describe(input);
       before.title=specs.join(" · ");
@@ -1940,7 +1967,9 @@
         restore.checked?"Noise reduction can soften clean textures. Preview a moving section first.":"",
         interpolation.checked?"Preview fast traffic and time-lapses. Small moving objects can blur or shift.":"",
         !profile?"AI enhancement is not qualified for this workspace.":""].filter(Boolean).join(" ");
-      const reason=!seconds?"Add media to the timeline before exporting.":
+      const reason=chosen&&(!chosen.length||doc().tracks.video?.muted)?"Select an unmuted main video clip.":
+        chosen&&seconds>300?"Choose clips totaling five minutes or less.":
+        !seconds?"Add media to the timeline before exporting.":
         clipSource&&!mode?"Choose an enhancement for this clip.":
         !spatial.checked&&(edge>1080||Math.max(w,h)>(mode?1920:2560))?"Enable AI Super Resolution for this size.":
         !interpolation.checked&&target>30?"Enable AI Frame Interpolation for 50 or 60 fps.":
@@ -1952,7 +1981,7 @@
         mode&&(!samples.length||sources.some(s=>s.output.enhancement||!["video","import"].includes(s.kind)))?"Restore the original takes before enhancing.":
         mode&&samples.some(o=>o.width*o.height>profile.max_pixels||Math.min(o.width,o.height)<64||Math.max(o.width,o.height)>1920||!profile.inputs.includes(o.fps))?"Use a smaller source or a supported source rate.":
         mode&&(Math.max(w,h)>3840||w*h>3840*2160)?"Choose an aspect ratio that fits inside UHD.":
-        interpolation.checked&&!(clipSource?target>clipSource.output.fps:doc().clips.some(c=>c.asset&&!doc().tracks[c.track]?.muted&&
+        interpolation.checked&&!(clipSource?target>clipSource.output.fps:visible.some(c=>c.asset&&!doc().tracks[c.track]?.muted&&
           c.speed!==0&&target>assets.get(c.asset).output.fps*(c.speed??1)))?"Choose a rate above the effective playback rate.":
         spatial.checked&&!samples.some(o=>w*h>o.width*o.height)?"Choose a larger resolution for super resolution.":"";
       const long=mode&&seconds>profile.max_seconds;
@@ -1995,7 +2024,7 @@
         }
       }
     }
-    for(const input of [resolution,rate,spatial,interpolation,quality,ratio,restore,framing])input.onchange=configure;
+    for(const input of [exportScope,includeSound,resolution,rate,spatial,interpolation,quality,ratio,restore,framing])input.onchange=configure;
     previewStart.oninput=configure;
     spatial.onchange=()=>{
       if(!spatial.checked)resolution.value="0";
@@ -2008,6 +2037,20 @@
     function openExport(job) {
       pause();clipSource=job?.output?job:null;profile=queue?.enhancement;
       heading.textContent=clipSource?"Enhance clip":"Export timeline";
+      exportScope.parentElement.hidden=includeSound.parentElement.hidden=!!clipSource||queue?.export_selection!==1;
+      exportScope.value="timeline";
+      includeSound.checked=true;
+      pickClips.replaceChildren();
+      const main=doc().clips.filter(c=>c.track==="video"&&c.asset).sort((a,b)=>a.at-b.at);
+      const current=main.find(c=>c.id===selected);
+      exportScope.options[1].disabled=!current;
+      exportScope.options[2].disabled=!main.length;
+      exportScope.dataset.clip=current?.id||"";
+      if(!clipSource)for(const c of main){
+        const name=assets.has(c.asset)?displayName(assets.get(c.asset)):"Unavailable clip";
+        const box=field(pickClips,clock(c.at/fps())+" · "+name+" · "+(c.duration/fps()).toFixed(2)+" s","checkbox");
+        box.value=c.id;box.checked=c.id===current?.id;box.onchange=configure;
+      }
       exports.setAttribute("aria-label",heading.textContent);
       exportName.value=clipSource?((displayName(clipSource)||"Clip")+" · Enhanced").slice(0,90):project().title;
       ratio.value="project";ratio.disabled=false;
