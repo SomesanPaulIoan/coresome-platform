@@ -51,7 +51,7 @@ def grade(stream, size, count, automatic):
         yield av.VideoFrame.from_image(image).reformat(format="yuv420p")
 
 
-def finish(root, target, *, short=False, enhance=False, ending=None, motion=False):
+def finish(root, target, *, short=False, enhance=False, ending=None, motion=False, cutaway=False):
     report = json.loads((root/"trial.json").read_bytes())
     if not (report.get("mining_restored") and report.get("storage_released") and
             report.get("mode") in ("campaign", "automatic") and not report.get("guard")):
@@ -70,14 +70,18 @@ def finish(root, target, *, short=False, enhance=False, ending=None, motion=Fals
     assert len(cuts) == (6 if automatic else 4)
     if short:
         cuts = cuts[:3]
+    if cutaway:
+        assert not short and not automatic and ending is None
+        ending = root.parents[1]/"phase297/rig4-refine/lagoon.mp4"
     if ending:
         retake = json.loads((ending.parent/"trial.json").read_bytes())
         assert not short and retake["storage_released"] and retake["mining_restored"]
-        assert retake["input_sha256"]["turn.mp4"] == report["artifacts"]["turn.mp4"]
+        if not cutaway:
+            assert retake["input_sha256"]["turn.mp4"] == report["artifacts"]["turn.mp4"]
         assert digest(ending) == retake["artifacts"][ending.name]
         assert ending.name not in report["artifacts"]
         report["artifacts"][ending.name] = digest(ending)
-        cuts[-1] = dict(file=ending.name, start=9, frames=120)
+        cuts[-1] = dict(file=ending.name, start=1 if cutaway else 9, frames=120)
     def verified(name):
         path = ending if ending and ending.name == name else root/name
         if Path(name).name != name or path.is_symlink() or digest(path) != report["artifacts"][name]:
@@ -91,7 +95,8 @@ def finish(root, target, *, short=False, enhance=False, ending=None, motion=Fals
         name = cut["file"]
         with av.open(str(verified(name))) as src:
             v = src.streams.video[0]
-            assert v.average_rate == 24 and v.frames == cut["start"]+120 and v.width == size[0]
+            assert v.average_rate == 24 and v.frames == cut["start"]+120
+            assert v.width == (832 if cutaway and i==3 else size[0])
             output = dict(filename=name, width=v.width, height=v.height, frames=v.frames, fps=24)
         jobs[uid(name)] = dict(kind="video", id=uid(name), state="completed", output=output)
         clips.append(dict(id=uid("edit-"+name), asset=uid(name), track="video", at=120*i, duration=120,
@@ -129,6 +134,8 @@ def finish(root, target, *, short=False, enhance=False, ending=None, motion=Fals
             provenance += " | digital pan and zoom"
         if enhance:
             provenance += " | Detail 1 enhanced from 1024 x 576"
+        if cutaway:
+            provenance += " | final aerial cutaway from 832 x 480"
         edit = dict(settings["edit"], crf=15, max_mbps=24, provenance=provenance)
         result = media.encode_mp4([], target, size, 24, lambda: None, edit=edit, audio_root=stage,
                                  composition=(count, grade(stream, size, count, automatic)))
@@ -140,7 +147,7 @@ def finish(root, target, *, short=False, enhance=False, ending=None, motion=Fals
         assert np.isfinite(samples).all() and .001 < np.sqrt(np.mean(samples**2)) < .8
         result.update(audio_seconds=count//24, rms=float(np.sqrt(np.mean(samples**2))), peak=float(abs(samples).max()))
     result.update(sha256=digest(target), automatic=automatic and not motion, digital_framing=motion,
-                  enhanced=enhance, native_full_hd=False,
+                  enhanced=enhance, native_full_hd=False, aerial_cutaway=cutaway,
                   finishing=[m.metrics for m in models] if enhance else [], brief=report.get("brief"), cuts=cuts,
                   sources={c["file"]:report["artifacts"][c["file"]] for c in cuts}, project=project, jobs=jobs,
                   stems=[track, target.with_suffix(".wav").name], assembly=report.get("assembly"))
@@ -156,5 +163,7 @@ if __name__ == "__main__":
     parser.add_argument("--enhance", action="store_true")
     parser.add_argument("--ending", type=Path)
     parser.add_argument("--motion", action="store_true")
+    parser.add_argument("--cutaway", action="store_true")
     args = parser.parse_args()
-    finish(args.trial, args.target, short=args.short, enhance=args.enhance, ending=args.ending, motion=args.motion)
+    finish(args.trial, args.target, short=args.short, enhance=args.enhance, ending=args.ending, motion=args.motion,
+           cutaway=args.cutaway)
