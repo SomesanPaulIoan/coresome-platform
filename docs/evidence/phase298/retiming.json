@@ -1,0 +1,89 @@
+{
+  "speed-0.25": {
+    "seconds": 40.0,
+    "frames": 960,
+    "fps": 24.0,
+    "av_end_delta_ms": 0,
+    "first": 0,
+    "last": 239,
+    "pitch_hz": 440.0,
+    "cue_s": 20.007229,
+    "cue_error_ms": 7.23
+  },
+  "speed-0.5": {
+    "seconds": 20.0,
+    "frames": 480,
+    "fps": 24.0,
+    "av_end_delta_ms": 0,
+    "first": 0,
+    "last": 239,
+    "pitch_hz": 440.0,
+    "cue_s": 10.002979,
+    "cue_error_ms": 2.98
+  },
+  "speed-0.75": {
+    "seconds": 13.333333333333334,
+    "frames": 320,
+    "fps": 24.0,
+    "av_end_delta_ms": 0,
+    "first": 0,
+    "last": 239,
+    "pitch_hz": 440.0,
+    "cue_s": 6.669583,
+    "cue_error_ms": 2.92
+  },
+  "speed-1": {
+    "seconds": 10.0,
+    "frames": 240,
+    "fps": 24.0,
+    "av_end_delta_ms": 0,
+    "first": 0,
+    "last": 239,
+    "pitch_hz": 440.0,
+    "cue_s": 5.000188,
+    "cue_error_ms": 0.19
+  },
+  "speed-1.5": {
+    "seconds": 6.666666666666667,
+    "frames": 160,
+    "fps": 24.0,
+    "av_end_delta_ms": 0,
+    "first": 0,
+    "last": 239,
+    "pitch_hz": 440.0,
+    "cue_s": 3.335,
+    "cue_error_ms": 1.67
+  },
+  "speed-2": {
+    "seconds": 5.0,
+    "frames": 120,
+    "fps": 24.0,
+    "av_end_delta_ms": 0,
+    "first": 0,
+    "last": 239,
+    "pitch_hz": 440.0,
+    "cue_s": 2.502104,
+    "cue_error_ms": 2.1
+  },
+  "speed-4": {
+    "seconds": 2.5,
+    "frames": 60,
+    "fps": 24.0,
+    "av_end_delta_ms": 0,
+    "first": 0,
+    "last": 239,
+    "pitch_hz": 440.0,
+    "cue_s": 1.246813,
+    "cue_error_ms": -3.19
+  },
+  "cuts": {
+    "seconds": 8.0,
+    "frames": 240,
+    "fps": 30.0,
+    "av_end_delta_ms": 0,
+    "first": 48,
+    "last": 119,
+    "pitch_hz": 440.0,
+    "cue_s": null
+  }
+}

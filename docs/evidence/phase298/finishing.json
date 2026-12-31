@@ -1,0 +1,406 @@
+{
+  "coast-half-30": {
+    "original_sha256": "805fb23a095524733c2dbbfdeecb8259c30a56ee7b445589f810a56a1a63bd03",
+    "source": {
+      "width": 832,
+      "height": 480,
+      "frames": 121,
+      "fps": 24,
+      "filename": "lagoon.mp4"
+    },
+    "trim": [
+      0,
+      120
+    ],
+    "speed": 0.5,
+    "delivery_fps": 30,
+    "models": [
+      {
+        "name": "RIFEv4.26_0921.zip",
+        "sha256": "1fa9b9cda3d9b8c3e301359e2595960902f97bf926c08598b0e9957a3f3f760e"
+      }
+    ],
+    "framing": "center crop to 16:9",
+    "native": false,
+    "lanes": 2,
+    "encoded": {
+      "width": 1920,
+      "height": 1080,
+      "frames": 300,
+      "fps": 30,
+      "duration_seconds": 10.0,
+      "bytes": 28479734,
+      "encode_seconds": 79.029,
+      "codec": "h264"
+    },
+    "processing_seconds": 79.38277621997986,
+    "verified": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30.0,
+      "frames": 300,
+      "seconds": 10.0,
+      "codec": "h264",
+      "mean_delta": 2.9821,
+      "median_delta": 2.4797,
+      "max_delta": 22.2845,
+      "max_at": 69,
+      "low_change_pairs": 1,
+      "first_last": 68.5007,
+      "max_brightness_jump": 1.608,
+      "median_brightness_acceleration": 0.2868
+    },
+    "counters": [
+      {
+        "intermediate_frames": 119,
+        "upscaled_frames": 0,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 30,
+        "duplicate_holds": 0,
+        "endpoint_holds": 1,
+        "motion_seconds": 61.99157695425674,
+        "spatial_seconds": 0.0,
+        "restore_seconds": 0.0,
+        "load_seconds": 0.172
+      },
+      {
+        "intermediate_frames": 119,
+        "upscaled_frames": 0,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 30,
+        "duplicate_holds": 0,
+        "endpoint_holds": 1,
+        "motion_seconds": 62.0820269609103,
+        "spatial_seconds": 0.0,
+        "restore_seconds": 0.0,
+        "load_seconds": 0.16
+      }
+    ]
+  },
+  "coast-4k": {
+    "original_sha256": "805fb23a095524733c2dbbfdeecb8259c30a56ee7b445589f810a56a1a63bd03",
+    "source": {
+      "width": 832,
+      "height": 480,
+      "frames": 121,
+      "fps": 24,
+      "filename": "lagoon.mp4"
+    },
+    "trim": [
+      0,
+      120
+    ],
+    "speed": 1,
+    "delivery_fps": 24,
+    "models": [
+      {
+        "name": "detail-6000.safetensors",
+        "sha256": "3994d37681991c28937047c5b5c56b37230da5b1d11a166ce2ab6a9ab4eb8e19"
+      }
+    ],
+    "framing": "center crop to 16:9",
+    "native": false,
+    "lanes": 2,
+    "encoded": {
+      "width": 3840,
+      "height": 2160,
+      "frames": 120,
+      "fps": 24,
+      "duration_seconds": 5.0,
+      "bytes": 34799363,
+      "encode_seconds": 47.29,
+      "codec": "h264"
+    },
+    "processing_seconds": 47.301749152946286,
+    "verified": {
+      "width": 3840,
+      "height": 2160,
+      "fps": 24.0,
+      "frames": 120,
+      "seconds": 5.0,
+      "codec": "h264",
+      "mean_delta": 6.5955,
+      "median_delta": 5.4452,
+      "max_delta": 32.8384,
+      "max_at": 28,
+      "low_change_pairs": 0,
+      "first_last": 68.4719,
+      "max_brightness_jump": 1.7402,
+      "median_brightness_acceleration": 0.3598
+    },
+    "counters": [
+      {
+        "intermediate_frames": 0,
+        "upscaled_frames": 60,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 60,
+        "duplicate_holds": 0,
+        "endpoint_holds": 0,
+        "motion_seconds": 0.0,
+        "spatial_seconds": 28.335262743523344,
+        "restore_seconds": 0.0,
+        "load_seconds": 0.0
+      },
+      {
+        "intermediate_frames": 0,
+        "upscaled_frames": 60,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 60,
+        "duplicate_holds": 0,
+        "endpoint_holds": 0,
+        "motion_seconds": 0.0,
+        "spatial_seconds": 28.20027671556454,
+        "restore_seconds": 0.0,
+        "load_seconds": 0.0
+      }
+    ]
+  },
+  "coast-half-60": {
+    "original_sha256": "805fb23a095524733c2dbbfdeecb8259c30a56ee7b445589f810a56a1a63bd03",
+    "source": {
+      "width": 832,
+      "height": 480,
+      "frames": 121,
+      "fps": 24,
+      "filename": "lagoon.mp4"
+    },
+    "trim": [
+      0,
+      120
+    ],
+    "speed": 0.5,
+    "delivery_fps": 60,
+    "models": [
+      {
+        "name": "RIFEv4.26_0921.zip",
+        "sha256": "1fa9b9cda3d9b8c3e301359e2595960902f97bf926c08598b0e9957a3f3f760e"
+      }
+    ],
+    "framing": "center crop to 16:9",
+    "native": false,
+    "lanes": 2,
+    "encoded": {
+      "width": 1920,
+      "height": 1080,
+      "frames": 600,
+      "fps": 60,
+      "duration_seconds": 10.0,
+      "bytes": 28371831,
+      "encode_seconds": 149.807,
+      "codec": "h264"
+    },
+    "processing_seconds": 150.14613574801479,
+    "verified": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 60.0,
+      "frames": 600,
+      "seconds": 10.0,
+      "codec": "h264",
+      "mean_delta": 1.6699,
+      "median_delta": 1.5431,
+      "max_delta": 14.7689,
+      "max_at": 136,
+      "low_change_pairs": 4,
+      "first_last": 68.4962,
+      "max_brightness_jump": 1.5077,
+      "median_brightness_acceleration": 0.2915
+    },
+    "counters": [
+      {
+        "intermediate_frames": 238,
+        "upscaled_frames": 0,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 60,
+        "duplicate_holds": 0,
+        "endpoint_holds": 2,
+        "motion_seconds": 120.88067431026138,
+        "spatial_seconds": 0.0,
+        "restore_seconds": 0.0,
+        "load_seconds": 0.161
+      },
+      {
+        "intermediate_frames": 238,
+        "upscaled_frames": 0,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 60,
+        "duplicate_holds": 0,
+        "endpoint_holds": 2,
+        "motion_seconds": 120.80791355343536,
+        "spatial_seconds": 0.0,
+        "restore_seconds": 0.0,
+        "load_seconds": 0.16
+      }
+    ]
+  },
+  "coast-1080": {
+    "original_sha256": "805fb23a095524733c2dbbfdeecb8259c30a56ee7b445589f810a56a1a63bd03",
+    "source": {
+      "width": 832,
+      "height": 480,
+      "frames": 121,
+      "fps": 24,
+      "filename": "lagoon.mp4"
+    },
+    "trim": [
+      0,
+      120
+    ],
+    "speed": 1,
+    "delivery_fps": 24,
+    "models": [
+      {
+        "name": "detail-6000.safetensors",
+        "sha256": "3994d37681991c28937047c5b5c56b37230da5b1d11a166ce2ab6a9ab4eb8e19"
+      }
+    ],
+    "framing": "center crop to 16:9",
+    "native": false,
+    "lanes": 2,
+    "encoded": {
+      "width": 1920,
+      "height": 1080,
+      "frames": 120,
+      "fps": 24,
+      "duration_seconds": 5.0,
+      "bytes": 26573366,
+      "encode_seconds": 40.582,
+      "codec": "h264"
+    },
+    "processing_seconds": 40.61164471390657,
+    "verified": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 24.0,
+      "frames": 120,
+      "seconds": 5.0,
+      "codec": "h264",
+      "mean_delta": 6.6042,
+      "median_delta": 5.4444,
+      "max_delta": 32.9106,
+      "max_at": 28,
+      "low_change_pairs": 0,
+      "first_last": 68.4987,
+      "max_brightness_jump": 1.7542,
+      "median_brightness_acceleration": 0.3761
+    },
+    "counters": [
+      {
+        "intermediate_frames": 0,
+        "upscaled_frames": 60,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 60,
+        "duplicate_holds": 0,
+        "endpoint_holds": 0,
+        "motion_seconds": 0.0,
+        "spatial_seconds": 31.15464339731261,
+        "restore_seconds": 0.0,
+        "load_seconds": 0.002
+      },
+      {
+        "intermediate_frames": 0,
+        "upscaled_frames": 60,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 60,
+        "duplicate_holds": 0,
+        "endpoint_holds": 0,
+        "motion_seconds": 0.0,
+        "spatial_seconds": 29.783052857615985,
+        "restore_seconds": 0.0,
+        "load_seconds": 0.0
+      }
+    ]
+  },
+  "coast-4k60": {
+    "original_sha256": "805fb23a095524733c2dbbfdeecb8259c30a56ee7b445589f810a56a1a63bd03",
+    "source": {
+      "width": 832,
+      "height": 480,
+      "frames": 121,
+      "fps": 24,
+      "filename": "lagoon.mp4"
+    },
+    "trim": [
+      0,
+      120
+    ],
+    "speed": 1,
+    "delivery_fps": 60,
+    "models": [
+      {
+        "name": "detail-6000.safetensors",
+        "sha256": "3994d37681991c28937047c5b5c56b37230da5b1d11a166ce2ab6a9ab4eb8e19"
+      },
+      {
+        "name": "RIFEv4.26_0921.zip",
+        "sha256": "1fa9b9cda3d9b8c3e301359e2595960902f97bf926c08598b0e9957a3f3f760e"
+      }
+    ],
+    "framing": "center crop to 16:9",
+    "native": false,
+    "lanes": 2,
+    "encoded": {
+      "width": 3840,
+      "height": 2160,
+      "frames": 300,
+      "fps": 60,
+      "duration_seconds": 5.0,
+      "bytes": 34707644,
+      "encode_seconds": 167.115,
+      "codec": "h264"
+    },
+    "processing_seconds": 167.59438227396458,
+    "verified": {
+      "width": 3840,
+      "height": 2160,
+      "fps": 60.0,
+      "frames": 300,
+      "seconds": 5.0,
+      "codec": "h264",
+      "mean_delta": 2.9888,
+      "median_delta": 2.4744,
+      "max_delta": 22.2599,
+      "max_at": 69,
+      "low_change_pairs": 1,
+      "first_last": 68.4662,
+      "max_brightness_jump": 1.729,
+      "median_brightness_acceleration": 0.3809
+    },
+    "counters": [
+      {
+        "intermediate_frames": 119,
+        "upscaled_frames": 150,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 30,
+        "duplicate_holds": 0,
+        "endpoint_holds": 1,
+        "motion_seconds": 64.73969305108767,
+        "spatial_seconds": 64.73523702553939,
+        "restore_seconds": 0.0,
+        "load_seconds": 0.202
+      },
+      {
+        "intermediate_frames": 119,
+        "upscaled_frames": 150,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 30,
+        "duplicate_holds": 0,
+        "endpoint_holds": 1,
+        "motion_seconds": 64.75468116533011,
+        "spatial_seconds": 65.28662044100929,
+        "restore_seconds": 0.0,
+        "load_seconds": 0.208
+      }
+    ]
+  }
+}

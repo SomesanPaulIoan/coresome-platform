@@ -1,0 +1,3260 @@
+{
+  "opening_usd": "0.431848863525639619388888889",
+  "internal_usd": "0.4022145642505751799999999999",
+  "remaining_usd": "0.0296342992750644393888888891",
+  "closed_board_intervals": 15,
+  "runs": {
+    "rig1-automatic": {
+      "boards": 1,
+      "devices": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "ready_seconds": 34.08647632598877,
+      "hourly": "0.2",
+      "internal_usd": "0.001893693129221598333333333333",
+      "closed": 1,
+      "unaffected": 3,
+      "restored": true,
+      "storage_released": true,
+      "exact_devices": true,
+      "guard": false,
+      "error": "URLError",
+      "batches": [],
+      "setup": null,
+      "artifacts": {},
+      "pins": {
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76"
+      },
+      "worker_sha256": "464f609de931a4221808c5bf8a684875dc9e0151dd2f45dbb3b75ca321fc7e76",
+      "probe_sha256": "a1d0fe89460126743774e5684ba9db23f89a7060c3a9067421128c86c0c89699",
+      "references": null,
+      "scores": null,
+      "assembly": null,
+      "brief": null,
+      "plan": null,
+      "packages": {
+        "torch": "2.10.0+cu128",
+        "transformers": "5.27.1",
+        "diffusers": null,
+        "pillow": "13.0.0",
+        "numpy": "2.5.5",
+        "sentencepiece": "0.2.3",
+        "av": "19.1.0",
+        "safetensors": "0.8.0",
+        "xformers": null,
+        "flash-attn": null,
+        "sageattention": null,
+        "triton": "3.6.0",
+        "accelerate": "1.16.0",
+        "einops": "0.8.2",
+        "torchvision": "0.25.0+cu128"
+      },
+      "image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "local_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "input_sha256": {
+        "supervisor.py": "7d88b91208b6588136a4c27f2cc18d8b23148cb7f39643dc913755bdba51fd04",
+        "wan.py": "464f609de931a4221808c5bf8a684875dc9e0151dd2f45dbb3b75ca321fc7e76",
+        "weights.py": "06cb3b860e914ff5fc902cf6f3c0d2a5d0b569c52f89810a54d101f04e1d5dde",
+        "creator_storyboard_cpu.py": "83be3b3bb742ec10e2976388594c3c7b6f138f06c6dbb1d1f4970bb59ae45d5d",
+        "creator_reference.py": "000ac6f4af6d9f8f224307dab8222ea8bc9a0c4adac5047005d9a35806539fe0",
+        "input-0.png": "2a6d7393bb7477c6769bc310cb6c887d391c10f4a37c83a5a318c3e64a2a204d",
+        "input-1.png": "7c145b66140b4051ae1d299a774137f979ae79939955222e695b4bdfefb004db",
+        "input-2.png": "e8083af7d2d0e180967b1f9c88791b2469b0e7a45d1f6357ad6792ecbe0a6581",
+        "input-3.png": "90ac71730084d328b91942ec644eaf0f3dd9f8be57d549ebd8354e8874c9104d",
+        "input-4.png": "4de9f3de08e88bfb5ef9566319c211bbcf3dfbcee2e28dee47ed88a012fad272",
+        "input-5.png": "7cfb2df2a4174432a5eb3c280133235bc46e18a824682caaa1c63966efa6f810",
+        "planning.py": "9222b6d8a8fa38441575d64035e00fc9b12c6bd3a4410007833e9c92a2619ab0",
+        "creator_music.py": "5a18ffd959c59ead2135509948fa6c0d796883bbe0f8992d2ff2a117e571925c",
+        "creator_media.py": "75890a47bf042f799d456d6b5dacdb334ef72bde121751dae05c320ee040d4a0",
+        "score.py": "1f98497095d6b05550a7f831228c7a81db6c75f804f74f67f65ca3544e4c7caa",
+        "setup_case.py": "415cf2fa838714a789f6a9629bca87c05bf84a423d9424dde5c68e2731b1ac44"
+      }
+    },
+    "rig1-campaign": {
+      "boards": 1,
+      "devices": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "ready_seconds": 740.9524946212769,
+      "hourly": "0.2",
+      "internal_usd": "0.04116402747895982777777777778",
+      "closed": 1,
+      "unaffected": 3,
+      "restored": true,
+      "storage_released": true,
+      "exact_devices": true,
+      "guard": false,
+      "error": null,
+      "batches": [
+        {
+          "seconds": 160.8511,
+          "peak_mib": 12944.0,
+          "mean_driver_util": 88.76,
+          "peak_c": 68.0,
+          "peak_cgroup_bytes": 13784084480,
+          "jobs": [
+            {
+              "output": "walk.mp4",
+              "source": "trio.png",
+              "seed": 29840,
+              "steps": 20,
+              "shift": 5,
+              "overlap": 0,
+              "prompt": "A continuous live action fashion film. Exactly three adult women in their thirties in one-piece swimsuits walk side by side towards the camera on wet sand. Left, short curly hair and ivory swimsuit. Center, brown bob and coral swimsuit. Right, long hair and teal swimsuit. A soft breeze lifts their hair. Waves wash ashore on the right, palms on the left. Golden sun, level horizon, natural strides and relaxed swinging arms. The camera tracks smoothly backwards at the same pace, keeping all three in view.",
+              "target": [
+                1024,
+                576,
+                121
+              ],
+              "latent": [
+                1,
+                48,
+                31,
+                36,
+                64
+              ],
+              "decoded_shape": [
+                121,
+                576,
+                1024,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 0,
+              "prep_s": 10.184295282000676,
+              "sample_s": 123.61266786092892,
+              "seconds": 158.33178637293167,
+              "torch_peak_bytes": 12603883520,
+              "decoded": 121,
+              "fps": 24,
+              "mean_luma_change": 2.3839811599794234,
+              "frozen_pairs": 0,
+              "max_luma_change": 4.565200617283951,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "ca55e3102bb0e235c1c0b76471c998967a3c802a6533bc288cd41b71c1669221"
+            }
+          ]
+        },
+        {
+          "seconds": 174.8458,
+          "peak_mib": 12976.0,
+          "mean_driver_util": 88.41,
+          "peak_c": 68.0,
+          "peak_cgroup_bytes": 13893529600,
+          "jobs": [
+            {
+              "output": "coast.mp4",
+              "source": "walk.mp4",
+              "seed": 29841,
+              "steps": 20,
+              "shift": 5,
+              "overlap": 9,
+              "prompt": "A continuous live action fashion film. Exactly three adult women in their thirties in one-piece swimsuits walk side by side towards the camera on wet sand. Left, short curly hair and ivory swimsuit. Center, brown bob and coral swimsuit. Right, long hair and teal swimsuit. A soft breeze lifts their hair. Waves wash ashore on the right, palms on the left. Golden sun, level horizon, natural strides and relaxed swinging arms. Continue walking in the same direction. The camera slowly pulls farther away, tracking backwards faster than the women walk. Footprints appear in wet sand.",
+              "target": [
+                1024,
+                576,
+                129
+              ],
+              "latent": [
+                1,
+                48,
+                33,
+                36,
+                64
+              ],
+              "decoded_shape": [
+                129,
+                576,
+                1024,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 9,
+              "prep_s": 10.87606763606891,
+              "sample_s": 135.63070421293378,
+              "seconds": 172.30697269598022,
+              "torch_peak_bytes": 12639535104,
+              "decoded": 129,
+              "fps": 24,
+              "mean_luma_change": 1.9298788941936729,
+              "frozen_pairs": 0,
+              "max_luma_change": 4.503086419753086,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "f067d022bd842d9d73934e4e1e0887c10165d331d8f923d49b8a027fd49406b7"
+            }
+          ]
+        },
+        {
+          "seconds": 174.842,
+          "peak_mib": 12976.0,
+          "mean_driver_util": 89.26,
+          "peak_c": 68.0,
+          "peak_cgroup_bytes": 13893529600,
+          "jobs": [
+            {
+              "output": "turn.mp4",
+              "source": "coast.mp4",
+              "seed": 29842,
+              "steps": 20,
+              "shift": 5,
+              "overlap": 9,
+              "prompt": "A continuous live action fashion film. Exactly three adult women in their thirties in one-piece swimsuits walk side by side towards the camera on wet sand. Left, short curly hair and ivory swimsuit. Center, brown bob and coral swimsuit. Right, long hair and teal swimsuit. A soft breeze lifts their hair. Waves wash ashore on the right, palms on the left. Golden sun, level horizon, natural strides and relaxed swinging arms. Gradually slow down. The women take shorter steps as the camera arcs smoothly to the left around the group, revealing more of the turquoise ocean behind them.",
+              "target": [
+                1024,
+                576,
+                129
+              ],
+              "latent": [
+                1,
+                48,
+                33,
+                36,
+                64
+              ],
+              "decoded_shape": [
+                129,
+                576,
+                1024,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 9,
+              "prep_s": 10.826952591072768,
+              "sample_s": 135.62910057394765,
+              "seconds": 172.1979513030965,
+              "torch_peak_bytes": 12639535104,
+              "decoded": 129,
+              "fps": 24,
+              "mean_luma_change": 2.8771580825617287,
+              "frozen_pairs": 0,
+              "max_luma_change": 6.9282407407407405,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "69f15fdde9054a94d9f4e3709afb7f4931198bec3ff2939f7e651ae597a7562e"
+            }
+          ]
+        },
+        {
+          "seconds": 174.8321,
+          "peak_mib": 12976.0,
+          "mean_driver_util": 89.72,
+          "peak_c": 68.0,
+          "peak_cgroup_bytes": 13897805824,
+          "jobs": [
+            {
+              "output": "exit.mp4",
+              "source": "turn.mp4",
+              "seed": 29843,
+              "steps": 20,
+              "shift": 5,
+              "overlap": 9,
+              "prompt": "A continuous live action fashion film. Exactly three adult women in their thirties in one-piece swimsuits walk side by side towards the camera on wet sand. Left, short curly hair and ivory swimsuit. Center, brown bob and coral swimsuit. Right, long hair and teal swimsuit. A soft breeze lifts their hair. Waves wash ashore on the right, palms on the left. Golden sun, level horizon, natural strides and relaxed swinging arms. The camera comes to a stop. The three women walk past the camera to the right and naturally exit the frame, leaving an empty beach and rolling surf.",
+              "target": [
+                1024,
+                576,
+                129
+              ],
+              "latent": [
+                1,
+                48,
+                33,
+                36,
+                64
+              ],
+              "decoded_shape": [
+                129,
+                576,
+                1024,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 9,
+              "prep_s": 10.824903928907588,
+              "sample_s": 135.65721820597537,
+              "seconds": 172.29282773286104,
+              "torch_peak_bytes": 12639535104,
+              "decoded": 129,
+              "fps": 24,
+              "mean_luma_change": 7.984819577064043,
+              "frozen_pairs": 0,
+              "max_luma_change": 20.41087962962963,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "4aaffac2ebcd10710957018a771e2b158bd9d610da642f16018f606325abbb89"
+            }
+          ]
+        }
+      ],
+      "setup": {
+        "tracks": 1,
+        "wall_s": 39.4233,
+        "samples": 38,
+        "peak_cgroup_bytes": 3130286080,
+        "boards": [
+          {
+            "peak_mib": 14168.0,
+            "mean_driver_util": 9.95,
+            "peak_c": 51.0,
+            "peak_w": 102.7,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          }
+        ]
+      },
+      "artifacts": {
+        "tide.wav": "5ac05e3c3ea4647fcf5524d81bf9487dbe7ff35684ea3cfb415795cdf0602e2b",
+        "walk.mp4": "ca55e3102bb0e235c1c0b76471c998967a3c802a6533bc288cd41b71c1669221",
+        "coast.mp4": "f067d022bd842d9d73934e4e1e0887c10165d331d8f923d49b8a027fd49406b7",
+        "turn.mp4": "69f15fdde9054a94d9f4e3709afb7f4931198bec3ff2939f7e651ae597a7562e",
+        "exit.mp4": "4aaffac2ebcd10710957018a771e2b158bd9d610da642f16018f606325abbb89"
+      },
+      "pins": {
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76"
+      },
+      "worker_sha256": "464f609de931a4221808c5bf8a684875dc9e0151dd2f45dbb3b75ca321fc7e76",
+      "probe_sha256": "a1d0fe89460126743774e5684ba9db23f89a7060c3a9067421128c86c0c89699",
+      "references": null,
+      "scores": {
+        "tide": {
+          "prompt": "Energetic tropical deep house for a summer beach fashion show. Four on the floor, syncopated marimba, rolling warm bass, airy pads, a bright new melodic phrase on muted guitar, subtle shakers, uplifting, polished dance mix, short decisive ending.",
+          "seed": 29832,
+          "seconds": 32,
+          "bpm": 120,
+          "model_load_seconds": 4.036,
+          "render_seconds": 11.105,
+          "sample_rate": 48000,
+          "samples": 1536000,
+          "rms": 0.16757521033287048,
+          "peak_cuda_allocated_bytes": 12287016448,
+          "wall_s": 39.348009400069714
+        }
+      },
+      "assembly": null,
+      "brief": null,
+      "plan": null,
+      "packages": {
+        "torch": "2.10.0+cu128",
+        "transformers": "5.27.1",
+        "diffusers": null,
+        "pillow": "13.0.0",
+        "numpy": "2.5.5",
+        "sentencepiece": "0.2.3",
+        "av": "19.1.0",
+        "safetensors": "0.8.0",
+        "xformers": null,
+        "flash-attn": null,
+        "sageattention": null,
+        "triton": "3.6.0",
+        "accelerate": "1.16.0",
+        "einops": "0.8.2",
+        "torchvision": "0.25.0+cu128"
+      },
+      "image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "local_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "input_sha256": {
+        "supervisor.py": "7d88b91208b6588136a4c27f2cc18d8b23148cb7f39643dc913755bdba51fd04",
+        "wan.py": "464f609de931a4221808c5bf8a684875dc9e0151dd2f45dbb3b75ca321fc7e76",
+        "trio.png": "88d4df3def1d2ac863eba47d3facdfa3d483b9ec9c7ad9ce3c0a56819b387cc8",
+        "setup_case.py": "1f98497095d6b05550a7f831228c7a81db6c75f804f74f67f65ca3544e4c7caa",
+        "creator_music.py": "5a18ffd959c59ead2135509948fa6c0d796883bbe0f8992d2ff2a117e571925c"
+      }
+    },
+    "rig1-coverage": {
+      "boards": 1,
+      "devices": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "ready_seconds": 1155.3234765529633,
+      "hourly": "0.2",
+      "internal_usd": "0.06418463758627573888888888889",
+      "closed": 1,
+      "unaffected": 3,
+      "restored": true,
+      "storage_released": true,
+      "exact_devices": true,
+      "guard": false,
+      "error": null,
+      "batches": [
+        {
+          "seconds": 175.0923,
+          "peak_mib": 12976.0,
+          "mean_driver_util": 89.76,
+          "peak_c": 68.0,
+          "peak_cgroup_bytes": 13960953856,
+          "jobs": [
+            {
+              "output": "pan.mp4",
+              "source": "turn.mp4",
+              "prompt": "The camera pans smoothly right towards the open turquoise ocean, leaving the three adult women behind on the left. They keep walking together naturally and pass out of view on the left. By the end we see only gently breaking waves on white sand. One continuous beach shot with a level horizon in warm afternoon light.",
+              "seed": 29843,
+              "steps": 20,
+              "target": [
+                1024,
+                576,
+                129
+              ],
+              "overlap": 9,
+              "shift": 5,
+              "latent": [
+                1,
+                48,
+                33,
+                36,
+                64
+              ],
+              "decoded_shape": [
+                129,
+                576,
+                1024,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 9,
+              "prep_s": 10.806144624017179,
+              "sample_s": 135.64037405117415,
+              "seconds": 172.61888755019754,
+              "torch_peak_bytes": 12639535104,
+              "decoded": 129,
+              "fps": 24,
+              "mean_luma_change": 5.817827389564043,
+              "frozen_pairs": 0,
+              "max_luma_change": 15.464891975308642,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "72ddd163a8fe6d888c49a2e1c0665ac5ce2e08b68d5b5f6ba97ae79e7f5fbe0f"
+            }
+          ]
+        },
+        {
+          "seconds": 201.0952,
+          "peak_mib": 12976.0,
+          "mean_driver_util": 90.08,
+          "peak_c": 68.0,
+          "peak_cgroup_bytes": 13964644352,
+          "jobs": [
+            {
+              "output": "pass.mp4",
+              "source": "turn.mp4",
+              "prompt": "A locked camera. Three adult fashion models walk past the lens at a normal pace. The woman in white passes on the left, the women in coral and teal pass on the right. The space between them opens up to an empty beach with palms. A single unbroken shot.",
+              "seed": 29855,
+              "steps": 24,
+              "target": [
+                1024,
+                576,
+                129
+              ],
+              "overlap": 9,
+              "shift": 5,
+              "latent": [
+                1,
+                48,
+                33,
+                36,
+                64
+              ],
+              "decoded_shape": [
+                129,
+                576,
+                1024,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 9,
+              "prep_s": 10.830655076075345,
+              "sample_s": 162.20186772802845,
+              "seconds": 198.60467327316292,
+              "torch_peak_bytes": 12639535104,
+              "decoded": 129,
+              "fps": 24,
+              "mean_luma_change": 4.032202449845679,
+              "frozen_pairs": 0,
+              "max_luma_change": 11.217592592592593,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "ba5d584524adff060b7284d512ff464a0c2e97a1ccd0adb1dbca9525391d6464"
+            }
+          ]
+        },
+        {
+          "seconds": 175.0817,
+          "peak_mib": 12976.0,
+          "mean_driver_util": 88.15,
+          "peak_c": 68.0,
+          "peak_cgroup_bytes": 13972148224,
+          "jobs": [
+            {
+              "output": "arc.mp4",
+              "source": "coast.mp4",
+              "prompt": "The camera moves in a smooth leftward arc into a side view of the three adult women in ivory, coral and teal. Their strides shorten, they slow to a walk, gazing at the water. The shoreline turns behind them as the camera moves. One continuous take.",
+              "seed": 29842,
+              "steps": 20,
+              "target": [
+                1024,
+                576,
+                129
+              ],
+              "overlap": 9,
+              "shift": 5,
+              "latent": [
+                1,
+                48,
+                33,
+                36,
+                64
+              ],
+              "decoded_shape": [
+                129,
+                576,
+                1024,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 9,
+              "prep_s": 10.791519765043631,
+              "sample_s": 135.65471810195595,
+              "seconds": 172.48639565194026,
+              "torch_peak_bytes": 12639535104,
+              "decoded": 129,
+              "fps": 24,
+              "mean_luma_change": 3.956209912712192,
+              "frozen_pairs": 0,
+              "max_luma_change": 9.520447530864198,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "2ecebaf70de080e745a79219891404cd307ac5c68c80da1830f2e11c962d55e9"
+            }
+          ]
+        },
+        {
+          "seconds": 173.1342,
+          "peak_mib": 12944.0,
+          "mean_driver_util": 88.74,
+          "peak_c": 68.0,
+          "peak_cgroup_bytes": 13972148224,
+          "jobs": [
+            {
+              "output": "day.mp4",
+              "source": "drone.png",
+              "prompt": "An architectural photographer films this exact modern seaside villa. A tiny, slow push forward. The vertical wooden slats stay perfectly straight. A light breeze in the palm trees, subtle reflections on the glass. Continuous shot in warm sunshine.",
+              "seed": 29701,
+              "steps": 22,
+              "target": [
+                1024,
+                576,
+                121
+              ],
+              "overlap": 0,
+              "shift": 5,
+              "latent": [
+                1,
+                48,
+                31,
+                36,
+                64
+              ],
+              "decoded_shape": [
+                121,
+                576,
+                1024,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 0,
+              "prep_s": 10.165829495992512,
+              "sample_s": 135.66913706390187,
+              "seconds": 170.59850493795238,
+              "torch_peak_bytes": 12603883520,
+              "decoded": 121,
+              "fps": 24,
+              "mean_luma_change": 0.8949395576131688,
+              "frozen_pairs": 0,
+              "max_luma_change": 2.0121527777777777,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "e4cdedc45fb27b25e91b683dd51d77ac6e53fcacf7e7a70c900327446c4d4e92"
+            }
+          ]
+        },
+        {
+          "seconds": 171.3344,
+          "peak_mib": 12944.0,
+          "mean_driver_util": 91.17,
+          "peak_c": 68.0,
+          "peak_cgroup_bytes": 13972148224,
+          "jobs": [
+            {
+              "output": "blue.mp4",
+              "source": "night.png",
+              "prompt": "Steady tripod view of this exact modern white villa at dusk. Palm leaves sway slightly in the breeze. The lit windows reflect gently in the pool. Still architecture, one continuous shot, restrained movement.",
+              "seed": 29704,
+              "steps": 22,
+              "target": [
+                1024,
+                576,
+                121
+              ],
+              "overlap": 0,
+              "shift": 5,
+              "latent": [
+                1,
+                48,
+                31,
+                36,
+                64
+              ],
+              "decoded_shape": [
+                121,
+                576,
+                1024,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 0,
+              "prep_s": 10.148738841060549,
+              "sample_s": 135.6559813900385,
+              "seconds": 168.76131364912726,
+              "torch_peak_bytes": 12603883520,
+              "decoded": 121,
+              "fps": 24,
+              "mean_luma_change": 0.18905606995884774,
+              "frozen_pairs": 0,
+              "max_luma_change": 0.4540895061728395,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "42c7e79a10898f8c3c0080d4c6a6a90cdd1a0413d1b27ea42e4fa0c48c3f3913"
+            }
+          ]
+        },
+        {
+          "seconds": 171.8245,
+          "peak_mib": 12944.0,
+          "mean_driver_util": 89.01,
+          "peak_c": 68.0,
+          "peak_cgroup_bytes": 14007853056,
+          "jobs": [
+            {
+              "output": "amber.mp4",
+              "source": "Perfume-native.png",
+              "prompt": "Subtle ten-degree clockwise camera arc past the front face of a fixed square perfume bottle with a closed cylindrical copper cap. The warm amber liquid stays still. Soft reflections move over the glass. One continuous slow product shot.",
+              "seed": 29702,
+              "steps": 22,
+              "target": [
+                576,
+                1024,
+                121
+              ],
+              "overlap": 0,
+              "shift": 5,
+              "latent": [
+                1,
+                48,
+                31,
+                64,
+                36
+              ],
+              "decoded_shape": [
+                121,
+                1024,
+                576,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 0,
+              "prep_s": 10.306246958905831,
+              "sample_s": 135.6808669141028,
+              "seconds": 169.23284759791568,
+              "torch_peak_bytes": 12603883520,
+              "decoded": 121,
+              "fps": 24,
+              "mean_luma_change": 0.21781925154320986,
+              "frozen_pairs": 0,
+              "max_luma_change": 0.8429783950617284,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "e6982279d4f61766f8045e59b2e61cf1e0910c236108d4b74d3c1d083f999f81"
+            }
+          ]
+        }
+      ],
+      "setup": {
+        "tracks": 2,
+        "wall_s": 76.7364,
+        "samples": 75,
+        "peak_cgroup_bytes": 3208437760,
+        "boards": [
+          {
+            "peak_mib": 15186.0,
+            "mean_driver_util": 9.21,
+            "peak_c": 45.0,
+            "peak_w": 116.39,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          }
+        ]
+      },
+      "artifacts": {
+        "neroli.wav": "f7f9fb1f9f7964bd216517dacee2b7f2d3f3579a6cb26578c57c5e73488145a6",
+        "azul.wav": "09d576f85d48e584485f3637646061581456d375dbe05632402bbaf635b2f2fa",
+        "pan.mp4": "72ddd163a8fe6d888c49a2e1c0665ac5ce2e08b68d5b5f6ba97ae79e7f5fbe0f",
+        "pass.mp4": "ba5d584524adff060b7284d512ff464a0c2e97a1ccd0adb1dbca9525391d6464",
+        "arc.mp4": "2ecebaf70de080e745a79219891404cd307ac5c68c80da1830f2e11c962d55e9",
+        "day.mp4": "e4cdedc45fb27b25e91b683dd51d77ac6e53fcacf7e7a70c900327446c4d4e92",
+        "blue.mp4": "42c7e79a10898f8c3c0080d4c6a6a90cdd1a0413d1b27ea42e4fa0c48c3f3913",
+        "amber.mp4": "e6982279d4f61766f8045e59b2e61cf1e0910c236108d4b74d3c1d083f999f81"
+      },
+      "pins": {
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76"
+      },
+      "worker_sha256": "464f609de931a4221808c5bf8a684875dc9e0151dd2f45dbb3b75ca321fc7e76",
+      "probe_sha256": "a1d0fe89460126743774e5684ba9db23f89a7060c3a9067421128c86c0c89699",
+      "references": null,
+      "scores": {
+        "neroli": {
+          "prompt": "Contemporary luxury fragrance film, glass mallet notes over a taut analog bass ostinato, finger snaps, brushed metal percussion, a rising string chord and a soft resonant finish. Precise intimate studio production, restrained and sensuous.",
+          "seed": 29896,
+          "seconds": 18,
+          "bpm": 96,
+          "model_load_seconds": 4.022,
+          "render_seconds": 9.222,
+          "sample_rate": 48000,
+          "samples": 864000,
+          "rms": 0.13518844544887543,
+          "peak_cuda_allocated_bytes": 11337076736,
+          "wall_s": 37.31540014385246
+        },
+        "azul": {
+          "prompt": "Airy balearic instrumental, a refined beach villa campaign. Elegant nylon string guitar, transparent electric piano chords, slow bass, brushed shaker and soft deep house kick. Warm sunset, hopeful, unhurried. Resolve into a soft sustained final chord.",
+          "seed": 29895,
+          "seconds": 34,
+          "bpm": 96,
+          "model_load_seconds": 3.465,
+          "render_seconds": 11.188,
+          "sample_rate": 48000,
+          "samples": 1632000,
+          "rms": 0.15383179485797882,
+          "peak_cuda_allocated_bytes": 12421043712,
+          "wall_s": 39.331178536172956
+        }
+      },
+      "assembly": null,
+      "brief": null,
+      "plan": null,
+      "packages": {
+        "torch": "2.10.0+cu128",
+        "transformers": "5.27.1",
+        "diffusers": null,
+        "pillow": "13.0.0",
+        "numpy": "2.5.5",
+        "sentencepiece": "0.2.3",
+        "av": "19.1.0",
+        "safetensors": "0.8.0",
+        "xformers": null,
+        "flash-attn": null,
+        "sageattention": null,
+        "triton": "3.6.0",
+        "accelerate": "1.16.0",
+        "einops": "0.8.2",
+        "torchvision": "0.25.0+cu128"
+      },
+      "image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "local_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "input_sha256": {
+        "supervisor.py": "7d88b91208b6588136a4c27f2cc18d8b23148cb7f39643dc913755bdba51fd04",
+        "wan.py": "464f609de931a4221808c5bf8a684875dc9e0151dd2f45dbb3b75ca321fc7e76",
+        "setup_case.py": "1f98497095d6b05550a7f831228c7a81db6c75f804f74f67f65ca3544e4c7caa",
+        "creator_music.py": "3e22a9c909d6f918996dcdd0c1eba6857beebebe4349bcd485cfd699dfed6b0e",
+        "turn.mp4": "69f15fdde9054a94d9f4e3709afb7f4931198bec3ff2939f7e651ae597a7562e",
+        "coast.mp4": "f067d022bd842d9d73934e4e1e0887c10165d331d8f923d49b8a027fd49406b7",
+        "drone.png": "e8083af7d2d0e180967b1f9c88791b2469b0e7a45d1f6357ad6792ecbe0a6581",
+        "night.png": "2a6d7393bb7477c6769bc310cb6c887d391c10f4a37c83a5a318c3e64a2a204d",
+        "Perfume-native.png": "90ac71730084d328b91942ec644eaf0f3dd9f8be57d549ebd8354e8874c9104d"
+      }
+    },
+    "rig1-stills": {
+      "boards": 1,
+      "devices": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "ready_seconds": 54.59941840171814,
+      "hourly": "0.2",
+      "internal_usd": "0.003033301022317674444444444444",
+      "closed": 1,
+      "unaffected": 3,
+      "restored": true,
+      "storage_released": true,
+      "exact_devices": true,
+      "guard": false,
+      "error": null,
+      "batches": [],
+      "setup": {
+        "attempts": 4,
+        "wall_s": 40.4574,
+        "samples": 39,
+        "peak_cgroup_bytes": 2357481472,
+        "boards": [
+          {
+            "peak_mib": 14669.0,
+            "mean_driver_util": 18.0,
+            "peak_c": 59.0,
+            "peak_w": 272.86,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          }
+        ]
+      },
+      "artifacts": {
+        "trio-0.png": "88d4df3def1d2ac863eba47d3facdfa3d483b9ec9c7ad9ce3c0a56819b387cc8",
+        "trio-1.png": "d260ffa725bb1eaff0da1bcc3d9150e98b2961b19cbb1747b67bbd459091e002",
+        "trio-2.png": "74191fc4ee0a5d0aaab19408cd230935110116e48994faa5d9856b34b6631b0b",
+        "trio-3.png": "a244a46846b6d8657d1115080b2be8f209a70084f6070e590d0afeee79f7d3dc"
+      },
+      "pins": {
+        "flux2-klein-4b-fp8": "5b4408e59397a4a37ccb46afe426d8ed86379441"
+      },
+      "worker_sha256": "464f609de931a4221808c5bf8a684875dc9e0151dd2f45dbb3b75ca321fc7e76",
+      "probe_sha256": "a1d0fe89460126743774e5684ba9db23f89a7060c3a9067421128c86c0c89699",
+      "references": [
+        {
+          "name": "trio-0",
+          "seed": 29830,
+          "prompt": "Front view, wide horizontal luxury resort fashion photograph. Exactly three adult female professional fashion models aged 32, 35 and 38 walking towards the viewer side by side, separated by clear gaps. Three full bodies, feet visible, wet sand in foreground. Left: tall Black woman with short curly hair, ivory one-piece swimsuit. Middle: brunette with chin-length bob, coral one-piece swimsuit. Right: tan woman with long dark hair, teal one-piece swimsuit. Natural expressions, eyes forward. Sparse palm trees to the left, turquoise waves on the right, clear afternoon sidelight. Authentic skin texture, crisp eyes, fabric texture, magazine photography, eye-level 50mm lens, space above and below.",
+          "state": "complete",
+          "seconds": 32.4462
+        },
+        {
+          "name": "trio-1",
+          "seed": 29831,
+          "prompt": "Front view, wide horizontal luxury resort fashion photograph. Exactly three adult female professional fashion models aged 32, 35 and 38 walking towards the viewer side by side, separated by clear gaps. Three full bodies, feet visible, wet sand in foreground. Left: tall Black woman with short curly hair, ivory one-piece swimsuit. Middle: brunette with chin-length bob, coral one-piece swimsuit. Right: tan woman with long dark hair, teal one-piece swimsuit. Natural expressions, eyes forward. Sparse palm trees to the left, turquoise waves on the right, clear afternoon sidelight. Authentic skin texture, crisp eyes, fabric texture, magazine photography, eye-level 50mm lens, space above and below.",
+          "state": "complete",
+          "seconds": 2.1173
+        },
+        {
+          "name": "trio-2",
+          "seed": 29832,
+          "prompt": "Front view, wide horizontal luxury resort fashion photograph. Exactly three adult female professional fashion models aged 32, 35 and 38 walking towards the viewer side by side, separated by clear gaps. Three full bodies, feet visible, wet sand in foreground. Left: tall Black woman with short curly hair, ivory one-piece swimsuit. Middle: brunette with chin-length bob, coral one-piece swimsuit. Right: tan woman with long dark hair, teal one-piece swimsuit. Natural expressions, eyes forward. Sparse palm trees to the left, turquoise waves on the right, clear afternoon sidelight. Authentic skin texture, crisp eyes, fabric texture, magazine photography, eye-level 50mm lens, space above and below.",
+          "state": "complete",
+          "seconds": 2.088
+        },
+        {
+          "name": "trio-3",
+          "seed": 29833,
+          "prompt": "Front view, wide horizontal luxury resort fashion photograph. Exactly three adult female professional fashion models aged 32, 35 and 38 walking towards the viewer side by side, separated by clear gaps. Three full bodies, feet visible, wet sand in foreground. Left: tall Black woman with short curly hair, ivory one-piece swimsuit. Middle: brunette with chin-length bob, coral one-piece swimsuit. Right: tan woman with long dark hair, teal one-piece swimsuit. Natural expressions, eyes forward. Sparse palm trees to the left, turquoise waves on the right, clear afternoon sidelight. Authentic skin texture, crisp eyes, fabric texture, magazine photography, eye-level 50mm lens, space above and below.",
+          "state": "complete",
+          "seconds": 2.1081
+        }
+      ],
+      "scores": null,
+      "assembly": null,
+      "brief": null,
+      "plan": null,
+      "packages": {
+        "torch": "2.10.0+cu128",
+        "transformers": "5.27.1",
+        "diffusers": null,
+        "pillow": "13.0.0",
+        "numpy": "2.5.5",
+        "sentencepiece": "0.2.3",
+        "av": "19.1.0",
+        "safetensors": "0.8.0",
+        "xformers": null,
+        "flash-attn": null,
+        "sageattention": null,
+        "triton": "3.6.0",
+        "accelerate": "1.16.0",
+        "einops": "0.8.2",
+        "torchvision": "0.25.0+cu128"
+      },
+      "image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "local_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "input_sha256": {
+        "supervisor.py": "7d88b91208b6588136a4c27f2cc18d8b23148cb7f39643dc913755bdba51fd04",
+        "wan.py": "464f609de931a4221808c5bf8a684875dc9e0151dd2f45dbb3b75ca321fc7e76",
+        "creator_resolve.py": "2ab0ce96c787fcae1c80e93147dea65289b8836a9a79856b0addc8fd37791a16",
+        "creator_storyboard.py": "1078609425226e552c5dd67f70b1decbe2cb9c3a9938464ad98b50ea548c042c",
+        "creator_wan_i2v.py": "c72b577dcf357ffac96319a522f03c03739d82462d408d64bc694663da808eb6",
+        "creator_media.py": "e506d612a75e037edbe0e5849cfdced1144737a0d0100bd8e58bae982e1645e7",
+        "creator_timeline.py": "6728d405fbc850a596c301440ea06cdc8f090a768f414f6dae0f0163df9a0466",
+        "creator_enhancement.py": "067bfab3f813a4b128776298be7f779b20e68da87682c1f126217107a204e4f4",
+        "creator_qwen_image.py": "897ee22934a79593711bb7be7c50f0c02fefbe4aea594d6e8320cf581235462f",
+        "creator_coefficients.py": "7af0f91cf1d5e9d65b3911fdbc21d6163b384327696da606ba1f7895438ce380",
+        "creator_storyboard_cpu.py": "83be3b3bb742ec10e2976388594c3c7b6f138f06c6dbb1d1f4970bb59ae45d5d",
+        "creator_matte.py": "f4fc8bb22bd9c4ce49c88b72fb0806dde23bbe3acba4db12d8329cd8978ff619",
+        "creator_resolve_weights.py": "0a88f319458e4452e3c611ad413bd53f781cd5c3111f18c26cbf8836f2c0dbab",
+        "creator_narration.py": "0f12def56d802473f88fb413dc518a0325dfce739642e0dc87afbaad18747213",
+        "creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+        "creator_portability.py": "87facbccc9aa2d70b217941620fec7947b3af30652237f5399e90f002f1605a8",
+        "creator_image_models.py": "10701eb585dcba660bc4c796fe1be03d89716d74af8769c547fbecbfc79a9bb3",
+        "creator_subject.py": "1064b3356f0b6d2bf56504d139fa6c412df4f9769bb83e38274adc444baed3e7",
+        "creator_queue.py": "cf41ef355d577d92a654f107844188da436c85bb82bddfb68de98a5ed09cff8e",
+        "creator_reference.py": "000ac6f4af6d9f8f224307dab8222ea8bc9a0c4adac5047005d9a35806539fe0",
+        "creator_a14b.py": "ab091963199e6de2814843ad0a5f039a7babee98877b4e61e67f8ae18260199c",
+        "creator_capabilities.py": "6ffe4493df8844758105730beca52c396ead87e619baaeb8835b04cade3b4cf3",
+        "creator_effects.py": "375643fc92b376d139408c975853c2b66d2a71ba4bef1153b4fce54f81db6f9e",
+        "creator_music.py": "4bd7a38534c1fad1a219f86bc9a6fb0101ea5a6e56c754114c68a1ffa5641b5b",
+        "application_server.py": "2fbb969654e903234201121022c7d735d6177cdc1de85cc8d0f70add63065801",
+        "image_studio.py": "c179305ae2f8ad8cd09410b743e751f002bb6725d1fa14a76918e3c42b227f39",
+        "setup_case.py": "ab521f3bfc5abd0d2499712fe35f01c90ef5f0153d9d720db31926aef2cd066b"
+      }
+    },
+    "rig1-studio": {
+      "boards": 1,
+      "devices": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "ready_seconds": 904.8413395881653,
+      "hourly": "0.2",
+      "internal_usd": "0.05026896331045362777777777778",
+      "closed": 1,
+      "unaffected": 3,
+      "restored": true,
+      "storage_released": true,
+      "exact_devices": true,
+      "guard": false,
+      "error": null,
+      "batches": [
+        {
+          "seconds": 98.8568,
+          "peak_mib": 14982.0,
+          "mean_driver_util": 82.99,
+          "peak_c": 67.0,
+          "peak_cgroup_bytes": 12582662144,
+          "jobs": [
+            {
+              "source": "input-4.png",
+              "output": "take-1a.mp4",
+              "prompt": "A wide aerial shot of a green island surrounded by turquoise sea, with soft lighting and a calm, serene atmosphere.. Aerial drone shot from above. One fluid continuous shot. Keep the same subject and materials. Subtle natural motion, soft reflections. No titles.",
+              "target": [
+                832,
+                480,
+                121
+              ],
+              "seed": 298700,
+              "steps": 18,
+              "shift": 5,
+              "latent": [
+                1,
+                48,
+                31,
+                30,
+                52
+              ],
+              "decoded_shape": [
+                121,
+                480,
+                832,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 0,
+              "prep_s": 10.341602114960551,
+              "sample_s": 68.3385043379385,
+              "seconds": 96.36110396496952,
+              "torch_peak_bytes": 14742978560,
+              "decoded": 121,
+              "fps": 24,
+              "mean_luma_change": 0.4437065972222223,
+              "frozen_pairs": 0,
+              "max_luma_change": 0.9859182098765432,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "5526fb42bc3a53a1330cf8aba516a6f07c7cfd810781210b3b8d7c84af333931"
+            }
+          ]
+        },
+        {
+          "seconds": 99.125,
+          "peak_mib": 14982.0,
+          "mean_driver_util": 84.57,
+          "peak_c": 67.0,
+          "peak_cgroup_bytes": 12596781056,
+          "jobs": [
+            {
+              "source": "input-4.png",
+              "output": "take-1a-retake.mp4",
+              "prompt": "A wide aerial shot of a green island surrounded by turquoise sea, with soft lighting and a calm, serene atmosphere.. Aerial drone shot from above. One fluid continuous shot. Keep the same subject and materials. Subtle natural motion, soft reflections. No titles.",
+              "target": [
+                832,
+                480,
+                121
+              ],
+              "seed": 298701,
+              "steps": 18,
+              "shift": 5,
+              "latent": [
+                1,
+                48,
+                31,
+                30,
+                52
+              ],
+              "decoded_shape": [
+                121,
+                480,
+                832,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 0,
+              "prep_s": 10.359721541870385,
+              "sample_s": 68.32574309501797,
+              "seconds": 96.6364988728892,
+              "torch_peak_bytes": 14742978560,
+              "decoded": 121,
+              "fps": 24,
+              "mean_luma_change": 0.9226739326131688,
+              "frozen_pairs": 0,
+              "max_luma_change": 2.6184413580246915,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "fe59b85cc65726595f596cd0a32af64078111098970484684bea46ad5ebcd968"
+            }
+          ]
+        },
+        {
+          "seconds": 106.5977,
+          "peak_mib": 13546.0,
+          "mean_driver_util": 82.85,
+          "peak_c": 67.0,
+          "peak_cgroup_bytes": 12690612224,
+          "jobs": [
+            {
+              "source": "take-1a-retake.mp4",
+              "output": "take-1b.mp4",
+              "prompt": "A wide aerial shot of a green island surrounded by turquoise sea, with soft lighting and a calm, serene atmosphere.. Aerial drone shot from above. One fluid continuous shot. Keep the same subject and materials. Subtle natural motion, soft reflections. No titles.",
+              "target": [
+                832,
+                480,
+                129
+              ],
+              "seed": 298705,
+              "steps": 18,
+              "shift": 5,
+              "overlap": 9,
+              "latent": [
+                1,
+                48,
+                33,
+                30,
+                52
+              ],
+              "decoded_shape": [
+                129,
+                480,
+                832,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 9,
+              "prep_s": 10.867013536859304,
+              "sample_s": 74.15101037919521,
+              "seconds": 103.92946607386693,
+              "torch_peak_bytes": 13237223424,
+              "decoded": 129,
+              "fps": 24,
+              "mean_luma_change": 0.4988109447337963,
+              "frozen_pairs": 0,
+              "max_luma_change": 2.8315972222222223,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "3ace28acb6a9f1473a2c71906698e9b3df8a20282a2c86b69be45ae184bc647e"
+            }
+          ]
+        },
+        {
+          "seconds": 106.616,
+          "peak_mib": 13546.0,
+          "mean_driver_util": 83.01,
+          "peak_c": 67.0,
+          "peak_cgroup_bytes": 12713447424,
+          "jobs": [
+            {
+              "source": "take-1a-retake.mp4",
+              "output": "take-1b-retake.mp4",
+              "prompt": "A wide aerial shot of a green island surrounded by turquoise sea, with soft lighting and a calm, serene atmosphere.. Aerial drone shot from above. One fluid continuous shot. Keep the same subject and materials. Subtle natural motion, soft reflections. No titles.",
+              "target": [
+                832,
+                480,
+                129
+              ],
+              "seed": 298706,
+              "steps": 18,
+              "shift": 5,
+              "overlap": 9,
+              "latent": [
+                1,
+                48,
+                33,
+                30,
+                52
+              ],
+              "decoded_shape": [
+                129,
+                480,
+                832,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 9,
+              "prep_s": 10.80673282011412,
+              "sample_s": 74.18259599106386,
+              "seconds": 104.11160266911611,
+              "torch_peak_bytes": 13237223424,
+              "decoded": 129,
+              "fps": 24,
+              "mean_luma_change": 0.5085298514660495,
+              "frozen_pairs": 0,
+              "max_luma_change": 3.2488425925925926,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "b18758a826a37e524c56546fa66572909346274a13149d45cc5e93ed9db1660d"
+            }
+          ]
+        },
+        {
+          "seconds": 98.3034,
+          "peak_mib": 14982.0,
+          "mean_driver_util": 82.98,
+          "peak_c": 67.0,
+          "peak_cgroup_bytes": 12713447424,
+          "jobs": [
+            {
+              "source": "input-5.png",
+              "output": "take-2a.mp4",
+              "prompt": "A white modern villa with a swimming pool in daylight, with soft lighting and a clean, modern aesthetic.. Low-angle shot from the villa's front. One fluid continuous shot. Keep the same subject and materials. Subtle natural motion, soft reflections. No titles.",
+              "target": [
+                832,
+                480,
+                121
+              ],
+              "seed": 298710,
+              "steps": 18,
+              "shift": 5,
+              "latent": [
+                1,
+                48,
+                31,
+                30,
+                52
+              ],
+              "decoded_shape": [
+                121,
+                480,
+                832,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 0,
+              "prep_s": 10.129106221022084,
+              "sample_s": 68.53552627796307,
+              "seconds": 95.87249650410376,
+              "torch_peak_bytes": 14742978560,
+              "decoded": 121,
+              "fps": 24,
+              "mean_luma_change": 0.22634066358024693,
+              "frozen_pairs": 0,
+              "max_luma_change": 0.6570216049382716,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "cefc4d0136deb38647951744e389a788759a8705bbf4024132c861bcaa5a86f7"
+            }
+          ]
+        },
+        {
+          "seconds": 105.3073,
+          "peak_mib": 13546.0,
+          "mean_driver_util": 84.59,
+          "peak_c": 67.0,
+          "peak_cgroup_bytes": 12764090368,
+          "jobs": [
+            {
+              "source": "take-2a.mp4",
+              "output": "take-2b.mp4",
+              "prompt": "A white modern villa with a swimming pool in daylight, with soft lighting and a clean, modern aesthetic.. Low-angle shot from the villa's front. One fluid continuous shot. Keep the same subject and materials. Subtle natural motion, soft reflections. No titles.",
+              "target": [
+                832,
+                480,
+                129
+              ],
+              "seed": 298715,
+              "steps": 18,
+              "shift": 5,
+              "overlap": 9,
+              "latent": [
+                1,
+                48,
+                33,
+                30,
+                52
+              ],
+              "decoded_shape": [
+                129,
+                480,
+                832,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 9,
+              "prep_s": 10.563493837835267,
+              "sample_s": 74.09397946298122,
+              "seconds": 102.67907942086458,
+              "torch_peak_bytes": 13237223424,
+              "decoded": 129,
+              "fps": 24,
+              "mean_luma_change": 0.34453516830632713,
+              "frozen_pairs": 0,
+              "max_luma_change": 3.390625,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "39c21679d75af186fb6be6462874449f193be58ac17c1ccaf801905d33ca9d74"
+            }
+          ]
+        },
+        {
+          "seconds": 97.5523,
+          "peak_mib": 14982.0,
+          "mean_driver_util": 83.58,
+          "peak_c": 67.0,
+          "peak_cgroup_bytes": 12764090368,
+          "jobs": [
+            {
+              "source": "input-0.png",
+              "output": "take-3a.mp4",
+              "prompt": "An illuminated villa by the pool at dusk, with soft lighting and a warm, golden glow.. Low-angle shot from the villa's front. One fluid continuous shot. Keep the same subject and materials. Subtle natural motion, soft reflections. No titles.",
+              "target": [
+                832,
+                480,
+                121
+              ],
+              "seed": 298720,
+              "steps": 18,
+              "shift": 5,
+              "latent": [
+                1,
+                48,
+                31,
+                30,
+                52
+              ],
+              "decoded_shape": [
+                121,
+                480,
+                832,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 0,
+              "prep_s": 10.13578473799862,
+              "sample_s": 68.3243575131055,
+              "seconds": 95.03702205000445,
+              "torch_peak_bytes": 14742978560,
+              "decoded": 121,
+              "fps": 24,
+              "mean_luma_change": 0.4200295781893004,
+              "frozen_pairs": 0,
+              "max_luma_change": 1.3213734567901234,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "124441e59dc484e12ddb847f72bd026a0ccd31cf49a8daac03790d682c07c564"
+            }
+          ]
+        },
+        {
+          "seconds": 105.0583,
+          "peak_mib": 13546.0,
+          "mean_driver_util": 84.19,
+          "peak_c": 67.0,
+          "peak_cgroup_bytes": 12764090368,
+          "jobs": [
+            {
+              "source": "take-3a.mp4",
+              "output": "take-3b.mp4",
+              "prompt": "An illuminated villa by the pool at dusk, with soft lighting and a warm, golden glow.. Low-angle shot from the villa's front. One fluid continuous shot. Keep the same subject and materials. Subtle natural motion, soft reflections. No titles.",
+              "target": [
+                832,
+                480,
+                129
+              ],
+              "seed": 298725,
+              "steps": 18,
+              "shift": 5,
+              "overlap": 9,
+              "latent": [
+                1,
+                48,
+                33,
+                30,
+                52
+              ],
+              "decoded_shape": [
+                129,
+                480,
+                832,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 9,
+              "prep_s": 10.653384790988639,
+              "sample_s": 74.1731706331484,
+              "seconds": 102.49083847017027,
+              "torch_peak_bytes": 13237223424,
+              "decoded": 129,
+              "fps": 24,
+              "mean_luma_change": 0.9362386067708333,
+              "frozen_pairs": 0,
+              "max_luma_change": 7.2955246913580245,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "de2c10aad9c1f0a645dfdfaa3b8e504bfb43fc2913914b01498ba766e61b204c"
+            }
+          ]
+        }
+      ],
+      "setup": {
+        "shots": 6,
+        "retries": 2,
+        "wall_s": 886.0236,
+        "samples": 863,
+        "peak_cgroup_bytes": 12764090368,
+        "boards": [
+          {
+            "peak_mib": 14982.0,
+            "mean_driver_util": 77.51,
+            "peak_c": 67.0,
+            "peak_w": 286.56,
+            "pcie_gen_width": [
+              3.0,
+              8.0
+            ]
+          }
+        ]
+      },
+      "artifacts": {
+        "film.wav": "e5d93ddb0e6eb2f61bc16303704a02c32c990ca2380b27d552243cc579086595",
+        "take-1a.mp4": "5526fb42bc3a53a1330cf8aba516a6f07c7cfd810781210b3b8d7c84af333931",
+        "take-1a-retake.mp4": "fe59b85cc65726595f596cd0a32af64078111098970484684bea46ad5ebcd968",
+        "take-1b.mp4": "3ace28acb6a9f1473a2c71906698e9b3df8a20282a2c86b69be45ae184bc647e",
+        "take-1b-retake.mp4": "b18758a826a37e524c56546fa66572909346274a13149d45cc5e93ed9db1660d",
+        "take-2a.mp4": "cefc4d0136deb38647951744e389a788759a8705bbf4024132c861bcaa5a86f7",
+        "take-2b.mp4": "39c21679d75af186fb6be6462874449f193be58ac17c1ccaf801905d33ca9d74",
+        "take-3a.mp4": "124441e59dc484e12ddb847f72bd026a0ccd31cf49a8daac03790d682c07c564",
+        "take-3b.mp4": "de2c10aad9c1f0a645dfdfaa3b8e504bfb43fc2913914b01498ba766e61b204c"
+      },
+      "pins": {
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "qwen3-0.6b": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "ace-step-1.5-turbo": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76"
+      },
+      "worker_sha256": "464f609de931a4221808c5bf8a684875dc9e0151dd2f45dbb3b75ca321fc7e76",
+      "probe_sha256": "a1d0fe89460126743774e5684ba9db23f89a7060c3a9067421128c86c0c89699",
+      "references": null,
+      "scores": {
+        "film": {
+          "prompt": "Elegant instrumental advertising score, golden light, soft mallet keys, warm bass, airy synth chords and brushed percussion. A thirty second cinematic ad for one tropical villa. Start with a wide aerial view of the green island surrounded by turquoise sea. Move to a white modern villa with a swimming pool in daylight. Finish on the illuminated villa by the pool at dusk. No people. Music: eleg",
+          "seed": 298751,
+          "seconds": 32,
+          "bpm": 96,
+          "model_load_seconds": 4.0,
+          "render_seconds": 11.098,
+          "sample_rate": 48000,
+          "samples": 1536000,
+          "rms": 0.1578168421983719,
+          "peak_cuda_allocated_bytes": 12287016448,
+          "wall_s": 39.29128719097935
+        }
+      },
+      "assembly": {
+        "cuts": [
+          {
+            "file": "take-1a-retake.mp4",
+            "start": 1,
+            "frames": 120,
+            "review": []
+          },
+          {
+            "file": "take-1b-retake.mp4",
+            "start": 9,
+            "frames": 120,
+            "review": []
+          },
+          {
+            "file": "take-2a.mp4",
+            "start": 1,
+            "frames": 120,
+            "review": [
+              "Check for very little movement or a frozen frame."
+            ]
+          },
+          {
+            "file": "take-2b.mp4",
+            "start": 9,
+            "frames": 120,
+            "review": [
+              "Check for very little movement or a frozen frame."
+            ]
+          },
+          {
+            "file": "take-3a.mp4",
+            "start": 1,
+            "frames": 120,
+            "review": [
+              "Check for very little movement or a frozen frame."
+            ]
+          },
+          {
+            "file": "take-3b.mp4",
+            "start": 9,
+            "frames": 120,
+            "review": []
+          }
+        ],
+        "attempts": [
+          {
+            "file": "take-1a.mp4",
+            "warnings": [
+              "Check for very little movement or a frozen frame."
+            ],
+            "peak_delta": 0.986,
+            "mean_delta": 0.444,
+            "flicker_run": 0,
+            "static_run": 0
+          },
+          {
+            "file": "take-1a-retake.mp4",
+            "warnings": [],
+            "peak_delta": 2.618,
+            "mean_delta": 0.923,
+            "flicker_run": 1,
+            "static_run": 0
+          },
+          {
+            "file": "take-1b.mp4",
+            "warnings": [
+              "Check for very little movement or a frozen frame."
+            ],
+            "peak_delta": 2.832,
+            "mean_delta": 0.499,
+            "flicker_run": 0,
+            "static_run": 0
+          },
+          {
+            "file": "take-1b-retake.mp4",
+            "warnings": [],
+            "peak_delta": 3.249,
+            "mean_delta": 0.509,
+            "flicker_run": 0,
+            "static_run": 0
+          },
+          {
+            "file": "take-2a.mp4",
+            "warnings": [
+              "Check for very little movement or a frozen frame."
+            ],
+            "peak_delta": 0.657,
+            "mean_delta": 0.226,
+            "flicker_run": 0,
+            "static_run": 0
+          },
+          {
+            "file": "take-2b.mp4",
+            "warnings": [
+              "Check for very little movement or a frozen frame."
+            ],
+            "peak_delta": 3.391,
+            "mean_delta": 0.345,
+            "flicker_run": 0,
+            "static_run": 0
+          },
+          {
+            "file": "take-3a.mp4",
+            "warnings": [
+              "Check for very little movement or a frozen frame."
+            ],
+            "peak_delta": 1.321,
+            "mean_delta": 0.42,
+            "flicker_run": 0,
+            "static_run": 0
+          },
+          {
+            "file": "take-3b.mp4",
+            "warnings": [],
+            "peak_delta": 7.296,
+            "mean_delta": 0.936,
+            "flicker_run": 1,
+            "static_run": 0
+          }
+        ],
+        "retries": 2,
+        "cap": 2
+      },
+      "brief": "A thirty second cinematic ad for one tropical villa. Start with a wide aerial view of the green island surrounded by turquoise sea. Move to a white modern villa with a swimming pool in daylight. Finish on the illuminated villa by the pool at dusk. No people. Music: elegant instrumental music with a gentle island rhythm.",
+      "plan": [
+        {
+          "title": "Aerial View of the Island",
+          "visual_prompt": "A wide aerial shot of a green island surrounded by turquoise sea, with soft lighting and a calm, serene atmosphere.",
+          "camera": "Aerial drone shot from above"
+        },
+        {
+          "title": "White Modern Villa",
+          "visual_prompt": "A white modern villa with a swimming pool in daylight, with soft lighting and a clean, modern aesthetic.",
+          "camera": "Low-angle shot from the villa's front"
+        },
+        {
+          "title": "Dusk Illuminated Villa",
+          "visual_prompt": "An illuminated villa by the pool at dusk, with soft lighting and a warm, golden glow.",
+          "camera": "Low-angle shot from the villa's front"
+        }
+      ],
+      "packages": {
+        "torch": "2.10.0+cu128",
+        "transformers": "5.27.1",
+        "diffusers": null,
+        "pillow": "13.0.0",
+        "numpy": "2.5.5",
+        "sentencepiece": "0.2.3",
+        "av": "19.1.0",
+        "safetensors": "0.8.0",
+        "xformers": null,
+        "flash-attn": null,
+        "sageattention": null,
+        "triton": "3.6.0",
+        "accelerate": "1.16.0",
+        "einops": "0.8.2",
+        "torchvision": "0.25.0+cu128"
+      },
+      "image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "local_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "input_sha256": {
+        "supervisor.py": "7d88b91208b6588136a4c27f2cc18d8b23148cb7f39643dc913755bdba51fd04",
+        "wan.py": "464f609de931a4221808c5bf8a684875dc9e0151dd2f45dbb3b75ca321fc7e76",
+        "creator_storyboard_cpu.py": "83be3b3bb742ec10e2976388594c3c7b6f138f06c6dbb1d1f4970bb59ae45d5d",
+        "creator_reference.py": "000ac6f4af6d9f8f224307dab8222ea8bc9a0c4adac5047005d9a35806539fe0",
+        "input-0.png": "2a6d7393bb7477c6769bc310cb6c887d391c10f4a37c83a5a318c3e64a2a204d",
+        "input-1.png": "7c145b66140b4051ae1d299a774137f979ae79939955222e695b4bdfefb004db",
+        "input-2.png": "e8083af7d2d0e180967b1f9c88791b2469b0e7a45d1f6357ad6792ecbe0a6581",
+        "input-3.png": "90ac71730084d328b91942ec644eaf0f3dd9f8be57d549ebd8354e8874c9104d",
+        "input-4.png": "4de9f3de08e88bfb5ef9566319c211bbcf3dfbcee2e28dee47ed88a012fad272",
+        "input-5.png": "7cfb2df2a4174432a5eb3c280133235bc46e18a824682caaa1c63966efa6f810",
+        "creator_music.py": "3e22a9c909d6f918996dcdd0c1eba6857beebebe4349bcd485cfd699dfed6b0e",
+        "creator_media.py": "75890a47bf042f799d456d6b5dacdb334ef72bde121751dae05c320ee040d4a0",
+        "score.py": "1f98497095d6b05550a7f831228c7a81db6c75f804f74f67f65ca3544e4c7caa",
+        "setup_case.py": "e0a09671965cacb652976f8816278d5b6b06deac9da2651105892b441483b86d"
+      }
+    },
+    "rig1-study": {
+      "boards": 1,
+      "devices": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "ready_seconds": 535.7410640716553,
+      "hourly": "0.2",
+      "internal_usd": "0.02976339244842529444444444444",
+      "closed": 1,
+      "unaffected": 3,
+      "restored": true,
+      "storage_released": true,
+      "exact_devices": true,
+      "guard": false,
+      "error": null,
+      "batches": [
+        {
+          "seconds": 175.095,
+          "peak_mib": 12976.0,
+          "mean_driver_util": 89.77,
+          "peak_c": 68.0,
+          "peak_cgroup_bytes": 13848604672,
+          "jobs": [
+            {
+              "output": "uni_pc.mp4",
+              "source": "turn.mp4",
+              "seed": 29843,
+              "steps": 20,
+              "shift": 5,
+              "overlap": 9,
+              "target": [
+                1024,
+                576,
+                129
+              ],
+              "prompt": "The camera pans smoothly right towards the open turquoise ocean, leaving the three adult women behind on the left. They keep walking together naturally and pass out of view on the left. By the end we see only gently breaking waves on white sand. One continuous beach shot with a level horizon in warm afternoon light.",
+              "sampling": [
+                "uni_pc",
+                "simple",
+                3.5
+              ],
+              "latent": [
+                1,
+                48,
+                33,
+                36,
+                64
+              ],
+              "decoded_shape": [
+                129,
+                576,
+                1024,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 3.5,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 9,
+              "prep_s": 10.794924444984645,
+              "sample_s": 135.66582524892874,
+              "seconds": 172.4768711370416,
+              "torch_peak_bytes": 12639535104,
+              "decoded": 129,
+              "fps": 24,
+              "mean_luma_change": 4.172221619405865,
+              "frozen_pairs": 0,
+              "max_luma_change": 10.852623456790123,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "baffc0c1a5fa7c5d148a209a108aa34fa073421043c61ea12bf25b3cd6354f83"
+            }
+          ]
+        },
+        {
+          "seconds": 174.8443,
+          "peak_mib": 12912.0,
+          "mean_driver_util": 89.19,
+          "peak_c": 68.0,
+          "peak_cgroup_bytes": 13862834176,
+          "jobs": [
+            {
+              "output": "dpmpp_2m.mp4",
+              "source": "turn.mp4",
+              "seed": 29843,
+              "steps": 20,
+              "shift": 5,
+              "overlap": 9,
+              "target": [
+                1024,
+                576,
+                129
+              ],
+              "prompt": "The camera pans smoothly right towards the open turquoise ocean, leaving the three adult women behind on the left. They keep walking together naturally and pass out of view on the left. By the end we see only gently breaking waves on white sand. One continuous beach shot with a level horizon in warm afternoon light.",
+              "sampling": [
+                "dpmpp_2m",
+                "simple",
+                3.5
+              ],
+              "latent": [
+                1,
+                48,
+                33,
+                36,
+                64
+              ],
+              "decoded_shape": [
+                129,
+                576,
+                1024,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "dpmpp_2m",
+              "scheduler": "simple",
+              "guidance": 3.5,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 9,
+              "prep_s": 10.728773624869063,
+              "sample_s": 135.58456245507114,
+              "seconds": 172.23066768492572,
+              "torch_peak_bytes": 12610174976,
+              "decoded": 129,
+              "fps": 24,
+              "mean_luma_change": 4.075138044945987,
+              "frozen_pairs": 0,
+              "max_luma_change": 11.361496913580247,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "a899568e23b116a90ead8291b5ffc7b2a965abad8881fa319d8cb4657e66802e"
+            }
+          ]
+        },
+        {
+          "seconds": 174.0904,
+          "peak_mib": 12912.0,
+          "mean_driver_util": 90.24,
+          "peak_c": 68.0,
+          "peak_cgroup_bytes": 13870383104,
+          "jobs": [
+            {
+              "output": "euler.mp4",
+              "source": "turn.mp4",
+              "seed": 29843,
+              "steps": 20,
+              "shift": 5,
+              "overlap": 9,
+              "target": [
+                1024,
+                576,
+                129
+              ],
+              "prompt": "The camera pans smoothly right towards the open turquoise ocean, leaving the three adult women behind on the left. They keep walking together naturally and pass out of view on the left. By the end we see only gently breaking waves on white sand. One continuous beach shot with a level horizon in warm afternoon light.",
+              "sampling": [
+                "euler",
+                "simple",
+                3.5
+              ],
+              "latent": [
+                1,
+                48,
+                33,
+                36,
+                64
+              ],
+              "decoded_shape": [
+                129,
+                576,
+                1024,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "euler",
+              "scheduler": "simple",
+              "guidance": 3.5,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 9,
+              "prep_s": 10.84079713607207,
+              "sample_s": 135.57701872684993,
+              "seconds": 171.54493923089467,
+              "torch_peak_bytes": 12610174976,
+              "decoded": 129,
+              "fps": 24,
+              "mean_luma_change": 3.616761007426698,
+              "frozen_pairs": 0,
+              "max_luma_change": 9.61304012345679,
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "sha256": "cf230a4df1bbe4a612249f05d99ae9c8f7419d6b44515f069f8a3a61ffeb2940"
+            }
+          ]
+        }
+      ],
+      "setup": null,
+      "artifacts": {
+        "uni_pc.mp4": "baffc0c1a5fa7c5d148a209a108aa34fa073421043c61ea12bf25b3cd6354f83",
+        "dpmpp_2m.mp4": "a899568e23b116a90ead8291b5ffc7b2a965abad8881fa319d8cb4657e66802e",
+        "euler.mp4": "cf230a4df1bbe4a612249f05d99ae9c8f7419d6b44515f069f8a3a61ffeb2940"
+      },
+      "pins": {
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "worker_sha256": "4158d87f308151e973a1236ac44c939b9b6853cf6ce7d8fb870730f3b2c75789",
+      "probe_sha256": "a1d0fe89460126743774e5684ba9db23f89a7060c3a9067421128c86c0c89699",
+      "references": null,
+      "scores": null,
+      "assembly": null,
+      "brief": null,
+      "plan": null,
+      "packages": {
+        "torch": "2.10.0+cu128",
+        "transformers": "5.27.1",
+        "diffusers": null,
+        "pillow": "13.0.0",
+        "numpy": "2.5.5",
+        "sentencepiece": "0.2.3",
+        "av": "19.1.0",
+        "safetensors": "0.8.0",
+        "xformers": null,
+        "flash-attn": null,
+        "sageattention": null,
+        "triton": "3.6.0",
+        "accelerate": "1.16.0",
+        "einops": "0.8.2",
+        "torchvision": "0.25.0+cu128"
+      },
+      "image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "local_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "input_sha256": {
+        "supervisor.py": "7d88b91208b6588136a4c27f2cc18d8b23148cb7f39643dc913755bdba51fd04",
+        "wan.py": "4158d87f308151e973a1236ac44c939b9b6853cf6ce7d8fb870730f3b2c75789",
+        "turn.mp4": "69f15fdde9054a94d9f4e3709afb7f4931198bec3ff2939f7e651ae597a7562e"
+      }
+    },
+    "rig2-paired": {
+      "boards": 4,
+      "devices": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "ready_seconds": 0.0,
+      "hourly": "1.4",
+      "internal_usd": "0.0",
+      "closed": 0,
+      "unaffected": 1,
+      "restored": true,
+      "storage_released": true,
+      "exact_devices": null,
+      "guard": null,
+      "error": "Did not reach Ready",
+      "batches": [],
+      "setup": null,
+      "artifacts": {},
+      "pins": {
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "worker_sha256": "464f609de931a4221808c5bf8a684875dc9e0151dd2f45dbb3b75ca321fc7e76",
+      "probe_sha256": "a1d0fe89460126743774e5684ba9db23f89a7060c3a9067421128c86c0c89699",
+      "references": null,
+      "scores": null,
+      "assembly": null,
+      "brief": null,
+      "plan": null,
+      "packages": null,
+      "image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "local_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "input_sha256": {
+        "supervisor.py": "7d88b91208b6588136a4c27f2cc18d8b23148cb7f39643dc913755bdba51fd04",
+        "wan.py": "464f609de931a4221808c5bf8a684875dc9e0151dd2f45dbb3b75ca321fc7e76",
+        "drone.png": "e8083af7d2d0e180967b1f9c88791b2469b0e7a45d1f6357ad6792ecbe0a6581",
+        "night.png": "2a6d7393bb7477c6769bc310cb6c887d391c10f4a37c83a5a318c3e64a2a204d",
+        "Perfume-native.png": "90ac71730084d328b91942ec644eaf0f3dd9f8be57d549ebd8354e8874c9104d"
+      }
+    },
+    "rig2-repeat": {
+      "boards": 4,
+      "devices": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "ready_seconds": 246.8316342830658,
+      "hourly": "1.4",
+      "internal_usd": "0.09599007999897003333333333333",
+      "closed": 1,
+      "unaffected": 1,
+      "restored": true,
+      "storage_released": true,
+      "exact_devices": true,
+      "guard": false,
+      "error": null,
+      "batches": [
+        {
+          "seconds": 223.1952,
+          "peak_mib": 19596.0,
+          "mean_driver_util": 73.567,
+          "peak_c": 67.0,
+          "peak_cgroup_bytes": 47944093696,
+          "jobs": [
+            {
+              "output": "approach.mp4",
+              "source": "drone.png",
+              "seed": 29701,
+              "steps": 16,
+              "shift": 5,
+              "prompt": "Camera floats slowly down toward the white modern villa above the turquoise pool, palm fronds sway and rippled reflections travel across the glass facade. One smooth gimbal descent. Early summer sunlight.",
+              "target": [
+                1280,
+                736,
+                121
+              ],
+              "latent": [
+                1,
+                48,
+                31,
+                46,
+                80
+              ],
+              "decoded_shape": [
+                121,
+                736,
+                1280,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 0,
+              "prep_s": 14.796951184980571,
+              "sample_s": 157.40573363902513,
+              "seconds": 206.32603134796955,
+              "torch_peak_bytes": 19100860416,
+              "decoded": 121,
+              "fps": 24,
+              "mean_luma_change": 4.809683641975309,
+              "frozen_pairs": 0,
+              "max_luma_change": 11.487847222222221,
+              "name": "NVIDIA GeForce RTX 4090",
+              "sha256": "e380c65269080d5cfe40f38c07d9322e5a722d4c4d75c3f3ba527c3919d6a59e"
+            },
+            {
+              "output": "evening.mp4",
+              "source": "night.png",
+              "seed": 29704,
+              "steps": 16,
+              "shift": 5,
+              "prompt": "The swimming pool shimmers in the foreground. Camera slowly glides to the right past the glowing modern villa at blue hour. Palm leaves sway, warm light dances on the water. Cinematic blue and gold.",
+              "target": [
+                1280,
+                736,
+                121
+              ],
+              "latent": [
+                1,
+                48,
+                31,
+                46,
+                80
+              ],
+              "decoded_shape": [
+                121,
+                736,
+                1280,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 0,
+              "prep_s": 14.508783678989857,
+              "sample_s": 171.36470672197174,
+              "seconds": 220.04166112898383,
+              "torch_peak_bytes": 19100860416,
+              "decoded": 121,
+              "fps": 24,
+              "mean_luma_change": 3.718632651748971,
+              "frozen_pairs": 0,
+              "max_luma_change": 9.389274691358025,
+              "name": "NVIDIA GeForce RTX 4090",
+              "sha256": "ddfd04bc99a9fbe49dd1f11787604ad398be152f39b5f1bef3989ad6aaec73a5"
+            },
+            {
+              "output": "bottle.mp4",
+              "source": "Perfume-native.png",
+              "seed": 29702,
+              "steps": 16,
+              "shift": 5,
+              "prompt": "Slow continuous arc shot. The camera moves right around this single fixed square bottle, revealing its right side. The cap remains closed. Golden reflections sweep across the glass, subtle parallax in the pale stone background. Luxury perfume ad.",
+              "target": [
+                736,
+                1280,
+                121
+              ],
+              "latent": [
+                1,
+                48,
+                31,
+                80,
+                46
+              ],
+              "decoded_shape": [
+                121,
+                1280,
+                736,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 0,
+              "prep_s": 14.512201396049932,
+              "sample_s": 136.8721541230334,
+              "seconds": 182.6206854149932,
+              "torch_peak_bytes": 19100860416,
+              "decoded": 121,
+              "fps": 24,
+              "mean_luma_change": 0.9547614454732509,
+              "frozen_pairs": 0,
+              "max_luma_change": 2.490547839506173,
+              "name": "NVIDIA GeForce RTX 4090",
+              "sha256": "9b075a5128fbd77bc25702b8afa19bf010fcf2044eab8726669d98cd801a5ba5"
+            },
+            {
+              "output": "shore.mp4",
+              "source": null,
+              "seed": 29809,
+              "steps": 20,
+              "shift": 5,
+              "prompt": "One full-body wide tracking shot of exactly three fictional adult women in their early thirties walking together towards the camera barefoot at the edge of a tropical lagoon. Luxury resort fashion campaign. Left, a woman with dark curly hair in an ivory one-piece swimsuit. Center, a woman with a brown bob in a coral one-piece swimsuit. Right, a woman with a dark braid in a teal one-piece swimsuit. Relaxed natural strides, swinging arms, sea breeze, footprints in wet sand. Smooth camera tracking backward at walking pace. Clear golden sunlight, realistic proportions, distant palms, level horizon.",
+              "target": [
+                1024,
+                576,
+                121
+              ],
+              "latent": [
+                1,
+                48,
+                31,
+                36,
+                64
+              ],
+              "decoded_shape": [
+                121,
+                576,
+                1024,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 0,
+              "prep_s": 14.445018367958255,
+              "sample_s": 120.635593809071,
+              "seconds": 157.0276411289815,
+              "torch_peak_bytes": 14722007040,
+              "decoded": 121,
+              "fps": 24,
+              "mean_luma_change": 1.2045749742798355,
+              "frozen_pairs": 0,
+              "max_luma_change": 2.504050925925926,
+              "name": "NVIDIA GeForce RTX 4090",
+              "sha256": "bcb56d1884c5d7f43d2d72671baf84e5a2b29d975b8c7824fb3b9fe5dcbda062"
+            }
+          ]
+        }
+      ],
+      "setup": null,
+      "artifacts": {
+        "approach.mp4": "e380c65269080d5cfe40f38c07d9322e5a722d4c4d75c3f3ba527c3919d6a59e",
+        "evening.mp4": "ddfd04bc99a9fbe49dd1f11787604ad398be152f39b5f1bef3989ad6aaec73a5",
+        "bottle.mp4": "9b075a5128fbd77bc25702b8afa19bf010fcf2044eab8726669d98cd801a5ba5",
+        "shore.mp4": "bcb56d1884c5d7f43d2d72671baf84e5a2b29d975b8c7824fb3b9fe5dcbda062"
+      },
+      "pins": {
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "worker_sha256": "464f609de931a4221808c5bf8a684875dc9e0151dd2f45dbb3b75ca321fc7e76",
+      "probe_sha256": "a1d0fe89460126743774e5684ba9db23f89a7060c3a9067421128c86c0c89699",
+      "references": null,
+      "scores": null,
+      "assembly": null,
+      "brief": null,
+      "plan": null,
+      "packages": {
+        "torch": "2.10.0+cu128",
+        "transformers": "5.27.1",
+        "diffusers": null,
+        "pillow": "13.0.0",
+        "numpy": "2.5.5",
+        "sentencepiece": "0.2.3",
+        "av": "19.1.0",
+        "safetensors": "0.8.0",
+        "xformers": null,
+        "flash-attn": null,
+        "sageattention": null,
+        "triton": "3.6.0",
+        "accelerate": "1.16.0",
+        "einops": "0.8.2",
+        "torchvision": "0.25.0+cu128"
+      },
+      "image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "local_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "input_sha256": {
+        "supervisor.py": "7d88b91208b6588136a4c27f2cc18d8b23148cb7f39643dc913755bdba51fd04",
+        "wan.py": "464f609de931a4221808c5bf8a684875dc9e0151dd2f45dbb3b75ca321fc7e76",
+        "drone.png": "e8083af7d2d0e180967b1f9c88791b2469b0e7a45d1f6357ad6792ecbe0a6581",
+        "night.png": "2a6d7393bb7477c6769bc310cb6c887d391c10f4a37c83a5a318c3e64a2a204d",
+        "Perfume-native.png": "90ac71730084d328b91942ec644eaf0f3dd9f8be57d549ebd8354e8874c9104d"
+      }
+    },
+    "rig4-paired": {
+      "boards": 5,
+      "devices": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "ready_seconds": 309.11058473587036,
+      "hourly": "1.35",
+      "internal_usd": "0.115916469275951385",
+      "closed": 1,
+      "unaffected": 0,
+      "restored": true,
+      "storage_released": true,
+      "exact_devices": true,
+      "guard": false,
+      "error": null,
+      "batches": [
+        {
+          "seconds": 278.7768,
+          "peak_mib": 14366.0,
+          "mean_driver_util": 66.996,
+          "peak_c": 74.0,
+          "peak_cgroup_bytes": 59420921856,
+          "jobs": [
+            {
+              "output": "approach.mp4",
+              "source": "drone.png",
+              "seed": 29701,
+              "steps": 16,
+              "shift": 5,
+              "prompt": "Camera floats slowly down toward the white modern villa above the turquoise pool, palm fronds sway and rippled reflections travel across the glass facade. One smooth gimbal descent. Early summer sunlight.",
+              "target": [
+                1280,
+                736,
+                121
+              ],
+              "latent": [
+                1,
+                48,
+                31,
+                46,
+                80
+              ],
+              "decoded_shape": [
+                121,
+                736,
+                1280,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 0,
+              "prep_s": 15.139712890144438,
+              "sample_s": 216.14378952397965,
+              "seconds": 274.9537207130343,
+              "torch_peak_bytes": 14006878208,
+              "decoded": 121,
+              "fps": 24,
+              "mean_luma_change": 4.5690329218107,
+              "frozen_pairs": 0,
+              "max_luma_change": 11.260609567901234,
+              "name": "NVIDIA GeForce RTX 5080",
+              "sha256": "2f3f4cc28df0a081b2eb29613b4750001e9f6276e0aebbf60bbacb2985032019"
+            },
+            {
+              "output": "evening.mp4",
+              "source": "night.png",
+              "seed": 29704,
+              "steps": 16,
+              "shift": 5,
+              "prompt": "The swimming pool shimmers in the foreground. Camera slowly glides to the right past the glowing modern villa at blue hour. Palm leaves sway, warm light dances on the water. Cinematic blue and gold.",
+              "target": [
+                1280,
+                736,
+                121
+              ],
+              "latent": [
+                1,
+                48,
+                31,
+                46,
+                80
+              ],
+              "decoded_shape": [
+                121,
+                736,
+                1280,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 0,
+              "prep_s": 14.81904403702356,
+              "sample_s": 185.6773893989157,
+              "seconds": 239.0700616198592,
+              "torch_peak_bytes": 14006878208,
+              "decoded": 121,
+              "fps": 24,
+              "mean_luma_change": 3.7437082047325108,
+              "frozen_pairs": 0,
+              "max_luma_change": 10.22511574074074,
+              "name": "NVIDIA GeForce RTX 5080",
+              "sha256": "9601334af4522694e9ee0dd3f6c19c5241e5d639182b97bc3e761805896cd981"
+            },
+            {
+              "output": "bottle.mp4",
+              "source": "Perfume-native.png",
+              "seed": 29702,
+              "steps": 16,
+              "shift": 5,
+              "prompt": "Slow continuous arc shot. The camera moves right around this single fixed square bottle, revealing its right side. The cap remains closed. Golden reflections sweep across the glass, subtle parallax in the pale stone background. Luxury perfume ad.",
+              "target": [
+                736,
+                1280,
+                121
+              ],
+              "latent": [
+                1,
+                48,
+                31,
+                80,
+                46
+              ],
+              "decoded_shape": [
+                121,
+                1280,
+                736,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 0,
+              "prep_s": 15.455264273099601,
+              "sample_s": 189.286493106978,
+              "seconds": 246.77826000610366,
+              "torch_peak_bytes": 14006878208,
+              "decoded": 121,
+              "fps": 24,
+              "mean_luma_change": 0.953412744341564,
+              "frozen_pairs": 0,
+              "max_luma_change": 2.441550925925926,
+              "name": "NVIDIA GeForce RTX 5080",
+              "sha256": "e0570d639a75994db08e58afdc3dbc6c20aa37f77b3b5bd818ee4d240f3e9b8e"
+            },
+            {
+              "output": "shore.mp4",
+              "source": null,
+              "seed": 29809,
+              "steps": 20,
+              "shift": 5,
+              "prompt": "One full-body wide tracking shot of exactly three fictional adult women in their early thirties walking together towards the camera barefoot at the edge of a tropical lagoon. Luxury resort fashion campaign. Left, a woman with dark curly hair in an ivory one-piece swimsuit. Center, a woman with a brown bob in a coral one-piece swimsuit. Right, a woman with a dark braid in a teal one-piece swimsuit. Relaxed natural strides, swinging arms, sea breeze, footprints in wet sand. Smooth camera tracking backward at walking pace. Clear golden sunlight, realistic proportions, distant palms, level horizon.",
+              "target": [
+                1024,
+                576,
+                121
+              ],
+              "latent": [
+                1,
+                48,
+                31,
+                36,
+                64
+              ],
+              "decoded_shape": [
+                121,
+                576,
+                1024,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 0,
+              "prep_s": 14.51427804515697,
+              "sample_s": 122.59389696992002,
+              "seconds": 161.07975468598306,
+              "torch_peak_bytes": 12438208512,
+              "decoded": 121,
+              "fps": 24,
+              "mean_luma_change": 1.2043499228395063,
+              "frozen_pairs": 0,
+              "max_luma_change": 2.5163966049382718,
+              "name": "NVIDIA GeForce RTX 5080",
+              "sha256": "ee75a5eca2c6d270d9358d171006f8ecd2a8a580a8e4fe4f17b72fc742a14a94"
+            },
+            {
+              "output": "salon.mp4",
+              "source": null,
+              "seed": 29811,
+              "steps": 18,
+              "shift": 5,
+              "prompt": "A slow dolly past a cream linen sofa inside a sunlit modern beachfront villa. The open sliding glass wall frames an infinity pool and palm trees. White plaster walls, honey cedar ceiling slats, warm limestone floor. Delicate moving reflections. One continuous shot.",
+              "target": [
+                1024,
+                576,
+                121
+              ],
+              "latent": [
+                1,
+                48,
+                31,
+                36,
+                64
+              ],
+              "decoded_shape": [
+                121,
+                576,
+                1024,
+                3
+              ],
+              "shift_used": 5,
+              "sampler": "uni_pc",
+              "scheduler": "simple",
+              "guidance": 5.0,
+              "native_fps": 24,
+              "enhancement": null,
+              "context_frames": 0,
+              "prep_s": 14.393639312125742,
+              "sample_s": 109.72827135794796,
+              "seconds": 147.13003589003347,
+              "torch_peak_bytes": 12438208512,
+              "decoded": 121,
+              "fps": 24,
+              "mean_luma_change": 0.17942708333333338,
+              "frozen_pairs": 0,
+              "max_luma_change": 0.38155864197530864,
+              "name": "NVIDIA GeForce RTX 5080",
+              "sha256": "acd5956796357fbec155ad8f8ccf872bb8a4ed0a4d72ebd4eb11ada42cbd14f0"
+            }
+          ]
+        }
+      ],
+      "setup": null,
+      "artifacts": {
+        "approach.mp4": "2f3f4cc28df0a081b2eb29613b4750001e9f6276e0aebbf60bbacb2985032019",
+        "evening.mp4": "9601334af4522694e9ee0dd3f6c19c5241e5d639182b97bc3e761805896cd981",
+        "bottle.mp4": "e0570d639a75994db08e58afdc3dbc6c20aa37f77b3b5bd818ee4d240f3e9b8e",
+        "shore.mp4": "ee75a5eca2c6d270d9358d171006f8ecd2a8a580a8e4fe4f17b72fc742a14a94",
+        "salon.mp4": "acd5956796357fbec155ad8f8ccf872bb8a4ed0a4d72ebd4eb11ada42cbd14f0"
+      },
+      "pins": {
+        "wan2.2-ti2v-5b": "5df3a4a3ed0628002308022198249dbbbd045d09"
+      },
+      "worker_sha256": "464f609de931a4221808c5bf8a684875dc9e0151dd2f45dbb3b75ca321fc7e76",
+      "probe_sha256": "a1d0fe89460126743774e5684ba9db23f89a7060c3a9067421128c86c0c89699",
+      "references": null,
+      "scores": null,
+      "assembly": null,
+      "brief": null,
+      "plan": null,
+      "packages": {
+        "torch": "2.10.0+cu128",
+        "transformers": "5.27.1",
+        "diffusers": null,
+        "pillow": "13.0.0",
+        "numpy": "2.5.5",
+        "sentencepiece": "0.2.3",
+        "av": "19.1.0",
+        "safetensors": "0.8.0",
+        "xformers": null,
+        "flash-attn": null,
+        "sageattention": null,
+        "triton": "3.6.0",
+        "accelerate": "1.16.0",
+        "einops": "0.8.2",
+        "torchvision": "0.25.0+cu128"
+      },
+      "image": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "local_id": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+      "input_sha256": {
+        "supervisor.py": "7d88b91208b6588136a4c27f2cc18d8b23148cb7f39643dc913755bdba51fd04",
+        "wan.py": "464f609de931a4221808c5bf8a684875dc9e0151dd2f45dbb3b75ca321fc7e76",
+        "drone.png": "e8083af7d2d0e180967b1f9c88791b2469b0e7a45d1f6357ad6792ecbe0a6581",
+        "night.png": "2a6d7393bb7477c6769bc310cb6c887d391c10f4a37c83a5a318c3e64a2a204d",
+        "Perfume-native.png": "90ac71730084d328b91942ec644eaf0f3dd9f8be57d549ebd8354e8874c9104d"
+      }
+    }
+  },
+  "fleet": {
+    "before": {
+      "utc": "2026-12-31T11:31:27.496846+00:00",
+      "boards": {
+        "6625af26edadbe3a": {
+          "host": "rig1",
+          "gpu": "NVIDIA GeForce RTX 4080",
+          "miner": "fc7385617b1549db",
+          "watts": "254.26",
+          "limit": "255.00",
+          "temperature": "73",
+          "pcie": [
+            "3",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 10895,
+          "hashrate": 199880000000000.0,
+          "thermal": "protecting"
+        },
+        "cf1e9164e91a2844": {
+          "host": "rig1",
+          "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+          "miner": "b79eb0381f2e3eab",
+          "watts": "319.66",
+          "limit": "320.00",
+          "temperature": "73",
+          "pcie": [
+            "3",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 10782,
+          "hashrate": 219000000000000.0,
+          "thermal": "healthy"
+        },
+        "cbfb8f72f4942915": {
+          "host": "rig1",
+          "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+          "miner": "1574a14324bbe835",
+          "watts": "318.88",
+          "limit": "320.00",
+          "temperature": "69",
+          "pcie": [
+            "3",
+            "8"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 10832,
+          "hashrate": 222340000000000.0,
+          "thermal": "healthy"
+        },
+        "b00c679f97adfa7c": {
+          "host": "rig1",
+          "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+          "miner": "cc527d3a233f2929",
+          "watts": "308.48",
+          "limit": "310.00",
+          "temperature": "74",
+          "pcie": [
+            "3",
+            "8"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 11216,
+          "hashrate": 218790000000000.0,
+          "thermal": "protecting"
+        },
+        "74d03a90e62a3ae9": {
+          "host": "rig2",
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "miner": "2eb9de91d0cf79d8",
+          "watts": "260.20",
+          "limit": "260.00",
+          "temperature": "69",
+          "pcie": [
+            "4",
+            "8"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 10298,
+          "hashrate": 264829999999999.97,
+          "thermal": "protecting"
+        },
+        "408ba247e05d1df7": {
+          "host": "rig2",
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "miner": "9d56c67607f39aec",
+          "watts": "289.29",
+          "limit": "290.00",
+          "temperature": "73",
+          "pcie": [
+            "4",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 10259,
+          "hashrate": 288340000000000.0,
+          "thermal": "protecting"
+        },
+        "ec074a8c3c5a9c66": {
+          "host": "rig2",
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "miner": "123ad0a87b51206b",
+          "watts": "239.67",
+          "limit": "240.00",
+          "temperature": "63",
+          "pcie": [
+            "3",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 10361,
+          "hashrate": 246300000000000.0,
+          "thermal": "protecting"
+        },
+        "95cc03f1ddc913c9": {
+          "host": "rig2",
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "miner": "3b356ecd6ec17ad8",
+          "watts": "269.63",
+          "limit": "270.00",
+          "temperature": "63",
+          "pcie": [
+            "4",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 9855,
+          "hashrate": 269800000000000.0,
+          "thermal": "protecting"
+        },
+        "eb204fe27ab5f14a": {
+          "host": "rig2",
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "miner": "6e91120c3ff1c6f2",
+          "watts": "319.78",
+          "limit": "320.00",
+          "temperature": "63",
+          "pcie": [
+            "4",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 10696,
+          "hashrate": 311630000000000.0,
+          "thermal": "healthy"
+        },
+        "cec39a988eba4ba3": {
+          "host": "rig3",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": null,
+          "watts": "294.35",
+          "limit": "320.00",
+          "temperature": "65",
+          "pcie": [
+            "3",
+            "16"
+          ],
+          "claimed": true,
+          "orphan": false,
+          "eligible": false,
+          "shares": 10418,
+          "hashrate": 0.0,
+          "thermal": "healthy"
+        },
+        "b3bdfdbcfb1116bf": {
+          "host": "rig3",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": null,
+          "watts": "47.01",
+          "limit": "320.00",
+          "temperature": "48",
+          "pcie": [
+            "3",
+            "16"
+          ],
+          "claimed": true,
+          "orphan": false,
+          "eligible": false,
+          "shares": 10697,
+          "hashrate": 0.0,
+          "thermal": "healthy"
+        },
+        "f3e32df89faa9180": {
+          "host": "rig3",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": null,
+          "watts": "10.96",
+          "limit": "320.00",
+          "temperature": "42",
+          "pcie": [
+            "3",
+            "8"
+          ],
+          "claimed": true,
+          "orphan": false,
+          "eligible": false,
+          "shares": 10390,
+          "hashrate": 0.0,
+          "thermal": "healthy"
+        },
+        "8ed215b8c659505c": {
+          "host": "rig3",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": null,
+          "watts": "15.61",
+          "limit": "320.00",
+          "temperature": "46",
+          "pcie": [
+            "3",
+            "8"
+          ],
+          "claimed": true,
+          "orphan": false,
+          "eligible": false,
+          "shares": 10691,
+          "hashrate": 0.0,
+          "thermal": "healthy"
+        },
+        "a1b3d11aacd7eb7b": {
+          "host": "rig3",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": "ffe40c08b00e7e85",
+          "watts": "289.64",
+          "limit": "310.00",
+          "temperature": "76",
+          "pcie": [
+            "3",
+            "8"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": false,
+          "shares": 10558,
+          "hashrate": 225840000000000.0,
+          "thermal": "protecting"
+        },
+        "d6ade9ff3bed2e60": {
+          "host": "rig3",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": null,
+          "watts": "38.54",
+          "limit": "320.00",
+          "temperature": "42",
+          "pcie": [
+            "3",
+            "8"
+          ],
+          "claimed": true,
+          "orphan": false,
+          "eligible": false,
+          "shares": 10887,
+          "hashrate": 0.0,
+          "thermal": "healthy"
+        },
+        "b43690be920288dd": {
+          "host": "rig4",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": "e150557f6e413ad2",
+          "watts": "320.02",
+          "limit": "320.00",
+          "temperature": "74",
+          "pcie": [
+            "3",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 11145,
+          "hashrate": 230000000000000.0,
+          "thermal": "healthy"
+        },
+        "cf8d9f4cb6d73c20": {
+          "host": "rig4",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": "7175e71a8ee46d9d",
+          "watts": "320.09",
+          "limit": "320.00",
+          "temperature": "68",
+          "pcie": [
+            "3",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 11056,
+          "hashrate": 241130000000000.0,
+          "thermal": "healthy"
+        },
+        "2f87dc3562e06545": {
+          "host": "rig4",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": "90dc8b58a92569cb",
+          "watts": "249.99",
+          "limit": "250.00",
+          "temperature": "64",
+          "pcie": [
+            "2",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 10739,
+          "hashrate": 211010000000000.0,
+          "thermal": "healthy"
+        },
+        "5f49bb856eaae02e": {
+          "host": "rig4",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": "861d6f567cc8341a",
+          "watts": "319.79",
+          "limit": "320.00",
+          "temperature": "72",
+          "pcie": [
+            "3",
+            "8"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 11373,
+          "hashrate": 236710000000000.0,
+          "thermal": "healthy"
+        },
+        "1dbdbf32aa019ed7": {
+          "host": "rig4",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": "0efbe59813e75991",
+          "watts": "320.02",
+          "limit": "320.00",
+          "temperature": "73",
+          "pcie": [
+            "3",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 11145,
+          "hashrate": 230480000000000.0,
+          "thermal": "healthy"
+        }
+      }
+    },
+    "after": {
+      "utc": "2026-12-31T12:57:34.399326+00:00",
+      "boards": {
+        "6625af26edadbe3a": {
+          "host": "rig1",
+          "gpu": "NVIDIA GeForce RTX 4080",
+          "miner": "fc7385617b1549db",
+          "watts": "254.42",
+          "limit": "255.00",
+          "temperature": "74",
+          "pcie": [
+            "3",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 10940,
+          "hashrate": 199000000000000.0,
+          "thermal": "protecting"
+        },
+        "cf1e9164e91a2844": {
+          "host": "rig1",
+          "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+          "miner": "b79eb0381f2e3eab",
+          "watts": "319.68",
+          "limit": "320.00",
+          "temperature": "74",
+          "pcie": [
+            "3",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 10828,
+          "hashrate": 217920000000000.0,
+          "thermal": "healthy"
+        },
+        "cbfb8f72f4942915": {
+          "host": "rig1",
+          "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+          "miner": "c6860cff29a3c9c7",
+          "watts": "318.39",
+          "limit": "320.00",
+          "temperature": "70",
+          "pcie": [
+            "3",
+            "8"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 10846,
+          "hashrate": 221890000000000.0,
+          "thermal": "healthy"
+        },
+        "b00c679f97adfa7c": {
+          "host": "rig1",
+          "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+          "miner": "cc527d3a233f2929",
+          "watts": "309.09",
+          "limit": "310.00",
+          "temperature": "74",
+          "pcie": [
+            "3",
+            "8"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 11255,
+          "hashrate": 218140000000000.0,
+          "thermal": "protecting"
+        },
+        "74d03a90e62a3ae9": {
+          "host": "rig2",
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "miner": "1c3a05015f63e8cf",
+          "watts": "250.26",
+          "limit": "250.00",
+          "temperature": "70",
+          "pcie": [
+            "4",
+            "8"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 10342,
+          "hashrate": 254000000000000.0,
+          "thermal": "protecting"
+        },
+        "408ba247e05d1df7": {
+          "host": "rig2",
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "miner": "9d56c67607f39aec",
+          "watts": "274.50",
+          "limit": "275.00",
+          "temperature": "73",
+          "pcie": [
+            "4",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 10300,
+          "hashrate": 281190000000000.0,
+          "thermal": "protecting"
+        },
+        "ec074a8c3c5a9c66": {
+          "host": "rig2",
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "miner": "3475cd1c56d539d9",
+          "watts": "239.65",
+          "limit": "240.00",
+          "temperature": "63",
+          "pcie": [
+            "3",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 10406,
+          "hashrate": 245000000000000.0,
+          "thermal": "protecting"
+        },
+        "95cc03f1ddc913c9": {
+          "host": "rig2",
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "miner": "9c51643f14adcb7e",
+          "watts": "274.61",
+          "limit": "275.00",
+          "temperature": "63",
+          "pcie": [
+            "4",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 9893,
+          "hashrate": 274370000000000.0,
+          "thermal": "protecting"
+        },
+        "eb204fe27ab5f14a": {
+          "host": "rig2",
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "miner": "ce1c240589d17f13",
+          "watts": "319.50",
+          "limit": "320.00",
+          "temperature": "64",
+          "pcie": [
+            "4",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 10736,
+          "hashrate": 311520000000000.0,
+          "thermal": "healthy"
+        },
+        "cec39a988eba4ba3": {
+          "host": "rig3",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": "26e66db1a804f038",
+          "watts": "285.00",
+          "limit": "285.00",
+          "temperature": "74",
+          "pcie": [
+            "3",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 10458,
+          "hashrate": 224000000000000.0,
+          "thermal": "protecting"
+        },
+        "b3bdfdbcfb1116bf": {
+          "host": "rig3",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": "8b385eb8f527d489",
+          "watts": "252.01",
+          "limit": "252.00",
+          "temperature": "76",
+          "pcie": [
+            "3",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": false,
+          "shares": 10748,
+          "hashrate": 214730000000000.0,
+          "thermal": "protecting"
+        },
+        "f3e32df89faa9180": {
+          "host": "rig3",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": "8c2e5fb6badde500",
+          "watts": "303.39",
+          "limit": "320.00",
+          "temperature": "69",
+          "pcie": [
+            "3",
+            "8"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 10438,
+          "hashrate": 230210000000000.0,
+          "thermal": "healthy"
+        },
+        "8ed215b8c659505c": {
+          "host": "rig3",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": "fd15ffb9b3566c43",
+          "watts": "310.02",
+          "limit": "310.00",
+          "temperature": "75",
+          "pcie": [
+            "3",
+            "8"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 10741,
+          "hashrate": 226990000000000.0,
+          "thermal": "protecting"
+        },
+        "a1b3d11aacd7eb7b": {
+          "host": "rig3",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": null,
+          "watts": "55.57",
+          "limit": "252.00",
+          "temperature": "53",
+          "pcie": [
+            "3",
+            "8"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": false,
+          "shares": 10600,
+          "hashrate": 0.0,
+          "thermal": "inspection"
+        },
+        "d6ade9ff3bed2e60": {
+          "host": "rig3",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": "0e3b3be4ea107adf",
+          "watts": "265.04",
+          "limit": "265.00",
+          "temperature": "74",
+          "pcie": [
+            "3",
+            "8"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 10931,
+          "hashrate": 216000000000000.0,
+          "thermal": "protecting"
+        },
+        "b43690be920288dd": {
+          "host": "rig4",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": "598e8f3345a2ded9",
+          "watts": "295.07",
+          "limit": "295.00",
+          "temperature": "73",
+          "pcie": [
+            "3",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 11191,
+          "hashrate": 224330000000000.0,
+          "thermal": "protecting"
+        },
+        "cf8d9f4cb6d73c20": {
+          "host": "rig4",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": "e1ea90b68d92437c",
+          "watts": "319.99",
+          "limit": "320.00",
+          "temperature": "74",
+          "pcie": [
+            "3",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 11091,
+          "hashrate": 238000000000000.0,
+          "thermal": "healthy"
+        },
+        "2f87dc3562e06545": {
+          "host": "rig4",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": "f3d83fccce8017c5",
+          "watts": "249.99",
+          "limit": "250.00",
+          "temperature": "64",
+          "pcie": [
+            "2",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 10785,
+          "hashrate": 210710000000000.0,
+          "thermal": "healthy"
+        },
+        "5f49bb856eaae02e": {
+          "host": "rig4",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": "1ffdd02785783a1a",
+          "watts": "319.84",
+          "limit": "320.00",
+          "temperature": "71",
+          "pcie": [
+            "3",
+            "8"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 11413,
+          "hashrate": 237000000000000.0,
+          "thermal": "healthy"
+        },
+        "1dbdbf32aa019ed7": {
+          "host": "rig4",
+          "gpu": "NVIDIA GeForce RTX 5080",
+          "miner": "277b195b09667f21",
+          "watts": "320.01",
+          "limit": "320.00",
+          "temperature": "73",
+          "pcie": [
+            "3",
+            "16"
+          ],
+          "claimed": false,
+          "orphan": false,
+          "eligible": true,
+          "shares": 11179,
+          "hashrate": 231000000000000.0,
+          "thermal": "healthy"
+        }
+      }
+    },
+    "fleet": {
+      "rig1": {
+        "physical": 4,
+        "eligible": 4,
+        "holds": [],
+        "attempts": 6
+      },
+      "rig2": {
+        "physical": 5,
+        "eligible": 5,
+        "holds": [],
+        "attempts": 2
+      },
+      "rig3": {
+        "physical": 6,
+        "eligible": 4,
+        "holds": [
+          "Physical inspection required",
+          "Verifying sustained thermal recovery"
+        ],
+        "attempts": 0
+      },
+      "rig4": {
+        "physical": 5,
+        "eligible": 5,
+        "holds": [],
+        "attempts": 1
+      }
+    },
+    "attempts": 9,
+    "closed_intervals": 8,
+    "open_test_intervals": 0,
+    "all_mining": false,
+    "independent_inspection_holds": {
+      "a1b3d11aacd7eb7b": {
+        "host": "rig3",
+        "bus": "00000000:81:00.0",
+        "reason": "Physical inspection required",
+        "last_event_at": 1798721208.8479908,
+        "events": [
+          {
+            "at": 1798721078.8480227,
+            "cap": 252,
+            "core": 79.0,
+            "draw": 251.99,
+            "kind": "persistent",
+            "margin": 9.0,
+            "memory": null,
+            "reason": "Still hot after reduction",
+            "role": "mining",
+            "xid": null
+          },
+          {
+            "at": 1798721203.8480566,
+            "cap": 252,
+            "core": 80.0,
+            "draw": 252.01,
+            "kind": "critical",
+            "margin": 8.0,
+            "memory": null,
+            "reason": "Core stop with unsafe or incomplete recovery",
+            "role": "mining",
+            "xid": null
+          },
+          {
+            "at": 1798721208.8479908,
+            "cap": 252,
+            "core": 58.0,
+            "draw": 59.72,
+            "kind": "inspection",
+            "margin": 30.0,
+            "memory": null,
+            "reason": "Physical inspection required",
+            "role": "idle",
+            "xid": null
+          }
+        ]
+      }
+    },
+    "active_test_instances": 0,
+    "unique_miners": 19,
+    "untouched_devices": 4,
+    "external_turnover_devices": 5,
+    "untouched_miner_changes": 0,
+    "test_claims": 0,
+    "other_active_claims": 0,
+    "orphans": 0,
+    "positive_hashrates": 19,
+    "adaptive_limit_differences": 9
+  }
+}

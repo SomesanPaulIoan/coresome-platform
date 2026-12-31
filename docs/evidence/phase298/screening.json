@@ -1,0 +1,4220 @@
+{
+  "summary": {
+    "room": 87,
+    "unique_normal_playbacks": 77,
+    "missing": [],
+    "recordings": 10,
+    "recording_frames": 14030,
+    "playback_runs": 83,
+    "dropped": 6,
+    "decoded_browser_counts": 25401
+  },
+  "walkthroughs": [
+    {
+      "name": "Chrome · 1440 px",
+      "decoded": 3879,
+      "duration": 155.16,
+      "dimensions": [
+        1440,
+        960
+      ]
+    },
+    {
+      "name": "Chrome · 390 px",
+      "decoded": 1068,
+      "duration": 42.72,
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    {
+      "name": "Firefox · 1440 px",
+      "decoded": 965,
+      "duration": 42.375,
+      "dimensions": [
+        1440,
+        960
+      ]
+    },
+    {
+      "name": "Firefox · 390 px",
+      "decoded": 1001,
+      "duration": 40.71864406779661,
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    {
+      "name": "WebKit · 1440 px",
+      "decoded": 1958,
+      "duration": 64.387,
+      "dimensions": [
+        1440,
+        960
+      ]
+    },
+    {
+      "name": "WebKit · 390 px",
+      "decoded": 1788,
+      "duration": 45.62,
+      "dimensions": [
+        390,
+        844
+      ]
+    },
+    {
+      "name": "Image Studio to animation",
+      "decoded": 69,
+      "duration": 2.76,
+      "dimensions": [
+        1440,
+        960
+      ]
+    },
+    {
+      "name": "Recover a saved cut · Chrome",
+      "decoded": 1105,
+      "duration": 44.2,
+      "dimensions": [
+        1440,
+        960
+      ]
+    },
+    {
+      "name": "Recover a saved cut · Firefox",
+      "decoded": 1015,
+      "duration": 44.307,
+      "dimensions": [
+        1440,
+        960
+      ]
+    },
+    {
+      "name": "Recover a saved cut · WebKit",
+      "decoded": 1182,
+      "duration": 47.28,
+      "dimensions": [
+        390,
+        844
+      ]
+    }
+  ],
+  "checks": {
+    "screen4": [
+      {
+        "name": "Soleil",
+        "full": true,
+        "seconds": 15,
+        "count": 1,
+        "clocks": [
+          15
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 15,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "decode": [
+          [
+            360,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Azul",
+        "full": true,
+        "seconds": 30,
+        "count": 1,
+        "clocks": [
+          30
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 30,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "decode": [
+          [
+            720,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Néroli",
+        "full": true,
+        "seconds": 15,
+        "count": 1,
+        "clocks": [
+          15
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 15,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "decode": [
+          [
+            360,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Soleil · island cut",
+        "full": true,
+        "seconds": 20,
+        "count": 1,
+        "clocks": [
+          20
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 20,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "decode": [
+          [
+            480,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Azure",
+        "full": true,
+        "seconds": 30,
+        "count": 1,
+        "clocks": [
+          30
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 30,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "decode": [
+          [
+            720,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Casa Marea",
+        "full": true,
+        "seconds": 30,
+        "count": 1,
+        "clocks": [
+          30
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 30,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "decode": [
+          [
+            720,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Ambre",
+        "full": true,
+        "seconds": 30,
+        "count": 1,
+        "clocks": [
+          30
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 30,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "decode": [
+          [
+            720,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "The Blue Bowl",
+        "full": false,
+        "seconds": 60,
+        "count": 1,
+        "clocks": [
+          60
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Editing reel",
+        "full": true,
+        "seconds": 14.416666666666666,
+        "count": 1,
+        "clocks": [
+          14.416667
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 14.416,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "decode": [
+          [
+            346,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "1080p",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 101,
+        "drift95ms": 0,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "4K",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "4K at 60 fps",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5
+        ],
+        "speed": 1,
+        "fps": 60,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            300,
+            1
+          ]
+        ]
+      },
+      {
+        "name": "Half speed · 30 fps",
+        "full": true,
+        "seconds": 10,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          10
+        ],
+        "speed": 0.5,
+        "fps": 30,
+        "position": 10,
+        "status": "",
+        "samples": 201,
+        "drift95ms": 0,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            300,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Half speed · 60 fps",
+        "full": true,
+        "seconds": 10,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          10
+        ],
+        "speed": 0.5,
+        "fps": 60,
+        "position": 10,
+        "status": "",
+        "samples": 200,
+        "drift95ms": 0,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            600,
+            1
+          ]
+        ]
+      },
+      {
+        "name": "Lagoon · Source and reference",
+        "full": false,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Lagoon · Spatial model",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "decode": [
+          [
+            120,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Lagoon · Temporal model",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "decode": [
+          [
+            120,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Lagoon · Texture blend",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "decode": [
+          [
+            120,
+            1
+          ],
+          [
+            120,
+            1
+          ]
+        ]
+      },
+      {
+        "name": "Lagoon · Reconstruction",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "decode": [
+          [
+            120,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Curtain · Source and reference",
+        "full": false,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Curtain · Spatial model",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "decode": [
+          [
+            120,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Curtain · Temporal model",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "decode": [
+          [
+            120,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Curtain · Texture blend",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "decode": [
+          [
+            120,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Curtain · Reconstruction",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "decode": [
+          [
+            120,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Just the right boat",
+        "full": true,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 1.375,
+        "status": "",
+        "samples": 28,
+        "drift95ms": 0,
+        "decode": [
+          [
+            33,
+            0
+          ],
+          [
+            33,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Inside the selection",
+        "full": false,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Remove both boats",
+        "full": false,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Background replacement",
+        "full": false,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Recolor the liquid",
+        "full": false,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Day into night",
+        "full": false,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Insert a seaplane",
+        "full": false,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Replace the stopper",
+        "full": false,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Replace the product",
+        "full": false,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Portrait background",
+        "full": false,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Azure · digital framing",
+        "full": true,
+        "seconds": 30,
+        "count": 2,
+        "clocks": [
+          30,
+          30
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 30,
+        "status": "",
+        "samples": 601,
+        "drift95ms": 0,
+        "decode": [
+          [
+            720,
+            0
+          ],
+          [
+            720,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Direct Full HD · 5 seconds",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Direct Full HD · 10 seconds",
+        "full": false,
+        "seconds": 10.041666666666666,
+        "count": 1,
+        "clocks": [
+          10.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "One frame or nine",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "From text to reference",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Island interior",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 1,
+        "clocks": [
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Azure · First shot",
+        "full": true,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.041,
+        "status": "",
+        "samples": 101,
+        "drift95ms": 0,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            121,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Azure · First continuation",
+        "full": true,
+        "seconds": 5.375,
+        "count": 2,
+        "clocks": [
+          5.375,
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.375,
+        "status": "",
+        "samples": 108,
+        "drift95ms": 0,
+        "decode": [
+          [
+            129,
+            0
+          ],
+          [
+            129,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Soleil · rejected first cut",
+        "full": true,
+        "seconds": 20,
+        "count": 1,
+        "clocks": [
+          20
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 20,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "decode": [
+          [
+            480,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Exit breakdown",
+        "full": false,
+        "seconds": 5.375,
+        "count": 1,
+        "clocks": [
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Facade · 4090",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Blue hour · 4090",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Facade · 5080",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Blue hour · 5080",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Changing bottle geometry",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "A missing subject",
+        "full": false,
+        "seconds": 5.375,
+        "count": 1,
+        "clocks": [
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Exit to the left",
+        "full": false,
+        "seconds": 5.375,
+        "count": 1,
+        "clocks": [
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Turning toward the water",
+        "full": false,
+        "seconds": 5.375,
+        "count": 1,
+        "clocks": [
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Unexpected photographer",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 1,
+        "clocks": [
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Blue hour on a tripod",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 1,
+        "clocks": [
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "The restrained orbit",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 1,
+        "clocks": [
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "0.5× speed",
+        "full": false,
+        "seconds": 20,
+        "count": 1,
+        "clocks": [
+          20
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "0.25× speed",
+        "full": false,
+        "seconds": 40,
+        "count": 1,
+        "clocks": [
+          40
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "0.75× speed",
+        "full": false,
+        "seconds": 13.333333333333334,
+        "count": 1,
+        "clocks": [
+          13.333333
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "1× speed",
+        "full": false,
+        "seconds": 10,
+        "count": 1,
+        "clocks": [
+          10
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "1.5× speed",
+        "full": false,
+        "seconds": 6.666666666666667,
+        "count": 1,
+        "clocks": [
+          6.666667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "2× speed",
+        "full": false,
+        "seconds": 5,
+        "count": 1,
+        "clocks": [
+          5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "4× speed",
+        "full": false,
+        "seconds": 2.5,
+        "count": 1,
+        "clocks": [
+          2.5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Three consecutive trims",
+        "full": false,
+        "seconds": 8,
+        "count": 1,
+        "clocks": [
+          8
+        ],
+        "speed": 1,
+        "fps": 30
+      },
+      {
+        "name": "Chrome · 1440 px",
+        "full": false,
+        "seconds": 155.16,
+        "count": 1,
+        "clocks": [
+          155.16
+        ],
+        "speed": 1,
+        "fps": 25
+      },
+      {
+        "name": "Chrome · 390 px",
+        "full": false,
+        "seconds": 42.72,
+        "count": 1,
+        "clocks": [
+          42.72
+        ],
+        "speed": 1,
+        "fps": 25
+      },
+      {
+        "name": "Firefox · 1440 px",
+        "full": false,
+        "seconds": 42.375,
+        "count": 1,
+        "clocks": [
+          42.375
+        ],
+        "speed": 1,
+        "fps": 22.772
+      },
+      {
+        "name": "Firefox · 390 px",
+        "full": false,
+        "seconds": 40.71864406779661,
+        "count": 1,
+        "clocks": [
+          40.718644
+        ],
+        "speed": 1,
+        "fps": 24.583
+      },
+      {
+        "name": "WebKit · 1440 px",
+        "full": false,
+        "seconds": 64.387,
+        "count": 1,
+        "clocks": [
+          64.387
+        ],
+        "speed": 1,
+        "fps": 30.406
+      },
+      {
+        "name": "WebKit · 390 px",
+        "full": false,
+        "seconds": 45.62,
+        "count": 1,
+        "clocks": [
+          45.62
+        ],
+        "speed": 1,
+        "fps": 39.193
+      },
+      {
+        "name": "Image Studio to animation",
+        "full": false,
+        "seconds": 2.76,
+        "count": 1,
+        "clocks": [
+          2.76
+        ],
+        "speed": 1,
+        "fps": 25
+      }
+    ],
+    "verifyRoom": [
+      {
+        "name": "Soleil",
+        "full": false,
+        "seconds": 15,
+        "count": 1,
+        "clocks": [
+          15
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Azul",
+        "full": false,
+        "seconds": 30,
+        "count": 1,
+        "clocks": [
+          30
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Néroli",
+        "full": false,
+        "seconds": 15,
+        "count": 1,
+        "clocks": [
+          15
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Soleil · alternate ending",
+        "full": false,
+        "seconds": 20,
+        "count": 1,
+        "clocks": [
+          20
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Soleil · island cut",
+        "full": false,
+        "seconds": 20,
+        "count": 1,
+        "clocks": [
+          20
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Azure",
+        "full": false,
+        "seconds": 30,
+        "count": 1,
+        "clocks": [
+          30
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Casa Marea",
+        "full": false,
+        "seconds": 30,
+        "count": 1,
+        "clocks": [
+          30
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Ambre",
+        "full": false,
+        "seconds": 30,
+        "count": 1,
+        "clocks": [
+          30
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "The Blue Bowl",
+        "full": false,
+        "seconds": 60,
+        "count": 1,
+        "clocks": [
+          60
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Editing reel",
+        "full": false,
+        "seconds": 14.416666666666666,
+        "count": 1,
+        "clocks": [
+          14.416667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "1080p",
+        "full": false,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "4K",
+        "full": false,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "4K at 60 fps",
+        "full": false,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5
+        ],
+        "speed": 1,
+        "fps": 60
+      },
+      {
+        "name": "Half speed · 30 fps",
+        "full": false,
+        "seconds": 10,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          10
+        ],
+        "speed": 0.5,
+        "fps": 30
+      },
+      {
+        "name": "Half speed · 60 fps",
+        "full": false,
+        "seconds": 10,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          10
+        ],
+        "speed": 0.5,
+        "fps": 60
+      },
+      {
+        "name": "Lagoon · Source and reference",
+        "full": false,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Lagoon · Spatial model",
+        "full": false,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Lagoon · Temporal model",
+        "full": false,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Lagoon · Texture blend",
+        "full": false,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Lagoon · Reconstruction",
+        "full": false,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Curtain · Source and reference",
+        "full": false,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Curtain · Spatial model",
+        "full": false,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Curtain · Temporal model",
+        "full": false,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Curtain · Texture blend",
+        "full": false,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Curtain · Reconstruction",
+        "full": false,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Just the right boat",
+        "full": false,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Inside the selection",
+        "full": false,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Remove both boats",
+        "full": false,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Background replacement",
+        "full": false,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Recolor the liquid",
+        "full": false,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Day into night",
+        "full": false,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Insert a seaplane",
+        "full": false,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Replace the stopper",
+        "full": false,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Replace the product",
+        "full": false,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Portrait background",
+        "full": false,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Azure · digital framing",
+        "full": false,
+        "seconds": 30,
+        "count": 2,
+        "clocks": [
+          30,
+          30
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Direct Full HD · 5 seconds",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Direct Full HD · 10 seconds",
+        "full": false,
+        "seconds": 10.041666666666666,
+        "count": 1,
+        "clocks": [
+          10.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "One frame or nine",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "From text to reference",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Island interior",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 1,
+        "clocks": [
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Azure · First shot",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Azure · First continuation",
+        "full": false,
+        "seconds": 5.375,
+        "count": 2,
+        "clocks": [
+          5.375,
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Soleil · rejected first cut",
+        "full": false,
+        "seconds": 20,
+        "count": 1,
+        "clocks": [
+          20
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Exit breakdown",
+        "full": false,
+        "seconds": 5.375,
+        "count": 1,
+        "clocks": [
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Facade · 4090",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Blue hour · 4090",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Facade · 5080",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Blue hour · 5080",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Changing bottle geometry",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "A missing subject",
+        "full": false,
+        "seconds": 5.375,
+        "count": 1,
+        "clocks": [
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Exit to the left",
+        "full": false,
+        "seconds": 5.375,
+        "count": 1,
+        "clocks": [
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Turning toward the water",
+        "full": false,
+        "seconds": 5.375,
+        "count": 1,
+        "clocks": [
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Unexpected photographer",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 1,
+        "clocks": [
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Blue hour on a tripod",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 1,
+        "clocks": [
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "The restrained orbit",
+        "full": false,
+        "seconds": 5.041666666666667,
+        "count": 1,
+        "clocks": [
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Exit study · UniPC",
+        "full": false,
+        "seconds": 5.375,
+        "count": 2,
+        "clocks": [
+          5.375,
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Exit study · DPM++ 2M",
+        "full": false,
+        "seconds": 5.375,
+        "count": 2,
+        "clocks": [
+          5.375,
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Exit study · Euler",
+        "full": false,
+        "seconds": 5.375,
+        "count": 2,
+        "clocks": [
+          5.375,
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "0.5× speed",
+        "full": false,
+        "seconds": 20,
+        "count": 1,
+        "clocks": [
+          20
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "0.25× speed",
+        "full": false,
+        "seconds": 40,
+        "count": 1,
+        "clocks": [
+          40
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "0.75× speed",
+        "full": false,
+        "seconds": 13.333333333333334,
+        "count": 1,
+        "clocks": [
+          13.333333
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "1× speed",
+        "full": false,
+        "seconds": 10,
+        "count": 1,
+        "clocks": [
+          10
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "1.5× speed",
+        "full": false,
+        "seconds": 6.666666666666667,
+        "count": 1,
+        "clocks": [
+          6.666667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "2× speed",
+        "full": false,
+        "seconds": 5,
+        "count": 1,
+        "clocks": [
+          5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "4× speed",
+        "full": false,
+        "seconds": 2.5,
+        "count": 1,
+        "clocks": [
+          2.5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Three consecutive trims",
+        "full": false,
+        "seconds": 8,
+        "count": 1,
+        "clocks": [
+          8
+        ],
+        "speed": 1,
+        "fps": 30
+      },
+      {
+        "name": "Chrome · 1440 px",
+        "full": false,
+        "seconds": 155.16,
+        "count": 1,
+        "clocks": [
+          155.16
+        ],
+        "speed": 1,
+        "fps": 25
+      },
+      {
+        "name": "Chrome · 390 px",
+        "full": false,
+        "seconds": 42.72,
+        "count": 1,
+        "clocks": [
+          42.72
+        ],
+        "speed": 1,
+        "fps": 25
+      },
+      {
+        "name": "Firefox · 1440 px",
+        "full": false,
+        "seconds": 42.375,
+        "count": 1,
+        "clocks": [
+          42.375
+        ],
+        "speed": 1,
+        "fps": 22.772
+      },
+      {
+        "name": "Firefox · 390 px",
+        "full": false,
+        "seconds": 40.71864406779661,
+        "count": 1,
+        "clocks": [
+          40.718644
+        ],
+        "speed": 1,
+        "fps": 24.583
+      },
+      {
+        "name": "WebKit · 1440 px",
+        "full": false,
+        "seconds": 64.387,
+        "count": 1,
+        "clocks": [
+          64.387
+        ],
+        "speed": 1,
+        "fps": 30.406
+      },
+      {
+        "name": "WebKit · 390 px",
+        "full": false,
+        "seconds": 45.62,
+        "count": 1,
+        "clocks": [
+          45.62
+        ],
+        "speed": 1,
+        "fps": 39.193
+      },
+      {
+        "name": "Image Studio to animation",
+        "full": false,
+        "seconds": 2.76,
+        "count": 1,
+        "clocks": [
+          2.76
+        ],
+        "speed": 1,
+        "fps": 25
+      },
+      {
+        "name": "Recover a saved cut · Chrome",
+        "full": false,
+        "seconds": 44.2,
+        "count": 1,
+        "clocks": [
+          44.2
+        ],
+        "speed": 1,
+        "fps": 25
+      },
+      {
+        "name": "Recover a saved cut · Firefox",
+        "full": false,
+        "seconds": 44.307,
+        "count": 1,
+        "clocks": [
+          44.307
+        ],
+        "speed": 1,
+        "fps": 22.908
+      },
+      {
+        "name": "Recover a saved cut · WebKit",
+        "full": false,
+        "seconds": 47.28,
+        "count": 1,
+        "clocks": [
+          47.28
+        ],
+        "speed": 1,
+        "fps": 25
+      }
+    ],
+    "pairs": [
+      {
+        "name": "1080p",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 101,
+        "drift95ms": 0,
+        "presented": 157,
+        "display95ms": 17,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "4K",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 101,
+        "drift95ms": 0,
+        "presented": 158,
+        "display95ms": 17,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "4K at 60 fps",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5
+        ],
+        "speed": 1,
+        "fps": 60,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "presented": 416,
+        "display95ms": 17,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            300,
+            1
+          ]
+        ]
+      },
+      {
+        "name": "Half speed · 30 fps",
+        "full": true,
+        "seconds": 10,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          10
+        ],
+        "speed": 0.5,
+        "fps": 30,
+        "position": 10,
+        "status": "",
+        "samples": 201,
+        "drift95ms": 0,
+        "presented": 376,
+        "display95ms": 17,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            300,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Half speed · 60 fps",
+        "full": true,
+        "seconds": 10,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          10
+        ],
+        "speed": 0.5,
+        "fps": 60,
+        "position": 10,
+        "status": "",
+        "samples": 200,
+        "drift95ms": 0,
+        "presented": 712,
+        "display95ms": 33,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            600,
+            1
+          ]
+        ]
+      },
+      {
+        "name": "Just the right boat",
+        "full": true,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 1.375,
+        "status": "",
+        "samples": 28,
+        "drift95ms": 0,
+        "presented": 45,
+        "display95ms": 17,
+        "decode": [
+          [
+            33,
+            0
+          ],
+          [
+            33,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Inside the selection",
+        "full": true,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 1.375,
+        "status": "",
+        "samples": 28,
+        "drift95ms": 0,
+        "presented": 47,
+        "display95ms": 17,
+        "decode": [
+          [
+            33,
+            0
+          ],
+          [
+            33,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Remove both boats",
+        "full": true,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 1.375,
+        "status": "",
+        "samples": 28,
+        "drift95ms": 0,
+        "presented": 44,
+        "display95ms": 17,
+        "decode": [
+          [
+            33,
+            0
+          ],
+          [
+            33,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Background replacement",
+        "full": true,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 1.375,
+        "status": "",
+        "samples": 28,
+        "drift95ms": 0,
+        "presented": 44,
+        "display95ms": 17,
+        "decode": [
+          [
+            33,
+            0
+          ],
+          [
+            33,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Recolor the liquid",
+        "full": true,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 1.375,
+        "status": "",
+        "samples": 28,
+        "drift95ms": 0,
+        "presented": 46,
+        "display95ms": 17,
+        "decode": [
+          [
+            33,
+            0
+          ],
+          [
+            33,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Day into night",
+        "full": true,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 1.375,
+        "status": "",
+        "samples": 28,
+        "drift95ms": 0,
+        "presented": 43,
+        "display95ms": 17,
+        "decode": [
+          [
+            33,
+            0
+          ],
+          [
+            33,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Insert a seaplane",
+        "full": true,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 1.375,
+        "status": "",
+        "samples": 28,
+        "drift95ms": 0,
+        "presented": 45,
+        "display95ms": 17,
+        "decode": [
+          [
+            33,
+            0
+          ],
+          [
+            33,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Replace the stopper",
+        "full": true,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 1.375,
+        "status": "",
+        "samples": 28,
+        "drift95ms": 0,
+        "presented": 44,
+        "display95ms": 17,
+        "decode": [
+          [
+            33,
+            0
+          ],
+          [
+            33,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Replace the product",
+        "full": true,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 1.375,
+        "status": "",
+        "samples": 28,
+        "drift95ms": 0,
+        "presented": 45,
+        "display95ms": 17,
+        "decode": [
+          [
+            33,
+            0
+          ],
+          [
+            33,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Portrait background",
+        "full": true,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 1.375,
+        "status": "",
+        "samples": 28,
+        "drift95ms": 0,
+        "presented": 47,
+        "display95ms": 17,
+        "decode": [
+          [
+            33,
+            0
+          ],
+          [
+            33,
+            0
+          ]
+        ]
+      }
+    ],
+    "screen5": [
+      {
+        "name": "Soleil · alternate ending",
+        "full": true,
+        "seconds": 20,
+        "count": 1,
+        "clocks": [
+          20
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 20,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            480,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Direct Full HD · 5 seconds",
+        "full": true,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.041,
+        "status": "",
+        "samples": 101,
+        "drift95ms": 0,
+        "presented": 162,
+        "display95ms": 17,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            121,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Direct Full HD · 10 seconds",
+        "full": true,
+        "seconds": 10.041666666666666,
+        "count": 1,
+        "clocks": [
+          10.041667
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 10.041,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            241,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Exit study · UniPC",
+        "full": true,
+        "seconds": 5.375,
+        "count": 2,
+        "clocks": [
+          5.375,
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.375,
+        "status": "",
+        "samples": 108,
+        "drift95ms": 0,
+        "presented": 172,
+        "display95ms": 17,
+        "decode": [
+          [
+            129,
+            0
+          ],
+          [
+            129,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Exit study · DPM++ 2M",
+        "full": true,
+        "seconds": 5.375,
+        "count": 2,
+        "clocks": [
+          5.375,
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.375,
+        "status": "",
+        "samples": 108,
+        "drift95ms": 0,
+        "presented": 177,
+        "display95ms": 17,
+        "decode": [
+          [
+            129,
+            0
+          ],
+          [
+            129,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Exit study · Euler",
+        "full": true,
+        "seconds": 5.375,
+        "count": 2,
+        "clocks": [
+          5.375,
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.375,
+        "status": "",
+        "samples": 108,
+        "drift95ms": 0,
+        "presented": 171,
+        "display95ms": 17,
+        "decode": [
+          [
+            129,
+            0
+          ],
+          [
+            129,
+            0
+          ]
+        ]
+      }
+    ],
+    "compact": [
+      {
+        "name": "Soleil · alternate ending",
+        "full": true,
+        "seconds": 20,
+        "count": 1,
+        "clocks": [
+          20
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 20,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            480,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Enhanced motion · 60 fps",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5
+        ],
+        "speed": 1,
+        "fps": 60,
+        "position": 5,
+        "status": "",
+        "samples": 101,
+        "drift95ms": 0,
+        "presented": 416,
+        "display95ms": 17,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            300,
+            1
+          ]
+        ]
+      },
+      {
+        "name": "0.5× speed",
+        "full": true,
+        "seconds": 20,
+        "count": 1,
+        "clocks": [
+          20
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 20,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            480,
+            0
+          ]
+        ]
+      }
+    ],
+    "verifyCompact": [
+      {
+        "name": "Soleil",
+        "full": false,
+        "seconds": 15,
+        "count": 1,
+        "clocks": [
+          15
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Azul",
+        "full": false,
+        "seconds": 30,
+        "count": 1,
+        "clocks": [
+          30
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Néroli",
+        "full": false,
+        "seconds": 15,
+        "count": 1,
+        "clocks": [
+          15
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Soleil · alternate ending",
+        "full": false,
+        "seconds": 20,
+        "count": 1,
+        "clocks": [
+          20
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Soleil · island cut",
+        "full": false,
+        "seconds": 20,
+        "count": 1,
+        "clocks": [
+          20
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Azure",
+        "full": false,
+        "seconds": 30,
+        "count": 1,
+        "clocks": [
+          30
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Enhanced motion · 60 fps",
+        "full": false,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5
+        ],
+        "speed": 1,
+        "fps": 60
+      },
+      {
+        "name": "Walking · Hidden frames",
+        "full": false,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Just the right boat",
+        "full": false,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Azure · digital framing",
+        "full": false,
+        "seconds": 30,
+        "count": 2,
+        "clocks": [
+          30,
+          30
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Exit breakdown",
+        "full": false,
+        "seconds": 5.375,
+        "count": 1,
+        "clocks": [
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Check the last frame",
+        "full": false,
+        "seconds": 20,
+        "count": 2,
+        "clocks": [
+          10,
+          20
+        ],
+        "speed": 0.5,
+        "fps": 24
+      },
+      {
+        "name": "0.5× speed",
+        "full": false,
+        "seconds": 20,
+        "count": 1,
+        "clocks": [
+          20
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Image Studio to animation",
+        "full": false,
+        "seconds": 2.76,
+        "count": 1,
+        "clocks": [
+          2.76
+        ],
+        "speed": 1,
+        "fps": 25
+      }
+    ],
+    "midpoints": [
+      {
+        "name": "Walking · Hidden frames",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "presented": 140,
+        "display95ms": 50,
+        "decode": [
+          [
+            120,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Walking · Slow motion",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "presented": 160,
+        "display95ms": 17,
+        "decode": [
+          [
+            120,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Walking · Dissolve",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "presented": 156,
+        "display95ms": 17,
+        "decode": [
+          [
+            120,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Crossing · Hidden frames",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "presented": 163,
+        "display95ms": 17,
+        "decode": [
+          [
+            120,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Crossing · Slow motion",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "presented": 163,
+        "display95ms": 17,
+        "decode": [
+          [
+            120,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Crossing · Dissolve",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "presented": 158,
+        "display95ms": 17,
+        "decode": [
+          [
+            120,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Surf · Hidden frames",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "presented": 161,
+        "display95ms": 17,
+        "decode": [
+          [
+            120,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Surf · Slow motion",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "presented": 164,
+        "display95ms": 17,
+        "decode": [
+          [
+            120,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Surf · Dissolve",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "presented": 163,
+        "display95ms": 17,
+        "decode": [
+          [
+            120,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Check the last frame",
+        "full": true,
+        "seconds": 20,
+        "count": 2,
+        "clocks": [
+          10,
+          20
+        ],
+        "speed": 0.5,
+        "fps": 24,
+        "position": 20,
+        "status": "",
+        "samples": 402,
+        "drift95ms": 50,
+        "presented": 402,
+        "display95ms": 58,
+        "decode": [
+          [
+            240,
+            0
+          ],
+          [
+            480,
+            0
+          ]
+        ]
+      }
+    ],
+    "rates-room": [
+      {
+        "name": "0.5× speed",
+        "full": true,
+        "seconds": 20,
+        "count": 1,
+        "clocks": [
+          20
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 20,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            480,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "0.25× speed",
+        "full": true,
+        "seconds": 40,
+        "count": 1,
+        "clocks": [
+          40
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 40,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            960,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "0.75× speed",
+        "full": true,
+        "seconds": 13.333333333333334,
+        "count": 1,
+        "clocks": [
+          13.333333
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 13.333,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            323,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "1× speed",
+        "full": true,
+        "seconds": 10,
+        "count": 1,
+        "clocks": [
+          10
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 10,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            240,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "1.5× speed",
+        "full": true,
+        "seconds": 6.666666666666667,
+        "count": 1,
+        "clocks": [
+          6.666667
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 6.666,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            165,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "2× speed",
+        "full": true,
+        "seconds": 5,
+        "count": 1,
+        "clocks": [
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "4× speed",
+        "full": true,
+        "seconds": 2.5,
+        "count": 1,
+        "clocks": [
+          2.5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 2.5,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            60,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Three consecutive trims",
+        "full": true,
+        "seconds": 8,
+        "count": 1,
+        "clocks": [
+          8
+        ],
+        "speed": 1,
+        "fps": 30,
+        "position": 8,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            240,
+            0
+          ]
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "name": "Lagoon · Source and reference",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "presented": 158,
+        "display95ms": 17,
+        "decode": [
+          [
+            120,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Curtain · Source and reference",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "presented": 159,
+        "display95ms": 17,
+        "decode": [
+          [
+            120,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "One frame or nine",
+        "full": true,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.041,
+        "status": "",
+        "samples": 101,
+        "drift95ms": 0,
+        "presented": 161,
+        "display95ms": 17,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            121,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "From text to reference",
+        "full": true,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.041,
+        "status": "",
+        "samples": 101,
+        "drift95ms": 0,
+        "presented": 167,
+        "display95ms": 17,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            121,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Island interior",
+        "full": true,
+        "seconds": 5.041666666666667,
+        "count": 1,
+        "clocks": [
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.041,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            121,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Exit breakdown",
+        "full": true,
+        "seconds": 5.375,
+        "count": 1,
+        "clocks": [
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.375,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            129,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Facade · 4090",
+        "full": true,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.041,
+        "status": "",
+        "samples": 101,
+        "drift95ms": 0,
+        "presented": 239,
+        "display95ms": 25,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            121,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Blue hour · 4090",
+        "full": true,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.041,
+        "status": "",
+        "samples": 101,
+        "drift95ms": 0,
+        "presented": 162,
+        "display95ms": 17,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            121,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Facade · 5080",
+        "full": true,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.041,
+        "status": "",
+        "samples": 101,
+        "drift95ms": 0,
+        "presented": 163,
+        "display95ms": 17,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            121,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Blue hour · 5080",
+        "full": true,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.041,
+        "status": "",
+        "samples": 101,
+        "drift95ms": 0,
+        "presented": 164,
+        "display95ms": 17,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            121,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Changing bottle geometry",
+        "full": true,
+        "seconds": 5.041666666666667,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.041,
+        "status": "",
+        "samples": 101,
+        "drift95ms": 0,
+        "presented": 159,
+        "display95ms": 17,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            121,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "A missing subject",
+        "full": true,
+        "seconds": 5.375,
+        "count": 1,
+        "clocks": [
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.375,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            129,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Exit to the left",
+        "full": true,
+        "seconds": 5.375,
+        "count": 1,
+        "clocks": [
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.375,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            129,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Turning toward the water",
+        "full": true,
+        "seconds": 5.375,
+        "count": 1,
+        "clocks": [
+          5.375
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.375,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            129,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Unexpected photographer",
+        "full": true,
+        "seconds": 5.041666666666667,
+        "count": 1,
+        "clocks": [
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.041,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            121,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Blue hour on a tripod",
+        "full": true,
+        "seconds": 5.041666666666667,
+        "count": 1,
+        "clocks": [
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.041,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            121,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "The restrained orbit",
+        "full": true,
+        "seconds": 5.041666666666667,
+        "count": 1,
+        "clocks": [
+          5.041667
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5.041,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            121,
+            0
+          ]
+        ]
+      }
+    ],
+    "bowl": [
+      {
+        "name": "The Blue Bowl",
+        "full": true,
+        "seconds": 60,
+        "count": 1,
+        "clocks": [
+          60
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 60,
+        "status": "",
+        "samples": 0,
+        "drift95ms": 0,
+        "presented": 0,
+        "display95ms": null,
+        "decode": [
+          [
+            1440,
+            0
+          ]
+        ]
+      }
+    ],
+    "follow": [
+      {
+        "name": "4K at 60 fps",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          5
+        ],
+        "speed": 1,
+        "fps": 60,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "presented": 416,
+        "display95ms": 8,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            300,
+            1
+          ]
+        ]
+      },
+      {
+        "name": "Half speed · 60 fps",
+        "full": true,
+        "seconds": 10,
+        "count": 2,
+        "clocks": [
+          5.041667,
+          10
+        ],
+        "speed": 0.5,
+        "fps": 60,
+        "position": 10,
+        "status": "",
+        "samples": 201,
+        "drift95ms": 0,
+        "presented": 712,
+        "display95ms": 33,
+        "decode": [
+          [
+            121,
+            0
+          ],
+          [
+            600,
+            1
+          ]
+        ]
+      },
+      {
+        "name": "Walking · Hidden frames",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "presented": 163,
+        "display95ms": 17,
+        "decode": [
+          [
+            120,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Just the right boat",
+        "full": true,
+        "seconds": 1.375,
+        "count": 2,
+        "clocks": [
+          1.375,
+          1.375
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 1.375,
+        "status": "",
+        "samples": 28,
+        "drift95ms": 0,
+        "presented": 46,
+        "display95ms": 17,
+        "decode": [
+          [
+            33,
+            0
+          ],
+          [
+            33,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Check the last frame",
+        "full": true,
+        "seconds": 20,
+        "count": 2,
+        "clocks": [
+          10,
+          20
+        ],
+        "speed": 0.5,
+        "fps": 24,
+        "position": 20,
+        "status": "",
+        "samples": 402,
+        "drift95ms": 8,
+        "presented": 581,
+        "display95ms": 42,
+        "decode": [
+          [
+            240,
+            0
+          ],
+          [
+            480,
+            0
+          ]
+        ]
+      }
+    ],
+    "shortFollow": [
+      {
+        "name": "Walking · Hidden frames",
+        "full": true,
+        "seconds": 5,
+        "count": 2,
+        "clocks": [
+          5,
+          5
+        ],
+        "speed": 1,
+        "fps": 24,
+        "position": 5,
+        "status": "",
+        "samples": 100,
+        "drift95ms": 0,
+        "presented": 159,
+        "display95ms": 17,
+        "decode": [
+          [
+            120,
+            0
+          ],
+          [
+            120,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Check the last frame",
+        "full": true,
+        "seconds": 20,
+        "count": 2,
+        "clocks": [
+          10,
+          20
+        ],
+        "speed": 0.5,
+        "fps": 24,
+        "position": 20,
+        "status": "",
+        "samples": 402,
+        "drift95ms": 7,
+        "presented": 355,
+        "display95ms": 25,
+        "decode": [
+          [
+            240,
+            0
+          ],
+          [
+            480,
+            0
+          ]
+        ]
+      }
+    ],
+    "verifySpeed": [
+      {
+        "name": "Check the last frame",
+        "full": false,
+        "seconds": 20,
+        "count": 2,
+        "clocks": [
+          10,
+          20
+        ],
+        "speed": 0.5,
+        "fps": 24
+      },
+      {
+        "name": "0.5× speed",
+        "full": false,
+        "seconds": 20,
+        "count": 1,
+        "clocks": [
+          20
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "0.25× speed",
+        "full": false,
+        "seconds": 40,
+        "count": 1,
+        "clocks": [
+          40
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "0.75× speed",
+        "full": false,
+        "seconds": 13.333333333333334,
+        "count": 1,
+        "clocks": [
+          13.333333
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "1× speed",
+        "full": false,
+        "seconds": 10,
+        "count": 1,
+        "clocks": [
+          10
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "1.5× speed",
+        "full": false,
+        "seconds": 6.666666666666667,
+        "count": 1,
+        "clocks": [
+          6.666667
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "2× speed",
+        "full": false,
+        "seconds": 5,
+        "count": 1,
+        "clocks": [
+          5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "4× speed",
+        "full": false,
+        "seconds": 2.5,
+        "count": 1,
+        "clocks": [
+          2.5
+        ],
+        "speed": 1,
+        "fps": 24
+      },
+      {
+        "name": "Three consecutive trims",
+        "full": false,
+        "seconds": 8,
+        "count": 1,
+        "clocks": [
+          8
+        ],
+        "speed": 1,
+        "fps": 30
+      },
+      {
+        "name": "Recover a saved cut · Chrome",
+        "full": false,
+        "seconds": 44.2,
+        "count": 1,
+        "clocks": [
+          44.2
+        ],
+        "speed": 1,
+        "fps": 25
+      },
+      {
+        "name": "Recover a saved cut · Firefox",
+        "full": false,
+        "seconds": 44.307,
+        "count": 1,
+        "clocks": [
+          44.307
+        ],
+        "speed": 1,
+        "fps": 22.908
+      },
+      {
+        "name": "Recover a saved cut · WebKit",
+        "full": false,
+        "seconds": 47.28,
+        "count": 1,
+        "clocks": [
+          47.28
+        ],
+        "speed": 1,
+        "fps": 25
+      }
+    ]
+  },
+  "notes": [
+    "Offline headless Chrome with media muted. Counts come from the browser and can include preroll or redecodes.",
+    "The initial screen4 session wrote all media results before a signal during shutdown. verifyRoom and subsequent targeted passes checked stepping, feedback and mobile independently.",
+    "midpoints includes the initial comparison drift. follow and shortFollow measure the updated follower correction."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "lanczos": {
+    "frames": 120,
+    "psnr_y_db": 40.2155,
+    "block_ssim_y": 0.962737,
+    "temporal_error_y": 0.41526,
+    "temporal_p95_y": 1.14871,
+    "sha256": "737d96bc38b14995f5e6e6538f15adb8643d3452b95b6856fea7ae26101614dd"
+  },
+  "detail": {
+    "frames": 120,
+    "psnr_y_db": 40.1266,
+    "block_ssim_y": 0.961832,
+    "temporal_error_y": 0.41566,
+    "temporal_p95_y": 1.14167,
+    "sha256": "37e1dafa41f2397440b661700a66ed3f9634067779f25f9fe2e25d972bb570d7"
+  },
+  "temporal": {
+    "frames": 120,
+    "psnr_y_db": 40.12,
+    "block_ssim_y": 0.961785,
+    "temporal_error_y": 0.41349,
+    "temporal_p95_y": 1.06871,
+    "sha256": "83b8d1b2bdae32bf29392a7edd75f5ba657998fc5327e82d4e8a2fa7b2cb007c"
+  },
+  "source_sha256": "190c3b75bc9b17afb7c5327682a36020bddbd6042acdb760090d786373049cab",
+  "reference_sha256": "da55124e041b10f4115519f71148eef4f0b6a2a69cfee1bc2debd1e266d3e4c5",
+  "compressed_sha256": "c28c19aab3afc3d0d3004413be4dd6f06bd3dbd8104e34d56bbbf622701e9f18",
+  "seconds": 295.055,
+  "model": {
+    "intermediate_frames": 0,
+    "upscaled_frames": 240,
+    "cut_holds": 0,
+    "restored_frames": 0,
+    "source_samples": 0,
+    "duplicate_holds": 0,
+    "endpoint_holds": 0,
+    "motion_seconds": 0.0,
+    "spatial_seconds": 165.28641829721164,
+    "restore_seconds": 0.0,
+    "load_seconds": 0.004
+  },
+  "adaptive": {
+    "frames": 120,
+    "psnr_y_db": 40.184,
+    "block_ssim_y": 0.962655,
+    "temporal_error_y": 0.41525,
+    "temporal_p95_y": 1.14817,
+    "sha256": "8426bfe02c66f95a6721e42399dd7b4702a4a596f0eabc706c98efccd8f16154",
+    "seconds": 176.066
+  }
+}

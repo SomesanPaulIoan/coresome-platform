@@ -1,0 +1,57 @@
+{
+  "suite": {
+    "modules": [
+      "test_phase29_video",
+      "test_phase21_creator",
+      "test_phase25_studio",
+      "test_phase251_studio",
+      "test_phase252_studio",
+      "test_phase254_continuation",
+      "test_phase285_identity",
+      "test_phase241_portability",
+      "test_phase242_durations",
+      "test_phase27_enhancement",
+      "test_phase271_delivery",
+      "test_phase284_release",
+      "test_image_studio",
+      "test_image_studio_281",
+      "test_image_studio_282",
+      "test_image_studio_284",
+      "test_phase253_thermal",
+      "test_phase251_activation",
+      "test_phase251_power",
+      "test_phase242_candidates",
+      "test_commercial_platform",
+      "test_phase297_creative",
+      "test_phase298_retiming",
+      "test_phase298_sampling",
+      "test_phase298_quality"
+    ],
+    "runner": "python -m unittest",
+    "tests": 254,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 112.595
+  },
+  "editor": {
+    "new_projects": 6,
+    "recovered_projects": 3,
+    "handoff": 1,
+    "scope": "Loopback CPU queue. Firefox and WebKit in offline containers, Chrome locally. Mobile viewport emulation.",
+    "limitations": [
+      "No hardware phone or speaker tests",
+      "No screen-reader certification",
+      "No full hardware Stop/Start"
+    ]
+  },
+  "earlier_issues": [
+    "WebKit seeking timeout",
+    "No audio device in test container before virtual sink",
+    "Loaded project showed disabled speed controls before first queue snapshot refresh"
+  ],
+  "operational_gates": {
+    "full_fleet_mining": false,
+    "public_release": false,
+    "new_native_qualification": false
+  }
+}

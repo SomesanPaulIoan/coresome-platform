@@ -1,0 +1,119 @@
+{
+  "rig1-study/dpmpp_2m.mp4": {
+    "sha256": "a899568e23b116a90ead8291b5ffc7b2a965abad8881fa319d8cb4657e66802e",
+    "frames": 129,
+    "fps": 24.0,
+    "warnings": [
+      "Check for flicker or unstable detail near 0.50 s."
+    ],
+    "luma_delta": [
+      3.835,
+      12.298,
+      14.148
+    ],
+    "worst_frame": 21,
+    "luma_flash": [
+      0.417,
+      1.28,
+      2.354
+    ],
+    "texture": [
+      4.083,
+      12.365,
+      12.548
+    ],
+    "texture_first": 12.327,
+    "reversal": [
+      5.67,
+      16.953,
+      18.05
+    ],
+    "usable_windows": 34,
+    "windows": 42,
+    "reliable_fraction": 0.81,
+    "flow_xy_percent": [
+      -111.53,
+      5.11
+    ],
+    "expansion_percent": -9.7,
+    "roll_degrees": 8.66
+  },
+  "rig1-study/euler.mp4": {
+    "sha256": "cf230a4df1bbe4a612249f05d99ae9c8f7419d6b44515f069f8a3a61ffeb2940",
+    "frames": 129,
+    "fps": 24.0,
+    "warnings": [
+      "Check for flicker or unstable detail near 0.50 s."
+    ],
+    "luma_delta": [
+      3.699,
+      11.488,
+      12.333
+    ],
+    "worst_frame": 24,
+    "luma_flash": [
+      0.349,
+      1.23,
+      1.643
+    ],
+    "texture": [
+      3.716,
+      12.348,
+      12.542
+    ],
+    "texture_first": 12.327,
+    "reversal": [
+      4.854,
+      14.493,
+      15.473
+    ],
+    "usable_windows": 32,
+    "windows": 42,
+    "reliable_fraction": 0.762,
+    "flow_xy_percent": [
+      -85.0,
+      -0.63
+    ],
+    "expansion_percent": 9.71,
+    "roll_degrees": 4.08
+  },
+  "rig1-study/uni_pc.mp4": {
+    "sha256": "baffc0c1a5fa7c5d148a209a108aa34fa073421043c61ea12bf25b3cd6354f83",
+    "frames": 129,
+    "fps": 24.0,
+    "warnings": [
+      "Check for flicker or unstable detail near 0.50 s."
+    ],
+    "luma_delta": [
+      3.872,
+      12.732,
+      13.399
+    ],
+    "worst_frame": 19,
+    "luma_flash": [
+      0.539,
+      1.298,
+      2.351
+    ],
+    "texture": [
+      4.221,
+      12.334,
+      12.541
+    ],
+    "texture_first": 12.317,
+    "reversal": [
+      5.625,
+      16.622,
+      19.315
+    ],
+    "usable_windows": 35,
+    "windows": 42,
+    "reliable_fraction": 0.833,
+    "flow_xy_percent": [
+      -104.3,
+      1.39
+    ],
+    "expansion_percent": 9.0,
+    "roll_degrees": 6.0
+  }
+}

@@ -1,0 +1,353 @@
+[
+  {
+    "browser": "158.0.8127.107",
+    "engine": "chrome",
+    "width": 1440,
+    "changes": [
+      {
+        "rate": 0.25,
+        "ticks": 960,
+        "last": 239
+      },
+      {
+        "rate": 0.5,
+        "ticks": 480,
+        "last": 239
+      },
+      {
+        "rate": 0.75,
+        "ticks": 320,
+        "last": 239
+      },
+      {
+        "rate": 1,
+        "ticks": 240,
+        "last": 239
+      },
+      {
+        "rate": 1.5,
+        "ticks": 160,
+        "last": 239
+      },
+      {
+        "rate": 2,
+        "ticks": 120,
+        "last": 239
+      },
+      {
+        "rate": 4,
+        "ticks": 60,
+        "last": 239
+      },
+      {
+        "rate": 0,
+        "ticks": 60,
+        "last": 0
+      },
+      {
+        "rate": 1,
+        "ticks": 240,
+        "last": 239
+      },
+      {
+        "rate": 0.5,
+        "ticks": 480,
+        "last": 239
+      }
+    ],
+    "legacy": {
+      "previousLast": 119,
+      "recoveredLast": 239
+    },
+    "playing": [
+      [
+        "VIDEO",
+        0.5,
+        true,
+        0.412805
+      ],
+      [
+        "AUDIO",
+        0.5,
+        true,
+        0.395576
+      ]
+    ],
+    "playbackMs": 20218,
+    "seeks": {
+      "VIDEO": 1,
+      "AUDIO": 1
+    },
+    "replacement": {
+      "rate": 0.75,
+      "duration": 161,
+      "linked": true,
+      "undo": true
+    },
+    "cameraInstruction": "Single unbroken shot. Camera: arc clockwise around the subject, holding the subject in the center while the background shifts, gradually slowing to a gentle stop. An amber perfume bottle on limestone.",
+    "readback": {
+      "seconds": 20.0,
+      "frames": 480,
+      "fps": 24.0,
+      "av_end_delta_ms": 0,
+      "first": 0,
+      "last": 239,
+      "pitch_hz": 440.0,
+      "cue_s": 10.002771,
+      "selection": {
+        "seconds": 5,
+        "frames": 120,
+        "last": 239,
+        "audio": false
+      },
+      "framing": {
+        "frames": 161,
+        "inspected": [
+          0,
+          80,
+          160
+        ],
+        "canvas_mae_rgb": [
+          2.712,
+          2.192,
+          2.018
+        ]
+      }
+    },
+    "screen_seconds": 44.2
+  },
+  {
+    "browser": "141.0",
+    "engine": "firefox",
+    "width": 1440,
+    "changes": [
+      {
+        "rate": 0.25,
+        "ticks": 960,
+        "last": 239
+      },
+      {
+        "rate": 0.5,
+        "ticks": 480,
+        "last": 239
+      },
+      {
+        "rate": 0.75,
+        "ticks": 320,
+        "last": 239
+      },
+      {
+        "rate": 1,
+        "ticks": 240,
+        "last": 239
+      },
+      {
+        "rate": 1.5,
+        "ticks": 160,
+        "last": 239
+      },
+      {
+        "rate": 2,
+        "ticks": 120,
+        "last": 239
+      },
+      {
+        "rate": 4,
+        "ticks": 60,
+        "last": 239
+      },
+      {
+        "rate": 0,
+        "ticks": 60,
+        "last": 0
+      },
+      {
+        "rate": 1,
+        "ticks": 240,
+        "last": 239
+      },
+      {
+        "rate": 0.5,
+        "ticks": 480,
+        "last": 239
+      }
+    ],
+    "legacy": {
+      "previousLast": 119,
+      "recoveredLast": 239
+    },
+    "playing": [
+      [
+        "VIDEO",
+        0.5,
+        true,
+        0.458401
+      ],
+      [
+        "AUDIO",
+        0.5,
+        true,
+        0.450937
+      ]
+    ],
+    "playbackMs": 21079,
+    "seeks": {
+      "VIDEO": 1,
+      "AUDIO": 4
+    },
+    "replacement": {
+      "rate": 0.75,
+      "duration": 161,
+      "linked": true,
+      "undo": true
+    },
+    "cameraInstruction": "Single unbroken shot. Camera: arc clockwise around the subject, holding the subject in the center while the background shifts, gradually slowing to a gentle stop. An amber perfume bottle on limestone.",
+    "readback": {
+      "seconds": 20.0,
+      "frames": 480,
+      "fps": 24.0,
+      "av_end_delta_ms": 0,
+      "first": 0,
+      "last": 239,
+      "pitch_hz": 440.0,
+      "cue_s": 10.002771,
+      "selection": {
+        "seconds": 5,
+        "frames": 120,
+        "last": 239,
+        "audio": false
+      },
+      "framing": {
+        "frames": 161,
+        "inspected": [
+          0,
+          80,
+          160
+        ],
+        "canvas_mae_rgb": [
+          3.256,
+          3.366,
+          3.348
+        ]
+      }
+    },
+    "screen_seconds": 44.307
+  },
+  {
+    "browser": "26.0",
+    "engine": "webkit",
+    "width": 390,
+    "changes": [
+      {
+        "rate": 0.25,
+        "ticks": 960,
+        "last": 239
+      },
+      {
+        "rate": 0.5,
+        "ticks": 480,
+        "last": 239
+      },
+      {
+        "rate": 0.75,
+        "ticks": 320,
+        "last": 239
+      },
+      {
+        "rate": 1,
+        "ticks": 240,
+        "last": 239
+      },
+      {
+        "rate": 1.5,
+        "ticks": 160,
+        "last": 239
+      },
+      {
+        "rate": 2,
+        "ticks": 120,
+        "last": 239
+      },
+      {
+        "rate": 4,
+        "ticks": 60,
+        "last": 239
+      },
+      {
+        "rate": 0,
+        "ticks": 60,
+        "last": 0
+      },
+      {
+        "rate": 1,
+        "ticks": 240,
+        "last": 239
+      },
+      {
+        "rate": 0.5,
+        "ticks": 480,
+        "last": 239
+      }
+    ],
+    "legacy": {
+      "previousLast": 119,
+      "recoveredLast": 239
+    },
+    "playing": [
+      [
+        "VIDEO",
+        0.5,
+        true,
+        0.435802667
+      ],
+      [
+        "AUDIO",
+        0.5,
+        true,
+        0.463385167
+      ]
+    ],
+    "playbackMs": 20367,
+    "seeks": {
+      "VIDEO": 4,
+      "AUDIO": 3
+    },
+    "replacement": {
+      "rate": 0.75,
+      "duration": 161,
+      "linked": true,
+      "undo": true
+    },
+    "cameraInstruction": "Single unbroken shot. Camera: arc clockwise around the subject, holding the subject in the center while the background shifts, gradually slowing to a gentle stop. An amber perfume bottle on limestone.",
+    "readback": {
+      "seconds": 20.0,
+      "frames": 480,
+      "fps": 24.0,
+      "av_end_delta_ms": 0,
+      "first": 0,
+      "last": 239,
+      "pitch_hz": 440.0,
+      "cue_s": 10.002771,
+      "selection": {
+        "seconds": 5,
+        "frames": 120,
+        "last": 239,
+        "audio": false
+      },
+      "framing": {
+        "frames": 161,
+        "inspected": [
+          0,
+          80,
+          160
+        ],
+        "canvas_mae_rgb": [
+          2.399,
+          2.093,
+          1.984
+        ]
+      }
+    },
+    "screen_seconds": 47.28
+  }
+]

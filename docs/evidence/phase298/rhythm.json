@@ -1,0 +1,202 @@
+{
+  "azul": {
+    "stem": "azul.wav",
+    "sha256": "09d576f85d48e584485f3637646061581456d375dbe05632402bbaf635b2f2fa",
+    "duration": 30,
+    "requested_bpm": 96,
+    "pulse_candidate_bpm": 95.24,
+    "correlation_at_peak": 0.621,
+    "requested_correlation": 0.566,
+    "attack_phase_seconds": 0.4,
+    "cuts_seconds": [
+      5,
+      6.875,
+      10.625,
+      13.125,
+      16.875,
+      20.625,
+      25
+    ],
+    "cut_strength": 1.048,
+    "nearby_frames": [
+      122,
+      168,
+      255,
+      315,
+      402,
+      493,
+      599
+    ],
+    "nearby_strength": 3.831,
+    "shifted_strength": 4.172,
+    "mix": {
+      "trim_ms": 400,
+      "file": "azul.mp4",
+      "sha256": "dde3669ed82ecc30425a95d30c9d0e352d0dcd4979c932cb4043682b7e36fc03",
+      "checks": [
+        {
+          "second": 1,
+          "offset_ms": 0.0,
+          "correlation": 0.9988
+        },
+        {
+          "second": 15,
+          "offset_ms": 0.0,
+          "correlation": 0.9995
+        },
+        {
+          "second": 27,
+          "offset_ms": 0.0,
+          "correlation": 0.999
+        }
+      ],
+      "unmeasurable_quiet_stem_seconds": []
+    }
+  },
+  "neroli": {
+    "stem": "neroli.wav",
+    "sha256": "f7f9fb1f9f7964bd216517dacee2b7f2d3f3579a6cb26578c57c5e73488145a6",
+    "duration": 15,
+    "requested_bpm": 96,
+    "pulse_candidate_bpm": 142.86,
+    "correlation_at_peak": 0.159,
+    "requested_correlation": -0.084,
+    "attack_phase_seconds": 0.43,
+    "cuts_seconds": [
+      1.25,
+      3.125,
+      5.625,
+      7.5,
+      10.625
+    ],
+    "cut_strength": 2.476,
+    "nearby_frames": [
+      29,
+      75,
+      134,
+      180,
+      253
+    ],
+    "nearby_strength": 4.511,
+    "shifted_strength": 2.604,
+    "mix": {
+      "trim_ms": 0,
+      "file": "neroli.mp4",
+      "sha256": "eb7001b154a5fb29ecbd0620f3d7ccd37cdf16a1fe6bb5bb0f6bc9d959c9110f",
+      "checks": [
+        {
+          "second": 1,
+          "offset_ms": 0.0,
+          "correlation": 0.9999
+        },
+        {
+          "second": 7,
+          "offset_ms": 0.0,
+          "correlation": 0.9999
+        },
+        {
+          "second": 12,
+          "offset_ms": 0.0,
+          "correlation": 0.9994
+        }
+      ],
+      "unmeasurable_quiet_stem_seconds": []
+    }
+  },
+  "tide": {
+    "stem": "tide.wav",
+    "sha256": "5ac05e3c3ea4647fcf5524d81bf9487dbe7ff35684ea3cfb415795cdf0602e2b",
+    "duration": 15,
+    "requested_bpm": 120,
+    "pulse_candidate_bpm": 120.0,
+    "correlation_at_peak": 0.797,
+    "requested_correlation": 0.797,
+    "attack_phase_seconds": 0.495,
+    "cuts_seconds": [
+      5,
+      10
+    ],
+    "cut_strength": 6.129,
+    "nearby_frames": [
+      120,
+      240
+    ],
+    "nearby_strength": 6.129,
+    "shifted_strength": 6.874,
+    "mix": {
+      "trim_ms": 0,
+      "file": "soleil-15.mp4",
+      "sha256": "0788d51457ff09654149909bcb62853e8179a4bd6c7b6027044a0af3e15ce2ef",
+      "checks": [
+        {
+          "second": 1,
+          "offset_ms": 0.0,
+          "correlation": 0.9988
+        },
+        {
+          "second": 7,
+          "offset_ms": 0.0,
+          "correlation": 0.9966
+        },
+        {
+          "second": 12,
+          "offset_ms": 0.0,
+          "correlation": 0.9979
+        }
+      ],
+      "unmeasurable_quiet_stem_seconds": []
+    }
+  },
+  "film": {
+    "stem": "film.wav",
+    "sha256": "e5d93ddb0e6eb2f61bc16303704a02c32c990ca2380b27d552243cc579086595",
+    "duration": 30,
+    "requested_bpm": 96,
+    "pulse_candidate_bpm": 75.47,
+    "correlation_at_peak": 0.534,
+    "requested_correlation": 0.367,
+    "attack_phase_seconds": 0.11,
+    "cuts_seconds": [
+      5,
+      10,
+      15,
+      20,
+      25
+    ],
+    "cut_strength": 1.397,
+    "nearby_frames": [
+      122,
+      243,
+      357,
+      478,
+      599
+    ],
+    "nearby_strength": 5.544,
+    "shifted_strength": 2.147,
+    "mix": {
+      "trim_ms": 0,
+      "file": "azure.mp4",
+      "sha256": "9e9473aa55d582c398d243bceba4278d98e4263eab956930eb2750bb11a5da3e",
+      "checks": [
+        {
+          "second": 1,
+          "offset_ms": 0.0,
+          "correlation": 0.9891
+        },
+        {
+          "second": 15,
+          "offset_ms": 0.0,
+          "correlation": 0.9995
+        },
+        {
+          "second": 26,
+          "offset_ms": 0.0,
+          "correlation": 0.9108
+        }
+      ],
+      "unmeasurable_quiet_stem_seconds": [
+        27
+      ]
+    }
+  }
+}

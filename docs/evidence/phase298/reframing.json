@@ -1,0 +1,242 @@
+{
+  "phase298/azure.mp4": [
+    {
+      "start": 16,
+      "stop": 232,
+      "sha256": "9e9473aa55d582c398d243bceba4278d98e4263eab956930eb2750bb11a5da3e",
+      "frames": 216,
+      "fps": 24.0,
+      "warnings": [],
+      "luma_delta": [
+        1.04,
+        4.3,
+        7.482
+      ],
+      "worst_frame": 20,
+      "luma_flash": [
+        0.147,
+        0.759,
+        3.128
+      ],
+      "texture": [
+        26.396,
+        27.066,
+        27.52
+      ],
+      "texture_first": 27.184,
+      "reversal": [
+        0.841,
+        5.556,
+        12.577
+      ],
+      "usable_windows": 71,
+      "windows": 71,
+      "reliable_fraction": 1.0,
+      "flow_xy_percent": [
+        0.15,
+        -0.06
+      ],
+      "expansion_percent": 0.91,
+      "roll_degrees": 0.33
+    },
+    {
+      "start": 248,
+      "stop": 472,
+      "sha256": "9e9473aa55d582c398d243bceba4278d98e4263eab956930eb2750bb11a5da3e",
+      "frames": 224,
+      "fps": 24.0,
+      "warnings": [
+        "Check for very little movement or a frozen frame."
+      ],
+      "luma_delta": [
+        0.23,
+        0.636,
+        3.626
+      ],
+      "worst_frame": 112,
+      "luma_flash": [
+        0.119,
+        0.294,
+        1.549
+      ],
+      "texture": [
+        38.116,
+        39.489,
+        41.075
+      ],
+      "texture_first": 37.696,
+      "reversal": [
+        0.247,
+        0.522,
+        2.66
+      ],
+      "usable_windows": 74,
+      "windows": 74,
+      "reliable_fraction": 1.0,
+      "flow_xy_percent": [
+        0.04,
+        -0.04
+      ],
+      "expansion_percent": 0.01,
+      "roll_degrees": -0.01
+    },
+    {
+      "start": 488,
+      "stop": 630,
+      "sha256": "9e9473aa55d582c398d243bceba4278d98e4263eab956930eb2750bb11a5da3e",
+      "frames": 142,
+      "fps": 24.0,
+      "warnings": [],
+      "luma_delta": [
+        0.419,
+        2.351,
+        7.287
+      ],
+      "worst_frame": 116,
+      "luma_flash": [
+        0.206,
+        1.809,
+        6.34
+      ],
+      "texture": [
+        26.282,
+        27.35,
+        27.754
+      ],
+      "texture_first": 26.268,
+      "reversal": [
+        0.843,
+        3.645,
+        12.039
+      ],
+      "usable_windows": 46,
+      "windows": 46,
+      "reliable_fraction": 1.0,
+      "flow_xy_percent": [
+        -0.08,
+        -0.01
+      ],
+      "expansion_percent": -0.07,
+      "roll_degrees": 0.0
+    }
+  ],
+  "phase298/azure-framed.mp4": [
+    {
+      "start": 16,
+      "stop": 232,
+      "sha256": "af1b01de9e57172996406f82a390ac0709878fb19d7702aa26aa66ec918ad566",
+      "frames": 216,
+      "fps": 24.0,
+      "warnings": [],
+      "luma_delta": [
+        1.467,
+        4.703,
+        7.612
+      ],
+      "worst_frame": 20,
+      "luma_flash": [
+        0.263,
+        0.672,
+        3.239
+      ],
+      "texture": [
+        27.338,
+        29.126,
+        29.314
+      ],
+      "texture_first": 27.319,
+      "reversal": [
+        0.909,
+        5.534,
+        12.692
+      ],
+      "usable_windows": 71,
+      "windows": 71,
+      "reliable_fraction": 1.0,
+      "flow_xy_percent": [
+        0.16,
+        -0.07
+      ],
+      "expansion_percent": 18.38,
+      "roll_degrees": 0.31
+    },
+    {
+      "start": 248,
+      "stop": 472,
+      "sha256": "af1b01de9e57172996406f82a390ac0709878fb19d7702aa26aa66ec918ad566",
+      "frames": 224,
+      "fps": 24.0,
+      "warnings": [],
+      "luma_delta": [
+        3.112,
+        4.116,
+        6.097
+      ],
+      "worst_frame": 112,
+      "luma_flash": [
+        0.236,
+        0.498,
+        1.371
+      ],
+      "texture": [
+        38.34,
+        40.556,
+        41.658
+      ],
+      "texture_first": 37.89,
+      "reversal": [
+        0.453,
+        0.802,
+        2.423
+      ],
+      "usable_windows": 74,
+      "windows": 74,
+      "reliable_fraction": 1.0,
+      "flow_xy_percent": [
+        -8.89,
+        0.02
+      ],
+      "expansion_percent": -0.04,
+      "roll_degrees": -0.01
+    },
+    {
+      "start": 488,
+      "stop": 630,
+      "sha256": "af1b01de9e57172996406f82a390ac0709878fb19d7702aa26aa66ec918ad566",
+      "frames": 142,
+      "fps": 24.0,
+      "warnings": [],
+      "luma_delta": [
+        0.976,
+        2.598,
+        7.281
+      ],
+      "worst_frame": 112,
+      "luma_flash": [
+        0.241,
+        1.561,
+        5.996
+      ],
+      "texture": [
+        26.489,
+        27.123,
+        27.532
+      ],
+      "texture_first": 26.539,
+      "reversal": [
+        0.569,
+        2.712,
+        11.161
+      ],
+      "usable_windows": 46,
+      "windows": 46,
+      "reliable_fraction": 1.0,
+      "flow_xy_percent": [
+        -0.04,
+        -0.14
+      ],
+      "expansion_percent": -7.78,
+      "roll_degrees": 0.04
+    }
+  ]
+}

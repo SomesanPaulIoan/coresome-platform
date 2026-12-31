@@ -1,0 +1,230 @@
+{
+  "rig1-coverage/amber.mp4": {
+    "sha256": "e6982279d4f61766f8045e59b2e61cf1e0910c236108d4b74d3c1d083f999f81",
+    "frames": 121,
+    "fps": 24.0,
+    "warnings": [
+      "Check for very little movement or a frozen frame."
+    ],
+    "luma_delta": [
+      0.295,
+      0.59,
+      0.917
+    ],
+    "worst_frame": 2,
+    "luma_flash": [
+      0.051,
+      0.153,
+      0.714
+    ],
+    "texture": [
+      5.37,
+      5.546,
+      5.603
+    ],
+    "texture_first": 5.547,
+    "reversal": [
+      0.511,
+      1.255,
+      2.222
+    ],
+    "usable_windows": 40,
+    "windows": 40,
+    "reliable_fraction": 1.0,
+    "flow_xy_percent": [
+      0.57,
+      0.03
+    ],
+    "expansion_percent": -0.33,
+    "roll_degrees": 0.27
+  },
+  "rig1-coverage/arc.mp4": {
+    "sha256": "2ecebaf70de080e745a79219891404cd307ac5c68c80da1830f2e11c962d55e9",
+    "frames": 129,
+    "fps": 24.0,
+    "warnings": [],
+    "luma_delta": [
+      5.346,
+      10.075,
+      13.479
+    ],
+    "worst_frame": 62,
+    "luma_flash": [
+      0.181,
+      0.777,
+      2.523
+    ],
+    "texture": [
+      14.133,
+      15.094,
+      15.31
+    ],
+    "texture_first": 13.773,
+    "reversal": [
+      5.061,
+      8.128,
+      12.285
+    ],
+    "usable_windows": 42,
+    "windows": 42,
+    "reliable_fraction": 1.0,
+    "flow_xy_percent": [
+      7.55,
+      10.06
+    ],
+    "expansion_percent": 6.79,
+    "roll_degrees": 0.8
+  },
+  "rig1-coverage/blue.mp4": {
+    "sha256": "42c7e79a10898f8c3c0080d4c6a6a90cdd1a0413d1b27ea42e4fa0c48c3f3913",
+    "frames": 121,
+    "fps": 24.0,
+    "warnings": [
+      "Check for very little movement or a frozen frame."
+    ],
+    "luma_delta": [
+      0.215,
+      0.353,
+      0.656
+    ],
+    "worst_frame": 1,
+    "luma_flash": [
+      0.106,
+      0.265,
+      0.321
+    ],
+    "texture": [
+      26.021,
+      26.774,
+      26.811
+    ],
+    "texture_first": 25.556,
+    "reversal": [
+      0.344,
+      0.545,
+      0.835
+    ],
+    "usable_windows": 40,
+    "windows": 40,
+    "reliable_fraction": 1.0,
+    "flow_xy_percent": [
+      -0.0,
+      -0.01
+    ],
+    "expansion_percent": -0.0,
+    "roll_degrees": -0.01
+  },
+  "rig1-coverage/day.mp4": {
+    "sha256": "e4cdedc45fb27b25e91b683dd51d77ac6e53fcacf7e7a70c900327446c4d4e92",
+    "frames": 121,
+    "fps": 24.0,
+    "warnings": [],
+    "luma_delta": [
+      1.85,
+      3.618,
+      4.475
+    ],
+    "worst_frame": 120,
+    "luma_flash": [
+      0.13,
+      0.434,
+      0.862
+    ],
+    "texture": [
+      38.742,
+      39.905,
+      40.258
+    ],
+    "texture_first": 37.55,
+    "reversal": [
+      1.868,
+      4.189,
+      5.56
+    ],
+    "usable_windows": 40,
+    "windows": 40,
+    "reliable_fraction": 1.0,
+    "flow_xy_percent": [
+      1.08,
+      -0.97
+    ],
+    "expansion_percent": -1.66,
+    "roll_degrees": -0.01
+  },
+  "rig1-coverage/pan.mp4": {
+    "sha256": "72ddd163a8fe6d888c49a2e1c0665ac5ce2e08b68d5b5f6ba97ae79e7f5fbe0f",
+    "frames": 129,
+    "fps": 24.0,
+    "warnings": [
+      "Check for flicker or unstable detail near 0.46 s."
+    ],
+    "luma_delta": [
+      6.673,
+      16.518,
+      17.959
+    ],
+    "worst_frame": 32,
+    "luma_flash": [
+      0.443,
+      2.203,
+      3.796
+    ],
+    "texture": [
+      6.162,
+      12.328,
+      12.553
+    ],
+    "texture_first": 12.315,
+    "reversal": [
+      8.838,
+      22.942,
+      27.191
+    ],
+    "usable_windows": 36,
+    "windows": 42,
+    "reliable_fraction": 0.857,
+    "flow_xy_percent": [
+      -105.57,
+      -3.96
+    ],
+    "expansion_percent": 31.44,
+    "roll_degrees": -0.37
+  },
+  "rig1-coverage/pass.mp4": {
+    "sha256": "ba5d584524adff060b7284d512ff464a0c2e97a1ccd0adb1dbca9525391d6464",
+    "frames": 129,
+    "fps": 24.0,
+    "warnings": [],
+    "luma_delta": [
+      5.023,
+      8.304,
+      13.51
+    ],
+    "worst_frame": 75,
+    "luma_flash": [
+      0.248,
+      1.323,
+      2.33
+    ],
+    "texture": [
+      9.678,
+      13.005,
+      14.02
+    ],
+    "texture_first": 12.319,
+    "reversal": [
+      5.584,
+      8.55,
+      10.14
+    ],
+    "usable_windows": 39,
+    "windows": 42,
+    "reliable_fraction": 0.929,
+    "flow_xy_percent": [
+      -5.14,
+      -21.98
+    ],
+    "expansion_percent": 93.18,
+    "roll_degrees": -5.4
+  }
+}
