@@ -21,3 +21,37 @@ class Billing(unittest.TestCase):
         self.assertEqual(settings["target"],[1920,1088,121])
         self.assertTrue(settings["stream_decode"])
         self.assertNotIn("refine",settings)
+
+
+class Inference(unittest.TestCase):
+    def test_pinned_instrumentation(self):
+        from scripts.phase299.build import instrument
+        from scripts.phase29.qualify import HERE
+        raw=(HERE/"wan.py").read_bytes()
+        new=instrument(raw)
+        self.assertIn(b'peak.values()',new)
+        self.assertIn(b'checkpoint("diffusion")',new)
+        with self.assertRaises(ValueError):
+            instrument(raw+b' ')
+
+    def test_rotary_and_feedforward_keep_token_order(self):
+        try:
+            import torch
+        except ModuleNotFoundError:
+            self.skipTest("Torch required for the inference parity check")
+        from scripts.phase299.window import slices
+        nn=torch.nn
+        with torch.random.fork_rng(devices=[]),torch.inference_mode():
+            torch.manual_seed(29)
+            mlp=nn.Sequential(nn.Linear(32,112),nn.GELU(approximate='tanh'),nn.Linear(112,32))
+            t=torch.randn(2,32,61).transpose(1,2)
+            p=torch.randn(1,61,1,4,2,2)
+            rotate=lambda x,r:(r@x.unflatten(-1,(4,2)).unsqueeze(-1)).squeeze(-1).flatten(-2)
+            q=t.reshape(2,61,4,8)
+            for width in (1,12,61,63):
+                torch.testing.assert_close(slices(mlp,t,width=width),mlp(t))
+                torch.testing.assert_close(slices(rotate,q,p,width=width),rotate(q,p))
+            with self.assertRaises(ValueError):
+                slices(rotate,q,p[:,:60])
+            with self.assertRaises(ValueError):
+                slices(lambda z:z[...,0],t)

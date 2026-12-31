@@ -76,6 +76,24 @@ class Trial(base.Trial):
             if a.count==5:
                 jobs.append(shot("citrus","Extreme macro of a single citrus blossom, glistening white petals, amber stamens. A small drop of dew slides along one petal in golden sunlight. Warm defocused orange grove background. Slow real-time macro photography, fixed camera.",None,29914))
             self.batches=[jobs]
+        elif a.mode=="long":
+            from scripts.phase299.build import instrument
+            self.limit=3380 if a.count==4 else 3970
+            self.add(Path(__file__).with_name("window.py"))
+            self.files["bounded.py"]=instrument(self.files["wan.py"])
+            def long(name,prompt,image,seed,**kw):
+                if image:
+                    self.ref(a,image)
+                return shot(name,prompt,image,seed,frames=241,worker="bounded.py",stream_weights=True,**kw)
+            jobs=[
+                long("headland",base.shots()[-1][-1],"Caribbean-native.png",29705,steps=16,guide=5.,shift=8),
+                long("atrium","A single continuous moving shot through a restrained modern beach villa. From the dining table the camera slides slowly to the right past the end of a honey oak counter, revealing an infinity pool and the sea through the open sliding glass wall. Honed limestone floor, slender bronze mullions, soft afternoon side light, drifting linen curtains. Realistic architectural cinematography. The room remains empty.",None,29921),
+                long("blue","One continuous blue-hour pool shot. Locked tripod framing of the villa and warm interior. Low ripples move across the surface of the blue pool, breaking up long golden reflections in the water. Subtle movement of palm fronds. Straight stationary lines of architecture. Very quiet luxury, natural light and soft shadows.","night.png",29922),
+                long("portrait","A gentle intimate portrait. The same adult craftswoman in her indigo apron is trying to suppress a smile. She takes a breath, slowly looks down, then meets the camera with a faint smile. Side light picks up fine loose hairs. Eye level, natural skin texture, quiet unbroken observational take.","Portrait-native.png",29923),
+            ]
+            if a.count==5:
+                jobs.append(long("prism","Slow elegant dolly toward the single amber perfume bottle. The bottle rests motionless on natural stone. The copper cap stays closed. An arc of sunlight refracted by a prism sweeps diagonally across the plinth. Long moving shadows and an amber glow, high end macro photography.","Perfume-native.png",29924))
+            self.batches=[jobs]
         else:
             raise ValueError("Unknown study")
 
@@ -86,7 +104,7 @@ class Trial(base.Trial):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("rig",choices=SHAPES)
-    p.add_argument("mode",choices=["first"])
+    p.add_argument("mode",choices=["first","long"])
     p.add_argument("output",type=Path)
     p.add_argument("--data",type=Path,default=Path("/mnt/data"))
     p.add_argument("--attended-internal-trial",action="store_true",required=True)
