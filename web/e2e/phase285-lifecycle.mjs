@@ -67,7 +67,7 @@ await page.route("**/*",async route=>{
   assert(file.startsWith(root+"/"));
   return existsSync(file)?route.fulfill({path:file}):route.fulfill({status:404});
 });
-const products={image:["Coresome Image Studio","Open Image Studio"],video:["Coresome Creator Studio","Open Creator Studio"],standalone:["ComfyUI","Open ComfyUI"]};
+const products={image:["Coresome Image Studio","Open Image Studio"],video:["Coresome Video Studio","Open Video Studio"],standalone:["ComfyUI","Open ComfyUI"]};
 const labels={REQUESTING:"Reserving resources",PROVISIONING:"Preparing workspace",READY:"Application ready",
   STOPPING:"Stopping workspace",STOPPED:"Workspace stopped",STARTING:"Starting workspace",RESTARTING:"Restarting workspace",
   INTERRUPTED:"Workspace interrupted",TERMINATING:"Removing workspace",TERMINATED:"Workspace deleted",FAILED:"Workspace failed"};

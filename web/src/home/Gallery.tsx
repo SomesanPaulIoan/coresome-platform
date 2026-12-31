@@ -25,7 +25,7 @@ function measuredCost(text: string) {
   return match && Number(match[1]) >= .01 ? "≈ " + formatUsd(Number(match[1])) : text;
 }
 const productNames: Record<string,string> = {
-  "/apps/video":"Creator Studio", "/apps/image":"image generation", "/apps/audio":"audio tools",
+  "/apps/video":"Video Studio", "/apps/image":"image generation", "/apps/audio":"audio tools",
   "/apps/development":"AI development", "/apps/llm":"LLM inference", "/apps/training":"fine-tuning", "/gpus":"GPU Cloud",
 };
 export function ProjectView({p,preview=false}:{p:Project;preview?:boolean}) {

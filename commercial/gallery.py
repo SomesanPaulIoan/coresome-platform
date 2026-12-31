@@ -75,7 +75,7 @@ MEDIA = {
         "video",
         "/home/studio-1440.webp",
         "/home/workflow.mp4",
-        "The multitrack Creator Studio timeline",
+        "The multitrack Video Studio timeline",
     ),
 }
 LIMITS = dict(
@@ -127,7 +127,7 @@ FEATURES = [
         rental="42 min 35 s including editing and review",
         cost="$0.9934 rental equivalent",
         settings="49 frames per job, 20 steps. The score is mixed with synthesized mountain wind.",
-        provenance="Creator Studio export and READY ledger. Verified frame handoffs across all five joins. Internal qualification credit.",
+        provenance="Video Studio export and READY ledger. Verified frame handoffs across all five joins. Internal qualification credit.",
     ),
     project(
         "first-light",
@@ -151,7 +151,7 @@ FEATURES = [
         "1024 × 1024",
         generation="67.02 s",
         settings="28 denoising steps, warm cache.",
-        provenance="Managed Creator Studio benchmark with the text encoder and VAE on separate GPUs.",
+        provenance="Managed Video Studio benchmark with the text encoder and VAE on separate GPUs.",
     ),
     project(
         "alpine-observatory",
@@ -187,7 +187,7 @@ FEATURES = [
         "4 × RTX 4090",
         "",
         duration="18.25 seconds",
-        provenance="Creator Studio soundtrack extracted from the published film preview. Part of the same production.",
+        provenance="Video Studio soundtrack extracted from the published film preview. Part of the same production.",
     ),
 ]
 DEFAULTS = {p["slug"]: p for p in FEATURES}
@@ -341,7 +341,7 @@ def manage(service, auth, body=None):
 PAGES = {
     "/": (
         "European GPU Cloud & AI Applications",
-        "Rent dedicated NVIDIA GPUs in Europe for CUDA development, AI training and LLM inference. Create films and original soundtracks in Creator Studio.",
+        "Rent dedicated NVIDIA GPUs in Europe for CUDA development, AI training and LLM inference. Create films and original soundtracks in Video Studio.",
         "home",
     ),
     "/gpus": (
@@ -355,7 +355,7 @@ PAGES = {
         "gpu",
     ),
     "/apps/video": (
-        "Creator Studio · AI video generation",
+        "Video Studio · AI video generation",
         "Generate video, continue shots, compose a soundtrack and edit your film in a single workspace.",
         "studio",
     ),

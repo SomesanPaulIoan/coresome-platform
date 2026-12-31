@@ -4,7 +4,7 @@ import {mkdirSync} from "node:fs";
 const [, , port, out, kind, mode] = process.argv;
 mkdirSync(out,{recursive:true});
 const browser = await chromium.launch({channel:"chrome",args:["--disable-gpu"]});
-const title={image:"Coresome Image Studio",video:"Coresome Creator Studio",standalone:"ComfyUI"}[kind];
+const title={image:"Coresome Image Studio",video:"Coresome Video Studio",standalone:"ComfyUI"}[kind];
 try{
   for(const theme of ["light","dark"]){
     const page=await browser.newPage({viewport:{width:1440,height:940}});

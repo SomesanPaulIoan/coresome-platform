@@ -118,7 +118,7 @@ export function DeployPage({ user }: { user: User }) {
       template,
       name: model.name,
       product: configuration?.creative_workspace || configuration?.limits?.creator_studio === true || model.limits?.creator_studio === true
-        ? "Coresome Creator Studio"
+        ? "Coresome Video Studio"
         : ["comfyui-image", "comfyui-video"].includes(template) ? "ComfyUI · " + model.name : undefined,
       description: model.precision || model.family,
       category: categoryFor(`${model.workload} ${model.template_id}`),

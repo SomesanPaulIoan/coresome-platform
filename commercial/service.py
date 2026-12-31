@@ -230,13 +230,13 @@ def _saved_product(row) -> dict[str, str] | None:
     if template_id == "comfyui-image" and (contract.get("image_studio") or configuration.get("image_studio")):
         return dict(id="image-studio", name="Coresome Image Studio", action_label="Open Image Studio",
                     summary="Generate, edit and export images in one workspace.")
-    # Earlier Creator Studio deployments predate the multitrack editor grant.
+    # Earlier Video Studio deployments predate the multitrack editor grant.
     # Their immutable model or configuration limits identify the studio.
     if (contract.get("creator_editor") or contract.get("creator_studio") is True
             or contract.get("creator_portability") is True
             or any((item.get("limits") or {}).get("creator_studio") is True for item in (configuration, model))
             or _legacy_video_studio(row, contract)):
-        return dict(id="creator-studio", name="Coresome Creator Studio", action_label="Open Creator Studio",
+        return dict(id="creator-studio", name="Coresome Video Studio", action_label="Open Video Studio",
                     summary="Create and edit media in your saved workspace.")
     return dict(id="comfyui", name="ComfyUI", action_label="Open ComfyUI",
                 summary="Run the selected standalone workflow.")
@@ -5184,7 +5184,7 @@ class CommercialService:
                 for item in candidates:
                     if not item["creative_workspace"].get("editor"):
                         item.update(available=False, availability_status="temporarily_unavailable",
-                                    availability_reason="Creator Studio access required." if studio_user
+                                    availability_reason="Video Studio access required." if studio_user
                                     else "Sign in to check access.")
             disabled_reason = ""
             available_candidates = [
@@ -11738,7 +11738,7 @@ class CommercialService:
             require_studio = payload.get("require_creator_studio", False)
             if not isinstance(require_studio, bool) or (require_studio and (
                     template_id != "comfyui-video" or not model_id or not model_configuration_id)):
-                raise ValidationError("Select an exact Creator Studio workspace.")
+                raise ValidationError("Select an exact Video Studio workspace.")
             ssh_key_id = str(payload.get("ssh_key_id") or "")
             gpu_count = int(payload.get("gpu_count"))
             storage_gb = int(payload.get("storage_gb") or 0)
@@ -12637,11 +12637,11 @@ class CommercialService:
                         qualification_contract,
                     ):
                         raise ServiceError(409, "MODEL_CONFIGURATION_UNAVAILABLE",
-                                           "This Creator Studio package changed. Review hardware and access again.")
+                                           "This Video Studio package changed. Review hardware and access again.")
                     if (compact_workspace(offer["host_id"], model_id, gpu_count)
                             and not qualification_contract.get("creator_editor")):
                         raise ServiceError(409, "MODEL_CONFIGURATION_UNAVAILABLE",
-                                           "Choose an eligible Creator Studio configuration and review a new quote.")
+                                           "Choose an eligible Video Studio configuration and review a new quote.")
                     if qualification_contract.get("creator_editor"):
                         pinned = qualification_contract["cache_revisions"]
                         extras = [key for key in pinned if key not in model_cache_ids]

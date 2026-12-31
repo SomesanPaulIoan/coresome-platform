@@ -19,7 +19,7 @@ import "./apps.css";
 
 const categories = [
   { id: "image", title: "Image Generation", icon: Image, preview: "/docs/benchmarks/flux-klein-observatory.jpg", description: "Create or edit images from a prompt.", templates: ["comfyui-image"] },
-  { id: "video", title: "Video Generation", icon: Film, preview: "/docs/benchmarks/first-light.jpg", description: "Generate video, compose sound and edit your project in one workspace.", templates: ["comfyui-video"] },
+  { id: "video", title: "Video Studio", icon: Film, preview: "/docs/benchmarks/first-light.jpg", description: "Generate video, compose sound and edit your project in one workspace.", templates: ["comfyui-video"] },
   { id: "llm", title: "LLM Inference", icon: BrainCircuit, description: "Chat in Playground or run an inference server in your workspace.", templates: ["ollama", "vllm-cuda"] },
   { id: "training", title: "AI Fine-Tuning", icon: GraduationCap, description: "Adapt a model to your own data.", templates: ["pytorch-finetune", "jupyter-finetune"] },
   { id: "audio", title: "Audio & Transcription", icon: AudioLines, description: "Turn recorded speech into text.", templates: ["audio-transcribe"] },
@@ -32,6 +32,7 @@ export function appCategoryUrl(templateId: string) {
 }
 
 export function appModelUrl(templateId: string, modelId: string) {
+  if (templateId === "comfyui-video") return "/apps/video";
   const category = appCategoryUrl(templateId);
   return category === "/apps" ? category : `${category}/${encodeURIComponent(modelId)}`;
 }
@@ -107,7 +108,7 @@ function interfaceName(option: Option, configuration?: Configuration) {
     return guided.length ? "Training Studio and Web Terminal" : "Web Terminal";
   }
   if (option.app.id === "ollama") return "Playground";
-  if (creatorWorkspace(option, configuration)) return "Coresome Creator Studio";
+  if (creatorWorkspace(option, configuration)) return "Coresome Video Studio";
   if (["comfyui-image", "comfyui-video"].includes(option.app.id)) return "ComfyUI";
   if (option.app.browser_mode === "guided") return "Browser app";
   if (option.app.browser_mode === "jupyter") return "JupyterLab";
@@ -125,7 +126,7 @@ function modelNotes(option: Option) {
     case "comfyui-image-flux2-klein-4b":
       return "Fast text-to-image and reference editing. The measured 1024 × 1024 run used four steps.";
     case "comfyui-video-wan22-ti2v-5b":
-      return "Create short text-to-video or image-to-video clips. Creator Studio assembles clips into longer MP4s and supports vertical export.";
+      return "Create short text-to-video or image-to-video clips. Video Studio assembles clips into longer MP4s and supports vertical export.";
     case "comfyui-video-wan22-t2v-a14b-fp8":
       return "Generate native clips from text in landscape or vertical format. Assemble multiple clips in Studio for longer videos.";
     case "comfyui-video-wan22-i2v-a14b-fp8":
@@ -523,111 +524,129 @@ function CompatibilityDetails({ modelId }: { modelId: string }) {
   </details>;
 }
 
-type WorkspaceRow = { option: Option; configuration: Configuration; key: string };
+type VideoEdition = "Essential" | "Pro";
 
-function WorkspaceCard({ tier, rows, user, busy }: {
-  tier: "Essential" | "Pro"; rows: WorkspaceRow[]; user: User | null; busy: boolean;
-}) {
-  const pro = tier === "Pro";
-  const [picked, choose] = useState<string>();
-  const available = rows.filter(r => r.configuration.model?.creative_workspace?.hardware_available);
-  const preferred = available.find(r => r.configuration.model?.best_value) ?? available[0] ?? rows[0];
-  // Once a price is shown, a refresh must not silently switch to another offer.
-  const current = picked ? rows.find(r => r.key === picked) : preferred;
-  useEffect(() => { if (!picked && preferred) choose(preferred.key); }, [picked, preferred?.key]);
-  const h = current?.configuration.model;
-  const bundle = h?.creative_workspace;
-  const preview = examples[pro ? "comfyui-video-wan22-t2v-a14b-fp8" : "comfyui-video-wan22-ti2v-5b"];
-  const launch = user?.can_deploy && current && h?.available && bundle?.editor;
-  return <article aria-labelledby={"studio-"+tier}>
-    <div className="tier-art">
-      <MotionPreview poster={preview.src} clip={preview.clip!} alt={preview.alt}/>
-      <div className="tier-heading">
-        <h2 id={"studio-"+tier}>Creator Studio <span>{tier}</span></h2>
-        {rows.length > 0 && <span>From {formatUsd(rows[0].configuration.hardware.hourly_usd)}/hr</span>}
-      </div>
-    </div>
-    <div className="tier-copy">
-      <p>{pro ? "Switch models between cinematic shots." :
-        "Animate images and extend short clips."}</p>
-      {!rows.length ? <p role="status">No verified hardware options are available. Refresh to check again.</p> : <>
-        <fieldset className="studio-picker">
-          <legend>Choose hardware</legend>
-          <div className="studio-choices">{rows.map(row => {
-            const m = row.configuration.model!;
-            const studio = m.creative_workspace!;
-            const active = row === current;
-            const hint = !studio.hardware_available ? "Unavailable" : m.best_value ? "Best value"
-              : m.higher_performance ? "Fastest" : m.lowest_cost && available.length > 1 ? "Lowest price" : "";
-            return <label key={row.key} className={active ? "chosen" : undefined}
-              title={studio.hardware_available ? m.location : studio.hardware_reason}>
-              <input type="radio" name={"studio-"+tier} value={row.key}
-                data-models={studio.models.map(model => model.name).join(" + ")}
-                checked={active} disabled={!studio.hardware_available} onChange={() => choose(row.key)}/>
-              <span className="studio-device">{hardwareName(row.configuration)}</span>
-              {hint && <small>{hint}</small>}
-              <span className="studio-rate">{formatUsd(m.hourly_usd)}/hr</span>
-              {!studio.hardware_available && studio.hardware_reason &&
-                <span className="studio-disabled-reason">{studio.hardware_reason}</span>}
-            </label>;
-          })}</div>
-        </fieldset>
-        {current && h && bundle ? <>
-          <div className="studio-action"><div className="tier-price" aria-live="polite">
-            <strong>{formatUsd(h.hourly_usd)}<span>/hr</span></strong>
-            <span className={bundle.hardware_available ? "studio-ready" : ""}>
-              {bundle.hardware_available ? "Available now" : "Temporarily unavailable"}
-            </span>
-          </div>
-          {launch ? <LinkButton to={reviewUrl(current.option, current.configuration)+"&view=studio"}>
-            Launch Creator Studio <ArrowRight size={17}/></LinkButton>
-            : !user ? <LinkButton to="/login?next=%2Fapps%2Fvideo">Sign in to launch <ArrowRight size={17}/></LinkButton>
-            : <Button disabled>{busy ? "Checking availability…" : !bundle.editor ? "Creator Studio access required" : "Unavailable"}</Button>}
-          </div>
-          <ul className="studio-includes">
-            <li><Film size={17}/><strong>Wan 2.2 {bundle.models.map(m => m.name.replace(/^Wan 2\.2 /, "")).join(" · ")}</strong></li>
-            <li><AudioLines size={17}/><span>ACE-Step music · Environmental sound synthesis</span></li>
-            <li><Mic2 size={17}/><span>Narration in five languages · Captions</span></li>
-            <li><Clapperboard size={17}/><span>Multitrack editor · MP4 export</span></li>
-          </ul>
-          <details className="studio-specs">
-            <summary>Included resources and native clip lengths</summary>
-            <p>{h.location} · {h.vram_per_gpu_gb} GiB per GPU{pro && " · "+h.aggregate_vram_gb+" GiB distributed"}</p>
-            {bundle.hardware_available ? <p>{h.included_vcpus} vCPU · {h.included_memory_gib} GiB RAM · {h.included_storage_gib} GiB SSD</p>
-              : <p>Included resources will be confirmed when this option is available.</p>}
-            {bundle.models.map(m => <div key={m.id}>
-              <strong>{m.name} · {m.fps} fps</strong>
-              <p>{[m.text_to_video && "Text to video", m.image_conditioning && "Image animation and continuation"].filter(Boolean).join(" · ")}</p>
-              {m.native_sizes.map(row => <p key={row.size.join("x")}>{row.size.join(" × ")} · {row.frames.map(n => (n/m.fps).toFixed(2) + " s").join(" / ")}</p>)}
-            </div>)}
-            {(h.best_value || h.higher_performance) && <p>Measured on a matching workload · {measured(current.configuration)}</p>}
-          </details>
-        </> : <p role="alert">Your selection changed. Choose a configuration again.</p>}
-      </>}
-    </div>
-  </article>;
+function videoEdition(model: ModelConfiguration): VideoEdition | undefined {
+  const bundle = model.creative_workspace;
+  if (!bundle?.studio_package || !model.configuration_id || model.template_id !== "comfyui-video") return;
+  const gpu = model.gpu_model.replace(/^NVIDIA GeForce /, "");
+  if (bundle.tier === "Essential" && model.gpu_count === 1 &&
+      ["RTX 4080", "RTX 4080 SUPER", "RTX 5080", "RTX 4090"].includes(gpu)) return "Essential";
+  if (bundle.tier === "Pro" && ((gpu === "RTX 4090" && model.gpu_count === 4) ||
+      (gpu === "RTX 5080" && model.gpu_count === 5))) return "Pro";
 }
 
-function CreativeWorkspaces({ options, busy, user }: {
-  options: Option[]; busy: boolean; user: User | null;
+function CreativeWorkspaces({ options, catalog, user }: {
+  options: Option[]; catalog: ReturnType<typeof useAppsCatalog>; user: User | null;
 }) {
   const rows = options.flatMap(option => option.configurations.flatMap(configuration => {
     const m = configuration.model;
-    const bundle = m?.creative_workspace;
-    // Never reconstruct a package from a standalone Wan rental, even during a rolling release.
-    if (!m?.configuration_id || !bundle?.studio_package || option.status === "not_qualified") return [];
-    const key = JSON.stringify([configuration.key, m.hourly_usd, m.gpu_model, m.gpu_count,
-      m.included_vcpus, m.included_memory_gib, m.included_storage_gib, bundle.models.map(model => model.id)]);
-    return [{ option, configuration, tier: bundle.tier, key }];
-  })).sort((a,b) => a.configuration.hardware.hourly_usd - b.configuration.hardware.hourly_usd);
-  return <section className="apps-stage studio-choice" aria-label="Creative workspaces">
-
-    {user && !!rows.length && !rows.some(r => r.configuration.model?.creative_workspace?.editor) &&
-      <p role="status" className="studio-gate">Your account can compare hardware. Launch is limited to accounts approved for Creator Studio.</p>}
-    <div className="creator-tiers">{(["Essential", "Pro"] as const).map(tier =>
-      <WorkspaceCard key={tier} tier={tier} rows={rows.filter(row => row.tier === tier)} user={user} busy={busy}/>)}</div>
-    <p className="studio-terms">Review your hourly rate before confirming. Editing and idle time count while the workspace is Ready.</p>
-  </section>;
+    const edition = m && videoEdition(m);
+    if (!m || !edition || option.status === "not_qualified") return [];
+    const bundle = m.creative_workspace!;
+    // Keep an explicit selection pinned across refreshes. Changes require a fresh selection.
+    const key = JSON.stringify([configuration.key, m.configuration_id, m.offer_id, m.hourly_usd,
+      m.gpu_model, m.gpu_count, m.included_vcpus, m.included_memory_gib, m.included_storage_gib,
+      bundle.models.map(model => model.id)]);
+    return [{ option, configuration, m, bundle, edition, key }];
+  })).sort((a,b) => a.m.hourly_usd - b.m.hourly_usd);
+  const [edition, changeEdition] = useState<VideoEdition>("Essential");
+  const choices = rows.filter(row => row.edition === edition);
+  const viable = choices.filter(row => row.bundle.hardware_available);
+  const preferred = viable.find(row => row.m.best_value) ?? viable[0] ?? choices[0];
+  const [picked, choose] = useState<string>();
+  const row = picked ? choices.find(r => r.key === picked) : preferred;
+  useEffect(() => { if (!picked && preferred) choose(preferred.key); }, [picked, preferred?.key]);
+  const m = row?.m, bundle = row?.bundle;
+  const canLaunch = user?.can_deploy && m?.available && bundle?.editor && bundle.hardware_available &&
+    row?.option.status === "available" && m.included_storage_gib > 0;
+  const params = canLaunch && m?.configuration_id ? new URLSearchParams({
+    template_id:"comfyui-video", gpu_count:String(m.gpu_count), offer_id:m.offer_id,
+    storage_gb:String(m.included_storage_gib), model_configuration_id:m.configuration_id,
+  }) : null;
+  const lookup = useApi<PricingQuote>(params ? "/api/v1/public/pricing/quote?" + params : null, [row?.key]);
+  const q = lookup.data;
+  const expiry = (q?.signature_expires_at ?? 0)*1000;
+  useEffect(() => {
+    if (expiry <= Date.now()) return;
+    const timer = window.setTimeout(lookup.reload, expiry - Date.now() + 10);
+    return () => window.clearTimeout(timer);
+  }, [expiry, lookup.reload]);
+  const quote = canLaunch && m && !lookup.loading && !catalog.error && q?.quote_signature && expiry > Date.now() &&
+    q.template_id === m.template_id && q.offer_id === m.offer_id && q.model_configuration_id === m.configuration_id &&
+    q.configuration.gpu_count === m.gpu_count && q.gpu_model === m.gpu_model && Number.isFinite(q.totals.per_hour_usd) ? q : undefined;
+  const rate = quote?.totals.per_hour_usd ?? m?.hourly_usd;
+  return <article className="is-product video-listing" aria-labelledby="video-studio-name">
+    <header className="is-banner">
+      <img src="/docs/benchmarks/first-light.jpg" alt="The coastline in First Light, made on Coresome" />
+      <h1 id="video-studio-name">Coresome Video Studio</h1>
+      <p>Turn a prompt or a photograph into a film. Direct each shot, mix sound and export your cut.</p>
+    </header>
+    <div className="is-body">
+      <div className="is-tools">
+        <h2>One creative workspace</h2>
+        <ul>
+          <li><Film/>Text and image animation</li>
+          <li><Clapperboard/>AI Director and editable storyboards</li>
+          <li><Layers/>Multitrack editor and shot continuation</li>
+          {bundle?.music && <li><AudioLines/>Original music and sound effects</li>}
+          <li><Mic2/>Voice-over and captions</li>
+          <li><Play/>MP4 export and saved projects</li>
+        </ul>
+        <Link to="/docs/creator-studio-projects">Explore the workflow <ArrowRight size={15}/></Link>
+      </div>
+      <div className="is-config">
+        <fieldset className="vs-editions"><legend>Edition</legend>
+          {(["Essential","Pro"] as const).map(item =>
+            <label key={item}><input name="edition" type="radio" value={item} checked={edition === item}
+              onChange={() => {changeEdition(item);choose(undefined);}}/>
+              <span><strong>{item}</strong>{item === "Essential" ? "Everyday AI video creation" : "Professional AI filmmaking"}</span>
+            </label>)}
+        </fieldset>
+        <div className="is-label">
+          <label htmlFor="video-gpu">Hardware</label>
+          <span role="status" className={bundle?.hardware_available ? "studio-ready" : ""}>
+            {bundle?.hardware_available ? "Available" : row ? "At capacity" : "Unavailable"}
+          </span>
+        </div>
+        {!!choices.length && <select id="video-gpu" value={row?.key ?? ""} onChange={event => choose(event.target.value)}>
+          {!row && <option value="" disabled>Choose hardware again</option>}
+          {choices.map(r => <option key={r.key} value={r.key}>
+            {hardwareName(r.configuration)} · {formatUsd(r === row && rate != null ? rate : r.m.hourly_usd, 4)}/hr
+            {choices.filter(x => x.m.gpu_model === r.m.gpu_model).length > 1 && " · " + r.m.location}
+            {!r.bundle.hardware_available && " · At capacity"}
+          </option>)}
+        </select>}
+        {m && bundle && <div className="is-summary" aria-live="polite">
+          <dl>{[
+            [m.gpu_count > 1 ? "Per GPU" : "VRAM", m.vram_per_gpu_gb + " GiB"],
+            ["vCPUs", quote?.configuration.vcpus ?? m.included_vcpus ?? "—"],
+            ["RAM", includedStorage(quote?.configuration.memory_gib ?? m.included_memory_gib)],
+            ["SSD", includedStorage(quote?.configuration.storage_gib ?? m.included_storage_gib)],
+          ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+          <p className="is-location"><MapPin size={15}/>{m.location}</p>
+          <details className="vs-models"><summary>Included models and native durations</summary>
+            {bundle.models.map(model => <div key={model.id}><strong>{model.name} · {model.fps} fps</strong>
+              {model.native_sizes.map(s => <p key={s.size.join("x")}>{s.size.join(" × ")} · {s.frames.map(n => (n/model.fps).toFixed(2)+" s").join(" / ")}</p>)}
+            </div>)}
+          </details>
+        </div>}
+        {(!row || !bundle?.hardware_available || !quote && user && !lookup.loading) && <p className="is-retry">
+          {!row ? picked ? "Your selection changed. Choose hardware again." : "No qualified package is listed right now." :
+            !bundle?.hardware_available ? bundle?.hardware_reason || "This setup is occupied." :
+            !canLaunch ? "Available to approved Video Studio accounts." : "A current signed rate is required."}
+          <button type="button" disabled={catalog.loading} onClick={() => {catalog.reload();if (params) lookup.reload();}}>Check again</button>
+        </p>}
+        <div className="is-action">
+          <div className="is-price">{rate != null && <><strong>{formatUsd(rate,4)}</strong>/hr</>}</div>
+          {!user ? <LinkButton to="/login?next=%2Fapps%2Fvideo">Sign in to launch <ArrowRight size={17}/></LinkButton> :
+            row && quote ? <LinkButton to={reviewUrl(row.option,row.configuration)+"&view=studio"}>Launch Video Studio <ArrowRight size={17}/></LinkButton> :
+            <Button disabled>{lookup.loading ? "Checking rate…" : "Launch Video Studio"}</Button>}
+        </div>
+        <p className="is-terms">All Ready time is billed, including editing and idle time.</p>
+      </div>
+    </div>
+  </article>;
 }
 
 type ImageOffer = {
@@ -799,14 +818,15 @@ function ImageListing({ options, user, catalog }: {
 export function AppsCatalogPage({ user }: { user: User | null }) {
   const { pathname, query } = useRouter();
   const [, , categoryPath, modelPath] = pathname.split("/");
-  const modelKey = modelPath || (categoryPath === "video" ? null : query.get("model"));
+  const legacyVideo = !categoryPath && query.get("model")?.startsWith("comfyui-video-");
+  const modelKey = categoryPath === "video" || legacyVideo ? null : modelPath || query.get("model");
   const studio = !modelKey && (categoryPath === "video" || (!categoryPath &&
-    (query.get("category") === "video" || query.get("app") === "comfyui-video")));
+    (legacyVideo || query.get("category") === "video" || query.get("app") === "comfyui-video")));
   const catalog = useAppsCatalog(user?.can_deploy && (studio || categoryPath === "image" || query.get("category") === "image"), studio);
   const selected = catalog.options.find((option) => option.id === modelKey && (!categoryPath || option.category.id === categoryPath));
   const linkedApp = catalog.options.find((item) => item.app.id === query.get("app"));
   const category = categories.find((item) =>
-    item.id === (categoryPath ?? selected?.category.id ?? query.get("category") ?? linkedApp?.category.id),
+    item.id === (studio ? "video" : categoryPath ?? selected?.category.id ?? query.get("category") ?? linkedApp?.category.id),
   );
   const options = catalog.options.filter((option) => option.category === category).sort((left, right) => {
     const priority = (item: Option) => Number(item.status !== "not_qualified") * 4 + Number(!!examples[item.id]) * 2 + Number(item.status === "available");
@@ -816,7 +836,9 @@ export function AppsCatalogPage({ user }: { user: User | null }) {
   useEffect(() => setSearch(""), [category?.id]);
   const matches = (item: Option) => [optionName(item), item.category.title, interfaceName(item), item.model?.family, shortDescription(item), item.app.name]
     .join(" ").toLowerCase().includes(search.trim().toLowerCase());
-  const shown = (category ? options : catalog.options).filter(matches);
+  const results = (category ? options : catalog.options).filter(matches);
+  const videoMatch = !category && results.some(item => item.category.id === "video");
+  const shown = results.filter(item => item.category.id !== "video");
   const imageHome = category?.id === "image" && !selected && (!modelKey || catalog.ready);
   const visual = shown.filter(o => examples[o.id]);
   const remaining = shown.filter(o => !examples[o.id]);
@@ -831,7 +853,7 @@ export function AppsCatalogPage({ user }: { user: User | null }) {
   }, [category?.id, selected?.id]);
 
   return <main className="app-page apps-page app-journey">
-    <div className={studio ? "app-page-container studio-page" : imageHome ? "app-page-container image-entry" : "app-page-container"}>
+    <div className={studio || imageHome ? "app-page-container image-entry" : "app-page-container"}>
       {category && <nav className="apps-breadcrumb" aria-label="Apps navigation">
         <Link to="/apps"><ArrowLeft size={16} /> All applications</Link>
         {selected && <Link to={`/apps/${category.id}`}>{category.id === "image" ? "Image Studio" : category.title + (category.id === "development" ? " environments" : " models")}</Link>}
@@ -839,24 +861,23 @@ export function AppsCatalogPage({ user }: { user: User | null }) {
       {imageHome && <div ref={heading}>
         <ImageListing options={options} user={user} catalog={catalog}/>
       </div>}
-      {!imageHome && <div ref={heading} className="apps-page-heading">
+      {!imageHome && !studio && <div ref={heading} className="apps-page-heading">
         <PageHeader title={selected ? optionName(selected) : category ? category.title : "Explore AI applications"}
-          description={studio ? "Both tiers include the full editor. Choose your model inside Studio." : selected ? shortDescription(selected) : category ? category.description : "Choose a task, compare models and launch on a dedicated GPU."} />
-        {studio && <Button variant="secondary" disabled={catalog.loading} onClick={catalog.reload}>
-          <RefreshCw size={15}/> Check availability</Button>}
+          description={selected ? shortDescription(selected) : category ? category.description : "Choose a task, compare models and launch on a dedicated GPU."} />
         {(!category || catalog.ready) && !selected && !studio && <div className="model-search">
           <Search size={17} aria-hidden="true"/>
           <input type="search" aria-label="Search models and environments" placeholder="Search apps and models" value={search} onChange={e => setSearch(e.target.value)}/>
-          <span role="status">{search && catalog.ready && quantity(shown.length, "result")}</span>
+          <span role="status">{search && catalog.ready && quantity(shown.length + Number(videoMatch), "result")}</span>
         </div>}
       </div>}
       {!imageHome && catalog.error && <ErrorState title="Applications unavailable" message={catalog.error.message} retry={catalog.reload} />}
       {!imageHome && !catalog.ready && !catalog.error && (category || search) && <LoadingBlock label="Checking applications and model availability" />}
       {!category && !search && (catalog.ready || !catalog.error) && <Discovery options={catalog.options} busy={!catalog.ready} />}
       {catalog.ready && category?.id === "video" && !selected &&
-        <CreativeWorkspaces user={user} options={options} busy={catalog.loading}/>}
+        <div ref={heading}><CreativeWorkspaces user={user} options={options} catalog={catalog}/></div>}
       {catalog.ready && !imageHome && category?.id !== "video" && (category || search) && !selected && <section className="apps-stage apps-models" aria-label={`${category?.title ?? "Search"} choices`}>
-        {!shown.length && <p>No matches. Try a model family or clear your search.</p>}
+        {videoMatch && <LinkButton to="/apps/video">Coresome Video Studio <ArrowRight size={16}/></LinkButton>}
+        {!shown.length && !videoMatch && <p>No matches. Try a model family or clear your search.</p>}
         {visual.length > 0 && <div className="model-gallery">{visual.map(option => <ModelCard key={option.id} option={option}/>)}</div>}
         {remaining.map(option => <ModelCard key={option.id} option={option}/>)}
       </section>}
@@ -912,7 +933,7 @@ export function AppDeployPage({ user }: { user: User | null }) {
   const bundle = configuration?.model?.creative_workspace;
   const available = configuration?.hardware.available === true && option?.status === "available"
     && (imageRelease === null || (!studio && !!imageRelease && configuration?.model?.image_workspace?.release === imageRelease))
-    && (!studio || Boolean(bundle?.studio_package && bundle.editor));
+    && (!studio || Boolean(bundle?.studio_package && bundle.editor && configuration?.model && videoEdition(configuration.model)));
   const product = available && option && configuration
     ? imageRelease ? "Coresome Image Studio" : interfaceName(option, configuration)
     : null;
@@ -964,7 +985,7 @@ export function AppDeployPage({ user }: { user: User | null }) {
     setBusy(true);
     setFailure("");
     try {
-      if(imageRelease){
+      if(imageRelease||studio){
         // Display the signed offer, re-check it at the last user action and
         // still submit the accepted signature for transactional validation.
         const fresh=await api<PricingQuote>("/api/v1/public/pricing/quote?"+quoteParams);
@@ -1010,7 +1031,7 @@ export function AppDeployPage({ user }: { user: User | null }) {
       {!catalog.ready && !catalog.error && <LoadingBlock label="Checking GPU availability" />}
       {catalog.ready && (!option || !configuration || !available) && <Card className="apps-empty">
         <h2 aria-live="polite">{studio ? "This workspace is no longer available." : option?.status === "not_qualified" ? statusLabel(option) + "." : option ? "Temporarily out of capacity." : "Choose an application model"}</h2>
-        <p>{imageRelease ? "Return to Image Studio to check available hardware and account access." : studio ? bundle?.hardware_reason || "Return to Creator Studio to check hardware availability and account access." : option ? "Return to the model to check for another compatible setup." : "Choose what you want to do and select a model to see available setups."}</p>
+        <p>{imageRelease ? "Return to Image Studio to check available hardware and account access." : studio ? bundle?.hardware_reason || "Return to Video Studio to check hardware availability and account access." : option ? "Return to the model to check for another compatible setup." : "Choose what you want to do and select a model to see available setups."}</p>
         <LinkButton to={back}>View options <ArrowRight size={16} /></LinkButton>
       </Card>}
       {option && configuration && available && <Card className="apps-hardware">
@@ -1020,7 +1041,7 @@ export function AppDeployPage({ user }: { user: User | null }) {
             examples[option.id] && <img src={examples[option.id].src} alt={examples[option.id].alt} />}
           {imageRelease ? <div><h2>Coresome Image Studio</h2><p>Switch between included models in this workspace.</p></div>
           : creatorWorkspace(option, configuration)
-            ? <div><h2>Coresome Creator Studio</h2>{bundle?.tier && <p>{bundle.tier}</p>}</div> :
+            ? <div><h2>Coresome Video Studio</h2>{bundle?.tier && <p>{bundle.tier}</p>}</div> :
             <div><p>{option.category.title} · {interfaceName(option, configuration)}</p><h2>{optionName(option)}</h2></div>}
         </div>
         <h3>{hardwareName(configuration)}</h3>

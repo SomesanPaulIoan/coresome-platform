@@ -33,7 +33,7 @@ function Hero({ play, price, busy }: Play & {price?: number | null; busy: boolea
         </div>
         <button className="hero-watch" onClick={() => play("ridge")} aria-label="Watch Light over the Ridge">
           <PlayIcon />
-          <span><strong>Light over the Ridge</strong><small>Made in Coresome Creator Studio.</small></span>
+          <span><strong>Light over the Ridge</strong><small>Made in Coresome Video Studio.</small></span>
         </button>
       </div>
     </section>
@@ -67,22 +67,22 @@ function Studio({ play, rates }: Play & { rates: Rates }) {
       <div className="home-width home-section">
         <div className="studio-intro">
           <div>
-            <p className="home-overline">Creator Studio</p>
+            <p className="home-overline">Video Studio</p>
             <h2 id="studio-title">From idea to finished film.</h2>
             <div className="studio-features">
               <p><Clapperboard />Generate video from text or an image. Continue a shot from its last frame and switch models in a compatible workspace.</p>
               <p><AudioLines />Compose an original AI score, synthesize environmental sounds and add narration in five languages.</p>
               <p><SlidersHorizontal />Trim and split clips, add transitions and captions, then mix audio and video on a multitrack timeline and export an MP4.</p>
             </div>
-            <Link to="/apps/video" className="home-link">Explore Creator Studio <ArrowRight /></Link>
+            <Link to="/apps/video" className="home-link">Explore Video Studio <ArrowRight /></Link>
           </div>
           <button className="studio-preview" onClick={() => play("workflow")}>
-            <Poster name="studio" alt="The mountain sequence and music track in the Creator Studio timeline" />
+            <Poster name="studio" alt="The mountain sequence and music track in the Video Studio timeline" />
             <span><PlayIcon />Watch the editing workflow <small>00:24</small></span>
           </button>
         </div>
         <div className="studio-tour">
-          <div className="demo-controls" role="group" aria-label="Creator Studio workflow">{chapters.map(([name],i)=>
+          <div className="demo-controls" role="group" aria-label="Video Studio workflow">{chapters.map(([name],i)=>
             <button key={name} onClick={()=>choose(i)} aria-pressed={i===chapter}><span>0{i+1}</span> {name}</button>)}</div>
           <p aria-live="polite">{chapters[chapter][1]}</p>
         </div>
@@ -134,7 +134,7 @@ function Films({ play }: Play) {
 const tools = [
   { title: "LLM Inference", path: "llm", icon: BrainCircuit, copy: "Select a model in Playground and stream replies. Serve qualified models through vLLM and supported APIs." },
   { title: "AI Fine-Tuning", path: "training", icon: GraduationCap, copy: "Choose a dataset, resume LoRA or QLoRA checkpoints and evaluate exported adapters." },
-  { title: "Audio & Transcription", path: "audio", icon: AudioLines, copy: "Export TXT, SRT or VTT with Whisper Large v3. Music and narration are available separately in Creator Studio." },
+  { title: "Audio & Transcription", path: "audio", icon: AudioLines, copy: "Export TXT, SRT or VTT with Whisper Large v3. Music and narration are available separately in Video Studio." },
   { title: "AI Development", path: "development", icon: Code2, copy: "Check GPU memory, test PyTorch code and run CUDA workloads in JupyterLab or Terminal." },
 ];
 
@@ -166,7 +166,7 @@ function Applications({play}: Play) {
           {tools.map(({ title, path, icon: Icon, copy }) =>
             <Link key={path} to={`/apps/${path}`}><Icon /><div><h3>{title}</h3><p>{copy}</p></div><ArrowUpRight /></Link>)}
         </div>
-        <Link className="home-link sound-link" to="/showcase/mountain-score"><AudioLines/> Listen to the Creator Studio soundtrack <ArrowUpRight/></Link>
+        <Link className="home-link sound-link" to="/showcase/mountain-score"><AudioLines/> Listen to the Video Studio soundtrack <ArrowUpRight/></Link>
       </div>
     </section>
   );
@@ -174,7 +174,7 @@ function Applications({play}: Play) {
 
 const resources = [
   { title: "Quickstart", path: "/docs/quickstart", icon: BookOpen, copy: "Choose a GPU, launch an instance and connect to your workspace." },
-  { title: "Creator Studio", path: "/docs/creator-studio-projects", icon: Clapperboard, copy: "Create a project, arrange clips and export your first video." },
+  { title: "Video Studio", path: "/docs/creator-studio-projects", icon: Clapperboard, copy: "Create a project, arrange clips and export your first video." },
   { id: "benchmarks", title: "Benchmarks", path: "/docs/compute-benchmarks", icon: ChartNoAxesCombined, copy: "Compare measured results for inference, training and generation." },
   { id: "faq", title: "Frequently asked questions", path: "/faq", icon: CircleHelp, copy: "Find answers about access, pricing and storage." },
   { id: "status", title: "Service status", path: "/status", icon: Activity, copy: "Check the current health of Coresome services." },

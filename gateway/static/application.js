@@ -659,7 +659,7 @@
       FILE_ROOTS = meta.kind === "audio" ? AUDIO_FILE_ROOTS : meta.kind === "training" ? TRAINING_FILE_ROOTS : COMFY_FILE_ROOTS;
       const product = meta.kind !== "comfyui" ? null
         : meta.profile === "image" && meta.image_studio ? "Coresome Image Studio"
-        : meta.creator_studio ? "Coresome Creator Studio" : "ComfyUI";
+        : meta.creator_studio ? "Coresome Video Studio" : "ComfyUI";
       $("app-name").textContent = product || meta.name || "Application workspace";
       document.title = product || `${meta.name || "Application workspace"} · Coresome`;
       if (meta.image_studio && meta.profile === "image" && meta.kind === "comfyui") {

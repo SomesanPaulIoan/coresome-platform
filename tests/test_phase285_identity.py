@@ -73,7 +73,7 @@ class StudioIdentity(unittest.TestCase):
             if kind == "video":
                 db.execute("UPDATE model_configurations SET limits_json=json_set(limits_json,"
                            "'$.creator_studio',json('true')) WHERE id=?", (cid,))
-                product, launch = "Coresome Creator Studio", "Open Creator Studio"
+                product, launch = "Coresome Video Studio", "Open Video Studio"
         db.commit()
         fixture.infra.overview_data["hosts"][0]["model_cache"] = {
             "entries": [dict(cache_id=k, revision=v, state="ready") for k,v in pins.items()]
