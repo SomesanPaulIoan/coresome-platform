@@ -1,0 +1,1306 @@
+{
+  "automatic": {
+    "cuts": [
+      {
+        "shot": "rig2-long/headland",
+        "at": 0,
+        "first": 6,
+        "length": 98,
+        "dissolve": 0,
+        "sha256": "f0202eb6b9c066729bf50ddbd526bce8bc925d267fb7062e25b42768de00c929"
+      },
+      {
+        "shot": "rig1-coverage/waterline",
+        "at": 98,
+        "first": 15,
+        "length": 97,
+        "dissolve": 0,
+        "sha256": "5c71e275382875b500185387f0c40ec5167a27d5a5d18bf56a2d3c3250a6d58b"
+      },
+      {
+        "shot": "rig4-first/terrace",
+        "at": 187,
+        "first": 6,
+        "length": 112,
+        "dissolve": 8,
+        "sha256": "6a9ab907f401517a7162306475cb27e221d3615ae3bf3b4b3e48dbfef8b37fb7"
+      },
+      {
+        "shot": "rig4-first/linen",
+        "at": 299,
+        "first": 12,
+        "length": 105,
+        "dissolve": 0,
+        "sha256": "74aacc402b4c306d5baa7e31346e3edbe7e5408e76ded03ad5ea97882b2621f0"
+      },
+      {
+        "shot": "rig4-long/atrium",
+        "at": 392,
+        "first": 51,
+        "length": 156,
+        "dissolve": 12,
+        "sha256": "633a75dc42f0291d81a6cf742b0192a4f5f29c032dfa9e559a5cc091555ddc62"
+      },
+      {
+        "shot": "rig2-long/blue",
+        "at": 532,
+        "first": 15,
+        "length": 188,
+        "dissolve": 16,
+        "sha256": "a29b01f3b1c3629debed008b9986b986d8dfc41d6047d210110e49b0bf3312d2"
+      }
+    ],
+    "stems": {
+      "casa.wav": "0acc7b6ae368718af7153bba2efddf4f85fa1e32e7441f4ebaa4c22a2671fc35",
+      "automatic-surf.wav": "930ae3dc32318dc8f381af972b473e0e7930aff4476960194f747d7199dae6bb"
+    },
+    "beat_analysis": {
+      "stem": "casa.wav",
+      "sha256": "0acc7b6ae368718af7153bba2efddf4f85fa1e32e7441f4ebaa4c22a2671fc35",
+      "duration": 30,
+      "requested_bpm": 96,
+      "pulse_candidate_bpm": 96.0,
+      "correlation_at_peak": 0.563,
+      "requested_correlation": 0.563,
+      "attack_phase_seconds": 0.23,
+      "cuts_seconds": [
+        2.125,
+        6.0,
+        10.5,
+        14.625,
+        20.541666666666668
+      ],
+      "cut_strength": 3.466,
+      "nearby_frames": [
+        51,
+        144,
+        252,
+        351,
+        493
+      ],
+      "nearby_strength": 3.466,
+      "shifted_strength": 0.306
+    },
+    "sync": {
+      "trim_ms": 0,
+      "file": "automatic.mp4",
+      "sha256": "64786c6ee83d0b6449843ccfb1b7d4300b0ceda4925f6c7fa83df0d90370b181",
+      "checks": [
+        {
+          "second": 2.958333333333333,
+          "offset_ms": 0.0,
+          "correlation": 0.9893
+        },
+        {
+          "second": 15.958333333333334,
+          "offset_ms": 0.0,
+          "correlation": 0.9994
+        },
+        {
+          "second": 26.958333333333332,
+          "offset_ms": 0.0,
+          "correlation": 0.9951
+        }
+      ],
+      "unmeasurable_quiet_stem_seconds": []
+    },
+    "sha256": "64786c6ee83d0b6449843ccfb1b7d4300b0ceda4925f6c7fa83df0d90370b181",
+    "frames": 720,
+    "width": 1920,
+    "height": 1080,
+    "duration_seconds": 30.0,
+    "director": {
+      "brief": "Make a 30-second ad for Casa Lume, a tropical beach villa, from my project footage. Open high over the island, show the white villa and wooden slats in daylight, glide low over its turquoise swimming pool, go inside past the linen curtains and close on the lit facade at blue hour. No people. Music: original intimate instrumental with felt piano, airy strings, gentle hand percussion and a warm ending.",
+      "plan": [
+        {
+          "title": "Casa Lume",
+          "visual_prompt": "A high-over-island shot of a white tropical villa with wooden slats, daylight lighting, and a turquoise swimming pool. The villa is open and lit with soft blue light.",
+          "camera": "High-angle over the island"
+        },
+        {
+          "title": "Inside the Villa",
+          "visual_prompt": "A low-angle shot past the linen curtains, showing the interior of the villa with soft lighting and a lit facade at blue hour.",
+          "camera": "Low-angle over the interior"
+        },
+        {
+          "title": "Closing the Scene",
+          "visual_prompt": "A close-up of the villa's facade at blue hour, with the sun setting and the villa glowing softly.",
+          "camera": "Close-up of the facade"
+        }
+      ],
+      "planning_attempts": 1,
+      "coverage": {
+        "beat": 0,
+        "prompt": "At the surface of the same pool, sunlight ripples across the turquoise water. Slow forward camera drift. Keep the terrace, vertical timber slats, pool shape and glass doorway fixed. A quiet unoccupied villa. A high-over-island shot of a white tropical villa with wooden slats, daylight lighting, and a turquoise swimming pool. The villa is open and lit with soft blue light. High-angle over the island",
+        "score": "original intimate instrumental with felt piano, airy strings, gentle hand percussion and a warm ending."
+      },
+      "music_start": 47,
+      "edits": [
+        {
+          "beat": 1,
+          "subject": "headland",
+          "affinity": 0.07563,
+          "candidates": [
+            {
+              "take": "rig2-long/headland",
+              "start": 6,
+              "length": 98,
+              "median_change": 0.443,
+              "peak": 1.058,
+              "reversal": 0.481,
+              "warnings": [
+                "Weak movement"
+              ],
+              "cost": 7.5424,
+              "windows": 48
+            },
+            {
+              "take": "rig4-long/headland",
+              "start": 6,
+              "length": 98,
+              "median_change": 0.441,
+              "peak": 1.058,
+              "reversal": 0.478,
+              "warnings": [
+                "Weak movement"
+              ],
+              "cost": 7.5502,
+              "windows": 48
+            }
+          ],
+          "selected": {
+            "take": "rig2-long/headland",
+            "start": 6,
+            "length": 98,
+            "median_change": 0.443,
+            "peak": 1.058,
+            "reversal": 0.481,
+            "warnings": [
+              "Weak movement"
+            ],
+            "cost": 7.5424,
+            "windows": 48
+          }
+        },
+        {
+          "beat": 1,
+          "subject": "waterline",
+          "affinity": -0.27557,
+          "candidates": [
+            {
+              "take": "rig1-coverage/waterline",
+              "start": 15,
+              "length": 97,
+              "median_change": 1.528,
+              "peak": 3.267,
+              "reversal": 0.608,
+              "warnings": [],
+              "cost": 2.1369,
+              "windows": 8
+            }
+          ],
+          "selected": {
+            "take": "rig1-coverage/waterline",
+            "start": 15,
+            "length": 97,
+            "median_change": 1.528,
+            "peak": 3.267,
+            "reversal": 0.608,
+            "warnings": [],
+            "cost": 2.1369,
+            "windows": 8
+          }
+        },
+        {
+          "beat": 2,
+          "subject": "terrace",
+          "affinity": 0.11195,
+          "candidates": [
+            {
+              "take": "rig2-first/terrace",
+              "start": 6,
+              "length": 112,
+              "median_change": 3.276,
+              "peak": 3.958,
+              "reversal": 0.99,
+              "warnings": [],
+              "cost": 1.1029,
+              "windows": 3
+            },
+            {
+              "take": "rig4-first/terrace",
+              "start": 6,
+              "length": 112,
+              "median_change": 3.286,
+              "peak": 3.898,
+              "reversal": 0.892,
+              "warnings": [],
+              "cost": 1.0324,
+              "windows": 3
+            }
+          ],
+          "selected": {
+            "take": "rig4-first/terrace",
+            "start": 6,
+            "length": 112,
+            "median_change": 3.286,
+            "peak": 3.898,
+            "reversal": 0.892,
+            "warnings": [],
+            "cost": 1.0324,
+            "windows": 3
+          }
+        },
+        {
+          "beat": 2,
+          "subject": "linen",
+          "affinity": 0.04403,
+          "candidates": [
+            {
+              "take": "rig2-first/linen",
+              "start": 12,
+              "length": 105,
+              "median_change": 0.142,
+              "peak": 0.465,
+              "reversal": 0.263,
+              "warnings": [
+                "Weak movement"
+              ],
+              "cost": 7.4274,
+              "windows": 6
+            },
+            {
+              "take": "rig4-first/linen",
+              "start": 12,
+              "length": 105,
+              "median_change": 0.142,
+              "peak": 0.464,
+              "reversal": 0.265,
+              "warnings": [
+                "Weak movement"
+              ],
+              "cost": 7.4243,
+              "windows": 6
+            }
+          ],
+          "selected": {
+            "take": "rig4-first/linen",
+            "start": 12,
+            "length": 105,
+            "median_change": 0.142,
+            "peak": 0.464,
+            "reversal": 0.265,
+            "warnings": [
+              "Weak movement"
+            ],
+            "cost": 7.4243,
+            "windows": 6
+          }
+        },
+        {
+          "beat": 3,
+          "subject": "atrium",
+          "affinity": -0.08302,
+          "candidates": [
+            {
+              "take": "rig2-long/atrium",
+              "start": 60,
+              "length": 156,
+              "median_change": 0.126,
+              "peak": 0.402,
+              "reversal": 0.303,
+              "warnings": [
+                "Weak movement"
+              ],
+              "cost": 7.1368,
+              "windows": 29
+            },
+            {
+              "take": "rig4-long/atrium",
+              "start": 51,
+              "length": 156,
+              "median_change": 0.128,
+              "peak": 0.402,
+              "reversal": 0.302,
+              "warnings": [
+                "Weak movement"
+              ],
+              "cost": 7.1352,
+              "windows": 29
+            }
+          ],
+          "selected": {
+            "take": "rig4-long/atrium",
+            "start": 51,
+            "length": 156,
+            "median_change": 0.128,
+            "peak": 0.402,
+            "reversal": 0.302,
+            "warnings": [
+              "Weak movement"
+            ],
+            "cost": 7.1352,
+            "windows": 29
+          }
+        },
+        {
+          "beat": 3,
+          "subject": "blue",
+          "affinity": 0.26015,
+          "candidates": [
+            {
+              "take": "rig2-long/blue",
+              "start": 15,
+              "length": 188,
+              "median_change": 0.321,
+              "peak": 0.561,
+              "reversal": 0.769,
+              "warnings": [
+                "Weak movement"
+              ],
+              "cost": 7.0661,
+              "windows": 18
+            },
+            {
+              "take": "rig4-long/blue",
+              "start": 15,
+              "length": 188,
+              "median_change": 0.314,
+              "peak": 0.561,
+              "reversal": 0.745,
+              "warnings": [
+                "Weak movement"
+              ],
+              "cost": 7.0951,
+              "windows": 18
+            }
+          ],
+          "selected": {
+            "take": "rig2-long/blue",
+            "start": 15,
+            "length": 188,
+            "median_change": 0.321,
+            "peak": 0.561,
+            "reversal": 0.769,
+            "warnings": [
+              "Weak movement"
+            ],
+            "cost": 7.0661,
+            "windows": 18
+          }
+        }
+      ],
+      "extra_renders": 0,
+      "method": "Private library tags, request order, local three-beat plan, signal-based window selection and onset alignment"
+    },
+    "audio_rms": 0.0704004317522049,
+    "audio_peak": 0.7769879698753357
+  },
+  "automatic-r2": {
+    "cuts": [
+      {
+        "shot": "rig2-long/headland",
+        "at": 0,
+        "first": 6,
+        "length": 67,
+        "dissolve": 0,
+        "sha256": "f0202eb6b9c066729bf50ddbd526bce8bc925d267fb7062e25b42768de00c929",
+        "reframe": {
+          "move": "in",
+          "amount": 6,
+          "ease": "smooth",
+          "start": 0,
+          "end": 1
+        }
+      },
+      {
+        "shot": "rig4-first/terrace",
+        "at": 67,
+        "first": 3,
+        "length": 100,
+        "dissolve": 0,
+        "sha256": "6a9ab907f401517a7162306475cb27e221d3615ae3bf3b4b3e48dbfef8b37fb7"
+      },
+      {
+        "shot": "rig1-coverage/waterline",
+        "at": 159,
+        "first": 9,
+        "length": 111,
+        "dissolve": 8,
+        "sha256": "5c71e275382875b500185387f0c40ec5167a27d5a5d18bf56a2d3c3250a6d58b"
+      },
+      {
+        "shot": "rig4-first/linen",
+        "at": 270,
+        "first": 9,
+        "length": 103,
+        "dissolve": 0,
+        "sha256": "74aacc402b4c306d5baa7e31346e3edbe7e5408e76ded03ad5ea97882b2621f0",
+        "reframe": {
+          "move": "in",
+          "amount": 6,
+          "ease": "smooth",
+          "start": 0,
+          "end": 1
+        }
+      },
+      {
+        "shot": "rig4-long/atrium",
+        "at": 361,
+        "first": 51,
+        "length": 171,
+        "dissolve": 12,
+        "sha256": "633a75dc42f0291d81a6cf742b0192a4f5f29c032dfa9e559a5cc091555ddc62",
+        "reframe": {
+          "move": "in",
+          "amount": 6,
+          "ease": "smooth",
+          "start": 0,
+          "end": 1
+        }
+      },
+      {
+        "shot": "rig2-long/blue",
+        "at": 516,
+        "first": 6,
+        "length": 204,
+        "dissolve": 16,
+        "sha256": "a29b01f3b1c3629debed008b9986b986d8dfc41d6047d210110e49b0bf3312d2",
+        "reframe": {
+          "move": "out",
+          "amount": 6,
+          "ease": "smooth",
+          "start": 0,
+          "end": 1
+        }
+      }
+    ],
+    "stems": {
+      "casa.wav": "0acc7b6ae368718af7153bba2efddf4f85fa1e32e7441f4ebaa4c22a2671fc35",
+      "automatic-surf.wav": "930ae3dc32318dc8f381af972b473e0e7930aff4476960194f747d7199dae6bb"
+    },
+    "beat_analysis": {
+      "stem": "casa.wav",
+      "sha256": "0acc7b6ae368718af7153bba2efddf4f85fa1e32e7441f4ebaa4c22a2671fc35",
+      "duration": 30,
+      "requested_bpm": 96,
+      "pulse_candidate_bpm": 96.0,
+      "correlation_at_peak": 0.563,
+      "requested_correlation": 0.563,
+      "attack_phase_seconds": 0.23,
+      "cuts_seconds": [
+        0.8333333333333334,
+        4.833333333333333,
+        9.291666666666666,
+        13.333333333333334,
+        19.875
+      ],
+      "cut_strength": 1.572,
+      "nearby_frames": [
+        20,
+        116,
+        223,
+        320,
+        477
+      ],
+      "nearby_strength": 1.572,
+      "shifted_strength": 0.316
+    },
+    "sync": {
+      "trim_ms": 0,
+      "file": "automatic-r2.mp4",
+      "sha256": "5d1d22e2240b11104dab784f3227a5e40b870fd670f861578d609793ed959a64",
+      "checks": [
+        {
+          "second": 2.958333333333333,
+          "offset_ms": 0.0,
+          "correlation": 0.9893
+        },
+        {
+          "second": 15.958333333333334,
+          "offset_ms": 0.0,
+          "correlation": 0.9994
+        },
+        {
+          "second": 26.958333333333332,
+          "offset_ms": 0.0,
+          "correlation": 0.9951
+        }
+      ],
+      "unmeasurable_quiet_stem_seconds": []
+    },
+    "sha256": "5d1d22e2240b11104dab784f3227a5e40b870fd670f861578d609793ed959a64",
+    "frames": 720,
+    "width": 1920,
+    "height": 1080,
+    "duration_seconds": 30.0,
+    "director": {
+      "brief": "Make a 30-second ad for Casa Lume, a tropical beach villa, from my project footage. Open high over the island, show the white villa and wooden slats in daylight, glide low over its turquoise swimming pool, go inside past the linen curtains and close on the lit facade at blue hour. No people. Music: original intimate instrumental with felt piano, airy strings, gentle hand percussion and a warm ending.",
+      "plan": [
+        {
+          "title": "Casa Lume",
+          "visual_prompt": "A high-over-island shot of a white tropical villa with wooden slats, daylight lighting, and a turquoise swimming pool. The villa is open and lit with soft blue light.",
+          "camera": "High-angle over the island"
+        },
+        {
+          "title": "Inside the Villa",
+          "visual_prompt": "A low-angle shot past the linen curtains, showing the interior of the villa with soft lighting and a lit facade at blue hour.",
+          "camera": "Low-angle over the interior"
+        },
+        {
+          "title": "Closing the Scene",
+          "visual_prompt": "A close-up of the villa's facade at blue hour, with the sun setting and the villa glowing softly.",
+          "camera": "Close-up of the facade"
+        }
+      ],
+      "planning_attempts": 1,
+      "coverage": {
+        "beat": 0,
+        "prompt": "At the surface of the same pool, sunlight ripples across the turquoise water. Slow forward camera drift. Keep the terrace, vertical timber slats, pool shape and glass doorway fixed. A quiet unoccupied villa. A high-over-island shot of a white tropical villa with wooden slats, daylight lighting, and a turquoise swimming pool. The villa is open and lit with soft blue light. High-angle over the island",
+        "score": "original intimate instrumental with felt piano, airy strings, gentle hand percussion and a warm ending."
+      },
+      "music_start": 47,
+      "edits": [
+        {
+          "beat": 1,
+          "subject": "headland",
+          "affinity": 0.07563,
+          "candidates": [
+            {
+              "take": "rig2-long/headland",
+              "start": 6,
+              "length": 67,
+              "median_change": 0.443,
+              "peak": 1.01,
+              "reversal": 0.481,
+              "warnings": [
+                "Weak movement"
+              ],
+              "cost": 7.4297,
+              "windows": 3
+            },
+            {
+              "take": "rig4-long/headland",
+              "start": 3,
+              "length": 67,
+              "median_change": 0.452,
+              "peak": 1.186,
+              "reversal": 0.478,
+              "warnings": [
+                "Weak movement"
+              ],
+              "cost": 7.7695,
+              "windows": 2
+            }
+          ],
+          "selected": {
+            "take": "rig2-long/headland",
+            "start": 6,
+            "length": 67,
+            "median_change": 0.443,
+            "peak": 1.01,
+            "reversal": 0.481,
+            "warnings": [
+              "Weak movement"
+            ],
+            "cost": 7.4297,
+            "windows": 3
+          }
+        },
+        {
+          "beat": 1,
+          "subject": "terrace",
+          "affinity": 0.04528,
+          "candidates": [
+            {
+              "take": "rig2-first/terrace",
+              "start": 3,
+              "length": 100,
+              "median_change": 3.184,
+              "peak": 3.901,
+              "reversal": 0.811,
+              "warnings": [],
+              "cost": 1.0309,
+              "windows": 7
+            },
+            {
+              "take": "rig4-first/terrace",
+              "start": 3,
+              "length": 100,
+              "median_change": 3.175,
+              "peak": 3.838,
+              "reversal": 0.808,
+              "warnings": [],
+              "cost": 1.0129,
+              "windows": 7
+            }
+          ],
+          "selected": {
+            "take": "rig4-first/terrace",
+            "start": 3,
+            "length": 100,
+            "median_change": 3.175,
+            "peak": 3.838,
+            "reversal": 0.808,
+            "warnings": [],
+            "cost": 1.0129,
+            "windows": 7
+          }
+        },
+        {
+          "beat": 2,
+          "subject": "waterline",
+          "affinity": -0.3839,
+          "candidates": [
+            {
+              "take": "rig1-coverage/waterline",
+              "start": 9,
+              "length": 111,
+              "median_change": 1.518,
+              "peak": 3.267,
+              "reversal": 0.62,
+              "warnings": [],
+              "cost": 2.1586,
+              "windows": 4
+            }
+          ],
+          "selected": {
+            "take": "rig1-coverage/waterline",
+            "start": 9,
+            "length": 111,
+            "median_change": 1.518,
+            "peak": 3.267,
+            "reversal": 0.62,
+            "warnings": [],
+            "cost": 2.1586,
+            "windows": 4
+          }
+        },
+        {
+          "beat": 2,
+          "subject": "linen",
+          "affinity": 0.04403,
+          "candidates": [
+            {
+              "take": "rig2-first/linen",
+              "start": 12,
+              "length": 103,
+              "median_change": 0.142,
+              "peak": 0.465,
+              "reversal": 0.264,
+              "warnings": [
+                "Weak movement"
+              ],
+              "cost": 7.4279,
+              "windows": 6
+            },
+            {
+              "take": "rig4-first/linen",
+              "start": 9,
+              "length": 103,
+              "median_change": 0.142,
+              "peak": 0.464,
+              "reversal": 0.266,
+              "warnings": [
+                "Weak movement"
+              ],
+              "cost": 7.4249,
+              "windows": 6
+            }
+          ],
+          "selected": {
+            "take": "rig4-first/linen",
+            "start": 9,
+            "length": 103,
+            "median_change": 0.142,
+            "peak": 0.464,
+            "reversal": 0.266,
+            "warnings": [
+              "Weak movement"
+            ],
+            "cost": 7.4249,
+            "windows": 6
+          }
+        },
+        {
+          "beat": 3,
+          "subject": "atrium",
+          "affinity": -0.08302,
+          "candidates": [
+            {
+              "take": "rig2-long/atrium",
+              "start": 48,
+              "length": 171,
+              "median_change": 0.129,
+              "peak": 0.402,
+              "reversal": 0.303,
+              "warnings": [
+                "Weak movement"
+              ],
+              "cost": 7.1364,
+              "windows": 24
+            },
+            {
+              "take": "rig4-long/atrium",
+              "start": 51,
+              "length": 171,
+              "median_change": 0.123,
+              "peak": 0.402,
+              "reversal": 0.3,
+              "warnings": [
+                "Weak movement"
+              ],
+              "cost": 7.1352,
+              "windows": 24
+            }
+          ],
+          "selected": {
+            "take": "rig4-long/atrium",
+            "start": 51,
+            "length": 171,
+            "median_change": 0.123,
+            "peak": 0.402,
+            "reversal": 0.3,
+            "warnings": [
+              "Weak movement"
+            ],
+            "cost": 7.1352,
+            "windows": 24
+          }
+        },
+        {
+          "beat": 3,
+          "subject": "blue",
+          "affinity": 0.26015,
+          "candidates": [
+            {
+              "take": "rig2-long/blue",
+              "start": 6,
+              "length": 204,
+              "median_change": 0.321,
+              "peak": 0.561,
+              "reversal": 0.77,
+              "warnings": [
+                "Weak movement"
+              ],
+              "cost": 7.0664,
+              "windows": 13
+            },
+            {
+              "take": "rig4-long/blue",
+              "start": 6,
+              "length": 204,
+              "median_change": 0.314,
+              "peak": 0.561,
+              "reversal": 0.747,
+              "warnings": [
+                "Weak movement"
+              ],
+              "cost": 7.0961,
+              "windows": 13
+            }
+          ],
+          "selected": {
+            "take": "rig2-long/blue",
+            "start": 6,
+            "length": 204,
+            "median_change": 0.321,
+            "peak": 0.561,
+            "reversal": 0.77,
+            "warnings": [
+              "Weak movement"
+            ],
+            "cost": 7.0664,
+            "windows": 13
+          }
+        }
+      ],
+      "extra_renders": 0,
+      "method": "Private library tags, request order, local three-beat plan, signal-based window selection and onset alignment",
+      "ordered_subjects": true,
+      "highlight_tracking": {
+        "rig2-long/headland": {
+          "visible": 85,
+          "first": [
+            673.61,
+            434.66,
+            433,
+            38,
+            25
+          ],
+          "last": [
+            645.92,
+            429.65,
+            182,
+            20,
+            22
+          ],
+          "safe": 73
+        },
+        "rig4-long/headland": {
+          "visible": 82,
+          "first": [
+            673.61,
+            434.66,
+            433,
+            38,
+            25
+          ],
+          "last": [
+            645.34,
+            429.84,
+            161,
+            23,
+            21
+          ],
+          "safe": 70
+        }
+      },
+      "revision": 2
+    },
+    "audio_rms": 0.0704004317522049,
+    "audio_peak": 0.7769879698753357
+  },
+  "casa": {
+    "cuts": [
+      {
+        "shot": "rig2-long/headland",
+        "at": 0,
+        "first": 45,
+        "length": 84,
+        "dissolve": 0,
+        "sha256": "f0202eb6b9c066729bf50ddbd526bce8bc925d267fb7062e25b42768de00c929",
+        "reframe": {
+          "move": "in",
+          "amount": 8,
+          "ease": "linear",
+          "start": 0,
+          "end": 1
+        }
+      },
+      {
+        "shot": "rig2-first/terrace",
+        "at": 84,
+        "first": 4,
+        "length": 98,
+        "dissolve": 0,
+        "sha256": "8b1a96f6d502c57f5c9e00aba1e12902482c1b07f763613d32bc0d26dccf78d0"
+      },
+      {
+        "shot": "rig1-coverage/waterline",
+        "at": 174,
+        "first": 19,
+        "length": 78,
+        "dissolve": 8,
+        "sha256": "5c71e275382875b500185387f0c40ec5167a27d5a5d18bf56a2d3c3250a6d58b"
+      },
+      {
+        "shot": "rig4-first/linen",
+        "at": 252,
+        "first": 9,
+        "length": 99,
+        "dissolve": 0,
+        "sha256": "74aacc402b4c306d5baa7e31346e3edbe7e5408e76ded03ad5ea97882b2621f0",
+        "reframe": {
+          "move": "right",
+          "amount": 6,
+          "ease": "smooth",
+          "start": 0,
+          "end": 1
+        }
+      },
+      {
+        "shot": "rig2-long/atrium",
+        "at": 339,
+        "first": 31,
+        "length": 112,
+        "dissolve": 12,
+        "sha256": "296873fc3c3b94938b1fa1a38372bb752102a985accf44dd29c4cbb0fed25a42",
+        "reframe": {
+          "move": "in",
+          "amount": 6,
+          "ease": "decelerate",
+          "start": 0,
+          "end": 1
+        }
+      },
+      {
+        "shot": "rig4-extend/foam",
+        "at": 435,
+        "first": 3,
+        "length": 113,
+        "dissolve": 16,
+        "sha256": "52afe9876a04e26336c5ab1f90dce0e88b06890d9b7b5b28511f4837e7a712d0"
+      },
+      {
+        "shot": "rig4-long/blue",
+        "at": 532,
+        "first": 18,
+        "length": 188,
+        "dissolve": 16,
+        "sha256": "6efc3344b0f5d99443cd209377b90bbdd3bf03595a80c1d4a6ee81885d64b833",
+        "reframe": {
+          "move": "out",
+          "amount": 9,
+          "ease": "smooth",
+          "start": 0,
+          "end": 1
+        }
+      }
+    ],
+    "stems": {
+      "shore.wav": "c19af0fbc8f9e5b2a6f78591ca77510b47685a9441cc92929471a1a2a24719fd",
+      "casa-surf.wav": "930ae3dc32318dc8f381af972b473e0e7930aff4476960194f747d7199dae6bb"
+    },
+    "beat_analysis": {
+      "stem": "shore.wav",
+      "sha256": "c19af0fbc8f9e5b2a6f78591ca77510b47685a9441cc92929471a1a2a24719fd",
+      "duration": 30,
+      "requested_bpm": 96,
+      "pulse_candidate_bpm": 95.24,
+      "correlation_at_peak": 0.548,
+      "requested_correlation": 0.536,
+      "attack_phase_seconds": 0.57,
+      "cuts_seconds": [
+        3.9166666666666665,
+        7.0,
+        10.875,
+        14.958333333333334,
+        19.0
+      ],
+      "cut_strength": 3.713,
+      "nearby_frames": [
+        94,
+        168,
+        261,
+        359,
+        457
+      ],
+      "nearby_strength": 5.459,
+      "shifted_strength": 0.232
+    },
+    "sync": {
+      "trim_ms": 0,
+      "file": "casa.mp4",
+      "sha256": "c051d41ed2a8e6fefb9c21df1961cabe372654d580f0fecdc1682810e6d9950c",
+      "checks": [
+        {
+          "second": 4.5,
+          "offset_ms": 0.0,
+          "correlation": 0.858
+        },
+        {
+          "second": 16.5,
+          "offset_ms": 0.0,
+          "correlation": 0.9994
+        },
+        {
+          "second": 26.5,
+          "offset_ms": 0.0,
+          "correlation": 0.9961
+        }
+      ],
+      "unmeasurable_quiet_stem_seconds": []
+    },
+    "sha256": "c051d41ed2a8e6fefb9c21df1961cabe372654d580f0fecdc1682810e6d9950c",
+    "frames": 720,
+    "width": 1920,
+    "height": 1080,
+    "duration_seconds": 30.0,
+    "audio_rms": 0.0896693542599678,
+    "audio_peak": 0.7674371004104614
+  },
+  "casa-r2": {
+    "cuts": [
+      {
+        "shot": "rig2-long/headland",
+        "at": 0,
+        "first": 2,
+        "length": 60,
+        "dissolve": 0,
+        "sha256": "f0202eb6b9c066729bf50ddbd526bce8bc925d267fb7062e25b42768de00c929",
+        "reframe": {
+          "move": "in",
+          "amount": 8,
+          "ease": "linear",
+          "start": 0,
+          "end": 1
+        }
+      },
+      {
+        "shot": "rig2-first/terrace",
+        "at": 60,
+        "first": 1,
+        "length": 115,
+        "dissolve": 0,
+        "sha256": "8b1a96f6d502c57f5c9e00aba1e12902482c1b07f763613d32bc0d26dccf78d0"
+      },
+      {
+        "shot": "rig1-coverage/waterline",
+        "at": 167,
+        "first": 14,
+        "length": 85,
+        "dissolve": 8,
+        "sha256": "5c71e275382875b500185387f0c40ec5167a27d5a5d18bf56a2d3c3250a6d58b"
+      },
+      {
+        "shot": "rig4-first/linen",
+        "at": 252,
+        "first": 9,
+        "length": 99,
+        "dissolve": 0,
+        "sha256": "74aacc402b4c306d5baa7e31346e3edbe7e5408e76ded03ad5ea97882b2621f0",
+        "reframe": {
+          "move": "right",
+          "amount": 6,
+          "ease": "smooth",
+          "start": 0,
+          "end": 1
+        }
+      },
+      {
+        "shot": "rig2-long/atrium",
+        "at": 339,
+        "first": 31,
+        "length": 112,
+        "dissolve": 12,
+        "sha256": "296873fc3c3b94938b1fa1a38372bb752102a985accf44dd29c4cbb0fed25a42",
+        "reframe": {
+          "move": "in",
+          "amount": 6,
+          "ease": "decelerate",
+          "start": 0,
+          "end": 1
+        }
+      },
+      {
+        "shot": "rig4-extend/foam",
+        "at": 435,
+        "first": 3,
+        "length": 113,
+        "dissolve": 16,
+        "sha256": "52afe9876a04e26336c5ab1f90dce0e88b06890d9b7b5b28511f4837e7a712d0"
+      },
+      {
+        "shot": "rig4-long/blue",
+        "at": 532,
+        "first": 18,
+        "length": 188,
+        "dissolve": 16,
+        "sha256": "6efc3344b0f5d99443cd209377b90bbdd3bf03595a80c1d4a6ee81885d64b833",
+        "reframe": {
+          "move": "out",
+          "amount": 9,
+          "ease": "smooth",
+          "start": 0,
+          "end": 1
+        }
+      }
+    ],
+    "stems": {
+      "shore.wav": "c19af0fbc8f9e5b2a6f78591ca77510b47685a9441cc92929471a1a2a24719fd",
+      "casa-surf.wav": "930ae3dc32318dc8f381af972b473e0e7930aff4476960194f747d7199dae6bb"
+    },
+    "beat_analysis": {
+      "stem": "shore.wav",
+      "sha256": "c19af0fbc8f9e5b2a6f78591ca77510b47685a9441cc92929471a1a2a24719fd",
+      "duration": 30,
+      "requested_bpm": 96,
+      "pulse_candidate_bpm": 95.24,
+      "correlation_at_peak": 0.548,
+      "requested_correlation": 0.536,
+      "attack_phase_seconds": 0.57,
+      "cuts_seconds": [
+        3.625,
+        7.0,
+        10.875,
+        14.958333333333334,
+        19.0
+      ],
+      "cut_strength": 3.473,
+      "nearby_frames": [
+        86,
+        168,
+        261,
+        359,
+        457
+      ],
+      "nearby_strength": 5.219,
+      "shifted_strength": 0.575
+    },
+    "sync": {
+      "trim_ms": 0,
+      "file": "casa-r2.mp4",
+      "sha256": "744ccf3db0612954e2512f6207e75861f1bcaf7671e0a04baba8f8efb1cd4e2f",
+      "checks": [
+        {
+          "second": 4.5,
+          "offset_ms": 0.0,
+          "correlation": 0.858
+        },
+        {
+          "second": 16.5,
+          "offset_ms": 0.0,
+          "correlation": 0.9994
+        },
+        {
+          "second": 26.5,
+          "offset_ms": 0.0,
+          "correlation": 0.9961
+        }
+      ],
+      "unmeasurable_quiet_stem_seconds": []
+    },
+    "sha256": "744ccf3db0612954e2512f6207e75861f1bcaf7671e0a04baba8f8efb1cd4e2f",
+    "frames": 720,
+    "width": 1920,
+    "height": 1080,
+    "duration_seconds": 30.0,
+    "audio_rms": 0.0896693542599678,
+    "audio_peak": 0.7674371004104614
+  },
+  "workspace": {
+    "project": {
+      "frames": 720,
+      "size": [
+        832,
+        468
+      ],
+      "seconds": 30,
+      "rate": 24,
+      "anchors": {
+        "48": 2.389,
+        "146": 3.0437,
+        "235": 2.8352,
+        "347": 1.2553,
+        "440": 1.089,
+        "580": 2.7769
+      },
+      "audio": {
+        "trim_ms": 0,
+        "file": "assembly.mp4",
+        "sha256": "410d0c86ee09d786090d286c28b2fcd152d0f5aa4d1d61b34a8e8fe0cb59c8c3",
+        "checks": [
+          {
+            "second": 2.958333333333333,
+            "offset_ms": 0.0,
+            "correlation": 0.9893
+          },
+          {
+            "second": 15.958333333333334,
+            "offset_ms": 0.0,
+            "correlation": 0.9994
+          },
+          {
+            "second": 26.958333333333332,
+            "offset_ms": 0.0,
+            "correlation": 0.9951
+          }
+        ],
+        "unmeasurable_quiet_stem_seconds": []
+      }
+    },
+    "hd": {
+      "frames": 720,
+      "size": [
+        1920,
+        1080
+      ],
+      "seconds": 30,
+      "rate": 24,
+      "anchors": {
+        "48": 2.3692,
+        "146": 3.0683,
+        "235": 2.812,
+        "347": 1.3805,
+        "440": 1.2585,
+        "580": 2.8033
+      },
+      "audio": {
+        "trim_ms": 0,
+        "file": "assembly.mp4",
+        "sha256": "535bf489479e8ee22feeb9356a559cddd5539d6fd148f3e7ba5ff77240306c27",
+        "checks": [
+          {
+            "second": 2.958333333333333,
+            "offset_ms": 0.0,
+            "correlation": 0.9893
+          },
+          {
+            "second": 15.958333333333334,
+            "offset_ms": 0.0,
+            "correlation": 0.9994
+          },
+          {
+            "second": 26.958333333333332,
+            "offset_ms": 0.0,
+            "correlation": 0.9951
+          }
+        ],
+        "unmeasurable_quiet_stem_seconds": []
+      }
+    },
+    "390": {
+      "browser": "158.0.8127.107",
+      "width": 390,
+      "height": 844,
+      "stops": [
+        {
+          "name": "headland.mp4",
+          "tick": 0
+        },
+        {
+          "name": "waterline.mp4",
+          "tick": 98
+        },
+        {
+          "name": "terrace.mp4",
+          "tick": 191
+        },
+        {
+          "name": "linen.mp4",
+          "tick": 299
+        },
+        {
+          "name": "atrium.mp4",
+          "tick": 398
+        },
+        {
+          "name": "blue.mp4",
+          "tick": 540
+        }
+      ]
+    },
+    "1440": {
+      "browser": "158.0.8127.107",
+      "width": 1440,
+      "height": 960,
+      "stops": [
+        {
+          "name": "headland.mp4",
+          "tick": 0
+        },
+        {
+          "name": "waterline.mp4",
+          "tick": 98
+        },
+        {
+          "name": "terrace.mp4",
+          "tick": 191
+        },
+        {
+          "name": "linen.mp4",
+          "tick": 299
+        },
+        {
+          "name": "atrium.mp4",
+          "tick": 398
+        },
+        {
+          "name": "blue.mp4",
+          "tick": 540
+        }
+      ]
+    }
+  }
+}
