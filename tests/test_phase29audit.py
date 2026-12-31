@@ -216,3 +216,46 @@ class CameraTests(unittest.TestCase):
         bias=torch.randn(4,generator=rng,dtype=torch.float64)
         conv=lambda x,w,b=None:F.conv3d(x,w,b,stride=(1,2,2))
         torch.testing.assert_close(conv(x,w,bias),conv(x[:,:48],a,bias)+conv(x[:,48:],b))
+
+
+@unittest.skipUnless(all(find_spec(k) for k in ("av","numpy","cv2")),"Media environment required")
+class ShapeTests(unittest.TestCase):
+    def test_zoom_and_parallax_controls(self):
+        import numpy as np
+        from scripts.phase29audit.geometry import fit
+        xy=np.mgrid[35:935:50,25:535:50].reshape(2,-1).T.astype(np.float32)
+        zoom=fit(xy,xy*1.05-[24,13.5],960,540)
+        self.assertAlmostEqual(zoom["scale_percent"],5,places=3)
+        self.assertEqual(zoom["similarity"],1)
+        self.assertEqual(zoom["outside_2px"],0)
+        x=xy.copy()
+        x[::4,0]+=10
+        result=fit(xy,x,960,540)
+        self.assertGreater(result["outside_2px"],.2)
+        self.assertIsNone(fit(xy[:12],xy[:12],960,540))
+
+
+@unittest.skipUnless(all(find_spec(k) for k in ("av","numpy","cv2")),"Media environment required")
+class MeterTests(unittest.TestCase):
+    def test_require_actual_calls_and_count_cfg_only_once(self):
+        from scripts.phase29audit.meter import execution
+        d=dict(rig="rig2",count=4,mode="expert",models=["NVIDIA GeForce RTX 4090"],
+               devices=["a","b","c","d"],exact_devices=True,guard=False,ready_seconds=300,
+               mining_restored=True,storage_released=True,closed_intervals=1,unaffected_miners=1,
+               intervals=[dict(count=4,seconds=300,started_at=1,stopped_at=301)],
+               stages={k:dict(block_calls=[10]*4,evaluations=[[t,12]]) for k,t in (("high",900),("low",800))},
+               phase="returned",artifacts={"stride.mp4":"sample"},request={"output":"stride.mp4"},sample_s=24)
+        self.assertEqual(execution(d)["block_calls"],[20]*4)
+        d["stages"]["low"]["block_calls"]=[20,10,10,0]
+        with self.assertRaises(AssertionError):
+            execution(d)
+        d["mode"]="cross"
+        d["batches"]=[dict(boards=[dict(peak_mib=100,peak_c=53)]*4,peak_cgroup_bytes=10,wall_s=120,samples=60,
+                     shots=[dict(output=str(i),branch=i,sha256="same",execution=dict(transactions=20,last_input="abc")) for i in range(2)])]
+        result=execution(d)
+        self.assertTrue(result["paired_outputs_equal"])
+        self.assertEqual(result["trajectory_count"],1)
+        self.assertIsNone(result["accepted"])
+        d["batches"][0]["shots"][1]["execution"]["last_input"]="other"
+        with self.assertRaises(AssertionError):
+            execution(d)
