@@ -288,6 +288,38 @@
     const library = make("div",left,"cut-fields");
     const board = make("div",left,"cut-fields");
     const audio = make("div",left,"cut-fields");
+    // A manual guide only. The original waveform and every stored edit are unchanged.
+    const pulse=make("details",audio,"cut-camera");
+    make("summary",pulse,"","Cut to a beat");
+    const gridRate=field(pulse,"Beat guide · BPM","number",120);
+    Object.assign(gridRate,{min:60,max:180,step:.1});
+    const gridVisible=field(pulse,"Show beats on ruler","checkbox");
+    const gridStatus=make("small",pulse,"note","Use the waveform to find the first beat. Times snap to the nearest video frame.");
+    let gridZero=0;
+    function pulseFrames(){
+      return gridVisible.checked&&gridRate.value&&gridRate.checkValidity()?fps()*60/gridRate.valueAsNumber:0;
+    }
+    function updateGuide(){
+      if(!doc())return;
+      const span=pulseFrames();
+      gridStatus.textContent=span?"Downbeat at "+clock(gridZero/fps())+" · Eight bars in 4/4 take "+
+        (span*32/fps()).toFixed(2)+" s. Check the waveform against this guide.":
+        gridVisible.checked?"Choose a tempo between 60 and 180 BPM.":"Select a downbeat in the waveform or set one at the playhead.";
+      drawTracks();
+    }
+    gridRate.oninput=gridVisible.onchange=updateGuide;
+    command(pulse,"Set downbeat at playhead",()=>{gridZero=tick;gridVisible.checked=true;updateGuide();});
+    function stepBeat(dir){
+      if(!doc())return;
+      gridVisible.checked=true;updateGuide();
+      const span=pulseFrames();
+      if(!span)return;
+      const index=dir>0?Math.floor((tick-gridZero+.5)/span)+1:Math.ceil((tick-gridZero-.5)/span)-1;
+      seek(gridZero+span*index);
+    }
+    const beatButtons=make("div",pulse,"cut-actions");
+    command(beatButtons,"Previous beat",()=>stepBeat(-1));
+    command(beatButtons,"Next beat",()=>stepBeat(1));
     const jobs = make("div",left,"cut-fields");
     const source = make("div",left,"cut-fields");
     const original = $("creator-project");
@@ -1057,6 +1089,8 @@
       if (projectKey !== key) {
         if (!(typeof projectKey === "object" && projectKey?.id === p.id && p.id)) {
           undo.length = redo.length = 0; selected = continuation = clipboard = null; tick = 0; pause();
+          gridZero=0;gridVisible.checked=false;gridRate.value=120;pulse.open=false;
+          gridStatus.textContent="Find a downbeat in the waveform and set the guide at the playhead.";
           filmCache.clear();
           for(const id of players.keys())release(id);
           ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -1583,6 +1617,17 @@
       ruler.replaceChildren();
       for(let n=Math.floor(floor/zoom/step)*step;n*zoom<ceiling;n+=step) {
         const mark=make("span",ruler,"",clock(n).slice(0,5));mark.style.left=(100+n*zoom)+"px";
+      }
+      const interval=pulseFrames();
+      if(interval>0){
+        const first=Math.ceil(((floor-100)*fps()/zoom-gridZero)/interval);
+        const last=Math.floor((Math.min(max(),(ceiling-100)*fps()/zoom)-gridZero)/interval);
+        for(let i=first;i<=last;i++){
+          const frame=Math.round(gridZero+i*interval);
+          if(frame<0)continue;
+          const guide=make("i",ruler,i%4?"beat":"downbeat");
+          guide.setAttribute("aria-hidden","true");guide.style.left=(100+px(frame))+"px";
+        }
       }
       lanes.replaceChildren();
       // Keep linked sound and populated layers within reach above empty drop targets.
@@ -2337,6 +2382,30 @@
       const match=choices(tools,"When adding to timeline",[["full","Full track"],["project","Trim to project"],["clip","Trim to selected clip"]]);
       const tempo=field(tools,"Tempo · BPM","number",88);
       Object.assign(tempo,{min:60,max:160,step:1});
+      const styles=[
+        ["Deep house","Deep house","Confident","High",120,"Driving four-on-the-floor groove, offbeat chords, a rounded bass line and a clean eight-bar lift. Finish with a resolved chord."],
+        ["Tropical house","Tropical house","Sunlit","Moderate",112,"Syncopated mallets over warm bass, hand percussion and a spacious melodic refrain. Close with a short natural decay."],
+        ["Cinematic ambient","Cinematic ambient","Reflective","Gentle",72,"Slow strings under airy granular textures, one gradual harmonic rise, then a soft landing with space for narration."],
+        ["Luxury advertising","Contemporary classical","Poised","Gentle",96,"Felt piano, a delicate metallic pulse and restrained strings. One clear reveal and a resonant ending."],
+        ["Electronic","Electronic","Kinetic","High",128,"A precise breakbeat, evolving modular arpeggio and deep analog bass. Drop the drums for a moment before the final phrase."]
+      ];
+      const style=choices(tools,"Start from a style",[["","Custom"],...styles.map(([t])=>[t,t])]);
+      idea.parentElement.before(style.parentElement);
+      const suggestion=make("small",tools,"note");
+      style.parentElement.after(suggestion);
+      const useStyle=command(tools,"Apply style",()=>{
+        const row=styles.find(([t])=>t===style.value);
+        if(!row)return;
+        genre.value=row[1];mood.value=row[2];energy.value=row[3];tempo.value=row[4];idea.value=row[5];
+        gridRate.value=row[4];updateGuide();idea.focus();
+      });
+      suggestion.after(useStyle);
+      style.onchange=()=>{
+        const row=styles.find(([t])=>t===style.value);
+        suggestion.hidden=useStyle.hidden=!row;
+        suggestion.textContent=row?row[4]+" BPM · "+row[2]+" · Replaces the prompt, mood, genre, energy and tempo.":"";
+      };
+      style.onchange();
       const musicSeed=field(tools,"Music seed (optional)","number");
       const create=command(tools,"Generate soundtrack",()=>run(create,async()=>{
         if(!idea.value.trim())throw new Error("Describe the music to generate.");

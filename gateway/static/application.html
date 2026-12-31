@@ -514,6 +514,8 @@
     .cut-scroll {flex:1;overflow:auto;position:relative;overflow-anchor:none;overscroll-behavior:contain}
     .cut-strip {position:relative;min-height:100%}
     .cut-ruler {position:sticky;top:0;background:var(--soft);height:24px;z-index:4;cursor:crosshair;touch-action:none}
+    .cut-ruler i {position:absolute;bottom:0;height:5px;width:1px;background:var(--muted);pointer-events:none}
+    .cut-ruler i.downbeat {height:10px;width:2px;background:var(--accent,currentColor)}
     .cut-ruler span {position:absolute;font:10px/24px monospace;color:var(--muted);padding-left:4px;border-left:1px solid var(--border)}
     .cut-lane {position:relative;height:46px;background:var(--bg);border-bottom:1px solid var(--border)}
     .cut-track {position:sticky;left:0;display:flex;align-items:center;flex-wrap:wrap;z-index:3;height:100%;width:100px;border-right:1px solid var(--border);background:var(--surface);padding:1px 5px}

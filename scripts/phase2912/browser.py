@@ -18,7 +18,8 @@ from scripts.phase25.editor_test import Fixture, CreatorQueue, app, ROOT
 class LocalFixture(Fixture):
     def _json(self, status, payload):
         if self.path == "/app/proxy/api/meta" and status == 200:
-            payload["creator_studio"].update(project_portability=True, asset_packages=True)
+            payload["creator_studio"].update(project_portability=True, asset_packages=True,
+                music=dict(name="Original score",seconds=[15,30,60]))
         return super()._json(status, payload)
 
     def do_POST(self):

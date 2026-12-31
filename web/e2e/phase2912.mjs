@@ -68,6 +68,19 @@ try {
   await page.reload();await room.waitFor();await tool("Edit with AI");
   await expect.poll(async()=> (await pieces())[0].asset).toBe(take.id);
   await snap("restored");
+  await tool("Audio");
+  await room.getByLabel("Start from a style").selectOption("Tropical house");
+  await expect(room.getByLabel("Music prompt")).toHaveValue("");
+  await button("Apply style").click();
+  await expect(room.getByLabel("Music prompt")).toHaveValue(/Syncopated mallets/);
+  await expect(room.getByLabel("Tempo · BPM")).toHaveValue("112");
+  await room.locator("summary").filter({hasText:"Cut to a beat"}).click();
+  await room.getByLabel("Beat guide · BPM").fill("120");
+  await button("Set downbeat at playhead").click();
+  await expect(room.locator(".cut-ruler .downbeat").first()).toBeAttached();
+  await button("Next beat").click();
+  await snap("beat");
+  await button("Previous beat").click();
   await button("Export MP4").click();
   const delivery=page.getByRole("dialog",{name:"Export timeline"});
   await delivery.locator("summary").filter({hasText:"Project files"}).click();
@@ -78,7 +91,7 @@ try {
   await expect(delivery.getByRole("link",{name:/Download project/})).toHaveAttribute("download",/^project-[a-f0-9]{64}\.csproject$/);
   assert.deepEqual(errors,[]);
   writeFileSync(join(dir,"browser.json"),JSON.stringify({engine,width,build:browser.version(),
-    theme:mobile?"light":"dark",range:[0,72],restored:true,undo:true,redo:true,zip:true,editable:true,errors},null,2)+"\n");
+    theme:mobile?"light":"dark",range:[0,72],restored:true,undo:true,redo:true,zip:true,editable:true,beatGuide:true,errors},null,2)+"\n");
 } catch(e) {
   console.error(errors);await page.screenshot({path:join(dir,"diagnostic.png"),fullPage:true});throw e;
 } finally {
