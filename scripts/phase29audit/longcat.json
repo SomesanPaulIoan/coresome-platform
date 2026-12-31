@@ -1,0 +1,91 @@
+[
+  "meituan-longcat/LongCat-Video",
+  "03b55529b1d1d4045f5fbe14d65c8c6e8116b278",
+  {
+    "dit--diffusion_pytorch_model-00001-of-00006.safetensors": [
+      "dit/diffusion_pytorch_model-00001-of-00006.safetensors",
+      9932990440,
+      "4a64ebfe319eaea7144a3e38acaf79e031736c254b53cd3d59643d5673444b7c"
+    ],
+    "dit--diffusion_pytorch_model-00002-of-00006.safetensors": [
+      "dit/diffusion_pytorch_model-00002-of-00006.safetensors",
+      9976452384,
+      "711a92e5bb38be84508869d62f451e8a1cb14cd903faf34b8291b1b3e299bab7"
+    ],
+    "dit--diffusion_pytorch_model-00003-of-00006.safetensors": [
+      "dit/diffusion_pytorch_model-00003-of-00006.safetensors",
+      9955430184,
+      "977b90558908fa725ff66995ac72993e4092e9c040092893766acd60ad8e086f"
+    ],
+    "dit--diffusion_pytorch_model-00004-of-00006.safetensors": [
+      "dit/diffusion_pytorch_model-00004-of-00006.safetensors",
+      9821179488,
+      "902f38deacdb75d97639968c98a2b520d97d268cfde9698c55810ed26e9170e2"
+    ],
+    "dit--diffusion_pytorch_model-00005-of-00006.safetensors": [
+      "dit/diffusion_pytorch_model-00005-of-00006.safetensors",
+      9925989240,
+      "f3e7ef21120757e658d501fa70fa8db2af3ff95945de72c4904fbe5ccbe0050b"
+    ],
+    "dit--diffusion_pytorch_model-00006-of-00006.safetensors": [
+      "dit/diffusion_pytorch_model-00006-of-00006.safetensors",
+      4712351112,
+      "dac297b544a030ce961648994ea791f58bab0e3d722092ac8c11a1475b2f4989"
+    ],
+    "text_encoder--config.json": [
+      "text_encoder/config.json",
+      854,
+      "4087b6192155a4643f6d29fd326c4610103130674011ef4d0a53f8bce5de967d"
+    ],
+    "text_encoder--model-00001-of-00005.safetensors": [
+      "text_encoder/model-00001-of-00005.safetensors",
+      4972389712,
+      "c0ef3a140898e228a3520c9adec60743d2e8e5b3d229651bb37f1a3921919f99"
+    ],
+    "text_encoder--model-00002-of-00005.safetensors": [
+      "text_encoder/model-00002-of-00005.safetensors",
+      4899225672,
+      "481c7b2b39771c44df6dd8d13ee12ed072d731b4a650bd092885d4d52db229ad"
+    ],
+    "text_encoder--model-00003-of-00005.safetensors": [
+      "text_encoder/model-00003-of-00005.safetensors",
+      4966309504,
+      "f93148bcc04052a169e1e49bfcf6125df6cf9bf243cb9c627da75266cf8e35c3"
+    ],
+    "text_encoder--model-00004-of-00005.safetensors": [
+      "text_encoder/model-00004-of-00005.safetensors",
+      4999880704,
+      "a451792c739c05bca4606190cc2dd16731411bac03b4cf6aacc5767321f857c9"
+    ],
+    "text_encoder--model-00005-of-00005.safetensors": [
+      "text_encoder/model-00005-of-00005.safetensors",
+      2885866152,
+      "7e76e18d224531b8197a46231cb53daf7f2f6ca707130252becf933026ac4eea"
+    ],
+    "text_encoder--model.safetensors.index.json": [
+      "text_encoder/model.safetensors.index.json",
+      22476,
+      "8af791f24a6447aa30c95786f40adf23d3c9df97470d2f36159c8f1113f120b4"
+    ],
+    "tokenizer--special_tokens_map.json": [
+      "tokenizer/special_tokens_map.json",
+      7079,
+      "456b58fd240a06c743a7c2cf8008bec501240d68ebd1fc4018ea569505fea270"
+    ],
+    "tokenizer--spiece.model": [
+      "tokenizer/spiece.model",
+      4548313,
+      "e3909a67b780650b35cf529ac782ad2b6b26e6d1f849d3fbb6a872905f452458"
+    ],
+    "tokenizer--tokenizer.json": [
+      "tokenizer/tokenizer.json",
+      16837459,
+      "20a46ac256746594ed7e1e3ef733b83fbc5a6f0922aa7480eda961743de080ef"
+    ],
+    "tokenizer--tokenizer_config.json": [
+      "tokenizer/tokenizer_config.json",
+      61758,
+      "1d8d2a216bf8e70ac15b7ddcea566c4dd0433c024b39a58ca5e4c66bd78defbd"
+    ]
+  }
+]
