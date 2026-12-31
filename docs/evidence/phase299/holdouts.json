@@ -1,0 +1,140 @@
+{
+  "stride": {
+    "source": "stride.mp4",
+    "source_sha256": "3d4a7c602cae2a280c6a5364e5915717dfdd27800cff072580336a6572bb40dc",
+    "start": 0,
+    "frames": 120,
+    "fps": 24,
+    "width": 1920,
+    "height": 1088,
+    "hidden": 60,
+    "guard_holds": [],
+    "scores": {
+      "hold": {
+        "psnr_y_db": 30.683,
+        "mae_y": 2.4679,
+        "p95_mae_y": 3.642,
+        "moving_mae_y": 16.8308,
+        "worst_odd_frame": 95,
+        "worst_mae_y": 4.279
+      },
+      "blend": {
+        "psnr_y_db": 35.665,
+        "mae_y": 1.3684,
+        "p95_mae_y": 1.8779,
+        "moving_mae_y": 7.6507,
+        "worst_odd_frame": 95,
+        "worst_mae_y": 2.261
+      },
+      "motion": {
+        "psnr_y_db": 41.434,
+        "mae_y": 0.8825,
+        "p95_mae_y": 1.2992,
+        "moving_mae_y": 3.3811,
+        "worst_odd_frame": 95,
+        "worst_mae_y": 1.5948,
+        "wins_over_hold": 60,
+        "wins_over_blend": 60
+      }
+    },
+    "moving_fraction": 0.0791,
+    "checkpoint": "1fa9b9cda3d9b8c3e301359e2595960902f97bf926c08598b0e9957a3f3f760e",
+    "motion_seconds": 193.657,
+    "actual_sha256": "6870b8d375f78f59cec64021359a38eefe975fd41a42b19af429597701f0c8bf",
+    "hold_sha256": "af0646929576f2ee87bc9cb622bd0e29e8ddef5bfe18d7a7ddd0da3530fb5c12",
+    "blend_sha256": "6191e6a6d5d04c441454d3bf42be567f87af81959805f8b11d8c088d0d19199c",
+    "motion_sha256": "b2d5b6209eb7c059f524e8b64a287e3ed69f6fb2f77b9e7dcd2e372c3c474aee"
+  },
+  "terrace": {
+    "source": "terrace.mp4",
+    "source_sha256": "8b1a96f6d502c57f5c9e00aba1e12902482c1b07f763613d32bc0d26dccf78d0",
+    "start": 0,
+    "frames": 120,
+    "fps": 24,
+    "width": 1920,
+    "height": 1088,
+    "hidden": 60,
+    "guard_holds": [],
+    "scores": {
+      "hold": {
+        "psnr_y_db": 25.161,
+        "mae_y": 6.4583,
+        "p95_mae_y": 7.4581,
+        "moving_mae_y": 20.3527,
+        "worst_odd_frame": 1,
+        "worst_mae_y": 11.5737
+      },
+      "blend": {
+        "psnr_y_db": 30.386,
+        "mae_y": 3.3483,
+        "p95_mae_y": 4.381,
+        "moving_mae_y": 9.2303,
+        "worst_odd_frame": 1,
+        "worst_mae_y": 5.1425
+      },
+      "motion": {
+        "psnr_y_db": 39.604,
+        "mae_y": 1.2806,
+        "p95_mae_y": 1.5742,
+        "moving_mae_y": 2.8686,
+        "worst_odd_frame": 1,
+        "worst_mae_y": 3.7305,
+        "wins_over_hold": 60,
+        "wins_over_blend": 60
+      }
+    },
+    "moving_fraction": 0.2483,
+    "checkpoint": "1fa9b9cda3d9b8c3e301359e2595960902f97bf926c08598b0e9957a3f3f760e",
+    "motion_seconds": 191.659,
+    "actual_sha256": "bff37470eb0130d75b77adc2ee3cdbf173c6e73d864307f446e5b396e4202dd9",
+    "hold_sha256": "8a53175aa058d56b4a39414894e4544954b8acb114bdcc233b50c869b5b1c56e",
+    "blend_sha256": "741b6f8512e9f405670671b026f0d8cf548205f8ba3a7ddb9caa6555b4e5484c",
+    "motion_sha256": "94fbc1664c2a75b2306c4be927fb62802d10fca0c61c074facbe5c03f18718e9"
+  },
+  "glass": {
+    "source": "glass.mp4",
+    "source_sha256": "a2f99668e84689ccb92792689bde6a21cc98658dc029026c2527c35517baff1a",
+    "start": 0,
+    "frames": 120,
+    "fps": 24,
+    "width": 1920,
+    "height": 1088,
+    "hidden": 60,
+    "guard_holds": [],
+    "scores": {
+      "hold": {
+        "psnr_y_db": 36.263,
+        "mae_y": 0.9945,
+        "p95_mae_y": 1.5931,
+        "moving_mae_y": 14.9605,
+        "worst_odd_frame": 1,
+        "worst_mae_y": 2.0065
+      },
+      "blend": {
+        "psnr_y_db": 42.134,
+        "mae_y": 0.5713,
+        "p95_mae_y": 0.9369,
+        "moving_mae_y": 5.8262,
+        "worst_odd_frame": 117,
+        "worst_mae_y": 1.0838
+      },
+      "motion": {
+        "psnr_y_db": 41.202,
+        "mae_y": 0.6172,
+        "p95_mae_y": 0.8281,
+        "moving_mae_y": 6.3972,
+        "worst_odd_frame": 81,
+        "worst_mae_y": 1.1274,
+        "wins_over_hold": 60,
+        "wins_over_blend": 10
+      }
+    },
+    "moving_fraction": 0.0334,
+    "checkpoint": "1fa9b9cda3d9b8c3e301359e2595960902f97bf926c08598b0e9957a3f3f760e",
+    "motion_seconds": 190.546,
+    "actual_sha256": "c46e618cb6cb1f86588b1005e10f307b593b2dc535e916bd633750ac81816efb",
+    "hold_sha256": "543ec69b297507438810146f96d73cd5dd8e2ba354e0f025e2867e7ab572bd3e",
+    "blend_sha256": "39b61b5ca470343d56a72a4418e573582497a0adda9986621507c84026922eb0",
+    "motion_sha256": "17b2e9b6da2204b9a4997a994f934141fb996dbc8edc0cf67c424a887d819c4e"
+  }
+}
