@@ -539,7 +539,7 @@ def composite(settings, base, outputs, check, *, engine=None, indices=None):
                 else:
                     mask = Image.new("L", layer.size, round(255 * alpha)) if alpha < 1 else None
                 image.paste(layer, offset, mask)
-            yield av.VideoFrame.from_image(image).reformat(format="yuv420p")
+            yield av.VideoFrame.from_image(image).reformat(format="yuv420p", dst_colorspace="ITU601")
     finally:
         for reader in readers.values():
             reader.stack.close()

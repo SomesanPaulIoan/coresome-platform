@@ -2048,7 +2048,7 @@ class CreatorQueue:
                     try:
                         output = media.encode_mp4([], scratch, (settings["output_width"], settings["output_height"]),
                             settings["fps"], check, edit=edit, audio_root=self.base,
-                            composition=(settings["length"], frames),
+                            composition=(settings["length"], frames), rgb_composition=True,
                             progress=lambda n, total: self._encoded(job_id, n, total), operation=operation)
                     finally:
                         frames.close()

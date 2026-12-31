@@ -7,17 +7,17 @@
   "seconds": 30,
   "rate": 24,
   "anchors": {
-    "48": 2.4516,
-    "146": 3.0581,
-    "235": 2.7982,
-    "347": 1.3797,
+    "48": 2.3706,
+    "146": 3.067,
+    "235": 2.811,
+    "347": 1.3805,
     "440": 1.2585,
     "580": 2.8033
   },
   "audio": {
     "trim_ms": 0,
     "file": "assembly.mp4",
-    "sha256": "24dc3d866c98139a980216ec765f7b1713ad33acf0bb53525fb31dae1caa7d3a",
+    "sha256": "5f90a84937485561b6e3c219bb844920f4960abb8acc0b264ed1cdccd787b53e",
     "checks": [
       {
         "second": 2.958333333333333,
@@ -45,7 +45,7 @@
     "decoded_aac": {
       "trim_ms": 0,
       "file": "assembly.mp4",
-      "sha256": "24dc3d866c98139a980216ec765f7b1713ad33acf0bb53525fb31dae1caa7d3a",
+      "sha256": "5f90a84937485561b6e3c219bb844920f4960abb8acc0b264ed1cdccd787b53e",
       "checks": [
         {
           "second": 1,

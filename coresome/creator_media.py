@@ -535,7 +535,8 @@ class Filmstrip:
 
 
 def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=None, edit=None, audio_root=None,
-               trim_boundaries=False, composition=None, operation=None, progress=None, filmstrip=None, camera_prompt=None):
+               trim_boundaries=False, composition=None, operation=None, progress=None, filmstrip=None, camera_prompt=None,
+               rgb_composition=False):
     """Encode and validate the full export and save the selected native frames."""
     import av
 
@@ -548,6 +549,8 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
     trimmed = 0
     trimmed_by_clip = []
     edit = edit or {}
+    if rgb_composition and (composition is None or sources):
+        raise ValueError("Only a rendered RGB timeline can declare its colour conversion.")
     interpolate = edit.get("interpolate", False)
     if interpolate and (fps != 60 or trim_boundaries):
         raise ValueError("Choose a supported motion interpolation export.")
@@ -567,6 +570,14 @@ def encode_mp4(sources, target, size, fps, check, *, continuity=None, opening=No
         encoder.width, encoder.height = size
         encoder.pix_fmt = "yuv420p"
         encoder.thread_count = 2
+        if rgb_composition:
+            # Timeline images are composed in display RGB and converted to
+            # limited-range YUV with the 601 matrix. Without an explicit VUI
+            # Chrome decodes HD as 709. Never infer tags for a supplied YUV file.
+            encoder.colorspace = 6  # AVCOL_SPC_SMPTE170M
+            encoder.color_range = 1  # AVCOL_RANGE_MPEG
+            encoder.color_primaries = 1
+            encoder.color_trc = 1
         limit = edit.get("max_mbps", 8)
         encoder.options = {"preset": "veryfast", "crf": str(edit.get("crf", 19)),
                            "maxrate": f"{limit}M", "bufsize": f"{limit*2}M"}
