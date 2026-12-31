@@ -1,0 +1,135 @@
+{
+  "Wan-AI/Wan2.2-TI2V-5B": {
+    "revision": "921dbaf3f1674a56f47e83fb80a34bac8a8f203e",
+    "declared_license": "apache-2.0",
+    "tree": "https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B/tree/921dbaf3f1674a56f47e83fb80a34bac8a8f203e",
+    "gated": false,
+    "listed_weight_files": 5
+  },
+  "Wan-AI/Wan2.1-VACE-1.3B": {
+    "revision": "574e6a744642ce3bee319afc31496b88bde8aac4",
+    "declared_license": "apache-2.0",
+    "tree": "https://huggingface.co/Wan-AI/Wan2.1-VACE-1.3B/tree/574e6a744642ce3bee319afc31496b88bde8aac4",
+    "gated": false,
+    "listed_weight_files": 3
+  },
+  "Wan-AI/Wan2.2-I2V-A14B": {
+    "revision": "206a9ee1b7bfaaf8f7e4d81335650533490646a3",
+    "declared_license": "apache-2.0",
+    "tree": "https://huggingface.co/Wan-AI/Wan2.2-I2V-A14B/tree/206a9ee1b7bfaaf8f7e4d81335650533490646a3",
+    "gated": false,
+    "listed_weight_files": 14
+  },
+  "ByteDance/Bernini-R-1.3B-Diffusers": {
+    "revision": "ff4c5d4d2d31365c2ffeb30e9753065ee18f58ce",
+    "declared_license": "apache-2.0",
+    "tree": "https://huggingface.co/ByteDance/Bernini-R-1.3B-Diffusers/tree/ff4c5d4d2d31365c2ffeb30e9753065ee18f58ce",
+    "gated": false,
+    "listed_weight_files": 8
+  },
+  "ByteDance/Bernini-R": {
+    "revision": "bcede06da86c6c0f6e22f977b5eb6a09d5d9f77d",
+    "declared_license": "apache-2.0",
+    "tree": "https://huggingface.co/ByteDance/Bernini-R/tree/bcede06da86c6c0f6e22f977b5eb6a09d5d9f77d",
+    "gated": false,
+    "listed_weight_files": 36
+  },
+  "ByteDance-Seed/SeedVR2-3B": {
+    "revision": "37255ff8cccfb01071b87f635a5948ca8d53117c",
+    "declared_license": "apache-2.0",
+    "tree": "https://huggingface.co/ByteDance-Seed/SeedVR2-3B/tree/37255ff8cccfb01071b87f635a5948ca8d53117c",
+    "gated": false,
+    "listed_weight_files": 4
+  },
+  "ByteDance-Seed/SeedVR2-7B": {
+    "revision": "eb0c4281d41ba3767d4f14370f0e37e9e9180c16",
+    "declared_license": "apache-2.0",
+    "tree": "https://huggingface.co/ByteDance-Seed/SeedVR2-7B/tree/eb0c4281d41ba3767d4f14370f0e37e9e9180c16",
+    "gated": false,
+    "listed_weight_files": 3
+  },
+  "BestWishYsh/Helios-Distilled": {
+    "revision": "b991c0379a018f4de3227d95468237f56066f5bb",
+    "declared_license": "apache-2.0",
+    "tree": "https://huggingface.co/BestWishYsh/Helios-Distilled/tree/b991c0379a018f4de3227d95468237f56066f5bb",
+    "gated": false,
+    "listed_weight_files": 18
+  },
+  "Qwen/Qwen3-VL-2B-Instruct": {
+    "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+    "declared_license": "apache-2.0",
+    "tree": "https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct/tree/89644892e4d85e24eaac8bacfd4f463576704203",
+    "gated": false,
+    "listed_weight_files": 1
+  },
+  "meituan-longcat/LongCat-Video": {
+    "revision": "03b55529b1d1d4045f5fbe14d65c8c6e8116b278",
+    "declared_license": "mit",
+    "tree": "https://huggingface.co/meituan-longcat/LongCat-Video/tree/03b55529b1d1d4045f5fbe14d65c8c6e8116b278",
+    "gated": false,
+    "listed_weight_files": 14
+  },
+  "facebook/sam2.1-hiera-small": {
+    "revision": "ee5bba1d82bb8749febdf90f45e84b687142ba03",
+    "declared_license": "apache-2.0",
+    "tree": "https://huggingface.co/facebook/sam2.1-hiera-small/tree/ee5bba1d82bb8749febdf90f45e84b687142ba03",
+    "gated": false,
+    "listed_weight_files": 2
+  },
+  "google/siglip-base-patch16-224": {
+    "revision": "7fd15f0689c79d79e38b1c2e2e2370a7bf2761ed",
+    "declared_license": "apache-2.0",
+    "tree": "https://huggingface.co/google/siglip-base-patch16-224/tree/7fd15f0689c79d79e38b1c2e2e2370a7bf2761ed",
+    "gated": false,
+    "listed_weight_files": 2
+  },
+  "Qwen/Qwen3-0.6B": {
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "declared_license": "apache-2.0",
+    "tree": "https://huggingface.co/Qwen/Qwen3-0.6B/tree/c1899de289a04d12100db370d81485cdf75e47ca",
+    "gated": false,
+    "listed_weight_files": 1
+  },
+  "ACE-Music/Ace-Step1.5": {
+    "revision": "19671f406d603126926c1b7e2adc169acbcade22",
+    "declared_license": "mit",
+    "tree": "https://huggingface.co/ACE-Music/Ace-Step1.5/tree/19671f406d603126926c1b7e2adc169acbcade22",
+    "gated": false,
+    "listed_weight_files": 5
+  },
+  "black-forest-labs/FLUX.2-klein-4B": {
+    "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+    "declared_license": "apache-2.0",
+    "tree": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B/tree/e7b7dc27f91deacad38e78976d1f2b499d76a294",
+    "gated": false,
+    "listed_weight_files": 5
+  },
+  "Comfy-Org/ACE-Step-1.5": {
+    "revision": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+    "declared_license": "apache-2.0",
+    "tree": "https://huggingface.co/Comfy-Org/ACE-Step-1.5/tree/371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+    "gated": false,
+    "listed_weight_files": 10
+  },
+  "Comfy-Org/Wan-2.1": {
+    "revision": "ddc3310a3aea914622253a6ef0f14b114ef62f3d",
+    "declared_license": "apache-2.0",
+    "tree": "https://huggingface.co/Comfy-Org/Wan-2.1/tree/ddc3310a3aea914622253a6ef0f14b114ef62f3d",
+    "gated": false,
+    "listed_weight_files": 34
+  },
+  "Comfy-Org/Wan_2.2_ComfyUI_Repackaged": {
+    "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "declared_license": "apache-2.0",
+    "tree": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/tree/5df3a4a3ed0628002308022198249dbbbd045d09",
+    "gated": false,
+    "listed_weight_files": 44
+  },
+  "google/umt5-xxl": {
+    "revision": "66cb9e7e85526fe440a945569e42c72fb6cbc0ad",
+    "declared_license": "apache-2.0",
+    "tree": "https://huggingface.co/google/umt5-xxl/tree/66cb9e7e85526fe440a945569e42c72fb6cbc0ad",
+    "gated": false,
+    "listed_weight_files": 6
+  }
+}
