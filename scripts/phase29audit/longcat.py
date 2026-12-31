@@ -140,7 +140,7 @@ class Tower:
         self.rope={}
         self.nbytes=Counter()
 
-    def tensor(self,name,value):
+    def destination(self,name):
         if name.startswith("blocks."):
             _,layer,key=name.split(".",2)
             index=int(layer)
@@ -150,8 +150,19 @@ class Tower:
             key=name
             target=self.shared
             gpu=self.order[-1] if name.startswith("final_layer.") else self.order[0]
+        return target,key,gpu
+
+    def tensor(self,name,value,peer=None):
+        target,key,gpu=self.destination(name)
         if key in target:
             raise ValueError("Duplicate weight")
+        if peer is not None:
+            weights,other,owner=peer.destination(name)
+            if owner==gpu:
+                # The last shard on the fifth board is used by both guidance branches.
+                # It is immutable, read under the same gate, and billed to its first owner.
+                target[key]=weights[other]
+                return
         fp32=key.startswith(("adaLN_modulation.","t_embedder.","pre_crs_attn_norm.","final_layer."))
         target[key]=value.to(device=torch.device("cuda",gpu),dtype=torch.float32 if fp32 else DT)
         self.nbytes[str(gpu)]+=target[key].nbytes
@@ -209,10 +220,14 @@ def load_towers(files,n,check,report):
             for k in f.keys():
                 check()
                 weight=f.get_tensor(k)
-                for tower in pair:
-                    tower.tensor(k,weight)
+                pair[0].tensor(k,weight)
+                pair[1].tensor(k,weight,peer=pair[0])
                 del weight
     assert all(len(t.shared)==14 and all(len(b)==21 for b in t.layers) for t in pair)
+    if n==5:
+        assert not pair[1].nbytes.get("4") and pair[0].nbytes["4"]
+        assert all(pair[0].layers[j][key] is pair[1].layers[j][key]
+                   for j in range(38,48) for key in pair[0].layers[j])
     return pair
 
 

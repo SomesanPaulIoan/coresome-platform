@@ -271,3 +271,19 @@ class MeterTests(unittest.TestCase):
         d["batches"][0]["shots"][1]["execution"]["last_input"]="other"
         with self.assertRaises(AssertionError):
             execution(d)
+
+
+@unittest.skipUnless(find_spec("torch"),"Torch required")
+class PlacementTests(unittest.TestCase):
+    def test_only_shared_shard_aliases(self):
+        from scripts.phase29audit.longcat import Tower
+        left,right=[Tower(5,i,None) for i in range(2)]
+        for name in ("blocks.38.attn.qkv.weight","blocks.47.ffn.w1.weight","final_layer.linear.bias"):
+            dest,key,i=left.destination(name)
+            self.assertEqual(i,4)
+            dest[key]=object()
+            right.tensor(name,None,left)
+            self.assertIs(right.destination(name)[0][key],dest[key])
+            self.assertFalse(right.nbytes)
+        for name in ("blocks.37.attn.qkv.weight","x_embedder.proj.weight"):
+            self.assertNotEqual(left.destination(name)[2],right.destination(name)[2])
