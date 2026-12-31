@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; media-src 'self' file:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>Coresome · Private screening room</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--ink:#f4f3ef;--soft:#aab1b9;--line:#32353b;--hi:#a1e2cf;--bg:#111316;--card:#1c1f23}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,select,input,textarea{font:inherit;color:inherit;accent-color:var(--hi)}
+button,select,.link{border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;padding:7px 12px;text-align:center;text-decoration:none}
+button:hover,a:hover,select:hover{border-color:var(--hi);color:var(--hi)}
+:focus-visible{outline:2px solid var(--hi);outline-offset:3px}
+a{color:inherit;text-underline-offset:4px}small,.sub,footer{color:var(--soft)}button:disabled{opacity:.55}
+header,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{height:68px;padding:0 3vw;border-bottom:1px solid var(--line)}
+header strong{letter-spacing:-.7px;font-size:19px}header b{font-weight:500;border-left:1px solid var(--line);padding-left:17px}
+header span,.eyebrow{font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.16em;color:var(--hi)}
+header span{margin-left:auto}
+main{width:min(94vw,1840px);margin:26px auto;display:grid;grid-template-columns:minmax(0,1fr) clamp(285px,24vw,390px);gap:clamp(20px,2.4vw,48px)}
+article{min-width:0}
+#player{background:#08090b;border:1px solid var(--line);border-radius:15px;overflow:hidden;position:relative}
+#stage{aspect-ratio:16/9;position:relative;max-height:68vh;width:100%;margin:auto;background:#050607;isolation:isolate}
+#player:fullscreen{display:flex;flex-direction:column;justify-content:center;border:0;border-radius:0}
+#player:fullscreen #stage{max-height:calc(100vh - 106px);aspect-ratio:auto;flex:1}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#stage.crop{max-height:none;width:min(100%,120.88vh)}
+#player:fullscreen #stage.crop{aspect-ratio:16/9;flex:none;width:min(100%,calc((100vh - 106px)*16/9))}
+#stage.crop #first{object-fit:cover}
+#second{clip-path:inset(0 0 0 var(--at,50%))}
+#stage.pair #first{clip-path:inset(0 calc(100% - var(--at,50%)) 0 0)}
+#rule{position:absolute;left:var(--at,50%);top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 7px #0006;pointer-events:none}
+#rule:before{content:"↔";position:absolute;top:50%;left:0;transform:translate(-50%,-50%);width:32px;height:32px;text-align:center;line-height:30px;background:white;color:#101310;border-radius:50%;font-weight:700}
+#divider{opacity:0;position:absolute;inset:0;margin:0;width:100%;height:100%;cursor:ew-resize;touch-action:pan-y}
+#divider:focus-visible~#rule{background:var(--hi);width:4px}
+.tag{position:absolute;top:14px;left:16px;background:#080b0fde;color:white;font-size:12px;border-radius:6px;padding:5px 9px;pointer-events:none}
+#b{left:auto;right:16px}
+#caption{margin-bottom:13px;font-size:13px;color:var(--soft)}
+#caption strong{font-weight:550;color:var(--ink)}
+#status{position:absolute;bottom:8%;text-align:center;left:10%;width:80%;background:#000d;border-radius:8px;padding:8px}
+#status:empty{display:none}
+#transport{padding:10px 15px 14px}
+#bar{width:100%;height:14px;display:block;margin:0 0 10px;cursor:pointer}
+#transport .row{gap:7px;font-size:13px}
+#transport button{padding:6px 12px}
+#time{font:12px ui-monospace,Menlo,monospace;color:#d9dcdf;margin:0 auto 0 6px}
+#play,button[aria-pressed=true]:not(.item){background:var(--hi);border-color:var(--hi);color:#11271f;font-weight:600}
+#play{min-width:74px}
+#views{display:flex;gap:6px;margin-left:auto}
+h1{font:400 clamp(29px,3vw,51px)/1.08 Georgia,serif;letter-spacing:-.035em;margin:9px 0 12px}
+#desc{margin:0 0 16px;font-size:15px;color:#c1c6ce;max-width:76ch}
+#info{margin-top:22px}
+#links{gap:8px;font-size:13px}
+#links a{background:transparent}
+#noteBox{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+#noteBox summary{cursor:pointer;color:var(--soft);font-size:14px}
+textarea{background:#0e1013;border:1px solid var(--line);border-radius:9px;padding:12px;resize:vertical;display:block;width:100%;margin:12px 0}
+aside{min-width:0;max-height:calc(100vh - 112px);position:sticky;top:18px;display:flex;flex-direction:column}
+aside label{font-size:13px}#filter{width:100%;margin:8px 0 12px;padding:10px 12px}
+#items{overflow:auto;scrollbar-width:thin;padding-right:6px}
+.item{border:1px solid transparent;display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;text-align:left;width:100%;padding:9px;background:transparent;align-items:center;line-height:1.28;margin-bottom:3px}
+.item[aria-pressed=true]{background:var(--card);border-color:#4c605d}
+.item img{width:100%;aspect-ratio:16/10;display:block;border-radius:5px;background:#07090d;object-fit:cover}
+.item strong{display:block;font-size:14px;font-weight:550;overflow-wrap:anywhere}
+.item small{display:block;margin-top:5px;font-size:12px}
+h2{font-size:12px;color:var(--soft);font-weight:600;letter-spacing:.03em;margin:13px 10px 6px}
+footer{width:94%;margin:30px auto;border-top:1px solid var(--line);padding:16px 0;gap:18px;font-size:13px}
+#notesResult{font-size:12px}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none}#items{overflow:visible;display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:4px}h2{grid-column:1/-1}header{height:auto;min-height:56px;padding-block:10px}#stage{max-height:none}}
+@media(max-width:580px){header b{display:none}header strong{font-size:16px}main{margin-top:14px}#time{order:6;margin:4px auto 0 0}#transport button{padding:7px 9px}#views{order:2;margin:0}#stage .tag{font-size:10px;max-width:44%}.item{grid-template-columns:108px 1fr}.row{gap:7px}#caption{gap:8px}}
+</style></head>
+<body>
+<header><svg viewBox="0 0 34 32" width="32" height="32" aria-hidden="true"><path d="M22 8 16 4 4 11v9l6 4m3-8 11-7 6 4v9l-12 7-6-4" stroke="#90b5ff" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>Coresome</strong><b>Private screening room</b><span>Video Studio &nbsp; / &nbsp; 29.8</span></header>
+<main><article>
+<div class="row" id="caption"><strong id="spec"></strong><span id="format"></span><div id="views"><button data-p="100">A</button><button data-p="50">Wipe</button><button data-p="0">B</button></div></div>
+<div id="player"><div id="stage">
+<video id="first" playsinline preload="auto"></video><video id="second" playsinline preload="auto" muted></video>
+<input type="range" id="divider" min="0" max="100" step=".1" value="50" aria-label="Comparison boundary">
+<div id="rule"></div><span class="tag" id="a"></span><span class="tag" id="b"></span><span id="status" role="status"></span>
+</div>
+<div id="transport"><input id="bar" type="range" min="0" value="0" max="100" step=".001" aria-label="Current time">
+<div class="row"><button id="prev" title="Previous frame" aria-label="Previous frame">−1</button><button id="play">Play</button><button id="next" title="Next frame" aria-label="Next frame">+1</button>
+<output id="time"></output><button id="sound">Mute</button><button id="full">Full screen</button></div></div></div>
+<div id="info"><div class="eyebrow" id="category"></div><h1 id="title"></h1><p id="desc"></p><div id="links" class="row"></div></div>
+<details id="noteBox"><summary>Review notes</summary>
+<div class="row"><label for="verdict">Verdict for this take</label>
+<select id="verdict"><option value="">Unreviewed</option><option>Accept</option><option>Hold</option><option>Reject</option></select>
+<span id="reviewCount" aria-live="polite"></span></div>
+<textarea id="notes" rows="3" placeholder="Mark an issue or a preferred take…" aria-label="Review notes"></textarea>
+<div class="row"><button id="stamp">Add timecode</button><button id="save">Save notes</button><small id="notesResult">Keep this tab open until you save your notes.</small></div></details>
+</article>
+<aside><label for="filter">Browse the collection</label><select id="filter"></select><nav id="items" aria-label="Videos"></nav></aside>
+</main>
+<footer><a href="Review/REPORT.md">Founder report</a><a href="Review/MODELS.md">Model review</a><a href="Review/GATES.md">Release criteria</a><a href="Review/Evidence/">Evidence</a><a href="Studio/">Studio recordings &amp; screenshots</a><a href="Media/">Full-resolution media</a><a href="SHA256SUMS.txt">File checksums</a></footer>
+<script>
+"use strict";
+const films=__FILMS__;
+const el=k=>document.getElementById(k), left=el("first"),right=el("second"),display=el("stage"),pos=el("bar");
+let current,serial=0,wants=false,notes={},ratings={},dragging=false,paired=false;
+function reviewCount(){el("reviewCount").textContent=Object.values(ratings).filter(Boolean).length+" of "+films.length+" reviewed";}
+const time=t=>[Math.floor(t/60),Math.floor(t)%60].map(x=>String(x).padStart(2,"0")).join(":")+"."+String(Math.floor(100*(t%1)+1e-6)).padStart(2,"0");
+const setText=(k,t)=>el(k).textContent=t;
+const readers=()=>paired?[left,right]:[left];
+function pause(){wants=false;readers().forEach(p=>p.pause());setText("play","Play");}
+function seek(t){
+  t=Math.min(current.duration,Math.max(0,t));
+  left.currentTime=t*current.speed;
+  if(paired){right.playbackRate=1;right.currentTime=t;}
+  pos.value=t;show(t);
+}
+function show(t){setText("time",time(t)+" / "+time(current.duration));}
+async function toggle(){
+  if(wants){pause();return;}
+  if(left.currentTime/current.speed>=current.duration-.01||left.ended)seek(0);
+  const thisRun=serial;wants=true;setText("play","Pause");setText("status","");
+  try{await Promise.all(readers().map(p=>p.play()));}
+  catch(e){if(serial===thisRun&&wants){pause();setText("status","Playback paused. Try the MP4 link or open this room in Chrome.");}}
+}
+function update(){
+  if(current&&wants&&!dragging){
+    const t=Math.min(current.duration,left.currentTime/current.speed);
+    if(paired&&!right.seeking&&right.readyState>=2){
+      // The muted follower can start a little earlier than an audio-backed master.
+      // Ease small differences away without repeated decoder seeks.
+      const gap=t-right.currentTime;
+      if(Math.abs(gap)>.10){right.playbackRate=1;right.currentTime=t;}
+      else {
+        const rate=Math.abs(gap)<.009?1:1+Math.sign(gap)*(Math.abs(gap)>.035?.06:.025);
+        if(Math.abs(right.playbackRate-rate)>.001)right.playbackRate=rate;
+      }
+    }
+    if(t>=current.duration-.001){pause();seek(current.duration);}
+    else {pos.value=t;show(t);}
+  }
+  requestAnimationFrame(update);
+}
+function view(at){
+  const n=Number(at);display.style.setProperty("--at",n+"%");el("divider").value=n;
+  el("rule").hidden=!paired||n===0||n===100;
+  el("a").hidden=!paired||n<18;el("b").hidden=!paired||n>82;
+  document.querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.p===n)));
+}
+function select(i){
+  pause();serial++;current=films[i];paired=!!current.second;
+  location.hash="v"+i;
+  pos.max=current.duration;pos.value=0;show(0);
+  display.classList.toggle("pair",paired);
+  display.classList.toggle("crop",paired&&current.group==="Enhancement");
+  right.hidden=el("divider").hidden=el("views").hidden=!paired;
+  setText("a",current.a||"Original");setText("b",current.b||"Result");
+  view(50);setText("status","");
+  setText("category",current.group+"  /  "+current.badge);
+  setText("title",current.title);setText("desc",current.note);setText("spec",current.size);
+  setText("format",current.fps+" fps · "+time(current.duration));
+  left.src=current.file;left.poster=current.poster;left.defaultPlaybackRate=left.playbackRate=current.speed;
+  if(paired){right.src=current.second;right.playbackRate=1;}
+  else{right.removeAttribute("src");right.load();}
+  el("sound").hidden=!current.audio;
+  el("notes").value=notes[current.title]||"";
+  el("verdict").value=ratings[current.title]||"";reviewCount();
+  el("links").replaceChildren();
+  for(const [name,path] of [[paired?"Open A":"Open video",current.file],["Open B",current.second],["Source details",current.details],["Soundtrack",current.music]]){
+    if(!path)continue;
+    const a=document.createElement("a");a.textContent=name;a.href=path;a.className="link";a.target="_blank";a.rel="noopener";el("links").append(a);
+  }
+  document.querySelectorAll(".item").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.i===i)));
+}
+function list(){
+  const nav=el("items");nav.replaceChildren();let group;
+  films.forEach((f,i)=>{
+    if(el("filter").value&&el("filter").value!==f.group)return;
+    if(f.group!==group){group=f.group;const h=document.createElement("h2");h.textContent=group;nav.append(h);}
+    const b=document.createElement("button"),img=document.createElement("img"),desc=document.createElement("span"),title=document.createElement("strong"),sub=document.createElement("small");
+    b.className="item";b.dataset.i=i;b.setAttribute("aria-pressed",String(current===f));img.src=f.poster;img.alt="";img.loading="lazy";
+    title.textContent=f.title;sub.textContent=f.badge+"  ·  "+time(f.duration);desc.append(title,sub);b.append(img,desc);
+    b.onclick=()=>select(i);nav.append(b);
+  });
+}
+el("filter").append(new Option("All films and comparisons",""));
+for(const name of new Set(films.map(f=>f.group)))el("filter").append(new Option(name,name));
+el("filter").onchange=list;
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>view(b.dataset.p));
+el("divider").oninput=e=>view(e.target.value);
+el("play").onclick=toggle;
+pos.oninput=()=>seek(+pos.value);pos.onpointerdown=()=>{dragging=true;pause();};
+window.addEventListener("pointerup",()=>dragging=false);
+left.onended=()=>{if(wants){pause();show(current.duration);pos.value=current.duration;}};
+for(const p of [left,right])p.onerror=()=>{if(p.getAttribute("src")){pause();setText("status","Unable to read this video. Extract the complete ZIP first.");}};
+el("sound").onclick=()=>{left.muted=!left.muted;setText("sound",left.muted?"Unmute":"Mute");};
+el("full").onclick=()=>document.fullscreenElement?document.exitFullscreen():el("player").requestFullscreen?.();
+function step(n){pause();const f=Math.round(+pos.value*current.fps);seek((Math.max(0,f+n)+.02)/current.fps);}
+el("prev").onclick=()=>step(-1);el("next").onclick=()=>step(1);
+document.addEventListener("keydown",e=>{
+  if(e.target.matches("button,select,input,textarea,summary,a")||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key===" ")toggle();else if(e.key==="ArrowRight")step(1);else if(e.key==="ArrowLeft")step(-1);else return;e.preventDefault();
+});
+el("notes").oninput=e=>notes[current.title]=e.target.value;
+el("verdict").onchange=e=>{ratings[current.title]=e.target.value;reviewCount();};
+el("stamp").onclick=()=>{const box=el("notes");box.value+=(box.value?"\n":"")+time(+pos.value)+"  ";notes[current.title]=box.value;box.focus();};
+el("save").onclick=()=>{
+  const votes=films.filter(f=>ratings[f.title]||notes[f.title]).map(f=>({
+    title:f.title,source:f.file,comparison:f.second,verdict:ratings[f.title]||"Unreviewed",notes:notes[f.title]||""
+  }));
+  const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify({phase:"29.8",votes},null,2)],{type:"application/json"}));
+  a.href=url;a.download="Coresome-feedback.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+list();let initial=Number(location.hash.slice(2));select(films[initial]?initial:0);update();
+</script></body></html>
