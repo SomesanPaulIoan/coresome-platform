@@ -94,3 +94,56 @@ class WindowJoin(unittest.TestCase):
         self.assertEqual(reserve([],"rig1",1,2460),0)
         with self.assertRaises(ValueError):
             reserve([],"rig1",1,3000)
+
+
+class TailTiming(unittest.TestCase):
+    def test_fill_only_the_held_tail(self):
+        from fractions import Fraction
+        from coresome import creator_timeline as t
+        for speed in (.25, .5, .75, 1, 1.5, 2):
+            for target in (30, 60):
+                for offset in (0, 3.25):
+                    frames = 120
+                    duration = round(frames/speed)
+                    clip=dict(offset=offset,sourceEnd=offset+frames,duration=duration,speed=speed)
+                    source=dict(frames=180,fps=24)
+                    stride=Fraction(24,target)
+                    count=round(duration/stride)
+                    last=(count-1)*stride
+                    path=[]
+                    for i in range(count):
+                        natural=t.position(clip,source,i*stride,24,final=i==count-1)
+                        p = natural if i==count-1 else t.motion_position(clip,source,i*stride,24,stride,last)
+                        self.assertTrue(0<=p[1]<1)
+                        if natural[0] < int(offset)+118:
+                            self.assertEqual(p,natural)
+                        path.append(sum(p))
+                    self.assertTrue(all(b>a for a,b in zip(path,path[1:])),(speed,target,offset,path[-6:]))
+                    self.assertEqual(path[-1], int(offset)+119+(offset%1>0))
+                    if (speed,target,offset)==(1,60,0):
+                        self.assertEqual(path[-5:],[118,118.25,118.5,118.75,119])
+
+    def test_final_cut_retains_real_timing(self):
+        from fractions import Fraction
+        from PIL import Image
+        from coresome import creator_timeline as t
+        frames=[Image.new("RGB",(32,32),color) for color in ("black","white")]
+        class Reader:
+            def frame(self, i, check):
+                return frames[i]
+        class Engine:
+            motion=True
+            spatial=False
+            metrics={}
+            def render(self,*args):
+                raise AssertionError("Interpolation across an embedded edit")
+        source=dict(frames=2,fps=24)
+        clip=dict(offset=0,speed=1,duration=2)
+        reader,engine=Reader(),Engine()
+        for i,k in enumerate([0,0,0,1,1]):
+            im=t.enhanced_layer(reader,clip,source,Fraction(i*2,5),24,engine,lambda:None,
+                                final=i==4,delivery=(Fraction(2,5),Fraction(8,5)))
+            self.assertIs(im,frames[k])
+        for speed in (0,1):
+            single=dict(clip,speed=speed,sourceEnd=1)
+            self.assertEqual(t.motion_position(single,source,Fraction(1,2),24,Fraction(1,4),Fraction(3,4)),(0,0))

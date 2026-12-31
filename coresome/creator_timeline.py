@@ -391,8 +391,31 @@ def scene_cut(a, b):
     return bool(energy and (x*y).sum() < .18*energy)
 
 
-def enhanced_layer(reader, clip, source, local, clock, engine, check, *, final=False):
-    index, part = position(clip, source, local, clock, final=final)
+def motion_position(clip, source, local, clock, stride, last_time):
+    """Keep subframes moving through the last pair without sampling outside the trim."""
+    at = position(clip, source, local, clock)
+    if not clip["speed"] or local <= 0 or last_time <= local:
+        return at
+    step = Fraction(str(clip["speed"])) * source["fps"] / clock
+    start = Fraction(str(clip["offset"]))
+    last, _ = position(clip, source, last_time, clock, final=True)
+    # There is no following neighbour after the last source picture. Only
+    # redistribute synthetic samples if two delivery ticks would use it.
+    if last <= int(start) or start+(last_time-stride)*step < last-Fraction(1,10**8):
+        return at
+    anchor = max(start, last-1)
+    point = start + local*step
+    if point <= anchor:
+        return at
+    part = (point-anchor)/(start+last_time*step-anchor)
+    return last-1, anchor-(last-1)+part*(last-anchor)
+
+
+def enhanced_layer(reader, clip, source, local, clock, engine, check, *, final=False, delivery=None):
+    natural = position(clip, source, local, clock, final=final)
+    index, part = natural
+    if engine.motion and delivery and not final:
+        index, part = motion_position(clip, source, local, clock, *delivery)
     if not engine.motion:
         part = Fraction(0)
     if getattr(reader, "pair_index", -1) != index:
@@ -407,10 +430,14 @@ def enhanced_layer(reader, clip, source, local, clock, engine, check, *, final=F
             reader.cut = not reader.duplicate and scene_cut(reader.left, reader.right)
         if not reader.cut and not reader.duplicate:
             return engine.render(reader.left, reader.right, part)
+        if reader.cut and natural[0] > index:
+            # Never move an embedded cut to the final delivery tick.
+            engine.metrics["cut_holds"] = engine.metrics.get("cut_holds", 0) + 1
+            return engine.render(reader.right) if engine.spatial else reader.right
         metric = "duplicate_holds" if reader.duplicate else "cut_holds"
     else:
         point = Fraction(str(clip["offset"])) + local * Fraction(str(clip["speed"])) * source["fps"] / clock
-        metric = "endpoint_holds" if point > index and engine.motion else "source_samples"
+        metric = "endpoint_holds" if point > index and engine.motion and not final else "source_samples"
     engine.metrics[metric] = engine.metrics.get(metric, 0) + 1
     if reader.processed is None:
         reader.processed = engine.render(reader.left) if engine.spatial else reader.left
@@ -455,7 +482,10 @@ def composite(settings, base, outputs, check, *, engine=None, indices=None):
                     if first:
                         local = Fraction(0)
                     if engine is not None:
-                        layer = enhanced_layer(readers[uid], clip, source, local, settings["clock"], engine, check, final=final)
+                        stop = min(settings["length"], math.ceil((clip["at"]+clip["duration"])/stride))
+                        delivery = stride, (stop-1)*stride-clip["at"]
+                        layer = enhanced_layer(readers[uid], clip, source, local, settings["clock"], engine,
+                                               check, final=final, delivery=delivery)
                     else:
                         frame, _ = position(clip, source, local, settings["clock"], final=final)
                         layer = readers[uid].frame(frame, check)
