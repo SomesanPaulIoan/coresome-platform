@@ -1,0 +1,132 @@
+"""Quality experiments run only inside the signed internal rental."""
+import hashlib
+import json
+
+from scripts.phase29audit.trials import HERE,PRO
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def replace(text,old,new):
+    if text.count(old)!=1:
+        raise ValueError(f"Unexpected worker signature {old[:32]}")
+    return text.replace(old,new)
+
+
+def worker(raw):
+    s=raw.decode()
+    s=replace(s,'str(root/"text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors")',
+              '(str(Path("precision.safetensors").resolve()) if settings.get("full_text") else str(root/"text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors"))')
+    s=replace(s,'_fp16.safetensors"),\n                                          disable_dynamic=True)',
+              '_fp16.safetensors"),\n        model_options={"dtype":torch.bfloat16} if settings.get("bf16") else {},disable_dynamic=True)')
+    s=replace(s,'    sampling = time.monotonic()', '''    from exchange import monitor
+    info = monitor(model,settings.get("branch"))
+    sampling = time.monotonic()''')
+    s=replace(s,'    del model','''    if settings.get("branch") is not None:
+        assert info["transactions"]>0
+    del model''')
+    s=replace(s,'return dict(latent=', 'return dict(execution=info,latent=')
+    return s.encode()
+
+
+def observe(t):
+    t.add(HERE/"traffic.py")
+    # Import the local module only after the payload is written. Keep the existing guard before transfer.
+    t.probe=replace(t.probe,'def sample():','links={}\ndef sample():')
+    t.probe=replace(t.probe,'    return [values[k] for k in expected]',
+                    '    return [values[k]+[links[k](k) if k in links else None] for k in expected]')
+    t.probe=replace(t.probe,'    report["transfer"]=transfer()', '''    import traffic
+    links=traffic.reader(expected)
+    report["transfer"]=transfer()''')
+    t.probe=replace(t.probe,'pcie_gen_width=values[-1][i][4:]',
+                    'pcie_gen_width=values[-1][i][4:6],pcie_tx_rx=traffic.stats([s[i][6] for s in values])')
+    t.probe=replace(t.probe,'        report.update(fault=type(e).__name__,', '''        report["partial"]=dict(
+            peak_cgroup_bytes=int(Path("/sys/fs/cgroup/memory.peak").read_text()),
+            peak_mib=[max(s[i][0] for s in samples) for i in range(len(expected))],
+            peak_c=[max(s[i][2] for s in samples) for i in range(len(expected))],
+            samples=len(samples))
+        report.update(fault=type(e).__name__,''')
+    assert "for x in values.values()) < 80" in t.probe
+
+
+def baseline(root,rig,count):
+    doc=read(root/(rig+"-reproduction.json"))
+    folder=root/(rig+"-replay")
+    receipt=read(folder/"trial.json")
+    original=read(root.parent/"phase299"/(rig+"-first")/"trial.json")
+    if (doc["rig"]!=rig or len(doc["shots"])!=count or receipt.get("guard") is not False
+            or not all(receipt.get(k) for k in ("exact_devices","mining_restored","storage_released"))
+            or receipt["closed_intervals"]!=1 or receipt["rig"]!=rig or receipt["count"]!=count
+            or receipt["probe_sha256"]!=doc["probe"] or len(receipt["artifacts"])!=count
+            or set(receipt["artifacts"])!={s["name"] for s in doc["shots"]}
+            or any(receipt[k]!=original[k] for k in ("input_sha256","probe_sha256","pins","manifest","artifacts"))):
+        raise ValueError("Baseline verification missing")
+    for s in doc["shots"]:
+        name=s["name"]
+        sha=receipt["artifacts"][name]
+        if (s["frames"]!=121 or s["different_frames"] or s["files"]!=[sha,sha]
+                or s["yuv420"][0]!=s["yuv420"][1] or name not in ("stride.mp4","glass.mp4",
+                "linen.mp4","terrace.mp4","citrus.mp4")):
+            raise ValueError("Non-identical baseline")
+        with (folder/name).open("rb") as f:
+            if hashlib.file_digest(f,"sha256").hexdigest()!=sha:
+                raise ValueError("Replay contents changed")
+
+
+def prepare(t,a):
+    root=a.output.parent
+    for rig,count in PRO.items():
+        baseline(root,rig,count)
+    observe(t)
+    original=t.batches[0]
+    if a.mode=="longcat":
+        from scripts.phase297 import trials as base
+        from scripts.phase29audit.audit import NEGATIVE
+        assert a.count==PRO[a.rig]
+        t.limit=7600
+        t.add(base.HERE/"weights.py","upstream.py")
+        t.add(base.ROOT/"scripts/phase2912/weights.py")
+        t.add(HERE/"longcat.py","setup_case.py")
+        model=read(HERE/"expert.json")
+        vae=[*model[:2],{"vae.safetensors":model[2]["vae.safetensors"]}]
+        t.params=dict(boards=a.count,checkpoint=read(HERE/"longcat.json"),vae=vae,
+                      shots=[dict(output="stride.mp4",source=original[1]["source"],prompt=original[1]["prompt"],
+                        negative_prompt=NEGATIVE,seed=original[1]["seed"],target=[1280,720,77],fps=15,
+                        steps=50,shift=12,guidance=4.,sampler="flow Euler",scheduler="linear shifted")])
+        t.batches=[]
+        return
+    if a.mode=="expert":
+        from scripts.phase297 import trials as base
+        from scripts.phase29audit.audit import NEGATIVE
+        assert a.count==PRO[a.rig]
+        t.limit=9900
+        t.add(base.HERE/"weights.py","upstream.py")
+        t.add(base.ROOT/"scripts/phase2912/weights.py")
+        t.add(base.ROOT/"scripts/phase299/window.py")
+        t.add(HERE/"expert.py","setup_case.py")
+        t.params=dict(boards=a.count,checkpoint=read(HERE/"expert.json"),
+                      shot=dict(output="stride.mp4",source=original[1]["source"],prompt=original[1]["prompt"],
+                        negative_prompt=NEGATIVE,seed=original[1]["seed"],target=[1280,720,81],fps=16,
+                        steps=40,shift=5,guidance=3.5,boundary=.9,sampler="uni_pc",scheduler="simple"))
+        t.batches=[]
+        return
+    t.files["control.py"]=worker(t.files["wan.py"])
+    t.add(HERE/"exchange.py")
+    if a.mode in ("cross","solo"):
+        assert a.count==(1 if a.mode=="solo" else PRO[a.rig])
+        jobs=[dict(s,target=[1280,736,121],worker="control.py") for s in original]
+        ref=jobs[1]
+        if a.mode=="solo":
+            t.limit=650
+            t.batches=[[ref]]
+        else:
+            t.limit=1360
+            branch=[dict(ref,branch=i,output=f"branch{i}.mp4") for i in (0,1)]
+            branch.extend([dict(ref,bf16=True,output="castbf.mp4"),dict(ref,steps=32,output="longer.mp4")])
+            if a.count==5:
+                branch.append(dict(ref,seed=39911,output="alt.mp4"))
+            t.batches=[jobs,branch]
+        return
+    raise ValueError("Unknown study")

@@ -1,0 +1,90 @@
+{
+  "rig": "rig2",
+  "probe": "c567b622887bfb4f0050179f48c6e27f82d74e74230861c9b64b91658433fa7f",
+  "ready_s": [
+    854.915967464447,
+    851.1077642440796
+  ],
+  "shots": [
+    {
+      "name": "glass.mp4",
+      "files": [
+        "a2f99668e84689ccb92792689bde6a21cc98658dc029026c2527c35517baff1a",
+        "a2f99668e84689ccb92792689bde6a21cc98658dc029026c2527c35517baff1a"
+      ],
+      "frames": 121,
+      "yuv420": [
+        "24eab8b8cf41c814dd7a53d831d78b5622d50a816cc8f25d7016791243eb452f",
+        "24eab8b8cf41c814dd7a53d831d78b5622d50a816cc8f25d7016791243eb452f"
+      ],
+      "different_frames": 0,
+      "peak": 0,
+      "mae": 0.0,
+      "psnr": null,
+      "worker_s": [
+        691.5771425190615,
+        689.8071499710204
+      ]
+    },
+    {
+      "name": "linen.mp4",
+      "files": [
+        "f42a8e1eaa0d155e7bc9aa930ba9731610b86a92ad8ea6d5e9f15d80c25bce9b",
+        "f42a8e1eaa0d155e7bc9aa930ba9731610b86a92ad8ea6d5e9f15d80c25bce9b"
+      ],
+      "frames": 121,
+      "yuv420": [
+        "af6b57b396759ee085cce44bebcc528fa9517182746bf2096d2cdb46dbd4fc4d",
+        "af6b57b396759ee085cce44bebcc528fa9517182746bf2096d2cdb46dbd4fc4d"
+      ],
+      "different_frames": 0,
+      "peak": 0,
+      "mae": 0.0,
+      "psnr": null,
+      "worker_s": [
+        825.4821681670146,
+        801.8460997879738
+      ]
+    },
+    {
+      "name": "stride.mp4",
+      "files": [
+        "3d4a7c602cae2a280c6a5364e5915717dfdd27800cff072580336a6572bb40dc",
+        "3d4a7c602cae2a280c6a5364e5915717dfdd27800cff072580336a6572bb40dc"
+      ],
+      "frames": 121,
+      "yuv420": [
+        "548e28d3b8b344498d9547cf34c161413a8151b3a2d15fd49c7db233b6de490c",
+        "548e28d3b8b344498d9547cf34c161413a8151b3a2d15fd49c7db233b6de490c"
+      ],
+      "different_frames": 0,
+      "peak": 0,
+      "mae": 0.0,
+      "psnr": null,
+      "worker_s": [
+        823.972046752926,
+        830.0881506180158
+      ]
+    },
+    {
+      "name": "terrace.mp4",
+      "files": [
+        "8b1a96f6d502c57f5c9e00aba1e12902482c1b07f763613d32bc0d26dccf78d0",
+        "8b1a96f6d502c57f5c9e00aba1e12902482c1b07f763613d32bc0d26dccf78d0"
+      ],
+      "frames": 121,
+      "yuv420": [
+        "8d2acfc13630485909518059c2cd3ab368bdb22109a216ded930a16bc9aa8e12",
+        "8d2acfc13630485909518059c2cd3ab368bdb22109a216ded930a16bc9aa8e12"
+      ],
+      "different_frames": 0,
+      "peak": 0,
+      "mae": 0.0,
+      "psnr": null,
+      "worker_s": [
+        766.9033881590003,
+        785.5458601471037
+      ]
+    }
+  ]
+}

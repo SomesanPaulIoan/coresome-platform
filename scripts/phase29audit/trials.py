@@ -1,0 +1,95 @@
+"""Read-only input checks and attended internal trials. No customer deployment path."""
+import argparse
+import fcntl
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import signal
+import tempfile
+from types import SimpleNamespace
+from scripts.phase299 import trials as baseline
+from scripts.phase298.trials import Bridge
+from scripts.phase29 import qualify as q
+
+PREFIX = "video29audit-"
+PRO = {"rig2":4, "rig4":5}
+HERE = Path(__file__).resolve().parent
+
+
+def reserve(rows, rig, count, limit):
+    if rig not in PRO or count not in (1,PRO[rig]) or type(limit)!=int or limit <= 0:
+        raise ValueError("Check authorized shape or time")
+    seconds = boards = 0
+    for row in rows:
+        if not row["name"].startswith(PREFIX+rig+"-"):
+            continue
+        t = float(row["billable_seconds"])
+        if not row["stopped_at"] or not math.isfinite(t) or t < 0 or row["gpu_count"] not in (1,PRO[rig]):
+            raise ValueError("Reconcile open and unknown intervals")
+        seconds += math.ceil(t)
+        boards += math.ceil(t)*row["gpu_count"]
+    if seconds+limit+180 > 14400:
+        raise ValueError("Time ceiling including shutdown reserve")
+    return boards
+
+
+class Trial(baseline.Trial):
+    prefix = PREFIX
+    reserve = staticmethod(reserve)
+
+    def __init__(self,a):
+        old = SimpleNamespace(rig=a.rig, count=PRO[a.rig], data=a.data, mode="first")
+        super().__init__(old)
+        self.mode = a.mode
+        record = json.loads((a.data/"phase299"/(a.rig+"-first")/"trial.json").read_bytes())
+        assert record["closed_intervals"]==1 and record["mining_restored"] and record["storage_released"]
+        assert self.digest == record["probe_sha256"] and self.pins==record["pins"]
+        assert record["input_sha256"] == {k:hashlib.sha256(v).hexdigest() for k,v in self.files.items()}
+        for s,j in zip(self.batches[0],record["batches"][0]["shots"],strict=True):
+            assert all(j[k]==v for k,v in s.items()) and not j.get("error")
+        if a.mode=="replay":
+            assert a.count==PRO[a.rig]
+        else:
+            from scripts.phase29audit.cases import prepare
+            prepare(self,a)
+        self.digest=hashlib.sha256(self.probe.encode()).hexdigest()
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("rig",choices=PRO)
+    parser.add_argument("mode")
+    parser.add_argument("output",type=Path)
+    parser.add_argument("--single",action="store_true")
+    parser.add_argument("--attended-internal-trial",action="store_true",required=True)
+    a=parser.parse_args()
+    a.base4080=False
+    a.count=1 if a.single else PRO[a.rig]
+    a.data=a.output.parent.parent
+    if not __debug__ or not a.output.name.startswith(a.rig+"-") or a.output.parent.name!="phase29audit":
+        parser.error("Use enabled assertions and a new trial directory")
+    os.umask(0o077)
+    campaign=Trial(a)
+    campaign.script(["test"]*a.count)
+    def cancel(*_):
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM,cancel)
+    signal.signal(signal.SIGINT,cancel)
+    with (Path.home()/f".coresome-video29-{a.rig}.lock").open("a") as fence:
+        fcntl.flock(fence,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        bridge=Bridge()
+        try:
+            code,view=bridge.request("GET","/api/v1/overview")
+            assert code==200 and all(i["status"]=="TERMINATED" for i in view["instances"]
+                                     if i["name"].startswith(PREFIX+a.rig+"-"))
+            a.output.mkdir(mode=0o700)
+            with tempfile.TemporaryDirectory() as work:
+                q.run(a,bridge,Path(work),campaign)
+        finally:
+            bridge.close()
+
+
+if __name__=="__main__":
+    main()

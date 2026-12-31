@@ -1,0 +1,156 @@
+"""Private qualification controls. No fleet, external checkpoint or network access."""
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from importlib.util import find_spec
+import tempfile
+import unittest
+
+from scripts.phase29audit.trials import reserve
+from scripts.phase29audit.cases import observe,worker
+
+
+class AuditTests(unittest.TestCase):
+    def test_stop_if_open_or_over_budget(self):
+        def row(seconds=300,closed=True,count=4):
+            return dict(name="video29audit-rig2-foo",gpu_count=count,billable_seconds=seconds,stopped_at=closed)
+        self.assertEqual(reserve([row(1.03)],"rig2",4,90),8)
+        for bad in (row(300,False),row(1,count=5),row(-1),row(14131),row(float("nan"))):
+            with self.assertRaises(ValueError):
+                reserve([bad],"rig2",4,90)
+        with self.assertRaises(ValueError):
+            reserve([],"rig4",4,90)
+
+    def test_thermal_and_worker(self):
+        from types import SimpleNamespace
+        root=Path(__file__).resolve().parents[1]/"scripts"
+        t=SimpleNamespace(probe=(root/"phase297/probe.py").read_text().replace("< 82","< 80"),add=lambda _:None)
+        observe(t)
+        compile(t.probe,"probe.py","exec")
+        self.assertIn("for x in values.values()) < 80",t.probe)
+        self.assertIn("set(values) == set(expected)",t.probe)
+        compile(worker((root/"phase29/wan.py").read_bytes()),"control.py","exec")
+        with self.assertRaises(ValueError):
+            worker(b"changed runtime")
+
+    @unittest.skipUnless(find_spec("numpy"),"Array dependency required")
+    def test_exchange(self):
+        import numpy as np
+        from scripts.phase29audit.exchange import packet
+        x=np.ones((1,2,3,4),dtype=np.float32)
+        with tempfile.TemporaryDirectory() as td,ThreadPoolExecutor(2) as pool:
+            folder=Path(td)
+            for mismatch in (False,True):
+                futures=[pool.submit(packet,folder,0,i,bytes([i if mismatch else 0])*32,x*(i+1),2) for i in (0,1)]
+                for i,future in enumerate(futures):
+                    if mismatch:
+                        with self.assertRaisesRegex(ValueError,"Divergent"):
+                            future.result()
+                    else:
+                        np.testing.assert_array_equal(future.result(),x*(2-i))
+            with self.assertRaises(TimeoutError):
+                packet(folder,1,1,bytes(32),x,.02)
+
+    def test_missing_traffic(self):
+        from scripts.phase29audit.traffic import stats
+        self.assertIsNone(stats([None]))
+        self.assertEqual(stats([None,[20,10],[40,20]])["median_kB_s"],[30,15])
+
+    @unittest.skipUnless(all(find_spec(k) for k in ("torch","av","PIL","numpy")),"Media environment required")
+    def test_all_shards(self):
+        from scripts.phase29audit.expert import layout
+        for n in (4,5):
+            self.assertEqual(layout(n),[i for i in range(n) for _ in range(40//n)])
+        with self.assertRaises(ValueError):
+            layout(3)
+
+
+@unittest.skipUnless(find_spec("torch"),"Torch required")
+class DenseVideoTests(unittest.TestCase):
+    def test_schedule_axis_order_and_condition_memory(self):
+        import torch
+        from scripts.phase29audit.longcat import step_schedule,history,unpatch,placement,rotary,rotation,guidance
+        times=step_schedule(50)
+        self.assertEqual((len(times),times[0],times[-1]),(51,1.0,0.0))
+        self.assertTrue(all(u>v for u,v in zip(times,times[1:])))
+        seq=torch.arange(16*4*12).reshape(12,64)
+        result=unpatch(seq,(2,2,3))
+        self.assertEqual(result.shape,(1,16,2,4,6))
+        self.assertEqual(result[0,2,1,1,3],seq[7,50])
+        coords=rotary((2,2,3),"cpu")
+        vec=torch.randn(12,1,128)
+        rotated=rotation(vec,coords)
+        torch.testing.assert_close(rotated[0],vec[0])
+        torch.testing.assert_close(rotated.norm(dim=-1),vec.norm(dim=-1))
+        self.assertEqual(set(placement(4,0))|set(placement(4,1)),set(range(4)))
+        self.assertEqual(set(placement(5,0))&set(placement(5,1)),{4})
+        x=torch.arange(11.).view(1,1,11,1,1)
+        self.assertEqual(history(x[:,:,:1],x).flatten().tolist(),[0,7,8,9,10])
+        torch.testing.assert_close(guidance(x,x,4.),x)
+
+    def test_context_isolated_and_partition_invariant(self):
+        import torch
+        from unittest.mock import patch
+        from scripts.phase29audit import longcat as lc
+        g=torch.Generator().manual_seed(307)
+        def noise(*shape):
+            return torch.randn(*shape,generator=g)*.12
+        p={}
+        for k,r,c in (("adaLN_modulation.1",768,8),("attn.qkv",384,128),("attn.proj",128,128),
+                    ("cross_attn.kv_linear",256,128),("cross_attn.q_linear",128,128),("cross_attn.proj",128,128),
+                    ("ffn.w1",192,128),("ffn.w3",192,128),("ffn.w2",128,192)):
+            p[k+".weight"]=noise(r,c)
+            if not k.startswith("ffn."):
+                p[k+".bias"]=noise(r)
+        p["pre_crs_attn_norm.weight"]=torch.ones(128)
+        p["pre_crs_attn_norm.bias"]=torch.zeros(128)
+        for k in ("attn","cross_attn"):
+            for name in ("q","k"):
+                p[k+"."+name+"_norm.weight"]=torch.ones(128)
+        x,y,c=noise(12,128),noise(7,128),noise(3,8)
+        f=lc.rotary((3,2,2),"cpu")
+        ref=lc.block(x.clone(),y,c,f,4,4,p)
+        changed=x.clone()
+        changed[4:]=noise(8,128)
+        alt=lc.block(changed,-y,c,f,4,4,p)
+        torch.testing.assert_close(ref[:4],alt[:4])
+        self.assertFalse(torch.allclose(ref[4:],alt[4:]))
+        with patch.object(lc,"BATCH",3):
+            result=lc.block(x.clone(),y,c,f,4,4,p)
+        torch.testing.assert_close(ref,result,atol=1.e-5,rtol=1.e-4)
+
+
+@unittest.skipUnless(all(find_spec(k) for k in ("av","numpy","PIL","cv2")),"Media environment required")
+class QualityEvidenceTests(unittest.TestCase):
+    def test_correct_conditioning(self):
+        from scripts.phase2912.lanes import worker as chain
+        from scripts.phase29audit.audit import negative
+        from scripts.phase29audit.playback import validate
+        raw=(Path(__file__).resolve().parents[1]/"scripts/phase29/wan.py").read_bytes()
+        self.assertIn(negative("chain.py").encode(),chain(raw))
+        self.assertIn(negative(None).encode(),raw)
+        self.assertNotEqual(negative("chain.py"),negative(None))
+        with self.assertRaises(ValueError):
+            negative("unreviewed")
+        item=dict(prompt="same",seed=3,reference="a",conditioning="source",negative=negative(None))
+        validate([item,item],())
+        with self.assertRaises(ValueError):
+            validate([item,dict(item,negative=negative("chain.py"))],())
+
+    def test_native_clock(self):
+        from scripts.phase29audit.playback import timeline
+        for fps in (15,16,24):
+            rate,schedule=timeline([dict(fps=f,grid=[10,20,5*f+1]) for f in (24,fps)],5)
+            self.assertEqual(len(schedule),rate*5)
+            self.assertEqual([r[1] for r in schedule],[i for i in range(fps*5) for j in range(rate//fps)])
+            self.assertEqual(schedule[-1][0],119)
+        with self.assertRaises(ValueError):
+            timeline([dict(fps=24,grid=[10,20,119])]*2,5)
+
+    def test_no_gait_claim_across_missing_bodies(self):
+        from scripts.phase29audit.performance import describe,sequence
+        self.assertEqual(sequence([.1,None,None,None,None,None,-.1],24),[])
+        self.assertEqual(sequence([.1,0.,-.1],24),[2])
+        r=describe([dict(bodies=[],faces=4,identical=True,luma=0)],24)
+        self.assertEqual(r["ankle_correlations"],[None]*3)
+        for k in ("unexpected_counts","dark","exact_duplicates"):
+            self.assertEqual(r[k],[0])

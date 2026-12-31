@@ -1,0 +1,110 @@
+{
+  "rig": "rig4",
+  "probe": "c567b622887bfb4f0050179f48c6e27f82d74e74230861c9b64b91658433fa7f",
+  "ready_s": [
+    1078.3460466861725,
+    1088.8987245559692
+  ],
+  "shots": [
+    {
+      "name": "citrus.mp4",
+      "files": [
+        "0a6768e9d73e37dd2866eeb85542dd6366d51d5c9552e2eb2d7849143ac0815a",
+        "0a6768e9d73e37dd2866eeb85542dd6366d51d5c9552e2eb2d7849143ac0815a"
+      ],
+      "frames": 121,
+      "yuv420": [
+        "402a1711046657e22d1c0e95c6e668b0bdfc72e987c5cd43e8c2b8ec3d2a7caa",
+        "402a1711046657e22d1c0e95c6e668b0bdfc72e987c5cd43e8c2b8ec3d2a7caa"
+      ],
+      "different_frames": 0,
+      "peak": 0,
+      "mae": 0.0,
+      "psnr": null,
+      "worker_s": [
+        926.0568810680415,
+        970.1387438080274
+      ]
+    },
+    {
+      "name": "glass.mp4",
+      "files": [
+        "e664b42a6cb665115ae88ced2de1e3d40d7f31a6394d4b0abab7d45b38d055c8",
+        "e664b42a6cb665115ae88ced2de1e3d40d7f31a6394d4b0abab7d45b38d055c8"
+      ],
+      "frames": 121,
+      "yuv420": [
+        "41d87502e0e46b1d20b5bfd82c20164669378ba93008b8a61340bf7730aa7fdc",
+        "41d87502e0e46b1d20b5bfd82c20164669378ba93008b8a61340bf7730aa7fdc"
+      ],
+      "different_frames": 0,
+      "peak": 0,
+      "mae": 0.0,
+      "psnr": null,
+      "worker_s": [
+        964.1263189839665,
+        962.5759438781533
+      ]
+    },
+    {
+      "name": "linen.mp4",
+      "files": [
+        "74aacc402b4c306d5baa7e31346e3edbe7e5408e76ded03ad5ea97882b2621f0",
+        "74aacc402b4c306d5baa7e31346e3edbe7e5408e76ded03ad5ea97882b2621f0"
+      ],
+      "frames": 121,
+      "yuv420": [
+        "eb1bdd802652820bdca19255fe17f3689b40497367d7f992ea32961f00a9fc34",
+        "eb1bdd802652820bdca19255fe17f3689b40497367d7f992ea32961f00a9fc34"
+      ],
+      "different_frames": 0,
+      "peak": 0,
+      "mae": 0.0,
+      "psnr": null,
+      "worker_s": [
+        974.8715139259584,
+        923.3070849408396
+      ]
+    },
+    {
+      "name": "stride.mp4",
+      "files": [
+        "4ad3c0eb168402df6a40d8d83797a748087cf8248c1bd46a7af613ead57beb14",
+        "4ad3c0eb168402df6a40d8d83797a748087cf8248c1bd46a7af613ead57beb14"
+      ],
+      "frames": 121,
+      "yuv420": [
+        "f3803d6c84339890f8afabba9a2d05943e0e4274f0c00b14d375cbc336b0adbc",
+        "f3803d6c84339890f8afabba9a2d05943e0e4274f0c00b14d375cbc336b0adbc"
+      ],
+      "different_frames": 0,
+      "peak": 0,
+      "mae": 0.0,
+      "psnr": null,
+      "worker_s": [
+        955.359934365144,
+        959.8658928840887
+      ]
+    },
+    {
+      "name": "terrace.mp4",
+      "files": [
+        "6a9ab907f401517a7162306475cb27e221d3615ae3bf3b4b3e48dbfef8b37fb7",
+        "6a9ab907f401517a7162306475cb27e221d3615ae3bf3b4b3e48dbfef8b37fb7"
+      ],
+      "frames": 121,
+      "yuv420": [
+        "8b03917c9df5d97e2a617929dfcee33c3ee2e4354b40459e5fba5837fc468c9b",
+        "8b03917c9df5d97e2a617929dfcee33c3ee2e4354b40459e5fba5837fc468c9b"
+      ],
+      "different_frames": 0,
+      "peak": 0,
+      "mae": 0.0,
+      "psnr": null,
+      "worker_s": [
+        1052.5510695758276,
+        1053.4251541739795
+      ]
+    }
+  ]
+}
