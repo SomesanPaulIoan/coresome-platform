@@ -59,13 +59,31 @@ def select(jobs, run, remaining, cap):
 
 def prepare(params, batches, report, artifact, check):
     import __main__ as probe
-    import planning
+    from creator_storyboard_cpu import propose
+    from creator_reference import choose
     import score
 
-    proposed = []
-    planning.prepare(params, proposed, report, artifact, check)
-    assert not batches and all(len(group) == 1 for group in proposed)
     brief = params["brief"]
+    visual = brief.partition(" Music:")[0]
+    cache = params["vision"]
+    assert not batches and cache["brief"] == visual
+    plan = propose(visual, 3, False) or propose(visual, 3, True)
+    check()
+    # A model version or text change invalidates all precomputed image logits.
+    if plan != cache["plan"]:
+        raise ValueError("Vision cache does not match the live plan")
+    pair = cache["pairing"]
+    indices = choose(pair["logits"], pair["similarities"])
+    assert list(indices) == pair["selected"]
+    report.update(brief=brief, plan=plan, pairing=pair, cached_vision=True)
+    jobs = []
+    for i, scene in enumerate(plan):
+        for suffix in ("a", "b"):
+            prompt = (scene["visual_prompt"]+". "+scene["camera"]+
+                      ". One fluid continuous shot. Keep the same subject and materials. "
+                      "Subtle natural motion, soft reflections. No titles.")
+            jobs.append(dict(source=f"input-{indices[i]}.png", output=f"take-{i+1}{suffix}.mp4",
+                             prompt=prompt, target=[832, 480, 121]))
     if "music" in brief.lower():
         params["cues"] = [("film", "Elegant instrumental advertising score, golden light, soft mallet keys, "
                           "warm bass, airy synth chords and brushed percussion. "+brief[:270], 298751, 32, 96)]
@@ -82,6 +100,6 @@ def prepare(params, batches, report, artifact, check):
             return dict(file=job["output"], error=shot["error"])
         return dict(file=job["output"], **inspect(job["output"]))
 
-    report["assembly"] = select([group[0] for group in proposed], render,
+    report["assembly"] = select(jobs, render,
                                 lambda: probe.deadline-time.monotonic(), params["retry_cap"])
     return dict(shots=6, retries=report["assembly"]["retries"])

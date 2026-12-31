@@ -22,6 +22,8 @@ PREFIX = "video298-"
 # Round the verified opening balance down. Integer microdollars per hour per board.
 CAP = 431800
 RATES = {"rig2": 350000, "rig4": 270000, "rig1": 200000}
+ORIGINAL = "464f609de931a4221808c5bf8a684875dc9e0151dd2f45dbb3b75ca321fc7e76"
+BRACKET = "4158d87f308151e973a1236ac44c939b9b6853cf6ce7d8fb870730f3b2c75789"
 WALK = ("One full-body wide tracking shot of exactly three fictional adult women in their early thirties "
         "walking together towards the camera barefoot at the edge of a tropical lagoon. Luxury resort fashion "
         "campaign. Left, a woman with dark curly hair in an ivory one-piece swimsuit. Center, a woman with "
@@ -76,6 +78,97 @@ class Trial(old.Trial):
                      "turquoise waves on the right, clear afternoon sidelight. Authentic skin texture, crisp eyes, "
                      "fabric texture, magazine photography, eye-level 50mm lens, space above and below.")
             self.params["references"] = [(f"trio-{i}", front, 29830+i) for i in range(4)]
+        elif args.mode == "coverage":
+            assert (args.rig, args.count) == ("rig1", 1)
+            from coresome import creator_music as music
+            self.limit = 1540
+            self.pins[music.MODEL] = music.REVISION
+            self.add(Path(__file__).with_name("score.py"), "setup_case.py")
+            self.add(ROOT/"coresome/creator_music.py")
+            self.params["cues"] = [
+                ("neroli", "Contemporary luxury fragrance film, glass mallet notes over a taut analog bass "
+                 "ostinato, finger snaps, brushed metal percussion, a rising string chord and a soft resonant "
+                 "finish. Precise intimate studio production, restrained and sensuous.", 29896, 18, 96),
+                ("azul", "Airy balearic instrumental, a refined beach villa campaign. Elegant nylon string "
+                 "guitar, transparent electric piano chords, slow bass, brushed shaker and soft deep house "
+                 "kick. Warm sunset, hopeful, unhurried. Resolve into a soft sustained final chord.", 29895, 34, 96)]
+            refs = args.data/"phase298/rig1-campaign"
+            prior = json.loads((refs/"trial.json").read_bytes())
+            assert prior["mining_restored"] and prior["storage_released"]
+            for name in ("turn.mp4", "coast.mp4"):
+                self.add(refs/name)
+                assert hashlib.sha256(self.files[name]).hexdigest() == prior["artifacts"][name]
+            for name in ("drone.png", "night.png", "Perfume-native.png"):
+                self.ref(args, name)
+                paired = json.loads((args.data/"phase298/rig2-repeat/trial.json").read_bytes())
+                assert hashlib.sha256(self.files[name]).hexdigest() == paired["input_sha256"][name]
+            # Change the subject instruction first. Keep seed and history fixed.
+            def job(name, source, prompt, seed, steps=20, target=(1024, 576, 129), shift=5):
+                self.batches.append([dict(output=name+".mp4", source=source, prompt=prompt, seed=seed, steps=steps,
+                                          target=list(target), overlap=9 if source.endswith(".mp4") else 0, shift=shift)])
+            job("pan", "turn.mp4", "The camera pans smoothly right towards the open turquoise ocean, "
+                "leaving the three adult women behind on the left. They keep walking together naturally "
+                "and pass out of view on the left. By the end we see only gently breaking waves on white sand. "
+                "One continuous beach shot with a level horizon in warm afternoon light.", 29843)
+            job("pass", "turn.mp4", "A locked camera. Three adult fashion models walk past the lens at a normal "
+                "pace. The woman in white passes on the left, the women in coral and teal pass on the right. "
+                "The space between them opens up to an empty beach with palms. A single unbroken shot.", 29855, 24)
+            job("arc", "coast.mp4", "The camera moves in a smooth leftward arc into a side view of the three "
+                "adult women in ivory, coral and teal. Their strides shorten, they slow to a walk, gazing at "
+                "the water. The shoreline turns behind them as the camera moves. One continuous take.", 29842)
+            job("day", "drone.png", "An architectural photographer films this exact modern seaside villa. "
+                "A tiny, slow push forward. The vertical wooden slats stay perfectly straight. A light breeze "
+                "in the palm trees, subtle reflections on the glass. Continuous shot in warm sunshine.", 29701, 22,
+                (1024, 576, 121))
+            job("blue", "night.png", "Steady tripod view of this exact modern white villa at dusk. Palm leaves "
+                "sway slightly in the breeze. The lit windows reflect gently in the pool. Still architecture, "
+                "one continuous shot, restrained movement.", 29704, 22, (1024, 576, 121))
+            job("amber", "Perfume-native.png", "Subtle ten-degree clockwise camera arc past the front face of "
+                "a fixed square perfume bottle with a closed cylindrical copper cap. The warm amber liquid "
+                "stays still. Soft reflections move over the glass. One continuous slow product shot.", 29702, 22,
+                (576, 1024, 121))
+        elif args.mode == "study":
+            # Keep the entire conditioning tail, noise seed, words and latent grid identical.
+            assert (args.rig, args.count) == ("rig1", 1)
+            self.limit = 660
+            assert hashlib.sha256(self.files["wan.py"]).hexdigest() == BRACKET
+            previous = args.data/"phase298/rig1-coverage"
+            baseline = json.loads((previous/"trial.json").read_bytes())
+            assert baseline["mining_restored"] and baseline["storage_released"] and not baseline["guard"]
+            assert baseline["input_sha256"]["wan.py"] == ORIGINAL
+            first = baseline["batches"][0]["shots"][0]
+            assert (first["output"],first["sampler"],first["scheduler"],first["guidance"]) == ("pan.mp4","uni_pc","simple",5.)
+            assert first["seed"]==29843 and first["steps"]==20 and first["shift"]==5
+            assert first["target"] == [1024,576,129] and first["context_frames"] == 9 and first["source"] == "turn.mp4"
+            assert hashlib.sha256((previous/"pan.mp4").read_bytes()).hexdigest() == baseline["artifacts"]["pan.mp4"]
+            self.add(args.data/"phase298/rig1-campaign/turn.mp4")
+            assert hashlib.sha256(self.files["turn.mp4"]).hexdigest() == baseline["input_sha256"]["turn.mp4"]
+            for name in ("uni_pc","dpmpp_2m","euler"):
+                self.batches.append([dict(output=name+".mp4", source="turn.mp4", seed=29843, steps=20, shift=5,
+                    overlap=9, target=[1024,576,129], prompt=first["prompt"], sampling=[name,"simple",3.5])])
+        elif args.mode == "automatic":
+            from coresome import creator_music as music
+            from scripts.phase297.cases import prepare
+            assert (args.rig, args.count) == ("rig1", 1)
+            prepare(self, argparse.Namespace(**(vars(args) | {"mode": "director"})))
+            self.limit = 1320
+            # Reuse only a matching, prior completed vision result. Remove the
+            # downloader entirely from this job, including the fallback path.
+            prior = json.loads((args.data/"phase297/rig1-planned/trial.json").read_bytes())
+            assert prior["brief"] == self.params["brief"] and prior["pins"] == self.pins
+            for key, raw in self.files.items():
+                if key.startswith("input-") or key in ("creator_storyboard_cpu.py", "creator_reference.py", "setup_case.py"):
+                    assert prior["input_sha256"][key] == hashlib.sha256(raw).hexdigest()
+            assert prior["phase"] == "render" and len(prior["artifacts"]) == 6
+            del self.files["weights.py"], self.files["setup_case.py"]
+            self.params["vision"] = dict(brief=prior["brief"], plan=prior["plan"], pairing=prior["pairing"])
+            self.params["brief"] += " Music: elegant instrumental music with a gentle island rhythm."
+            self.params["retry_cap"] = 2
+            self.pins[music.MODEL] = music.REVISION
+            for module in ("creator_music", "creator_media"):
+                self.add(ROOT/"coresome"/(module+".py"))
+            self.add(Path(__file__).with_name("score.py"))
+            self.add(Path(__file__).with_name("direct.py"), "setup_case.py")
         elif args.mode == "campaign":
             from coresome import creator_music as music
             assert (args.rig, args.count) == ("rig1", 1)
@@ -115,7 +208,8 @@ class Trial(old.Trial):
             jobs = []
             prior = json.loads((args.data/"phase297/rig2-matched/trial.json").read_bytes())
             latest = json.loads((args.data/"phase297/rig2-stage10/trial.json").read_bytes())
-            assert hashlib.sha256(self.files["wan.py"]).hexdigest() == latest["input_sha256"]["wan.py"]
+            assert latest["input_sha256"]["wan.py"] == ORIGINAL
+            assert hashlib.sha256(self.files["wan.py"]).hexdigest() in (ORIGINAL,BRACKET)
             for i in (0, 3, 1):
                 name, ref, prompt = old.shots()[i]
                 self.ref(args, ref)
@@ -180,7 +274,7 @@ class Bridge:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rig", choices=RATES)
-    parser.add_argument("mode", choices=["paired", "stills", "campaign"])
+    parser.add_argument("mode", choices=["paired", "stills", "campaign", "automatic", "coverage", "study"])
     parser.add_argument("output", type=Path)
     parser.add_argument("--data", type=Path, default=Path("/mnt/data"))
     parser.add_argument("--attended-internal-trial", required=True, action="store_true")

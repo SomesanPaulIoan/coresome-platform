@@ -26,6 +26,11 @@ from comfy_extras.nodes_wan import Wan22ImageToVideoLatent
 @torch.inference_mode()
 def render():
     assert torch.cuda.device_count() == 1
+    sampler, scheduler, guidance = settings.get("sampling", ("uni_pc", "simple", 5.))
+    if (sampler, scheduler, guidance) not in (
+            ("uni_pc", "simple", 5.), ("uni_pc", "simple", 3.5),
+            ("dpmpp_2m", "simple", 3.5), ("euler", "simple", 3.5)):
+        raise ValueError("Unsupported qualification recipe")
     torch.set_num_threads(2)
     root = Path("/opt/coresome/models/wan2.2-ti2v-5b")
     assert os.statvfs(root).f_flag & os.ST_RDONLY
@@ -78,8 +83,8 @@ def render():
         # layers with the runtime's existing offload implementation.
         comfy.model_management.vram_state = comfy.model_management.VRAMState.NO_VRAM
     sampling = time.monotonic()
-    generated = nodes.KSampler().sample(model, settings["seed"], settings["steps"], 5.,
-                                        "uni_pc", "simple", positive, negative, latent, denoise=settings.get("denoise",1.))[0]
+    generated = nodes.KSampler().sample(model, settings["seed"], settings["steps"], guidance,
+                                        sampler, scheduler, positive, negative, latent, denoise=settings.get("denoise",1.))[0]
     torch.cuda.synchronize()
     sampled = time.monotonic()
     del model
@@ -134,7 +139,7 @@ def render():
         assert count == length
         frame.to_image().save(settings["output"]+".png")
     return dict(latent=list(samples.shape), decoded_shape=[count, height, width, 3], shift_used=settings.get("shift",8.),
-                sampler="uni_pc",scheduler="simple",guidance=5.,native_fps=24,enhancement=refinement,context_frames=overlap,
+                sampler=sampler,scheduler=scheduler,guidance=guidance,native_fps=24,enhancement=refinement,context_frames=overlap,
                 prep_s=sampling-started, sample_s=sampled-sampling, seconds=time.monotonic()-started,
                 torch_peak_bytes=torch.cuda.max_memory_reserved(), decoded=count, fps=24,
                 mean_luma_change=float(np.mean(change)), frozen_pairs=sum(x<.05 for x in change),
