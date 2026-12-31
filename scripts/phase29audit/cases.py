@@ -214,6 +214,8 @@ def optics_worker(raw):
 '''+s[end:]
     s=replace(s,'("uni_pc", "simple", 5.), ("uni_pc", "simple", 3.5),',
                  '("uni_pc", "simple", 6.), ("uni_pc", "simple", 3.5),')
+    from scripts.phase29audit.audit import NEGATIVE
+    s=replace(s,json.dumps(NEGATIVE),'settings["negative_prompt"]')
     s=replace(s,'return dict(execution=info,','''assert motion["calls"]==info["forwards"] and motion["calls"]>0
     return dict(pose_control=motion,execution=info,''')
     compile(s,"optical.py","exec")
@@ -221,6 +223,7 @@ def optics_worker(raw):
 
 
 def optics(t,a,original):
+    from scripts.phase29audit.audit import negative
     assert a.count==PRO[a.rig]
     verified_files(t,optics=True)
     t.add(HERE/"camera.py")
@@ -229,10 +232,18 @@ def optics(t,a,original):
         row=original[index]
         return dict(row,output=row["output"].replace(".mp4","-"+mode+".mp4"),
                     steps=50,sampling=["uni_pc","simple",6.],target=[1280,736,121],
-                    full_text=True,camera=mode,worker="optical.py")
+                    full_text=True,camera=mode,worker="optical.py",negative_prompt=negative(row.get("worker")))
     jobs=[path(0,"static"),path(0,"approach"),path(2,"static"),path(2,"orbit")]
     if a.count==5:
-        jobs.append(path(0,"dolly"))
+        # Reserve the additional translation for a moving subject. This is a pipeline comparison.
+        prior=read(a.output.parent/(a.rig+"-memory")/"trial.json")
+        assert prior["closed_intervals"]==1 and prior["storage_released"] and prior["mining_restored"]
+        car,=[s for b in prior["batches"] for s in b["shots"] if s["output"]=="drive0.mp4"]
+        assert car["source"]=="car0.png" and car["sha256"]==prior["artifacts"][car["output"]]
+        t.add(a.data/"phase2912/rig2-stills/car0.png")
+        assert hashlib.sha256(t.files["car0.png"]).hexdigest()==prior["input_sha256"]["car0.png"]
+        jobs.append(dict(path(0,"dolly"),output="drive-dolly.mp4",source="car0.png",seed=car["seed"],
+                         prompt=car["prompt"],negative_prompt=negative(car["worker"])))
     t.batches=[jobs]
     t.limit=2150
 
