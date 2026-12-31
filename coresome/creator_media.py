@@ -314,6 +314,8 @@ class ShotReview:
         self.previous = None
         self.frames = self.flat = self.still = self.longest = 0
         self.change = self.peak = 0.0
+        self.detail = self.delta = None
+        self.unstable = self.run = self.first = 0
 
     def observe(self, frame):
         import numpy as np
@@ -327,6 +329,23 @@ class ShotReview:
             self.still = self.still + 1 if delta < .05 else 0
             self.longest = max(self.longest, self.still)
         self.previous = gray
+        # The coarse luma test missed collapsing architectural textures. A
+        # second, bounded scale measures persistent local contrast reversals.
+        # Motion over fine detail may also trigger this advisory.
+        w, h = (320, 180) if frame.width >= frame.height else (180, 320)
+        y = frame.reformat(width=w, height=h, format="gray").to_ndarray().astype(np.float32)
+        if self.detail is not None and self.detail.shape == y.shape:
+            delta = y - self.detail
+            if self.delta is not None:
+                rms2 = float(np.maximum(0, -delta * self.delta).mean())
+                mean = float(np.abs(delta).mean())
+                self.run = self.run + 1 if rms2 > max(100, (.85 * mean)**2) else 0
+                if self.run > self.unstable:
+                    self.unstable, self.first = self.run, self.frames - self.run
+            self.delta = delta
+        else:
+            self.delta = None
+        self.detail = y
 
     def warnings(self, fps):
         if self.frames < 2:
@@ -338,6 +357,8 @@ class ShotReview:
             messages.append("Check for very little movement or a frozen frame.")
         if self.peak >= 30:
             messages.append("Check for an abrupt change within the shot.")
+        if self.unstable >= max(4, fps / 3):
+            messages.append(f"Check for flicker or unstable detail near {float(self.first/fps):.2f} s.")
         return messages
 
 
