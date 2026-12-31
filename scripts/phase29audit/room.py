@@ -34,7 +34,7 @@ class Room:
         if key is None:
             key=path.relative_to(self.base) if path.is_relative_to(self.base) else path.relative_to(REPO)
         key=Path(key)
-        if key.is_absolute() or ".." in key.parts or key.suffix not in (".mp4",".md",".csv",".json",".py",".png",".jsonl",".txt",".html",""):
+        if key.is_absolute() or ".." in key.parts or key.suffix not in (".mp4",".md",".csv",".json",".py",".png",".jsonl",".npz",".txt",".html",""):
             raise ValueError("Invalid archive entry")
         name=key.as_posix()
         if name in self.hashes:
@@ -119,6 +119,23 @@ class Room:
             if len(files)==2:
                 self.blind("Blind · continuity","Beach walk · 30 s",files,
                            "Inspect all five boundaries and the last five seconds. Each side uses one worker.")
+            scene=self.root/f"{rig}-horizon"/"scene.mp4"
+            if scene.exists():
+                audit=scene.with_suffix(".json")
+                info=read(audit)
+                self.single("Continuity","Beach walk · 30 s",label+" · whole rig",info["note"],
+                            scene,info["sha256"],record=audit)
+                if files:
+                    record=read(scene.parent/"trial.json")
+                    assert info["sha256"]==record["artifacts"]["scene.mp4"]
+                    reference=read(Path(self.folder/files[0]["record"]))
+                    assert reference["origin"]==record["input_sha256"]["cast0.png"]
+                    assert [(s["seed"],s["prompt"]) for s in reference["records"]]==[
+                        (s["seed"],s["prompt"]) for s in record["requests"]]
+                    self.blind("Blind · continuity","Beach walk · 30 s",
+                        [files[0],dict(name="LongCat · "+label,file=self.add(scene,info["sha256"]),
+                                       record=self.add(audit),note=info["note"])],
+                        "Same source, prompts and seeds. The 15 fps version changes windows at 5.07, 10.13, 15.20, 20.27 and 25.33 seconds.")
         if self.small:
             return
         folder=self.root/"Masters"
@@ -172,6 +189,8 @@ class Room:
                 self.add(path.with_name("telemetry.jsonl"))
             jobs=d.get("requests") or ([d["request"]] if "request" in d else [j for b in d.get("batches",[]) for j in b["shots"]])
             for key,sha in d.get("artifacts",{}).items():
+                if d["mode"]=="horizon" and key=="scene.mp4":
+                    continue
                 if Path(key).name!=key:
                     raise ValueError("Invalid artifact name")
                 f=path.parent/key

@@ -84,22 +84,24 @@ def measure(clip,folder):
     evidence=folder.parent/"Motion"/(clip.parent.name+"-"+clip.stem+".json")
     pose=read(evidence)
     joins=read(clip.with_suffix(".json"))
-    if (pose["body"]!=POSE or pose["face"]!=MODEL or pose["fps"]!=24 or pose["frames"]!=720
+    fps=15 if clip.name=="scene.mp4" else 24
+    if (pose["body"]!=POSE or pose["face"]!=MODEL or pose["fps"]!=fps or pose["frames"]!=30*fps
             or pose["sha256"]!=joins["sha256"] or digest(clip)!=pose["sha256"]):
         raise ValueError("Evidence mismatch")
     rows=pose["observations"]
     cv2.setNumThreads(1)
     with av.open(str(clip)) as movie:
         for i,(row,pic) in enumerate(zip(rows,movie.decode(video=0),strict=True)):
-            assert row["frame"]==i and pic.pts*pic.time_base*24==i
-            hsv=cv2.cvtColor(pic.reformat(width=640,height=368,format="bgr24").to_ndarray(),cv2.COLOR_BGR2HSV)
+            assert row["frame"]==i and pic.pts*pic.time_base*fps==i
+            hsv=cv2.cvtColor(pic.reformat(width=640,height=int(pic.height*640/pic.width),format="bgr24").to_ndarray(),cv2.COLOR_BGR2HSV)
             row["color"]=[wardrobe(hsv,b) for b in row["bodies"]]
-    result=examine(rows,24)
+    result=examine(rows,fps)
     result.update(source=pose["source"],sha256=pose["sha256"],pose_digest=digest(evidence),
         garment_runs=spans([r["color"] for r in rows]),joins=joins["inspect"],
         note="Inclusive frame intervals. Torso color in left-to-right order, unknown on low confidence. Counts and exits need visual inspection. No positive identity or quality decision.")
     folder.mkdir(exist_ok=True)
-    (folder/(clip.stem+".json")).write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
+    key=clip.parent.name if fps==15 else clip.stem
+    (folder/(key+".json")).write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
     print(clip.stem,"counts",Counter(len(r["bodies"]) for r in rows),"last five visible",result["final_visible"],
           "clear at end",result["empty_tail_frames"],"flags",len(result["count_events"]))
 

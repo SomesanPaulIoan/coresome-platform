@@ -8,6 +8,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 import gc
+import hashlib
 import math
 import os
 from pathlib import Path
@@ -275,6 +276,25 @@ def history(anchor,tail,keep=4):
     return torch.cat([anchor,tail[:,:,-keep:]],dim=2)
 
 
+def latent_hash(latent):
+    return hashlib.sha256(latent.detach().float().cpu().contiguous().numpy().tobytes()).hexdigest()
+
+
+def volume(anchor,pieces):
+    """Append newly diffused cells only. Every prefix must equal the pinned anchor and inherited cells."""
+    if len(pieces)!=6 or anchor.size(2)!=1:
+        raise ValueError("Incomplete scene")
+    expected=anchor
+    unique=[anchor]
+    for (x,count),new in zip(pieces,(19,19,19,19,19,18),strict=True):
+        if (count!=expected.size(2) or x.size(2)!=count+new or not torch.equal(x[:,:,:count],expected)
+                or not x.isfinite().all()):
+            raise ValueError("Mismatched conditional prefix or interval")
+        unique.append(x[:,:,count:])
+        expected=history(anchor,x,keep=3)
+    return torch.cat(unique,dim=2)
+
+
 @torch.inference_mode()
 def prepare(params,batches,report,artifact,check):
     from weights import receive
@@ -329,14 +349,29 @@ def prepare(params,batches,report,artifact,check):
     report["segments"]=[]
     pieces=[]
     context=anchor
+    scene=params.get("scene",False)
+    if scene:
+        assert len(params["shots"])==6 and len({j["negative_prompt"] for j in params["shots"]})==1
+        assert all(j["target"][:2]==[1280,720] and j["fps"]==15 and j["steps"]==50 for j in params["shots"])
+        report["anchor_sha256"]=latent_hash(anchor)
     for i,job in enumerate(params["shots"]):
         report["phase"]="denoise "+str(i)
         entry=dict(context=context.shape[2],step_s=[],seed=job["seed"])
         report["segments"].append(entry)
+        if scene:
+            entry["context_sha256"]=latent_hash(context)
+            for tower in pair:
+                tower.rope.clear()
+            torch.cuda.empty_cache()
         latent=sample(pair,[embeddings[i],embeddings[-1]],context,job,check,entry["step_s"])
         assert torch.equal(latent[:,:,:context.size(2)],context)
         pieces.append((latent,context.shape[2]))
-        context=history(anchor,latent)
+        context=history(anchor,latent,keep=3 if scene else 4)
+        if scene:
+            assert job["output"]==f"latent{i}.npz"
+            entry.update(next_sha256=latent_hash(context),latent_sha256=latent_hash(latent))
+            np.savez(job["output"],samples=latent.cpu().numpy())
+            artifact(job["output"])
     for t,measure in zip(pair,report["execution"],strict=True):
         measure.update(host_bytes=t.transferred)
         assert all(t.calls[j]==t.order.count(j)*sum(q["steps"] for q in params["shots"]) for j in set(t.order))
@@ -344,19 +379,33 @@ def prepare(params,batches,report,artifact,check):
     gc.collect()
     torch.cuda.empty_cache()
     report["phase"]="decode"
-    for job,(latent,count) in zip(params["shots"],pieces,strict=True):
+    jobs=params["shots"]
+    if scene:
+        combined=volume(anchor,pieces)
+        assert combined.shape==(1,16,114,90,160)
+        report["volume_sha256"]=latent_hash(combined)
+        report["delivery"]=dict(output="scene.mp4",target=[w,h,450],fps=15,decoded=453,
+            skip_start=1,skip_end=2,offsets=[0,76,152,228,304,380])
+        jobs=[dict(output="scene.mp4",target=[w,h,453])]
+        pieces=[(combined,1)]
+    for job,(latent,count) in zip(jobs,pieces,strict=True):
         # The permanent reference and previous motion serve only as conditioning.
         # Independently decodable raw windows include the context for seam inspection.
         check()
         length=job["target"][2]
         frames=vae.decode_tiled(fmt.process_out(latent),tile_x=52,tile_y=44,overlap=8,tile_t=12,overlap_t=3)
         frames=frames.cpu().view(length,h,w,3)
+        if scene:
+            frames=frames[1:451]
+            length=450
         path=job["output"]
         with av.open(path,"w",options={"movflags":"+faststart"}) as result:
             stream=result.add_stream("libx264",rate=15)
             stream.width,stream.height,stream.pix_fmt=w,h,"yuv420p"
             stream.options={"crf":"12","preset":"fast","threads":"4"}
             for frame_no,rgb in enumerate(frames):
+                if frame_no%12==0:
+                    check()
                 assert rgb.isfinite().all()
                 f=av.VideoFrame.from_ndarray((rgb*255).round().clamp(0,255).byte().numpy(),format="rgb24")
                 f.pts=frame_no

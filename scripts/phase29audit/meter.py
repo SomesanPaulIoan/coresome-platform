@@ -27,7 +27,8 @@ def execution(d):
                 unaffected=d["unaffected_miners"],accepted=None,accepted_seconds=None,usd_per_accepted_second=None,
                 challenge_cost_includes_all_ready_time=True)
     for k in ("downloads","transfer","checkpoint","vae","input_sha256","partial","request","requests","phase",
-              "stages","execution","segments","cause","trace","frames","sample_s","fault","inputs"):
+              "stages","execution","segments","cause","trace","frames","sample_s","fault","inputs",
+              "anchor_sha256","volume_sha256","delivery"):
         if k in d:
             result[k]=d[k]
     result["observations"]=[{"seconds":s["wall_s"],"samples":s["samples"],"boards":s["boards"]} for s in active]
@@ -53,7 +54,7 @@ def execution(d):
         result.update(devices_per_sample=count,layout="contiguous sequential transformer shards with host transfers",
                       block_calls=calls,evaluations=evaluations,
                       trajectory_count=1,delivered=1,sample_s=d["sample_s"])
-    elif d["mode"]=="longcat":
+    elif d["mode"] in ("longcat","horizon"):
         assert d["phase"]=="returned" and d["artifacts"] and len(d["execution"])==2
         steps=sum(s["steps"] for s in d["requests"])
         calls=[0]*count
@@ -64,6 +65,10 @@ def execution(d):
         result.update(devices_per_sample=count,layout="concurrent guidance branches on layer shards",
                       block_calls=calls,evaluations=steps*2,trajectory_count=len(d["requests"]),
                       delivered=len(d["artifacts"]),sample_s=sum(sum(s["step_s"]) for s in d["segments"]))
+        if d["mode"]=="horizon":
+            assert len(d["segments"])==6 and set(d["artifacts"])=={"scene.mp4",*(f"latent{i}.npz" for i in range(6))}
+            assert d["delivery"]["target"]==[1280,720,450]
+            result.update(trajectory_count=1,delivered=1,sampled_windows=6)
     else:
         takes=[x for b in d.get("batches",[]) for x in b["shots"]]
         split=[s for s in takes if "branch" in s]
@@ -72,6 +77,12 @@ def execution(d):
         complete=[s for s in logical if not s.get("error") and not ("branch" in s and any(v.get("error") for v in split))]
         result.update(devices_per_sample=1,layout="independent workers",trajectory_count=len(logical),delivered=len(complete),
                       failed_or_skipped=faults,sample_seconds=[x.get("sample_s") for x in logical])
+        if d["mode"]=="memory":
+            finished=sum(sum(s["lane"]==i for s in complete)==6 for i in range(count))
+            result.update(trajectory_count=count,delivered=finished,scheduled_windows=6*count,
+                          returned_windows=len(complete))
+            if finished<count and not faults:
+                raise ValueError("Missing window receipts")
         if split:
             assert {s["branch"] for s in split}=={0,1} and len(split)==2
             result.update(layout="independent workers plus one paired CFG sample",paired_devices=2)
@@ -102,9 +113,13 @@ def summarize(path):
     return r
 
 
-def close(root,target,tranche):
-    limit=Decimal("11.00")*tranche
+def close(root,target,tranche,long_scene=False):
+    limit=Decimal("11.00")*tranche+(Decimal("22.00") if long_scene else 0)
     readings={p.parent.name:summarize(p) for p in sorted(root.glob("rig*/trial.json"))}
+    scenes={k:r for k,r in readings.items() if r["mode"]=="horizon"}
+    assert set(scenes)<={rig+"-horizon" for rig in PRO} and bool(scenes)==long_scene
+    spent=sum(r["equivalent_usd"] for r in scenes.values())
+    assert spent<=22 and sum(r["equivalent_usd"] for r in readings.values())-spent<=11*tranche
     ledger=account(root,root/"before.json",prefix=PREFIX,opening=limit)
     assert set(ledger["runs"])==set(readings)
     total=sum(item["equivalent_usd"] for item in readings.values())
@@ -121,11 +136,12 @@ if __name__=="__main__":
     p.add_argument("root",type=Path)
     p.add_argument("--close",type=Path)
     p.add_argument("--tranche",type=int,choices=(1,2),default=1)
+    p.add_argument("--long-scene",action="store_true")
     args=p.parse_args()
     if not __debug__:
         p.error("Assertions required")
     if args.close:
-        close(args.root,args.close,args.tranche)
+        close(args.root,args.close,args.tranche,args.long_scene)
     else:
         for path in sorted(args.root.glob("rig*/trial.json")):
             if "closed_intervals" not in read(path):

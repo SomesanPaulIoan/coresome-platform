@@ -86,7 +86,7 @@ def prepare(t,a):
         assert a.count==PRO[a.rig]
         plan(t,a)
         return
-    if a.mode=="longcat":
+    if a.mode in ("longcat","horizon"):
         from scripts.phase297 import trials as base
         from scripts.phase29audit.audit import NEGATIVE
         assert a.count==PRO[a.rig]
@@ -100,6 +100,33 @@ def prepare(t,a):
                       shots=[dict(output="stride.mp4",source=original[1]["source"],prompt=original[1]["prompt"],
                         negative_prompt=NEGATIVE,seed=original[1]["seed"],target=[1280,720,77],fps=15,
                         steps=50,shift=12,guidance=4.,sampler="flow Euler",scheduler="linear shifted")])
+        if a.mode=="horizon":
+            from scripts.phase29audit.memory import MOVES
+            from scripts.phase29audit.audit import negative
+            from scripts.phase29audit.trials import SCENE_SECONDS
+            # Launch only from verified closed parent evidence, with the original reference.
+            for rig in PRO:
+                loc=root/(rig+"-longcat")
+                prior=read(loc/"trial.json")
+                assert prior["exact_devices"] and prior["phase"]=="returned" and not prior["guard"]
+                assert prior["mining_restored"] and prior["storage_released"] and prior["closed_intervals"]==1
+                assert prior["checkpoint"]==t.params["checkpoint"] and prior["vae"]==vae
+                assert prior["artifacts"]["stride.mp4"]==hashlib.sha256((loc/"stride.mp4").read_bytes()).hexdigest()
+            parent=root/(a.rig+"-memory")
+            receipt=read(parent/"trial.json")
+            assert receipt["rig"]==a.rig and receipt["mode"]=="memory" and receipt["exact_devices"]
+            assert receipt["mining_restored"] and receipt["storage_released"] and receipt["closed_intervals"]==1
+            assert not receipt.get("guard",True) and not receipt.get("fault")
+            takes=[s for b in receipt["batches"] for s in b["shots"] if s["output"].startswith("shore")]
+            assert [s["prompt"] for s in takes]==MOVES and [s["seed"] for s in takes]==list(range(31100,31106))
+            assert takes[0]["source"]=="cast0.png"
+            t.add(a.data/"phase2912/rig2-stills/cast0.png")
+            assert hashlib.sha256(t.files["cast0.png"]).hexdigest()==receipt["input_sha256"]["cast0.png"]
+            t.limit=SCENE_SECONDS[a.rig]-180
+            template=t.params["shots"][0]
+            t.params.update(scene=True,shots=[dict(template,output=f"latent{i}.npz",source="cast0.png",
+                prompt=take["prompt"],negative_prompt=negative("memory.py"),seed=take["seed"],
+                target=[1280,720,size]) for i,(take,size) in enumerate(zip(takes,[77,89,89,89,89,85],strict=True))])
         t.batches=[]
         return
     if a.mode in ("expert","aperture"):

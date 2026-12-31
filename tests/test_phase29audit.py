@@ -325,3 +325,45 @@ class ExitTests(unittest.TestCase):
         self.assertEqual(wardrobe(image,b),"green")
         image[:]=[140,200,75]
         self.assertIsNone(wardrobe(image,b))
+
+
+@unittest.skipUnless(find_spec("torch"),"Torch required")
+class HorizonTests(unittest.TestCase):
+    def test_exact_conditional_coverage(self):
+        import torch
+        from scripts.phase29audit.longcat import volume,history
+        reference=torch.arange(114,dtype=torch.float).view(1,1,114,1,1)
+        anchor=reference[:,:,:1]
+        prefix=anchor
+        parts=[]
+        start=1
+        for n in (19,19,19,19,19,18):
+            x=torch.cat([prefix,reference[:,:,start:start+n]],2)
+            parts.append((x,prefix.size(2)))
+            prefix=history(anchor,x,keep=3)
+            start+=n
+        self.assertTrue(torch.equal(volume(anchor,parts),reference))
+        with self.assertRaises(ValueError):
+            volume(anchor,parts[:-1])
+        for frame in [0,1,2,3]:
+            parts[4][0][:,:,frame]+=1
+            with self.assertRaises(ValueError):
+                volume(anchor,parts)
+            parts[4][0][:,:,frame]-=1
+        parts[-1][0][0,0,-1]=float("nan")
+        with self.assertRaises(ValueError):
+            volume(anchor,parts)
+
+    def test_extra_allowance_is_limited_to_one_full_scene_after_controls(self):
+        from scripts.phase29audit.trials import SCENE_SECONDS,PRO
+        for rig,n in PRO.items():
+            previous=dict(name="video29audit-"+rig+"-past",stopped_at=3,billable_seconds=28800,gpu_count=n)
+            seconds=SCENE_SECONDS[rig]-180
+            self.assertEqual(reserve([previous],rig,n,seconds,tranche=2,scene=True),28800*n)
+            for count,delta,scene in ((n,1,True),(1,0,True),(n,0,False),(n,-1,True)):
+                with self.assertRaises(ValueError):
+                    reserve([previous],rig,count,seconds+delta,tranche=2,scene=scene)
+            previous["billable_seconds"]+=.01
+            with self.assertRaises(ValueError):
+                reserve([previous],rig,n,seconds,tranche=2,scene=True)
+        self.assertLess((24000*1.40+32000*1.35)/3600,22)

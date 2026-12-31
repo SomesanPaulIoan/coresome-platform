@@ -15,10 +15,11 @@ from scripts.phase29 import qualify as q
 
 PREFIX = "video29audit-"
 PRO = {"rig2":4, "rig4":5}
+SCENE_SECONDS = {"rig2":24000, "rig4":32000}  # Includes shutdown, one trailing trial per rig.
 HERE = Path(__file__).resolve().parent
 
 
-def reserve(rows, rig, count, limit, *, tranche=1):
+def reserve(rows, rig, count, limit, *, tranche=1,scene=False):
     if type(tranche)!=int or tranche not in (1,2):
         raise ValueError("Invalid quality campaign tranche")
     if rig not in PRO or count not in (1,PRO[rig]) or type(limit)!=int or limit <= 0:
@@ -32,7 +33,9 @@ def reserve(rows, rig, count, limit, *, tranche=1):
             raise ValueError("Reconcile open and unknown intervals")
         seconds += math.ceil(t)
         boards += math.ceil(t)*row["gpu_count"]
-    if seconds+limit+180 > 14400*tranche:
+    if scene and (tranche!=2 or count!=PRO[rig] or limit+180!=SCENE_SECONDS[rig]):
+        raise ValueError("Invalid long-scene reservation")
+    if seconds+limit+180 > 14400*tranche+(SCENE_SECONDS[rig] if scene else 0):
         raise ValueError("Time ceiling including shutdown reserve")
     return boards
 
@@ -40,15 +43,20 @@ def reserve(rows, rig, count, limit, *, tranche=1):
 class Trial(baseline.Trial):
     prefix = PREFIX
     def reserve(self,rows,rig,count,limit):
-        return reserve(rows,rig,count,limit,tranche=self.tranche)
+        return reserve(rows,rig,count,limit,tranche=self.tranche,scene=self.mode=="horizon")
 
     def __init__(self,a):
         old = SimpleNamespace(rig=a.rig, count=PRO[a.rig], data=a.data, mode="first")
         super().__init__(old)
         self.mode = a.mode
         self.tranche=getattr(a,"tranche",1)
-        if self.tranche==2 and self.mode not in ("longcat","cross","solo","memory","optics","finishing","aperture"):
+        if self.tranche==2 and self.mode not in ("longcat","cross","solo","memory","optics","finishing","aperture","horizon"):
             raise ValueError("Second tranche only for declared comparisons")
+        if getattr(a,"long_scene",False)!=(self.mode=="horizon"):
+            raise ValueError("Require explicit long-scene selection")
+        if self.mode=="horizon" and (a.output.name!=a.rig+"-horizon" or self.tranche!=2
+                                      or a.count!=PRO[a.rig] or a.output.exists()):
+            raise ValueError("One dedicated full-rig scene per host")
         record = json.loads((a.data/"phase299"/(a.rig+"-first")/"trial.json").read_bytes())
         assert record["closed_intervals"]==1 and record["mining_restored"] and record["storage_released"]
         assert self.digest == record["probe_sha256"] and self.pins==record["pins"]
@@ -70,6 +78,7 @@ def main():
     parser.add_argument("output",type=Path)
     parser.add_argument("--single",action="store_true")
     parser.add_argument("--tranche",type=int,choices=(1,2),default=1)
+    parser.add_argument("--long-scene",action="store_true")
     parser.add_argument("--attended-internal-trial",action="store_true",required=True)
     a=parser.parse_args()
     a.base4080=False
