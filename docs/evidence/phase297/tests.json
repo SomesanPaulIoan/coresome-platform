@@ -1,0 +1,117 @@
+{
+  "suite": {
+    "modules": [
+      "test_phase29_video",
+      "test_phase21_creator",
+      "test_phase25_studio",
+      "test_phase251_studio",
+      "test_phase252_studio",
+      "test_phase254_continuation",
+      "test_phase285_identity",
+      "test_phase241_portability",
+      "test_phase242_durations",
+      "test_phase27_enhancement",
+      "test_phase271_delivery",
+      "test_phase284_release",
+      "test_image_studio",
+      "test_image_studio_281",
+      "test_image_studio_282",
+      "test_image_studio_284",
+      "test_phase253_thermal",
+      "test_phase251_activation",
+      "test_phase251_power",
+      "test_phase242_candidates",
+      "test_commercial_platform",
+      "test_phase297_creative"
+    ],
+    "passed": 238,
+    "skipped": 0,
+    "failures": 0,
+    "seconds": 73.193,
+    "environment": "CPU-only PyTorch and Safetensors with the isolated media environment"
+  },
+  "browser": {
+    "viewports": [
+      [
+        1440,
+        940
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "workflow": "Local queue with original and Bernini-R night take. Comparison playback, split and side by side, temporal replacement, undo, redo, two saved three-clip timelines and two 33-frame exports.",
+    "visual_reference": "Local test harness with six verified original inputs and measured model response replay. Reference names, validation, stored scene mapping and assignment order verified in Chrome. No checkout or live inference in this browser test."
+  },
+  "post": {
+    "sources": "Every received output SHA-256 verified. Frame size and presentation timestamps checked through final frame for all recorded MP4 outputs.",
+    "review": "Editorial review of samples. No claim of independent visual acceptance, continuous viewing of every frame, or subjective audio approval.",
+    "masters": {
+      "casa-marea": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 24.0,
+        "frames": 720,
+        "seconds": 30.0,
+        "codec": "h264",
+        "mean_delta": 1.8929,
+        "median_delta": 0.4831,
+        "max_delta": 89.0746,
+        "max_at": 300,
+        "low_change_pairs": 5,
+        "first_last": 0.0,
+        "max_brightness_jump": 81.99,
+        "median_brightness_acceleration": 0.3312
+      },
+      "ambre": {
+        "width": 720,
+        "height": 1280,
+        "fps": 24.0,
+        "frames": 720,
+        "seconds": 30.0,
+        "codec": "h264",
+        "mean_delta": 1.4363,
+        "median_delta": 0.3053,
+        "max_delta": 79.786,
+        "max_at": 600,
+        "low_change_pairs": 7,
+        "first_last": 0.0,
+        "max_brightness_jump": 64.3524,
+        "median_brightness_acceleration": 0.0703
+      },
+      "the-blue-bowl": {
+        "width": 1024,
+        "height": 576,
+        "fps": 24.0,
+        "frames": 1440,
+        "seconds": 60.0,
+        "codec": "h264",
+        "mean_delta": 1.7239,
+        "median_delta": 0.7349,
+        "max_delta": 104.7458,
+        "max_at": 1320,
+        "low_change_pairs": 3,
+        "first_last": 0.0,
+        "max_brightness_jump": 55.6962,
+        "median_brightness_acceleration": 0.1843
+      },
+      "director": {
+        "width": 832,
+        "height": 480,
+        "fps": 24.0,
+        "frames": 720,
+        "seconds": 30.0,
+        "codec": "h264",
+        "mean_delta": 0.9522,
+        "median_delta": 0.4275,
+        "max_delta": 93.0393,
+        "max_at": 240,
+        "low_change_pairs": 0,
+        "first_last": 0.0,
+        "max_brightness_jump": 51.6394,
+        "median_brightness_acceleration": 0.2721
+      }
+    }
+  }
+}
