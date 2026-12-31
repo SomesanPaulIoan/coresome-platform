@@ -1,0 +1,73 @@
+{
+  "rig2": {
+    "sha256": "def006e2460fb331968e0c5fbbfd8c39b0a32e7bd26dac63be1731d639fa7d16",
+    "source": "a2f99668e84689ccb92792689bde6a21cc98658dc029026c2527c35517baff1a",
+    "selection": [
+      1040,
+      825
+    ],
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "frames": 120,
+    "method": "Authored transfer. Colour segmentation, adaptive width and subpixel placement.",
+    "changed_outside_ink_before_encode": 0,
+    "first": [
+      963.5,
+      851.696,
+      433.5
+    ],
+    "last": [
+      949.5,
+      772.648,
+      423.0
+    ],
+    "changed": [
+      6058,
+      6541
+    ],
+    "max_fit_deviation": [
+      0.342,
+      0.977,
+      1.037
+    ]
+  },
+  "rig4": {
+    "sha256": "8e51bb6ac1c318d5897fe30c9d96b9ad0efe91e226d7916a4cea5d1002d6e9cb",
+    "source": "e664b42a6cb665115ae88ced2de1e3d40d7f31a6394d4b0abab7d45b38d055c8",
+    "selection": [
+      1040,
+      825
+    ],
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "frames": 120,
+    "method": "Authored transfer. Colour segmentation, adaptive width and subpixel placement.",
+    "changed_outside_ink_before_encode": 0,
+    "first": [
+      963.5,
+      851.408,
+      433.0
+    ],
+    "last": [
+      950.0,
+      772.648,
+      423.0
+    ],
+    "changed": [
+      6051,
+      6552
+    ],
+    "max_fit_deviation": [
+      0.375,
+      0.861,
+      1.048
+    ]
+  },
+  "max_paired_anchor_difference": [
+    0.5,
+    0.9,
+    1.007
+  ]
+}
