@@ -1,0 +1,72 @@
+{
+  "groups": [
+    {
+      "adaptive_changes": 1,
+      "closed_intervals": 1,
+      "complete_precision_group": false,
+      "disposition": "interrupted_before_decode",
+      "files": {
+        "bf16-31100.npz": "db5212e2c901cf8f3c9eeff6856ab49bb934124c7f94f318d5dd1adc7b660a22",
+        "bf16-72103.npz": "a66e3fbd6ca52ca2edbdc59f96b7bdcc6af713f9b9625eef1c1c83496e86dad2"
+      },
+      "group": "rig3-3-cat-pair",
+      "initial_probe_sha256": "62eb768b49c0fed83f9c29fec7fa9db05780eaef5f95f230e4c02f3a8bc5c625",
+      "inputs": 9,
+      "mining_restored": true,
+      "rate_per_board_hour": "0.27",
+      "ready_seconds": 10051.412060499191,
+      "reference_usd": 2.261568,
+      "sampled_peak_c": [
+        72.0,
+        65.0,
+        73.0
+      ],
+      "sampled_peak_mib": [
+        13913,
+        13843,
+        14825
+      ],
+      "samples": 220,
+      "settings_sha256": "a15986f5c0298cddbc8724b5349da51ad5ee5e47dff6fbe82afd5a45797bc526",
+      "source_sha256": "1409d650c373b713156c03db305903fe9825c7395bff4c1516c072e04a9effed",
+      "storage_released": true,
+      "telemetry_sha256": "e95537e0db18f69bd0b48920c297857374fdde142125fcd4bc50f0f45434173d",
+      "trial_sha256": "5919924229a7d36129fd59930811adcd446d6e85d47d33233d4a8382c12641d2",
+      "unaffected_miners": 3
+    },
+    {
+      "adaptive_changes": 0,
+      "closed_intervals": 1,
+      "complete_precision_group": false,
+      "disposition": "interrupted_before_decode",
+      "files": {
+        "bf16-31100.npz": "eaf76102e5a64dae42ac778af056478f7913c929d2d5d4c13b8963ed534ef5f6"
+      },
+      "group": "rig4-3-i2v-pair",
+      "initial_probe_sha256": "62eb768b49c0fed83f9c29fec7fa9db05780eaef5f95f230e4c02f3a8bc5c625",
+      "inputs": 10,
+      "mining_restored": true,
+      "rate_per_board_hour": "0.27",
+      "ready_seconds": 7852.558030128479,
+      "reference_usd": 1.766826,
+      "sampled_peak_c": [
+        50.0,
+        57.0,
+        56.0
+      ],
+      "sampled_peak_mib": [
+        11573,
+        12539,
+        12257
+      ],
+      "samples": 173,
+      "settings_sha256": "972a8e99f902a28ff720b10e141e340039a43fe07e6dd752f1467f698f61b433",
+      "source_sha256": "1409d650c373b713156c03db305903fe9825c7395bff4c1516c072e04a9effed",
+      "storage_released": true,
+      "telemetry_sha256": "3dea1bc55727eb107e18c8e45e0af6fd03dd45808e302165e5acf9902826f6d6",
+      "trial_sha256": "89f7a48cca803126ebeaf32658ad42e49f0b831cbbf1d61767cae608961f9797",
+      "unaffected_miners": 2
+    }
+  ],
+  "qualification": false
+}

@@ -47,3 +47,18 @@ After measuring the first expert handoff, the split of the original $36 internal
 The [scorecard exporter](../scripts/phase30profile/scorecard.py) requires a verified, complete receipt for all three variants at both seeds. Each CSV row corresponds to one physical GPU within one trajectory. Do not sum the repeated clip-wide fields across GPU rows. The paired speed ratio divides BF16 denoising time by the matched trajectory time. Values above one mean faster. The two-seed summary uses medians and retains the complete per-seed table. Case-level time includes measured denoising, VAE decode and encode. It excludes shared setup and downstream interpolation. The group receipt reports the full Ready time and total internal equivalent including the diagnostic steps, downloads and conversion.
 
 Attention percentages refer only to the instrumented steps. Staged bytes are explicit transformer handoffs per direction, independent of the sampled PCIe counters. Energy covers only the observed board intervals. Driver load is a sample-count weighted raw reading. Peak allocation above the pre-run baseline includes temporary workspaces. Weight bytes come from actual tensor censuses, taking the larger per-device value across the two sequential Wan experts. The one-step diagnostic has no playable duration or cost per displayed second.
+
+## Interrupted pilots on 1 January 2027
+
+Two internal trials ended before video decoding. The [verified receipts](evidence/phase30/interrupted-pilots.json) retain the full time and cost of both attempts, including discarded work. The charge equivalents use $0.27 per 5080-hour. Each interval covered three boards. These figures cannot be assigned to individual clips.
+
+| Study | Completed BF16 latent seeds | Ready seconds | Equivalent USD | Highest sampled VRAM per board, MiB | Highest sampled temperatures, °C |
+|---|---|---:|---:|---|---|
+| Rig 3 · LongCat | 31100, 72103 | 10,051.41 | 2.261568 | 13,913 / 13,843 / 14,825 | 72 / 65 / 73 |
+| Rig 4 · Wan I2V | 31100 | 7,852.56 | 1.766826 | 11,573 / 12,539 / 12,257 | 50 / 57 / 56 |
+
+These are periodic host samples across each entire rental. Allocator peaks and per-step timings are unavailable because the worker had not returned its final report. One adaptive power adjustment was recorded on Rig 3. Both original intervals closed, storage was released and mining resumed. Three unrelated miners on Rig 3 and two on Rig 4 retained their sessions.
+
+The private `Safekeeping` directories contain the original signed input checksums, code, settings and completed latent tensors. All three arrays passed archive, SHA-256, finite-value, shape and dtype checks. Both LongCat anchors match the earlier 5080 opening byte for byte. The Wan high-noise solver histories and the unfinished LongCat mixed run existed only in worker memory. Recreate missing trajectories from their original seeds. Exclude both partial groups from the blind precision ranking and paired speed calculation. Keep any independent CPU decodes separate from worker renders.
+
+For future operator handoffs, verify the approved account's live Pro catalog as well as the scheduler. Rig 4 can run internal trials. The deployed Pro profiles use five RTX 5080s on Rig 3 or four RTX 4090s on Rig 2. Check the exact profile before interrupting a study.
