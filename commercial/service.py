@@ -4676,14 +4676,16 @@ class CommercialService:
             image_bundle = None
             if studio_user and config["template_id"] == "comfyui-image":
                 image_grant = image_contract(self.config, studio_user, config["host_id"], model["id"], count,
-                                             structural_decision.contract(dict(template)))
+                                             structural_decision.contract(dict(template)), configuration_id=config["id"])
                 if image_grant.get("image_studio") and all(
                     self._model_cache_entry_ready(host_cache.get(k), rev)
                     for k, rev in image_grant["cache_revisions"].items()
                 ):
                     image_bundle = dict(release=image_grant["image_studio"], features=image_grant["image_features"],
+                                        tier="Pro" if image_grant.get("image_pro_configuration") else "Essential",
                                         models=["FLUX.2 Klein 4B", "SDXL Base 1.0"] + [
-                                            title for flag,title in (("zimage","Z-Image Turbo"),("base","Klein Base 4B"))
+                                            title for flag,title in (("zimage","Z-Image Turbo"),("base","Klein Base 4B"),
+                                                                     ("qwen-edit","Qwen-Image-Edit-2511"))
                                             if flag in image_grant["image_features"]])
             # These placements qualified the signed editor only. Keep the
             # legacy guided catalog and public model list unchanged.
@@ -12613,6 +12615,7 @@ class CommercialService:
                 if image_release:
                     qualification_contract = image_contract(
                         self.config, user["id"], offer["host_id"], model_id, gpu_count, qualification_contract,
+                        configuration_id=model_configuration_id,
                     )
                     if qualification_contract.get("image_studio") != image_release:
                         raise ServiceError(409, "MODEL_CONFIGURATION_UNAVAILABLE",

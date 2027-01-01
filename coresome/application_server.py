@@ -1854,6 +1854,11 @@ def _meta() -> dict[str, Any]:
             studio = _images()
             models = []
             for model in studio.models:
+                if model == "qwen-image-edit-2511-fp8mixed":
+                    models.append(dict(id=model,name="Qwen-Image-Edit-2511",
+                                       state="ready" if studio.model_ready(model) else "unavailable",
+                                       required_vram_gb=None, workflows=["image_to_image"]))
+                    continue
                 if model in ("z-image-turbo-bf16","flux2-klein-base-4b"):
                     available=studio.model_ready(model)
                     models.append(dict(id=model,name="Z-Image Turbo" if model=="z-image-turbo-bf16" else "FLUX.2 Klein Base",

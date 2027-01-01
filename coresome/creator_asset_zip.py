@@ -11,6 +11,7 @@ import re
 import shutil
 import stat
 import struct
+import uuid
 import zipfile
 import zlib
 
@@ -308,6 +309,30 @@ def inspect(studio, store, stream, body, restore):
     return doc
 
 
+def merge_profiles(studio, store, destination, doc):
+    """Import only profiles into a named revision. Never replace an active canvas or version."""
+    library.exact(destination, "id version")
+    with store.lock:
+        current = store.project(studio.key(destination["id"]))
+        check(
+            type(destination["version"]) is int
+            and current["version"] == destination["version"],
+            "The destination changed. Review it before merging.",
+        )
+        items = current.setdefault("creative", {"schema": 1, "items": []})["items"]
+        names = {i["name"].casefold() for i in items}
+        for item in doc["creative"]["items"]:
+            name = item["name"]
+            index = 2
+            while item["name"].casefold() in names:
+                item["name"] = name[:44] + "-" + str(index)
+                index += 1
+            item["id"] = uuid.uuid4().hex
+            names.add(item["name"].casefold())
+            items.append(item)
+        return store.save(current)
+
+
 def archive(studio, store, body, operation):
     check(
         "creative" in store.features and "portable" in store.features,
@@ -343,6 +368,8 @@ def archive(studio, store, body, operation):
             }
         # Verify the full container before publishing any media. Recheck hashes on the write pass.
         inspect(studio, store, stream, body, True)
+    if "merge" in body:
+        return merge_profiles(studio, store, body["merge"], doc)
     uid = hashlib.sha256(b"assets-v1:" + body["digest"].encode()).hexdigest()[:32]
     with store.lock:
         try:

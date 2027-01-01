@@ -44,7 +44,7 @@ def text(value, limit=240):
 
 
 def ident(value, length=32):
-    check(re.fullmatch(r"[a-f0-9]{%d}" % length, text(value, length)))
+    check(re.fullmatch(rf"[a-f0-9]{{{length}}}", text(value, length)))
     return value
 
 
@@ -152,8 +152,9 @@ def resolve(doc, request, prompt):
         return {}
     check(
         request.get("operation") == "generate"
-        and request.get("model") in ("flux2-klein-4b", "flux2-klein-base-4b"),
-        "Creative references require Klein in Generate.",
+        and request.get("model")
+        in ("flux2-klein-4b", "flux2-klein-base-4b", "qwen-image-edit-2511-fp8mixed"),
+        "Select a compatible reference model in Generate.",
     )
     check(
         request.get("revision") == doc["version"],
@@ -201,7 +202,7 @@ def resolve(doc, request, prompt):
             descriptions.append(
                 f"{room['name']}, floor {room['floor']}. {describe(room)}. Adjacent to {', '.join(neighbors)}."
             )
-        details = "; ".join(f"{k}: {val}" for k, val in v["fields"].items() if val)
+        details = describe(v)
         if details:
             descriptions.append(details + ".")
         bindings.append({"id": key, "version": v["id"], "room": area, "refs": choices})
@@ -250,3 +251,26 @@ def fit(image, count):
     scale = min(1.0, edge / max(image.size))
     size = tuple(max(16, round(x * scale / 16) * 16) for x in image.size)
     return image.convert("RGB").resize(size, Image.Resampling.LANCZOS)
+
+
+def quality(image):
+    """Warn about low information. Never identify people or infer consent from pixels."""
+    from PIL import ImageFilter, ImageStat
+
+    warnings = []
+    if min(image.size) < 512:
+        warnings.append("Short edge below 512 px")
+    plane = image.convert("L")
+    plane.thumbnail((384, 384))
+    if ImageStat.Stat(plane).stddev[0] < 20:
+        warnings.append("Low contrast")
+    detail = plane.filter(ImageFilter.FIND_EDGES)
+    if (
+        min(detail.size) > 8
+        and ImageStat.Stat(
+            detail.crop((2, 2, detail.width - 2, detail.height - 2))
+        ).mean[0]
+        < 4
+    ):
+        warnings.append("Little fine detail")
+    return " · ".join(warnings)

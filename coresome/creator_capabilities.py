@@ -581,7 +581,26 @@ def image_access(config, user_id):
             (type(expiry) is int and time.time() < expiry))
 
 
-def image_contract(config, user_id, host, model, count, contract):
+# Only add a placement after visual, security, cache and end-to-end rental qualification.
+# Keyed by the signed configuration, host and exact GPU. Existing placements stay Essential.
+IMAGE_PRO_QUALIFIED: dict[tuple[str, str, str], tuple[str, ...]] = {}
+IMAGE_PRO_CACHE = ("qwen-image-edit-2511-fp8mixed", "f68ace85e60b4a02a323e394253731947657b7d2")
+IMAGE_PRO_REQUIRED = frozenset(("creative", "qwen-edit", "portable"))
+
+
+def _image_pro_features(configuration, host, gpu, requested, features):
+    if not isinstance(configuration, str) or not configuration.startswith("mc-image281-pro-"):
+        return []
+    flags = IMAGE_PRO_QUALIFIED.get((configuration, host, gpu), ())
+    if not IMAGE_PRO_REQUIRED.issubset(flags) or "portable" not in features:
+        return []
+    extra = [s for s in ("creative", "qwen-edit", "creative-base") if s in requested and s in flags]
+    if "creative-base" in extra and "base" not in features:
+        return []
+    return extra if IMAGE_PRO_REQUIRED.issubset(features + extra) else []
+
+
+def image_contract(config, user_id, host, model, count, contract, *, configuration_id=""):
     policy = config.get("image_studio")
     if not image_access(config, user_id):
         return contract
@@ -612,12 +631,19 @@ def image_contract(config, user_id, host, model, count, contract):
     portable = config.get("creator_portability") or {}
     if portable.get("enabled") is True and policy.get("signed_projects") is True:
         features.append("portable")
+    if configuration_id.startswith("mc-image281-pro-"):
+        extra = _image_pro_features(configuration_id, host, contract["gpu_model"], requested, features)
+        accounts = policy.get("pro_account_ids")
+        if legacy or not extra or not isinstance(accounts, list) or user_id not in accounts:
+            return contract
+        features.extend(extra)
+        contract = {**contract, "image_pro_configuration": configuration_id}
     return {**contract, "image_studio": policy["release"], "image_features": features,
             "cache_revisions": _image_pins(features)}
 
 
 def _image_pins(features):
-    return {**IMAGE_PINS,**dict(item for name,item in IMAGE_ADDITIONS.items() if name in features)}
+    return {**IMAGE_PINS, **(dict([IMAGE_PRO_CACHE]) if "qwen-edit" in features else {}), **dict(item for name,item in IMAGE_ADDITIONS.items() if name in features)}
 
 
 def _image_features(host, requested, legacy):
@@ -653,6 +679,11 @@ def image_runtime_config(host, spec):
     features=_image_features(host,requested,legacy)
     if "portable" in requested:
         features.append("portable")
+    if "image_pro_configuration" in contract:
+        extra = _image_pro_features(contract["image_pro_configuration"], host, contract.get("gpu_model"), requested, features)
+        if legacy or not extra:
+            return {}
+        features.extend(extra)
     if set(features)!=set(requested) or len(features)!=len(requested):
         return {}
     entries=spec.get("model_cache_mounts") or ()
@@ -665,5 +696,7 @@ def image_runtime_config(host, spec):
         return {}
     models=["flux2-klein-4b", "sdxl-base-1.0"]
     models.extend(IMAGE_ADDITIONS[name][0] for name in ("zimage","base") if name in features)
+    if "qwen-edit" in features:
+        models.append(IMAGE_PRO_CACHE[0])
     return {"image_studio":release,"image_models":models,"image_device":contract["gpu_model"],
             "image_features":features}

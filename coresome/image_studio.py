@@ -17,12 +17,14 @@ import unicodedata
 from pathlib import Path
 
 if __package__:
-    from . import creator_assets as creative
+    from . import creator_assets as creative, creator_asset_zip, creator_qwen_edit as qwen_edit
     from . import creator_media as media, creator_portability as portable, creator_image_models as extra
 else:
     if __name__ == "__main__":
         sys.path.insert(0, str(Path(__file__).resolve().parent))
     import creator_assets as creative
+    import creator_asset_zip
+    import creator_qwen_edit as qwen_edit
     import creator_media as media
     import creator_portability as portable
     import creator_image_models as extra
@@ -1087,6 +1089,18 @@ class Store:
         if operation in ("inpaint", "expand", "enhance", "segment"):
             require(operation in self.features, "This operation is unavailable on this rental.")
         body = dict(operation=operation, project=project)
+        if data.get("target") is not None:
+            require(operation == "generate" and "creative" in self.features and data.get("revision") == doc["version"],
+                    "Save this profile and retry.")
+            target = data["target"]
+            creative.exact(target, "id version room view")
+            item = next((i for i in doc.get("creative",{}).get("items",[]) if i["id"] == target["id"]),None)
+            require(item, "The selected profile is unavailable.")
+            version = item["versions"][item["cursor"]]
+            require(target["version"] == version["id"] and
+                    (target["room"] == "" or target["room"] in {r["id"] for r in version["rooms"]}))
+            string(target["view"],120)
+            body["target"] = dict(target)
         if data.get("bindings") or data.get("references"):
             require("creative" in self.features and operation == "generate" and data.get("bindings"),
                     "Select profiles in Creative Assets first.")
@@ -1115,14 +1129,23 @@ class Store:
             require(data["restore"] or data["factor"] > 1)
             return dict(body, factor=data["factor"], restore=data["restore"])
         model = data.get("model")
-        require(model in self.models and (model in PINS or model in extra.PINS), "This model is unavailable on this rental.")
+        require(model in self.models and (model in PINS or model in extra.PINS or model == qwen_edit.MODEL), "This model is unavailable on this rental.")
         prompt = string(data.get("prompt"), 2000).strip()
         require(prompt, "Describe the image or change first.")
         if "creative" in self.features and operation == "generate":
             body.update(creative.resolve(doc, data, prompt))
             if body.get("references"):
-                require(model == FLUX or "creative-base" in self.features, "Choose Klein 4B for references.")
+                require(model in (FLUX,qwen_edit.MODEL) or "creative-base" in self.features, "Choose Klein 4B for references.")
         dims = (data.get("width"),data.get("height"))
+        if model == qwen_edit.MODEL:
+            require({"creative","qwen-edit"} <= self.features and operation in ("generate","edit")
+                    and (operation=="edit" or 1<=len(body.get("references",[]))<=3)
+                    and dims==(1024,1024) and all(type(n) is int for n in dims)
+                    and not set(data).intersection(("negative","cfg","strength")),
+                    "Qwen Edit requires one to three views and 1024 × 1024 output.")
+            return dict(body, model=model, prompt=prompt, width=1024,height=1024,
+                        seed=scalar(data.get("seed"),0,2**32-1,integer=True),
+                        steps=scalar(data.get("steps"),40,40,integer=True))
         if model in extra.PINS:
             steps=9 if model==extra.ZIMAGE else 50
             require(operation=="generate" and dims==(1024,1024)
@@ -1241,6 +1264,8 @@ class Store:
 
     def model_ready(self, model):
         try:
+            if model==qwen_edit.MODEL:
+                return model in self.models and "qwen-edit" in self.features and qwen_edit.verify(self.runtime)
             if model not in self.models or model not in extra.PINS:
                 return False
             if self.runtime._comfy_model_state(FLUX).get("source")!="shared-cache":
@@ -1257,6 +1282,9 @@ class Store:
                 "The verified subject selection cache is not mounted.")
 
     def verify(self, model):
+        if model==qwen_edit.MODEL:
+            require("qwen-edit" in self.features and model in self.models)
+            return qwen_edit.verify(self.runtime, self.verified)
         if model in extra.PINS:
             self.verify(FLUX)
             extra.links(self.runtime,model,self.verified)
@@ -1377,7 +1405,10 @@ class Store:
                     params["image_name"] = stage(patch)
                 else:
                     params["image_name"] = stage(source.convert("RGB"))
-            if model in extra.PINS:
+            if model == qwen_edit.MODEL:
+                names = [params["image_name"]] if source else [stage(self.image(d).convert("RGB")) for d in s["references"]]
+                graph=qwen_edit.graph(s.get("conditioning",s["prompt"]),s["seed"],names)
+            elif model in extra.PINS:
                 graph=extra.graph(app,model,s["width"],s["height"],s["prompt"],s["seed"],
                                   compact="compact" in self.features)
             elif s["width"]*s["height"]>1024**2:
@@ -1392,7 +1423,7 @@ class Store:
                 graph["65"]["inputs"].update(tile_size=512,overlap=64,temporal_size=64,temporal_overlap=8)
             else:
                 _,graph=app._comfy_workflow(params)
-            if s.get("references"):
+            if model != qwen_edit.MODEL and s.get("references"):
                 require("creative" in self.features and op == "generate" and
                         (model == FLUX or (model == extra.BASE and "creative-base" in self.features)))
                 graph["74"]["inputs"]["text"] = s["conditioning"]
@@ -1413,8 +1444,9 @@ class Store:
             pid = self.call("/prompt", {"prompt":graph, "client_id":job["id"]}).get("prompt_id")
             require(isinstance(pid,str) and re.fullmatch("[a-f0-9-]{32,36}",pid))
             interrupted = False
+            timeout = 900 if model==qwen_edit.MODEL else 300
             while True:
-                if job.get("cancel") or time.monotonic()-start > 300:
+                if job.get("cancel") or time.monotonic()-start > timeout:
                     if not interrupted:
                         self.call("/queue", {"delete":[pid]})
                         active = self.call("/queue").get("queue_running", [])
@@ -1427,7 +1459,7 @@ class Store:
                         if job.get("cancel"):
                             raise InterruptedError
                         raise ValueError("Generation timed out.")
-                    require(time.monotonic()-start < 340, "The engine is still stopping.")
+                    require(time.monotonic()-start < timeout+40, "The engine is still stopping.")
                 item = self.call("/history/"+pid).get(pid)
                 if item:
                     require(item.get("status",{}).get("status_str") == "success",
@@ -1452,10 +1484,6 @@ class Store:
         require("portable" in self.features, "Transfer is unavailable for this account.")
         if body.get("format") == "coresome-assets" or (operation in ("inspect","import") and
                                                      str(body.get("file","")).endswith(".zip")):
-            if __package__:
-                from . import creator_asset_zip
-            else:
-                import creator_asset_zip
             return creator_asset_zip.archive(sys.modules[__name__], self, body, operation)
         if operation in ("prepare", "export"):
             doc = self.project(body.get("id"))
@@ -1577,7 +1605,10 @@ class Store:
             with self.io_slots:
                 raw = handler._body(MAX_SOURCE)
                 image = media.decode_reference(io.BytesIO(raw), alpha=True)
-                return handler._json(201, self.save_image(image))
+                result = self.save_image(image)
+                if "creative" in self.features:
+                    result["quality"] = creative.quality(image)
+                return handler._json(201, result)
         body = parse(handler._body(MAX_PROJECT))
         require(isinstance(body, dict))
         if route == "exports/plan":

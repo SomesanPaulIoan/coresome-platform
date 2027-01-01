@@ -303,3 +303,164 @@ class Profiles(unittest.TestCase):
         path.symlink_to(self.store.base / "output" / body["file"])
         with self.assertRaises((ValueError, OSError)):
             dest.archive(body, "inspect")
+
+    def test_edit_contract_and_three_distinct_streams(self):
+        import json
+
+        from coresome import creator_capabilities as caps
+        from coresome import creator_qwen_edit as qwen
+
+        self.store.models += (qwen.MODEL,)
+        req = dict(self.request, model=qwen.MODEL, steps=40, prompt="@Ref0 @Ref1 @Ref2")
+        with self.assertRaises(ValueError):
+            self.store.validate_request(req)
+        self.store.features |= {"qwen-edit"}
+        self.assertEqual(
+            self.store.validate_request(req)["references"], self.sources[:3]
+        )
+        for bad in [
+            {"prompt": "Just text"},
+            {"prompt": "@Ref0 @Ref1 @Ref2 @Ref3"},
+            {"width": 2048},
+            {"steps": 4},
+            {"negative": "x"},
+            {"rights": False},
+        ]:
+            with self.assertRaises(ValueError):
+                self.store.validate_request(dict(req, **bad))
+        graph = qwen.graph("Move left", 12, ["1.png", "2.png", "3.png"])
+        for i in ("6", "7"):
+            self.assertEqual(graph[i]["class_type"], "TextEncodeQwenImageEditPlus")
+            self.assertEqual(
+                [
+                    graph[graph[i]["inputs"]["image" + str(n)][0]]["inputs"]["image"]
+                    for n in (1, 2, 3)
+                ],
+                ["1.png", "2.png", "3.png"],
+            )
+        self.assertEqual(graph["10"]["inputs"]["steps"], 40)
+        self.assertEqual(graph["10"]["inputs"]["cfg"], 4)
+        self.assertEqual(caps.IMAGE_PRO_CACHE, (qwen.MODEL, qwen.REVISION))
+        for variant in ["bf16", "int8_convrot", "fp8mixed"]:
+            model = qwen.graph("Move left", 12, ["1.png"], variant=variant)["1"][
+                "inputs"
+            ]["unet_name"]
+            path = (
+                Path(__file__).resolve().parents[1]
+                / "models/candidates"
+                / ("qwen-image-edit-2511-" + variant.replace("_", "-") + ".json")
+            )
+            data = json.loads(path.read_text())
+            self.assertEqual(
+                sum(f["size_bytes"] for f in data["files"]), data["total_bytes"]
+            )
+            self.assertEqual(data["files"][0]["path"], "diffusion_models/" + model)
+            self.assertEqual(data["revision"], qwen.REVISION)
+            for f, expected in zip(data["files"], qwen.FILES, strict=True):
+                if variant == "fp8mixed" or "diffusion_models" not in f["path"]:
+                    self.assertEqual(
+                        (f["path"], f["size_bytes"], f["sha256"]), expected
+                    )
+        with self.assertRaises(ValueError):
+            qwen.graph("x", 1, ["a"], variant="../../weights")
+
+    def test_pro_requires_qualified_placement_and_owner_at_both_boundaries(self):
+        from unittest.mock import patch
+
+        from coresome import creator_capabilities as c
+
+        host = "rig2"
+        gpu = "NVIDIA GeForce RTX 4090"
+        config_id = "mc-image281-pro-example"
+        raw = {
+            "template_id": "comfyui-image",
+            "gpu_model": gpu,
+            "gpu_count": 1,
+            "template_version": "phase5s",
+            "cuda_version": "12.8",
+            "driver_min": "580.178.04",
+            "driver_max_exclusive": "581.0.0",
+            "signature_required": True,
+            "sbom_required": True,
+            "registry_digest": c.WAN_IMAGE,
+            "min_vcpus": 2,
+            "image_digest": c.IMAGE_DEVICES[host, gpu],
+            "cache_revisions": dict([studio.PINS[studio.FLUX]]),
+        }
+        features = ["inpaint", "base", "creative", "creative-base", "qwen-edit"]
+        policy = {
+            "release": c.IMAGE_RELEASE,
+            "allow_account_ids": ["a", "b"],
+            "pro_account_ids": ["a"],
+            "devices": [gpu],
+            "features": features,
+            "profiles": [{"host": host, "model": c.IMAGE_PRIMARY, "gpu_count": 1}],
+            "qualified": {host + "/" + gpu: features},
+            "signed_projects": True,
+        }
+        config = {"image_studio": policy, "creator_portability": {"enabled": True}}
+
+        def grant(account="a", key=config_id):
+            return c.image_contract(
+                config, account, host, c.IMAGE_PRIMARY, 1, raw, configuration_id=key
+            )
+
+        self.assertEqual(grant(), raw)
+        with patch.dict(
+            c.IMAGE_PRO_QUALIFIED,
+            {(config_id, host, gpu): tuple(features + ["portable"])},
+        ):
+            self.assertEqual(grant("b"), raw)
+            self.assertEqual(grant(key=config_id + "x"), raw)
+            self.assertNotIn(
+                "creative", grant(key="mc-image281-essential")["image_features"]
+            )
+            pro = grant()
+            spec = {
+                "template_qualification": pro,
+                "model_id": c.IMAGE_PRIMARY,
+                "image_id": pro["image_digest"],
+                "gpu_uuids": ["one"],
+                "memory_mb": 24576,
+                "vcpus": 4,
+                "model_cache_mounts": [
+                    {"cache_id": k, "revision": r}
+                    for k, r in pro["cache_revisions"].items()
+                ],
+            }
+            self.assertIn(
+                c.IMAGE_PRO_CACHE[0], c.image_runtime_config(host, spec)["image_models"]
+            )
+            self.assertFalse(
+                c.image_runtime_config(
+                    host, dict(spec, model_cache_mounts=spec["model_cache_mounts"][:-1])
+                )
+            )
+            policy["signed_projects"] = False
+            self.assertEqual(grant(), raw)
+        self.assertFalse(c.image_runtime_config(host, spec))
+
+    def test_quality_warning(self):
+        self.assertIn("Short edge", library.quality(Image.new("RGB", (32, 32))))
+
+    def test_merge_preserves_canvas_and_conflicts(self):
+        dest, path, body = self.transfer(selection=[self.items[0]["id"]])
+        original = copy.deepcopy(self.doc)
+        original.update(version=0, creative={"schema": 1, "items": [self.items[0]]})
+        result = dest.save(original)
+        merge = dict(
+            body, confirm=True, merge={"id": result["id"], "version": result["version"]}
+        )
+        updated = dest.archive(merge, "import")
+        saved = dest.project(updated["id"])
+        self.assertEqual(saved["layers"], original["layers"])
+        self.assertEqual(
+            [x["name"] for x in saved["creative"]["items"]], ["Ref0", "Ref0-2"]
+        )
+        self.assertEqual(
+            saved["creative"]["items"][1]["versions"], self.items[0]["versions"]
+        )
+        self.assertFalse(saved["missing"])
+        with self.assertRaises(ValueError):
+            dest.archive(merge, "import")
+        self.assertEqual(dest.project(updated["id"]), saved)
