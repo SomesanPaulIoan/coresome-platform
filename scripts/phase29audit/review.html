@@ -132,8 +132,8 @@ function seek(t){
  el("seconds").textContent=t.toFixed(2)+" s"
 }
 el("time").oninput=()=>seek(el("time").valueAsNumber);
-for(const boundary of [5,10,15,20,25]){
- const b=node("button",boundary+" s");
+for(const boundary of data.boundaries??[5,10,15,20,25]){
+ const b=node("button",Number(boundary.toFixed(2))+" s");
  b.onclick=()=>{
   if(first.readyState<1||second.readyState<1)return;
   seek(boundary-1);toggle()

@@ -1,0 +1,69 @@
+{
+  "archive": "Shore-Opening.zip",
+  "sha256": "b666083d58bd3bfc051baf5513b4faa51e958617b603f58463ee9055b83ffa75",
+  "bytes": 93822652,
+  "extracted_hashes_verified": 24,
+  "manifest": "f2b7addc7cacb5beba9f16750a9e2d1f98f8e9ca07e6a8a991b426a9cd15353d",
+  "browser": [
+    {
+      "name": "chromium",
+      "version": "158.0.8127.107",
+      "playback": true,
+      "stats": [
+        {
+          "time": 1.3264,
+          "code": 0,
+          "codec": "probably"
+        },
+        {
+          "time": 1.3264,
+          "code": 0,
+          "codec": "probably"
+        }
+      ],
+      "views": 6,
+      "checkedLinks": 18,
+      "network": 0
+    },
+    {
+      "name": "firefox",
+      "version": "141.0",
+      "playback": true,
+      "stats": [
+        {
+          "time": 1.791739,
+          "code": 0,
+          "codec": "probably"
+        },
+        {
+          "time": 1.751612,
+          "code": 0,
+          "codec": "probably"
+        }
+      ],
+      "views": 6,
+      "checkedLinks": 18,
+      "network": 0
+    },
+    {
+      "name": "webkit",
+      "version": "26.0",
+      "playback": true,
+      "stats": [
+        {
+          "time": 1.333333333,
+          "code": 0,
+          "codec": "probably"
+        },
+        {
+          "time": 1.333333333,
+          "code": 0,
+          "codec": "probably"
+        }
+      ],
+      "views": 6,
+      "checkedLinks": 18,
+      "network": 0
+    }
+  ]
+}

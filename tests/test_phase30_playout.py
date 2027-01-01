@@ -42,6 +42,28 @@ class LastIntervalTests(unittest.TestCase):
 
 @unittest.skipUnless(all(find_spec(k) for k in ("torch","av","numpy","cv2","PIL")),"Needs CPU media stack")
 class PlaybackTests(unittest.TestCase):
+    def test_synchronized_preview_uses_only_the_common_interval(self):
+        import av
+        import numpy as np
+        from scripts.phase30.sync import clock
+        with tempfile.TemporaryDirectory() as work:
+            path=Path(work)/"preview.mp4"
+            with av.open(str(path),"w") as out:
+                v=out.add_stream("libx264",rate=15)
+                v.width,v.height,v.pix_fmt=64,64,"yuv420p"
+                for i in range(16):
+                    rgb=np.full((64,64,3),12*i,np.uint8)
+                    out.mux(v.encode(av.VideoFrame.from_ndarray(rgb,format="rgb24")))
+                out.mux(v.encode())
+            means=[round(float(x.mean())) for x in clock(path,15,30)]
+            self.assertEqual(len(means),30)
+            self.assertEqual(means[::2],means[1::2])
+            self.assertEqual(len(set(means)),15)
+            self.assertLess(means[-1],174)
+            for fps,n in ((15,60),(30,30),(15,31)):
+                with self.assertRaises(ValueError):
+                    next(clock(path,fps,n))
+
     def test_guard_and_original_clock(self):
         import av
         import numpy as np
