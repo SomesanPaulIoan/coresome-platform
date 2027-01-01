@@ -174,6 +174,8 @@ def prepare(t,a):
     t.add(HERE/"exchange.py")
     if a.mode=="optics":
         return optics(t,a,original)
+    if a.mode=="pickup":
+        return pickup(t,a,original)
     if a.mode=="finishing":
         return finishing(t,a,original)
     if a.mode in ("cross","solo"):
@@ -246,6 +248,55 @@ def optics(t,a,original):
                          prompt=car["prompt"],negative_prompt=negative(car["worker"])))
     t.batches=[jobs]
     t.limit=2150
+
+
+def pickup(t,a,original):
+    """Revisit just the interval where three walkers first lose their blocking."""
+    from scripts.phase29audit.audit import negative
+    from scripts.phase29audit.memory import MOVES
+    assert a.rig=="rig2" and a.count==4
+    folder=a.output.parent/"rig2-memory"
+    prior=read(folder/"trial.json")
+    assert prior["mode"]=="memory" and prior["rig"]==a.rig and prior["exact_devices"]
+    assert prior["mining_restored"] and prior["storage_released"] and prior["closed_intervals"]==1 and not prior["guard"]
+    rows={s["output"]:s for b in prior["batches"] for s in b["shots"]}
+    source,previous,task,car=[rows[key+".mp4"] for key in ("shore0","shore2","shore3","drive0")]
+    assert (source["source"],task["source"],car["source"])==("cast0.png","shore2.mp4","car0.png")
+    assert task["prompt"]==MOVES[3] and task["overlap"]==17 and task["seed"]==31103
+    assert source["initial_sha"]==previous["initial_sha"]==task["initial_sha"]
+    assert task["inherited_tail"]==previous["tail_sha256"]
+    for row in (source,previous,task,car):
+        assert prior["artifacts"][row["output"]]==row["sha256"] and not row.get("error")
+    t.add(folder/task["source"])
+    assert hashlib.sha256(t.files[task["source"]]).hexdigest()==previous["sha256"]
+    for row in (car,source):
+        name=row["source"]
+        t.add(a.data/"phase2912/rig2-stills"/name)
+        assert hashlib.sha256(t.files[name]).hexdigest()==prior["input_sha256"][name]
+    optics(t,a,original)
+    template=t.batches[0][0]
+    def job(row,label,mode):
+        return dict(template,output=label+"-"+mode+".mp4",camera=mode,source=row["source"],seed=row["seed"],
+                    target=row["target"],prompt=row["prompt"],negative_prompt=negative(row["worker"]))
+    repairs=[dict(job(task,"exit",mode),anchor=source["source"],overlap=17) for mode in ("static","pan","sweep")]
+    t.batches=[[*repairs,job(car,"drive","dolly")]]
+    code=t.files["optical.py"].decode()
+    code=replace(code,'    model,motion=load(settings,vae,latent,reference)', '''    anchor=None
+    if settings.get("anchor"):
+        assert overlap==17 and length==137
+        with Image.open(settings["anchor"]) as im:
+            cast=torch.from_numpy(np.array(im.convert("RGB"))).unsqueeze(0).float().div_(255)
+        first,=Wan22ImageToVideoLatent.execute(vae,width,height,1,1,start_image=cast).result
+        anchor=first["samples"]
+    model,motion=load(settings,vae,latent,reference,anchor)''')
+    code=replace(code,'    samples = generated["samples"]','''    samples = generated["samples"]
+    if anchor is not None:
+        assert samples.shape[2]==36 and motion["clean_cells"]==6
+        samples=samples[:,:,1:].contiguous()
+    assert samples.shape[2]==(length-1)//4+1''')
+    compile(code,"optical.py","exec")
+    t.files["optical.py"]=code.encode()
+    t.limit=1850
 
 
 def finishing(t,a,original):

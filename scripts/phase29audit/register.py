@@ -15,7 +15,7 @@ def describe(path):
     if mode in ("longcat","horizon"):
         model="LongCat-Video 13.6B BF16 + FP32"
         text="UMT5 BF16"
-    elif mode=="optics":
+    elif mode in ("optics","pickup"):
         model="Wan2.2-Fun-5B-Control-Camera BF16"
         text="UMT5 FP16"
     elif shared:
@@ -43,7 +43,9 @@ def describe(path):
             encoder="UMT5 FP16" if s.get("full_text") else text,
             grid=" x ".join(map(str,grid)),fps=s.get("fps",s.get("native_fps")),conditioning=s.get("source"),
             condition_sha=d["input_sha256"].get(s.get("source"),d.get("artifacts",{}).get(s.get("source"))),
-            reference_prefix=s.get("fixed_prefix"),overlap=s.get("overlap"),camera=s.get("camera"),
+            reference_prefix=s.get("fixed_prefix",s.get("pose_control",{}).get("fixed_prefix")),
+            anchor=s.get("anchor"),anchor_sha=d["input_sha256"].get(s.get("anchor")),
+            overlap=s.get("overlap"),camera=s.get("camera"),
             refinement=s.get("refine"),denoise=s.get("denoise"),seed=s.get("seed"),steps=s.get("steps"),
             solver=s.get("sampler",recipe[0]),schedule=s.get("scheduler",recipe[1]),
             guidance=s.get("guidance",recipe[2]),shift=s.get("shift_used",s.get("shift")),

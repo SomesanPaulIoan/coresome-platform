@@ -197,6 +197,28 @@ class MemoryStudyTests(unittest.TestCase):
 
 @unittest.skipUnless(find_spec("torch"),"Torch required")
 class CameraTests(unittest.TestCase):
+    def test_camera_preserves_history_and_distinct_original(self):
+        import torch
+        from scripts.phase29audit.camera import clock,condition,pose
+        times=[clock(i,137,17) for i in range(137)]
+        self.assertEqual(times[:17],[0.]*17)
+        self.assertTrue(all(b>a for a,b in zip(times[16:],times[17:])))
+        self.assertEqual(times[-1],1.)
+        self.assertGreater(pose("sweep",1.)[1],pose("pan",1.)[1])
+        original=torch.arange(35.).view(1,1,35,1,1)
+        mask=(original>=5).float()
+        latent={"samples":original,"noise_mask":mask}
+        anchor=torch.full_like(original[:,:,:1],-9.)
+        rgb,cells=condition(latent,torch.full_like(original,-1.),anchor,17)
+        self.assertEqual(cells,6)
+        self.assertEqual(rgb.flatten().tolist(),[-9.,0.,1.,2.,3.,4.]+[-1.]*30)
+        self.assertEqual(latent["noise_mask"].flatten().tolist(),[0.]*6+[1.]*30)
+        torch.testing.assert_close(latent["samples"][:,:,1:],original)
+        with self.assertRaises(ValueError):
+            condition(latent,rgb,None,17)
+        with self.assertRaises(ValueError):
+            clock(137,137,17)
+
     def test_ray_moments_and_focus(self):
         import torch
         import math
