@@ -65,3 +65,7 @@ class ShortTests(unittest.TestCase):
                 copy_prefix(source,trimmed,ffmpeg,9)
             with self.assertRaisesRegex(ValueError,"order"):
                 copy_prefix(source,folder/"reordered.mp4",ffmpeg,8)
+            safe=copy_prefix(source,folder/"safe.mp4",ffmpeg,8,lossless_fallback=True)
+            self.assertEqual(safe["yuv420p_sha256"],result["yuv420p_sha256"][:8])
+            self.assertEqual(safe["encoded_by"],"H.264 lossless QP 0")
+            self.assertEqual(result["encoded_by"],"H.264 packet copy")

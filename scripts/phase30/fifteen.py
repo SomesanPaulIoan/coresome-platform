@@ -13,7 +13,7 @@ from scripts.phase29audit.cases import read
 from scripts.phase30.verify import verify_video
 
 
-def copy_prefix(source,dest,ffmpeg,n):
+def copy_prefix(source,dest,ffmpeg,n,*,lossless_fallback=False):
     if n<=0 or dest.exists() or dest.with_suffix(".json").exists():
         raise ValueError("Invalid trim or destination already occupied")
     with av.open(str(source)) as clip:
@@ -22,11 +22,13 @@ def copy_prefix(source,dest,ffmpeg,n):
         if v.average_rate!=15 or v.frames<=n:
             raise ValueError("Missing support pictures")
         times=[p.pts*p.time_base for p in clip.demux(v) if p.pts is not None]
-        if sorted(times[:n])!=[Fraction(i,15) for i in range(n)]:
+        reordered=sorted(times[:n])!=[Fraction(i,15) for i in range(n)]
+        if reordered and not lossless_fallback:
             raise ValueError("H.264 picture order crosses requested endpoint")
-    subprocess.run([str(ffmpeg),"-nostdin","-loglevel","error","-n","-i",str(source),"-map","0:v:0",
-                    "-c:v","copy","-frames:v",str(n),"-movflags","+faststart",str(dest)],
-                   check=True,timeout=120)
+    codec=["-c:v","libx264","-qp","0","-threads","2","-preset","fast","-pix_fmt","yuv420p"] if reordered else ["-c:v","copy"]
+    subprocess.run([str(ffmpeg),"-nostdin","-loglevel","error","-n","-threads","2","-i",str(source),"-map","0:v:0",
+                    *codec,"-frames:v",str(n),"-movflags","+faststart",str(dest)],
+                   check=True,timeout=300)
     report=verify_video(dest,n,15,grid)
     hashes=[]
     with av.open(str(dest)) as trimmed,av.open(str(source)) as full:
@@ -41,7 +43,8 @@ def copy_prefix(source,dest,ffmpeg,n):
             hashes.append(hashlib.sha256(picture.to_ndarray()).hexdigest())
     if report["repeats"] or len(hashes)!=n:
         raise ValueError("Missing motion")
-    report.update(source_sha256=digest(source),yuv420p_sha256=hashes,encoded_by="H.264 packet copy",
+    report.update(source_sha256=digest(source),yuv420p_sha256=hashes,
+                  encoded_by="H.264 lossless QP 0" if reordered else "H.264 packet copy",
                   ffmpeg_sha256=digest(Path(ffmpeg).resolve()))
     return report
 
@@ -53,7 +56,7 @@ def export(folder,ffmpeg):
             or raw["sha256"]!=digest(source) or raw["source_sha256"]!=digest(folder/"walk.mp4")):
         raise ValueError("Require the verified walk checkpoint")
     dest=folder/"native-15.mp4"
-    report=copy_prefix(source,dest,ffmpeg,225)
+    report=copy_prefix(source,dest,ffmpeg,225,lossless_fallback=True)
     if report["yuv420p_sha256"]!=raw["yuv420p_sha256"][:225]:
         raise ValueError("Presentation differs from verified crop")
     with dest.with_suffix(".json").open("x") as stream:
