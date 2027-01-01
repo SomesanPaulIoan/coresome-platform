@@ -116,3 +116,36 @@ Medians across half-second track sets at 960 × 540. A similarity transform allo
 The same 49-frame Wan A14B shot took 10,650.49 Ready seconds ($3.993935 equivalent), including 719.92 seconds to fetch and 9,759.65 to sample. The high- and low-noise calls took 3,621.92 and 6,033.18 seconds. The five cards executed 480, 720, 720, 640 and 640 blocks. The peak board reading reached 15,509 MiB and the highest temperature was 71 °C. Logical activation transfers totaled 438.62 GiB. Separate allocations of memory, extra host transfers and unequal placement all affect the result.
 
 The [two large-grid runs](evidence/phase30/aperture-across-hardware.json) differed by 2.99 mean absolute luma levels out of 255 with 29.81 dB PSNR. Both keep three visible women throughout. On the common 48 frames at 16 fps the 5080 ankle correlations rose from .730, .738 and .880 on the small grid to .926, .960 and .885 in HD. All three walkers change leading foot four times in the large-grid shot. At two to three seconds, the left walker smiles in the smaller take. Her expression remains tense in HD. The same loss of character and independence seen on the 4090s recurs. Neither large-grid take is a clear upgrade. These two observations use the same seed. The 1080p and temporally enhanced 4K versions retained 49 pictures at 16 fps. They do not address the motion problem.
+
+## Precision and refinement at 1920 × 1088
+
+The first wave is an HD factorial comparison with the same 5B FP16 checkpoint, original image and prompts, seed 29911, guidance 3.5, shift 5 and 121 pictures at 24 fps. Each direct take used one board. All four had three bodies throughout and three changes of leading foot per walker. Their relative timing differs.
+
+| Denoising steps | Text checkpoint | Sample time | Left–center | Center–right | Outside pair |
+|---|---|---:|---:|---:|---:|
+| 20 | Scaled FP8 | 719.37 s | .381 | .224 | .871 |
+| 20 | FP16 | 833.14 s | .330 | .245 | .928 |
+| 36 | Scaled FP8 | 1,402.56 s | .071 | −.087 | .840 |
+| 36 | FP16 | 1,366.41 s | −.002 | −.048 | .907 |
+
+The center walker's second change moves from frame 76 in the replay to frame 82 in the 36-step FP16 text version. The outside walkers both change on frame 59 in that version. More steps produced some separation in the middle but neither change gives a clear improvement in natural movement. Twelve extra face alerts in the 20-step FP16 text version fall in the palms at left, as in the original. The person count does not increase.
+
+The fourth worker on the new rental tried a different approach. Start with the small direct sampling, encode, interpolate the 48-channel latent lattice from 46 × 80 to 68 × 120, restore the original clean reference token and apply 20 further guided steps at 0.32 strength. This took 587.93 sampling seconds beyond the earlier small take. There is **obvious doubling** of faces, bodies and palm trunks. The still anchor conceals the fault at frame zero. The detector still found three bodies throughout and returned only two faces on 15 frames. This is a rejected refinement. The enhanced 4K derivative is retained as a failure example. The rental for three new direct controls and this failed trial was 1,672.14 Ready seconds, $0.650278 equivalent. The first-stage cost belongs to the lower-grid control rental already listed. No interval is counted twice.
+
+## Placement, seed and precision on the 5080s
+
+One [separate single-card rental](evidence/phase30/rig4-alone.json), the independent worker in the five-card rental, and both workers decoding [one shared-guidance trajectory](evidence/phase30/rig4-guidance.json) returned **the same bytes**, SHA-256 beginning 8629d3c6c253. This control uses the historical 5B release at 1280 × 736. Sampling took 265.92 seconds alone, 234.17 independently within Pro and 139.97 on the slower of the two guidance branches. The 20 synchronized exchanges reduced sampling wall time by 40.2% versus the independent worker. Zero changed pixels means zero visible improvement for that comparison.
+
+The BF16 cast produced 3, 4 and 3 leading-foot changes as in the ordinary run. At 32 steps the changes were 5, 5 and 3. Seed 39911 produced 4, 3 and 3 changes, with much less outside-pair correlation (.004 instead of .589). At the end, the left walker turns to look across. It is an interesting alternative to inspect. The center and right walkers still have a correlation of .633 and the strides do not demonstrate convincing foot pressure. This is a second choice from two seeds on one short shot. It cannot establish a dependable success rate.
+
+The single interval cost $0.027634 equivalent for 368.45 Ready seconds. The five-card test cost $0.345427 for 921.14 seconds, including five independent first-wave samples and four distinct second-wave trajectories. The largest decode wait was 81.03 seconds. Both rentals recorded zero cgroup OOM events. Four other mining containers remained unchanged during the one-board trial.
+
+## Targeted recovery and coastal drive
+
+A separate four-board batch on the 4090s cost $0.414881 for 1,066.84 Ready seconds. All four outputs returned. The original cast token in each repair matched the first window's SHA-256, starting 55dd1004cee3. Five other masked tokens came from the final 17 pictures of the third persistent window. The prompt, negative, seed 31103, anchor, history, solver, shift, guidance and steps were identical within the three repairs. The parent stays unchanged. Frame numbers here refer to raw windows. Subtract 17 to find the frame within the synchronized repair.
+
+* Locked pose. The women become transparent, the beach empties and people reappear at left in a new arrangement. There were 38 four-body alerts including the inherited interval in the count analysis. No reliable natural exit.
+* Rightward 42° input. In frames 84–124 the blonde crosses the redhead. The redhead's body disappears and a patch of burgundy moves behind the white dress, then alone. Median horizontal center motion was −63.09 pixels per half-second interval with valid fits.
+* Rightward 71° input. In frames 76–86 a new figure in burgundy appears over the blonde as the original redhead dissolves on the sand. The camera moves much more strongly (−75.36 pixels) and the empty wave looks plausible. The transition fails. This was generated within the sample. No editorial dissolve was added.
+
+Zero of three repairs pass. No part was spliced into a finished film. The fourth worker used the coastal fastback reference, same prompts and seed as the initial car window. Median tracked displacement of 14.26 pixels per half second combines car and road motion. There is a convincing curve of paint highlights and an active road, but limited change in visible bodywork. The framing remains close to a front three-quarter view. It is insufficient evidence of a controlled lateral pass or a full 30-second drive.
