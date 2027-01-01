@@ -1956,5 +1956,117 @@
         8.0
       ]
     }
+  },
+  "collection": {
+    "rig": "rig1",
+    "mode": "collection",
+    "models": [
+      "NVIDIA GeForce RTX 4080 SUPER"
+    ],
+    "ram_mib": 16384,
+    "cpu": 7,
+    "ssd_gib": 245,
+    "transfer_seconds": 2.8332471610046923,
+    "ready_seconds": 101.9771180152893,
+    "closed_intervals": 1,
+    "storage_released": true,
+    "mining_restored": true,
+    "unaffected_miners": 3,
+    "adaptive_changes": 0,
+    "recovery": [
+      {
+        "name": "Costa.zip",
+        "manifest": "1adb344d068f8a3e3ee5118a16d2549f5b2497ad45f89e70cb8d62edc038f9a6",
+        "files": 99,
+        "exact_document": true,
+        "exact_media": true,
+        "layers": 2,
+        "profiles": 14
+      },
+      {
+        "name": "Cast.zip",
+        "manifest": "677e7a67e6599d8eb5a5508f53f1180c6025c46d9b2ec094c0c46c8e181fd420",
+        "files": 10,
+        "exact_document": true,
+        "exact_media": true,
+        "layers": 0,
+        "profiles": 3
+      }
+    ],
+    "rejected_partial": [
+      "Costa.zip",
+      "Cast.zip"
+    ],
+    "reexport_exact": true,
+    "wrong_receipt_rejected": true,
+    "memory_end": {
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "guard": false,
+    "device": {
+      "peak_mib": 13741.0,
+      "mean_driver_util": 13.54,
+      "peak_c": 60.0,
+      "peak_w": 284.22,
+      "pcie_gen_width": [
+        3.0,
+        8.0
+      ]
+    },
+    "outcomes": [
+      {
+        "name": "AfterCollection",
+        "seed": 47001,
+        "prompt": "@Mira and @Leo at the terrace of @CasaMarea at golden hour, editorial portrait.",
+        "model": "flux2-klein-4b",
+        "edge": 1024,
+        "cold": true,
+        "state": "complete",
+        "error": null,
+        "refs": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "f01e095b0ab6c0c397ce3627c0cd594b1a7980d1a546b8743c907457f9336fbb",
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "peaks": [
+          14413.0,
+          61.0,
+          277.82,
+          3689000960
+        ],
+        "seconds": 35.9242
+      },
+      {
+        "name": "AfterProduct",
+        "seed": 47002,
+        "prompt": "@Nara perfume bottle on a travertine pedestal at the beachfront restaurant @Costa, soft morning light.",
+        "model": "flux2-klein-4b",
+        "edge": 1024,
+        "cold": false,
+        "state": "complete",
+        "error": null,
+        "refs": [
+          "4a84070b30219f7b26cf9cda99bc25b6c06a1eef57b1712fd9b56e6f93480c26",
+          "b27d3312654e8ab8b4bfc626c31585b6c4272690bf51880cc8c695c1777c431a"
+        ],
+        "peaks": [
+          14445.0,
+          61.0,
+          284.22,
+          3713200128
+        ],
+        "seconds": 5.7421
+      }
+    ],
+    "artifacts": {
+      "AfterCollection.png": "7815c55bafab908b1c7c538094da3d5aa90d9e3531ed7e02dba682e8af06e42d",
+      "AfterProduct.png": "cc9235ff134169f004357f92666cad6f74e603d36224b617612a74edcd81e583"
+    },
+    "completed": 2,
+    "rate": 0.2,
+    "ready_equivalent_usd": 0.005665395445293851
   }
 }

@@ -1,0 +1,68 @@
+{
+  "test_commercial_platform": {
+    "ran": 47,
+    "skipped": 0
+  },
+  "test_coresome_assets": {
+    "ran": 14,
+    "skipped": 0
+  },
+  "test_gateway_workspace": {
+    "ran": 23,
+    "skipped": 0
+  },
+  "test_image_quality": {
+    "ran": 4,
+    "skipped": 3
+  },
+  "test_image_studioall": {
+    "ran": 41,
+    "skipped": 2
+  },
+  "test_model_cache": {
+    "ran": 4,
+    "skipped": 0
+  },
+  "testallportaball": {
+    "ran": 12,
+    "skipped": 3
+  },
+  "inference_environment_rerun": {
+    "ran": 27,
+    "skipped": 0,
+    "covered": [
+      "test_image_studio_281",
+      "test_image_quality",
+      "test_phase241_portability"
+    ],
+    "gpu": false
+  },
+  "distinct": {
+    "initial": 145,
+    "initial_skipped": 8,
+    "remaining_skipped": 0,
+    "failures": 0
+  },
+  "schema_only": {
+    "graphs": 9,
+    "weights_loaded": false,
+    "variants": [
+      "fp8mixed",
+      "bf16",
+      "int8_convrot"
+    ],
+    "images": [
+      1,
+      2,
+      3
+    ]
+  },
+  "browser": {
+    "essential_gallery": true,
+    "pro_import_merge": true,
+    "reference_sheet_requests": 4,
+    "models_mocked_ready": true,
+    "browser_inference": false,
+    "listing": "local quote fixtures only"
+  }
+}

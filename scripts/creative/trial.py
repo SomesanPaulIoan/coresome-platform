@@ -40,21 +40,31 @@ class Trial(base.Trial):
             "cases": anchors(),
         }
         self.limit = 330
-        if args.mode == "recovery":
+        if args.mode in ("recovery", "collection"):
             import json
             import zipfile
 
+            full = args.mode == "collection"
             folder = args.output.parent / "Founder"
             summary = json.loads((folder / "restore.json").read_bytes())
             self.params["recovery"] = {}
-            for name in ("Mira.zip", "CasaMarea.zip"):
+            names = ("Costa.zip", "Cast.zip") if full else ("Mira.zip", "CasaMarea.zip")
+            files = []
+            for name in names:
                 path = folder / name
-                assert path.resolve() == path and path.stat().st_size <= 40 * 1024**2
-                self.files[name] = path.read_bytes()
                 assert (
-                    hashlib.sha256(self.files[name]).hexdigest()
-                    == summary[name]["sha256"]
+                    path.resolve() == path
+                    and path.stat().st_size <= (190 if full else 40) * 1024**2
                 )
+                with path.open("rb") as f:
+                    sha = hashlib.file_digest(f, "sha256").hexdigest()
+                assert sha == summary[name]["sha256"]
+                if full:
+                    files.append(
+                        {"path": name, "sha256": sha, "size_bytes": path.stat().st_size}
+                    )
+                else:
+                    self.files[name] = path.read_bytes()
                 with zipfile.ZipFile(path) as archive:
                     comment = archive.comment
                     manifest = archive.read("manifest.json")
@@ -70,7 +80,7 @@ class Trial(base.Trial):
                         "digest": comment[8:72].decode(),
                         "seal": os.urandom(32).hex(),
                     }
-            assert "Mira.zip" in self.files
+            assert len(self.params["recovery"]) == 2
             self.params["cases"] = [
                 {
                     "name": "AfterRestore",
@@ -78,6 +88,25 @@ class Trial(base.Trial):
                     "prompt": "@Mira standing in a sunlit olive grove in a yellow dress, editorial portrait.",
                 }
             ]
+            if full:
+                args.weights = folder
+                self.params["staging"] = {
+                    "samples": True,
+                    "files": files,
+                    "total_bytes": sum(x["size_bytes"] for x in files),
+                }
+                self.params["cases"] = [
+                    {
+                        "name": "AfterCollection",
+                        "seed": 47001,
+                        "prompt": "@Mira and @Leo at the terrace of @CasaMarea at golden hour, editorial portrait.",
+                    },
+                    {
+                        "name": "AfterProduct",
+                        "seed": 47002,
+                        "prompt": "@Nara perfume bottle on a travertine pedestal at the beachfront restaurant @Costa, soft morning light.",
+                    },
+                ]
         elif args.mode == "interiors":
             self.params["cases"] = interiors()
         elif args.mode != "anchors":
@@ -216,6 +245,7 @@ def main():
             "rooms",
             "studies",
             "recovery",
+            "collection",
             "base-private",
             "base-rest",
             "fp8-studies",

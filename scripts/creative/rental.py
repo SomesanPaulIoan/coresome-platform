@@ -22,11 +22,23 @@ def transfer(key, ready, known, manifest, root):
     start = time.monotonic()
     for entry in manifest["files"]:
         src = root / Path(entry["path"]).name
-        # The receiver creates a new file under this rental's private model directory.
+        # Only synthetic starter ZIPs may enter the input directory here.
+        folder = "models"
+        if manifest.get("samples"):
+            assert entry["path"] in ("Costa.zip", "Cast.zip")
+            folder = "input"
+        else:
+            assert entry["path"].endswith(".safetensors")
+            assert Path(entry["path"]).parts[0] in (
+                "text_encoders",
+                "diffusion_models",
+                "vae",
+            )
+            assert len(Path(entry["path"]).parts) == 2
         program = f"""
 import hashlib,os,sys,shutil
 from pathlib import Path
-path=Path("/workspace/ComfyUI/models")/{entry["path"]!r}
+path=Path("/workspace/ComfyUI")/{folder!r}/{entry["path"]!r}
 assert path.resolve()==path and shutil.disk_usage("/workspace").free>{entry["size_bytes"]}+2**30
 path.parent.mkdir(parents=True,exist_ok=True)
 h=hashlib.sha256()

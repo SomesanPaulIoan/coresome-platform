@@ -119,7 +119,9 @@ def prepare(params, batches, report, artifact, check):
             "id": project,
             "version": 0,
             "schema": 1,
-            "title": "Costa de la Luz",
+            "title": "Empty destination"
+            if params.get("recovery")
+            else "Costa de la Luz",
             "width": 1024,
             "height": 1024,
             "layers": [],
@@ -171,7 +173,24 @@ def prepare(params, batches, report, artifact, check):
         report["recovery"] = []
         for name, auth in params["recovery"].items():
             file = store.base / "input" / name
-            Path(name).rename(file)
+            if not params.get("staging", {}).get("samples"):
+                Path(name).rename(file)
+            else:
+                assert file.resolve() == file and file.is_file()
+                # A partially delivered file must leave the index untouched.
+                partial = store.base / "input" / ("Partial-" + name)
+                with partial.open("xb") as out, file.open("rb") as src:
+                    out.write(src.read(1024**2))
+                before = store.list_projects()
+                try:
+                    store.archive(dict(auth, file=partial.name, confirm=True), "import")
+                except ValueError:
+                    assert store.list_projects() == before
+                    report.setdefault("rejected_partial", []).append(name)
+                else:
+                    raise AssertionError("Partial import was accepted")
+                finally:
+                    partial.unlink()
             body = dict(auth, file=name)
             info = store.archive(body, "inspect")
             result = store.archive(dict(body, confirm=True), "import")
@@ -205,7 +224,44 @@ def prepare(params, batches, report, artifact, check):
                     "profiles": len(info["profiles"]),
                 }
             )
-            if name == "Mira.zip":
+            if name == "Costa.zip":
+                private = {
+                    "id": result["id"],
+                    "version": result["version"],
+                    "format": "coresome-assets",
+                }
+                plan = store.archive(private, "prepare")
+                seal = os.urandom(32).hex()
+                own = dict(private, digest=plan["digest"], seal=seal)
+                export = store.archive(own, "export")
+                newly = store.base / "input" / export["filename"]
+                (store.base / "output" / export["filename"]).rename(newly)
+                request = {"file": newly.name, "digest": plan["digest"], "seal": seal}
+                try:
+                    store.archive(dict(request, seal=os.urandom(32).hex()), "inspect")
+                except ValueError:
+                    report["wrong_receipt_rejected"] = True
+                else:
+                    raise AssertionError("Wrong receipt was accepted")
+                assert store.archive(request, "inspect") == info
+                again = store.archive(dict(request, confirm=True), "import")
+                cloned = store.project(again["id"])
+                for key in (
+                    "id",
+                    "version",
+                    "saved",
+                    "imported_from",
+                    "missing",
+                    "title",
+                ):
+                    cloned.pop(key, None)
+                assert cloned == {
+                    k: v
+                    for k, v in source.items()
+                    if k not in ("title", "imported_from")
+                }
+                report["reexport_exact"] = True
+            if name in ("Mira.zip", "Costa.zip"):
                 project = result["id"]
                 revision = result["version"]
     rows = report["renders"] = []

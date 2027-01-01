@@ -22,6 +22,7 @@ NOTES = {
         f"Ref2x{i}": "Schimbarea coafurii și a expresiei a îmbătrânit vizibil personajul."
         for i in (1, 2, 3)
     },
+    "AfterProduct": "Sticla pare prea mare față de masă. Verifică și textul etichetei.",
     "AfterRestore": "După restaurare, pistruii sunt mai accentuați în noul cadru.",
     "C02": "Camera a rămas lângă piscină. Fațada laterală nu este demonstrată.",
     "C03": "Schimbarea unghiului este prea mică.",
@@ -133,6 +134,9 @@ def aggregate(root, dest):
                 "fault",
                 "frames",
                 "recovery",
+                "reexport_exact",
+                "wrong_receipt_rejected",
+                "rejected_partial",
                 "engine_error",
                 "engine_alive",
                 "memory_start",
@@ -151,8 +155,8 @@ def aggregate(root, dest):
             ready_equivalent_usd=ready * rate / 3600,
             cold_s=first,
             median_warm_s=typical,
-            peak_mib=vram,
-            cgroup_gib=ram,
+            peak_mib=vram or None,
+            cgroup_gib=ram or None,
             completed=len(done),
         )
         output = dest / "images" / folder
@@ -271,6 +275,11 @@ def build(root, dest, status):
     for doc in ("CORESOME_ASSETS_MODELS.md", "CORESOME_ASSETS.md"):
         if (ROOT / "docs" / doc).is_file():
             shutil.copyfile(ROOT / "docs" / doc, dest / doc)
+    reports = ROOT / "docs" / "evidence" / "coresome-assets"
+    if reports.is_dir():
+        (dest / "evidence" / "coresome-assets").mkdir(parents=True)
+        for file in sorted(reports.glob("*.json")):
+            shutil.copyfile(file, dest / "evidence" / "coresome-assets" / file.name)
     template = Path(__file__).with_name("screening.html").read_text()
     (dest / "index.html").write_text(
         template.replace(
