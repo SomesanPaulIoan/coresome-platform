@@ -33,3 +33,15 @@ class CadenceTests(unittest.TestCase):
         self.assertTrue(np.all(m==20))
         with self.assertRaises(ValueError):
             midpoint(Stub(),a,a,1)
+
+    def test_fractional_motion_alerts(self):
+        import numpy as np
+        from scripts.phase30.cadence_review import inspect
+        a=np.zeros((32,32),dtype=np.uint8)
+        b=a+100
+        for r in range(1,5):
+            self.assertIn("near hold",inspect(a,a,b,r)["inspect"])
+            self.assertIn("near hold",inspect(a,b,b,r)["inspect"])
+            self.assertEqual(inspect(a,a+20*r,b,r)["inspect"],["near linear blend"])
+            self.assertEqual(inspect(a,a+20*r+8,b,r)["inspect"],[])
+        self.assertIn("little movement",inspect(a,a,a,1)["inspect"])
