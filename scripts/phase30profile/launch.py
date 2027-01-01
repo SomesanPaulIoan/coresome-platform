@@ -27,7 +27,7 @@ RATE={"rig2":Decimal(".35"),"rig3":Decimal(".27"),"rig4":Decimal(".27")}
 LIMITS={"kernels":390,"cat-speed":8000,"cat-pair":21700,"i2v-pair":22000,"t2v-pair":22000}
 LONGER_5080=29400
 # Per-host fences avoid races while an independent reservation is running.
-ALLOWANCE={"rig2":Decimal("15"),"rig3":Decimal("15"),"rig4":Decimal("6")}
+ALLOWANCE={"rig2":Decimal("12"),"rig3":Decimal("14"),"rig4":Decimal("10")}
 CEILING=sum(ALLOWANCE.values())
 
 
@@ -114,7 +114,7 @@ class Profile(Trial):
         self.digest=hashlib.sha256(self.probe.encode()).hexdigest()
 
 
-def execute(rig,count,mode):
+def execute(rig,count,mode,*,wait=False):
     task=Profile(rig,count,mode)
     dest=OUT/f"{rig}-{count}-{mode}"
     if ROOT.is_symlink() or OUT.is_symlink() or dest.exists() or dest.is_symlink() or not (OUT/"before.json").is_file():
@@ -126,7 +126,11 @@ def execute(rig,count,mode):
     signal.signal(signal.SIGINT,cancel)
     a=SimpleNamespace(rig=rig,count=count,output=dest,mode=task.mode,base4080=False)
     with (Path.home()/f".coresome-video29-{rig}.lock").open("a") as fence:
-        fcntl.flock(fence,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        fcntl.flock(fence,fcntl.LOCK_EX|(0 if wait else fcntl.LOCK_NB))
+        # A waiting study has no reservation. Recheck the target after any other
+        # operator's cleanup and still require a fresh authoritative host view.
+        if dest.exists() or dest.is_symlink():
+            raise ValueError("A prior job has already created this evidence path")
         bridge=Bridge()
         try:
             status,view=bridge.request("GET","/api/v1/overview")
@@ -146,8 +150,9 @@ if __name__=="__main__":
     p.add_argument("count",type=int)
     p.add_argument("mode",choices=LIMITS)
     p.add_argument("--attended-profile",action="store_true",required=True)
+    p.add_argument("--wait",action="store_true",help="Wait for this host's existing qualification lock")
     args=p.parse_args()
     if not __debug__:
         p.error("Checks required")
     os.umask(0o077)
-    execute(args.rig,args.count,args.mode)
+    execute(args.rig,args.count,args.mode,wait=args.wait)

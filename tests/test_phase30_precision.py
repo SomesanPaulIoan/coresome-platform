@@ -21,6 +21,14 @@ class PrecisionStudy(unittest.TestCase):
         with self.assertRaises(ValueError):
             budget([],"rig2",5,LIMITS["kernels"])
 
+    def test_experts_share_a_single_bounded_allowance(self):
+        from scripts.phase30profile.launch import CEILING
+        self.assertEqual(CEILING,36)
+        first=dict(name=PREFIX+"rig4-a",gpu_count=3,stopped_at=20,billable_seconds=22180)
+        self.assertEqual(budget([first],"rig4",3,LIMITS["t2v-pair"]),3*22180)
+        with self.assertRaises(ValueError):
+            budget([first,dict(first,name=PREFIX+"rig4-b")],"rig4",3,LIMITS["t2v-pair"])
+
     def test_isolated_host_allowances(self):
         record=dict(name=PREFIX+"rig2-test",gpu_count=2,stopped_at=None,billable_seconds=30)
         with self.assertRaises(ValueError):
