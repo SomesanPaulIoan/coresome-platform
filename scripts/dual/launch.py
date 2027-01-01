@@ -37,16 +37,18 @@ class Dual(Profile):
         self.mode = args.mode
         self.add(HERE / "micro.py", "setup_case.py")
         self.add(HERE / "timeline.py")
+        self.add(HERE / "partition.py")
         self.digest = hashlib.sha256(self.probe.encode()).hexdigest()
 
     def reserve(self, rows, rig, count, limit):
-        assert count == 2 and limit == self.limit and 0 < limit <= 18000
+        assert rig in ("rig2","rig3","rig4") and count == 2 and limit == self.limit and 0 < limit <= 10800
         prior = [r for r in rows if r["name"].startswith(self.prefix + rig + "-")]
         assert all(r["stopped_at"] for r in prior)
         cost = sum(
             math.ceil(float(r["billable_seconds"])) * r["gpu_count"] for r in prior
         )
-        assert cost + 2 * (limit + 180) < 172800
+        assert all(r["gpu_count"] == 2 and 0 < float(r["billable_seconds"]) < math.inf for r in prior)
+        assert cost + 2 * (limit + 180) <= 2 * 12000
         return cost
 
 
@@ -58,6 +60,8 @@ def main():
     parser.add_argument("--attended-internal-trial", action="store_true", required=True)
     parser.add_argument("--wait", action="store_true")
     args = parser.parse_args()
+    if args.rig not in ("rig2", "rig3", "rig4"):
+        parser.error("Use a qualified Video host. The original component canary is closed.")
     args.count = 2
     args.base4080 = False
     if not __debug__:

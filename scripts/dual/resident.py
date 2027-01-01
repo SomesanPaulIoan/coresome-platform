@@ -3,7 +3,7 @@
 import threading
 import time
 from collections import Counter
-from pathlib import Path
+from arena import Arena, LAYER_BYTES, SHARED_BYTES
 
 import torch
 
@@ -15,6 +15,7 @@ class Pages:
         self.layers = layers
         self.prefix = prefix
         self.device = device
+        self.additions = None
         self.events = []
         self.number = 0
         self.h2d = 0
@@ -33,7 +34,7 @@ class Pages:
                 ]
             self.copy.wait_stream(torch.cuda.current_stream())
         self.resident = [
-            {k: v.to(device) for k, v in p.items()} for p in layers[:prefix]
+            {k: v[device] for k, v in p.items()} for p in layers[:prefix]
         ]
 
     def load(self, i):
@@ -60,7 +61,7 @@ class Pages:
         if i == 0 and self.prefix < len(self.layers):
             self.load(self.prefix)
         if i < self.prefix:
-            return self.resident[i]
+            return self.parameters(i, self.resident[i])
         if i > self.prefix:
             self.used[(i - 1) % 2] = current.record_event()
         if i + 1 < len(self.layers):
@@ -73,11 +74,18 @@ class Pages:
         current.wait_event(self.ready[i % 2])
         b.record()
         self.events.append(("exposed_wait", a, b))
-        return self.pages[i % 2]
+        return self.parameters(i, self.pages[i % 2])
+
+    def parameters(self, i, original):
+        if self.additions is None:
+            return original
+        return dict(original, _adapter=self.additions[i])
 
     def flush(self):
         # The tower returns a blocking CPU result at the end of each pass.
         assert self.number == 0
+        if self.h2d != LAYER_BYTES * (len(self.layers) - self.prefix):
+            raise ValueError("Incorrect streamed weight count")
         ms = Counter()
         for k, a, b in self.events:
             assert b.query()
@@ -94,6 +102,8 @@ class Pages:
 
 class Weights:
     def __init__(self, prefix):
+        self.arena = Arena(prefix)
+        self.verified_bytes = 0
         self.order = ["resident"] * prefix + ["shared_cpu"] * (48 - prefix)
         self.layers = [{} for _ in self.order]
         self.shared = {}
@@ -114,35 +124,42 @@ class Weights:
         )
         dtype = torch.float32 if fp32 else torch.bfloat16
         if k.startswith("blocks.") and int(layer) < self.prefix:
-            target[name] = v.to(device=0, dtype=dtype)
+            # Materialize each prefix from CPU, independently of peer connectivity.
+            # Do not let a cross-device copy silently depend on peer access.
+            cpu = v.to(dtype=dtype)
+            copies = tuple(cpu.to(device=i) for i in range(2))
+            if not all(torch.equal(t.cpu(), cpu) for t in copies):
+                raise ValueError("Inconsistent resident weights")
+            self.verified_bytes += cpu.nbytes
+            target[name] = copies
             return
-        if k.startswith("blocks.") and name == "adaLN_modulation.1.weight":
-            limit = int(Path("/sys/fs/cgroup/memory.max").read_text())
-            if pressure()["anon"] + 3 * 2**30 > limit:
-                raise MemoryError("Insufficient cgroup headroom")
-        tensor = torch.empty(v.shape, dtype=dtype, pin_memory=True)
-        tensor.copy_(v)
-        target[name] = tensor
+        target[name] = self.arena.allocate(v, dtype)
 
     def build(self, core):
+        if (self.verified_bytes != self.prefix * LAYER_BYTES or
+                self.arena.live != (48 - self.prefix) * LAYER_BYTES + SHARED_BYTES):
+            raise ValueError("Weight census changed")
+        shared_size = sum(v.nbytes for v in self.shared.values())
+        if shared_size != SHARED_BYTES:
+            raise ValueError("Unexpected shared components")
+        shapes = [{k: (v.shape, v.dtype) for k, v in layer.items()}
+                  for layer in self.layers[self.prefix:]]
+        if not shapes or not all(shape == shapes[0] for shape in shapes):
+            raise ValueError("Incompatible paged layer")
         towers = []
         for i in range(2):
             with torch.cuda.device(i):
                 t = core.Tower(2, i, threading.Lock())
                 assert t.order == [i] * 48
                 t.shared = {k: v.to(i) for k, v in self.shared.items()}
+                if not all(torch.equal(t.shared[k].cpu(), v) for k, v in self.shared.items()):
+                    raise ValueError("Shared projection mismatch")
                 t.layers = Pages(self.layers, self.prefix, i)
                 towers.append(t)
         # Keep a single locked host image of the nonresident weights.
         self.layers[: self.prefix] = [{} for _ in range(self.prefix)]
         self.shared.clear()
         return towers
-
-
-def pressure():
-    vals = Path("/sys/fs/cgroup/memory.stat").read_text().splitlines()
-    stats = {k: int(v) for k, v in (x.split() for x in vals)}
-    return {k: stats[k] for k in ("anon", "file", "kernel") if k in stats}
 
 
 def predict(towers, pool, latent, sigma, emb, check, paired):

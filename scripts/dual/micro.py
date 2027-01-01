@@ -138,8 +138,8 @@ def prepare(params, batches, report, artifact, check):
             tests[title]["errors"] = compare(fn(), targets)
         report["phase"] = "ulysses"
         base = orig[0]
-        chunks = [c.contiguous().to(i) for i, c in enumerate(base.chunk(2, dim=1))]
-        reference = [c.contiguous().to(i) for i, c in enumerate(targets[0].chunk(2))]
+        chunks = [c.contiguous().cpu().to(i) for i, c in enumerate(base.chunk(2, dim=1))]
+        reference = [c.contiguous().cpu().to(i) for i, c in enumerate(targets[0].chunk(2))]
         flush()
         ex = Exchange()
 
@@ -217,5 +217,8 @@ def prepare(params, batches, report, artifact, check):
     tests["bf16"] = measure(bf, check, 7)
     tests["scaled_mm_including_pack"] = measure(quant, check, 7)
     tests["scaled_mm_including_pack"]["errors"] = compare(quant(), bf())
+    from partition import projections
+    report["phase"] = "tensor partition"
+    report["projection_layouts"] = projections(xs[0], ws[0], measure, compare, Exchange, check)
     report["phase"] = "done"
     return {"tests": len(tests)}

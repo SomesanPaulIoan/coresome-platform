@@ -1,0 +1,26 @@
+# LongCat Dual in the Video Studio qualification campaign
+
+1 January 2027 UTC · The [incoming handoff](LONGCAT_DUAL_HANDOFF.md) is archived at commit `a32e34a4d9d532bcff066c421948a5187b839146`. All nine files matched the handoff ZIP. The sanitized component receipt matched each corresponding field of the private scheduler record. Reconstructing the original probe reproduced its input hashes. Video Studio took the original commit by fast-forward. No writes were made to Image Studio or the separate research worktree.
+
+## What counts as evidence
+
+**A time saving must apply to the same output.** A synthetic pair of attention calls on two 4080 SUPERs took 221.19 ms compared with 439.36 ms serially, with equal outputs. That result cannot settle the cost or visual quality of a complete generation on two 4090s or two 5080s.
+
+Use one private allocation per device family. Reuse the host lock, signed scheduler path, UUID fence, independent temperature guard and release checks. Let queued image jobs keep their place. There is no customer-facing route. The two-device study is preferred to launching the independent interleaved six-block scheduler again. Its experimental adapter is reused separately.
+
+1. Repeat the operator canary at 40,800 positions. Serial and parallel CFG each evaluate **two** independent attention calls. The staged head/token transpose and key/value exchange evaluate **one**. Time one dense linear projection separately from two alternatives with output-channel and input-channel partitioning, including reconstruction of the replicated result. No peer access assumption or cross-NUMA collective. The row split changes the order of summation and may round differently. Report the numerical differences. No theoretical all-to-all speedup is a measured result.
+2. Run the exact archived transformer with both guidance branches. Each branch has all 48 original blocks in order and receives the same initial latent field. The positive and negative embeddings stay separate. Combine the two velocities with the original global projection and guidance 4 before the one Euler update. Preserve the anchor, shift 12 and 50 steps. Compare serial, parallel, parallel and serial on the same pair of towers. Confirm both branch hashes, projected velocity and next-state hashes. Capture one actual first block on the shared kernel timeline, outside the timed denoising run. Per-branch wall spans measure overlap of host calls and include waiting. They are distinct from physical kernel overlap.
+3. At 77 pictures, compare the single-step update hash against the corresponding measured contiguous BF16 control. This is a grid and memory diagnostic. At 17 pictures, compare complete trajectories at both seeds with the contiguous control, including every saved latent and the decoded video. Report any difference before evaluating it visually. Keep the 15 FPS input clock, 4 pixels of crop at each vertical edge, one second of motion and the real extra picture for the final 30 FPS midpoint.
+4. Only after both full BF16 samples, apply the pinned 16-step adapter separately. Each card handles an independent seed. Measure the actual latency per seed and the wall time of both submissions together. A throughput benefit cannot be attributed to latency. Preserve the BF16 takes if an adapter operation fails. Retain the unchanged benchmark even if a faster result looks good.
+5. The research target is 10–15 minutes for five native Full HD seconds. Thirty minutes is acceptable with exceptional creative quality. Advance to five seconds only if the short trajectories justify the expense. Long continuity runs follow selection.
+
+## Memory and transport audit
+
+All six pinned safetensors headers were matched to the publisher index. All 1,022 tensors are FP32 on disk. The runtime keeps time, modulation, cross-attention pre-normalization and final projections in FP32, other transformer matrices in BF16. Each block contains 589,497,344 bytes. Shared projections add 87,093,504 bytes. The full runtime inventory is 28,382,966,016 bytes, before activations.
+
+| Planned placement | Prefix per GPU | Pages per GPU | Shared weights staged to each card per pass | Packed host space in header simulation |
+|---|---:|---:|---:|---:|
+| 2 × 4090 | 24 layers | 2 | 14,147,936,256 B | 14 GiB |
+| 2 × 5080 | 12 layers | 2 | 21,221,904,384 B | 20.5 GiB |
+
+These are byte counts and placement calculations. Physical peaks must come from the run. Both resident prefixes are copied from CPU and compared back to their common source. The CPU tail is stored once in bounded pinned slabs. Leave a 3 GiB cgroup margin, check actual allocation and fail closed on insufficient headroom. There are two reusable device buffers per stream. The next layer is prefetched on a copy stream, with a read-complete event before buffer reuse and a ready event before consuming a page. Each pass checks the exact byte count. The loader never changes the memory limit or driver privileges. Measure copy-engine time separately from exposed wait. The latter is the time actually lost by the compute stream at those events.
