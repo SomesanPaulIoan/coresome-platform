@@ -149,3 +149,25 @@ A separate four-board batch on the 4090s cost $0.414881 for 1,066.84 Ready secon
 * Rightward 71° input. In frames 76–86 a new figure in burgundy appears over the blonde as the original redhead dissolves on the sand. The camera moves much more strongly (−75.36 pixels) and the empty wave looks plausible. The transition fails. This was generated within the sample. No editorial dissolve was added.
 
 Zero of three repairs pass. No part was spliced into a finished film. The fourth worker used the coastal fastback reference, same prompts and seed as the initial car window. Median tracked displacement of 14.26 pixels per half second combines car and road motion. There is a convincing curve of paint highlights and an active road, but limited change in visible bodywork. The framing remains close to a front three-quarter view. It is insufficient evidence of a controlled lateral pass or a full 30-second drive.
+
+## What fixed the doubled image and improved the product shot
+
+The second 4090 batch combined four new camera samples and four HD refinements. It ran 1,822.19 Ready seconds for $0.708629 internal equivalent. The first wave took 650.81 seconds and the second 895.69. All eight returned and the four refinement inputs matched their parent hashes. These are one-device jobs. This improvement came from changing conditioning and initialization.
+
+**Maré.** The original failed 0.32 route stretched latent features. The replacement enlarges each of the 121 source pictures with a bicubic center fit, encodes the resulting 1920 × 1088 video with a spatially and temporally tiled VAE, restores the clean first-image token and runs 20 diffusion steps at the same strength. The source bytes, seed, prompts, denoiser, solver, shift, guidance and text weights are identical. In the new result, the arcs of palms, hands and faces remain distinct rather than doubling across the frame. The re-encode took 658.28 seconds of sampling. Three bodies were detected throughout. The one fourth-face box at frame 36 begins at (95, 80) on the palm canopy. The lower 0.18 version samples for 733.42 seconds. Both routes use the same amount of source time. This repair corrects an implementation failure. It does not show that refinement improves an already excellent direct HD take, or that it can invent missing performance.
+
+**Verre.** The biggest visible improvement is at 3–5 seconds, when the new orbit holds an amber core without losing the right shoulder and edge. The [fixed area check](evidence/phase30/glass.json) uses the middle 10% of image width and rows 68–84% inside a 16:9 aperture. This exploratory measurement was specified after seeing the problem. It is sensitive to framing, light and the material itself. Every version begins at a median HSV saturation of 1.00.
+
+| Same image and seed | Median saturation during the fifth second | Final frame |
+|---|---:|---:|
+| Original frontal replay | 1.000 | 1.000 |
+| 27° orbit input, guidance 6 | .376 | .235 |
+| 27° orbit input, guidance 3.5 | .535 | .404 |
+| 16° orbit input, guidance 3.5 | .876 | .843 |
+| Same 16° take with generative HD pass | .875 | .851 |
+
+Reducing guidance helped at the same angle. The smaller orbit retained considerably more color and still revealed the side. The light HD pass preserved the appearance. The foot of the bottle is partially cropped. Use the result as an insert, not a finished pack shot. Neither precise label retention nor glass physics has passed.
+
+**Casa Lume.** At guidance 3.5, an oblique advance with counter-rotation shows the corner return, changes the angle of the roof and carries the timber slats across the glass. The unrefined move has 13.69 pixels of median half-second travel with 13.91% similarity support. The refined result measures 14.08 pixels and 14.60%. Look at the right side of the projecting slab compared to the frontal replay. The visible perspective change is useful. The furniture through the windows and the inferred side of the façade cannot be certified against an unseen floor plan. This remains an approach, not a complete tour.
+
+The working files are the original 1280 × 736 generations, the 1920 × 1088 **generative refinements**, 1920 × 1080 conformed masters and motion-aligned 3840 × 2160 **enhancements**. The camera trials are matched on a single seed per subject. Neither finding supports a population-level success rate.

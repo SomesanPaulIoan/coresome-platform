@@ -263,6 +263,15 @@ class CameraTests(unittest.TestCase):
 
 @unittest.skipUnless(all(find_spec(k) for k in ("av","numpy","cv2")),"Media environment required")
 class ShapeTests(unittest.TestCase):
+    def test_fixed_product_aperture(self):
+        import numpy as np
+        from scripts.phase29audit.product import color
+        image=np.full((736,1280,3),255,np.uint8)
+        self.assertEqual(color(image),0)
+        image[490:625,560:720]=[255,128,0]
+        self.assertEqual(color(image),1)
+        self.assertEqual(color(image[8:-8]),1)
+
     def test_zoom_and_parallax_controls(self):
         import numpy as np
         from scripts.phase29audit.geometry import fit
