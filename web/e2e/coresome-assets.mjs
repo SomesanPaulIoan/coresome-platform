@@ -44,7 +44,22 @@ try {
   await shot("create");await back();
   await upload("mira0","mira2");await input("Asset name").fill("Mira");await rights();
   await click("Import references");await ctl("Approve").first().click();
-  await shot("portrait");await screen.getByText("Profile and versions",{exact:true}).click();
+  await shot("portrait");
+  await screen.getByText("Reference sheet",{exact:true}).click();
+  const sheetRequests=[];
+  const onSheet=r=>{if(r.url().endsWith("/image/jobs"))sheetRequests.push(r.postDataJSON());};
+  page.on("request",onSheet);
+  await click("Queue 4 views");await expect(ctl("Queue 4 views")).toBeEnabled();
+  page.off("request",onSheet);
+  assert.deepEqual(sheetRequests.map(r=>r.target.view),["Front portrait","Left profile","Right profile","45 degree portrait"]);
+  for(const r of sheetRequests){
+    assert.equal(r.model,"qwen-image-edit-2511-fp8mixed");
+    assert.ok(r.prompt.includes(r.target.view));
+    assert.deepEqual(r.bindings,sheetRequests[0].bindings);
+    assert.deepEqual(r.revision,sheetRequests[0].revision);
+  }
+  await shot("sheet");await screen.getByText("Reference sheet",{exact:true}).click();
+  await screen.getByText("Profile and versions",{exact:true}).click();
   await input("Version name").fill("Studio");await click("Save version");
   await screen.getByText("Profile and versions",{exact:true}).click();await screen.locator(".inspector").getByRole("button",{name:"Undo",exact:true}).click();
   await screen.getByText("Profile and versions",{exact:true}).click();await screen.locator(".inspector").getByRole("button",{name:"Redo",exact:true}).click();

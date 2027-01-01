@@ -112,7 +112,7 @@ def main():
                     cwd=ROOT,
                 )
                 assert len(store.list_projects()) == (4 if args.templates else 2)
-                assert server.checked == [
+                assert server.checked == [(studio.qwen_edit.MODEL, 1)] * 4 + [
                     (studio.qwen_edit.MODEL, 2),
                     (studio.FLUX, 1),
                     (studio.FLUX, 2),

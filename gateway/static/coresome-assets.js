@@ -88,14 +88,14 @@ export function createLibrary(ui){
     }
     return count+tags.size;
   }
-  async function send(b,prompt,bindings,target,count=1){
+  async function send(b,prompt,bindings,target,count=1,assetViews=null){
     const countRefs=referenceCount(prompt,bindings);
     if(countRefs>4)throw new Error("Choose at most four approved views.");
     if(countRefs)checkRights();
     const model=countRefs?chooseModel(prompt,countRefs):routePipeline(models,prompt,0,feature("creative-base"));
     if(override===qwen&&countRefs>3)throw new Error("Qwen accepts up to three views. Choose Klein for four.");
     if(!model)throw new Error("No compatible model is mounted for this action.");
-    await submit("generate",b,prompt,{bindings,rights:ack,target,assetModel:model,assetCount:count});
+    await submit("generate",b,prompt,{bindings,rights:ack,target,assetModel:model,assetCount:count,assetViews});
   }
   function chooseModel(prompt,count){
     return routePipeline(models,prompt,count,feature("creative-base"),override);
@@ -376,6 +376,23 @@ export function createLibrary(ui){
       const text="@"+a.name+" "+prompt.value.trim();
       return send(b,text,[binding()],{id:a.id,version:v.id,room,view:view.value||"Variation"});
     },"primary");
+    if(approved.length){
+      const sheet=details(p,"Reference sheet");
+      const angles=views[zone?"Interior":a.kind];
+      const planned=new Set(angles.slice(0,4));
+      hint(sheet,"Each image starts from the same approved references. Review each result before adding it to this profile.");
+      const update=()=>{run.textContent="Queue "+planned.size+" views";run.disabled=!planned.size||planned.size>8;};
+      for(const angle of angles)field(sheet,angle,planned.has(angle),yes=>{
+        if(yes)planned.add(angle);else planned.delete(angle);update();
+      },{type:"checkbox"});
+      if(angles.length>8)hint(sheet,"Choose up to eight views per batch.");
+      const run=button(sheet,"Queue views",b=>{
+        if(!planned.size||planned.size>8)throw new Error("Choose one to eight views.");
+        const instruction="Show @"+a.name+" in a single photograph. Preserve identity and distinctive details. Keep materials, wardrobe and geometry consistent.";
+        return send(b,instruction,[binding()],{id:a.id,version:v.id,room,view:"Study"},planned.size,[...planned]);
+      });
+      update();
+    }
     button(p,"Use in Generate",()=>{
       const s=project().settings;s.model=flux;s.prompt="@"+a.name+" ";
       s.assetBinding=binding();changed();panel("Generate");

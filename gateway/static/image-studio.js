@@ -690,7 +690,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     if(intent!==activation)throw new Error("The reference changed. Review it before submitting.");
     const project=doc, input=sheet(), s=copy(doc.settings),masked=["inpaint","expand"].includes(operation);
     if(operation==="generate"&&library&&!options.assetModel)options={...options,...library.settings(s,prompt||s.prompt)};
-    const {assetModel,assetCount,...payload}=options;
+    const {assetModel,assetCount,assetViews,...payload}=options;
     const autoEdit=operation==="edit"&&library&&!s.manualEdit&&s.model===flux&&feature("qwen-edit");
     const model=masked?xl:autoEdit?assetsModule.routePipeline(meta.models,prompt||s.prompt,1,false,"",s.width===1024&&s.height===1024):assetModel||s.model;
     if(autoEdit&&!model)throw new Error("Choose a compatible editing model.");
@@ -726,7 +726,15 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
       for(let i=0;i<n;i++){
         if(project!==doc)break;
         const settings=["enhance","segment"].includes(operation)?{}:{prompt:[prompt||s.prompt,variants[i%variants.length]].filter(Boolean).join(" "),seed:(seed+i)>>>0};
-        await post("jobs",{...request,...settings,id:uid()});
+        if(assetViews){
+          settings.target={...request.target,view:assetViews[i]};
+          settings.prompt+=" Camera or styling direction: "+assetViews[i]+".";
+        }
+        try{await post("jobs",{...request,...settings,id:uid()});}
+        catch(error){
+          if(i)throw new Error(i+" of "+n+" queued. "+error.message);
+          throw error;
+        }
       }
       notify(n+" queued · keep editing");await poll();
     }finally{busy=false;b.disabled=false;}
