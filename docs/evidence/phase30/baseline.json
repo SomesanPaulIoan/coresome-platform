@@ -1,0 +1,251 @@
+{
+  "worker_revision": "bc3f41f3aa75bec840b9cebb0b12137f570ef353",
+  "files": {
+    "inputs/setup_case.py": "9dfd6a6c7507d1271890560ef2c1027a2034e38465b2bec8845d852f2739782c",
+    "inputs/traffic.py": "774459544c56123b82f58b52e1ba5b27e11ba08b79e21a9ef4e8d8880b5b264d",
+    "inputs/supervisor.py": "7d88b91208b6588136a4c27f2cc18d8b23148cb7f39643dc913755bdba51fd04",
+    "inputs/wan.py": "4158d87f308151e973a1236ac44c939b9b6853cf6ce7d8fb870730f3b2c75789",
+    "inputs/weights.py": "662b643af32d91733817f8f6f9cf8bc3b179904679d28e454a57969bea58275c",
+    "inputs/upstream.py": "06cb3b860e914ff5fc902cf6f3c0d2a5d0b569c52f89810a54d101f04e1d5dde",
+    "inputs/cast0.png": "1409d650c373b713156c03db305903fe9825c7395bff4c1516c072e04a9effed",
+    "inputs/entrance.png": "7cfb2df2a4174432a5eb3c280133235bc46e18a824682caaa1c63966efa6f810",
+    "inputs/Perfume-native.png": "90ac71730084d328b91942ec644eaf0f3dd9f8be57d549ebd8354e8874c9104d",
+    "inputs/trio-0.png": "88d4df3def1d2ac863eba47d3facdfa3d483b9ec9c7ad9ce3c0a56819b387cc8",
+    "inputs/probe.py": "ae1a8b81219e7c670b2d3290a19faa6ede2138e6b39cfc4af9d8223d1015a35e",
+    "latent0.npz": "b6c06312ffb2a5877e25b273b954a162e1559ea1c2355db073927b3e40c727b7",
+    "latent1.npz": "c6e6d72f68199108ba4b655e9f5f7e49e03ec40981ffd1b4ad9e512413ed6c16",
+    "latent2.npz": "2878f2a43414dc3b7e5ca245d7218fb2540dbab4f677f0251009862c044f81ce",
+    "latent3.npz": "621fd300e410624ef719701fa0a7c92bc893849a50bdd9d6924095637da65183",
+    "latent4.npz": "dcb63be30fc4b2c0c57db3d534dd93bcb4ee143b6cff9501726e2551130e04af",
+    "latent5.npz": "1e0c589d5f75641184270c07be624a4a53fcfdcd98b314e579a7bd48390a9335",
+    "scene.mp4": "580297fe0d2ca691d81abef737280b49fe793d7451d67ce5a214140aee8d2e2d",
+    "trial.json": "a50323e0af9ca1251bfd02086040144e93e9d827e3f05cf7c1e495e852bb78dd",
+    "scene.json": "3a2082383ce410de5091f7f84aa2ff745372363b93d98e45d6e3d77089691f50",
+    "telemetry.jsonl": "67c04e4ac213dab89a4f4dd170549d3b741843f4c10357bad1c04ff1ae9b4da4",
+    "NOTICES": "dfdbf36556065706ef8b26e5866acb85209b6465af0395578d38b63470e0bed0",
+    "README.md": "ff4df224448636bccfdc178d9e2b0b77f9c8da55375bc7ce55060184c3f70f04",
+    "settings.json": "8faa955528a7a873b684a37d083e6a8b6b8a4fc288ae7ba23f88e1e438f3869f",
+    "SHA256SUMS": "c0de0337365ecad25efd83eaee659dd56547586cda4d056e3d0a850e9477e0eb"
+  },
+  "archive_sha256": "bdfa3739b664e44462899901ea8574ae74a7f253342ff0cd098198d944693c40",
+  "bytes": 182461834,
+  "latent_sha256": "2b46d7b7a1ca82f7e8f04bbf0747b38b6bb15c9c04a4e97a2023bf37b0a9eef3",
+  "anchor_sha256": "60347c03d62d85960ffe48621223ff0de1120c02456ea0dec55ab83f707876e4",
+  "original_sha256": "580297fe0d2ca691d81abef737280b49fe793d7451d67ce5a214140aee8d2e2d",
+  "settings": {
+    "boards": 4,
+    "scene": true,
+    "shots": [
+      {
+        "output": "latent0.npz",
+        "source": "cast0.png",
+        "prompt": "Three adult friends on wet sand, brunette in emerald silk on the left, blonde in white linen at center and redhead in burgundy on the right. A wide full-body tracking shot. The camera rolls backwards at walking pace. The brunette strides forward first, the blonde lags half a step before smiling towards her. The redhead strolls with shorter steps. Weight shifts naturally from heel to toe, arms swing freely against the breeze.",
+        "negative_prompt": "cross dissolve, ghosting, duplicated people, changing clothes, crowd, extra limbs, synchronized marching, static photograph, jitter, sudden cut, distorted architecture, text, watermark, flicker",
+        "seed": 31100,
+        "target": [
+          1280,
+          720,
+          77
+        ],
+        "fps": 15,
+        "steps": 50,
+        "shift": 12,
+        "guidance": 4.0,
+        "sampler": "flow Euler",
+        "scheduler": "linear shifted"
+      },
+      {
+        "output": "latent1.npz",
+        "source": "cast0.png",
+        "prompt": "Three adult friends on wet sand, brunette in emerald silk on the left, blonde in white linen at center and redhead in burgundy on the right. The smooth backward tracking continues. The blonde glances left then ahead as the redhead brushes a stray lock of hair behind her ear. Each walks at her own rhythm. Feet push off leaving prints, hems flutter. A wave reaches the shore.",
+        "negative_prompt": "cross dissolve, ghosting, duplicated people, changing clothes, crowd, extra limbs, synchronized marching, static photograph, jitter, sudden cut, distorted architecture, text, watermark, flicker",
+        "seed": 31101,
+        "target": [
+          1280,
+          720,
+          89
+        ],
+        "fps": 15,
+        "steps": 50,
+        "shift": 12,
+        "guidance": 4.0,
+        "sampler": "flow Euler",
+        "scheduler": "linear shifted"
+      },
+      {
+        "output": "latent2.npz",
+        "source": "cast0.png",
+        "prompt": "Three adult friends on wet sand, brunette in emerald silk on the left, blonde in white linen at center and redhead in burgundy on the right. The women gradually ease their walking pace. Their feet keep moving forward. The camera backs a little faster, smoothly curving towards the water on the right. The group moves to the left third of the picture as more coastline comes into view.",
+        "negative_prompt": "cross dissolve, ghosting, duplicated people, changing clothes, crowd, extra limbs, synchronized marching, static photograph, jitter, sudden cut, distorted architecture, text, watermark, flicker",
+        "seed": 31102,
+        "target": [
+          1280,
+          720,
+          89
+        ],
+        "fps": 15,
+        "steps": 50,
+        "shift": 12,
+        "guidance": 4.0,
+        "sampler": "flow Euler",
+        "scheduler": "linear shifted"
+      },
+      {
+        "output": "latent3.npz",
+        "source": "cast0.png",
+        "prompt": "The camera pans steadily right towards open water as the same three women in green, white and burgundy walk straight past on the left. Their strides continue, bodies pass through the left border one at a time. Sunlight on the breakers fills most of the picture.",
+        "negative_prompt": "cross dissolve, ghosting, duplicated people, changing clothes, crowd, extra limbs, synchronized marching, static photograph, jitter, sudden cut, distorted architecture, text, watermark, flicker",
+        "seed": 31103,
+        "target": [
+          1280,
+          720,
+          89
+        ],
+        "fps": 15,
+        "steps": 50,
+        "shift": 12,
+        "guidance": 4.0,
+        "sampler": "flow Euler",
+        "scheduler": "linear shifted"
+      },
+      {
+        "output": "latent4.npz",
+        "source": "cast0.png",
+        "prompt": "The camera keeps turning right following a low wave across the wet beach. A last edge of burgundy silk and its moving shadow pass out across the extreme left edge. The camera travels away over the unoccupied shoreline towards open turquoise water.",
+        "negative_prompt": "cross dissolve, ghosting, duplicated people, changing clothes, crowd, extra limbs, synchronized marching, static photograph, jitter, sudden cut, distorted architecture, text, watermark, flicker",
+        "seed": 31104,
+        "target": [
+          1280,
+          720,
+          89
+        ],
+        "fps": 15,
+        "steps": 50,
+        "shift": 12,
+        "guidance": 4.0,
+        "sampler": "flow Euler",
+        "scheduler": "linear shifted"
+      },
+      {
+        "output": "latent5.npz",
+        "source": "cast0.png",
+        "prompt": "A continuous wide view of the empty shore. The rightward pan coasts gently to rest on the sunlit water and open horizon as successive small waves roll onto the vacant beach, leaving delicate threads of receding foam.",
+        "negative_prompt": "cross dissolve, ghosting, duplicated people, changing clothes, crowd, extra limbs, synchronized marching, static photograph, jitter, sudden cut, distorted architecture, text, watermark, flicker",
+        "seed": 31105,
+        "target": [
+          1280,
+          720,
+          85
+        ],
+        "fps": 15,
+        "steps": 50,
+        "shift": 12,
+        "guidance": 4.0,
+        "sampler": "flow Euler",
+        "scheduler": "linear shifted"
+      }
+    ],
+    "checkpoint": [
+      "meituan-longcat/LongCat-Video",
+      "03b55529b1d1d4045f5fbe14d65c8c6e8116b278",
+      {
+        "dit--diffusion_pytorch_model-00001-of-00006.safetensors": [
+          "dit/diffusion_pytorch_model-00001-of-00006.safetensors",
+          9932990440,
+          "4a64ebfe319eaea7144a3e38acaf79e031736c254b53cd3d59643d5673444b7c"
+        ],
+        "dit--diffusion_pytorch_model-00002-of-00006.safetensors": [
+          "dit/diffusion_pytorch_model-00002-of-00006.safetensors",
+          9976452384,
+          "711a92e5bb38be84508869d62f451e8a1cb14cd903faf34b8291b1b3e299bab7"
+        ],
+        "dit--diffusion_pytorch_model-00003-of-00006.safetensors": [
+          "dit/diffusion_pytorch_model-00003-of-00006.safetensors",
+          9955430184,
+          "977b90558908fa725ff66995ac72993e4092e9c040092893766acd60ad8e086f"
+        ],
+        "dit--diffusion_pytorch_model-00004-of-00006.safetensors": [
+          "dit/diffusion_pytorch_model-00004-of-00006.safetensors",
+          9821179488,
+          "902f38deacdb75d97639968c98a2b520d97d268cfde9698c55810ed26e9170e2"
+        ],
+        "dit--diffusion_pytorch_model-00005-of-00006.safetensors": [
+          "dit/diffusion_pytorch_model-00005-of-00006.safetensors",
+          9925989240,
+          "f3e7ef21120757e658d501fa70fa8db2af3ff95945de72c4904fbe5ccbe0050b"
+        ],
+        "dit--diffusion_pytorch_model-00006-of-00006.safetensors": [
+          "dit/diffusion_pytorch_model-00006-of-00006.safetensors",
+          4712351112,
+          "dac297b544a030ce961648994ea791f58bab0e3d722092ac8c11a1475b2f4989"
+        ],
+        "text_encoder--config.json": [
+          "text_encoder/config.json",
+          854,
+          "4087b6192155a4643f6d29fd326c4610103130674011ef4d0a53f8bce5de967d"
+        ],
+        "text_encoder--model-00001-of-00005.safetensors": [
+          "text_encoder/model-00001-of-00005.safetensors",
+          4972389712,
+          "c0ef3a140898e228a3520c9adec60743d2e8e5b3d229651bb37f1a3921919f99"
+        ],
+        "text_encoder--model-00002-of-00005.safetensors": [
+          "text_encoder/model-00002-of-00005.safetensors",
+          4899225672,
+          "481c7b2b39771c44df6dd8d13ee12ed072d731b4a650bd092885d4d52db229ad"
+        ],
+        "text_encoder--model-00003-of-00005.safetensors": [
+          "text_encoder/model-00003-of-00005.safetensors",
+          4966309504,
+          "f93148bcc04052a169e1e49bfcf6125df6cf9bf243cb9c627da75266cf8e35c3"
+        ],
+        "text_encoder--model-00004-of-00005.safetensors": [
+          "text_encoder/model-00004-of-00005.safetensors",
+          4999880704,
+          "a451792c739c05bca4606190cc2dd16731411bac03b4cf6aacc5767321f857c9"
+        ],
+        "text_encoder--model-00005-of-00005.safetensors": [
+          "text_encoder/model-00005-of-00005.safetensors",
+          2885866152,
+          "7e76e18d224531b8197a46231cb53daf7f2f6ca707130252becf933026ac4eea"
+        ],
+        "text_encoder--model.safetensors.index.json": [
+          "text_encoder/model.safetensors.index.json",
+          22476,
+          "8af791f24a6447aa30c95786f40adf23d3c9df97470d2f36159c8f1113f120b4"
+        ],
+        "tokenizer--special_tokens_map.json": [
+          "tokenizer/special_tokens_map.json",
+          7079,
+          "456b58fd240a06c743a7c2cf8008bec501240d68ebd1fc4018ea569505fea270"
+        ],
+        "tokenizer--spiece.model": [
+          "tokenizer/spiece.model",
+          4548313,
+          "e3909a67b780650b35cf529ac782ad2b6b26e6d1f849d3fbb6a872905f452458"
+        ],
+        "tokenizer--tokenizer.json": [
+          "tokenizer/tokenizer.json",
+          16837459,
+          "20a46ac256746594ed7e1e3ef733b83fbc5a6f0922aa7480eda961743de080ef"
+        ],
+        "tokenizer--tokenizer_config.json": [
+          "tokenizer/tokenizer_config.json",
+          61758,
+          "1d8d2a216bf8e70ac15b7ddcea566c4dd0433c024b39a58ca5e4c66bd78defbd"
+        ]
+      }
+    ],
+    "vae": [
+      "Comfy-Org/Wan-2.2",
+      "5df3a4a3ed0628002308022198249dbbbd045d09",
+      {
+        "vae.safetensors": [
+          "split_files/vae/wan_2.1_vae.safetensors",
+          253815318,
+          "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b"
+        ]
+      }
+    ]
+  }
+}
