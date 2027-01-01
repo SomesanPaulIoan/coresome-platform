@@ -116,6 +116,31 @@ class Room:
         self.rows.append(dict(title=title,group=group,subtitle=f"Comparison {serial:02d}",sources=files,note=note))
 
     def long_views(self):
+        long_runs=[]
+        for rig,label in LABELS.items():
+            path=self.root/f"{rig}-horizon"/"scene.mp4"
+            if not path.is_file():
+                continue
+            record=read(path.parent/"trial.json")
+            r=read(path.with_suffix(".json"))
+            assert record["mining_restored"] and record["closed_intervals"]==1 and not record["guard"]
+            assert r["sha256"]==record["artifacts"]["scene.mp4"] and r["latent_sha256"]==record["volume_sha256"]
+            key=(record["input_sha256"]["cast0.png"],record["requests"],record["checkpoint"],record["vae"])
+            if long_runs and key!=previous:
+                raise ValueError("Mismatched full-rig scenes")
+            previous=key
+            long_runs.append(dict(name=label,file=self.add(path,r["sha256"]),
+                                  record=self.add(path.with_suffix(".json")),note=r["note"]))
+        if len(long_runs)==2:
+            self.blind("Blind · continuity","Full-rig walk · 30 s",long_runs,
+                       "Matched full-rig runs. Inspect each pass at the left edge and the direction of the turn.")
+        if not self.small:
+            for path in sorted((self.root/"Scenes").glob("*.mp4")):
+                r=read(path.with_suffix(".json"))
+                for source in r["inputs"]:
+                    self.add(self.root/source["file"],source["sha256"])
+                self.single("Continuous scenes · side by side","Beach walk · 30 s","    /    ".join(r["labels"]),
+                            r["note"],path,r["sha256"],record=path.with_suffix(".json"))
         for kind,name in (("shore","Beach walk"),("tour","Poolside"),("drive","Coastal drive")):
             if self.small and kind!="shore":
                 continue

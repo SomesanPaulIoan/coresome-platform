@@ -263,6 +263,19 @@ class CameraTests(unittest.TestCase):
 
 @unittest.skipUnless(all(find_spec(k) for k in ("av","numpy","cv2")),"Media environment required")
 class ShapeTests(unittest.TestCase):
+    def test_long_scene_clocks(self):
+        from scripts.phase29audit.duet import schedule
+        for rates,samples in (((24,15),1080),((15,15),450)):
+            clock,durations=schedule(rates)
+            self.assertEqual(len(durations),samples)
+            self.assertEqual(sum(durations.values()),30*clock)
+            self.assertTrue(all(n>0 for n in durations.values()))
+            for rate in rates:
+                tick=clock//rate
+                self.assertEqual([i for i in durations if i%tick==0],list(range(0,30*clock,tick)))
+        with self.assertRaises(ValueError):
+            schedule((24,12))
+
     def test_fixed_product_aperture(self):
         import numpy as np
         from scripts.phase29audit.product import color
