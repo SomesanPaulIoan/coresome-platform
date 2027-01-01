@@ -17,10 +17,12 @@ import unicodedata
 from pathlib import Path
 
 if __package__:
+    from . import creator_assets as creative
     from . import creator_media as media, creator_portability as portable, creator_image_models as extra
 else:
     if __name__ == "__main__":
         sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import creator_assets as creative
     import creator_media as media
     import creator_portability as portable
     import creator_image_models as extra
@@ -97,7 +99,7 @@ def validate_project(doc):
     require(isinstance(seen, list) and len(seen) <= 128)
     for job in seen:
         key(job)
-    refs = set()
+    refs = creative.validate(doc["creative"]) if "creative" in doc else set()
     for field in ("mask", "original"):
         if doc.get(field):
             refs.add(key(doc[field], 64))
@@ -1039,6 +1041,7 @@ class Store:
         with self.lock:
             doc = dict(body)
             doc.pop("missing", None)
+            require("creative" not in doc or "creative" in self.features, "Coresome Assets requires Image Studio Pro.")
             validate_project(doc)
             try:
                 old = self.project(doc["id"])
@@ -1078,12 +1081,15 @@ class Store:
     def validate_request(self, data):
         require(isinstance(data, dict))
         project = key(data.get("project"))
-        self.project(project)
+        doc = self.project(project)
         operation = data.get("operation")
         require(operation in ("generate", "edit", "inpaint", "expand", "enhance", "segment"), "Unsupported image operation.")
         if operation in ("inpaint", "expand", "enhance", "segment"):
             require(operation in self.features, "This operation is unavailable on this rental.")
         body = dict(operation=operation, project=project)
+        if data.get("bindings") or data.get("references"):
+            require("creative" in self.features and operation == "generate" and data.get("bindings"),
+                    "Select profiles in Creative Assets first.")
         if operation != "generate":
             body["source"] = key(data.get("source"), 64)
         if operation in ("inpaint", "expand"):
@@ -1112,6 +1118,10 @@ class Store:
         require(model in self.models and (model in PINS or model in extra.PINS), "This model is unavailable on this rental.")
         prompt = string(data.get("prompt"), 2000).strip()
         require(prompt, "Describe the image or change first.")
+        if "creative" in self.features and operation == "generate":
+            body.update(creative.resolve(doc, data, prompt))
+            if body.get("references"):
+                require(model == FLUX or "creative-base" in self.features, "Choose Klein 4B for references.")
         dims = (data.get("width"),data.get("height"))
         if model in extra.PINS:
             steps=9 if model==extra.ZIMAGE else 50
@@ -1382,6 +1392,12 @@ class Store:
                 graph["65"]["inputs"].update(tile_size=512,overlap=64,temporal_size=64,temporal_overlap=8)
             else:
                 _,graph=app._comfy_workflow(params)
+            if s.get("references"):
+                require("creative" in self.features and op == "generate" and
+                        (model == FLUX or (model == extra.BASE and "creative-base" in self.features)))
+                graph["74"]["inputs"]["text"] = s["conditioning"]
+                refs = s["references"]
+                creative.condition(graph, [stage(creative.fit(self.image(d), len(refs))) for d in refs])
             if mask:
                 inverse = engine_mask.copy()
                 inverse.putalpha(engine_mask.getchannel("A").point(lambda x: 255-x))

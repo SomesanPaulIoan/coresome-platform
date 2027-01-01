@@ -1,0 +1,251 @@
+"""Portable creative profiles. No model or path comes from a profile."""
+
+import re
+
+KINDS = ("Character", "Property", "Interior", "Vehicle", "Product", "Environment")
+FIELDS = {
+    "Character": (
+        "Face",
+        "Adult age",
+        "Eyes",
+        "Hair",
+        "Build",
+        "Distinguishing marks",
+        "Wardrobe",
+        "Accessories",
+    ),
+    "Property": (
+        "Floors",
+        "Style",
+        "Materials",
+        "Palette",
+        "Windows and doors",
+        "Landscaping",
+        "Geometry",
+    ),
+    "Interior": ("Style", "Palette", "Materials", "Furniture", "Lighting", "Openings"),
+    "Vehicle": ("Body", "Colour", "Trim", "Wheels", "Cabin", "Lights"),
+    "Product": ("Shape", "Materials", "Palette", "Brand and lettering", "Finish"),
+    "Environment": ("Location", "Palette", "Lighting", "Landmarks", "Camera"),
+}
+ROOM_FIELDS = ("Palette", "Materials", "Furniture", "Openings", "Camera")
+TAG = re.compile(r"(?<![\w@])@([\w-]+)")
+LIMIT = 4
+
+
+def check(ok, message="Invalid Coresome Assets data."):
+    if not ok:
+        raise ValueError(message)
+
+
+def text(value, limit=240):
+    check(isinstance(value, str) and len(value) <= limit and "\0" not in value)
+    return value
+
+
+def ident(value, length=32):
+    check(re.fullmatch(r"[a-f0-9]{%d}" % length, text(value, length)))
+    return value
+
+
+def sequence(items, limit):
+    check(isinstance(items, list) and len(items) <= limit)
+    return items
+
+
+def fields(obj, names):
+    check(isinstance(obj, dict) and set(obj) <= set(names))
+    for value in obj.values():
+        text(value)
+
+
+def exact(obj, names):
+    check(isinstance(obj, dict) and set(obj) == set(names.split()))
+
+
+def validate(library):
+    exact(library, "schema items")
+    check(
+        type(library["schema"]) is int and library["schema"] == 1,
+        "Unsupported creative profile version.",
+    )
+    ids, names, files = set(), set(), set()
+    for item in sequence(library["items"], 64):
+        exact(item, "kind id name versions cursor")
+        kind, name = item["kind"], text(item["name"], 48)
+        check(
+            kind in KINDS
+            and re.fullmatch(r"[\w-]+", name)
+            and name.casefold() not in names,
+            "Use a unique @name with letters, numbers, underscores or hyphens.",
+        )
+        names.add(name.casefold())
+        check(ident(item["id"]) not in ids)
+        ids.add(item["id"])
+        versions = sequence(item["versions"], 64)
+        check(type(item["cursor"]) is int and 0 <= item["cursor"] < len(versions))
+        revisions = set()
+        for v in versions:
+            exact(v, "id label brief fields rooms media")
+            check(ident(v["id"]) not in revisions)
+            revisions.add(v["id"])
+            text(v["label"], 100)
+            text(v["brief"], 1600)
+            fields(v["fields"], FIELDS[kind])
+            rooms = set()
+            for room in sequence(v["rooms"], 64 if kind == "Property" else 0):
+                exact(room, "id name floor brief fields connects")
+                check(ident(room["id"]) not in rooms and text(room["name"], 72).strip())
+                rooms.add(room["id"])
+                text(room["floor"], 32)
+                text(room["brief"], 1000)
+                fields(room["fields"], ROOM_FIELDS)
+            for room in v["rooms"]:
+                links = sequence(room["connects"], 63)
+                check(
+                    all(ident(k) in rooms and k != room["id"] for k in links)
+                    and len(set(links)) == len(links),
+                    "A room links to a missing space.",
+                )
+            seen = set()
+            for m in sequence(v["media"], 96):
+                exact(m, "src role view room approved")
+                src = ident(m["src"], 64)
+                check(m["room"] == "" or ident(m["room"]) in rooms)
+                check(
+                    m["role"] in ("original", "proposal", "plan")
+                    and type(m["approved"]) is bool
+                )
+                check(
+                    (src, m["room"]) not in seen, "This view is already in the profile."
+                )
+                text(m["view"], 120)
+                seen.add((src, m["room"]))
+                files.add(src)
+    return files
+
+
+def describe(obj):
+    return ". ".join(
+        filter(
+            None, [obj["brief"], *(f"{k}: {v}" for k, v in obj["fields"].items() if v)]
+        )
+    )
+
+
+def resolve(doc, request, prompt):
+    """Resolve the current saved revision, even if a browser sends stale or forged references."""
+    items = doc.get("creative", {}).get("items", [])
+    by_name = {i["name"].casefold(): i for i in items}
+    by_id = {i["id"]: i for i in items}
+    selected = {}
+    for pick in sequence(request.get("bindings", []), LIMIT):
+        exact(pick, "id version room refs")
+        key = ident(pick["id"])
+        check(key in by_id and key not in selected, "Reopen the selected profile.")
+        selected[key] = pick
+    for name in TAG.findall(prompt):
+        item = by_name.get(name.casefold())
+        check(item, "Unknown @name. Select an asset saved in this project.")
+        selected.setdefault(item["id"], None)
+    if not selected:
+        return {}
+    check(
+        request.get("operation") == "generate"
+        and request.get("model") in ("flux2-klein-4b", "flux2-klein-base-4b"),
+        "Creative references require Klein in Generate.",
+    )
+    check(
+        request.get("revision") == doc["version"],
+        "Project changed. Review the current references.",
+    )
+    refs, descriptions, bindings = [], [], []
+    for key, pick in selected.items():
+        item = by_id[key]
+        v = item["versions"][item["cursor"]]
+        room = None
+        if pick is not None:
+            check(pick["version"] == v["id"], "The selected profile changed.")
+            if pick["room"]:
+                room = next((r for r in v["rooms"] if r["id"] == pick["room"]), None)
+                check(room, "Select a current room.")
+        area = room["id"] if room else ""
+        allowed = [m for m in v["media"] if m["approved"] and m["room"] in ("", area)]
+        allowed.sort(
+            key=lambda m: (
+                m["room"] != area,
+                m["role"] != "original",
+                m["role"] == "plan",
+            )
+        )
+        choices = sequence(pick["refs"], LIMIT) if pick is not None else []
+        if not choices:
+            choices = [m["src"] for m in allowed[:1]]
+        check(choices, "Approve a reference for @" + item["name"] + " first.")
+        for src in choices:
+            check(
+                ident(src, 64) in {m["src"] for m in allowed} and src not in refs,
+                "Choose distinct approved references from the selected area.",
+            )
+            refs.append(src)
+            check(
+                len(refs) <= LIMIT,
+                "Klein supports up to four references here. Remove a view or asset.",
+            )
+            view = next(m["view"] for m in allowed if m["src"] == src)
+            descriptions.append(
+                f"Image {len(refs)} is {item['name']} ({item['kind']}, {view})."
+            )
+        if room:
+            neighbors = [r["name"] for r in v["rooms"] if r["id"] in room["connects"]]
+            descriptions.append(
+                f"{room['name']}, floor {room['floor']}. {describe(room)}. Adjacent to {', '.join(neighbors)}."
+            )
+        details = "; ".join(f"{k}: {val}" for k, val in v["fields"].items() if val)
+        if details:
+            descriptions.append(details + ".")
+        bindings.append(dict(id=key, version=v["id"], room=area, refs=choices))
+    check(
+        request.get("rights") is True,
+        "Confirm rights and consent before using these references.",
+    )
+    resolved = " ".join(descriptions + [TAG.sub(r"\1", prompt)])
+    check(
+        len(resolved) <= 2000,
+        "Shorten the prompt or profile details for these references.",
+    )
+    return dict(
+        references=refs,
+        bindings=bindings,
+        conditioning=resolved,
+        rights=True,
+        revision=doc["version"],
+    )
+
+
+def condition(graph, filenames):
+    """Append each independently VAE-encoded view to both Klein conditioning streams."""
+    check(1 <= len(filenames) <= LIMIT)
+    guide = graph["63"]["inputs"]
+    for i, name in enumerate(filenames):
+        load, encode, pos, neg = (str(300 + 4 * i + j) for j in range(4))
+        graph[load] = dict(class_type="LoadImage", inputs=dict(image=name))
+        graph[encode] = dict(
+            class_type="VAEEncode", inputs=dict(pixels=[load, 0], vae=["72", 0])
+        )
+        for side, node in (("positive", pos), ("negative", neg)):
+            graph[node] = dict(
+                class_type="ReferenceLatent",
+                inputs=dict(conditioning=guide[side], latent=[encode, 0]),
+            )
+            guide[side] = [node, 0]
+
+
+def fit(image, count):
+    from PIL import Image
+
+    # Limit total reference tokens without center-cropping away faces or architectural features.
+    edge = (1024, 832, 704, 640)[count - 1]
+    scale = min(1.0, edge / max(image.size))
+    size = tuple(max(16, round(x * scale / 16) * 16) for x in image.size)
+    return image.convert("RGB").resize(size, Image.Resampling.LANCZOS)
