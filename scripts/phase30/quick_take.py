@@ -16,7 +16,9 @@ from scripts.phase30.trial import ROOT,PRO
 
 OUT=ROOT/"Quick"
 PREFIX="video30quick-"
-LIMITS={"rig2":4500,"rig4":5400}
+# The slowest observed 4090 lane spent 365 s sampling 19 temporal cells.
+# Bound the 31/36/36-cell sweep including both context decodes and the final VAE.
+LIMITS={"rig2":5400,"rig4":7200}
 
 
 def reserve(rows,rig,count,limit):
@@ -111,14 +113,26 @@ class Quick(Trial):
         self.digest=hashlib.sha256(self.probe.encode()).hexdigest()
 
 
+def closed_receipt(data,rig,task):
+    """The Wan probe records a batch receipt, not the LongCat worker's phase field."""
+    intervals=data.get("intervals",[])
+    return (data.get("rig")==rig and data.get("mode")==task.mode and data.get("count")==PRO[rig]
+            and data.get("billing_group")==task.prefix and data.get("probe_sha256")==task.digest
+            and data.get("manifest")==q.caps.WAN_IMAGE and data.get("pins")==task.pins
+            and data.get("input_sha256")=={k:hashlib.sha256(v).hexdigest() for k,v in task.files.items()}
+            and not data.get("fault") and data.get("guard") is False and data.get("exact_devices") is True
+            and len(set(data.get("devices",[])))==PRO[rig] and data.get("storage_released") is True
+            and data.get("mining_restored") is True and data.get("closed_intervals")==len(intervals)==1
+            and intervals[0].get("count")==PRO[rig] and bool(intervals[0].get("stopped_at"))
+            and len(data.get("batches",[]))==1 and bool(data["batches"][0].get("shots")))
+
+
 def execute(rig):
     from scripts.phase30.sync import playback
 
     short=read(rapid.OUT/(rig+"-short")/"trial.json")
-    if (short["rig"]!=rig or short["count"]!=PRO[rig] or short["billing_group"]!=rapid.PREFIX
-            or short.get("fault") or short["guard"] or short["phase"]!="returned"
-            or short["closed_intervals"]!=1 or not short["storage_released"] or not short["mining_restored"]
-            or not short["exact_devices"] or any("error" in s for s in short["batches"][0]["shots"])):
+    if (not closed_receipt(short,rig,rapid.Short(rig)) or len(short["batches"][0]["shots"])!=PRO[rig]*2
+            or any("error" in s for s in short["batches"][0]["shots"])):
         raise ValueError("Resolve the short test first")
     if playback(ROOT/(rig+"-walk"))[1]!=450:
         raise ValueError("Finish the matching Masterpiece control first")

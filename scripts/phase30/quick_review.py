@@ -1,6 +1,5 @@
 """Verify every private Wan take before selection. Preserve original attempts and separate playback costs."""
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import time
@@ -9,7 +8,7 @@ from scripts.phase2912.quality import digest
 from scripts.phase297.measure import charged
 from scripts.phase29audit.cases import read
 from scripts.phase30.aperture import crop
-from scripts.phase30.quick_take import Quick,OUT,PREFIX,PRO,ROOT
+from scripts.phase30.quick_take import Quick,OUT,PRO,ROOT,closed_receipt
 from scripts.phase30.sync import pair,playback
 from scripts.phase30.verify import verify_video
 
@@ -45,12 +44,7 @@ def review(rig,ffmpeg):
     folder=OUT/(rig+"-quick")
     d=read(folder/"trial.json")
     task=Quick(rig)
-    if (d["rig"]!=rig or d["mode"]!=task.mode or d["billing_group"]!=PREFIX
-            or d["probe_sha256"]!=task.digest or not d["exact_devices"] or d["count"]!=PRO[rig]
-            or len(set(d["devices"]))!=PRO[rig] or d["pins"]!=task.pins or d["guard"] or d.get("fault")
-            or d["input_sha256"]!={k:hashlib.sha256(v).hexdigest() for k,v in task.files.items()}
-            or d["closed_intervals"]!=1 or d["manifest"]!=read(ROOT/(rig+"-opening")/"trial.json")["manifest"]
-            or not d["mining_restored"] or not d["storage_released"] or d["phase"]!="returned"):
+    if not closed_receipt(d,rig,task):
         raise ValueError("Review the allocation before using results")
     batch,=d["batches"]
     receipt=dict(source=folder.name,ready_seconds=d["ready_seconds"],equivalent_usd=charged(d),

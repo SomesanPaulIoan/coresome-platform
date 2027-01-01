@@ -1,0 +1,855 @@
+{
+  "source": "rig2-short",
+  "ready_seconds": 940.7012944221497,
+  "equivalent_usd": 0.36582828116416927,
+  "batch_seconds": 910.2211,
+  "boards": [
+    {
+      "peak_mib": 16346.0,
+      "mean_driver_util": 52.34,
+      "peak_c": 60.0,
+      "peak_w": 241.93,
+      "pcie_gen_width": [
+        1.0,
+        16.0
+      ],
+      "pcie_tx_rx": {
+        "observations": 727,
+        "median_kB_s": [
+          488,
+          390
+        ],
+        "peak_kB_s": [
+          1744580,
+          4596289
+        ]
+      }
+    },
+    {
+      "peak_mib": 16346.0,
+      "mean_driver_util": 64.31,
+      "peak_c": 64.0,
+      "peak_w": 258.85,
+      "pcie_gen_width": [
+        1.0,
+        16.0
+      ],
+      "pcie_tx_rx": {
+        "observations": 727,
+        "median_kB_s": [
+          488,
+          439
+        ],
+        "peak_kB_s": [
+          2589746,
+          9731738
+        ]
+      }
+    },
+    {
+      "peak_mib": 16346.0,
+      "mean_driver_util": 92.19,
+      "peak_c": 65.0,
+      "peak_w": 209.09,
+      "pcie_gen_width": [
+        4.0,
+        8.0
+      ],
+      "pcie_tx_rx": {
+        "observations": 727,
+        "median_kB_s": [
+          927,
+          1416
+        ],
+        "peak_kB_s": [
+          5752001,
+          9502832
+        ]
+      }
+    },
+    {
+      "peak_mib": 16346.0,
+      "mean_driver_util": 69.07,
+      "peak_c": 65.0,
+      "peak_w": 328.3,
+      "pcie_gen_width": [
+        1.0,
+        16.0
+      ],
+      "pcie_tx_rx": {
+        "observations": 727,
+        "median_kB_s": [
+          585,
+          585
+        ],
+        "peak_kB_s": [
+          3096972,
+          7003027
+        ]
+      }
+    }
+  ],
+  "takes": [
+    {
+      "output": "n08-31100.mp4",
+      "prompt": "Three adult friends on wet sand, brunette in emerald silk on the left, blonde in white linen at center and redhead in burgundy on the right. A wide full-body tracking shot. The camera rolls backwards at walking pace. The brunette strides forward first, the blonde lags half a step before smiling towards her. The redhead strolls with shorter steps. Weight shifts naturally from heel to toe, arms swing freely against the breeze.",
+      "source": "cast0.png",
+      "seed": 31100,
+      "steps": 8,
+      "target": [
+        1920,
+        1088,
+        73
+      ],
+      "tiles": {
+        "tile_x": 44,
+        "tile_y": 40,
+        "overlap": 8,
+        "tile_t": 12,
+        "overlap_t": 3
+      },
+      "shift": 5,
+      "sampling": [
+        "uni_pc",
+        "simple",
+        3.5
+      ],
+      "stream_decode": true,
+      "worker": "repeat.py",
+      "negative_prompt": "cross dissolve, ghosting, duplicated people, changing clothes, crowd, extra limbs, synchronized marching, static photograph, jitter, sudden cut, distorted architecture, text, watermark, flicker",
+      "stream_weights": false,
+      "warm": false,
+      "preparation": {
+        "text_s": 8.286592843011022,
+        "vae_load_s": 1.5836352499900386,
+        "diffusion_load_s": 7.18844805599656
+      },
+      "latent": [
+        1,
+        48,
+        19,
+        68,
+        120
+      ],
+      "decoded_shape": [
+        73,
+        1088,
+        1920,
+        3
+      ],
+      "shift_used": 5,
+      "sampler": "uni_pc",
+      "scheduler": "simple",
+      "guidance": 3.5,
+      "native_fps": 24,
+      "enhancement": null,
+      "context_frames": 0,
+      "prep_s": 23.121984601020813,
+      "sample_s": 190.89222511998378,
+      "seconds": 299.26311817904934,
+      "token_blocks": {
+        "ffn": 480,
+        "rotary": 960
+      },
+      "runtime_digest": "cedb8a118e2d198a1aa1c4c3982bc84ee28a5be34fcf437cccc1fa208c91e28d",
+      "stage_peak": {
+        "prepare": {
+          "allocated": 7291470848,
+          "reserved": 7451181056
+        },
+        "diffusion": {
+          "allocated": 14402601984,
+          "reserved": 15692988416
+        },
+        "decode": {
+          "allocated": 11436530688,
+          "reserved": 15692988416
+        }
+      },
+      "torch_peak_bytes": 15692988416,
+      "decoded": 73,
+      "fps": 24,
+      "mean_luma_change": 1.0985993227023318,
+      "frozen_pairs": 0,
+      "max_luma_change": 1.4126157407407407,
+      "name": "NVIDIA GeForce RTX 4090",
+      "lane": 0,
+      "sha256": "f6984f52a3b74d23f61edd585c2047fe9937019fbf07d4b42547b976b45b460c",
+      "conform_and_verify_seconds": 3.4003601049771532,
+      "display_sha256": "5ac7d334852c6bef9ed10e6b1aee1cbf5645269ebbd1ce7daf8da7ba6a7563aa",
+      "repeats": [],
+      "comparison": {
+        "sha256": "201ea78204341233ea40e5d5e89479f73e739f6b151b2bef19528f4e777a129d",
+        "a": "87821bd5a45b4034a2f04690828363587fb9e6e1edb430e638aff35382e6c0f6",
+        "b": "5ac7d334852c6bef9ed10e6b1aee1cbf5645269ebbd1ce7daf8da7ba6a7563aa",
+        "source_fps": [
+          15,
+          24
+        ],
+        "seconds": 3,
+        "presentations": 108,
+        "note": "Each source advances on its own original timestamps. Both reduced for viewing."
+      }
+    },
+    {
+      "output": "n08-31106.mp4",
+      "prompt": "Three adult friends on wet sand, brunette in emerald silk on the left, blonde in white linen at center and redhead in burgundy on the right. A wide full-body tracking shot. The camera rolls backwards at walking pace. The brunette strides forward first, the blonde lags half a step before smiling towards her. The redhead strolls with shorter steps. Weight shifts naturally from heel to toe, arms swing freely against the breeze.",
+      "source": "cast0.png",
+      "seed": 31106,
+      "steps": 8,
+      "target": [
+        1920,
+        1088,
+        73
+      ],
+      "tiles": {
+        "tile_x": 44,
+        "tile_y": 40,
+        "overlap": 8,
+        "tile_t": 12,
+        "overlap_t": 3
+      },
+      "shift": 5,
+      "sampling": [
+        "uni_pc",
+        "simple",
+        3.5
+      ],
+      "stream_decode": true,
+      "worker": "repeat.py",
+      "negative_prompt": "cross dissolve, ghosting, duplicated people, changing clothes, crowd, extra limbs, synchronized marching, static photograph, jitter, sudden cut, distorted architecture, text, watermark, flicker",
+      "stream_weights": false,
+      "warm": true,
+      "preparation": {
+        "text_s": 8.101202547550201e-05,
+        "vae_load_s": 4.4994521886110306e-07,
+        "diffusion_load_s": 2.57010105997324e-06
+      },
+      "latent": [
+        1,
+        48,
+        19,
+        68,
+        120
+      ],
+      "decoded_shape": [
+        73,
+        1088,
+        1920,
+        3
+      ],
+      "shift_used": 5,
+      "sampler": "uni_pc",
+      "scheduler": "simple",
+      "guidance": 3.5,
+      "native_fps": 24,
+      "enhancement": null,
+      "context_frames": 0,
+      "prep_s": 0.3641366510419175,
+      "sample_s": 165.8504086569883,
+      "seconds": 239.32152544602286,
+      "token_blocks": {
+        "ffn": 480,
+        "rotary": 960
+      },
+      "runtime_digest": "cedb8a118e2d198a1aa1c4c3982bc84ee28a5be34fcf437cccc1fa208c91e28d",
+      "stage_peak": {
+        "prepare": {
+          "allocated": 3148151296,
+          "reserved": 3170893824
+        },
+        "diffusion": {
+          "allocated": 14402601984,
+          "reserved": 15692988416
+        },
+        "decode": {
+          "allocated": 11436530688,
+          "reserved": 15692988416
+        }
+      },
+      "torch_peak_bytes": 15692988416,
+      "decoded": 73,
+      "fps": 24,
+      "mean_luma_change": 0.9785879629629631,
+      "frozen_pairs": 0,
+      "max_luma_change": 1.1398533950617284,
+      "name": "NVIDIA GeForce RTX 4090",
+      "lane": 0,
+      "sha256": "8b097548e79be9342fbe1f2bcded7eadf2bf4458f5b762aec9a47480600b4933",
+      "conform_and_verify_seconds": 2.9553275359794497,
+      "display_sha256": "f52778c0c009be19094d65c0f1aa0f4d930f22c9e345e8b8f8d4bdcc80fb44fb",
+      "repeats": []
+    },
+    {
+      "output": "n12-31100.mp4",
+      "prompt": "Three adult friends on wet sand, brunette in emerald silk on the left, blonde in white linen at center and redhead in burgundy on the right. A wide full-body tracking shot. The camera rolls backwards at walking pace. The brunette strides forward first, the blonde lags half a step before smiling towards her. The redhead strolls with shorter steps. Weight shifts naturally from heel to toe, arms swing freely against the breeze.",
+      "source": "cast0.png",
+      "seed": 31100,
+      "steps": 12,
+      "target": [
+        1920,
+        1088,
+        73
+      ],
+      "tiles": {
+        "tile_x": 44,
+        "tile_y": 40,
+        "overlap": 8,
+        "tile_t": 12,
+        "overlap_t": 3
+      },
+      "shift": 5,
+      "sampling": [
+        "uni_pc",
+        "simple",
+        3.5
+      ],
+      "stream_decode": true,
+      "worker": "repeat.py",
+      "negative_prompt": "cross dissolve, ghosting, duplicated people, changing clothes, crowd, extra limbs, synchronized marching, static photograph, jitter, sudden cut, distorted architecture, text, watermark, flicker",
+      "stream_weights": false,
+      "warm": false,
+      "preparation": {
+        "text_s": 8.522576946066692,
+        "vae_load_s": 1.5875522729475051,
+        "diffusion_load_s": 7.208836548030376
+      },
+      "latent": [
+        1,
+        48,
+        19,
+        68,
+        120
+      ],
+      "decoded_shape": [
+        73,
+        1088,
+        1920,
+        3
+      ],
+      "shift_used": 5,
+      "sampler": "uni_pc",
+      "scheduler": "simple",
+      "guidance": 3.5,
+      "native_fps": 24,
+      "enhancement": null,
+      "context_frames": 0,
+      "prep_s": 23.129682283033617,
+      "sample_s": 263.53244631702546,
+      "seconds": 363.09091877099127,
+      "token_blocks": {
+        "ffn": 720,
+        "rotary": 1440
+      },
+      "runtime_digest": "cedb8a118e2d198a1aa1c4c3982bc84ee28a5be34fcf437cccc1fa208c91e28d",
+      "stage_peak": {
+        "prepare": {
+          "allocated": 7291470848,
+          "reserved": 7451181056
+        },
+        "diffusion": {
+          "allocated": 14402601984,
+          "reserved": 15692988416
+        },
+        "decode": {
+          "allocated": 11436530688,
+          "reserved": 15692988416
+        }
+      },
+      "torch_peak_bytes": 15692988416,
+      "decoded": 73,
+      "fps": 24,
+      "mean_luma_change": 1.151623049554184,
+      "frozen_pairs": 0,
+      "max_luma_change": 1.3767361111111112,
+      "name": "NVIDIA GeForce RTX 4090",
+      "lane": 1,
+      "sha256": "657342957f87151b7691833ea06012ff9d27bdfeb672d7007e9eb2aa7091f316",
+      "conform_and_verify_seconds": 3.118011648999527,
+      "display_sha256": "1ef159e9b02b77de71e1c40514f71de41e8c0624ea26e3c5ecaf161595997b3f",
+      "repeats": [],
+      "comparison": {
+        "sha256": "9701e90da23c2481fe19933fcda1e9b27a4a915d32f52b1c64db8bfa4386e2f0",
+        "a": "87821bd5a45b4034a2f04690828363587fb9e6e1edb430e638aff35382e6c0f6",
+        "b": "1ef159e9b02b77de71e1c40514f71de41e8c0624ea26e3c5ecaf161595997b3f",
+        "source_fps": [
+          15,
+          24
+        ],
+        "seconds": 3,
+        "presentations": 108,
+        "note": "Each source advances on its own original timestamps. Both reduced for viewing."
+      }
+    },
+    {
+      "output": "n12-31106.mp4",
+      "prompt": "Three adult friends on wet sand, brunette in emerald silk on the left, blonde in white linen at center and redhead in burgundy on the right. A wide full-body tracking shot. The camera rolls backwards at walking pace. The brunette strides forward first, the blonde lags half a step before smiling towards her. The redhead strolls with shorter steps. Weight shifts naturally from heel to toe, arms swing freely against the breeze.",
+      "source": "cast0.png",
+      "seed": 31106,
+      "steps": 12,
+      "target": [
+        1920,
+        1088,
+        73
+      ],
+      "tiles": {
+        "tile_x": 44,
+        "tile_y": 40,
+        "overlap": 8,
+        "tile_t": 12,
+        "overlap_t": 3
+      },
+      "shift": 5,
+      "sampling": [
+        "uni_pc",
+        "simple",
+        3.5
+      ],
+      "stream_decode": true,
+      "worker": "repeat.py",
+      "negative_prompt": "cross dissolve, ghosting, duplicated people, changing clothes, crowd, extra limbs, synchronized marching, static photograph, jitter, sudden cut, distorted architecture, text, watermark, flicker",
+      "stream_weights": false,
+      "warm": true,
+      "preparation": {
+        "text_s": 8.24119197204709e-05,
+        "vae_load_s": 3.7997961044311523e-07,
+        "diffusion_load_s": 2.569984644651413e-06
+      },
+      "latent": [
+        1,
+        48,
+        19,
+        68,
+        120
+      ],
+      "decoded_shape": [
+        73,
+        1088,
+        1920,
+        3
+      ],
+      "shift_used": 5,
+      "sampler": "uni_pc",
+      "scheduler": "simple",
+      "guidance": 3.5,
+      "native_fps": 24,
+      "enhancement": null,
+      "context_frames": 0,
+      "prep_s": 0.3707494119880721,
+      "sample_s": 216.54070244601462,
+      "seconds": 285.9931135819061,
+      "token_blocks": {
+        "ffn": 720,
+        "rotary": 1440
+      },
+      "runtime_digest": "cedb8a118e2d198a1aa1c4c3982bc84ee28a5be34fcf437cccc1fa208c91e28d",
+      "stage_peak": {
+        "prepare": {
+          "allocated": 3148151296,
+          "reserved": 3170893824
+        },
+        "diffusion": {
+          "allocated": 14402601984,
+          "reserved": 15692988416
+        },
+        "decode": {
+          "allocated": 11436530688,
+          "reserved": 15692988416
+        }
+      },
+      "torch_peak_bytes": 15692988416,
+      "decoded": 73,
+      "fps": 24,
+      "mean_luma_change": 1.0094173311042525,
+      "frozen_pairs": 0,
+      "max_luma_change": 1.1832561728395061,
+      "name": "NVIDIA GeForce RTX 4090",
+      "lane": 1,
+      "sha256": "8a2c438ac5b468962d01bba5109a4cc09b7663dff808fdadf4646e8f585311e1",
+      "conform_and_verify_seconds": 2.928200223017484,
+      "display_sha256": "d5b2b3bb157c1033b01f667f8319c2f31cf13e02fdc573cb308257153fe5c042",
+      "repeats": []
+    },
+    {
+      "output": "n16-31100.mp4",
+      "prompt": "Three adult friends on wet sand, brunette in emerald silk on the left, blonde in white linen at center and redhead in burgundy on the right. A wide full-body tracking shot. The camera rolls backwards at walking pace. The brunette strides forward first, the blonde lags half a step before smiling towards her. The redhead strolls with shorter steps. Weight shifts naturally from heel to toe, arms swing freely against the breeze.",
+      "source": "cast0.png",
+      "seed": 31100,
+      "steps": 16,
+      "target": [
+        1920,
+        1088,
+        73
+      ],
+      "tiles": {
+        "tile_x": 44,
+        "tile_y": 40,
+        "overlap": 8,
+        "tile_t": 12,
+        "overlap_t": 3
+      },
+      "shift": 5,
+      "sampling": [
+        "uni_pc",
+        "simple",
+        3.5
+      ],
+      "stream_decode": true,
+      "worker": "repeat.py",
+      "negative_prompt": "cross dissolve, ghosting, duplicated people, changing clothes, crowd, extra limbs, synchronized marching, static photograph, jitter, sudden cut, distorted architecture, text, watermark, flicker",
+      "stream_weights": false,
+      "warm": false,
+      "preparation": {
+        "text_s": 8.341379349934869,
+        "vae_load_s": 1.4614202090306208,
+        "diffusion_load_s": 7.153803564957343
+      },
+      "latent": [
+        1,
+        48,
+        19,
+        68,
+        120
+      ],
+      "decoded_shape": [
+        73,
+        1088,
+        1920,
+        3
+      ],
+      "shift_used": 5,
+      "sampler": "uni_pc",
+      "scheduler": "simple",
+      "guidance": 3.5,
+      "native_fps": 24,
+      "enhancement": null,
+      "context_frames": 0,
+      "prep_s": 23.07386119302828,
+      "sample_s": 365.0547277840087,
+      "seconds": 473.2389333639294,
+      "token_blocks": {
+        "ffn": 960,
+        "rotary": 1920
+      },
+      "runtime_digest": "cedb8a118e2d198a1aa1c4c3982bc84ee28a5be34fcf437cccc1fa208c91e28d",
+      "stage_peak": {
+        "prepare": {
+          "allocated": 7291470848,
+          "reserved": 7451181056
+        },
+        "diffusion": {
+          "allocated": 14402601984,
+          "reserved": 15692988416
+        },
+        "decode": {
+          "allocated": 11436530688,
+          "reserved": 15692988416
+        }
+      },
+      "torch_peak_bytes": 15692988416,
+      "decoded": 73,
+      "fps": 24,
+      "mean_luma_change": 1.3008455504115224,
+      "frozen_pairs": 0,
+      "max_luma_change": 1.5667438271604939,
+      "name": "NVIDIA GeForce RTX 4090",
+      "lane": 2,
+      "sha256": "45186ddcb52792ef87119cf7454bd533b599c1cd16909527bff49fdab92f8d7d",
+      "conform_and_verify_seconds": 3.1474067310336977,
+      "display_sha256": "acbec72b9e0da273103d7af9b05eea5cb4be063ef29051d1fc9d19e29f845593",
+      "repeats": [],
+      "comparison": {
+        "sha256": "c8e02c70b994d66c21db9afcb4df094dc5913b8e774a1ad51761c707f9fddd3a",
+        "a": "87821bd5a45b4034a2f04690828363587fb9e6e1edb430e638aff35382e6c0f6",
+        "b": "acbec72b9e0da273103d7af9b05eea5cb4be063ef29051d1fc9d19e29f845593",
+        "source_fps": [
+          15,
+          24
+        ],
+        "seconds": 3,
+        "presentations": 108,
+        "note": "Each source advances on its own original timestamps. Both reduced for viewing."
+      }
+    },
+    {
+      "output": "n16-31106.mp4",
+      "prompt": "Three adult friends on wet sand, brunette in emerald silk on the left, blonde in white linen at center and redhead in burgundy on the right. A wide full-body tracking shot. The camera rolls backwards at walking pace. The brunette strides forward first, the blonde lags half a step before smiling towards her. The redhead strolls with shorter steps. Weight shifts naturally from heel to toe, arms swing freely against the breeze.",
+      "source": "cast0.png",
+      "seed": 31106,
+      "steps": 16,
+      "target": [
+        1920,
+        1088,
+        73
+      ],
+      "tiles": {
+        "tile_x": 44,
+        "tile_y": 40,
+        "overlap": 8,
+        "tile_t": 12,
+        "overlap_t": 3
+      },
+      "shift": 5,
+      "sampling": [
+        "uni_pc",
+        "simple",
+        3.5
+      ],
+      "stream_decode": true,
+      "worker": "repeat.py",
+      "negative_prompt": "cross dissolve, ghosting, duplicated people, changing clothes, crowd, extra limbs, synchronized marching, static photograph, jitter, sudden cut, distorted architecture, text, watermark, flicker",
+      "stream_weights": false,
+      "warm": true,
+      "preparation": {
+        "text_s": 8.126196917146444e-05,
+        "vae_load_s": 3.6996789276599884e-07,
+        "diffusion_load_s": 2.6600901037454605e-06
+      },
+      "latent": [
+        1,
+        48,
+        19,
+        68,
+        120
+      ],
+      "decoded_shape": [
+        73,
+        1088,
+        1920,
+        3
+      ],
+      "shift_used": 5,
+      "sampler": "uni_pc",
+      "scheduler": "simple",
+      "guidance": 3.5,
+      "native_fps": 24,
+      "enhancement": null,
+      "context_frames": 0,
+      "prep_s": 0.37225800403393805,
+      "sample_s": 351.1012346619973,
+      "seconds": 433.48059319204185,
+      "token_blocks": {
+        "ffn": 960,
+        "rotary": 1920
+      },
+      "runtime_digest": "cedb8a118e2d198a1aa1c4c3982bc84ee28a5be34fcf437cccc1fa208c91e28d",
+      "stage_peak": {
+        "prepare": {
+          "allocated": 3148151296,
+          "reserved": 3170893824
+        },
+        "diffusion": {
+          "allocated": 14402601984,
+          "reserved": 15692988416
+        },
+        "decode": {
+          "allocated": 11436530688,
+          "reserved": 15692988416
+        }
+      },
+      "torch_peak_bytes": 15692988416,
+      "decoded": 73,
+      "fps": 24,
+      "mean_luma_change": 1.0420096021947876,
+      "frozen_pairs": 0,
+      "max_luma_change": 1.1657021604938271,
+      "name": "NVIDIA GeForce RTX 4090",
+      "lane": 2,
+      "sha256": "9ed9bb5a2ebdf5c9580e30555520abe9fc49f85cee0b8695d0c0e0b223a3ffee",
+      "conform_and_verify_seconds": 2.940358645049855,
+      "display_sha256": "f75d4f6b0a819af804eb6d376a4fb79b02c6342c4d5ac65108281d07f978de68",
+      "repeats": []
+    },
+    {
+      "output": "n20-31100.mp4",
+      "prompt": "Three adult friends on wet sand, brunette in emerald silk on the left, blonde in white linen at center and redhead in burgundy on the right. A wide full-body tracking shot. The camera rolls backwards at walking pace. The brunette strides forward first, the blonde lags half a step before smiling towards her. The redhead strolls with shorter steps. Weight shifts naturally from heel to toe, arms swing freely against the breeze.",
+      "source": "cast0.png",
+      "seed": 31100,
+      "steps": 20,
+      "target": [
+        1920,
+        1088,
+        73
+      ],
+      "tiles": {
+        "tile_x": 44,
+        "tile_y": 40,
+        "overlap": 8,
+        "tile_t": 12,
+        "overlap_t": 3
+      },
+      "shift": 5,
+      "sampling": [
+        "uni_pc",
+        "simple",
+        3.5
+      ],
+      "stream_decode": true,
+      "worker": "repeat.py",
+      "negative_prompt": "cross dissolve, ghosting, duplicated people, changing clothes, crowd, extra limbs, synchronized marching, static photograph, jitter, sudden cut, distorted architecture, text, watermark, flicker",
+      "stream_weights": false,
+      "warm": false,
+      "preparation": {
+        "text_s": 8.008703449042514,
+        "vae_load_s": 1.8520066100172698,
+        "diffusion_load_s": 7.417341540916823
+      },
+      "latent": [
+        1,
+        48,
+        19,
+        68,
+        120
+      ],
+      "decoded_shape": [
+        73,
+        1088,
+        1920,
+        3
+      ],
+      "shift_used": 5,
+      "sampler": "uni_pc",
+      "scheduler": "simple",
+      "guidance": 3.5,
+      "native_fps": 24,
+      "enhancement": null,
+      "context_frames": 0,
+      "prep_s": 23.28182077303063,
+      "sample_s": 272.4116542759584,
+      "seconds": 359.24814246804453,
+      "token_blocks": {
+        "ffn": 1200,
+        "rotary": 2400
+      },
+      "runtime_digest": "cedb8a118e2d198a1aa1c4c3982bc84ee28a5be34fcf437cccc1fa208c91e28d",
+      "stage_peak": {
+        "prepare": {
+          "allocated": 7291470848,
+          "reserved": 7451181056
+        },
+        "diffusion": {
+          "allocated": 14402601984,
+          "reserved": 15692988416
+        },
+        "decode": {
+          "allocated": 11436530688,
+          "reserved": 15692988416
+        }
+      },
+      "torch_peak_bytes": 15692988416,
+      "decoded": 73,
+      "fps": 24,
+      "mean_luma_change": 1.2401057741769546,
+      "frozen_pairs": 0,
+      "max_luma_change": 1.4581404320987654,
+      "name": "NVIDIA GeForce RTX 4090",
+      "lane": 3,
+      "sha256": "088584908833f7de3f165dd8553ca13aefa6f6ab8172eb2836b705a033269e50",
+      "conform_and_verify_seconds": 3.180822528898716,
+      "display_sha256": "5c66ef2131d6414aee60598dacf45c7d65628e0f0ad27b55d5f5e53f6b7615ed",
+      "repeats": [],
+      "comparison": {
+        "sha256": "8d0c536d7645f2705fd520583eaf9e673b98dc3f0908f6debd748ddf53443eaf",
+        "a": "87821bd5a45b4034a2f04690828363587fb9e6e1edb430e638aff35382e6c0f6",
+        "b": "5c66ef2131d6414aee60598dacf45c7d65628e0f0ad27b55d5f5e53f6b7615ed",
+        "source_fps": [
+          15,
+          24
+        ],
+        "seconds": 3,
+        "presentations": 108,
+        "note": "Each source advances on its own original timestamps. Both reduced for viewing."
+      }
+    },
+    {
+      "output": "n20-31106.mp4",
+      "prompt": "Three adult friends on wet sand, brunette in emerald silk on the left, blonde in white linen at center and redhead in burgundy on the right. A wide full-body tracking shot. The camera rolls backwards at walking pace. The brunette strides forward first, the blonde lags half a step before smiling towards her. The redhead strolls with shorter steps. Weight shifts naturally from heel to toe, arms swing freely against the breeze.",
+      "source": "cast0.png",
+      "seed": 31106,
+      "steps": 20,
+      "target": [
+        1920,
+        1088,
+        73
+      ],
+      "tiles": {
+        "tile_x": 44,
+        "tile_y": 40,
+        "overlap": 8,
+        "tile_t": 12,
+        "overlap_t": 3
+      },
+      "shift": 5,
+      "sampling": [
+        "uni_pc",
+        "simple",
+        3.5
+      ],
+      "stream_decode": true,
+      "worker": "repeat.py",
+      "negative_prompt": "cross dissolve, ghosting, duplicated people, changing clothes, crowd, extra limbs, synchronized marching, static photograph, jitter, sudden cut, distorted architecture, text, watermark, flicker",
+      "stream_weights": false,
+      "warm": true,
+      "preparation": {
+        "text_s": 7.864204235374928e-05,
+        "vae_load_s": 6.200280040502548e-07,
+        "diffusion_load_s": 2.6799971237778664e-06
+      },
+      "latent": [
+        1,
+        48,
+        19,
+        68,
+        120
+      ],
+      "decoded_shape": [
+        73,
+        1088,
+        1920,
+        3
+      ],
+      "shift_used": 5,
+      "sampler": "uni_pc",
+      "scheduler": "simple",
+      "guidance": 3.5,
+      "native_fps": 24,
+      "enhancement": null,
+      "context_frames": 0,
+      "prep_s": 0.3729130440624431,
+      "sample_s": 271.5782402319601,
+      "seconds": 336.00926729606,
+      "token_blocks": {
+        "ffn": 1200,
+        "rotary": 2400
+      },
+      "runtime_digest": "cedb8a118e2d198a1aa1c4c3982bc84ee28a5be34fcf437cccc1fa208c91e28d",
+      "stage_peak": {
+        "prepare": {
+          "allocated": 3148151296,
+          "reserved": 3170893824
+        },
+        "diffusion": {
+          "allocated": 14402601984,
+          "reserved": 15692988416
+        },
+        "decode": {
+          "allocated": 11436530688,
+          "reserved": 15692988416
+        }
+      },
+      "torch_peak_bytes": 15692988416,
+      "decoded": 73,
+      "fps": 24,
+      "mean_luma_change": 1.0761933084705075,
+      "frozen_pairs": 0,
+      "max_luma_change": 1.1851851851851851,
+      "name": "NVIDIA GeForce RTX 4090",
+      "lane": 3,
+      "sha256": "909e7a0b4c8f835df230e8edec246ae6511db24c1546b73ad71dd52ef0eb02f7",
+      "conform_and_verify_seconds": 2.937135040992871,
+      "display_sha256": "4908c1a9c3df3e56542c6214d21ab53d371bec6dc5795a8ef2eeef950699e3bb",
+      "repeats": []
+    }
+  ],
+  "note": "Each take used one GPU. Worker times include preparation, sampling, decode and local verification. Warm takes reuse the loaded models and prompt with a new seed. Network delivery and browser startup excluded."
+}
