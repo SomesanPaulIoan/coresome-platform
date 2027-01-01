@@ -16,6 +16,12 @@ Before generation, probe one actual block per device with the largest intended c
 
 A reduced CPU comparison against the archived block used 20, 23 and 22 cells with nonaligned query boundaries. All three BF16 test outputs matched exactly. The largest FP32 absolute difference was 2.54 × 10⁻⁷ rounded upward. This tests the calculation on synthetic data. Full GPU precision, memory use, temporal behavior and visual quality require separate measurements.
 
+## How to interpret other approaches
+
+The [reference pipeline](https://github.com/meituan-longcat/LongCat-Video/blob/58eb336edc5c8c63389838727e40b8c18434e54e/longcat_video/pipeline_longcat_video.py) selects a 720p refinement bucket and initializes the denoiser from a resampled source. That path is generative refinement. It cannot certify direct 1080p or independently sampled 30 fps. A direct high-resolution pixel count is also insufficient if the model loses compositional structure beyond its usual training range.
+
+[ConsistI2V](https://arxiv.org/abs/2402.04324) studies first-frame attention and low-frequency initialization. [FreeInit](https://arxiv.org/abs/2312.07537) iteratively revisits noise initialization. [Phase-based noise conditioning](https://arxiv.org/abs/2605.24509) investigates carrying motion from a reference video through the phase of the initial noise. These motivate a controlled reference-guided experiment if the HD choreography diverges. They do not establish that the approach works on this checkpoint. Retain the fully independent HD control and disclose any reference to the 720p motion in the new run. [RIFLEx](https://arxiv.org/abs/2502.15894) addresses temporal length extrapolation. It does not validate spatial enlargement. [ViBe](https://arxiv.org/abs/2603.23326) uses learned spatial adaptation. No unreviewed adapter is in the worker.
+
 ## Acceptance and custody
 
 * Evaluate all frames at the full native aperture and normal speed. Use the same source frame for both versions at a given time. Compare faces and hair, arm swing, feet and sand contact, folds and hem lines, surf, highlights and shadows. Keep the center and right walker's cadence under particular scrutiny. Reject a deformed hand or foot, unexpected person, fused subject, wardrobe change, cut, unexplained disappearance, frame freeze or visual reset. Review detector flags in the original frames.
