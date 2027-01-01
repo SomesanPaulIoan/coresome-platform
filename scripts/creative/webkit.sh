@@ -11,6 +11,12 @@ cp --parents coresome/*.py gateway/*.py gateway/static/*.{js,html,css} gateway/s
   scripts/creative/browser.py scripts/phase28_4/browser.py scripts/phase25/editor_test.py \
   scripts/phase28/browser.py web/e2e/coresome-assets.mjs "$lab"
 cp "$samples"/{mira0,mira2,casa1,nara0,sol1}.png "$lab/samples/"
+extra=()
+if [[ $# == 3 ]]; then
+    mkdir "$lab/templates"
+    cp "$3"/{Mira,CasaMarea}.zip "$lab/templates/"
+    extra=(--templates /test/templates)
+fi
 pillow=$(python3 -c 'from pathlib import Path; import PIL; print(Path(PIL.__file__).parent.parent)')
 cp -R "$pillow/PIL" "$pillow/pillow.libs" "$lab"
 img=sha256:2f29369043d81d6d69a815ceb80760f55e85f5020371ad06a4d996f18503ad1c
@@ -18,4 +24,4 @@ sudo -n docker run --rm --pull=never --init --network=none --cpus=2 --memory=360
     --tmpfs /tmp:rw,nosuid,nodev,size=1200m,mode=1777 --shm-size=512m --cap-drop=ALL \
     --security-opt=no-new-privileges -u "$(id -u):$(id -g)" -v "$lab":/test:ro \
     -v "$PWD/web/node_modules":/test/web/node_modules:ro -v "$out":/out:rw \
-    -w /test -e HOME=/tmp -e PYTHONPATH=/test "$img" python3 -B scripts/creative/browser.py /out/results /test/samples webkit
+    -w /test -e HOME=/tmp -e PYTHONPATH=/test "$img" python3 -B scripts/creative/browser.py /out/results /test/samples webkit "${extra[@]}"

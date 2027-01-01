@@ -12,6 +12,18 @@ from scripts.phase28_4.browser import ROOT, ExportLab, app, picture, project, st
 
 
 class Browser(ExportLab):
+    def do_POST(self):
+        if self.path == "/app/proxy/api/creator/image/jobs":
+            # Validate the browser request against the live Store without starting a GPU worker.
+            settings = app._images().validate_request(
+                studio.parse(self._body(studio.MAX_PROJECT))
+            )
+            self.server.checked.append(
+                (settings["model"], len(settings.get("references", [])))
+            )
+            return self._json(200, {"validated": True})
+        return super().do_POST()
+
     def do_GET(self):
         if urlsplit(self.path).path == "/app/coresome-assets.js":
             file = ROOT / "gateway/static/coresome-assets.js"
@@ -24,10 +36,10 @@ class Browser(ExportLab):
             return self._json(404, {})
         query = parse_qs(urlsplit(self.path).query)
         path = app.COMFY_BASE / "input" / "recovery.zip"
-        with path.open("wb" if query["offset"]==["0"] else "ab") as stream:
+        with path.open("wb" if query["offset"] == ["0"] else "ab") as stream:
             assert (
                 stream.tell() == int(query["offset"][0])
-                and stream.tell() < 64 * 1024**2
+                and stream.tell() < 513 * 1024**2
             )
             stream.write(self._body(4 * 1024**2))
             return self._json(
@@ -45,6 +57,7 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("source", type=Path)
     parser.add_argument("engine", choices=["chrome", "firefox", "webkit"])
+    parser.add_argument("--templates", type=Path)
     args = parser.parse_args()
     args.out.mkdir(mode=0o700, parents=True)
     os.environ.update(
@@ -80,6 +93,9 @@ def main():
             server.key.write_bytes(os.urandom(32))
             server.key.chmod(0o600)
             server.inputs = {}
+            server.checked = []
+            store.models += (studio.qwen_edit.MODEL,)
+            store.features |= {"qwen-edit"}
             threading.Thread(target=server.serve_forever, daemon=True).start()
             try:
                 subprocess.run(
@@ -90,11 +106,17 @@ def main():
                         str(args.out.resolve()),
                         str(args.source.resolve()),
                         args.engine,
+                        str(args.templates.resolve()) if args.templates else "",
                     ],
                     check=True,
                     cwd=ROOT,
                 )
-                assert len(store.list_projects()) == 2
+                assert len(store.list_projects()) == (4 if args.templates else 2)
+                assert server.checked == [
+                    (studio.qwen_edit.MODEL, 2),
+                    (studio.FLUX, 1),
+                    (studio.FLUX, 2),
+                ]
             finally:
                 server.shutdown()
 

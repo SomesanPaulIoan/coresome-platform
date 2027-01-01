@@ -27,6 +27,16 @@ else:
 FORMAT = "coresome-assets"
 MAGIC = b"CORESA01"
 COMMENT = 136
+# Four fixed synthetic templates created on our rigs. These are distributable
+# starter projects, never customer exports. Pin canonical, hash-complete
+# manifests in the release. Each read still checks the entire media inventory.
+SAMPLE_MAGIC = b"CORESX01"
+SAMPLES = {
+    "Mira.zip": "9966831f3d3f14e79e2b7068c6f3afda00e539885f33475f58a46b480888a43f",
+    "CasaMarea.zip": "1c18b98a1e71542b17d5aa8e77fd8acfe8f657563195c62f0091f42222257aac",
+    "Cast.zip": "677e7a67e6599d8eb5a5508f53f1180c6025c46d9b2ec094c0c46c8e181fd420",
+    "Costa.zip": "1adb344d068f8a3e3ee5118a16d2549f5b2497ad45f89e70cb8d62edc038f9a6",
+}
 LIMIT = portable.LIMIT + 1024**2
 LOCAL = struct.Struct("<4s5H3I2H")
 CENTRAL = struct.Struct("<4s6H3I5H2I")
@@ -205,12 +215,18 @@ def inspect(studio, store, stream, body, restore):
         "Incomplete or oversized Coresome Assets archive.",
     )
     stream.seek(-COMMENT, 2)
-    check(
-        hmac.compare_digest(
-            read_exact(stream, COMMENT), MAGIC + expected.encode() + seal.encode()
-        ),
-        "This archive belongs to another account or is damaged.",
-    )
+    footer = read_exact(stream, COMMENT)
+    if footer.startswith(SAMPLE_MAGIC):
+        check(
+            expected in SAMPLES.values()
+            and footer == SAMPLE_MAGIC + expected.encode() * 2,
+            "Unrecognized Coresome starter project.",
+        )
+    else:
+        check(
+            hmac.compare_digest(footer, MAGIC + expected.encode() + seal.encode()),
+            "This archive belongs to another account or is damaged.",
+        )
     stream.seek(0)
     directory = []
 

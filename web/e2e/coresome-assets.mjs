@@ -2,7 +2,7 @@ import {chromium,firefox,webkit,expect} from "@playwright/test";
 import {join} from "node:path";
 import {writeFileSync} from "node:fs";
 import assert from "node:assert/strict";
-const [, , port,out,src,engine]=process.argv;
+const [, , port,out,src,engine,templates]=process.argv;
 const driver=await ({chrome:chromium,firefox,webkit})[engine].launch(engine==="chrome"?{channel:"chrome",args:["--disable-gpu"]}:{});
 const viewport={width:1410,height:912};
 const context=await driver.newContext({viewport,acceptDownloads:true,recordVideo:{dir:out,size:viewport}});
@@ -23,7 +23,8 @@ try {
   page.on("request",r=>{if(r.url().endsWith("/coresome-assets.js"))loaded=true;});
   await page.route(endpoint,async route=>{
     const response=await route.fetch(),json=await response.json();
-    json.image_studio.features=json.image_studio.features.filter(f=>f!=="creative");
+    json.image_studio.features=json.image_studio.features.filter(f=>!["creative","qwen-edit"].includes(f));
+    json.models=json.models.filter(m=>!m.id.includes("2511"));
     await route.fulfill({response,json});
   });
   await page.goto("http://127.0.0.1:"+port+"/app/");
@@ -31,6 +32,12 @@ try {
   await expect(ctl("Coresome Assets")).toHaveCount(0);assert(!loaded);
   await click("Assets");await shot("essential");
   await page.unroute(endpoint);
+  // Only for routing assertions. The fixture accepts validation requests and cannot run inference.
+  await page.route(endpoint,async route=>{
+    const response=await route.fetch(),json=await response.json();
+    for(const m of json.models)m.state="ready";
+    await route.fulfill({response,json});
+  });
   await page.reload();
   await click("Coresome Assets");await click("Create with AI");
   await input("Asset name").fill("Mira");await input("Brief").fill("Warm amber eyes, short black bob and gold hoops.");
@@ -49,6 +56,17 @@ try {
   await shot("room");await back();
   await input("Select Mira").check();await input("Select CasaMarea").check();
   await shot("library");await click("Use 2 in Generate");await expect(input("Prompt")).toHaveValue("@Mira and @CasaMarea ");
+  const verify=async(prompt,model)=>{
+    await input("Prompt").fill(prompt);
+    const [req]=await Promise.all([page.waitForResponse(r=>r.url().endsWith("/image/jobs")),click("Generate · 1024 × 1024")]);
+    assert(req.ok());assert.equal(req.request().postDataJSON().model,model);
+    await expect(ctl("Generate · 1024 × 1024")).toBeEnabled();
+  };
+  await verify("@Mira on the terrace of @CasaMarea","qwen-image-edit-2511-fp8mixed");
+  await verify("@Mira with warmer lighting","flux2-klein-4b");
+  await screen.getByText("Advanced",{exact:true}).click();
+  await input("Pipeline").selectOption("flux2-klein-4b");
+  await verify("@Mira inside @CasaMarea","flux2-klein-4b");
   await click("Coresome Assets");await click("Switch color theme");await shot("light");
   await page.setViewportSize({width:390,height:844});await shot("mobile");
   assert(await screen.evaluate(e=>e.scrollWidth<=e.clientWidth));
@@ -63,8 +81,19 @@ try {
   await click("Add profiles to this project");await expect(input("Select Mira-2")).toBeVisible({timeout:20000});
   await expect(input("Select CasaMarea-2")).toBeVisible();
   await shot("merged");
+  if(templates){
+    for(const name of ["Mira","CasaMarea"]){
+      await input("Import Coresome Assets").setInputFiles(join(templates,name+".zip"));
+      await expect(ctl("Open restored project")).toBeVisible({timeout:40000});
+      await expect(screen.getByText(/Coresome sample/)).toBeVisible();
+      await rights();await click("Open restored project");
+      await expect(input("Project name")).toHaveValue(name==="Mira"?"Mira · Editorial":"CasaMarea",{timeout:30000});
+      await expect(input("Select "+name)).toBeVisible();
+      await shot("example-"+name);
+    }
+  }
   assert.deepEqual(errors,[]);
-  writeFileSync(join(out,"browser.json"),JSON.stringify({engine,version:driver.version(),errors,essential:true,restored:true,merged:true},null,2));
+  writeFileSync(join(out,"browser.json"),JSON.stringify({engine,version:driver.version(),errors,templates:!!templates,essential:true,restored:true,merged:true},null,2));
 } catch(e){
   await shot("failure");console.log(await screen.locator(".notice").textContent({timeout:1000}).catch(()=>""));throw e;
 }finally{await context.close();await video.saveAs(join(out,"walkthrough.webm"));await driver.close();}

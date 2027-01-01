@@ -23,6 +23,17 @@ const defaults=["Living room","Kitchen","Dining room","Bedroom","Bathroom","Offi
 const legal="I have the rights and consent to use these images. All depicted people are consenting adults or fictional adults.";
 const clone=structuredClone;
 
+// The server independently checks the exact placement, task, number of views and dimensions.
+export function routePipeline(models,prompt,count,allowBase=false,manual="",square=true){
+  if(!Number.isInteger(count)||count<0||count>4)return null;
+  const compatible=id=>models.some(m=>m.id===id&&m.state==="ready")&&
+    (id===flux||square&&(id===base&&allowBase||id===qwen&&count>0&&count<=3));
+  if(manual)return compatible(manual)?manual:null;
+  const complex=count>1||/face|identity|profile|pose|hairstyle|hair colou?r|outfit|perspective|angle|corner|preserve|replace|geometry|identitat|expresie|coafur|unghi|perspectivă|înlocui/i.test(prompt);
+  if(complex&&compatible(qwen))return qwen;
+  return [flux,base,qwen].find(compatible)??null;
+}
+
 export function createLibrary(ui){
   const {el,row,hint,field,pick,button,action,changed,save,post,get,upload,uploadFile,downloadFile,
     notify,activate,activeAsset,feature,url,film,panel,submit,switchProject,document:project,models}=ui;
@@ -81,19 +92,13 @@ export function createLibrary(ui){
     const countRefs=referenceCount(prompt,bindings);
     if(countRefs>4)throw new Error("Choose at most four approved views.");
     if(countRefs)checkRights();
-    const model=chooseModel(prompt,countRefs);
+    const model=countRefs?chooseModel(prompt,countRefs):routePipeline(models,prompt,0,feature("creative-base"));
+    if(override===qwen&&countRefs>3)throw new Error("Qwen accepts up to three views. Choose Klein for four.");
     if(!model)throw new Error("No compatible model is mounted for this action.");
-    if(model===qwen&&(!countRefs||countRefs>3))throw new Error("Qwen accepts up to three views. Choose Klein for four.");
     await submit("generate",b,prompt,{bindings,rights:ack,target,assetModel:model,assetCount:count});
   }
   function chooseModel(prompt,count){
-    const ready=id=>models.some(m=>m.id===id&&m.state==="ready");
-    if(override&&count)return ready(override)?override:null;
-    const complex=count>1||/face|identity|profile|pose|hairstyle|outfit|perspective|angle|corner|preserve|replace|geometry/i.test(prompt);
-    if(complex&&count>0&&count<=3&&ready(qwen))return qwen;
-    if(ready(flux))return flux;
-    if(feature("creative-base")&&ready(base))return base;
-    return null;
+    return routePipeline(models,prompt,count,feature("creative-base"),override);
   }
   function advanced(p){
     const list=models.filter(m=>m.state==="ready"&&(m.id===flux||m.id===qwen||(m.id===base&&feature("creative-base"))));
@@ -169,7 +174,7 @@ export function createLibrary(ui){
       source=files;show(null,"photos");return;
     }
     const tail=new TextDecoder().decode(await f.slice(-136).arrayBuffer());
-    if(files.length!==1||!/^CORESA01[0-9a-f]{128}$/.test(tail)||f.size>513*1024**2)throw new Error("Choose a Coresome Assets ZIP up to 513 MiB.");
+    if(files.length!==1||!/^CORES[AX]01[0-9a-f]{128}$/.test(tail)||f.size>513*1024**2)throw new Error("Choose a Coresome Assets ZIP up to 513 MiB.");
     if(!feature("portable"))throw new Error("Project transfer unavailable.");
     const upload=await uploadFile(f,({uploaded,total})=>notify("Uploading "+Math.floor(uploaded/total*100)+"%"));
     const body={file:upload.entry.name,digest:tail.slice(8,72),format:"coresome-assets"};
@@ -177,6 +182,7 @@ export function createLibrary(ui){
     const info=await post("inspect",body,true);
     if(doc!==project()||!p.isConnected)return;
     p.replaceChildren();el("h3",p,info.title);
+    if(tail.startsWith("CORESX01"))hint(p,"Coresome sample · All subjects are fictional. Your changes will be private to your account.");
     hint(p,info.images+" images · "+info.profiles.length+" assets");
     for(const item of info.profiles)el("div",p,"@"+item.name+" · "+item.kind+" · "+item.versions+" versions");
     if(info.unavailable.length)hint(p,"Unavailable models here: "+info.unavailable.join(", ")+". Images are preserved.");
@@ -445,9 +451,9 @@ export function createLibrary(ui){
       const bindings=bind&&tags.includes(byId(bind.id)?.name.toLowerCase())?[bind]:[];
       const count=referenceCount(prompt,bindings);
       const square=s.width===1024&&s.height===1024;
-      const model=!override&&!square&&models.some(m=>m.id===flux&&m.state==="ready")?flux:chooseModel(prompt,count);
-      if(!square&&model!==flux)throw new Error("Choose 1024 × 1024 or switch the asset pipeline to Automatic.");
-      if(count>4||model===qwen&&count>3)throw new Error("Choose up to four views for Klein or three for Qwen.");
+      const model=routePipeline(models,prompt,count,feature("creative-base"),override,square);
+      if(!square&&!model)throw new Error("Choose 1024 × 1024 or switch the asset pipeline to Automatic.");
+      if(count>4||override===qwen&&count>3)throw new Error("Choose up to four views for Klein or three for Qwen.");
       if(!model)throw new Error("No compatible pipeline available.");
       return {bindings,rights:ack,assetModel:model};
     }

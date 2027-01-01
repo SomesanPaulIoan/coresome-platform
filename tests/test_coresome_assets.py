@@ -264,6 +264,50 @@ class Profiles(unittest.TestCase):
         self.assertEqual(dest.project(result["id"])["title"], "Ref0 (2)")
         self.assertFalse((dest.root / (self.sources[3] + ".png")).exists())
 
+    def test_public_starter_requires_the_exact_pinned_manifest_and_all_media(self):
+        from unittest.mock import patch
+
+        from coresome import creator_asset_zip as package
+
+        dest, path, body = self.transfer()
+        contents = path.read_bytes()
+        digest = body["digest"]
+        alternate = dict(body, seal="a" * 64)
+        with self.assertRaises(ValueError):
+            dest.archive(alternate, "inspect")
+        sample = contents[:-136] + package.SAMPLE_MAGIC + digest.encode() * 2
+        path.write_bytes(sample)
+        with self.assertRaises(ValueError):
+            dest.archive(alternate, "inspect")
+        with patch.object(package, "SAMPLES", {"Fixture.zip": digest}):
+            self.assertTrue(dest.archive(alternate, "inspect")["profiles"])
+            for changed in [
+                sample[:-1] + b"x",
+                sample.replace(b"IDAT", b"JDAT", 1),
+                sample.replace(b"Sunset", b"Zunset"),
+            ]:
+                path.write_bytes(changed)
+                with self.assertRaises(ValueError):
+                    dest.archive(dict(alternate, confirm=True), "import")
+            self.assertEqual(dest.list_projects(), [])
+            path.write_bytes(sample)
+            result = dest.archive(dict(alternate, confirm=True), "import")
+            doc = dest.project(result["id"])
+            self.assertEqual(doc["creative"], self.doc["creative"])
+            request = {
+                "id": doc["id"],
+                "version": doc["version"],
+                "format": package.FORMAT,
+            }
+            plan = dest.archive(request, "prepare")
+            result = dest.archive(
+                dict(request, digest=plan["digest"], seal=alternate["seal"]), "export"
+            )
+            self.assertEqual(
+                (dest.base / "output" / result["filename"]).read_bytes()[-136:-128],
+                package.MAGIC,
+            )
+
     def test_untrusted_zip(self):
         from gateway.server import project_receipt
 
@@ -444,7 +488,7 @@ class Profiles(unittest.TestCase):
         self.assertIn("Short edge", library.quality(Image.new("RGB", (32, 32))))
 
     def test_merge_preserves_canvas_and_conflicts(self):
-        dest, path, body = self.transfer(selection=[self.items[0]["id"]])
+        dest, _path, body = self.transfer(selection=[self.items[0]["id"]])
         original = copy.deepcopy(self.doc)
         original.update(version=0, creative={"schema": 1, "items": [self.items[0]]})
         result = dest.save(original)
@@ -473,7 +517,7 @@ class Profiles(unittest.TestCase):
             studio.Store(
                 self.store.base, app, [studio.FLUX], features=["portable"]
             ).project(self.doc["id"])
-        dest, path, body = self.transfer()
+        dest, _path, body = self.transfer()
         dest.features = frozenset(["portable"])
         with self.assertRaisesRegex(ValueError, "Pro"):
             dest.archive(dict(body, confirm=True), "import")

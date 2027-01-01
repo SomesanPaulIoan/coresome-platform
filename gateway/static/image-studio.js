@@ -540,7 +540,13 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
   function modelPicker(container,editing){
     const s=doc.settings;
     const choices=meta.models.filter(m=>editing||m.id!==qwenEdit);
+    const auto=library&&editing&&choices.some(m=>m.id===qwenEdit&&m.state==="ready");
     const choose=id=>{
+      if(auto){
+        s.manualEdit=id!=="auto";
+        if(!s.manualEdit)id=flux;
+        changed();
+      }
       if(!meta.models.some(m=>m.id===id))throw new Error("This model is unavailable on the current GPU.");
       if(id===s.model)return;
       s.model=id;
@@ -548,7 +554,9 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
       changed();panel(tool);notify(modelName(id)+" · "+(id===resident?"Already loaded":"Loads on next job in this rental"));
     };
     const box=el("div",container,undefined,"model-picker");
-    pick(box,"Model",s.model,choices.map(m=>[m.id,m.name+(m.state==="ready"?"":" · unavailable")]),choose);
+    const automatic=auto&&!s.manualEdit&&s.model===flux;
+    pick(box,"Model",automatic?"auto":s.model,[...(auto?[["auto","Automatic"]]:[]),...choices.map(m=>[m.id,m.name+(m.state==="ready"?"":" · unavailable")])],choose);
+    if(automatic)hint(box,"Routes complex edits at 1024 × 1024 to Qwen. Other sizes use Klein.");
     const note=el("span",box,"","residency");note.dataset.model=s.model;updateResident();
     const menu=el("details",box);el("summary",menu,"Explore included models");
     const search=field(menu,"Find a model","",v=>list(v),{type:"search",live:true,placeholder:"Name or use"});
@@ -683,7 +691,9 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     const project=doc, input=sheet(), s=copy(doc.settings),masked=["inpaint","expand"].includes(operation);
     if(operation==="generate"&&library&&!options.assetModel)options={...options,...library.settings(s,prompt||s.prompt)};
     const {assetModel,assetCount,...payload}=options;
-    const model=masked?xl:assetModel||s.model;
+    const autoEdit=operation==="edit"&&library&&!s.manualEdit&&s.model===flux&&feature("qwen-edit");
+    const model=masked?xl:autoEdit?assetsModule.routePipeline(meta.models,prompt||s.prompt,1,false,"",s.width===1024&&s.height===1024):assetModel||s.model;
+    if(autoEdit&&!model)throw new Error("Choose a compatible editing model.");
     if(assetCount){s.width=s.height=1024;s.variations="";s.seed="";}
     const w=masked?doc.width:s.width,h=masked?doc.height:s.height;
     if(!["enhance","segment"].includes(operation)){
