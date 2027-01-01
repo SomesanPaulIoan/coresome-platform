@@ -3,6 +3,7 @@ import argparse
 import fcntl
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import signal
@@ -12,7 +13,7 @@ from scripts.phase29 import qualify as q
 from scripts.phase297.trials import Trial as SignedTrial
 from scripts.phase298.trials import Bridge
 from scripts.phase29audit.trials import PRO
-from scripts.phase30.native import HERE,archived,controls,worker
+from scripts.phase30.native import HERE,archived,controls,worker,continue_worker
 
 ROOT=Path("/mnt/data/phase30")
 PREFIX="video30hd-"
@@ -34,10 +35,42 @@ def reserve(rows,rig,count,limit):
     return 0
 
 
+def next_limit(rig,mode,sample_seconds):
+    # The first measurement covers 20 cells. Later middle windows have 23 cells and 4 clean cells.
+    windows={"walk":2,"scene":3}[mode]
+    factor=1.56 if mode=="walk" else 1.22
+    if not 0<sample_seconds<math.inf:
+        raise ValueError("Invalid measured time")
+    seconds=math.ceil(1800+sample_seconds*factor*windows)
+    if seconds+RESERVE>OPEN[rig]*windows*1.5:
+        raise ValueError("Investigate performance before extending")
+    return seconds
+
+
+def confirm_prior(rows,rig,count,parents):
+    if rig not in PRO or count!=PRO[rig] or len(parents) not in (1,2):
+        raise ValueError("Invalid continuation")
+    previous=[]
+    for r in rows:
+        if not r["name"].startswith(PREFIX):
+            continue
+        host=r["name"][len(PREFIX):].split("-")[0]
+        if host not in PRO or r["gpu_count"]!=PRO[host]:
+            raise ValueError("Unknown placement")
+        if host==rig:
+            if not r["stopped_at"] or not 0<float(r["billable_seconds"])<math.inf:
+                raise ValueError("Unreconciled parent")
+            previous.append((r["started_at"],r["stopped_at"],r["billable_seconds"]))
+    expected=[(r["started_at"],r["stopped_at"],r["seconds"]) for r in parents]
+    if sorted(previous)!=sorted(expected):
+        raise ValueError("Unexpected internal usage")
+    return count*sum(math.ceil(t) for _,_,t in previous)
+
+
 class Trial(SignedTrial):
     prefix=PREFIX
 
-    def __init__(self,rig):
+    def __init__(self,rig,mode="opening"):
         self.mode="opening"
         self.limit=OPEN[rig]-RESERVE
         self.files={}
@@ -56,13 +89,46 @@ class Trial(SignedTrial):
         if self.digest!=receipt["probe_sha256"] or 'for x in values.values()) < 80' not in self.probe:
             raise ValueError("Thermal or telemetry guard changed")
 
+        if mode!="opening":
+            self.extend(rig,mode)
+
+    def extend(self,rig,mode):
+        from scripts.phase30.verify import verify_stage,STAGES
+        from scripts.phase30.history import pack
+        self.mode=mode
+        first=STAGES[mode][0]
+        parent=ROOT/(rig+("-opening" if first==1 else "-walk"))
+        verified=verify_stage(parent)
+        if verified["video"]["repeats"]:
+            raise ValueError("Repeated picture in parent")
+        self.add(HERE/"history.py")
+        self.files["setup_case.py"]=continue_worker(archived(ROOT,"inputs/setup_case.py"))
+        self.parents=[]
+        prior=[]
+        for i in range(first):
+            source=ROOT/(rig+("-opening" if i==0 else "-walk"))
+            data=json.loads((source/"trial.json").read_bytes())
+            if i<2:
+                self.parents.extend(data["intervals"])
+            name=f"latent{i}.npz"
+            record=pack(source/name,self.files,i,data["artifacts"][name])
+            record.update({k:data["segments"][i][k] for k in ("next_sha256","latent_sha256")})
+            prior.append(record)
+        self.params.update(take=mode,prior=prior)
+        self.sample_time=verified["sample_seconds"]/(1 if first==1 else 2)
+        self.limit=next_limit(rig,mode,self.sample_time)
+
     def reserve(self,rows,rig,count,limit):
-        return reserve(rows,rig,count,limit)
+        if self.mode=="opening":
+            return reserve(rows,rig,count,limit)
+        if limit!=next_limit(rig,self.mode,self.sample_time):
+            raise ValueError("Duration mismatch")
+        return confirm_prior(rows,rig,count,self.parents)
 
 
-def execute(rig):
+def execute(rig,mode="opening"):
     from types import SimpleNamespace
-    campaign=Trial(rig)
+    campaign=Trial(rig,mode)
     target=ROOT/(rig+"-"+campaign.mode)
     if ROOT.is_symlink() or target.exists() or not (ROOT/"before.json").is_file():
         raise ValueError("Missing starting witness or reused directory")
@@ -93,9 +159,11 @@ def execute(rig):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("rig",choices=PRO)
-    p.add_argument("--attended-internal-opening",action="store_true",required=True)
+    flags=p.add_mutually_exclusive_group(required=True)
+    flags.add_argument("--attended-internal-opening",action="store_true")
+    flags.add_argument("--continue-reviewed",choices=("walk","scene"))
     a=p.parse_args()
     if not __debug__:
         p.error("All qualification checks must be enabled")
     os.umask(0o077)
-    execute(a.rig)
+    execute(a.rig,a.continue_reviewed or "opening")

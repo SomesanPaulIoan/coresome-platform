@@ -65,3 +65,47 @@ def worker(raw):
     s=replace(s,"frames=frames[1:451]\n            length=450","frames=frames[1:77]\n            length=76")
     compile(s,"setup_case.py","exec")
     return s.encode()
+
+
+def continue_worker(raw):
+    """Use the verified denoiser and decode the entire accumulated scene as one volume."""
+    s=worker(raw).decode()
+    s=replace(s,'if len(pieces)!=6 or anchor.size(2)!=1:', 'if len(pieces) not in (3,6) or anchor.size(2)!=1:')
+    s=replace(s,'(19,19,19,19,19,18),strict=True','(19,19,19,19,19,18)[:len(pieces)],strict=True')
+    a=s.index('    with Image.open(s["source"])')
+    b=s.index('    management.unload_all_models()',a)
+    s=s[:a]+'''    from history import restore,emit
+    report["segments"]=[]
+    anchor,pieces,context=restore(sys.modules[__name__],params,report,check)
+    assert anchor.shape==(1,16,1,136,240)
+'''+s[b:]
+    s=replace(s,'''    report["segments"]=[]
+    pieces=[]
+    context=anchor
+    scene=params.get("scene",False)''','''    scene=params.get("scene",False)
+    assert scene''')
+    s=replace(s,'''    assert params["take"]=="opening"
+    jobs=params["shots"][:1]
+    for i,job in enumerate(jobs):''','''    take=params["take"]
+    stop={"walk":3,"scene":6}[take]
+    start_index=len(pieces)
+    jobs=params["shots"][start_index:stop]
+    for i,job in enumerate(jobs,start_index):''')
+    a=s.index('    assert len(pieces)==1 and pieces[0]')
+    b=s.index('    for job,(latent,count) in zip(jobs,pieces,strict=True):',a)
+    s=s[:a]+'''    assert len(pieces)==stop
+    combined=volume(anchor,pieces)
+    assert combined.shape==(1,16,58 if stop==3 else 114,136,240)
+    count=228 if stop==3 else 450
+    length=4*(combined.size(2)-1)+1
+    report["volume_sha256"]=latent_hash(combined)
+    report["delivery"]=dict(output=take+".mp4",target=[w,h,count],fps=15,decoded=length,
+        skip_start=1,skip_end=length-count-1,offsets=[76*i for i in range(stop)],origin="direct native diffusion")
+    jobs=[dict(output=take+".mp4",target=[w,h,length])]
+    pieces=[(combined,1)]
+'''+s[b:]
+    s=replace(s,'frames=frames[1:77]\n            length=76',
+              'length=report["delivery"]["target"][2]\n            frames=frames[1:1+length]')
+    s=replace(s,'        artifact(path)','        emit(path,report,artifact,check)')
+    compile(s,"setup_case.py","exec")
+    return s.encode()

@@ -28,3 +28,15 @@ The [reference pipeline](https://github.com/meituan-longcat/LongCat-Video/blob/5
 * Require three independently moving people, then a gradual slowdown and a smooth pan toward the sea while the women walk through the edge. Reject an inland swing, an artificial camera crop or re-entry. Verify the last five seconds are free of people. Use the same exposure, background motion, pose, overlap and clock diagnostics as on the original. No detector vote can establish identity or customer acceptance.
 * Preserve the complete native first pass before any face work, sharpening, refinement or interpolation. Do not select a post-process from one frame. Keep the original spatial and temporal clocks in the record. Any 4K60 version is a separate derivative.
 * Use the existing signed, internal-only path, exact device fencing, immutable weight manifests, verified host keys and unchanged 80 °C stop. Abort if a board is unavailable. Reconcile all Ready time including failed attempts. The opening pair is limited to 16,500 and 23,700 Ready seconds including shutdown reserves, at most $15.31 equivalent across both. The initial reserve is $16 equivalent. Further work depends on reviewing the actual results. No customer accounts or release changes.
+
+## Protecting a performance between runs
+
+A viable opening can be continued from its unmodified FP32 motion state. Review the first 76 pictures, then 228 (15.2 seconds), then all 450. Each additional stage must reconcile the previous scheduler intervals exactly and pass the source, participation, history and timing checks. Only one invocation per stage and rig is admitted. Timing caps for the next stage use measured sampling time, allowance for context length, loading and shutdown, and a hard limit. Earlier samples accrue no second sampling charge. The subsequent rental still includes loading, copying and decoding time.
+
+The first continuation advances two windows. The next advances three. Each later window sees the original clean source cell and the preceding three motion cells. Store the earlier windows intact, exclude their repeated prefixes from the joint latent, and decode the entire accumulated sequence. No video files are used as model inputs. A 15.2-second preview may differ slightly around its endpoint from the final single decode as temporal tiles gain future context. Compare underlying state for equality, then inspect the final decoded footage again.
+
+A CPU round trip used full-sized test tensors. All 58 accumulated cells stayed in the correct order. The receiver rejected a changed byte. This tests the handoff only. The actual camera move and three exits still require visual review.
+
+## Delivery aperture
+
+Change only the H.264 display window, with a stream copy and four hidden lines at each vertical edge. Require matching timestamps and exact equality of every remaining decoded Y, U and V sample. A control on the full 49-frame 1920 × 1088 A14B take succeeded. The printed frame pairs retain each source's original pixels at 1:1. The two-panel viewing copy uses equal 928 × 522 panes for timing and choreography. Never judge fine texture from that smaller copy.
