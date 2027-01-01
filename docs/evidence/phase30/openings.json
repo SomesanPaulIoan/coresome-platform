@@ -1,0 +1,52 @@
+{
+  "preferred": "87821bd5a45b4034a2f04690828363587fb9e6e1edb430e638aff35382e6c0f6",
+  "takes": {
+    "rig2": {
+      "presentation": "87821bd5a45b4034a2f04690828363587fb9e6e1edb430e638aff35382e6c0f6",
+      "latent": "3c3a5938c5bdfa6aa9eabaac43527686996fb85c2c0d9b373b402ce8d27f6543",
+      "next_context": "c572a9cac20b37ccb6ac94f611c0548eda70476e1a0a514f4a72128548f4697b",
+      "anchor": "eb83cdb29fcdefe26f9db35348d27f2b1afd03939fd58981d9d3288a01e67932"
+    },
+    "rig4": {
+      "presentation": "0ec9fd8903652afad7611f2c34008eba7464e2ea09a4cdfedb2ed9c0478e9cd5",
+      "latent": "90556b958ff996ec710beac41c6a5841c85c130b3214b16b93315c1a5ad1026f",
+      "next_context": "61c2e71527f2afa004ea2f9154f9ed30703408d909c80527b3028d3cfea1ae1e",
+      "anchor": "2f8e0e41c13a186d64e0b09eaede3936394d38a24a009d778e1d26b7173838bd"
+    }
+  },
+  "entries": {
+    "inputs/traffic.py": "774459544c56123b82f58b52e1ba5b27e11ba08b79e21a9ef4e8d8880b5b264d",
+    "inputs/weights.py": "662b643af32d91733817f8f6f9cf8bc3b179904679d28e454a57969bea58275c",
+    "inputs/upstream.py": "06cb3b860e914ff5fc902cf6f3c0d2a5d0b569c52f89810a54d101f04e1d5dde",
+    "inputs/cast0.png": "1409d650c373b713156c03db305903fe9825c7395bff4c1516c072e04a9effed",
+    "inputs/probe.py": "ae1a8b81219e7c670b2d3290a19faa6ede2138e6b39cfc4af9d8223d1015a35e",
+    "inputs/setup_case.py": "d9e7d5956f8cae7aefc68dbff9f846908fce656297c11b4e7cc4994c110b6b4f",
+    "inputs/dense.py": "fcd58c5737155c5438414a9bc0aa25e13639341db53dbaa63f4971e25ce89a1c",
+    "NOTICES": "dfdbf36556065706ef8b26e5866acb85209b6465af0395578d38b63470e0bed0",
+    "rig2-opening/settings.json": "dc3534fb149c5086330e34ffcae3813cdbf01f4993ba280be5664fb0a98c4347",
+    "rig2-opening/trial.json": "8b411fc8a40430684a818594f75ab897180599878f2068fb7dfa81caed4fea7a",
+    "rig2-opening/opening.json": "a06885a9f1a4b0ea8ad0d1606e15a89fb15c9c2bf359904c46da3c7771e9f0db",
+    "rig2-opening/native-1080.json": "1287ef0cfa9bc8998b48a575ab07132f2673a4463493fea889f39b4ca40650eb",
+    "rig2-opening/native-1080.mp4": "87821bd5a45b4034a2f04690828363587fb9e6e1edb430e638aff35382e6c0f6",
+    "rig2-opening/opening.mp4": "583726332ce7dd6aa950f0aed2bce60a527a5bd5989934469b4995e4bd5c1149",
+    "rig2-opening/latent0.npz": "e63a0397de608a84cdd456b23843fee6b3d54b20f187a89a580721fe5f64a3ef",
+    "rig2-opening/telemetry.jsonl": "145ea329dd4bda6c6c5bd18904975a6782461f2dd9ecce1f877c1c6ccf5625d6",
+    "rig4-opening/settings.json": "24b7c4b01d8a6e11d5959e87da55bf89e85f9d81433e251121ce98c825abaf30",
+    "rig4-opening/trial.json": "0aeb06cea29e21594f2de6c1791cd53c8cee595840bbe37a3b9a8808a37aa65c",
+    "rig4-opening/opening.json": "f11ef77164ccf8e3bed8a929f17e3a1dcaa94c2eb4e2e5e1a28a6f7055ec9c7b",
+    "rig4-opening/native-1080.json": "fe0d19a0187a5321a43916f6adcf1fdc6a1f2987c77e8ea12894ce4b4039986f",
+    "rig4-opening/native-1080.mp4": "0ec9fd8903652afad7611f2c34008eba7464e2ea09a4cdfedb2ed9c0478e9cd5",
+    "rig4-opening/opening.mp4": "d789a23828a8bc9ddf08740e1565d5afba71f19dc17106a667bea2ea51aad765",
+    "rig4-opening/latent0.npz": "122675b3f5d57fbf467728d8b2d77792989dabe9eb0be153f98e284d73c97b71",
+    "rig4-opening/telemetry.jsonl": "c560f190ef5bd429dfe730766f49ddd7c62c10846a82223f69419f0a835a3b32",
+    "Openings/comparison.mp4": "df2f2e90632d1588e6e70e09112037c39bd0d35331ce39bda7f4bc49bce205cd",
+    "Openings/Frames/000.png": "35248d700a8d868617cc1d0b80e6e939ff497d9a36a802e8467a6164aa2df77c",
+    "Openings/Frames/037.png": "392ab139f35ccc384cfa0bc5270994bc74c1beff3eb16e3ae57880009b312c40",
+    "Openings/Frames/075.png": "06716a29513244940a1e2123942dc65b731346fbdb8649de317d078ff24d02bb",
+    "Openings/comparison.json": "bf0da6a2ce53f8f8130b69167fe66b0f678cdb4f1c706e225224e23925cb3cd3",
+    "README.txt": "199e07fa0ae80fdb3c91f1a32d7354353c31d04e88e83e1437f0c2e6c6051f39",
+    "SHA256SUMS": "0d7c040cdb31841bda2777825483f5a0a94ce168c15aefed5c046bc8de352460"
+  },
+  "sha256": "acd84b2112d0b8b3bb7da4b4243780b03ffc2cb9c7498b13264fa7ab5135a2ca",
+  "size": 150567111
+}

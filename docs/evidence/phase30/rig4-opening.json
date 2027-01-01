@@ -1,0 +1,522 @@
+{
+  "groups": [
+    {
+      "start": 0,
+      "tracks": [
+        {
+          "ankle_coverage": 75,
+          "vertical_spread": 0.18471,
+          "changes": [
+            11,
+            27,
+            44,
+            61
+          ],
+          "wrist_spread": 0.07317,
+          "height_spread": 24.12201
+        },
+        {
+          "ankle_coverage": 75,
+          "vertical_spread": 0.16689,
+          "changes": [
+            9,
+            25,
+            42,
+            58
+          ],
+          "wrist_spread": 0.09066,
+          "height_spread": 14.94321
+        },
+        {
+          "ankle_coverage": 75,
+          "vertical_spread": 0.17109,
+          "changes": [
+            10,
+            29,
+            44,
+            64
+          ],
+          "wrist_spread": 0.04178,
+          "height_spread": 19.38842
+        }
+      ],
+      "ankle_correlations": [
+        0.8576,
+        0.8265,
+        0.9526
+      ],
+      "limb_jump_cursors": [],
+      "bodies": {
+        "3": 75
+      },
+      "faces": {
+        "3": 75
+      },
+      "unexpected_counts": [],
+      "exact_duplicates": [],
+      "dark": [],
+      "color_matches": 75,
+      "background": {
+        "left": 0,
+        "right": 9,
+        "mixed or small": 6,
+        "unknown": 0
+      }
+    }
+  ],
+  "body_runs": [
+    [
+      0,
+      75,
+      3
+    ]
+  ],
+  "landmarks": [
+    {
+      "end": 4,
+      "direction": "mixed or small",
+      "dx": 0.637
+    },
+    {
+      "end": 9,
+      "direction": "mixed or small",
+      "dx": 0.67
+    },
+    {
+      "end": 14,
+      "direction": "mixed or small",
+      "dx": 1.165
+    },
+    {
+      "end": 19,
+      "direction": "right",
+      "dx": 2.354
+    },
+    {
+      "end": 24,
+      "direction": "mixed or small",
+      "dx": 1.895
+    },
+    {
+      "end": 29,
+      "direction": "mixed or small",
+      "dx": 1.955
+    },
+    {
+      "end": 34,
+      "direction": "right",
+      "dx": 2.111
+    },
+    {
+      "end": 39,
+      "direction": "right",
+      "dx": 2.224
+    },
+    {
+      "end": 44,
+      "direction": "right",
+      "dx": 2.819
+    },
+    {
+      "end": 49,
+      "direction": "right",
+      "dx": 2.93
+    },
+    {
+      "end": 54,
+      "direction": "right",
+      "dx": 2.498
+    },
+    {
+      "end": 59,
+      "direction": "right",
+      "dx": 2.239
+    },
+    {
+      "end": 64,
+      "direction": "right",
+      "dx": 2.219
+    },
+    {
+      "end": 69,
+      "direction": "right",
+      "dx": 2.159
+    },
+    {
+      "end": 74,
+      "direction": "mixed or small",
+      "dx": 1.956
+    }
+  ],
+  "boundary_ratios": {},
+  "unexpected_red": [],
+  "red_fraction": [
+    0.059527,
+    0.05878,
+    0.057865,
+    0.056745,
+    0.053398,
+    0.051285,
+    0.049835,
+    0.04924,
+    0.047313,
+    0.045712,
+    0.045082,
+    0.044132,
+    0.044102,
+    0.043234,
+    0.043976,
+    0.044939,
+    0.045421,
+    0.046753,
+    0.048954,
+    0.051055,
+    0.051845,
+    0.053451,
+    0.056085,
+    0.057704,
+    0.057982,
+    0.057196,
+    0.056979,
+    0.055451,
+    0.054774,
+    0.053867,
+    0.054036,
+    0.054497,
+    0.05332,
+    0.053763,
+    0.053989,
+    0.055226,
+    0.054197,
+    0.054457,
+    0.053021,
+    0.0527,
+    0.050469,
+    0.049813,
+    0.049427,
+    0.048902,
+    0.048303,
+    0.048398,
+    0.048915,
+    0.048494,
+    0.048121,
+    0.047691,
+    0.047001,
+    0.046723,
+    0.045812,
+    0.046241,
+    0.047391,
+    0.04931,
+    0.051393,
+    0.053524,
+    0.0551,
+    0.055868,
+    0.05487,
+    0.055768,
+    0.056484,
+    0.057743,
+    0.057964,
+    0.058798,
+    0.05964,
+    0.060586,
+    0.059219,
+    0.059631,
+    0.060004,
+    0.059883,
+    0.058008,
+    0.057105,
+    0.057231,
+    0.056146
+  ],
+  "exit": null,
+  "note": "Five-second groups count 75 pictures. Body runs, color alerts and duplicate checks include the entire file. Color outside the body track can come from scenery. Inspect every alert. Ankle correlations, screen-space tracks and detector counts cannot identify people or certify natural acting.",
+  "name": "rig4-opening",
+  "sha256": "0ec9fd8903652afad7611f2c34008eba7464e2ea09a4cdfedb2ed9c0478e9cd5",
+  "pose_sha256": "c0fafd84007830bc1dd5c3048cf4e1f662a13344e42590b9d8893a2e2b33fe8b",
+  "stage": {
+    "source": "rig4-opening",
+    "video": {
+      "sha256": "d789a23828a8bc9ddf08740e1565d5afba71f19dc17106a667bea2ea51aad765",
+      "frames": 76,
+      "fps": 15,
+      "grid": [
+        1920,
+        1088
+      ],
+      "repeats": [],
+      "luma": [
+        176.5957,
+        177.0115,
+        177.6103,
+        177.7142,
+        177.7316,
+        177.7605,
+        177.6878,
+        177.6251,
+        178.1107,
+        178.4118,
+        178.4683,
+        178.3829,
+        178.9778,
+        179.4185,
+        179.4783,
+        179.2359,
+        179.2691,
+        179.0784,
+        178.6125,
+        177.9774,
+        177.6541,
+        177.3779,
+        177.0158,
+        176.7822,
+        176.9554,
+        177.1488,
+        177.3086,
+        177.1374,
+        177.3255,
+        177.386,
+        177.412,
+        177.2146,
+        177.3371,
+        177.298,
+        177.1155,
+        178.9952,
+        180.2601,
+        181.1505,
+        181.0354,
+        180.7394,
+        180.3393,
+        179.7728,
+        179.1753,
+        178.3143,
+        178.8192,
+        178.7715,
+        178.4812,
+        178.2618,
+        178.2336,
+        178.0578,
+        177.7551,
+        177.0259,
+        177.2585,
+        177.0322,
+        176.547,
+        175.7794,
+        175.7012,
+        175.6254,
+        175.7061,
+        175.4462,
+        175.5525,
+        175.2926,
+        175.0252,
+        174.4541,
+        174.5557,
+        174.5016,
+        174.4816,
+        174.18,
+        174.5808,
+        174.8115,
+        174.8096,
+        174.7886,
+        175.0527,
+        175.0949,
+        175.1514,
+        174.8801
+      ],
+      "last_sha256": "1ddff6ae7ae8752a8ed4558d3b7ca0d9578c6678b9f8a5052d899169e83a2766",
+      "seconds": 5.066666666666666
+    },
+    "block_calls": [
+      800,
+      800,
+      800,
+      800,
+      1600
+    ],
+    "latent_grid": [
+      1,
+      16,
+      20,
+      136,
+      240
+    ],
+    "sample_seconds": 17221.2234,
+    "ready_seconds": 18344.066917657852,
+    "equivalent_usd": 6.879025094121695,
+    "setup": {
+      "elapsed_s": 18298.24586778204,
+      "peak_cuda_reserved": [
+        14914945024,
+        14529069056,
+        14914945024,
+        14529069056,
+        15317598208
+      ],
+      "wall_s": 18301.5987,
+      "samples": 12878,
+      "peak_cgroup_bytes": 85903921152,
+      "boards": [
+        {
+          "peak_mib": 14841.0,
+          "mean_driver_util": 23.29,
+          "peak_c": 64.0,
+          "peak_w": 259.87,
+          "pcie_gen_width": [
+            2.0,
+            16.0
+          ],
+          "pcie_tx_rx": {
+            "observations": 12878,
+            "median_kB_s": [
+              807.0,
+              508.0
+            ],
+            "peak_kB_s": [
+              1820197,
+              1635574
+            ]
+          }
+        },
+        {
+          "peak_mib": 14455.0,
+          "mean_driver_util": 23.44,
+          "peak_c": 64.0,
+          "peak_w": 279.93,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ],
+          "pcie_tx_rx": {
+            "observations": 12878,
+            "median_kB_s": [
+              2428.0,
+              1784.0
+            ],
+            "peak_kB_s": [
+              1831494,
+              14547949
+            ]
+          }
+        },
+        {
+          "peak_mib": 14455.0,
+          "mean_driver_util": 24.21,
+          "peak_c": 64.0,
+          "peak_w": 259.34,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ],
+          "pcie_tx_rx": {
+            "observations": 12878,
+            "median_kB_s": [
+              2402.0,
+              1767.0
+            ],
+            "peak_kB_s": [
+              1877257,
+              7680048
+            ]
+          }
+        },
+        {
+          "peak_mib": 15225.0,
+          "mean_driver_util": 47.05,
+          "peak_c": 67.0,
+          "peak_w": 282.0,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ],
+          "pcie_tx_rx": {
+            "observations": 12878,
+            "median_kB_s": [
+              2381.0,
+              1760.0
+            ],
+            "peak_kB_s": [
+              1664235,
+              14400664
+            ]
+          }
+        },
+        {
+          "peak_mib": 14851.0,
+          "mean_driver_util": 23.37,
+          "peak_c": 69.0,
+          "peak_w": 313.57,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ],
+          "pcie_tx_rx": {
+            "observations": 12878,
+            "median_kB_s": [
+              850.5,
+              577.0
+            ],
+            "peak_kB_s": [
+              1988960,
+              5378727
+            ]
+          }
+        }
+      ]
+    },
+    "capacity": [
+      {
+        "slot": 0,
+        "layer": 0,
+        "tokens": 187680,
+        "elapsed": 6.529153710929677,
+        "free_after_block": 1360461824,
+        "total_bytes": 16609378304,
+        "peak_reserved": 14610857984
+      },
+      {
+        "slot": 1,
+        "layer": 16,
+        "tokens": 187680,
+        "elapsed": 6.192621320020407,
+        "free_after_block": 1450639360,
+        "total_bytes": 16609378304,
+        "peak_reserved": 14529069056
+      },
+      {
+        "slot": 2,
+        "layer": 0,
+        "tokens": 187680,
+        "elapsed": 6.397588788997382,
+        "free_after_block": 1381433344,
+        "total_bytes": 16609378304,
+        "peak_reserved": 14598275072
+      },
+      {
+        "slot": 3,
+        "layer": 16,
+        "tokens": 187680,
+        "elapsed": 6.292965116910636,
+        "free_after_block": 1450639360,
+        "total_bytes": 16609378304,
+        "peak_reserved": 14529069056
+      },
+      {
+        "slot": 4,
+        "layer": 32,
+        "tokens": 187680,
+        "elapsed": 6.3530798049177974,
+        "free_after_block": 1433862144,
+        "total_bytes": 16609378304,
+        "peak_reserved": 14545846272
+      }
+    ],
+    "memory_events": {
+      "low": 0,
+      "high": 0,
+      "max": 12528,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "note": "Direct 1920 \u00d7 1088 diffusion. Time and charges cover this stage alone. No creative score."
+  }
+}
