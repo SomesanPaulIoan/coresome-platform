@@ -20,7 +20,7 @@ table{width:100%;text-align:left;border-collapse:collapse;font-variant-numeric:t
 dialog{background:#101310;color:inherit;border:1px solid #454c46;border-radius:12px;width:min(1440px,98vw);max-height:97dvh;padding:18px}dialog::backdrop{background:#000d}
 #frames,.films{display:flex;gap:14px;overflow:auto}figure{min-width:min(420px,85vw);flex:1;margin:14px 0}figure img,video{width:100%;max-height:64vh;object-fit:contain;display:block;border-radius:6px;background:#090a09}figcaption{margin-top:7px}
 #caption{max-width:900px}#refs img{width:86px;border-radius:4px;margin-right:6px}#refs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#note{color:#ffcca3}#notes{display:block;width:100%;background:#151a16;border:1px solid #454c46;color:inherit;border-radius:8px;padding:12px;font:inherit}
-@media(max-width:760px){.intro{grid-template-columns:1fr;gap:22px}.intro>div:last-child{max-height:380px;overflow:hidden}.films{flex-direction:column}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}button,select{font-size:13px;padding:8px 11px}dialog{padding:10px}figure{min-width:76vw}header{gap:4px}header b{width:100%}}
+@media(max-width:760px){.intro{grid-template-columns:1fr;gap:22px}.intro>div:last-child{max-height:380px;overflow:hidden}.films{flex-direction:column}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}button,select{font-size:13px;padding:8px 11px}dialog{padding:10px}select{max-width:100%}#device{margin-bottom:5px}figure{min-width:76vw}header{gap:4px}header b{width:100%}}
 </style>
 <header><b>Coresome <span style="font-weight:400">Image Studio</span></b><small>Evaluare internă &nbsp; / &nbsp; Coresome Assets</small></header>
 <main>
@@ -30,7 +30,7 @@ dialog{background:#101310;color:inherit;border:1px solid #454c46;border-radius:1
 <a href="#gallery">Explorează seria ↓</a></div>
 <div><img alt="Mira la Madrid" src="images/campaign/A08.png"><img alt="Casa Marea" src="images/campaign/C01.png"><img alt="Parfumul Nara" src="images/campaign/E06.png"></div></section>
 <section class="section" id="gallery"><div class="row"><h2>Galerie</h2><button id="save">Descarcă notițele</button></div>
-<div class="row"><small id="count"></small><select id="engine" aria-label="Model"><option value="">Toate modelele</option></select></div>
+<div class="row"><small id="count"></small><div><select id="device" aria-label="Placă video"><option value="">Toate plăcile</option></select> <select id="engine" aria-label="Model"><option value="">Toate modelele</option></select></div></div>
 <nav id="tabs"></nav><div class="gallery" id="grid"></div></section>
 <section class="section"><h2>Testele fizice</h2><p>Durata READY include transferul în spațiul privat, verificarea, încărcarea, generarea și descărcarea. Costul este echivalentul la tariful de referință, fără debitarea unui client. RAM include memoria cache a containerului.</p>
 <div style="overflow:auto"><table><thead><tr><th>Probă</th><th>GPU</th><th>Imagini</th><th>Prima generare</th><th>Mediană la cald</th><th>VRAM</th><th>RAM</th><th>READY</th><th>USD echiv.</th></tr></thead><tbody id="metrics"></tbody></table></div>
@@ -40,7 +40,7 @@ dialog{background:#101310;color:inherit;border:1px solid #454c46;border-radius:1
 <section class="section"><h2>Proiecte</h2><p id="owner"></p><nav id="downloads"></nav><p><a href="README.txt">Ghid și limite</a> · <a href="receipts.json">Rezultate și parametri</a> · <a href="SHA256SUMS">Integritate</a></p></section>
 </main>
 <dialog id="detail"><div class="row"><b id="name"></b><div><button id="previous" aria-label="Imaginea anterioară">←</button> <button id="next" aria-label="Imaginea următoare">→</button> <button id="close">Închide</button></div></div>
-<div id="frames"></div><div id="refs"></div><p id="note"></p><p id="caption"></p><textarea id="notes" placeholder="Observații pentru această imagine…" aria-label="Observații"></textarea></dialog>
+<label id="compareRow" hidden>Compară cu <select id="compare"></select></label><div id="frames"></div><div id="refs"></div><p id="note"></p><p id="caption"></p><textarea id="notes" placeholder="Observații pentru această imagine…" aria-label="Observații"></textarea></dialog>
 <script>
 const data=__EVIDENCE__, by=id=>document.getElementById(id);
 const add=(parent,tag,value)=>{const el=document.createElement(tag);parent.append(el);if(value!=null)el.textContent=value;return el};
@@ -48,7 +48,7 @@ const all=data.images, notes={};let visible=[],filter="",pos=0;
 function link(parent,url,label){const a=add(parent,"a",label);a.href=url;a.target="_blank";a.rel="noopener";return a;}
 function image(parent,url,txt){const i=add(parent,"img");i.alt=txt;i.loading="lazy";i.src=url;}
 function draw(){
- visible=all.filter(x=>(!filter||filter===x.group||filter==="Perechi"&&x.pair||filter==="De verificat"&&x.note)&&(!by("engine").value||by("engine").value===x.model));
+ visible=all.filter(x=>(!filter||filter===x.group||filter==="Perechi"&&x.pair||filter==="De verificat"&&x.note)&&(!by("engine").value||by("engine").value===x.model)&&(!by("device").value||by("device").value===x.device));
  by("count").textContent=visible.length+" din "+all.length+" imagini · selectează o fotografie pentru detalii";
  by("grid").replaceChildren();
  for(const [i,x] of visible.entries()){
@@ -59,14 +59,25 @@ function draw(){
 function openShot(i){
  pos=(i+visible.length)%visible.length;const x=visible[pos];by("name").textContent=x.name+" · "+x.group+" · Seed "+x.seed;
  by("frames").replaceChildren();by("refs").replaceChildren();
- const match=all.filter(y=>y!==x&&x.pair&&y.pair===x.pair).sort((a,b)=>Number(b.device===x.device)-Number(a.device===x.device));
- const included=new Set([x.model]);
- const compared=match.filter(y=>{if(included.has(y.model))return false;included.add(y.model);return true;});
- for(const y of [x,...compared]){
-  const frame=add(by("frames"),"figure");image(link(frame,y.file),y.file,y.name);
-  add(frame,"figcaption",y.model+" · "+y.device+" · "+y.edge+"² · "+y.seconds.toFixed(2)+" s · "+y.peaks[0]+" MiB · "+y.refs.length+" ref.");
+ const key=y=>y.model+" · "+y.device;
+ const match=all.filter(y=>x.pair&&y.pair===x.pair&&key(y)!==key(x))
+  .sort((a,b)=>Number(b.model!==x.model)-Number(a.model!==x.model)||Number(b.device===x.device)-Number(a.device===x.device));
+ const options=new Map();
+ for(const y of match)if(!options.has(key(y)))options.set(key(y),y);
+ const compare=by("compare"),prior=compare.value;
+ compare.replaceChildren();by("compareRow").hidden=!options.size;
+ for(const label of options.keys())add(compare,"option",label);
+ if(options.has(prior))compare.value=prior;
+ function show(){
+  by("frames").replaceChildren();
+  for(const y of [x,options.get(compare.value)].filter(Boolean)){
+   const frame=add(by("frames"),"figure");image(link(frame,y.file),y.file,y.name);
+   add(frame,"figcaption",key(y)+" · "+y.edge+"² · "+y.seconds.toFixed(2)+" s · "+y.peaks[0]+" MiB · "+y.refs.length+" ref.");
+   if(y!==x&&y.note)add(frame,"small",y.note);
+  }
+  by("frames").scrollLeft=0;
  }
- by("frames").scrollLeft=0;
+ compare.onchange=show;show();
  if(x.refs.length)add(by("refs"),"small","Referințe");
  for(const hash of x.refs){const y=all.find(f=>f.sha===hash);if(y)image(link(by("refs"),y.file),y.file,y.name);}
  by("caption").textContent=x.prompt;by("note").textContent=x.note||"";
@@ -74,10 +85,11 @@ function openShot(i){
  if(!by("detail").open)by("detail").showModal();by("detail").scrollTop=0;
 }
 by("next").onclick=()=>openShot(pos+1);by("previous").onclick=()=>openShot(pos-1);by("close").onclick=()=>by("detail").close();
-by("detail").onkeydown=e=>{if(e.target.tagName!=="TEXTAREA"&&["ArrowLeft","ArrowRight"].includes(e.key))openShot(pos+(e.key==="ArrowLeft"?-1:1))};
+by("detail").onkeydown=e=>{if(!["TEXTAREA","SELECT"].includes(e.target.tagName)&&["ArrowLeft","ArrowRight"].includes(e.key))openShot(pos+(e.key==="ArrowLeft"?-1:1))};
 for(const name of ["Toate",...new Set(all.map(x=>x.group)),"Perechi","De verificat"]){add(by("tabs"),"button",name).onclick=()=>{filter=name==="Toate"?"":name;draw()};}
 for(const model of new Set(all.map(x=>x.model)))add(by("engine"),"option",model);
-by("engine").onchange=draw;draw();
+for(const device of new Set(all.map(x=>x.device)))add(by("device"),"option",device);
+by("device").onchange=draw;by("engine").onchange=draw;draw();
 by("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,2)],{type:"application/json"}));a.download="evaluare.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 for(const values of data.table){const row=add(by("metrics"),"tr");for(const value of values)add(row,"td",value);}
 for(const name of ["Chrome","Firefox","WebKit"]){const f=add(by("videos"),"figure"),v=add(f,"video");v.src="screens/"+name+".webm";v.controls=true;v.preload="metadata";add(f,"figcaption",name);}

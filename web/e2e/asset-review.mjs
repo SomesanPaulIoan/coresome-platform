@@ -23,6 +23,19 @@ for(const engine of [chromium,firefox]){
     await page.locator("#next").click();await page.locator("#previous").click();
     assert.equal(await page.locator("#notes").inputValue(),"Identity review");
     await page.locator("#close").click();
+    await page.locator("#device").selectOption("RTX 5080");
+    assert.equal(await page.locator("#grid button").filter({hasText:"RTX 4080"}).count(),0);
+    await page.locator("#grid button").filter({hasText:"AfterRestore"}).click();
+    assert.equal(await page.locator("#frames figure").count(),2);
+    assert.deepEqual(await page.locator("#frames figcaption").evaluateAll(els=>els.map(e=>e.textContent.split(" · ").slice(0,2))),[["Klein","RTX 5080"],["Klein","RTX 4080"]]);
+    await page.screenshot({path:join(out,key+"-recovery.png")});
+    await page.locator("#close").click();
+    await page.locator("#grid button").filter({hasText:"A06"}).first().click();
+    for(const choice of ["Klein · RTX 4080 SUPER","Klein Base · RTX 4080 SUPER"]){
+      await page.locator("#compare").selectOption(choice);
+      assert((await page.locator("#frames figcaption").last().innerText()).startsWith(choice));
+    }
+    await page.locator("#close").click();
     const [download]=await Promise.all([page.waitForEvent("download"),page.locator("#save").click()]);
     assert.equal(download.suggestedFilename(),"evaluare.json");
     await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.scrollTo(0,0));

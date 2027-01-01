@@ -17,6 +17,12 @@ RATES = {
     for r in json.loads((ROOT / "docs/evidence/phase28-3/fixture.json").read_bytes())
 }
 NAMES = {"flux2-klein-4b": "Klein", "flux2-klein-base-4b": "Klein Base"}
+QWEN_NAMES = {
+    "fp8mixed": "FP8 Mixed",
+    "fp8-studies": "FP8 Mixed",
+    "bf16": "BF16",
+    "int8-convrot": "INT8 ConvRot",
+}
 NOTES = {
     **{
         f"Ref2x{i}": "Schimbarea coafurii și a expresiei a îmbătrânit vizibil personajul."
@@ -150,7 +156,7 @@ def aggregate(root, dest):
             if k in trial
         }
         evidence[folder].update(
-            interrupted=not bool(runs) or "fault" in trial,
+            interrupted=not bool(runs) or "fault" in trial or len(done) != len(runs),
             rate=rate,
             ready_equivalent_usd=ready * rate / 3600,
             cold_s=first,
@@ -172,7 +178,10 @@ def aggregate(root, dest):
                     [row[k] for k in ("prompt", "seed", "edge", "refs")]
                 ).encode()
             ).hexdigest()
-            model = NAMES.get(row["model"], "Qwen " + trial["mode"])
+            model = NAMES.get(row["model"])
+            if not model:
+                assert row["model"] == "qwen-image-edit-2511-fp8mixed"
+                model = "Qwen Edit 2511 · " + QWEN_NAMES[trial["mode"]]
             images.append(
                 dict(
                     row,
@@ -196,7 +205,16 @@ def aggregate(root, dest):
                 )
             )
     for entry in images:
-        if len({x["model"] for x in images if x["pair"] == entry["pair"]}) < 2:
+        if (
+            len(
+                {
+                    (x["model"], x["device"])
+                    for x in images
+                    if x["pair"] == entry["pair"]
+                }
+            )
+            < 2
+        ):
             entry["pair"] = None
     images.sort(
         key=lambda i: (i["file"].split("/")[1] != "campaign", i["name"], i["model"])
