@@ -29,3 +29,11 @@ The dense attention test used a real 3,072-query tile with 40,800 or 163,200 key
 ## Resource limits
 
 The attended scheduler uses a host-specific lock and a separate internal reference budget of $15 on Rig 2, $15 on Rig 3 and $6 on Rig 4 for this first precision tranche. The worst-case check includes shutdown time. The pre-existing Masterpiece reservation is independent. No external account funds are involved. A repeat requires a new evidence location. The same signed image, exact-device checks, temperature trip, per-GPU mining and release verification apply. No cross-NUMA collective or device reset is used.
+
+## Short review protocol
+
+The [receipt reader](../scripts/phase30profile/receipts.py) reconstructs the exact submitted program, checks input and artifact hashes, compares the initial noise between arms, verifies the expert handoff or inherited cell, and checks the GPU work and stage telemetry. A partial return is retained as a failed or incomplete attempt. Only complete groups enter the three-way comparison.
+
+The [private comparison builder](../scripts/phase30profile/blind.py) produces an offline folder and a ZIP. After extraction, open `index.html`. The simultaneous strip is rendered once from all three 30 FPS tracks. A, B and C switch to the corresponding full-resolution video at the same time. Select native mode for individual 15 FPS review. The one-second extract at 30 FPS uses real endpoint context for the last midpoint. Native files retain the endpoints for inspection. The randomized assignment is held outside the archive. Scores include a tie and a reject-all option. Save the evaluation before closing. No network request is needed.
+
+An offline fixture using three copies of one earlier excerpt exercised playback, switching, notes and score export in Chrome 158, Firefox 141 and WebKit 26.0. No external requests occurred. It is only a browser test. No visual result or speed claim is based on this fixture.
