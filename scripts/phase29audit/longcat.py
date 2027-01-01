@@ -362,6 +362,8 @@ def prepare(params,batches,report,artifact,check):
             entry["context_sha256"]=latent_hash(context)
             for tower in pair:
                 tower.rope.clear()
+            # Do not keep the last guidance branch alive through the global VAE decode.
+            del tower
             torch.cuda.empty_cache()
         latent=sample(pair,[embeddings[i],embeddings[-1]],context,job,check,entry["step_s"])
         assert torch.equal(latent[:,:,:context.size(2)],context)
