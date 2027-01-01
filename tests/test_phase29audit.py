@@ -470,6 +470,41 @@ class PixelTests(unittest.TestCase):
                 list(frames(src,4,1920,1088))
 
 
+@unittest.skipUnless(all(find_spec(k) for k in ("numpy","av","cv2","PIL")),"Media environment required")
+class CrossRigTests(unittest.TestCase):
+    def test_compare_new_content_only(self):
+        import numpy as np
+        from scripts.phase29audit.divergence import new_cells
+        a=np.ones((1,2,23,2,2),dtype=np.float32)
+        b=a.copy()
+        b[:,:,:4]*=-5
+        self.assertEqual(new_cells(a,b,4),{"cells":19,"relative_rms":0.0})
+        b[:,:,4:]*=-1
+        self.assertEqual(new_cells(a,b,4)["relative_rms"],2)
+        self.assertEqual(new_cells(a,b,4),new_cells(b,a,4))
+        with self.assertRaises(ValueError):
+            new_cells(a,b,23)
+        with self.assertRaises(ValueError):
+            new_cells(a,a[:,:,:22],4)
+
+    def test_segment_by_time_in_original_cadence(self):
+        import numpy as np
+        from scripts.phase29audit.divergence import compare_frames
+        for fps in (15,24):
+            a=np.zeros((fps*30,2,2),dtype=np.uint8)
+            b=a.copy()
+            b[5*fps:10*fps]=255
+            result=compare_frames(a,b,fps)
+            self.assertEqual(result["five_second_mae"],[0,255,0,0,0,0])
+            self.assertEqual(result["worst_frame"],5*fps)
+            self.assertEqual(result,compare_frames(b,a,fps))
+            for wrong in (a[1:],a[:,:,:1],a.astype(np.float32)):
+                with self.assertRaises(ValueError):
+                    compare_frames(a,wrong,fps)
+            with self.assertRaises(ValueError):
+                compare_frames(a[1:],b[1:],fps)
+
+
 @unittest.skipUnless(find_spec("numpy"),"Array dependency required")
 class ScratchTests(unittest.TestCase):
     def test_release_slots_without_changing_denoiser(self):
