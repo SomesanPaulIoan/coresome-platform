@@ -38,7 +38,7 @@ def analyze(path,data):
     if data["body"]!=POSE or data["face"]!=MODEL or data["fps"]!=15 or digest(path)!=data["sha256"]:
         raise ValueError("Unverified observations")
     n=data["frames"]
-    if n not in (76,228,450):
+    if n not in (76,228,304,380,450):
         raise ValueError("Unknown study length")
     observations=[]
     images=[]
@@ -104,7 +104,12 @@ def review(folder):
     report=analyze(path,read(pose))
     rig,mode=folder.name.rsplit("-",1)
     if mode!="opening":
-        parent=folder.parent/(rig+("-opening" if mode=="walk" else "-walk"))
+        d=read(folder/"trial.json")
+        if "window" in d:
+            from scripts.phase30.window import WINDOWS
+            parent=WINDOWS[d["window"]].folders(folder.parent,d["rig"])[-1]
+        else:
+            parent=folder.parent/(rig+("-opening" if mode=="walk" else "-walk"))
         report["prefix"]=prefix(parent/path.name,path)
     report.update(name=folder.name,sha256=source["sha256"],pose_sha256=digest(pose),stage=result)
     return report

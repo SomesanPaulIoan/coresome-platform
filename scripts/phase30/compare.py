@@ -41,7 +41,7 @@ def aligned(a,b,n):
 
 
 def compare(left,right,labels,n,folder,extra=()):
-    if n not in (76,228,450) or left==right or not all(0<=i<n for i in extra):
+    if n not in (76,228,304,380,450) or left==right or not all(0<=i<n for i in extra):
         raise ValueError("Wrong pairing")
     folder.mkdir(mode=0o700,parents=True)
     full=folder/"Frames"

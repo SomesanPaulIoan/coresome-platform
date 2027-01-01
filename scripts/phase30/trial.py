@@ -149,9 +149,15 @@ class Trial(SignedTrial):
         return confirm_prior(rows,rig,count,self.parents)
 
 
-def execute(rig,mode="opening",*,field=False):
+def execute(rig,mode="opening",*,field=False,checkpoint=False):
     from types import SimpleNamespace
-    campaign=Trial(rig,mode,field=field)
+    if checkpoint:
+        from scripts.phase30.window import Checkpoint
+        if field:
+            raise ValueError("Checkpoints require the approved baseline")
+        campaign=Checkpoint(rig,mode)
+    else:
+        campaign=Trial(rig,mode,field=field)
     target=ROOT/(rig+"-"+campaign.mode)
     if ROOT.is_symlink() or target.exists() or not (ROOT/"before.json").is_file():
         raise ValueError("Missing starting witness or reused directory")
@@ -185,9 +191,11 @@ if __name__=="__main__":
     flags=p.add_mutually_exclusive_group(required=True)
     flags.add_argument("--attended-internal-opening",action="store_true")
     flags.add_argument("--continue-reviewed",choices=("walk","scene"))
+    flags.add_argument("--reviewed-window",choices=("turn-scene","exit-scene","scene"))
     p.add_argument("--shared-noise-field",action="store_true")
     a=p.parse_args()
     if not __debug__:
         p.error("All qualification checks must be enabled")
     os.umask(0o077)
-    execute(a.rig,a.continue_reviewed or "opening",field=a.shared_noise_field)
+    execute(a.rig,a.reviewed_window or a.continue_reviewed or "opening",field=a.shared_noise_field,
+            checkpoint=bool(a.reviewed_window))

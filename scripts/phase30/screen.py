@@ -86,7 +86,13 @@ def room(root,dest,stage):
         title="Approved 15 fps and "+label+" playback"
         item("Matched views",title,"Five seconds at original speed. The left panel is always the approved 4090 source.",
              add(folder/"benchmark.mp4",title))
-        for mode in ("opening","walk","scene"):
+        trial=read(folder/"trial.json")
+        chain=["opening","walk","scene"]
+        if "window" in trial:
+            from scripts.phase30.window import WINDOWS
+            w=WINDOWS[trial["window"]]
+            chain=list(dict.fromkeys((*w.sources,w.mode)))
+        for mode in chain:
             name=rig+"-"+mode
             src=root/name
             document(label+" · "+mode+" execution record",src/"trial.json",name+"/trial.json")

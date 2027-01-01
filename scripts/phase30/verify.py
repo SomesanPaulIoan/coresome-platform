@@ -109,11 +109,20 @@ def verify_stage(folder):
     d=read(folder/"trial.json")
     branch="field-" if d["mode"].startswith("field-") else ""
     mode=d["mode"].removeprefix(branch)
-    first,last,frames=STAGES[mode]
+    window=None
+    if "window" in d:
+        from scripts.phase30.window import WINDOWS,programs,validate_state
+        window=WINDOWS[d["window"]]
+        if window.mode!=d["mode"] or branch:
+            raise ValueError("Incorrect checkpoint stage")
+        first,last,frames=window.first,window.first+1,window.frames
+        mode="scene"
+    else:
+        first,last,frames=STAGES[mode]
     n=PRO[d["rig"]]
     original=json.loads(archived(folder.parent,"trial.json"))
     expected=controls(folder.parent)
-    if (folder.name!=d["rig"]+"-"+branch+mode or folder.is_symlink() or d["billing_group"]!=PREFIX
+    if (folder.name!=d["rig"]+"-"+d["mode"] or folder.is_symlink() or d["billing_group"]!=PREFIX
             or d["closed_intervals"]!=1 or not d["exact_devices"] or d["guard"] or d.get("fault")
             or d["phase"]!="returned" or d["count"]!=n or len(set(d["devices"]))!=n
             or d["models"]!=["NVIDIA GeForce RTX "+("4090" if n==4 else "5080")]
@@ -133,7 +142,11 @@ def verify_stage(folder):
                 or any(r["detail_seed"]!=r["seed"]+2**31 or r["noise"]!="orthogonal DCT per patch component"
                        for r in d["segments"][first:])):
             raise ValueError("Missing field receipt")
-    if mode=="scene":
+    history_digest=digest(HERE/"history.py")
+    if window:
+        code,helper=programs(raw,window)
+        history_digest=hashlib.sha256(helper).hexdigest()
+    elif mode=="scene":
         code=retain_endpoint(code)
     if (d["input_sha256"]["setup_case.py"]!=hashlib.sha256(code).hexdigest()
             or d["input_sha256"]["dense.py"]!=digest(HERE/"dense.py")
@@ -146,7 +159,7 @@ def verify_stage(folder):
     prior=[]
     artifacts={f"latent{i}.npz" for i in range(first,last)}
     if first:
-        if d["input_sha256"]["history.py"]!=digest(HERE/"history.py"):
+        if d["input_sha256"]["history.py"]!=history_digest:
             raise ValueError("Unknown handoff implementation")
         parts=d["delivery"]["pieces"]
         if not 1<=len(parts)<=8 or parts!=[f"part{i}.npz" for i in range(len(parts))]:
@@ -157,15 +170,18 @@ def verify_stage(folder):
         for k in parts:
             if d["artifacts"][k]!=digest(folder/k):
                 raise ValueError("Changed payload")
-        parent=folder.parent/(d["rig"]+"-"+branch+("walk" if first==3 else "opening"))
-        verify_stage(parent)
-        for i in range(first):
-            src=folder.parent/(d["rig"]+"-"+branch+("walk" if i else "opening"))
+        if window:
+            sources=window.folders(folder.parent,d["rig"])
+            validate_state(d["input_sha256"],sources,folder)
+        else:
+            sources=[folder.parent/(d["rig"]+"-"+branch+("walk" if i else "opening")) for i in range(first)]
+        verify_stage(sources[-1])
+        for i,src in enumerate(sources):
             prior.append((src/f"latent{i}.npz",read(src/"trial.json")["segments"][i]))
     else:
         artifacts.add(media)
         signature=d["artifacts"][media]
-    if mode=="scene":
+    if last==6:
         endpoint(folder,d)
         artifacts.add("endpoint.npz")
     if d["delivery"]!=delivery or set(d["artifacts"])!=artifacts:
@@ -197,7 +213,7 @@ if __name__=="__main__":
     if not __debug__:
         p.error("Verification requires assertions")
     d=read(args.folder/"trial.json")
-    mode=d["mode"].removeprefix("field-")
+    mode="scene" if "window" in d else d["mode"].removeprefix("field-")
     if d.get("phase")=="returned" and mode in ("scene","walk") and not (args.folder/(mode+".mp4")).exists():
         from scripts.phase30.history import recover
         charged(d)
