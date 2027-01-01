@@ -70,7 +70,7 @@ def finish(path):
     cv2.setNumThreads(1)
     report=read(path.parent/"trial.json")
     assert report["exact_devices"] and not report["guard"] and report["storage_released"] and report["mining_restored"]
-    long_scene=report["mode"]=="horizon"
+    long_scene=report["mode"] in ("horizon","retake")
     if long_scene:
         from scripts.phase29audit.horizon import verify as audit_scene
         check=audit_scene(path.parent)

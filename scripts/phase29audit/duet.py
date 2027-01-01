@@ -62,15 +62,26 @@ def pictures(path,fps):
 def render(root,rig):
     label={"rig2":"4 × 4090","rig4":"5 × 5080"}
     cross=rig=="both"
-    a,b=("rig2","rig4") if cross else (rig,rig)
-    left,x=source(root,a,cross)
-    right,y=source(root,b,True)
-    assert x["origin"]==y["origin"] and x["instructions"]==y["instructions"]
+    if rig=="retake":
+        from scripts.phase29audit.horizon import verify
+        left,x=source(root,"rig2",True)
+        right=root/"rig2-retake"/"scene.mp4"
+        verified=verify(right.parent)
+        assert verified["parent"]==x["sha256"]
+        trial=read(right.parent/"trial.json")
+        instructions=[(j["prompt"],j["negative_prompt"],j["seed"]) for j in trial["requests"]]
+        y=dict(x,file=str(right.relative_to(root)),sha256=verified["sha256"],instructions=instructions)
+        labels=["4 × 4090   /   Original turn","4 × 4090   /   Revised direction after 10.13 s"]
+    else:
+        a,b=("rig2","rig4") if cross else (rig,rig)
+        left,x=source(root,a,cross)
+        right,y=source(root,b,True)
+        assert x["origin"]==y["origin"] and x["instructions"]==y["instructions"]
+        labels=["LongCat   /   "+label[a] if cross else "Wan 5B   /   one "+label[a].split()[-1],
+                "LongCat   /   "+label[b]]
     rates=(x["fps"],y["fps"])
     clock,duration=schedule(rates)
     streams=[pictures(left,rates[0]),pictures(right,rates[1])]
-    labels=["LongCat   /   "+label[a] if cross else "Wan 5B   /   one "+label[a].split()[-1],
-            "LongCat   /   "+label[b]]
     out=root/"Scenes"
     out.mkdir(exist_ok=True)
     path=out/(rig+".mp4")
@@ -125,6 +136,6 @@ def render(root,rig):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("root",type=Path)
-    p.add_argument("rig",choices=("rig2","rig4","both"))
+    p.add_argument("rig",choices=("rig2","rig4","both","retake"))
     args=p.parse_args()
     render(args.root,args.rig)

@@ -28,7 +28,7 @@ def execution(d):
                 challenge_cost_includes_all_ready_time=True)
     for k in ("downloads","transfer","checkpoint","vae","input_sha256","partial","request","requests","phase",
               "stages","execution","segments","cause","trace","frames","sample_s","fault","inputs",
-              "anchor_sha256","volume_sha256","delivery","memory_events"):
+              "anchor_sha256","volume_sha256","delivery","memory_events","retake"):
         if k in d:
             result[k]=d[k]
     result["observations"]=[{"seconds":s["wall_s"],"samples":s["samples"],"boards":s["boards"]} for s in active]
@@ -54,9 +54,10 @@ def execution(d):
         result.update(devices_per_sample=count,layout="contiguous sequential transformer shards with host transfers",
                       block_calls=calls,evaluations=evaluations,
                       trajectory_count=1,delivered=1,sample_s=d["sample_s"])
-    elif d["mode"] in ("longcat","horizon"):
+    elif d["mode"] in ("longcat","horizon","retake"):
         assert d["phase"]=="returned" and d["artifacts"] and len(d["execution"])==2
-        steps=sum(s["steps"] for s in d["requests"])
+        inherited=2 if d["mode"]=="retake" else 0
+        steps=sum(s["steps"] for s in d["requests"][inherited:])
         calls=[0]*count
         for tower in d["execution"]:
             assert tower["blocks"]==[tower["order"].count(i)*steps for i in range(count)]
@@ -65,10 +66,11 @@ def execution(d):
         result.update(devices_per_sample=count,layout="concurrent guidance branches on layer shards",
                       block_calls=calls,evaluations=steps*2,trajectory_count=len(d["requests"]),
                       delivered=len(d["artifacts"]),sample_s=sum(sum(s["step_s"]) for s in d["segments"]))
-        if d["mode"]=="horizon":
-            assert len(d["segments"])==6 and set(d["artifacts"])=={"scene.mp4",*(f"latent{i}.npz" for i in range(6))}
+        if d["mode"] in ("horizon","retake"):
+            assert len(d["segments"])==6 and set(d["artifacts"])=={"scene.mp4",*(f"latent{i}.npz" for i in range(inherited,6))}
+            assert [len(s["step_s"]) for s in d["segments"]]==[0]*inherited+[50]*(6-inherited)
             assert d["delivery"]["target"]==[1280,720,450]
-            result.update(trajectory_count=1,delivered=1,sampled_windows=6)
+            result.update(trajectory_count=1,delivered=1,sampled_windows=6-inherited,inherited_windows=inherited)
     else:
         takes=[x for b in d.get("batches",[]) for x in b["shots"]]
         split=[s for s in takes if "branch" in s]
@@ -116,8 +118,10 @@ def summarize(path):
 def close(root,target,tranche,long_scene=False):
     limit=Decimal("11.00")*tranche+(Decimal("22.00") if long_scene else 0)
     readings={p.parent.name:summarize(p) for p in sorted(root.glob("rig*/trial.json"))}
-    scenes={k:r for k,r in readings.items() if r["mode"]=="horizon"}
-    assert set(scenes)<={rig+"-horizon" for rig in PRO} and bool(scenes)==long_scene
+    scenes={k:r for k,r in readings.items() if r["mode"] in ("horizon","retake")}
+    assert set(scenes)<={rig+"-horizon" for rig in PRO}|{"rig2-retake"} and bool(scenes)==long_scene
+    if "rig2-retake" in scenes:
+        assert set(scenes)=={"rig2-horizon","rig4-horizon","rig2-retake"}
     spent=sum(r["equivalent_usd"] for r in scenes.values())
     assert spent<=22 and sum(r["equivalent_usd"] for r in readings.values())-spent<=11*tranche
     ledger=account(root,root/"before.json",prefix=PREFIX,opening=limit)

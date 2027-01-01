@@ -140,6 +140,17 @@ class Room:
         if len(long_runs)==2:
             self.blind("Blind · continuity","Full-rig walk · 30 s",long_runs,
                        "Matched full-rig runs. Inspect each pass at the left edge and the direction of the turn.")
+        changed=self.root/"rig2-retake"/"scene.mp4"
+        if changed.exists():
+            trial=read(changed.parent/"trial.json")
+            r=read(changed.with_suffix(".json"))
+            assert len(long_runs)==2 and r["parent"]==digest(self.root/"rig2-horizon"/"scene.mp4")
+            assert r["parent"]==trial["retake"]["parent"] and trial["artifacts"]["scene.mp4"]==r["sha256"]
+            fixed=dict(name="4 × 4090 · revised turn",file=self.add(changed,r["sha256"]),
+                       record=self.add(changed.with_suffix(".json")),note=r["note"])
+            self.blind("Blind · continuity","Direction · 30 s",[long_runs[0],fixed],
+                       "Two versions of one scene. Compare headroom and the direction of travel after ten seconds.")
+            long_runs.append(fixed)
         if not self.small:
             for entry in long_runs:
                 scene=Path(entry["file"])
@@ -229,7 +240,7 @@ class Room:
                     raise ValueError("Mismatched master")
                 source=r["sha256"]
                 files.append(dict(name=name,file=self.add(f,source),record=self.add(record),note=r["note"]))
-            title="Shore" if "horizon" in p.stem else "Verre" if "glass" in p.stem else "Casa Lume" if "terrace" in p.stem else "Maré"
+            title="Shore" if any(k in p.stem for k in ("horizon","retake")) else "Verre" if "glass" in p.stem else "Casa Lume" if "terrace" in p.stem else "Maré"
             self.blind("Blind · finishing",title+" · detail",files,
                        "Check each original at actual size. The larger file uses temporal enhancement.")
 
@@ -273,7 +284,7 @@ class Room:
                 self.add(path.with_name("telemetry.jsonl"))
             jobs=d.get("requests") or ([d["request"]] if "request" in d else [j for b in d.get("batches",[]) for j in b["shots"]])
             for key,sha in d.get("artifacts",{}).items():
-                if d["mode"]=="horizon" and key=="scene.mp4":
+                if d["mode"] in ("horizon","retake") and key=="scene.mp4":
                     continue
                 if Path(key).name!=key:
                     raise ValueError("Invalid artifact name")
@@ -304,6 +315,7 @@ class Room:
             ("Findings","docs/PHASE_30_RESULTS.md"),("Test protocol","docs/PHASE_29_QUALITY_PROTOCOL.md"),
             ("Model rights","docs/PHASE_30_MODELS.md"),("Trials and costs","docs/evidence/phase30/accounting.json"),
             ("Performance","docs/evidence/phase30/measurements.json"),
+            ("Continuity across rigs","docs/evidence/phase30/divergence.json"),
             ("Take register","docs/evidence/phase30/takes.csv"),
             ("Original settings","docs/evidence/phase30/lineage.json"),("Weight manifest","docs/evidence/phase30/weights.json"),
             ("Glass color","docs/evidence/phase30/glass.json")]:

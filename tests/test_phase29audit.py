@@ -10,6 +10,42 @@ from scripts.phase29audit.cases import observe,worker
 
 
 class AuditTests(unittest.TestCase):
+    def test_one_targeted_correction_uses_only_unspent_scene_allowance(self):
+        import json
+        from scripts.phase29audit.retake import admit, MAX_READY
+        with tempfile.TemporaryDirectory() as name:
+            root=Path(name)
+            rows=[]
+            def place(i,seconds):
+                host,n=("rig2",4) if i%2==0 else ("rig4",5)
+                mode="horizon" if i<2 else f"test{i}"
+                interval=dict(started_at=i,stopped_at=i+seconds,count=n,seconds=seconds)
+                d=dict(closed_intervals=1,guard=False,exact_devices=True,mode=mode,phase="returned",
+                       rig=host,count=n,billing_group="video29audit-",ready_seconds=seconds,
+                       storage_released=True,mining_restored=True,intervals=[interval])
+                p=root/(host+"-"+mode)
+                p.mkdir(exist_ok=True)
+                (p/"trial.json").write_text(json.dumps(d))
+                return dict(name="video29audit-"+host+"-id",gpu_count=n,started_at=i,
+                            stopped_at=i+seconds,billable_seconds=seconds)
+            for i in range(20):
+                rows.append(place(i,17304 if not i else 25000 if i==1 else 2500))
+            args=(root,"rig2",4,MAX_READY-180)
+            self.assertEqual(admit(rows,*args),4*(17304+9*2500))
+            for bad in (rows[:-1],rows+rows[:1],[dict(rows[0],stopped_at=None),*rows[1:]]):
+                with self.assertRaises(ValueError):
+                    admit(bad,*args)
+            for shape in (("rig4",5,MAX_READY-180),("rig2",1,MAX_READY-180),("rig2",4,MAX_READY)):
+                with self.assertRaises(ValueError):
+                    admit(rows,root,*shape)
+            rows[1]=place(1,27000)
+            with self.assertRaises(ValueError):
+                admit(rows,*args)
+            rows[1]=place(1,25000)
+            rows[5]=place(5,30000)
+            with self.assertRaises(ValueError):
+                admit(rows,*args)
+
     def test_stop_if_open_or_over_budget(self):
         def row(seconds=300,closed=True,count=4):
             return dict(name="video29audit-rig2-foo",gpu_count=count,billable_seconds=seconds,stopped_at=closed)

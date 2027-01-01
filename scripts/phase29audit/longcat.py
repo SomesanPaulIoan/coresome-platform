@@ -295,6 +295,28 @@ def volume(anchor,pieces):
     return torch.cat(unique,dim=2)
 
 
+def protected_opening(spec):
+    """Load immutable latent history. Never fit the opening from compressed display frames."""
+    import numpy as np
+    expected=["latent0.npz","latent1.npz"]
+    if set(spec["locked"])!=set(expected):
+        raise ValueError("Invalid inherited windows")
+    tensors=[]
+    for name,length in zip(expected,(20,23),strict=True):
+        path=Path(name)
+        if hashlib.sha256(path.read_bytes()).hexdigest()!=spec["locked"][name]:
+            raise ValueError("Protected file mismatch")
+        with np.load(path,allow_pickle=False) as data:
+            x=torch.from_numpy(data["samples"])
+        if x.dtype!=torch.float32 or x.shape!=(1,16,length,90,160) or not torch.isfinite(x).all():
+            raise ValueError("Invalid parent tensor")
+        tensors.append(x)
+    anchor=tensors[0][:,:,:1]
+    if latent_hash(anchor)!=spec["anchor"] or not torch.equal(history(anchor,tensors[0],3),tensors[1][:,:,:4]):
+        raise ValueError("Discontinuous inherited scene")
+    return tensors
+
+
 @torch.inference_mode()
 def prepare(params,batches,report,artifact,check):
     from weights import receive
@@ -304,6 +326,11 @@ def prepare(params,batches,report,artifact,check):
     os.environ.update(USE_HUB_KERNELS="NO",HF_HUB_OFFLINE="1",TRANSFORMERS_OFFLINE="1")
     n=params["boards"]
     assert torch.cuda.device_count()==n and n in (4,5) and not batches
+    opening=[]
+    if "retake" in params:
+        assert params["scene"] and n==4
+        opening=protected_opening(params["retake"])
+        report["retake"]=params["retake"]
     sys.argv[1:]=[]
     sys.path.insert(0,"/opt/ComfyUI")
     import comfy.options
@@ -335,10 +362,13 @@ def prepare(params,batches,report,artifact,check):
     vae=comfy.sd.VAE(sd=sd,metadata=meta)
     del sd
     fmt=comfy.latent_formats.Wan21()
-    with Image.open(s["source"]) as inp:
-        image=ImageOps.fit(inp.convert("RGB"),(w,h),method=Image.Resampling.LANCZOS)
-    x=torch.from_numpy(np.array(image)).unsqueeze(0).float()/255
-    anchor=fmt.process_in(vae.encode(x)).float().cpu()
+    if opening:
+        anchor=opening[0][:,:,:1].clone()
+    else:
+        with Image.open(s["source"]) as inp:
+            image=ImageOps.fit(inp.convert("RGB"),(w,h),method=Image.Resampling.LANCZOS)
+        x=torch.from_numpy(np.array(image)).unsqueeze(0).float()/255
+        anchor=fmt.process_in(vae.encode(x)).float().cpu()
     assert anchor.shape==(1,16,1,h//8,w//8)
     management.unload_all_models()
     gc.collect()
@@ -365,18 +395,24 @@ def prepare(params,batches,report,artifact,check):
             # Do not keep the last guidance branch alive through the global VAE decode.
             del tower
             torch.cuda.empty_cache()
-        latent=sample(pair,[embeddings[i],embeddings[-1]],context,job,check,entry["step_s"])
+        if i<len(opening):
+            latent=opening[i]
+            entry["inherited"]=True
+        else:
+            latent=sample(pair,[embeddings[i],embeddings[-1]],context,job,check,entry["step_s"])
         assert torch.equal(latent[:,:,:context.size(2)],context)
         pieces.append((latent,context.shape[2]))
         context=history(anchor,latent,keep=3 if scene else 4)
         if scene:
             assert job["output"]==f"latent{i}.npz"
             entry.update(next_sha256=latent_hash(context),latent_sha256=latent_hash(latent))
-            np.savez(job["output"],samples=latent.cpu().numpy())
-            artifact(job["output"])
+            if i>=len(opening):
+                np.savez(job["output"],samples=latent.cpu().numpy())
+                artifact(job["output"])
     for t,measure in zip(pair,report["execution"],strict=True):
         measure.update(host_bytes=t.transferred)
-        assert all(t.calls[j]==t.order.count(j)*sum(q["steps"] for q in params["shots"]) for j in set(t.order))
+        steps=sum(q["steps"] for q in params["shots"][len(opening):])
+        assert all(t.calls[j]==t.order.count(j)*steps for j in set(t.order))
     del pair,t
     gc.collect()
     torch.cuda.empty_cache()

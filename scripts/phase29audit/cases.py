@@ -101,7 +101,7 @@ def prepare(t,a):
         assert a.count==PRO[a.rig]
         plan(t,a)
         return
-    if a.mode in ("longcat","horizon"):
+    if a.mode in ("longcat","horizon","retake"):
         from scripts.phase297 import trials as base
         from scripts.phase29audit.audit import NEGATIVE
         assert a.count==PRO[a.rig]
@@ -115,7 +115,7 @@ def prepare(t,a):
                       shots=[dict(output="stride.mp4",source=original[1]["source"],prompt=original[1]["prompt"],
                         negative_prompt=NEGATIVE,seed=original[1]["seed"],target=[1280,720,77],fps=15,
                         steps=50,shift=12,guidance=4.,sampler="flow Euler",scheduler="linear shifted")])
-        if a.mode=="horizon":
+        if a.mode in ("horizon","retake"):
             from scripts.phase29audit.memory import MOVES
             from scripts.phase29audit.audit import negative
             from scripts.phase29audit.trials import SCENE_SECONDS
@@ -142,6 +142,9 @@ def prepare(t,a):
             t.params.update(scene=True,shots=[dict(template,output=f"latent{i}.npz",source="cast0.png",
                 prompt=take["prompt"],negative_prompt=negative("memory.py"),seed=take["seed"],
                 target=[1280,720,size]) for i,(take,size) in enumerate(zip(takes,[77,89,89,89,89,85],strict=True))])
+            if a.mode=="retake":
+                from scripts.phase29audit.retake import plan
+                plan(t,root)
         t.batches=[]
         return
     if a.mode in ("expert","aperture"):

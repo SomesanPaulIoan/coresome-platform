@@ -11,8 +11,8 @@ def describe(path):
     d=read(path)
     m=summarize(path)
     mode=d["mode"]
-    shared=mode in ("longcat","expert","aperture","horizon")
-    if mode in ("longcat","horizon"):
+    shared=mode in ("longcat","expert","aperture","horizon","retake")
+    if mode in ("longcat","horizon","retake"):
         model="LongCat-Video 13.6B BF16 + FP32"
         text="UMT5 BF16"
     elif mode in ("optics","framing","pickup"):
@@ -29,17 +29,18 @@ def describe(path):
         out=s.get("output")
         joined="branch" in s
         sample=s.get("sample_s",d.get("sample_s"))
-        if mode in ("longcat","horizon") and index<len(d.get("segments",[])):
+        if mode in ("longcat","horizon","retake") and index<len(d.get("segments",[])):
             sample=sum(d["segments"][index]["step_s"])
         grid=s.get("target",[])
         recipe=s.get("sampling",[None]*3)
         seen=out in d.get("artifacts",{})
         camera=s.get("worker")=="optical.py"
-        group="single scene" if mode=="horizon" else "paired CFG" if joined else ("lane "+str(s.get("lane")) if mode=="memory" else out)
+        inherited=mode=="retake" and index<2 and out in d["input_sha256"]
+        group="single scene" if mode in ("horizon","retake") else "paired CFG" if joined else ("lane "+str(s.get("lane")) if mode=="memory" else out)
         yield dict(rental=path.parent.name,mode=mode,board=d["models"][0] if d.get("models") else None,
             reserved=d["count"],devices_for_output=(d["count"] if shared else 2 if joined else 1) if seen else None,
-            sample_group=group,role=s.get("branch"),file=out,sha256=d.get("artifacts",{}).get(out),
-            outcome="returned" if seen else "missing",error=s.get("error",d.get("fault")),
+            sample_group=group,role=s.get("branch"),file=out,sha256=d["input_sha256"][out] if inherited else d.get("artifacts",{}).get(out),
+            outcome="protected parent" if inherited else "returned" if seen else "missing",error=s.get("error",d.get("fault")),
             model="Wan2.2-Fun-5B-Control-Camera BF16" if camera else model+(" cast to BF16" if s.get("bf16") else ""),
             encoder="UMT5 FP16" if s.get("full_text") else text,
             grid=" x ".join(map(str,grid)),fps=s.get("fps",s.get("native_fps")),conditioning=s.get("source"),

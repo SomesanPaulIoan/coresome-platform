@@ -43,6 +43,9 @@ def reserve(rows, rig, count, limit, *, tranche=1,scene=False):
 class Trial(baseline.Trial):
     prefix = PREFIX
     def reserve(self,rows,rig,count,limit):
+        if self.mode=="retake":
+            from scripts.phase29audit.retake import admit
+            return admit(rows,self.root,rig,count,limit)
         return reserve(rows,rig,count,limit,tranche=self.tranche,scene=self.mode=="horizon")
 
     def __init__(self,a):
@@ -50,10 +53,15 @@ class Trial(baseline.Trial):
         super().__init__(old)
         self.mode = a.mode
         self.tranche=getattr(a,"tranche",1)
-        if self.tranche==2 and self.mode not in ("longcat","cross","solo","memory","optics","framing","polish","pickup","finishing","aperture","horizon"):
+        if self.tranche==2 and self.mode not in ("longcat","cross","solo","memory","optics","framing","polish","pickup","finishing","aperture","horizon","retake"):
             raise ValueError("Second tranche only for declared comparisons")
         if getattr(a,"long_scene",False)!=(self.mode=="horizon"):
             raise ValueError("Require explicit long-scene selection")
+        if getattr(a,"repair_turn",False)!=(self.mode=="retake"):
+            raise ValueError("Require explicit turn repair")
+        if self.mode=="retake" and (a.rig!="rig2" or a.count!=4 or self.tranche!=2 or a.output.exists()
+                or a.output.resolve()!=Path("/mnt/data/phase29audit/rig2-retake")):
+            raise ValueError("One turn repair using the protected 4090 opening")
         if self.mode=="horizon" and (a.output.name!=a.rig+"-horizon" or self.tranche!=2
                                       or a.count!=PRO[a.rig] or a.output.exists()):
             raise ValueError("One dedicated full-rig scene per host")
@@ -79,6 +87,7 @@ def main():
     parser.add_argument("--single",action="store_true")
     parser.add_argument("--tranche",type=int,choices=(1,2),default=1)
     parser.add_argument("--long-scene",action="store_true")
+    parser.add_argument("--repair-turn",action="store_true")
     parser.add_argument("--attended-internal-trial",action="store_true",required=True)
     a=parser.parse_args()
     a.base4080=False
