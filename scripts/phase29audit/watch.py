@@ -9,7 +9,7 @@ from scripts.phase298.trials import Bridge
 from scripts.phase29audit.trials import PREFIX
 
 
-def sample(b,d,known):
+def sample(b,d,known,prefix=PREFIX):
     status,v=b.request("GET","/api/v1/overview")
     if status!=200:
         raise RuntimeError("Overview unavailable")
@@ -17,7 +17,9 @@ def sample(b,d,known):
     gpus={hashlib.sha256(g["uuid"].encode()).hexdigest()[:16]:g for g in v["gpus"] if g["host_id"]==rig}
     assert len(set(d["devices"]))==d["count"]
     selected=[gpus[k] for k in d["devices"]]
-    active=[i for i in v["instances"] if i["host_id"]==rig and i["name"].startswith(PREFIX+rig+"-")
+    if prefix not in (PREFIX,"video30hd-"):
+        raise ValueError("Unrecognized study")
+    active=[i for i in v["instances"] if i["host_id"]==rig and i["name"].startswith(prefix+rig+"-")
             and i["status"]=="READY" and all(g.get("instance_id")==i["id"] for g in selected)]
     if not active:
         return None
@@ -37,7 +39,8 @@ def sample(b,d,known):
 def watch(folder,samples):
     src=folder/"trial.json"
     d=json.loads(src.read_bytes())
-    if not folder.name.startswith(d["rig"]+"-") or d.get("mining_restored"):
+    prefix=d.get("billing_group")
+    if prefix not in (PREFIX,"video30hd-") or not folder.name.startswith(d["rig"]+"-") or d.get("mining_restored"):
         raise ValueError("Require active trial")
     out=folder/"telemetry.jsonl"
     prev=0
@@ -46,7 +49,7 @@ def watch(folder,samples):
         for i in range(samples):
             b=Bridge()
             try:
-                result=sample(b,d,known)
+                result=sample(b,d,known,prefix)
             finally:
                 b.close()
             if result is None:
