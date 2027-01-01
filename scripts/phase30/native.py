@@ -123,3 +123,21 @@ def shared_field(code):
                    detail_seed=job["seed"]+2**31,noise="orthogonal DCT per patch component")''')
     compile(s,"setup_case.py","exec")
     return s.encode()
+
+
+def retain_endpoint(code):
+    """Retain the next real decoded picture, only for the final half-step. No extra denoising."""
+    if b'endpoint.npz' in code:
+        raise ValueError("Endpoint already retained")
+    s=replace(code.decode(),'''            frames=frames[1:1+length]''','''            assert take=="scene" and len(frames)==453 and length==450
+            endpoint=frames[451]
+            assert endpoint.shape==(1088,1920,3) and endpoint.isfinite().all()
+            rgb=(endpoint*255).round().clamp(0,255).byte().numpy()
+            np.savez("endpoint.npz",rgb=rgb)
+            artifact("endpoint.npz")
+            report["endpoint"]=dict(file="endpoint.npz",decode_index=451,at_seconds=30,
+                sha256=hashlib.sha256(rgb.tobytes()).hexdigest())
+            del endpoint,rgb
+            frames=frames[1:1+length]''')
+    compile(s,"setup_case.py","exec")
+    return s.encode()

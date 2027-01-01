@@ -12,7 +12,7 @@ from scripts.phase2912.quality import digest
 from scripts.phase297.measure import charged
 from scripts.phase29audit.cases import read
 from scripts.phase29audit.horizon import sha
-from scripts.phase30.native import controls,archived,GRID,worker,continue_worker,shared_field,HERE
+from scripts.phase30.native import controls,archived,GRID,worker,continue_worker,shared_field,retain_endpoint,HERE
 from scripts.phase30.trial import PREFIX,PRO
 
 
@@ -87,6 +87,18 @@ def trajectory(folder,trial,expected,*,first=0,prior=()):
 STAGES={"opening":(0,1,76),"walk":(1,3,228),"scene":(3,6,450)}
 
 
+def endpoint(folder,d):
+    path=folder/"endpoint.npz"
+    if path.is_symlink() or digest(path)!=d["artifacts"][path.name]:
+        raise ValueError("End sample changed")
+    with np.load(path,allow_pickle=False) as archive:
+        rgb=archive["rgb"]
+        if (archive.files!=["rgb"] or rgb.shape!=(1088,1920,3) or rgb.dtype!=np.uint8
+                or d["endpoint"]!=dict(file=path.name,decode_index=451,at_seconds=30,sha256=sha(rgb))):
+            raise ValueError("End sample mismatch")
+    return rgb[4:-4].copy()
+
+
 def verify_opening(folder):
     if folder.name.split("-",1)[1]!="opening":
         raise ValueError("Require opening")
@@ -121,6 +133,8 @@ def verify_stage(folder):
                 or any(r["detail_seed"]!=r["seed"]+2**31 or r["noise"]!="orthogonal DCT per patch component"
                        for r in d["segments"][first:])):
             raise ValueError("Missing field receipt")
+    if mode=="scene":
+        code=retain_endpoint(code)
     if (d["input_sha256"]["setup_case.py"]!=hashlib.sha256(code).hexdigest()
             or d["input_sha256"]["dense.py"]!=digest(HERE/"dense.py")
             or d["pins"]!=original["pins"] or d["memory_events"]["oom_kill"]):
@@ -151,6 +165,9 @@ def verify_stage(folder):
     else:
         artifacts.add(media)
         signature=d["artifacts"][media]
+    if mode=="scene":
+        endpoint(folder,d)
+        artifacts.add("endpoint.npz")
     if d["delivery"]!=delivery or set(d["artifacts"])!=artifacts:
         raise ValueError("Incorrect delivery")
     pixels=verify_video(folder/media,frames,15,GRID)

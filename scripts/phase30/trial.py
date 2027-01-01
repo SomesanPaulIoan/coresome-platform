@@ -13,7 +13,7 @@ from scripts.phase29 import qualify as q
 from scripts.phase297.trials import Trial as SignedTrial
 from scripts.phase298.trials import Bridge
 from scripts.phase29audit.trials import PRO
-from scripts.phase30.native import HERE,archived,controls,worker,continue_worker,shared_field
+from scripts.phase30.native import HERE,archived,controls,worker,continue_worker,shared_field,retain_endpoint
 
 ROOT=Path("/mnt/data/phase30")
 PREFIX="video30hd-"
@@ -100,6 +100,8 @@ class Trial(SignedTrial):
             verify_opening(ROOT/(rig+"-opening"))
             self.add(HERE/"coupling.py")
             self.files["setup_case.py"]=shared_field(self.files["setup_case.py"])
+        if mode=="scene":
+            self.files["setup_case.py"]=retain_endpoint(self.files["setup_case.py"])
         self.mode=self.branch+mode
         # Include the alternate branch in the per-rig usage comparison, never in the latent chain.
         if field or mode!="opening":

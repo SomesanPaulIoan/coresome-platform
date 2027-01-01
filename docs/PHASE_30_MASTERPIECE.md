@@ -1,0 +1,43 @@
+# Coresome Video Studio Pro · Masterpiece qualification
+
+**The founder's visual benchmark is the approved four-4090 Full HD opening.** Preserve it byte for byte. The objective is to carry that performance through a single coherent 30-second shot. The master has a native Full HD spatial grid, 15 generated pictures per second and 30 displayed pictures per second. No new 4K or 60 fps study is authorized by this direction. Masterpiece is a prospective mode within Pro. The release, product catalog, billing, pricing and existing enhancement tools stay unchanged.
+
+## Preserve the performance
+
+The [frozen manifest](evidence/phase30/openings.json) binds the reference still, worker programs, per-rig trajectory, settings, display aperture and both opening takes. The [first comparison](PHASE_30_HD_REVIEW.md) documents the measured tradeoffs. The 4090 presentation hash is `87821bd5a45b4034a2f04690828363587fb9e6e1edb430e638aff35382e6c0f6`. The two independent openings differ even in their encoded reference cells. Each continuation must verify and inherit its own earlier state.
+
+* Use the [pinned 13.6B transformer](https://huggingface.co/meituan-longcat/LongCat-Video/tree/03b55529b1d1d4045f5fbe14d65c8c6e8116b278), UMT5 XXL, Wan 2.1 VAE, full dense attention and the same mixed precision in the signed image. Preserve FP32 stored weights, BF16 projections, FP32 reductions and modulation, and FP32 sampling state. No acceleration adapter, quantization, restoration, retouching or spatial scaling. Check the [model and runtime record](PHASE_30_MODELS.md).
+* Preserve the same still, crop, prompts, seeds 31100–31105, 50 guided flow Euler steps per window, shift 12 and projected guidance 4. Each trajectory is split over two guidance branches, with the original 24 + 24 and 16 + 16 + 16 HD layer placement on the two rigs. Reserve the full rig. One GPU's free memory cannot satisfy another GPU's allocation.
+* Retain the original source cell and the preceding three cells at each continuation. Diffuse 19, 19, 19, 19, 19 and 18 new cells. Reassemble only verified latent state. The resulting 114-cell trajectory has one global tiled decode. Never join edited video files to conceal a handoff. Preserve all unsuccessful attempts. Use the last good state for any repair. If a repair changes the end state of an interval, the affected later motion has to be conditioned again.
+* Keep the actual 1920 × 1088 source and the 1920 × 1080 display crop. The source has 453 decoded pictures, including one conditioning picture. Keep decoded indices 1 through 450 inclusive. Retain the next picture at index 451 for temporal support. This adds no denoising work.
+
+## Presentation at 30 fps
+
+Use the [publisher's RIFE 4.26 weights](https://huggingface.co/hzwer/RIFE/tree/01fdc7e97404120c243c3ea7b427046e5dc7643e). The author's [explicit MIT grant for model downloads](https://github.com/hzwer/Practical-RIFE/blob/0ad9b77d61b63121219e605f0c00649ad05aeab0/README.md), [notice](licenses/Practical-RIFE-MIT.txt) and [inner and outer hashes](PHASE_27_1_MODELS.md) apply. The private CPU evaluator loads the pinned FP32 tensor bytes using the existing static inventory. No executable checkpoint code or remote inference is involved. Keep the existing separate delivery, codec and security reviews.
+
+For a 30-second take, put the 450 original YUV pictures at even output indices. Estimate the midpoint of each pair at the 450 odd indices. Derive index 899 from the original sample at 449/15 seconds and the extra native picture at 30 seconds. Never pad with a freeze or slow the shot. Preserve the native file separately. The H.264 playback copy is high-quality lossy compression. Check every retained picture against the original and report luma error independently of intermediate-frame assessment.
+
+Compare hold, average blend, RIFE, confidence-masked RIFE and RIFE with both temporal orders. Hide all 37 interior odd pictures between native indices 0 and 74 of each opening. Each prediction sees only its two neighbors. Use the real middle picture only for scoring. The gap in this test is twice the actual delivery gap. Compare whole-picture error, moving pixels and localized face, hand and foot regions. Investigate the worst cases visually and watch the actual interpolated footage, especially hands meeting, hair in profile, overlapping bodies, left border exits and waves. Reject severe ghosting or extra limbs even when the average improves.
+
+## Decision criteria
+
+A visually successful opening is not a full-length approval. Verify each three-person walk, independent gestures, headroom, camera trajectory, border crossings and roughly five seconds of vacant shore. Check for wardrobe or identity changes, flashing detail, unmotivated changes of direction and visible transitions. Keep the unaltered reference available for the first five seconds. Never repeat it to fill a 30-second comparison. Compare the longer action to the original 720p take on the same clock. A later shot can only be called a successful continuation after the entire take is inspected.
+
+Show a time and cost estimate before future customer use. Base it on measured model setup, sampling windows, final decoding and playback processing for the selected hardware. Include uncertainty and the cost of any agreed regeneration policy. The engineering ledger records internal equivalents only. These are not new customer prices.
+
+### Measured opening holdouts
+
+All values are mean absolute luma error in 8-bit levels. Lower is better. The true intermediate picture remains invisible to every predictor. These are offline tests using the two actual native openings. The two samples share staging and seed, so they do not represent independent productions.
+
+| Input | Prediction | Whole | Moving | Face region | Wrist region | Ankle region |
+|---|---|---:|---:|---:|---:|---:|
+| [4090](evidence/phase30/rig2-holdout.json) | Average blend | 3.986 | 15.743 | 11.793 | 12.073 | 8.860 |
+| 4090 | RIFE | 2.099 | 6.723 | 4.389 | 4.874 | 4.553 |
+| 4090 | With confidence mask | 2.094 | 6.723 | 4.387 | 4.873 | 4.553 |
+| 4090 | Both temporal orders | **2.066** | **6.629** | **4.339** | **4.797** | **4.481** |
+| [5080](evidence/phase30/rig4-holdout.json) | Average blend | 3.959 | 15.624 | 11.718 | 12.020 | 8.924 |
+| 5080 | RIFE | 2.083 | 6.642 | 4.350 | 4.792 | 4.530 |
+| 5080 | With confidence mask | 2.078 | 6.642 | 4.348 | 4.791 | 4.530 |
+| 5080 | Both temporal orders | **2.051** | **6.556** | **4.296** | **4.719** | **4.459** |
+
+Averaging two independently predicted midpoints with reversed input order improved mean luma error over the forward prediction on all 74 withheld pictures. The improvement over one pass is small. A linear blend of the two source pictures has much larger motion errors. The highest whole-frame error for both two-pass predictions was at source frame 39. In the native views, the fingers and toes are already soft. In the held-out reconstruction the contour of the lifted foot is softer still. The facial expressions and hairline remain recognizable. Use both temporal orders for the first 30 fps playback. Inspect the actual output at the real sampling gap before accepting it.
