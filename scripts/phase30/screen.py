@@ -37,6 +37,7 @@ def room(root,dest,stage):
         d=read(meta)
         video=d.get("video",d)
         spec={"native-1080.mp4":({"opening":76,"walk":228,"scene":450}[path.parent.name.rsplit("-",1)[1]],15,[1920,1080]),
+              "native-15.mp4":(225,15,[1920,1080]),
               "playback-symmetric-30.mp4":(seconds*30,30,[1920,1080]),
               "benchmark.mp4":(150,30,[1920,656]),"both.mp4":(seconds*30,30,[1920,656])}
         if (video["frames"],video["fps"],video["grid"])!=spec[path.name] or video["repeats"]:
@@ -75,7 +76,15 @@ def room(root,dest,stage):
         if n!=seconds*30:
             raise ValueError("Incorrect playback duration")
         final=add(delivery,label+" · 30 fps playback")
-        native=add(folder/"native-1080.mp4",label+" · 15 fps native")
+        if stage=="walk":
+            trim=read(folder/"native-15.json")
+            full=read(folder/"native-1080.json")
+            if (trim["source_sha256"]!=full["sha256"] or trim["yuv420p_sha256"]!=full["yuv420p_sha256"][:225]):
+                raise ValueError("Invalid 15-second presentation")
+            native=add(folder/"native-15.mp4",label+" · 15 fps native")
+            document(label+" · original aperture",folder/"native-1080.json",folder.name+"/native-1080.json")
+        else:
+            native=add(folder/"native-1080.mp4",label+" · 15 fps native")
         sources.append(final)
         item("Motion","Timing on "+label,"Watch the hand movements, footfalls and water. Playback stops at the shorter duration.",native,final)
         if stage!="opening":
