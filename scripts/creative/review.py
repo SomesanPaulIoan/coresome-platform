@@ -1,0 +1,300 @@
+"""Reconcile private trial receipts and publish an offline founder review, without host or account details."""
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import statistics
+import zipfile
+from pathlib import Path
+
+from scripts.creative.examples import digest
+
+ROOT = Path(__file__).resolve().parents[2]
+RATES = {
+    r["gpu_model"]: r["hourly_usd"]
+    for r in json.loads((ROOT / "docs/evidence/phase28-3/fixture.json").read_bytes())
+}
+NAMES = {"flux2-klein-4b": "Klein", "flux2-klein-base-4b": "Klein Base"}
+NOTES = {
+    **{
+        f"Ref2x{i}": "Schimbarea coafurii și a expresiei a îmbătrânit vizibil personajul."
+        for i in (1, 2, 3)
+    },
+    "AfterRestore": "După restaurare, pistruii sunt mai accentuați în noul cadru.",
+    "C02": "Camera a rămas lângă piscină. Fațada laterală nu este demonstrată.",
+    "C03": "Schimbarea unghiului este prea mică.",
+    "C04": "Comparați geometria acoperișului și volumul piscinei cu referința.",
+    "D03": "Mașina apare și în fața habitaclului. Respins.",
+    "D04": "Verificați janta și emblema. Nu folosiți sigle generate în publicitate.",
+    "E00": "Eticheta se pierde în umbră.",
+    "E05": "Expunere prea joasă pentru o fotografie de produs.",
+    "E07": "Unghi aproape frontal. Controlați literele la rezoluție completă.",
+    "RoomCinema": "Fereastra nu respectă cerința de sală închisă.",
+    "RoomGarage": "Spațiul pare un coridor.",
+    "F02": "Verificați degetele și dimensiunea sticlei.",
+    **{
+        f"C{i:02d}": "Camera a rămas afară. Studiul de interior nu poate fi aprobat."
+        for i in range(8, 16)
+    },
+    **{
+        f"F{i:02d}": "Scara relativă a mașinii, clădirii și personajului trebuie verificată."
+        for i in range(3, 6)
+    },
+    **{
+        f"View{x}0": "Mutarea la colțul opus nu este convingătoare."
+        for x in ["Dining", "Kitchen", "Suite", "Salon"]
+    },
+}
+
+
+def category(name):
+    for prefix, title in (
+        ("After", "Restaurare"),
+        ("Ref", "1–3 referințe"),
+        ("Set", "Decoruri"),
+        ("Room", "Camere"),
+        ("View", "Camere"),
+        ("A", "Mira"),
+        ("C", "Casa Marea"),
+        ("D", "Sol"),
+        ("E", "Nara"),
+        ("F", "Compoziții"),
+    ):
+        if name.startswith(prefix):
+            return title
+    return "Selecția inițială"
+
+
+def aggregate(root, dest):
+    evidence = {}
+    table = []
+    images = []
+    for path in sorted(root.glob("*/trial.json")):
+        folder = path.parent.name
+        trial = json.loads(path.read_bytes())
+        assert (
+            trial.get("storage_released")
+            and trial["mining_restored"]
+            and trial["closed_intervals"] == 1
+        ), folder
+        gpu = trial["models"][0]
+        device = gpu.removeprefix("NVIDIA GeForce ")
+        rate = RATES[gpu]
+        ready = trial["ready_seconds"]
+        runs = trial.get("renders", [])
+        done = [job for job in runs if job["state"] == "complete"]
+        warm = [job["seconds"] for job in done if not job["cold"]]
+        peak = trial.get("setup", {})
+        boards = peak.get("boards", [{}])
+        vram = max(
+            [b.get("peak_mib", 0) for b in boards] + [r["peaks"][0] for r in runs]
+        )
+        ram = (
+            max([peak.get("peak_cgroup_bytes", 0)] + [r["peaks"][3] for r in runs])
+            / 2**30
+        )
+        first = next((round(r["seconds"], 2) for r in done if r["cold"]), None)
+        typical = round(statistics.median(warm), 2) if warm else None
+        table.append(
+            [
+                folder,
+                device,
+                len(done),
+                f"{first} s" if first else "—",
+                f"{typical} s" if typical else "—",
+                f"{vram:.0f} MiB" if vram else "—",
+                f"{ram:.2f} GiB" if ram else "—",
+                f"{ready:.2f} s",
+                f"{ready * rate / 3600:.5f}",
+            ]
+        )
+        evidence[folder] = {
+            k: trial[k]
+            for k in (
+                "rig",
+                "mode",
+                "models",
+                "ram_mib",
+                "cpu",
+                "ssd_gib",
+                "probe_sha256",
+                "input_sha256",
+                "transfer_seconds",
+                "ready_seconds",
+                "closed_intervals",
+                "storage_released",
+                "mining_restored",
+                "unaffected_miners",
+                "adaptive_changes",
+                "setup",
+                "guard",
+                "fault",
+                "frames",
+                "recovery",
+                "engine_error",
+                "engine_alive",
+                "memory_start",
+                "memory_end",
+                "rejected_nodes",
+                "http_status",
+                "renders",
+                "artifacts",
+                "pins",
+            )
+            if k in trial
+        }
+        evidence[folder].update(
+            interrupted=not bool(runs) or "fault" in trial,
+            rate=rate,
+            ready_equivalent_usd=ready * rate / 3600,
+            cold_s=first,
+            median_warm_s=typical,
+            peak_mib=vram,
+            cgroup_gib=ram,
+            completed=len(done),
+        )
+        output = dest / "images" / folder
+        output.mkdir(parents=True)
+        for row in done:
+            name = row["name"]
+            src = path.parent / (name + ".png")
+            assert digest(src) == trial["artifacts"][src.name]
+            shutil.copyfile(src, output / src.name)
+            row.setdefault("refs", [])
+            pair = hashlib.sha256(
+                json.dumps(
+                    [row[k] for k in ("prompt", "seed", "edge", "refs")]
+                ).encode()
+            ).hexdigest()
+            model = NAMES.get(row["model"], "Qwen " + trial["mode"])
+            images.append(
+                dict(
+                    row,
+                    model=model,
+                    device=device,
+                    group=category(name),
+                    pair=pair,
+                    sha=digest(src),
+                    note=NOTES.get(name, "")
+                    if model == "Klein"
+                    else (
+                        {
+                            "C06": "Vedere exterioară în locul livingului.",
+                            "F02": "Verifică literele de pe sticlă și degetele.",
+                            "F05": "Mașina arată ca o miniatură pe suprafața piscinei. Respins.",
+                        }.get(name, "")
+                        if model == "Klein Base"
+                        else ""
+                    ),
+                    file=f"images/{folder}/{src.name}",
+                )
+            )
+    for entry in images:
+        if len({x["model"] for x in images if x["pair"] == entry["pair"]}) < 2:
+            entry["pair"] = None
+    images.sort(
+        key=lambda i: (i["file"].split("/")[1] != "campaign", i["name"], i["model"])
+    )
+    (dest / "receipts.json").write_text(
+        json.dumps(evidence, indent=2, ensure_ascii=False)
+    )
+    return {"images": images, "table": table}
+
+
+def build(root, dest, status):
+    dest.mkdir(mode=0o700)
+    data = aggregate(root, dest)
+    screens = dest / "screens"
+    screens.mkdir()
+    for name in (
+        "essential",
+        "sheet",
+        "example-Mira",
+        "example-CasaMarea",
+        "library",
+        "portrait",
+        "light",
+        "mobile",
+        "room",
+        "restored",
+        "merged",
+        "preview",
+        "create",
+    ):
+        shutil.copyfile(
+            root / "chromeSheets" / (name + ".png"), screens / (name + ".png")
+        )
+    for name in ("listing-light-1600", "listing-dark-390", "pro-fixture"):
+        shutil.copyfile(root / "listing3" / (name + ".png"), screens / (name + ".png"))
+    for browser, src in (
+        ("Chrome", "chromeSheets"),
+        ("Firefox", "firefoxSheets"),
+        ("WebKit", "webkitSheets/results"),
+    ):
+        report = json.loads((root / src / "browser.json").read_bytes())
+        assert (
+            report["templates"]
+            and report["restored"]
+            and report["merged"]
+            and report["essential"]
+            and not report["errors"]
+        )
+        shutil.copyfile(root / src / "walkthrough.webm", screens / (browser + ".webm"))
+        shutil.copyfile(root / src / "browser.json", screens / (browser + ".json"))
+    shutil.copyfile(root / "listing3/result.json", screens / "catalog.json")
+    projects = root / "Founder"
+    results = json.loads((projects / "restore.json").read_bytes())
+    (dest / "projects").mkdir()
+    for name, r in results.items():
+        assert name in {
+            "Mira.zip",
+            "CasaMarea.zip",
+            "Cast.zip",
+            "Costa.zip",
+            "Gallery.csproject",
+        }
+        assert (
+            r["exact_media"]
+            and r["exact_document"]
+            and digest(projects / name) == r["sha256"]
+        )
+        shutil.copyfile(projects / name, dest / "projects" / name)
+    shutil.copyfile(projects / "restore.json", dest / "projects/restore.json")
+    data.update(
+        files=list(results),
+        status=status,
+        owner=(root / "README.txt").read_text().splitlines()[0],
+    )
+    shutil.copyfile(root / "README.txt", dest / "README.txt")
+    for doc in ("CORESOME_ASSETS_MODELS.md", "CORESOME_ASSETS.md"):
+        if (ROOT / "docs" / doc).is_file():
+            shutil.copyfile(ROOT / "docs" / doc, dest / doc)
+    template = Path(__file__).with_name("screening.html").read_text()
+    (dest / "index.html").write_text(
+        template.replace(
+            "__EVIDENCE__", json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+        )
+    )
+    inventory = sorted(p for p in dest.rglob("*") if p.is_file())
+    (dest / "SHA256SUMS").write_text(
+        "".join(f"{digest(p)}  {p.relative_to(dest)}\n" for p in inventory)
+    )
+    archive = dest.with_suffix(".zip")
+    with zipfile.ZipFile(archive, "x", compression=zipfile.ZIP_STORED) as z:
+        for p in [*inventory, dest / "SHA256SUMS"]:
+            z.write(p, p.relative_to(dest))
+    with zipfile.ZipFile(archive) as z:
+        assert z.testzip() is None
+    print(len(data["images"]), archive.stat().st_size, digest(archive))
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("source", type=Path)
+    p.add_argument("dest", type=Path)
+    p.add_argument("status")
+    args = p.parse_args()
+    os.umask(0o077)
+    build(args.source, args.dest, args.status)

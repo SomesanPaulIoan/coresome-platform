@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ro">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; media-src 'self' file:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Costa de la Luz · Coresome Assets</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111412;color:#f8f6ec;font:15px/1.58 system-ui,sans-serif}
+main,header{width:min(1480px,93%);margin:auto}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid #343935}header b{font-size:20px;letter-spacing:-.7px}small,.kicker,figcaption{color:#c4c9bf}
+.kicker{letter-spacing:.18em;text-transform:uppercase;font-size:11px;font-weight:650}h1,h2{font:400 clamp(44px,6.6vw,112px)/1.02 Georgia,serif;letter-spacing:-.05em;margin:18px 0 24px}h2{font-size:clamp(34px,4vw,60px)}
+.intro{display:grid;grid-template-columns:1fr 1.12fr;gap:5%;align-items:center;padding:clamp(22px,4vw,64px) 0}
+.intro>div:last-child{display:grid;grid-template-columns:1.55fr 1fr;gap:8px}.intro img{width:100%;height:100%;object-fit:cover;min-height:0;border-radius:4px}.intro>div>img:first-child{grid-row:span 2}
+.intro p{max-width:510px;color:#c4c9bf;font-size:clamp(15px,1.3vw,19px)}.intro a,button,select,.button{font:inherit;font-size:14px;color:inherit;padding:9px 14px;border:1px solid #454c46;border-radius:100px;background:#1a1f1b;cursor:pointer;text-decoration:none}
+button:hover,a:hover,select:hover{border-color:#e4ddbb}button[aria-pressed=true],.intro a{background:#e2edbc;color:#192316;border-color:transparent}.intro a{display:inline-block;margin-top:8px;padding:12px 20px}
+a{color:#e2edbc;text-underline-offset:4px}.section{border-top:1px solid #343935;padding:34px 0 48px}nav{justify-content:flex-start;gap:8px;margin:18px 0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(224px,100%),1fr));gap:22px 12px}.gallery button{text-align:left;padding:0;border:0;background:none;border-radius:4px;overflow:hidden}
+.gallery button img{width:100%;aspect-ratio:1;object-fit:cover;display:block;margin-bottom:9px;border-radius:4px}.gallery button:hover img{outline:2px solid #e2edbc;outline-offset:-3px}
+table{width:100%;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:12px 12px 12px 0;border-bottom:1px solid #343935;white-space:nowrap}th{font-size:13px;color:#c4c9bf}
+dialog{background:#101310;color:inherit;border:1px solid #454c46;border-radius:12px;width:min(1440px,98vw);max-height:97dvh;padding:18px}dialog::backdrop{background:#000d}
+#frames,.films{display:flex;gap:14px;overflow:auto}figure{min-width:min(420px,85vw);flex:1;margin:14px 0}figure img,video{width:100%;max-height:64vh;object-fit:contain;display:block;border-radius:6px;background:#090a09}figcaption{margin-top:7px}
+#caption{max-width:900px}#refs img{width:86px;border-radius:4px;margin-right:6px}#refs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#note{color:#ffcca3}#notes{display:block;width:100%;background:#151a16;border:1px solid #454c46;color:inherit;border-radius:8px;padding:12px;font:inherit}
+@media(max-width:760px){.intro{grid-template-columns:1fr;gap:22px}.intro>div:last-child{max-height:380px;overflow:hidden}.films{flex-direction:column}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}button,select{font-size:13px;padding:8px 11px}dialog{padding:10px}figure{min-width:76vw}header{gap:4px}header b{width:100%}}
+</style>
+<header><b>Coresome <span style="font-weight:400">Image Studio</span></b><small>Evaluare internă &nbsp; / &nbsp; Coresome Assets</small></header>
+<main>
+<section class="intro"><div><div class="kicker">01 &nbsp; / &nbsp; Marbella, Spania</div>
+<h1>Costa de la Luz</h1>
+<p>O campanie cu Mira și Leo, vila Casa Marea, automobilul Sol și parfumul Nara. Deschide o imagine pentru referințe, instrucțiuni, timp și comparații cu același seed.</p>
+<a href="#gallery">Explorează seria ↓</a></div>
+<div><img alt="Mira la Madrid" src="images/campaign/A08.png"><img alt="Casa Marea" src="images/campaign/C01.png"><img alt="Parfumul Nara" src="images/campaign/E06.png"></div></section>
+<section class="section" id="gallery"><div class="row"><h2>Galerie</h2><button id="save">Descarcă notițele</button></div>
+<div class="row"><small id="count"></small><select id="engine" aria-label="Model"><option value="">Toate modelele</option></select></div>
+<nav id="tabs"></nav><div class="gallery" id="grid"></div></section>
+<section class="section"><h2>Testele fizice</h2><p>Durata READY include transferul în spațiul privat, verificarea, încărcarea, generarea și descărcarea. Costul este echivalentul la tariful de referință, fără debitarea unui client. RAM include memoria cache a containerului.</p>
+<div style="overflow:auto"><table><thead><tr><th>Probă</th><th>GPU</th><th>Imagini</th><th>Prima generare</th><th>Mediană la cald</th><th>VRAM</th><th>RAM</th><th>READY</th><th>USD echiv.</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<p id="status"></p><p>Planul camerelor este conceptual. Verifică pozițiile ferestrelor, proporțiile, identitatea, mâinile și literele înainte de a selecta o referință. Am păstrat și încercările respinse. Nu am folosit fotografii personale.</p></section>
+<section class="section"><h2>În editor</h2><p>Înregistrări din laboratorul local cu fișierele originale. Operațiile din browser folosesc CPU. Generările de mai sus au rulat în instanțe GPU separate.</p>
+<div class="films" id="videos"></div><p><a href="screens/listing-light-1600.png">Catalog</a> · <a href="screens/essential.png">Galeria Essential</a> · <a href="screens/portrait.png">Profil</a> · <a href="screens/room.png">Camere</a> · <a href="screens/mobile.png">Mobil</a> · <a href="screens/restored.png">Restaurare</a> · <a href="screens/example-Mira.png">Mira</a> · <a href="screens/example-CasaMarea.png">Casa Marea</a></p></section>
+<section class="section"><h2>Proiecte</h2><p id="owner"></p><nav id="downloads"></nav><p><a href="README.txt">Ghid și limite</a> · <a href="receipts.json">Rezultate și parametri</a> · <a href="SHA256SUMS">Integritate</a></p></section>
+</main>
+<dialog id="detail"><div class="row"><b id="name"></b><div><button id="previous" aria-label="Imaginea anterioară">←</button> <button id="next" aria-label="Imaginea următoare">→</button> <button id="close">Închide</button></div></div>
+<div id="frames"></div><div id="refs"></div><p id="note"></p><p id="caption"></p><textarea id="notes" placeholder="Observații pentru această imagine…" aria-label="Observații"></textarea></dialog>
+<script>
+const data=__EVIDENCE__, by=id=>document.getElementById(id);
+const add=(parent,tag,value)=>{const el=document.createElement(tag);parent.append(el);if(value!=null)el.textContent=value;return el};
+const all=data.images, notes={};let visible=[],filter="",pos=0;
+function link(parent,url,label){const a=add(parent,"a",label);a.href=url;a.target="_blank";a.rel="noopener";return a;}
+function image(parent,url,txt){const i=add(parent,"img");i.alt=txt;i.loading="lazy";i.src=url;}
+function draw(){
+ visible=all.filter(x=>(!filter||filter===x.group||filter==="Perechi"&&x.pair||filter==="De verificat"&&x.note)&&(!by("engine").value||by("engine").value===x.model));
+ by("count").textContent=visible.length+" din "+all.length+" imagini · selectează o fotografie pentru detalii";
+ by("grid").replaceChildren();
+ for(const [i,x] of visible.entries()){
+  const b=add(by("grid"),"button");image(b,x.file,x.name);add(b,"div",x.name+"  ·  "+x.model);add(b,"small",x.device+" · "+x.seconds.toFixed(1)+" s"+(x.note?" · Revizuire":""));b.onclick=()=>openShot(i);
+ }
+ for(const b of by("tabs").children)b.setAttribute("aria-pressed",String((filter||"Toate")===b.textContent));
+}
+function openShot(i){
+ pos=(i+visible.length)%visible.length;const x=visible[pos];by("name").textContent=x.name+" · "+x.group+" · Seed "+x.seed;
+ by("frames").replaceChildren();by("refs").replaceChildren();
+ const match=all.filter(y=>y!==x&&x.pair&&y.pair===x.pair).sort((a,b)=>Number(b.device===x.device)-Number(a.device===x.device));
+ const included=new Set([x.model]);
+ const compared=match.filter(y=>{if(included.has(y.model))return false;included.add(y.model);return true;});
+ for(const y of [x,...compared]){
+  const frame=add(by("frames"),"figure");image(link(frame,y.file),y.file,y.name);
+  add(frame,"figcaption",y.model+" · "+y.device+" · "+y.edge+"² · "+y.seconds.toFixed(2)+" s · "+y.peaks[0]+" MiB · "+y.refs.length+" ref.");
+ }
+ by("frames").scrollLeft=0;
+ if(x.refs.length)add(by("refs"),"small","Referințe");
+ for(const hash of x.refs){const y=all.find(f=>f.sha===hash);if(y)image(link(by("refs"),y.file),y.file,y.name);}
+ by("caption").textContent=x.prompt;by("note").textContent=x.note||"";
+ by("notes").value=notes[x.file]||"";by("notes").oninput=e=>notes[x.file]=e.target.value;
+ if(!by("detail").open)by("detail").showModal();by("detail").scrollTop=0;
+}
+by("next").onclick=()=>openShot(pos+1);by("previous").onclick=()=>openShot(pos-1);by("close").onclick=()=>by("detail").close();
+by("detail").onkeydown=e=>{if(e.target.tagName!=="TEXTAREA"&&["ArrowLeft","ArrowRight"].includes(e.key))openShot(pos+(e.key==="ArrowLeft"?-1:1))};
+for(const name of ["Toate",...new Set(all.map(x=>x.group)),"Perechi","De verificat"]){add(by("tabs"),"button",name).onclick=()=>{filter=name==="Toate"?"":name;draw()};}
+for(const model of new Set(all.map(x=>x.model)))add(by("engine"),"option",model);
+by("engine").onchange=draw;draw();
+by("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,2)],{type:"application/json"}));a.download="evaluare.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+for(const values of data.table){const row=add(by("metrics"),"tr");for(const value of values)add(row,"td",value);}
+for(const name of ["Chrome","Firefox","WebKit"]){const f=add(by("videos"),"figure"),v=add(f,"video");v.src="screens/"+name+".webm";v.controls=true;v.preload="metadata";add(f,"figcaption",name);}
+by("status").textContent=data.status;by("owner").textContent=data.owner;
+for(const name of data.files)link(by("downloads"),"projects/"+name,name).className="button";
+</script>
+</html>

@@ -1,0 +1,230 @@
+"""One private signed Image Studio rental. Share the existing per-rig campaign fence."""
+
+import argparse
+import fcntl
+import hashlib
+import math
+import os
+import signal
+import tempfile
+from pathlib import Path
+
+from coresome import image_studio as studio
+from scripts.creative.briefs import (
+    PICKS,
+    ROOM_PICKS,
+    anchors,
+    campaign,
+    controls,
+    interiors,
+    room_edits,
+)
+from scripts.phase29 import qualify as q
+from scripts.phase297 import trials as base
+from scripts.phase298.trials import Bridge
+
+HERE = Path(__file__).resolve().parent
+
+
+class Trial(base.Trial):
+    prefix = "creative-v1-"
+    scope = "comfyui-image-" + studio.FLUX
+    mode = "stills"
+
+    def __init__(self, args):
+        self.pins = dict([studio.PINS[studio.FLUX]])
+        self.files, self.batches = {}, []
+        self.params = {
+            "models": [studio.FLUX],
+            "features": ["large", "creative", "portable"],
+            "cases": anchors(),
+        }
+        self.limit = 330
+        if args.mode == "recovery":
+            import json
+            import zipfile
+
+            folder = args.output.parent / "Founder"
+            summary = json.loads((folder / "restore.json").read_bytes())
+            self.params["recovery"] = {}
+            for name in ("Mira.zip", "CasaMarea.zip"):
+                path = folder / name
+                assert path.resolve() == path and path.stat().st_size <= 40 * 1024**2
+                self.files[name] = path.read_bytes()
+                assert (
+                    hashlib.sha256(self.files[name]).hexdigest()
+                    == summary[name]["sha256"]
+                )
+                with zipfile.ZipFile(path) as archive:
+                    comment = archive.comment
+                    manifest = archive.read("manifest.json")
+                    assert (
+                        len(comment) == 136
+                        and comment[:8] == b"CORESX01"
+                        and comment[8:72].decode()
+                        == studio.creator_asset_zip.SAMPLES[name]
+                        and hashlib.sha256(manifest).hexdigest()
+                        == comment[8:72].decode()
+                    )
+                    self.params["recovery"][name] = {
+                        "digest": comment[8:72].decode(),
+                        "seal": os.urandom(32).hex(),
+                    }
+            assert "Mira.zip" in self.files
+            self.params["cases"] = [
+                {
+                    "name": "AfterRestore",
+                    "seed": 47000,
+                    "prompt": "@Mira standing in a sunlit olive grove in a yellow dress, editorial portrait.",
+                }
+            ]
+        elif args.mode == "interiors":
+            self.params["cases"] = interiors()
+        elif args.mode != "anchors":
+            self.params["picks"] = ROOM_PICKS if args.mode == "rooms" else PICKS
+            for _, name, digest in self.params["picks"].values():
+                self.add(
+                    args.output.parent
+                    / ("interiors" if args.mode == "rooms" else "anchors")
+                    / (name + ".png")
+                )
+                assert hashlib.sha256(self.files[name + ".png"]).hexdigest() == digest
+            self.params["cases"] = campaign() if args.mode == "campaign" else controls()
+            self.limit = 750
+            if args.mode == "rooms":
+                self.params["cases"] = room_edits()
+            if args.mode in ("studies", "fp8-studies"):
+                from scripts.creative.briefs import MIRA_PROFILES, studies
+
+                self.params["angles"] = MIRA_PROFILES
+                for name, digest in MIRA_PROFILES.items():
+                    self.add(args.output.parent / "campaign" / (name + ".png"))
+                    assert (
+                        hashlib.sha256(self.files[name + ".png"]).hexdigest() == digest
+                    )
+                self.params["cases"] = studies()
+            if args.mode in ("base", "base-private", "base-rest"):
+                from coresome import creator_image_models as extra
+
+                self.params["features"].append("creative-base")
+                if args.rig in ("rig1", "rig3", "rig4"):
+                    self.params["features"].append("compact")
+                if args.mode == "base":
+                    self.pins[extra.BASE] = extra.PINS[extra.BASE]
+                self.params["models"].append(extra.BASE)
+                self.params["cases"] = [dict(x, model=extra.BASE) for x in controls()]
+                if args.mode == "base-rest":
+                    self.params["cases"] = self.params["cases"][7:]
+                else:
+                    self.limit = 1650
+            if args.mode in (
+                "base-private",
+                "base-rest",
+                "fp8-studies",
+                "fp8mixed",
+                "bf16",
+                "int8-convrot",
+            ):
+                from scripts.creative.stage import manifest
+
+                self.params["staging"] = manifest(
+                    "base"
+                    if args.mode.startswith("base-")
+                    else "fp8mixed"
+                    if args.mode == "fp8-studies"
+                    else args.mode
+                )
+                if not args.mode.startswith("base-"):
+                    self.params["features"].append("qwen-edit")
+                    self.params["models"].append(studio.qwen_edit.MODEL)
+                    self.params["variant"] = args.mode.replace("-", "_")
+                    self.params["cases"] = [
+                        dict(controls()[i], model=studio.qwen_edit.MODEL)
+                        for i in (1, 6, 5, 2, 7, 8, 4, 0, 3)
+                    ]
+                    if args.mode == "fp8-studies":
+                        self.params["variant"] = "fp8mixed"
+                        self.params["cases"] = [
+                            dict(x, model=studio.qwen_edit.MODEL) for x in studies()[3:]
+                        ]
+                    self.limit = 3200
+            if args.mode == "matrix":
+                self.params["cases"] += [dict(controls()[2], name="large", edge=2048)]
+        for path in (base.ROOT / "coresome").glob("creator_*.py"):
+            self.add(path)
+        for name in ("application_server.py", "image_studio.py"):
+            self.add(base.ROOT / "coresome" / name)
+        self.add(HERE / "worker.py", "setup_case.py")
+        self.probe = (base.HERE / "probe.py").read_text()
+        self.digest = hashlib.sha256(self.probe.encode()).hexdigest()
+
+    def reserve(self, rows, rig, count, limit):
+        prior = [r for r in rows if r["name"].startswith(self.prefix + rig + "-")]
+        assert all(r["stopped_at"] and r["gpu_count"] == 1 for r in prior)
+        seconds = sum(math.ceil(float(r["billable_seconds"])) for r in prior)
+        assert count == 1 and 0 < limit <= 3200 and seconds + limit + 180 <= 43200
+        return seconds
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("rig", choices=q.TARGETS)
+    parser.add_argument(
+        "mode",
+        choices=[
+            "anchors",
+            "campaign",
+            "matrix",
+            "base",
+            "interiors",
+            "rooms",
+            "studies",
+            "recovery",
+            "base-private",
+            "base-rest",
+            "fp8-studies",
+            "fp8mixed",
+            "bf16",
+            "int8-convrot",
+        ],
+    )
+    parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--weights", type=Path, default=Path.home() / "image-assets-qualification"
+    )
+    parser.add_argument("--wait-for-window", action="store_true")
+    parser.add_argument("--base4080", action="store_true")
+    parser.add_argument("--attended-internal-trial", action="store_true", required=True)
+    args = parser.parse_args()
+    args.count = 1
+    if not __debug__:
+        parser.error("Assertions required")
+    os.umask(0o077)
+    campaign = Trial(args)
+    campaign.script(["test"])
+
+    def interrupt(*_):
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGTERM, interrupt)
+    signal.signal(signal.SIGINT, interrupt)
+    with (Path.home() / f".coresome-video29-{args.rig}.lock").open("a") as fence:
+        fcntl.flock(
+            fence, fcntl.LOCK_EX | (0 if args.wait_for_window else fcntl.LOCK_NB)
+        )
+        bridge = Bridge()
+        try:
+            args.output.mkdir(mode=0o700)
+            with tempfile.TemporaryDirectory() as work:
+                if "staging" in campaign.params:
+                    from scripts.creative import rental
+
+                    rental.run(args, bridge, Path(work), campaign)
+                else:
+                    q.run(args, bridge, Path(work), campaign)
+        finally:
+            bridge.close()
+
+
+if __name__ == "__main__":
+    main()
