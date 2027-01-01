@@ -168,9 +168,17 @@ class Room:
         if not self.small:
             for path in sorted((self.root/"Scenes").glob("*.mp4")):
                 r=read(path.with_suffix(".json"))
+                historical=False
                 for source in r["inputs"]:
-                    self.add(self.root/source["file"],source["sha256"])
-                self.single("Continuous scenes · side by side","Beach walk · 30 s","    /    ".join(r["labels"]),
+                    if "archive" in source:
+                        if source["archive"]!="phase2912" or source["file"] not in ("silk-4090-guided.mp4","silk-5080-guided.mp4"):
+                            raise ValueError("Unrecognized earlier edit")
+                        self.add(self.base/"phase2912"/source["file"],source["sha256"])
+                        historical=True
+                    else:
+                        self.add(self.root/source["file"],source["sha256"])
+                group="Earlier edit vs raw scene" if historical else "Continuous scenes · side by side"
+                self.single(group,"Beach walk · 30 s","    /    ".join(r["labels"]),
                             r["note"],path,r["sha256"],record=path.with_suffix(".json"))
         for kind,name in (("shore","Beach walk"),("tour","Poolside"),("drive","Coastal drive")):
             if self.small and kind!="shore":
@@ -324,12 +332,18 @@ class Room:
                 self.links.append([title,self.add(p)])
         for p in [*PHASE.glob("*.json"),*HERE.glob("*.json"),HERE/"NOTICES",REPO/"scripts/phase2912/lanes.py",
                 REPO/"models/cache/wan2.2-ti2v-5b.json",REPO/"docs/PHASE_29_12_RIGHTS.md",
+                REPO/"docs/PHASE_29_9_REPORT.md",REPO/"docs/PHASE_29_12_REPORT.md",
                 *(REPO/f"docs/evidence/phase{phase}/accounting.json" for phase in ("299","2912"))]:
             self.add(p)
         self.pairs()
         self.long_views()
         self.current()
         self.history()
+        from scripts.phase29audit.notes import reading_copies
+        self.links=reading_copies(self.folder,self.links)
+        for _,name in self.links:
+            if name.endswith(".html"):
+                self.hashes[name]=digest(self.folder/name)
         template=(HERE/"review.html").read_text()
         payload=json.dumps(dict(items=self.rows,links=self.links),ensure_ascii=False,allow_nan=False).replace("<","\\u003c")
         if not self.rows or template.count("__REVIEW__")!=1:

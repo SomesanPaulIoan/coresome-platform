@@ -2,7 +2,7 @@
 const assert=require("node:assert/strict")
 const path=require("node:path")
 const fs=require("node:fs/promises")
-const { pathToFileURL }=require("node:url")
+const { pathToFileURL,fileURLToPath }=require("node:url")
 const pw=require("../../web/node_modules/playwright")
 const input=path.resolve(process.argv[2])
 const home=pathToFileURL(path.join(input,"index.html")).href
@@ -60,6 +60,18 @@ async function check(name) {
    await page.selectOption("#category",label)
    assert.equal(await page.locator("#list button").count(),manifest.items.filter(x=>x.group===label).length)
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  }
+  for(const [,file] of manifest.links.filter(([,file])=>file.endsWith(".html"))){
+   await page.goto(pathToFileURL(path.join(input,file)).href)
+   assert.equal(await page.locator("main h1").count(),1)
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+   const refs=await page.locator("a").evaluateAll(items=>items.map(a=>a.href))
+   for(const link of refs){
+    if(link.startsWith("https://"))continue
+    const target=fileURLToPath(link)
+    assert.ok(target.startsWith(input+path.sep))
+    assert.ok((await fs.stat(target)).size>0)
+   }
   }
   assert.deepEqual(network,[])
   assert.deepEqual(errors,[])

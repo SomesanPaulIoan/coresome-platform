@@ -62,7 +62,19 @@ def pictures(path,fps):
 def render(root,rig):
     label={"rig2":"4 × 4090","rig4":"5 × 5080"}
     cross=rig=="both"
-    if rig=="retake":
+    historical=rig in ("silk-4090","silk-5080")
+    if historical:
+        key=rig+"-guided"
+        host="rig2" if rig=="silk-4090" else "rig4"
+        register=read(Path(__file__).resolve().parents[2]/"docs/evidence/phase30/lineage.json")
+        film=register["phase2912"]["films"][key]
+        left=root.parent/"phase2912"/(key+".mp4")
+        assert film["export"]==[1920,1080,720,24] and digest(left)==film["sha256"]
+        assert len(film["cuts"])==6 and all(c["shot"].startswith(host+"-full/") for c in film["cuts"])
+        x=dict(archive="phase2912",file=left.name,sha256=film["sha256"],fps=24)
+        right,y=source(root,host,True)
+        labels=["29.12   /   Silk   /   Guided edit","30   /   LongCat   /   Raw scene   /   "+label[host]]
+    elif rig=="retake":
         from scripts.phase29audit.horizon import verify
         left,x=source(root,"rig2",True)
         right=root/"rig2-retake"/"scene.mp4"
@@ -91,7 +103,8 @@ def render(root,rig):
     for i,name in enumerate(labels):
         x0=16+960*i
         draw.text((x0,14),name,fill="#f3e7d2",font=ImageFont.truetype("DejaVuSans.ttf",25))
-        draw.text((x0,610),f"{rates[i]} fps    /    original cadence    /    30 s",fill="#9bc5bc",
+        sub="original cadence" if not historical else ("edited master" if not i else "different prompts and seeds")
+        draw.text((x0,610),f"{rates[i]} fps    /    {sub}    /    30 s",fill="#9bc5bc",
                   font=ImageFont.truetype("DejaVuSans.ttf",18))
     canvas=np.array(image)
     cv2.setNumThreads(1)
@@ -128,6 +141,10 @@ def render(root,rig):
                 assert frame.pts*frame.time_base==Fraction(tick,clock)
         report=dict(sha256=digest(candidate),inputs=[x,y],labels=labels,clock=clock,frames=len(duration),
                     note="Both complete scenes at their original speed. Display changes whenever either source advances. No invented, dropped or blended pictures. The raw sources have different conditioning boundaries across architectures.")
+        if historical:
+            report["note"]="Historical edit against raw scene. Different guidance, seeds, instructions, staging and resolution. A viewing comparison only. Both clocks preserved. Audio omitted."
+        elif rig=="retake":
+            report["note"]="Same protected opening, model, schedule, seeds and original reference. Revised direction in sampling windows three to five. The last window follows the new history."
         os.link(candidate,path)
         path.with_suffix(".json").write_text(json.dumps(report,indent=2)+"\n")
         print(path.name,len(duration),path.stat().st_size)
@@ -136,6 +153,6 @@ def render(root,rig):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("root",type=Path)
-    p.add_argument("rig",choices=("rig2","rig4","both","retake"))
+    p.add_argument("rig",choices=("rig2","rig4","both","retake","silk-4090","silk-5080"))
     args=p.parse_args()
     render(args.root,args.rig)
