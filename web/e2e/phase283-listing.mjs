@@ -299,7 +299,31 @@ try {
     if (i===expected.length-1) await layouts(review,"confirmation");
     if (candidate || i<expected.length-1) await review.locator('a[href="/apps/image"]').first().click();
   }
-  if(candidate) await failures();
+  if(candidate) {
+    // Synthetic projection only. Never change a real deployment or signed price.
+    const pro=card.getByRole("radio",{name:/^Pro/});
+    await expect(pro).toBeDisabled();
+    await expect(card).not.toContainText("Coresome Assets");
+    const trial=structuredClone(expected.find(r=>r.gpu_model.endsWith("4090")));
+    Object.assign(trial,{id:"pro-test",configuration_id:"mc-image281-pro-test"});
+    trial.image_workspace.tier="Pro";
+    trial.image_workspace.features.push("creative","qwen-edit");
+    trial.image_workspace.models.push("Qwen-Image-Edit-2511");
+    rows.push(trial);
+    await refresh();
+    await pro.check();
+    await expect(card.locator(".is-tools")).toContainText("Coresome Assets");
+    await expect(picker.locator("option")).toHaveCount(1);
+    await expect(launch).toHaveAttribute("href",/selection=pro-test/);
+    await expect(card.locator(".is-price")).toHaveText(price(trial.hourly_usd)+"/hr");
+    await capture("pro-fixture");
+    await card.getByRole("radio",{name:/^Essential/}).check();
+    await expect(card.locator(".is-tools")).not.toContainText("Coresome Assets");
+    rows.pop();
+    await refresh();
+    await expect(pro).toBeDisabled();
+    await failures();
+  }
   assert.equal(report.provisionRequests,0);
   assert.deepEqual(report.errors,[]);
   report.success=true;

@@ -4,7 +4,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft, ArrowRight, AudioLines, BrainCircuit, Clapperboard, Code2, Film, Mic2,
   GraduationCap, Image, Play, Pause, Search, MapPin, RefreshCw, Rocket,
-  ChevronDown, Eraser, Expand, Cpu, ImagePlus, Layers, ScanLine, ScanSearch, Sparkles,
+  Eraser, Expand, ImagePlus, Layers, ScanLine, ScanSearch, Sparkles,
 } from "lucide-react";
 import { api, ApiError, formatUsd, newIdempotencyKey } from "./api";
 import { Button, Card, ErrorState, LinkButton, LoadingBlock, PageHeader } from "./components";
@@ -662,7 +662,11 @@ function imageOffers(options: Option[]) {
     const model = configuration.model;
     if (option.status === "not_qualified" || !model?.configuration_id || !model.image_workspace?.release ||
         model.template_id !== "comfyui-image" || model.gpu_count !== 1 || model.gpu_model !== configuration.hardware.gpu_model) return [];
-    return [{ option, configuration, model, bundle: model.image_workspace,
+    const bundle = model.image_workspace;
+    const proFeatures = ["creative","qwen-edit","portable"];
+    if (bundle.tier === "Pro" ? !proFeatures.every(flag => bundle.features.includes(flag)) :
+        (bundle.tier != null && bundle.tier !== "Essential") || bundle.features.some(flag => ["qwen-edit","creative","creative-base"].includes(flag))) return [];
+    return [{ option, configuration, model, bundle,
       available: model.available === true && model.included_storage_gib > 0 && option.status === "available" }];
   })).sort((a, b) => a.model.hourly_usd - b.model.hourly_usd ||
     b.model.included_storage_gib - a.model.included_storage_gib || a.model.id.localeCompare(b.model.id));
@@ -682,7 +686,8 @@ function ImageTools({ bundle }: { bundle?: ImageOffer["bundle"] }) {
     <h2>Creative tools</h2>
     <ul>
       <li><Sparkles />Multi-model AI image generation</li>
-      <li><ImagePlus />Reference-based image editing</li>
+      <li><ImagePlus />{bundle?.tier === "Pro" ? "Advanced multi-reference editing" : "Reference-based image editing"}</li>
+      {bundle?.tier === "Pro" && <li><Layers />Coresome Assets · reusable profiles, versions and portable ZIPs</li>}
       {has("inpaint") && <li><Eraser />{has("remove") ? "Retouching and object removal" : "Retouching"}</li>}
       {has("segment") && <li><ScanLine />Automatic background removal</li>}
       <li><Layers />Layers and masks</li>
@@ -692,16 +697,19 @@ function ImageTools({ bundle }: { bundle?: ImageOffer["bundle"] }) {
   </div>;
 }
 
-function ImageConfiguration({ offers, refresh, refreshing }: {
+function ImageConfiguration({ offers: catalog, refresh, refreshing }: {
   offers: ImageOffer[]; refresh: () => void; refreshing: boolean;
 }) {
+  const [edition, changeEdition] = useState<"Essential" | "Pro">("Essential");
+  const choices = (tier: typeof edition) => catalog.filter(row => (row.bundle.tier ?? "Essential") === tier);
+  const offers = choices(edition);
   const groups = new Map<string, ImageOffer[]>();
   for (const row of offers) {
     const family = row.model.gpu_model;
     groups.set(family, [...(groups.get(family) ?? []), row]);
   }
   // Pin the exact offer and placement across catalog polling, including capacity loss.
-  const [picked, setPicked] = useState(() => preferredOffer(offers).model.id);
+  const [picked, setPicked] = useState(() => preferredOffer(offers)?.model.id ?? "");
   const selected = offers.find(row => row.model.id === picked);
   const model = selected?.model;
   const packages = groups.get(model?.gpu_model ?? "") ?? [];
@@ -724,17 +732,25 @@ function ImageConfiguration({ offers, refresh, refreshing }: {
     q.gpu_model === model.gpu_model && q.model_configuration_id === model.configuration_id &&
     Number.isFinite(q.totals.per_hour_usd) ? q : undefined;
   const spec = quote?.configuration;
-  const status = !selected ? "Package changed" : !selected.available ? "At capacity" :
+  const status = !offers.length ? "Unavailable" : !selected ? "Package changed" : !selected.available ? "At capacity" :
     quote ? "Available" : lookup.loading ? "Checking…" : "Quote unavailable";
   const retry = !quote && !lookup.loading;
   return <>
     <ImageTools bundle={selected?.bundle}/>
     <div className="is-config">
+      <fieldset className="vs-editions"><legend>Edition</legend>
+        {(["Essential","Pro"] as const).map(item =>
+          <label key={item}><input name="image-edition" type="radio" value={item} checked={edition === item}
+            disabled={!choices(item).length}
+            onChange={() => {changeEdition(item);setPicked(preferredOffer(choices(item)).model.id);}}/>
+            <span><strong>{item}</strong>{item === "Essential" ? "Generate, edit and enhance" :
+              choices(item).length ? "Coresome Assets and advanced edits" : "Awaiting qualification"}</span>
+          </label>)}
+      </fieldset>
       <div className="is-label">
         <label htmlFor="image-gpu">Hardware</label>
         <span role="status" className={quote ? "studio-ready" : ""}>{status}</span>
       </div>
-      <div className="is-picker">
         <select id="image-gpu" value={model?.gpu_model ?? ""}
           onChange={event => setPicked(preferredOffer(groups.get(event.target.value)!).model.id)}>
           {!selected && <option value="" disabled>Choose hardware</option>}
@@ -746,8 +762,7 @@ function ImageConfiguration({ offers, refresh, refreshing }: {
             </option>;
           })}
         </select>
-        <div aria-hidden="true"><Cpu size={20}/>{selected ? hardwareName(selected.configuration) : "Choose hardware"}<ChevronDown size={18}/></div>
-      </div>
+
       {packages.length > 1 && <label className="is-package">Package
         <select value={picked} onChange={event => setPicked(event.target.value)}>
           {packages.map(({ model: item, available }) => <option key={item.id} value={item.id}>
@@ -1039,7 +1054,7 @@ export function AppDeployPage({ user }: { user: User | null }) {
         <div className="review-heading">
           {imageRelease?<img src="/studio282/villa-680.webp" alt="Glass house, generated with FLUX.2 Klein" />:
             examples[option.id] && <img src={examples[option.id].src} alt={examples[option.id].alt} />}
-          {imageRelease ? <div><h2>Coresome Image Studio</h2><p>Switch between included models in this workspace.</p></div>
+          {imageRelease ? <div><h2>Coresome Image Studio</h2><p>{configuration.model?.image_workspace?.tier ?? "Essential"} · Switch between included models in this workspace.</p></div>
           : creatorWorkspace(option, configuration)
             ? <div><h2>Coresome Video Studio</h2>{bundle?.tier && <p>{bundle.tier}</p>}</div> :
             <div><p>{option.category.title} · {interfaceName(option, configuration)}</p><h2>{optionName(option)}</h2></div>}
@@ -1053,6 +1068,7 @@ export function AppDeployPage({ user }: { user: User | null }) {
         </p>}
         <HardwareDetails configuration={configuration} quote={quote ?? undefined} />
         {imageRelease&&configuration.model?.image_workspace&&<div className="is-review-tools">
+          {configuration.model.image_workspace.tier === "Pro" && <p>Coresome Assets · versioned profiles and multi-reference editing</p>}
           <h3>Included models</h3><div>{configuration.model.image_workspace.models.map(name=><span key={name}>{name}</span>)}</div>
           <p>Prompt editing, layers and masks{configuration.model.image_workspace.features.includes("segment")&&", subject selection"}
             {configuration.model.image_workspace.features.includes("expand")&&", canvas expansion"}

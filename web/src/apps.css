@@ -483,3 +483,6 @@
   .vs-editions span {font-size:.76rem}
   .video-listing .is-action {flex-wrap:wrap}
 }
+
+.is-config #image-gpu {padding:10px 12px;width:100%;color:var(--text);opacity:1;position:static}
+.is-config:has(#image-gpu) .vs-editions label:has(:disabled) {cursor:default;color:var(--text-soft)}
