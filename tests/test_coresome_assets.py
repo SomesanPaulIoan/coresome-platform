@@ -464,3 +464,17 @@ class Profiles(unittest.TestCase):
         with self.assertRaises(ValueError):
             dest.archive(merge, "import")
         self.assertEqual(dest.project(updated["id"]), saved)
+
+    def test_confused_scope_and_essential_downgrade(self):
+        for selection in (None, [], ["invalid"]):
+            with self.assertRaises(ValueError):
+                self.transfer(selection=selection)
+        with self.assertRaisesRegex(ValueError, "Pro"):
+            studio.Store(
+                self.store.base, app, [studio.FLUX], features=["portable"]
+            ).project(self.doc["id"])
+        dest, path, body = self.transfer()
+        dest.features = frozenset(["portable"])
+        with self.assertRaisesRegex(ValueError, "Pro"):
+            dest.archive(dict(body, confirm=True), "import")
+        self.assertEqual(list(dest.root.glob("*.png")), [])

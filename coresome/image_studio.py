@@ -1033,6 +1033,7 @@ class Store:
 
     def project(self, uid):
         doc = parse(self.read(key(uid)+".project"))
+        require("creative" not in doc or "creative" in self.features, "Coresome Assets requires Image Studio Pro.")
         refs = validate_project(doc)
         require(doc["id"] == uid)
         with self.directory() as fd:
@@ -1103,7 +1104,7 @@ class Store:
             body["target"] = dict(target)
         if data.get("bindings") or data.get("references"):
             require("creative" in self.features and operation == "generate" and data.get("bindings"),
-                    "Select profiles in Creative Assets first.")
+                    "Select profiles in Coresome Assets first.")
         if operation != "generate":
             body["source"] = key(data.get("source"), 64)
         if operation in ("inpaint", "expand"):
@@ -1547,6 +1548,7 @@ class Store:
 
     def _inspect(self, stream, body, restore):
         project, files, masters, size = archive_index(stream, body)
+        require("creative" not in project or "creative" in self.features, "Coresome Assets requires Image Studio Pro.")
         if restore:
             require(shutil.disk_usage(self.root).free > size+2**26, "Free space before importing.")
         for digest, n in files:

@@ -101,6 +101,10 @@ def prepare(studio, store, body):
         "Save this Coresome Assets project first.",
     )
     doc.pop("missing")
+    check(
+        "selection" not in body or isinstance(body["selection"], list),
+        "Select current assets.",
+    )
     project = subset(studio, doc, body.get("selection"))
     files = []
     for digest in sorted(studio.validate_project(project)):
@@ -270,11 +274,14 @@ def inspect(studio, store, stream, body, restore):
         and [x[0] for x in files] == refs,
         "The project inventory is incomplete.",
     )
-    masters = {
-        a["src"]: (a["width"], a["height"])
-        for a in doc["assets"]
-        if max(a["width"], a["height"]) > 4096
-    }
+    sizes = {}
+    for asset in doc["assets"]:
+        dims = asset["width"], asset["height"]
+        check(
+            sizes.setdefault(asset["src"], dims) == dims,
+            "Conflicting image dimensions.",
+        )
+    masters = {k: v for k, v in sizes.items() if max(v) > 4096}
     size = sum(
         studio.scalar(
             n, 1, studio.MAX_MASTER if d in masters else studio.MAX_ASSET, integer=True
@@ -291,7 +298,7 @@ def inspect(studio, store, stream, body, restore):
         raw = read("media/" + sha + ".png", n, n)
         check(hashlib.sha256(raw).hexdigest() == sha, "Image integrity check failed.")
         image = studio.decode(raw, master=sha in masters)
-        check(sha not in masters or image.size == masters[sha])
+        check(sha not in sizes or image.size == sizes[sha], "Invalid image dimensions.")
         if restore:
             store.store_png(sha, raw, image)
         del image, raw
