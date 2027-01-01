@@ -93,8 +93,10 @@ def safe_name(name):
 class CreatorQueue:
     def __init__(self, base: Path, upstream, workflow, *, model=caps.WAN, models=None, music_enabled=False,
                  music_seconds=(30,), effects_enabled=False, progress_port=None, start=True, device=None,
-                 enhancement_key=None, reference_matcher=None, local_edits=False):
+                 enhancement_key=None, reference_matcher=None, local_edits=False, clip_worker=None):
         self.local_edits = local_edits is True
+        # Installed by a trusted private worker only. A payload cannot supply a renderer.
+        self.clip_worker = clip_worker
         self.base = base
         self.workspace = base.parent
         self.private = self.workspace / ".coresome-creator"
@@ -420,6 +422,58 @@ class CreatorQueue:
         self.db.execute("INSERT INTO jobs(id,state,data) VALUES (?, ?, ?)", (job_id, job["state"], json_value(job)))
         return job
 
+    def _clip_profiles(self):
+        worker = self.clip_worker
+        if worker is None or not self.device:
+            return {}
+        scope = caps.video_scope(self.model, self.device)
+        if (scope not in caps.PRO_WORKSPACES or scope != worker.scope or worker.internal_only is not True
+                or not any(caps.capability(m, studio=True)["image_conditioning"] for m in self.models)):
+            return {}
+        profiles = {}
+        for key, (title, native_fps, allowed) in {
+            "masterpiece": ("Masterpiece", 15, (50,)),
+            "swift": ("Fast Full HD", 24, (8, 10, 12, 16, 20)),
+        }.items():
+            spec = worker.profiles.get(key)
+            if not spec:
+                continue
+            revision, estimate, steps = (spec.get(k) for k in ("revision", "estimated_seconds", "steps"))
+            if (not isinstance(revision, str) or not re.fullmatch(r"[a-f0-9]{64}", revision)
+                    or type(estimate) is not int or not 1 <= estimate <= 999999
+                    or type(steps) is not int or steps not in allowed):
+                continue
+            profiles[key] = dict(id=key, title=title, revision=revision, steps=steps, native_fps=native_fps,
+                                 estimated_seconds=estimate, seconds=15, fps=30)
+        return profiles
+
+    def _clip_settings(self, body):
+        allowed = {"request_id", "clip_mode", "revision", "estimated_seconds", "title", "prompt", "negative_prompt",
+                   "seed", "reference", "fit", "project_id", "version", "place", "after"}
+        key = body.get("clip_mode")
+        spec = self._clip_profiles().get(key) if isinstance(key, str) else None
+        if not spec or set(body) - allowed:
+            raise ValueError("Choose a supported Full HD mode and a saved reference image.")
+        if (spec["revision"] != body.get("revision") or type(body.get("estimated_seconds")) is not int
+                or spec["estimated_seconds"] != body["estimated_seconds"]):
+            raise Conflict("The rendering option changed. Review the current estimate and try again.")
+        prompt = text(body.get("prompt"), 2000, "Prompt", required=True)
+        seed = body.get("seed")
+        if seed is not None and (type(seed) is not int or not 0 <= seed < 2**32):
+            raise ValueError("Choose a valid seed.")
+        fit = body.get("fit", "crop")
+        if fit not in ("crop", "fit"):
+            raise ValueError("Choose crop or fit for the reference image.")
+        reference = self._asset(body.get("reference"))
+        with media.open_owned(self.references, reference["id"]+".png") as file:
+            reference_hash = hashlib.file_digest(file, "sha256").hexdigest()
+        return dict(clip_mode=key, clip_profile=spec, conditioning_required=True, reference=reference["id"],
+                    reference_sha256=reference_hash, fit=fit, prompt=prompt, seed=seed, renderer=key,
+                    negative_prompt=text(body.get("negative_prompt", ""), 2000, "Negative prompt"),
+                    title=text(body.get("title") or prompt[:70], 90, "Title", required=True),
+                    aspect="16:9", width=1920, height=1088, output_width=1920, output_height=1080,
+                    fps=30, length=450, steps=spec["steps"])
+
     def _settings(self, body):
         model = body.get("renderer", self.model)
         if model not in self.models:
@@ -524,7 +578,7 @@ class CreatorQueue:
             key, digest, saved = self._existing("submit", body)
             if saved:
                 return self._get(saved["id"])
-            settings = self._settings(body)
+            settings = self._clip_settings(body) if "clip_mode" in body else self._settings(body)
             source_id = body.get("continue_from")
             handoff = body.get("handoff")
             if body.get("conditioning_required"):
@@ -548,7 +602,7 @@ class CreatorQueue:
                             raise Conflict("Select a clip on the main video track.")
                         anchor_clip = next(c for c in project["timeline"]["clips"] if c["id"] == anchor)
                     settings.update(place="insert", after=anchor)
-            if caps.capability(settings["renderer"], studio=True).get("image_required") and settings.get("reference") is None and source_id is None:
+            if settings.get("reference") is None and source_id is None and caps.capability(settings["renderer"], studio=True).get("image_required"):
                 raise ValueError("Choose a reference image or a completed clip for image-to-video generation.")
             if source_id is not None and settings.get("reference") is None:
                 source = self._get(source_id)
@@ -662,6 +716,8 @@ class CreatorQueue:
                 raise Conflict("Only failed or cancelled jobs can be retried.")
             if old["kind"] == "ambient":
                 raise Conflict("Reopen the source video to review and start another long-form export.")
+            if "clip_mode" in old["settings"]:
+                raise Conflict("Review the current Full HD estimate in Generate before starting another take.")
             self._outstanding(1)
             job = self._enqueue(old["kind"], old["settings"])
             project_id = job["settings"].get("project_id")
@@ -708,6 +764,9 @@ class CreatorQueue:
                 job = json.loads(row["data"])
                 job["position"] = pending.get(job["id"])
                 job["native_canvas"] = self._native_canvas(job)
+                if job["kind"] == "video" and job["settings"].get("clip_profile"):
+                    job["estimated_seconds"] = job["settings"]["clip_profile"]["estimated_seconds"]
+                    job["estimate_source"] = "qualification"
                 observations = samples.get(self._sample_key(job["settings"]), [])
                 if job["kind"] == "video" and job["settings"].get("renderer", self.model) == self.model:
                     benchmark = self.benchmarks.get(self._sample_key(job["settings"]))
@@ -733,6 +792,7 @@ class CreatorQueue:
             return {"paused": self._paused(), "jobs": jobs, "projects": projects, "timeline_reference": 1,
                     "retiming": 1, "export_selection": 1, "reframe": 1, "audio_mixdown": 1, "local_edits": int(self.local_edits),
                     "video_tools": {"variants": 4, "auto_assemble": True, "scene_export": True,
+                                    **({"clip_profiles": profiles} if (profiles := self._clip_profiles()) else {}),
                                     **({"reference_matching": True} if self.reference_matcher and self.image_conditioning else {})},
                     "enhancement": profile.public() if profile else None}
 
@@ -2020,6 +2080,74 @@ class CreatorQueue:
         except FileNotFoundError:
             pass
 
+    def _render_full_hd(self, job, scratch, stage):
+        """Only accept the reviewed worker's finished playback without a second video encode."""
+        import av
+
+        ident, settings = job["id"], job["settings"]
+        mode = settings["clip_mode"]
+        spec = self._clip_profiles().get(mode)
+        if not spec or spec != settings["clip_profile"] or settings["renderer"] != mode:
+            raise Conflict("This Full HD mode changed or is no longer available. Review it in Generate.")
+        with self.lock:
+            ref = self._asset(settings["reference"])
+        with media.open_owned(self.references, ref["id"]+".png") as file:
+            raw = file.read(media.MAX_REFERENCE_BYTES+1)
+        if len(raw) > media.MAX_REFERENCE_BYTES or hashlib.sha256(raw).hexdigest() != settings["reference_sha256"]:
+            raise Conflict("The selected reference changed. Choose it again.")
+        def check():
+            self._check(ident, space=True)
+
+        check()
+        self._switch(ident, mode)
+        self._state(ident, "generating")
+        # The worker receives only image bytes and approved creative controls, never a path from the browser.
+        request = {key:settings[key] for key in ("seed", "fit", "prompt", "negative_prompt", "reference_sha256")}
+        with scratch.open("xb") as file:
+            receipt = self.clip_worker.render(dict(spec), request, raw, file, check)
+        check()
+        self._state(ident, "encoding")
+        expected = dict(revision=spec["revision"], reference_sha256=settings["reference_sha256"],
+                        native_fps=spec["native_fps"], native_size=[1920,1088], interpolation="rife-4.26",
+                        scaled=False, interpolated=True, synthesized_frames=225 if mode=="masterpiece" else 360)
+        if (not isinstance(receipt, dict) or not expected.items() <= receipt.items()
+                or not 0 < scratch.stat().st_size <= media.MAX_MEDIA_BYTES):
+            raise ValueError("The generation record does not match the selected mode.")
+        started = time.monotonic()
+        review = media.ShotReview(media.CameraReview.for_prompt(settings["prompt"], 30))
+        strip = media.Filmstrip(450, 30, (1920,1080))
+        seen = set()
+        with media.open_owned(stage, scratch.name) as file, av.open(file, format="mp4") as clip:
+            if len(clip.streams) != 1 or len(clip.streams.video) != 1:
+                raise ValueError("Unexpected streams in generated clip.")
+            track = clip.streams.video[0]
+            track.codec_context.thread_count = 2
+            if (track.codec_context.name != "h264" or track.average_rate != 30 or track.frames != 450
+                    or not track.duration or track.duration * track.time_base != 15
+                    or (track.width, track.height) != (1920,1080)):
+                raise ValueError("The Full HD clip is incomplete.")
+            for i, frame in enumerate(clip.decode(video=0)):
+                check()
+                if (frame.pts is None or frame.pts*frame.time_base*30 != i or frame.format.name != "yuv420p"
+                        or (frame.width,frame.height) != (1920,1080) or i >= 450):
+                    raise ValueError("Invalid Full HD frame or timestamps.")
+                h = hashlib.sha256(frame.to_ndarray()).digest()
+                if h in seen:
+                    raise ValueError("Repeated frames in the Full HD take.")
+                seen.add(h)
+                review.observe(frame)
+                strip.observe(frame, i)
+                if i in (0,449):
+                    frame.to_image().save(stage/("start-frame.png" if i==0 else "last-frame.png"))
+        if len(seen) != 450:
+            raise ValueError("Missing frames in generated video.")
+        result = dict(expected, width=1920, height=1080, frames=450, fps=30, duration_seconds=15,
+                      bytes=scratch.stat().st_size, codec="h264", filmstrip=strip.save(stage/"filmstrip.png"),
+                      encode_seconds=0, validation_seconds=round(time.monotonic()-started,3))
+        if warnings := review.warnings(30):
+            result["review"] = warnings
+        return result
+
     def _process(self, job):
         job_id, settings = job["id"], job["settings"]
         stage = self.staging / job_id
@@ -2033,7 +2161,8 @@ class CreatorQueue:
             if job["kind"] == "mixdown":
                 return self._render_mixdown(job_id, settings, stage)
             if job["kind"] == "video":
-                sources = [self._generate(job, stage)]
+                if "clip_mode" not in settings:
+                    sources = [self._generate(job, stage)]
                 continuity = stage / "last-frame.png"
                 opening = stage / "start-frame.png"
             elif job["kind"] == "assembly":
@@ -2047,7 +2176,9 @@ class CreatorQueue:
                     sources.append((path, (saved["width"], saved["height"]), saved["frames"], saved["fps"]))
             self._state(job_id, "encoding")
             edit = settings.get("edit")
-            if job["kind"] == "import":
+            if job["kind"] == "video" and "clip_mode" in settings:
+                output = self._render_full_hd(job, scratch, stage)
+            elif job["kind"] == "import":
                 self._workspace_space(WORKING_BYTES)
                 check = lambda: self._check(job_id, space=True)
                 progress = lambda n, total: self._encoded(job_id, n, total)

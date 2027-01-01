@@ -433,6 +433,9 @@
     generator.addEventListener("input",()=>formRevision++);
     generator.addEventListener("change",()=>formRevision++);
     const type = choices(generator,"Creation",[]);
+    const renderMode=choices(generator,"Render mode",[["","Standard"]],"");
+    renderMode.parentElement.hidden=true;
+    let profilesHD={}, quoteHD=null, quoteIndex=0;
     const selector = choices(generator,"Generation model",[]);
     const handoff = make("section",generator,"cut-handoff");
     const sourceRow = make("div",handoff,"cut-source");
@@ -680,7 +683,43 @@
       generate.textContent=connected?"Generate continuation":type.value==="motion"?"Generate continuous shot":animate?"Animate image":"Generate clip";
       genNote.textContent=(connected?"Inserts after this shot and shifts later video. Motion is guided by the prompt and can drift. ":
         type.value==="motion"?"Camera direction is a suggestion. ":"")+"Uses paid workspace time.";
+      const available=animate&&!frame&&Object.keys(profilesHD).length>0;
+      renderMode.parentElement.hidden=!available;
+      if(!available)renderMode.value="";
+      const profile=profilesHD[renderMode.value];
+      pair.hidden=qualityRow.hidden=selector.parentElement.hidden=steps.parentElement.hidden=!!profile;
+      quoteHD=null;
+      const index=++quoteIndex;
+      if(profile){
+        fromTimeline.hidden=true;
+        generate.disabled=true;
+        generate.textContent="Generate "+profile.title;
+        outputNote.textContent="1920 × 1080 · 15 s · "+profile.native_fps+" fps native → 30 fps interpolated";
+        genNote.textContent="Checking the estimated rental cost…";
+        quoteClip(profile,index);
+      }
     }
+    async function quoteClip(profile,index){
+      try{
+        const response=await fetch(base+"/creator-budget?seconds="+profile.estimated_seconds,{credentials:"same-origin"});
+        if(!response.ok)throw new Error();
+        const b=await response.json();
+        if(index!==quoteIndex)return;
+        if(!Number.isFinite(b.estimated_cost_usd)||b.estimated_cost_usd<0)throw new Error();
+        const minutes=Math.ceil(profile.estimated_seconds/60);
+        const time=minutes<60?minutes+" min":Math.floor(minutes/60)+" h "+minutes%60+" min";
+        genNote.textContent="Estimate for one take · "+time+" · $"+b.estimated_cost_usd.toFixed(3)+" of rental time. Billing continues while the workspace is idle.";
+        if(Number.isFinite(b.estimated_remaining_seconds)&&b.estimated_remaining_seconds<profile.estimated_seconds){
+          genNote.textContent+=" Review the remaining credit before generating.";
+          return;
+        }
+        quoteHD={profile,price:b.estimated_cost_usd};
+        generate.disabled=false;
+      }catch{
+        if(index===quoteIndex)genNote.textContent="Cost unavailable. Reselect the render mode to retry.";
+      }
+    }
+    renderMode.onchange=generationType;
     selector.onchange=()=>chooseModel(type.value,aspect.value,Number(duration.value));
     type.onchange=()=>chooseModel(type.value,aspect.value,Number(duration.value),type.value==="next"?null:selector.value);
     endpoint.onchange=()=>{
@@ -759,15 +798,23 @@
           settings.prompt=prefix+(move==="Use only my instructions"?"":keep+" ")+settings.prompt;
         }
       }
-      if(Number(variants.value)>1){
+      const hd=profilesHD[renderMode.value];
+      if(hd){
+        if(!settings.reference||quoteHD?.profile!==hd)throw new Error("Choose an image and review the current rental estimate.");
+        if(!window.confirm("Start one 15-second "+hd.title+" take for about $"+quoteHD.price.toFixed(3)+" of rental time?"))return;
+        delete settings.renderer;delete settings.aspect;delete settings.length;
+        delete settings.conditioning_required;delete settings.framing;
+        Object.assign(settings,{clip_mode:hd.id,revision:hd.revision,estimated_seconds:hd.estimated_seconds});
+      }else if(Number(variants.value)>1){
         settings.variants=Number(variants.value);
         if(!window.confirm("Queue "+settings.variants+" takes using paid workspace time? Additional takes will stay in Assets."))return;
       }
       if(seed.value)settings.seed=Number(seed.value);
-      if(steps.value)settings.steps=Number(steps.value);
+      if(!hd&&steps.value)settings.steps=Number(steps.value);
       if(settings.place==="insert"&&!project().timeline&&doc().clips.length){project().timeline=clone(doc());changed();}
       const submitted=connected?{source:continuation,revision:formRevision}:null;
       await save();
+      if(hd&&quoteHD?.profile!==hd)throw new Error("The Full HD option changed. Review it before starting.");
       const p=project();
       const accepted=await post("jobs",{...settings,project_id:p.id,version:p.version});
       if(settings.place==="insert")pendingInserts.set(accepted.id,submitted);
@@ -2959,6 +3006,15 @@
       const refresh=JSON.stringify(queue?.projects)!==JSON.stringify(snapshot.projects);
       const toolsChanged=queue?.retiming!==snapshot.retiming||queue?.reframe!==snapshot.reframe;
       queue=snapshot;
+      const offered=snapshot.video_tools?.clip_profiles||{};
+      if(JSON.stringify(offered)!==JSON.stringify(profilesHD)){
+        const previous=renderMode.value;
+        profilesHD=offered;
+        renderMode.replaceChildren(option("","Standard"),...Object.values(offered).map(p=>option(p.id,p.title)));
+        if(profilesHD[previous])renderMode.value=previous;
+        if(model)generationType();
+        if(previous&&!profilesHD[previous])announce("That render mode is no longer available. Review the current options.",true);
+      }
       $("vs-director-mode").classList.toggle("hidden",!caps.local_storyboard||!snapshot.video_tools?.auto_assemble);
       const limit=snapshot.video_tools?.variants||1;
       if(variants.options.length!==limit){
