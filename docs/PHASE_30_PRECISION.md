@@ -41,3 +41,9 @@ An offline fixture using three copies of one earlier excerpt exercised playback,
 ## Two expert trials on the same host
 
 After measuring the first expert handoff, the split of the original $36 internal ceiling was rebalanced to $12, $14 and $10 respectively. This allows both 3 × 5080 Wan controls on Rig 4, including shutdown buffers, without increasing the overall precision budget. The separate Dual campaign is accounted for separately. A queued process waiting for a shared rig lock holds no GPU claim. The runner rechecks the evidence destination, current host view and authoritative ledger after waiting. Existing Image Studio waiters remain ahead of the follow-up.
+
+## Interpreting the measured scorecards
+
+The [scorecard exporter](../scripts/phase30profile/scorecard.py) requires a verified, complete receipt for all three variants at both seeds. Each CSV row corresponds to one physical GPU within one trajectory. Do not sum the repeated clip-wide fields across GPU rows. The paired speed ratio divides BF16 denoising time by the matched trajectory time. Values above one mean faster. The two-seed summary uses medians and retains the complete per-seed table. Case-level time includes measured denoising, VAE decode and encode. It excludes shared setup and downstream interpolation. The group receipt reports the full Ready time and total internal equivalent including the diagnostic steps, downloads and conversion.
+
+Attention percentages refer only to the instrumented steps. Staged bytes are explicit transformer handoffs per direction, independent of the sampled PCIe counters. Energy covers only the observed board intervals. Driver load is a sample-count weighted raw reading. Peak allocation above the pre-run baseline includes temporary workspaces. Weight bytes come from actual tensor censuses, taking the larger per-device value across the two sequential Wan experts. The one-step diagnostic has no playable duration or cost per displayed second.
