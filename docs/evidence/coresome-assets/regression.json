@@ -4,7 +4,7 @@
     "skipped": 0
   },
   "test_coresome_assets": {
-    "ran": 14,
+    "ran": 16,
     "skipped": 0
   },
   "test_gateway_workspace": {
@@ -38,7 +38,7 @@
     "gpu": false
   },
   "distinct": {
-    "initial": 145,
+    "initial": 147,
     "initial_skipped": 8,
     "remaining_skipped": 0,
     "failures": 0
@@ -63,6 +63,7 @@
     "reference_sheet_requests": 4,
     "models_mocked_ready": true,
     "browser_inference": false,
-    "listing": "local quote fixtures only"
+    "listing": "local quote fixtures only",
+    "reference_label": true
   }
 }

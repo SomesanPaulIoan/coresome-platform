@@ -43,7 +43,12 @@ try {
   await input("Asset name").fill("Mira");await input("Brief").fill("Warm amber eyes, short black bob and gold hoops.");
   await shot("create");await back();
   await upload("mira0","mira2");await input("Asset name").fill("Mira");await rights();
-  await click("Import references");await ctl("Approve").first().click();
+  await click("Import references");
+  await screen.getByText("Label Reference 1",{exact:true}).click();
+  await input("Suggested view").first().selectOption("Front portrait");
+  await ctl("Save label").first().click();
+  await expect(screen.getByText("Label Front portrait",{exact:true})).toBeVisible();
+  await ctl("Approve").first().click();
   await shot("portrait");
   await screen.getByText("Reference sheet",{exact:true}).click();
   const sheetRequests=[];

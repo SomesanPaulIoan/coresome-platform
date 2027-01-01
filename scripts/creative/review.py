@@ -246,14 +246,14 @@ def build(root, dest, status):
         "create",
     ):
         shutil.copyfile(
-            root / "chromeSheets" / (name + ".png"), screens / (name + ".png")
+            root / "chromeLabels" / (name + ".png"), screens / (name + ".png")
         )
     for name in ("listing-light-1600", "listing-dark-390", "pro-fixture"):
         shutil.copyfile(root / "listing3" / (name + ".png"), screens / (name + ".png"))
     for browser, src in (
-        ("Chrome", "chromeSheets"),
-        ("Firefox", "firefoxSheets"),
-        ("WebKit", "webkitSheets/results"),
+        ("Chrome", "chromeLabels"),
+        ("Firefox", "firefoxLabels"),
+        ("WebKit", "webkitLabels2/results"),
     ):
         report = json.loads((root / src / "browser.json").read_bytes())
         assert (

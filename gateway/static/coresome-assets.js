@@ -260,7 +260,7 @@ export function createLibrary(ui){
   function roomEditor(p,a,v,zone){
     pick(p,"Area",room,[["","Exterior"],...v.rooms.map(r=>[r.id,r.name+" · "+r.floor])],id=>show(a.id,"",id));
     const box=details(p,zone?"Edit room":"Add room");
-    if(zone&&!v.media.some(m=>m.room===zone.id&&m.approved)){
+    if(zone&&!v.media.some(m=>m.room===zone.id&&m.approved&&m.role!=="plan")){
       const style=Object.entries({...v.fields,...zone.fields}).filter(([,x])=>x).map(([k,x])=>k+" "+x);
       hint(p,"Start with a room study. An exterior reference can pull the camera back outside.");
       button(p,"Create room studies",b=>send(b,["Architectural interior photograph from inside the "+zone.name+".",zone.brief,...style].join(" "),
@@ -326,7 +326,7 @@ export function createLibrary(ui){
     }
     const media=v.media.filter(m=>m.room===room);
     const approved=media.filter(m=>m.approved);
-    const cover=approved[0]||media[0];
+    const cover=approved.find(m=>m.role==="original")||approved.find(m=>m.role!=="plan")||approved[0]||media[0];
     if(cover){
       const hero=button(p,"",()=>openImage(cover.src),"ca-hero");
       picture(hero,cover.src,cover.view,true);el("span",hero,cover.approved?"Approved · "+cover.view:"For review");
@@ -355,8 +355,25 @@ export function createLibrary(ui){
       });
       if(m.approved)field(ref,"Use "+m.view,chosen.has(m.src),yes=>{if(yes)chosen.add(m.src);else chosen.delete(m.src);},{type:"checkbox"});
       if(gallery(m.src)?.quality)hint(ref,gallery(m.src).quality);
+      const labelView=details(ref,"Label "+m.view);
+      const text=field(labelView,"View label",m.view,()=>{},{maxLength:120,placeholder:"Left profile or north window"});
+      pick(labelView,"Suggested view","",["",...views[zone?"Interior":a.kind]],x=>{if(x)text.value=x;});
+      button(labelView,"Save label",()=>{
+        const next=text.value.trim();
+        if(!next)throw new Error("Name the view first.");
+        if(next===m.view)return;
+        version(a,"Label "+next,x=>x.media.find(t=>t.src===m.src&&t.room===room).view=next);
+        show(a.id,"",room);
+      });
     }
-    hint(ref,"With no explicit choice, the first approved original for this area is used. Retired views stay in earlier versions.");
+    if(zone){
+      for(const m of v.media.filter(m=>m.room===""&&m.approved&&m.role==="plan"&&!media.some(x=>x.src===m.src))){
+        const box=el("div",ref,undefined,"ca-entry"),guide=button(box,"",()=>openImage(m.src),"ca-open");
+        picture(guide,m.src,"Floor plan");
+        field(box,"Use property plan · "+m.view,chosen.has(m.src),yes=>{if(yes)chosen.add(m.src);else chosen.delete(m.src);},{type:"checkbox"});
+      }
+    }
+    hint(ref,"Automatic uses an approved photo from this area, preferring originals. Check a plan to include it as a visual guide. Retired views stay in earlier versions.");
     const img=activeAsset();
     if(img&&Math.max(img.width,img.height)<=4096&&!media.some(m=>m.src===img.src)){
       confirmRights(ref);

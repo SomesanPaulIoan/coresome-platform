@@ -138,16 +138,20 @@ def resolve(doc, request, prompt):
     items = doc.get("creative", {}).get("items", [])
     by_name = {i["name"].casefold(): i for i in items}
     by_id = {i["id"]: i for i in items}
-    selected = {}
+    explicit = {}
     for pick in sequence(request.get("bindings", []), LIMIT):
         exact(pick, "id version room refs")
         key = ident(pick["id"])
-        check(key in by_id and key not in selected, "Reopen the selected profile.")
-        selected[key] = pick
+        check(key in by_id and key not in explicit, "Reopen the selected profile.")
+        explicit[key] = pick
+    # Reordering tags must reorder the image slots even when the editor has
+    # preselected specific views for one of the subjects.
+    selected = {}
     for name in TAG.findall(prompt):
         item = by_name.get(name.casefold())
         check(item, "Unknown @name. Select an asset saved in this project.")
-        selected.setdefault(item["id"], None)
+        selected.setdefault(item["id"], explicit.get(item["id"]))
+    selected.update(explicit)
     if not selected:
         return {}
     check(
@@ -181,7 +185,12 @@ def resolve(doc, request, prompt):
         )
         choices = sequence(pick["refs"], LIMIT) if pick is not None else []
         if not choices:
-            choices = [m["src"] for m in allowed[:1]]
+            # A facade must never silently become the reference for an empty
+            # room. Floor plans are opt-in guides, not approved photographs.
+            local = [m for m in allowed if m["room"] == area and m["role"] != "plan"]
+            if room:
+                check(local, "Approve a study in this room or choose a guide first.")
+            choices = [m["src"] for m in local[:1]]
         check(choices, "Approve a reference for @" + item["name"] + " first.")
         for src in choices:
             check(

@@ -101,6 +101,46 @@ class Profiles(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Approve"):
             self.store.validate_request(dict(self.request, revision=rev))
 
+    def test_binding_follows_tag_order_and_repeated_subject(self):
+        item = self.items[0]
+        pick = {
+            "id": item["id"],
+            "version": item["versions"][0]["id"],
+            "room": "",
+            "refs": [self.sources[0]],
+        }
+        for prompt, order in (
+            ("@Ref2 @Ref0 @Ref2", [2, 0]),
+            ("@Ref0 and @Ref2", [0, 2]),
+        ):
+            result = self.store.validate_request(
+                dict(self.request, prompt=prompt, bindings=[pick])
+            )
+            self.assertEqual(result["references"], [self.sources[i] for i in order])
+            self.assertEqual(
+                [x["id"] for x in result["bindings"]],
+                [self.items[i]["id"] for i in order],
+            )
+
+    def test_plan_requires_explicit_selection(self):
+        prop = self.items[1]
+        version = prop["versions"][0]
+        version["media"][0]["role"] = "plan"
+        rev = self.store.save(self.doc)["version"]
+        request = dict(self.request, prompt="@Ref1", revision=rev)
+        with self.assertRaisesRegex(ValueError, "Approve"):
+            self.store.validate_request(request)
+        pick = {
+            "id": prop["id"],
+            "version": version["id"],
+            "room": "",
+            "refs": [self.sources[1]],
+        }
+        self.assertEqual(
+            self.store.validate_request(dict(request, bindings=[pick]))["references"],
+            [self.sources[1]],
+        )
+
     def test_room_scope_and_links(self):
         prop = self.items[1]
         version = prop["versions"][0]
@@ -132,6 +172,9 @@ class Profiles(unittest.TestCase):
         result = self.store.validate_request(req)
         self.assertEqual(result["references"], [self.sources[3]])
         self.assertIn("Adjacent to Kitchen", result["conditioning"])
+        pick.update(room=b["id"], refs=[])
+        with self.assertRaisesRegex(ValueError, "in this room"):
+            self.store.validate_request(req)
         pick.update(room=b["id"], refs=[self.sources[3]])
         with self.assertRaises(ValueError):
             self.store.validate_request(req)
