@@ -117,7 +117,10 @@ def original_inputs(args):
 
 def run(args, bridge, tmp, campaign=None, *, coexistence=None):
     rig, count, mode = args.rig, args.count, args.mode
-    assert count in TARGETS[rig]
+    # Three-card measurements are private performance probes only. Keep the
+    # existing qualification matrix and all customer package sizes unchanged.
+    assert count in TARGETS[rig] or (count==3 and rig in ("rig2","rig3","rig4") and campaign is not None
+                                    and campaign.prefix=="video30profile-")
     batches = jobs(count, mode) if campaign is None else campaign.batches
     files = campaign.files if campaign is not None else original_inputs(args)
     def api(path, body=None, label=None):
