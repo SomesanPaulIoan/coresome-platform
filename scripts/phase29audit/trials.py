@@ -50,7 +50,7 @@ class Trial(baseline.Trial):
         super().__init__(old)
         self.mode = a.mode
         self.tranche=getattr(a,"tranche",1)
-        if self.tranche==2 and self.mode not in ("longcat","cross","solo","memory","optics","pickup","finishing","aperture","horizon"):
+        if self.tranche==2 and self.mode not in ("longcat","cross","solo","memory","optics","framing","pickup","finishing","aperture","horizon"):
             raise ValueError("Second tranche only for declared comparisons")
         if getattr(a,"long_scene",False)!=(self.mode=="horizon"):
             raise ValueError("Require explicit long-scene selection")

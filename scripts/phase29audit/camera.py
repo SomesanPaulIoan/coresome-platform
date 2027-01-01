@@ -16,12 +16,16 @@ def pose(mode,t):
         return (0.,0.,0.),0.
     if mode=="approach":
         return (0.,0.,1.65*u),0.
+    if mode=="pass":
+        # Keep a point 3.8 units in front of the start framed during an oblique advance.
+        x,z=1.1*u,1.3*u
+        return (x,0.,z),-math.atan2(x,3.8-z)
     if mode=="dolly":
         return (1.35*u,0.,0.),0.
     if mode in ("pan","sweep"):
         return (0.,0.,0.),math.radians(42 if mode=="pan" else 71)*u
-    if mode=="orbit":
-        a=math.radians(27)*u
+    if mode in ("orbit","arc"):
+        a=math.radians(27 if mode=="orbit" else 16)*u
         r=2.2
         return (r*math.sin(a),0.,r*(1-math.cos(a))),-a
     raise ValueError("Unexpected trajectory")

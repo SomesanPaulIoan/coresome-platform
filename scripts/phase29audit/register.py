@@ -15,7 +15,7 @@ def describe(path):
     if mode in ("longcat","horizon"):
         model="LongCat-Video 13.6B BF16 + FP32"
         text="UMT5 BF16"
-    elif mode in ("optics","pickup"):
+    elif mode in ("optics","framing","pickup"):
         model="Wan2.2-Fun-5B-Control-Camera BF16"
         text="UMT5 FP16"
     elif shared:

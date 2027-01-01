@@ -91,3 +91,22 @@ With the original five-second Maré reference and both prompts, seed 29911 and a
 [Two workers sharing guidance](evidence/phase30/rig2-guidance.json) exchanged 20 pairs of predictions on matching timestep and noisy-latent inputs. Each sent 438,067,840 bytes including comparison hashes. Both decodes of this single sample were byte-identical. The slowest sampler took 151.18 s, including transfer and synchronization. Comparing to the independent worker cuts sampling time by 46%, using two boards. The paired output differed by only 0.919 mean absolute luma levels from the ordinary one, 42.93 dB PSNR. All three versions show essentially the same poses. This is a timing result. No material quality benefit was visible from splitting guidance.
 
 The BF16 cast of FP16 storage verified BF16 inputs and weights in the first attention block. Casting did not recover information absent in the original checkpoint. The 20-step worker, two-way guidance and BF16 cast all gave 3, 4 and 3 leading-side changes. With 32 steps the changes were 5, 5 and 3. Watch the feet around 2.5 seconds and the slight change in head angle. There is more variation, with no decisive improvement to foot contact. The two waves recorded zero cgroup OOM events. One decode waited 39.98 seconds for a slot. The results do not prove safety of simultaneous warm-worker continuations.
+
+## Explicit camera control on the original villa and perfume
+
+Four independent 4090s generated four five-second samples from [the BF16 camera checkpoint](../scripts/phase29audit/optics.json), FP16 UMT5 and the existing 2.2 VAE. All used 1280 × 736, 121 pictures at 24 fps, 50 guided UniPC steps, shift 5, CFG 6. The original source image, seed and both prompts match the corresponding 29.9 opening. The locked and moving versions within each subject differ only in the ray field. Their settings include the per-frame poses, intrinsics and hashes of the projected fields. The 50 camera injections per sample equal the observed attention calls. The rental cost $0.397574 equivalent for 1,022.33 Ready seconds. The highest board readings were 18,570 MiB and 66 °C.
+
+| Take | Tracked motion | Similarity support | Outside a plane by >2 px |
+|---|---:|---:|---:|
+| 29.9 terrace | 10.38 px | 34.4% | 39.2% |
+| Locked terrace | 0.68 px | 92.5% | 3.4% |
+| Forward approach | 13.59 px | 18.8% | 71.9% |
+| 29.9 glass | 3.67 px | 100% | 0% |
+| Locked glass | 3.40 px | 98.7% | 1.1% |
+| 27° orbit input | 3.15 px | 42.3% | 40.7% |
+
+Medians across half-second track sets at 960 × 540. A similarity transform allows translation, rotation and uniform scale. The final column measures residuals against a separate projective fit. Neither moving reflections nor a non-rigid generated building prove true camera travel. The angles describe the requested paths. There is no independent 3D scan here.
+
+**Watch Verre at 2–4 seconds.** In the original the bottle slides up, exposing the base but staying frontal. The orbit reveals its right face, shifts the highlight over the copper cap and changes the view through the glass. It achieves this with *less* median displacement. The base is cropped and the reflection eventually bleaches the amber. Near-white occupancy across the whole picture rises from 0.10% in the opening second to 18.51% during seconds four to five and 22.80% on the final picture. This includes the wall. The locked control loses focus. The original still wins for product legibility.
+
+**Watch Casa Lume from 1.5 seconds.** The original tilts, with median center movement of 10.32 pixels vertically per half second. The new push enlarges the projecting white ledge and the slats against the background with changing perspective. Median scale gain is 2.85% per half second versus 0.29%. It loses a clear view of the doorway and does not go inside. The major improvement is directability. These are useful movement studies, with no approved campaign.

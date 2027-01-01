@@ -229,18 +229,21 @@ class CameraTests(unittest.TestCase):
         from scripts.phase29audit.camera import pose,moments,embedding
         self.assertEqual(moments(0),[0]*4)
         self.assertEqual(moments(30),[117,118,119,120])
-        for name in ("static","dolly","orbit","approach","pan"):
+        for name in ("static","dolly","orbit","approach","pan","pass","arc"):
             self.assertEqual(pose(name,0),((0.,0.,0.),0.))
             delta=embedding(name,[0,40,80,120],121,32,64,"cpu").reshape(6,4,32,64)
             m,d=delta[:3],delta[3:]
             torch.testing.assert_close(d.norm(dim=0),torch.ones_like(d[0]))
             torch.testing.assert_close((m*d).sum(dim=0),torch.zeros_like(d[0]),atol=1.e-6,rtol=0.)
             self.assertEqual(bool(m.any()),name not in ("static","pan"))
-            self.assertEqual(torch.equal(d[:,0],d[:,-1]),name not in ("pan","orbit"))
+            self.assertEqual(torch.equal(d[:,0],d[:,-1]),name not in ("pan","orbit","pass","arc"))
         for t in (0,.25,.5,.75,1):
             (x,y,z),yaw=pose("orbit",t)
             self.assertAlmostEqual(x+2.2*math.sin(yaw),0)
             self.assertAlmostEqual(z+2.2*math.cos(yaw),2.2)
+            (x,y,z),yaw=pose("pass",t)
+            self.assertAlmostEqual(x+(3.8-z)*math.tan(yaw),0)
+        self.assertAlmostEqual(math.degrees(pose("arc",1)[1]),-16.)
 
     def test_project_before_diffusion(self):
         import torch

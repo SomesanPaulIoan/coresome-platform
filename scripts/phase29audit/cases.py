@@ -176,6 +176,8 @@ def prepare(t,a):
         return optics(t,a,original)
     if a.mode=="pickup":
         return pickup(t,a,original)
+    if a.mode=="framing":
+        return framing(t,a,original)
     if a.mode=="finishing":
         return finishing(t,a,original)
     if a.mode in ("cross","solo"):
@@ -248,6 +250,28 @@ def optics(t,a,original):
                          prompt=car["prompt"],negative_prompt=negative(car["worker"])))
     t.batches=[jobs]
     t.limit=2150
+
+
+def framing(t,a,original):
+    """Reduce the exposure drift of the orbit and examine the surfaces hidden by the terrace."""
+    assert a.rig=="rig2" and a.count==4
+    folder=a.output.parent/"rig2-optics"
+    prior=read(folder/"trial.json")
+    assert prior["mode"]=="optics" and prior["rig"]==a.rig and prior["exact_devices"]
+    assert prior["mining_restored"] and prior["storage_released"] and prior["closed_intervals"]==1 and not prior["guard"]
+    optics(t,a,original)
+    jobs=[]
+    for i,extra in ((1,"pass"),(3,"arc")):
+        old=t.batches[0][i]
+        take=prior["batches"][0]["shots"][i]
+        assert all(take[k]==v for k,v in old.items()) and take["guidance"]==6.
+        assert take["pose_control"]["calls"]==50 and take["execution"]["compute_device"]=="cuda"
+        assert prior["artifacts"][old["output"]]==hashlib.sha256((folder/old["output"]).read_bytes()).hexdigest()
+        assert prior["input_sha256"][old["source"]]==hashlib.sha256(t.files[old["source"]]).hexdigest()
+        same=dict(old,sampling=["uni_pc","simple",3.5])
+        jobs.extend([same,dict(same,camera=extra,output=same["output"].replace(same["camera"],extra))])
+    t.batches=[jobs]
+    t.limit=1680
 
 
 def pickup(t,a,original):
