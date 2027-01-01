@@ -12,6 +12,7 @@ from scripts.phase29audit.memory import anchor_worker
 from scripts.phase30.native import archived,controls
 from scripts.phase30 import rapid
 from scripts.phase30.trial import ROOT,PRO
+from scripts.phase30profile.instrument import augment
 
 
 OUT=ROOT/"Quick"
@@ -107,6 +108,7 @@ class Quick(Trial):
             raise ValueError("Wrong model pin or open original")
         jobs=plan(rig,controls(ROOT)["shots"][:3])
         lanes.schedule(self,jobs)
+        self.probe=augment(self.probe)
         self.files["quick.py"]=quick_worker(self.files["wan.py"],jobs[0][0]["negative_prompt"])
         if "for x in values.values()) < 80" not in self.probe:
             raise ValueError("Thermal guard absent")
