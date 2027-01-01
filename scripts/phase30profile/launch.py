@@ -24,7 +24,7 @@ OUT=ROOT/"Profile"
 PREFIX="video30profile-"
 SHAPES={"rig2":(1,2,3,4),"rig3":(1,2,3,4,5),"rig4":(1,2,3,4,5)}
 RATE={"rig2":Decimal(".35"),"rig3":Decimal(".27"),"rig4":Decimal(".27")}
-LIMITS={"kernels":390,"cat-pair":21700,"i2v-pair":22000,"t2v-pair":22000}
+LIMITS={"kernels":390,"cat-speed":8000,"cat-pair":21700,"i2v-pair":22000,"t2v-pair":22000}
 LONGER_5080=29400
 # Per-host fences avoid races while an independent reservation is running.
 ALLOWANCE={"rig2":Decimal("15"),"rig3":Decimal("15"),"rig4":Decimal("6")}
@@ -74,7 +74,7 @@ class Profile(Trial):
         self.add(HERE/"precision.py")
         if mode=="kernels":
             self.add(HERE/"kernels.py","setup_case.py")
-        elif mode in ("cat-pair","i2v-pair","t2v-pair"):
+        elif mode in ("cat-pair","cat-speed","i2v-pair","t2v-pair"):
             if (rig,count) not in (("rig2",2),("rig3",3),("rig4",3)):
                 raise ValueError("This BF16-first experiment requires the 48 GB group")
             receipt=json.loads(archived(ROOT,"trial.json"))
@@ -83,13 +83,16 @@ class Profile(Trial):
             for name in ("weights.py","upstream.py","cast0.png"):
                 self.files[name]=archived(ROOT,"inputs/"+name)
             self.add(HERE/"meters.py")
-            if mode=="cat-pair":
+            if mode in ("cat-pair","cat-speed"):
                 self.params=dict(controls(ROOT),boards=count,seeds=[31100,72103])
                 self.add(HERE/"cat.py","setup_case.py")
                 self.add(HERE.parent/"phase30"/"dense.py")
                 src=worker(archived(ROOT,"inputs/setup_case.py")).decode()
                 self.files["core.py"]=replace(src,"x,y,clock=[v.cpu().to(device) for v in (x,y,clock)]",
                                               "x,y,clock=bridge((x,y,clock),device)").encode()
+                if mode=="cat-speed":
+                    from scripts.phase30profile.challenger import adapt
+                    adapt(self)
             else:
                 from scripts.phase30profile.wan_inputs import model
                 task=mode.split("-")[0]

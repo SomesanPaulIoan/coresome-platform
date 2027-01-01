@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ro">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' file:; connect-src 'none'; img-src data:">
+<title>Coresome Video Studio · Vizionare privată</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101315;color:#f5f2eb;font:16px/1.45 system-ui,sans-serif}
+main{width:min(96%,1640px);margin:0 auto 60px}header,.row,.keys{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:24px 0;border-bottom:1px solid #373b3e;font-weight:650}small,footer,article p{color:#bac1c1}h1{font-size:clamp(23px,3vw,36px);font-weight:550;letter-spacing:-.03em;margin:19px 0}
+button,select,textarea{background:#1b2024;color:inherit;font:inherit;border:1px solid #474e52;border-radius:8px;padding:8px 14px;cursor:pointer}
+button:hover,select:hover{border-color:#b4dbcf}button[aria-pressed=true],#save{background:#b4ebd8;border-color:#b4ebd8;color:#112620}
+:focus-visible{outline:3px solid #ffcc77;outline-offset:3px}.keys{justify-content:start;gap:6px}
+figure{margin:18px 0 8px}video{display:block;width:100%;max-height:62vh;background:black;border-radius:8px}figcaption{text-align:center;color:#bbb;font-size:14px;margin:6px 0}
+article{margin-top:22px;border-top:1px solid #373b3e;padding-top:16px}article p{margin:0 0 14px}textarea{width:100%;height:78px;cursor:text;margin:6px 0 11px}footer{margin-top:26px;font-size:14px}a{color:#b4ebd8}
+</style>
+<main>
+<header><span>Coresome Video Studio</span><small>Pro · Evaluare în orb</small></header>
+<div class="row"><h1>Mișcare și continuitate</h1><label>Proba <select id="group"></select></label></div>
+<div class="row"><div id="tabs" class="keys" role="group" aria-label="Versiune"></div>
+<div class="keys"><label><input id="loop" type="checkbox" checked> Repetă proba</label>
+<label><input id="native" type="checkbox" disabled> 15 FPS nativ</label></div></div>
+<figure><video id="film" controls muted loop playsinline preload="auto" aria-label="Comparație video"></video>
+<figcaption id="caption"></figcaption></figure>
+<div class="row"><div class="keys"><button id="back">−1 cadru</button><button id="next">+1 cadru</button><small id="pos"></small></div>
+<a id="download" download>Descarcă materialul afișat</a></div>
+<article>
+<p>Privește mersul, contactul cu nisipul, fețele, mâinile și valurile. Compară aceeași mișcare în A, B și C. Ordinea este aleatorie la fiecare probă. O diferență vizibilă poate fi doar o altă interpretare a scenei.</p>
+<div class="row"><strong>Ce versiune ai publica?</strong><div id="choices" class="keys" role="group" aria-label="Alegere"></div></div>
+<label>Observații<textarea id="notes" maxlength="4000" placeholder="Indică versiunea și momentul în care ai observat o problemă."></textarea></label>
+<div class="row"><small id="status" role="status"></small><button id="save">Salvează evaluarea</button></div>
+</article>
+<footer>Fiecare probă are o secundă. Redarea la 30 FPS include cadre interpolate. Comparația simultană folosește trei imagini reduse la 960 × 540. Deschide A, B sau C pentru imaginea integrală la 1920 × 1080. Fișierele native includ și contextul final de interpolare. Evaluarea rămâne locală până la descărcare.</footer>
+</main>
+<script>
+"use strict";
+const ids=__GROUPS__,el=k=>document.getElementById(k),film=el("film"),group=el("group");
+const results=Object.fromEntries(ids.map(i=>[i,{choice:null,notes:""}]));
+let selected="ABC",epoch=0;
+for(const i of ids)group.add(new Option(i,i));
+function buttons(id,items,fn){
+ for(const [key,name] of Object.entries(items)){
+  const b=document.createElement("button");b.textContent=name;b.dataset.code=key;
+  b.onclick=()=>fn(key);el(id).appendChild(b);
+ }
+}
+function mark(id,key){for(const b of el(id).children)b.setAttribute("aria-pressed",String(key===b.dataset.code))}
+function fps(){return selected!=="ABC"&&el("native").checked?15:30}
+function view(code,start=film.currentTime){
+ const alive=!film.paused,seq=++epoch;
+ selected=code;mark("tabs",code);el("native").disabled=code==="ABC";
+ const file=group.value+"/"+code+(code==="ABC"?"":fps()===15?"-native":"-play")+".mp4";
+ film.onloadedmetadata=()=>{
+  if(seq!==epoch)return;
+  film.currentTime=Math.max(0,Math.min(start,1-1/fps()));
+  if(alive)film.play().catch(()=>{});
+ };
+ film.src=file;el("download").href=file;
+ el("caption").textContent=code==="ABC"?"A   ·   B   ·   C      /      simultan, de la stânga la dreapta":code+"    /    1920 × 1080    /    "+fps()+" FPS";
+}
+function score(){
+ const item=results[group.value];mark("choices",item.choice);el("notes").value=item.notes;
+ el("status").textContent=Object.values(results).filter(x=>x.choice).length+" din "+ids.length+" probe evaluate. Salvează înainte de închidere.";
+}
+buttons("tabs",{ABC:"Comparație",A:"A",B:"B",C:"C"},code=>view(code));
+buttons("choices",{A:"A",B:"B",C:"C",tie:"Echivalente",none:"Niciuna"},key=>{results[group.value].choice=key;score()});
+group.onchange=()=>{el("native").checked=false;view("ABC",0);score()};
+el("native").onchange=()=>view(selected);el("loop").onchange=()=>film.loop=el("loop").checked;
+el("notes").oninput=()=>results[group.value].notes=el("notes").value;
+function advance(d){film.pause();film.currentTime=Math.min(1-1/fps(),Math.max(0,(Math.floor(film.currentTime*fps()+.001)+d)/fps()))}
+el("back").onclick=()=>advance(-1);el("next").onclick=()=>advance(1);
+film.ontimeupdate=()=>el("pos").textContent=film.currentTime.toFixed(3)+" s";
+film.onerror=()=>el("caption").textContent="Nu s-a putut deschide proba. Extrage arhiva completă.";
+el("save").onclick=()=>{
+ const link=document.createElement("a");
+ link.href=URL.createObjectURL(new Blob([JSON.stringify({room:"__ROOM__",results},null,2)],{type:"application/json"}));
+ link.download="Evaluare.json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+group.onchange();
+</script></html>

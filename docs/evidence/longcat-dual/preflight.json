@@ -1,0 +1,544 @@
+{
+  "rig": "rig1",
+  "count": 2,
+  "mode": "attention",
+  "models": [
+    "NVIDIA GeForce RTX 4080 SUPER"
+  ],
+  "ram_mib": 32768,
+  "cpu": 14,
+  "probe_sha256": "2aa992c0101fc1923bcabe3c82edf8e6c1c19b2893540fbc5827f2ba5e9ca0f7",
+  "input_sha256": {
+    "traffic.py": "774459544c56123b82f58b52e1ba5b27e11ba08b79e21a9ef4e8d8880b5b264d",
+    "precision.py": "3df0824d29960a1dc78aebab65b8e1f924120be130577e75839ef6b4ac15cb6d",
+    "setup_case.py": "968b7edb86ffdc51f81410ae6562cc5a7e9481eef8275f8342b4188ad8ae9524",
+    "timeline.py": "1bfb30909a86c33331c57fde26cd9f8b848d699c78943fe470d6c437823454d5"
+  },
+  "phase": "done",
+  "seed": 31100,
+  "shape": [
+    40800,
+    32,
+    128
+  ],
+  "clean": 8160,
+  "peer": [
+    false,
+    false
+  ],
+  "torch": "2.10.0+cu128",
+  "cuda": "12.8",
+  "guard": false,
+  "setup": {
+    "tests": 7,
+    "wall_s": 11.5122,
+    "samples": 10,
+    "peak_cgroup_bytes": 3447164928,
+    "boards": [
+      {
+        "peak_mib": 4417.0,
+        "mean_driver_util": 65.4,
+        "peak_c": 62.0,
+        "peak_w": 267.89,
+        "pcie_gen_width": [
+          3.0,
+          8.0
+        ],
+        "profile": {
+          "observed_joules": 1550.29,
+          "observed_seconds": 10.065,
+          "max_gap_seconds": 1.12,
+          "uncovered_seconds": 1.448,
+          "sm_mhz": {
+            "low": 2775.0,
+            "median": 2790.0,
+            "high": 2805.0
+          },
+          "memory_mhz": {
+            "low": 11251.0,
+            "median": 11251.0,
+            "high": 11251.0
+          },
+          "watts": {
+            "low": 66.4,
+            "median": 141.445,
+            "high": 267.89
+          },
+          "util_percent": {
+            "low": 0.0,
+            "median": 90.0,
+            "high": 100.0
+          },
+          "used_mib": {
+            "low": 2487.0,
+            "median": 3790.0,
+            "high": 4417.0
+          },
+          "samples": 10
+        },
+        "pcie_tx_rx": {
+          "observations": 10,
+          "median_kB_s": [
+            585.0,
+            414.5
+          ],
+          "peak_kB_s": [
+            2753808,
+            1855
+          ]
+        }
+      },
+      {
+        "peak_mib": 4417.0,
+        "mean_driver_util": 78.1,
+        "peak_c": 63.0,
+        "peak_w": 271.53,
+        "pcie_gen_width": [
+          3.0,
+          8.0
+        ],
+        "profile": {
+          "observed_joules": 1550.63,
+          "observed_seconds": 10.065,
+          "max_gap_seconds": 1.12,
+          "uncovered_seconds": 1.448,
+          "sm_mhz": {
+            "low": 2760.0,
+            "median": 2775.0,
+            "high": 2790.0
+          },
+          "memory_mhz": {
+            "low": 11251.0,
+            "median": 11251.0,
+            "high": 11251.0
+          },
+          "watts": {
+            "low": 89.72,
+            "median": 141.15499999999997,
+            "high": 271.53
+          },
+          "util_percent": {
+            "low": 0.0,
+            "median": 99.5,
+            "high": 100.0
+          },
+          "used_mib": {
+            "low": 2487.0,
+            "median": 3790.0,
+            "high": 4417.0
+          },
+          "samples": 10
+        },
+        "pcie_tx_rx": {
+          "observations": 10,
+          "median_kB_s": [
+            537.0,
+            512.5
+          ],
+          "peak_kB_s": [
+            6876953,
+            5436621
+          ]
+        }
+      }
+    ]
+  },
+  "tests": {
+    "serial_cfg": {
+      "warm_ms": [
+        439.53903997316957,
+        439.32018196210265,
+        439.36310801655054
+      ],
+      "median_ms": 439.36310801655054,
+      "timeline": {
+        "available": true,
+        "span_ms": 439.0946470031738,
+        "both_kernel_ms": 0.0,
+        "both_percent": 0.0,
+        "host_sync_ms": 438.57924499511716,
+        "host_launch_ms": 0.088968994140625,
+        "boards": [
+          {
+            "kernel_ms": 219.09852099609375,
+            "copy_ms": 0.0,
+            "copy_under_kernel_ms": 0.0,
+            "unattributed_gap_ms": 219.99612600708008,
+            "physical_copy_bytes": {},
+            "kernel_categories_us": {
+              "flash": 218029.112,
+              "copy": 1069.409
+            },
+            "kernel_count": 3
+          },
+          {
+            "kernel_ms": 219.81959300231932,
+            "copy_ms": 0.0,
+            "copy_under_kernel_ms": 0.0,
+            "unattributed_gap_ms": 219.27505400085448,
+            "physical_copy_bytes": {},
+            "kernel_categories_us": {
+              "flash": 218763.81,
+              "copy": 1055.783
+            },
+            "kernel_count": 3
+          }
+        ]
+      },
+      "errors": [
+        {
+          "max_error": 0.0,
+          "relative_l2": 0.0,
+          "equal": true
+        },
+        {
+          "max_error": 0.0,
+          "relative_l2": 0.0,
+          "equal": true
+        }
+      ]
+    },
+    "parallel_cfg": {
+      "warm_ms": [
+        221.21767699718475,
+        221.16808500140905,
+        221.19066887535155
+      ],
+      "median_ms": 221.19066887535155,
+      "timeline": {
+        "available": true,
+        "span_ms": 221.23562100219726,
+        "both_kernel_ms": 219.78406701660157,
+        "both_percent": 99.34388776137398,
+        "host_sync_ms": 220.8449400024414,
+        "host_launch_ms": 0.06212899780273438,
+        "boards": [
+          {
+            "kernel_ms": 220.03934201049805,
+            "copy_ms": 0.0,
+            "copy_under_kernel_ms": 0.0,
+            "unattributed_gap_ms": 1.1962789916992187,
+            "physical_copy_bytes": {},
+            "kernel_categories_us": {
+              "flash": 218976.301,
+              "copy": 1063.041
+            },
+            "kernel_count": 3
+          },
+          {
+            "kernel_ms": 220.97980200195312,
+            "copy_ms": 0.0,
+            "copy_under_kernel_ms": 0.0,
+            "unattributed_gap_ms": 0.2558190002441406,
+            "physical_copy_bytes": {},
+            "kernel_categories_us": {
+              "flash": 219909.81100000002,
+              "copy": 1069.991
+            },
+            "kernel_count": 3
+          }
+        ]
+      },
+      "errors": [
+        {
+          "max_error": 0.0,
+          "relative_l2": 0.0,
+          "equal": true
+        },
+        {
+          "max_error": 0.0,
+          "relative_l2": 0.0,
+          "equal": true
+        }
+      ]
+    },
+    "ulysses": {
+      "warm_ms": [
+        219.66860187239945,
+        219.969596946612,
+        219.90241203457117
+      ],
+      "median_ms": 219.90241203457117,
+      "timeline": {
+        "available": true,
+        "span_ms": 219.8976549987793,
+        "both_kernel_ms": 112.68012100219727,
+        "both_percent": 51.2420748656109,
+        "host_sync_ms": 218.73461099243164,
+        "host_launch_ms": 0.13347000122070313,
+        "boards": [
+          {
+            "kernel_ms": 112.82780799865722,
+            "copy_ms": 106.55998999023437,
+            "copy_under_kernel_ms": 0.0,
+            "unattributed_gap_ms": 0.5098570098876953,
+            "physical_copy_bytes": {
+              "Memcpy DtoH (Device -> Pinned)": 334233600,
+              "Memcpy HtoD (Pinned -> Device)": 334233600
+            },
+            "kernel_categories_us": {
+              "elementwise": 759.649,
+              "copy": 3065.093,
+              "flash": 109003.06599999999
+            },
+            "kernel_count": 6
+          },
+          {
+            "kernel_ms": 113.5247560119629,
+            "copy_ms": 105.62992098999024,
+            "copy_under_kernel_ms": 0.0,
+            "unattributed_gap_ms": 0.7429779968261718,
+            "physical_copy_bytes": {
+              "Memcpy DtoH (Device -> Pinned)": 334233600,
+              "Memcpy HtoD (Pinned -> Device)": 334233600
+            },
+            "kernel_categories_us": {
+              "elementwise": 761.125,
+              "copy": 3079.475,
+              "flash": 109684.156
+            },
+            "kernel_count": 6
+          }
+        ]
+      },
+      "errors": [
+        {
+          "max_error": 0.0,
+          "relative_l2": 0.0,
+          "equal": true
+        },
+        {
+          "max_error": 0.0,
+          "relative_l2": 0.0,
+          "equal": true
+        }
+      ],
+      "logical_bytes": 668467200
+    },
+    "key_value_exchange": {
+      "warm_ms": [
+        239.1474440228194,
+        239.40895614214242,
+        239.26475085318089
+      ],
+      "median_ms": 239.26475085318089,
+      "timeline": {
+        "available": true,
+        "span_ms": 239.55571200561525,
+        "both_kernel_ms": 91.69716600036621,
+        "both_percent": 38.27801275647178,
+        "host_sync_ms": 238.6346670074463,
+        "host_launch_ms": 0.06963298034667968,
+        "boards": [
+          {
+            "kernel_ms": 91.69767799377442,
+            "copy_ms": 106.56665699768067,
+            "copy_under_kernel_ms": 0.0,
+            "unattributed_gap_ms": 41.291377014160155,
+            "physical_copy_bytes": {
+              "Memcpy DtoH (Device -> Pinned)": 334233600,
+              "Memcpy HtoD (Pinned -> Device)": 334233600
+            },
+            "kernel_categories_us": {
+              "copy": 2635.139,
+              "flash": 89062.539
+            },
+            "kernel_count": 4
+          },
+          {
+            "kernel_ms": 132.64421101379395,
+            "copy_ms": 106.61254400634766,
+            "copy_under_kernel_ms": 0.0,
+            "unattributed_gap_ms": 0.2989569854736328,
+            "physical_copy_bytes": {
+              "Memcpy DtoH (Device -> Pinned)": 334233600,
+              "Memcpy HtoD (Pinned -> Device)": 334233600
+            },
+            "kernel_categories_us": {
+              "copy": 2134.766,
+              "flash": 130509.445
+            },
+            "kernel_count": 2
+          }
+        ]
+      },
+      "errors": [
+        {
+          "max_error": 0.0,
+          "relative_l2": 0.0,
+          "equal": true
+        },
+        {
+          "max_error": 0.0,
+          "relative_l2": 0.0,
+          "equal": true
+        }
+      ],
+      "logical_bytes": 668467200
+    },
+    "cuda_graph": {
+      "warm_ms": [
+        221.35411319322884,
+        221.3107799179852,
+        221.34325397200882
+      ],
+      "median_ms": 221.34325397200882,
+      "timeline": {
+        "available": true,
+        "span_ms": 221.52404998779298,
+        "both_kernel_ms": 219.7174530029297,
+        "both_percent": 99.1844691423063,
+        "host_sync_ms": 221.25772401428222,
+        "host_launch_ms": 0.43511199951171875,
+        "boards": [
+          {
+            "kernel_ms": 219.97215798950197,
+            "copy_ms": 0.0,
+            "copy_under_kernel_ms": 0.0,
+            "unattributed_gap_ms": 1.5518919982910155,
+            "physical_copy_bytes": {},
+            "kernel_categories_us": {
+              "flash": 218918.461,
+              "copy": 1053.825
+            },
+            "kernel_count": 3
+          },
+          {
+            "kernel_ms": 221.2693450012207,
+            "copy_ms": 0.0,
+            "copy_under_kernel_ms": 0.0,
+            "unattributed_gap_ms": 0.25470498657226565,
+            "physical_copy_bytes": {},
+            "kernel_categories_us": {
+              "flash": 220219.706,
+              "copy": 1049.767
+            },
+            "kernel_count": 3
+          }
+        ]
+      },
+      "errors": [
+        {
+          "max_error": 0.0,
+          "relative_l2": 0.0,
+          "equal": true
+        },
+        {
+          "max_error": 0.0,
+          "relative_l2": 0.0,
+          "equal": true
+        }
+      ]
+    },
+    "bf16": {
+      "warm_ms": [
+        1.09224789775908,
+        1.0177630465477705,
+        1.0135909542441368,
+        1.0131287854164839,
+        1.012240070849657,
+        1.0122351814061403,
+        1.0136452037841082
+      ],
+      "median_ms": 1.0135909542441368,
+      "timeline": {
+        "available": true,
+        "span_ms": 1.233759002685547,
+        "both_kernel_ms": 0.6961600036621094,
+        "both_percent": 56.42593100814378,
+        "host_sync_ms": 0.9454010009765625,
+        "host_launch_ms": 0.4146529998779297,
+        "boards": [
+          {
+            "kernel_ms": 0.9617250061035156,
+            "copy_ms": 0.0,
+            "copy_under_kernel_ms": 0.0,
+            "unattributed_gap_ms": 0.27203399658203126,
+            "physical_copy_bytes": {},
+            "kernel_categories_us": {
+              "gemm": 961.725
+            },
+            "kernel_count": 1
+          },
+          {
+            "kernel_ms": 0.9681940002441406,
+            "copy_ms": 0.0,
+            "copy_under_kernel_ms": 0.0,
+            "unattributed_gap_ms": 0.26556500244140624,
+            "physical_copy_bytes": {},
+            "kernel_categories_us": {
+              "gemm": 968.194
+            },
+            "kernel_count": 1
+          }
+        ]
+      }
+    },
+    "scaled_mm_including_pack": {
+      "warm_ms": [
+        1.3878140598535538,
+        1.3647058513015509,
+        1.3407848309725523,
+        1.3400728348642588,
+        1.349274069070816,
+        1.3398660812526941,
+        1.3424009084701538
+      ],
+      "median_ms": 1.3424009084701538,
+      "timeline": {
+        "available": true,
+        "span_ms": 2.06884001159668,
+        "both_kernel_ms": 0.37398399353027345,
+        "both_percent": 18.07698959000903,
+        "host_sync_ms": 0.7620599975585938,
+        "host_launch_ms": 0.5419120178222656,
+        "boards": [
+          {
+            "kernel_ms": 1.0636419982910157,
+            "copy_ms": 0.0,
+            "copy_under_kernel_ms": 0.0,
+            "unattributed_gap_ms": 1.0051980133056642,
+            "physical_copy_bytes": {},
+            "kernel_categories_us": {
+              "elementwise": 543.325,
+              "reduce": 13.888,
+              "e4m3": 506.429
+            },
+            "kernel_count": 14
+          },
+          {
+            "kernel_ms": 1.0711370086669922,
+            "copy_ms": 0.0,
+            "copy_under_kernel_ms": 0.0,
+            "unattributed_gap_ms": 0.9977030029296875,
+            "physical_copy_bytes": {},
+            "kernel_categories_us": {
+              "elementwise": 548.0319999999999,
+              "reduce": 14.016,
+              "e4m3": 509.089
+            },
+            "kernel_count": 14
+          }
+        ]
+      },
+      "errors": [
+        {
+          "max_error": 0.208984375,
+          "relative_l2": 0.03748143091797829,
+          "equal": false
+        },
+        {
+          "max_error": 0.208984375,
+          "relative_l2": 0.037511248141527176,
+          "equal": false
+        }
+      ]
+    }
+  },
+  "ready_seconds": 34.58464169502258,
+  "closed_intervals": 1,
+  "storage_released": true,
+  "mining_restored": true,
+  "unaffected_miners": 2,
+  "adaptive_changes": 0
+}
