@@ -30,6 +30,18 @@ def clean_aperture(src,*,fps=24):
             yield av.VideoFrame.from_ndarray(cropped,format="yuv420p")
 
 
+def enlarge_scene(src):
+    """This viewing intermediate is spatial scaling only. Never count it as a new render."""
+    with av.open(str(src)) as file:
+        v,=file.streams.video
+        v.codec_context.thread_count=2
+        assert v.average_rate==15 and v.duration*v.time_base==30 and v.frames==450
+        for i,pic in enumerate(file.decode(video=0)):
+            assert (pic.width,pic.height,pic.pts*pic.time_base*15)==(1280,720,i)
+            yield pic.reformat(width=1920,height=1080,format="yuv420p",interpolation="BICUBIC")
+        assert i==449
+
+
 def encode(out,frames,size,n,crf,*,fps=24):
     start=time.monotonic()
     with av.open(str(out),"w",options={"movflags":"+faststart"}) as file:
@@ -58,7 +70,14 @@ def finish(path):
     cv2.setNumThreads(1)
     report=read(path.parent/"trial.json")
     assert report["exact_devices"] and not report["guard"] and report["storage_released"] and report["mining_restored"]
-    if report["mode"]=="aperture":
+    long_scene=report["mode"]=="horizon"
+    if long_scene:
+        from scripts.phase29audit.horizon import verify as audit_scene
+        check=audit_scene(path.parent)
+        assert check["sha256"]==read(path.with_suffix(".json"))["sha256"] and path.name=="scene.mp4"
+        n,fps=450,15
+        entry=dict(report["delivery"],sha256=check["sha256"])
+    elif report["mode"]=="aperture":
         assert report["phase"]=="returned" and report["closed_intervals"]==1
         entry=dict(report["request"],sha256=report["artifacts"][path.name])
         assert entry["output"]==path.name
@@ -67,7 +86,8 @@ def finish(path):
         entry,=[s for b in report["batches"] for s in b["shots"] if s["output"]==path.name]
         n,fps=121,24
     assert entry["sha256"]==digest(path)==report["artifacts"][path.name]
-    assert entry["target"]==[1920,1088,n] and entry["fps"]==fps and digest(FIT)==MODEL
+    assert entry["target"]==([1280,720,n] if long_scene else [1920,1088,n])
+    assert entry["fps"]==fps and digest(FIT)==MODEL
     folder=path.parent.parent/"Masters"
     folder.mkdir(exist_ok=True)
     label=path.parent.name+"-"+path.stem
@@ -76,12 +96,17 @@ def finish(path):
         high=Path(temp)/(label+"-4k.mp4")
         if any((folder/f.name).exists() or (folder/f.with_suffix(".json").name).exists() for f in (hd,high)):
             raise FileExistsError(label)
-        before=encode(hd,clean_aperture(path,fps=fps),(1920,1080),n,11,fps=fps)
+        source=enlarge_scene(path) if long_scene else clean_aperture(path,fps=fps)
+        before=encode(hd,source,(1920,1080),n,11,fps=fps)
         origin="Generative second pass" if entry.get("enhancement") else "Direct diffusion"
         before.update(source=entry["sha256"],note=origin+" at 1920 × 1088. Four lines cropped from each edge vertically. H.264, no retiming.")
+        if long_scene:
+            before.update(native=False,note="Bicubic HD upscale from the native 1280 × 720 scene. All 450 frames at 15 fps. No retiming.")
         after=encode(high,pictures(hd,set(),read_model(FIT),fps=fps),(3840,2160),n,15,fps=fps)
         after.update(source=before["sha256"],native=False,filter_sha256=MODEL,checks=verify(high,hd,n,fps=fps),
                      note="Enhanced 4K. Motion-aligned twofold reconstruction from the HD conform. No interpolation. "+before["note"])
+        if long_scene:
+            after["native_alignment"]=verify(high,path,n,fps=fps)
         for f,r in ((hd,before),(high,after)):
             target=folder/f.name
             os.link(f,target)

@@ -17,14 +17,20 @@ LABELS={"rig2":"4 × 4090","rig4":"5 × 5080"}
 SUBJECTS={"cast":"Beach walk","speed":"Coastal drive","refraction":"Blue glass","entrance":"Courtyard",
           "stride":"Maré","terrace":"Casa Lume","glass":"Verre","citrus":"Orange blossom","linen":"Linen"}
 FIRST={
-    "path-glass-2":"Watch the right edge of the glass, the cap and the color of the liquid.",
+    "arc-master-2":"Compare the view through the glass and the silhouette throughout the move.",
+    "oblique-master-2":"Follow the façade corner, the projecting roof and the reflection in the lower windows.",
     "path-terrace-2":"Follow the white ledge against the timber screens. What becomes visible through the doorway?",
     "expert-2":"Watch each expression, then look at foot contact and the timing of the arm swings.",
     "direct-hd-4":"Which performance would you want to keep after the first two seconds?",
     "dolly-2":"Watch the wheels relative to the road and the shape of the front fender.",
     "exit-sweep-2":"Watch for turns, clothing changes or a disappearance before someone reaches the edge.",
     "reencode-2":"Look at the hairline, hands and palm trunks once movement begins.",
-    "arc-master-2":"Compare the view through the glass and the silhouette throughout the move.",
+    "path-glass-2":"Watch the right edge of the glass, the cap and the color of the liquid.",
+}
+REFERENCES={
+    "entrance.png":"coresome-phase28-2/Villa","Perfume-native.png":"coresome-phase28-1/Masters",
+    "trio-0.png":"phase298/rig1-stills","car0.png":"phase2912/rig2-stills",
+    "cast0.png":"phase2912/rig2-stills","house1.png":"phase2912/rig2-stills","glass0.png":"phase2912/rig2-stills",
 }
 
 
@@ -135,6 +141,20 @@ class Room:
             self.blind("Blind · continuity","Full-rig walk · 30 s",long_runs,
                        "Matched full-rig runs. Inspect each pass at the left edge and the direction of the turn.")
         if not self.small:
+            for entry in long_runs:
+                scene=Path(entry["file"])
+                p=self.root/"Masters"/(scene.parent.name+"-scene-4k.mp4")
+                if not p.exists():
+                    continue
+                hd=read(p.with_name(p.name.replace("-4k.mp4","-hd.json")))
+                record=p.with_suffix(".json")
+                uhd=read(record)
+                assert hd["source"]==digest(self.folder/scene) and uhd["source"]==hd["sha256"]
+                assert hd["native"] is False and uhd["native"] is False
+                self.blind("Blind · finishing","Shore · 30 s",[entry,dict(name="Enhanced 4K",
+                        file=self.add(p,uhd["sha256"]),record=self.add(record),note=uhd["note"])],
+                        "Full 720p source compared with its 4K derivative. Both at the original 15 fps.")
+        if not self.small:
             for path in sorted((self.root/"Scenes").glob("*.mp4")):
                 r=read(path.with_suffix(".json"))
                 for source in r["inputs"]:
@@ -209,7 +229,7 @@ class Room:
                     raise ValueError("Mismatched master")
                 source=r["sha256"]
                 files.append(dict(name=name,file=self.add(f,source),record=self.add(record),note=r["note"]))
-            title="Verre" if "glass" in p.stem else "Casa Lume" if "terrace" in p.stem else "Maré"
+            title="Shore" if "horizon" in p.stem else "Verre" if "glass" in p.stem else "Casa Lume" if "terrace" in p.stem else "Maré"
             self.blind("Blind · finishing",title+" · detail",files,
                        "Check each original at actual size. The larger file uses temporal enhancement.")
 
@@ -245,6 +265,9 @@ class Room:
                 continue
             if not d["mining_restored"] or not d["storage_released"]:
                 raise ValueError("Incomplete closeout")
+            for name,sha in d["input_sha256"].items():
+                if name in REFERENCES:
+                    self.add(self.base/REFERENCES[name]/name,sha,key=Path("References")/name)
             self.add(path)
             if path.with_name("telemetry.jsonl").exists():
                 self.add(path.with_name("telemetry.jsonl"))
@@ -276,12 +299,14 @@ class Room:
 
     def generate(self):
         for title,filename in [
+            ("Founder review","docs/PHASE_30_SCREENING.md"),
             ("Investigation","docs/PHASE_30_REGRESSION.md"),("Production register","docs/evidence/phase30/productions.csv"),
             ("Findings","docs/PHASE_30_RESULTS.md"),("Test protocol","docs/PHASE_29_QUALITY_PROTOCOL.md"),
             ("Model rights","docs/PHASE_30_MODELS.md"),("Trials and costs","docs/evidence/phase30/accounting.json"),
             ("Performance","docs/evidence/phase30/measurements.json"),
             ("Take register","docs/evidence/phase30/takes.csv"),
-            ("Original settings","docs/evidence/phase30/lineage.json"),("Weight manifest","docs/evidence/phase30/weights.json")]:
+            ("Original settings","docs/evidence/phase30/lineage.json"),("Weight manifest","docs/evidence/phase30/weights.json"),
+            ("Glass color","docs/evidence/phase30/glass.json")]:
             p=REPO/filename
             if p.exists():
                 self.links.append([title,self.add(p)])
