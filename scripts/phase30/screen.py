@@ -11,7 +11,9 @@ from scripts.phase30.native import HERE,controls
 from scripts.phase30.sync import playback,SELECTED
 
 
-def room(root,dest,stage):
+def room(root,dest,stage,*,completed_walk=False):
+    if completed_walk and stage!="walk":
+        raise ValueError("The single-take review is only for the completed 4090 walk")
     seconds={"opening":5,"walk":15,"scene":30}[stage]
     pairs=[]
     rows=[]
@@ -38,8 +40,9 @@ def room(root,dest,stage):
         video=d.get("video",d)
         spec={"native-1080.mp4":({"opening":76,"walk":228,"scene":450}[path.parent.name.rsplit("-",1)[1]],15,[1920,1080]),
               "native-15.mp4":(225,15,[1920,1080]),
+              "view-15.mp4":(225,15,[1920,1080]),
               "playback-symmetric-30.mp4":(seconds*30,30,[1920,1080]),
-              "benchmark.mp4":(150,30,[1920,656]),"both.mp4":(seconds*30,30,[1920,656])}
+              "rate.mp4":(450,30,[1920,656]),"benchmark.mp4":(150,30,[1920,656]),"both.mp4":(seconds*30,30,[1920,656])}
         if (video["frames"],video["fps"],video["grid"])!=spec[path.name] or video["repeats"]:
             raise ValueError("Invalid clock or duplicate pictures")
         return dict(name=title,file=copy(path,str(path.relative_to(root)),video["sha256"]),
@@ -70,7 +73,8 @@ def room(root,dest,stage):
     hashes[key]=digest(dest/key)
     links.append(["Prompts, sampling and motion history",key])
     sources=[]
-    for rig,label in (("rig2","4 × 4090"),("rig4","5 × 5080")):
+    rigs=(("rig2","4 × 4090"),("rig4","5 × 5080"))
+    for rig,label in (rigs[:1] if completed_walk else rigs):
         folder=root/(rig+"-"+stage)
         delivery,n=playback(folder)
         if n!=seconds*30:
@@ -81,7 +85,12 @@ def room(root,dest,stage):
             full=read(folder/"native-1080.json")
             if (trim["source_sha256"]!=full["sha256"] or trim["yuv420p_sha256"]!=full["yuv420p_sha256"][:225]):
                 raise ValueError("Invalid 15-second presentation")
-            native=add(folder/"native-15.mp4",label+" · 15 fps native")
+            viewing=read(folder/"view-15.json")
+            if viewing["source_sha256"]!=full["sha256"] or viewing["peak_y"]>=1 or viewing["crf"]!=7:
+                raise ValueError("Wrong viewing copy")
+            native=add(folder/"view-15.mp4",label+" · 15 fps native · viewing copy")
+            archive=add(folder/"native-15.mp4",label+" · lossless native frames")
+            links.append([archive["name"],archive["file"]])
             document(label+" · original aperture",folder/"native-1080.json",folder.name+"/native-1080.json")
         else:
             native=add(folder/"native-1080.mp4",label+" · 15 fps native")
@@ -109,13 +118,19 @@ def room(root,dest,stage):
             if mode==stage:
                 break
         document(label+" · midpoint test",root/"Timing"/rig/"holdout.json",rig+"-holdout.json")
-    both=root/("rig4-"+stage)/"both.mp4"
-    if read(both.with_suffix(".json"))["inputs"]!=[hashes[x["file"]] for x in sources]:
-        raise ValueError("Mismatched rigs")
-    item("Matched views","Pro hardware side by side","Both sources at the same time and display size.",add(both,"Pro comparison"))
-    main="Blind · continuity" if stage=="scene" else "Blind · performance"
-    pairs.insert(0,dict(group=main,title=f"Shore  ·  {seconds} seconds",sources=sources,subtitle="Comparison 01",
-         note="Both versions come from full-grid generation at 15 fps with two-pass interpolation for 30 fps playback. Judge movement and consistency at normal speed."))
+    if completed_walk:
+        if read(folder/"rate.json")["inputs"]!=[full["sha256"],hashes[final["file"]]]:
+            raise ValueError("Wrong walk sources")
+        item("Matched views","4090 walk at 15 and 30 fps","Same native trajectory, synchronized for all 15 seconds.",
+             add(folder/"rate.mp4","Motion comparison"))
+    else:
+        both=root/("rig4-"+stage)/"both.mp4"
+        if read(both.with_suffix(".json"))["inputs"]!=[hashes[x["file"]] for x in sources]:
+            raise ValueError("Mismatched rigs")
+        item("Matched views","Pro hardware side by side","Both sources at the same time and display size.",add(both,"Pro comparison"))
+        main="Blind · continuity" if stage=="scene" else "Blind · performance"
+        pairs.insert(0,dict(group=main,title=f"Shore  ·  {seconds} seconds",sources=sources,subtitle="Comparison 01",
+             note="Both versions come from full-grid generation at 15 fps with two-pass interpolation for 30 fps playback. Judge movement and consistency at normal speed."))
     document("Model notice",root/"Baseline/NOTICES","LongCat.txt")
     document("Interpolation notice",HERE.parents[1]/"docs/licenses/Practical-RIFE-MIT.txt","RIFE.txt")
     content=json.dumps(dict(items=pairs+rows,links=links,boundaries=[i*76/15 for i in range(1,samples)]),
@@ -135,5 +150,6 @@ if __name__=="__main__":
     p.add_argument("root",type=Path)
     p.add_argument("dest",type=Path)
     p.add_argument("stage",choices=("opening","walk","scene"))
+    p.add_argument("--completed-walk",action="store_true")
     args=p.parse_args()
-    room(args.root,args.dest,args.stage)
+    room(args.root,args.dest,args.stage,completed_walk=args.completed_walk)
