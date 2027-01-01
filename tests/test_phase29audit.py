@@ -423,6 +423,31 @@ class QualityAuditTests(unittest.TestCase):
         self.assertGreater(metrics(a)["texture_p90"],0)
 
 
+@unittest.skipUnless(all(find_spec(k) for k in ("torch","av","PIL","numpy")),"Media environment required")
+class PixelTests(unittest.TestCase):
+    def test_keep_time_and_crop_to_destination(self):
+        import av
+        import numpy as np
+        from scripts.phase29audit.reencode import frames
+        with tempfile.TemporaryDirectory() as work:
+            src=Path(work)/"source.mp4"
+            with av.open(str(src),"w") as out:
+                v=out.add_stream("libx264",rate=24)
+                v.width,v.height,v.pix_fmt=1280,736,"yuv420p"
+                for i in range(3):
+                    frame=av.VideoFrame.from_ndarray(np.full((736,1280,3),40+80*i,np.uint8),format="rgb24")
+                    frame.pts=i
+                    out.mux(v.encode(frame))
+                out.mux(v.encode())
+            output=list(frames(src,3,1920,1088))
+            self.assertEqual(len(output),3)
+            for i,image in enumerate(output):
+                self.assertEqual(tuple(image.shape),(1088,1920,3))
+                self.assertLess(abs(int(image[0,0,0])-40-80*i),6)
+            with self.assertRaises(AssertionError):
+                list(frames(src,4,1920,1088))
+
+
 @unittest.skipUnless(find_spec("numpy"),"Array dependency required")
 class ScratchTests(unittest.TestCase):
     def test_release_slots_without_changing_denoiser(self):

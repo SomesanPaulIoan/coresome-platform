@@ -34,19 +34,22 @@ def describe(path):
         grid=s.get("target",[])
         recipe=s.get("sampling",[None]*3)
         seen=out in d.get("artifacts",{})
+        camera=s.get("worker")=="optical.py"
         group="single scene" if mode=="horizon" else "paired CFG" if joined else ("lane "+str(s.get("lane")) if mode=="memory" else out)
         yield dict(rental=path.parent.name,mode=mode,board=d["models"][0] if d.get("models") else None,
             reserved=d["count"],devices_for_output=(d["count"] if shared else 2 if joined else 1) if seen else None,
             sample_group=group,role=s.get("branch"),file=out,sha256=d.get("artifacts",{}).get(out),
             outcome="returned" if seen else "missing",error=s.get("error",d.get("fault")),
-            model=model+(" cast to BF16" if s.get("bf16") else ""),
+            model="Wan2.2-Fun-5B-Control-Camera BF16" if camera else model+(" cast to BF16" if s.get("bf16") else ""),
             encoder="UMT5 FP16" if s.get("full_text") else text,
             grid=" x ".join(map(str,grid)),fps=s.get("fps",s.get("native_fps")),conditioning=s.get("source"),
             condition_sha=d["input_sha256"].get(s.get("source"),d.get("artifacts",{}).get(s.get("source"))),
             reference_prefix=s.get("fixed_prefix",s.get("pose_control",{}).get("fixed_prefix")),
             anchor=s.get("anchor"),anchor_sha=d["input_sha256"].get(s.get("anchor")),
             overlap=s.get("overlap"),camera=s.get("camera"),
-            refinement=s.get("refine"),denoise=s.get("denoise"),seed=s.get("seed"),steps=s.get("steps"),
+            refinement=s.get("refine"),refinement_sha=d["input_sha256"].get(s.get("refine"),d.get("artifacts",{}).get(s.get("refine"))),
+            refinement_method=(s.get("enhancement") or {}).get("method"),
+            denoise=s.get("denoise"),seed=s.get("seed"),steps=s.get("steps"),
             solver=s.get("sampler",recipe[0]),schedule=s.get("scheduler",recipe[1]),
             guidance=s.get("guidance",recipe[2]),shift=s.get("shift_used",s.get("shift")),
             sample_seconds=sample,worker_seconds=s.get("seconds"),

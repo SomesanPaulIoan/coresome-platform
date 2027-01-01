@@ -178,6 +178,8 @@ def prepare(t,a):
         return pickup(t,a,original)
     if a.mode=="framing":
         return framing(t,a,original)
+    if a.mode=="polish":
+        return polish(t,a,original)
     if a.mode=="finishing":
         return finishing(t,a,original)
     if a.mode in ("cross","solo"):
@@ -272,6 +274,38 @@ def framing(t,a,original):
         jobs.extend([same,dict(same,camera=extra,output=same["output"].replace(same["camera"],extra))])
     t.batches=[jobs]
     t.limit=1680
+
+
+def polish(t,a,original):
+    """Keep the geometry controls, then test a full target-grid re-encode before diffusion."""
+    framing(t,a,original)
+    folder=a.output.parent/"rig2-finishing"
+    prior=read(folder/"trial.json")
+    assert prior["mode"]=="finishing" and prior["rig"]==a.rig and prior["exact_devices"]
+    assert prior["mining_restored"] and prior["storage_released"] and prior["closed_intervals"]==1 and not prior["guard"]
+    failed,=[j for j in prior["batches"][0]["shots"] if j["output"]=="refined.mp4"]
+    assert prior["artifacts"]["refined.mp4"]==hashlib.sha256((folder/"refined.mp4").read_bytes()).hexdigest()
+    assert failed["enhancement"]["input_latent"]==[1,48,31,46,80] and failed["denoise"]==.32
+    assert all(failed[k]==v for k,v in original[1].items() if k!="output")
+    t.add(a.output.parent/"rig2-cross/stride.mp4","stage1.mp4")
+    assert hashlib.sha256(t.files["stage1.mp4"]).hexdigest()==prior["input_sha256"]["stage1.mp4"]
+    t.add(HERE/"reencode.py")
+    code=t.files["control.py"].decode()
+    start=code.index('        with av.open(settings["refine"])')
+    end=code.index('    model = comfy.sd.load_diffusion_model(',start)
+    code=code[:start]+'''        from reencode import initialize
+        refinement=initialize(settings,latent,vae)
+'''+code[end:]
+    compile(code,"control.py","exec")
+    t.files["control.py"]=code.encode()
+    jobs=[dict(original[1],output=name+".mp4",worker="control.py",refine="stage1.mp4",denoise=dose)
+          for name,dose in (("aligned",.32),("light",.18))]
+    for row,i in ((t.batches[0][1],0),(t.batches[0][3],2)):
+        assert all(original[i][k]==row[k] for k in ("seed","prompt","source"))
+        jobs.append(dict(original[i],output=row["output"].replace(".mp4","-hd.mp4"),
+                         worker="control.py",full_text=True,refine=row["output"],denoise=.18))
+    t.batches.append(jobs)
+    t.limit=2200
 
 
 def pickup(t,a,original):
