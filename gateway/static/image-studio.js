@@ -3,7 +3,7 @@ import {canvas, load, render, blob, clamp, point, backdrop, refine, adjustments}
 
 const uid = () => crypto.randomUUID().replaceAll("-","");
 const copy = v => structuredClone(v);
-const flux="flux2-klein-4b", xl="sdxl-base-1.0";
+const qwenEdit="qwen-image-edit-2511-fp8mixed", flux="flux2-klein-4b", xl="sdxl-base-1.0";
 const fixedSteps={"z-image-turbo-bf16":9,"flux2-klein-base-4b":50};
 const jobName=(s,name)=>s.model?name(s.model):s.operation==="segment"?"BiRefNet Lite":s.profile?"Resolve · "+s.profile:"Coresome Detail / Noise";
 const shapes={"1:1":[1024,1024],"4:3":[1024,768],"3:2":[1152,768],"16:9":[1024,576],
@@ -68,6 +68,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     }
     return imageCache.get(src);
   }
+  const assetsModule=feature("creative")?await import("./coresome-assets.js"):null;
   const projects=(await get("projects")).projects;
   const initial=projects.find(p=>!p.damaged);
   let doc=initial?await get("projects/"+initial.id):fresh(meta.selected_model_id);
@@ -83,7 +84,12 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
   const origin=a=>a.source||a.parent||a.src;
   const sheet=()=>copy({width:doc.width,height:doc.height,layers:doc.layers,mask:doc.mask||null,
     original:doc.original||null,selected:selected||null});
+  const library=assetsModule?.createLibrary({el,row:parent=>row(parent),hint:(...args)=>hint(...args),field,pick:(...args)=>pick(...args),button,
+    action,changed,save,post,get,upload,uploadFile,downloadFile,notify:(...args)=>notify(...args),activate,activeAsset,feature,
+    url,film,panel,submit,switchProject,document:()=>doc,models:meta.models});
   function initialize(){
+    library?.reset();
+    if(library)doc.settings={...fresh(meta.selected_model_id).settings,...doc.settings};
     stacks.clear();previousId=undefined;selection.clear();imageCache.clear();
     earlier=[];later=[];epoch++;doc.views??={};
     for(const a of doc.assets)identity(a);
@@ -153,12 +159,13 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
   theme.setAttribute("aria-label","Switch color theme");
   button(top,"Export",openExport,"primary").setAttribute("aria-haspopup","dialog");
   const rail=el("nav",screen,undefined,"rail");rail.setAttribute("aria-label","Creative tools");
-  for(const [name,path] of Object.entries(tools)){
+  const availableTools=library?{Generate:tools.Generate,"Coresome Assets":"M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5",...tools}:tools;
+  for(const [name,path] of Object.entries(availableTools)){
     const b=button(rail,"",()=>panel(name));
     const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
     svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");
     const line=document.createElementNS(svg.namespaceURI,"path");line.setAttribute("d",path);
-    svg.append(line);b.append(svg);el("span",b,name);b.dataset.tool=name;
+    svg.append(line);b.append(svg);el("span",b,library&&name==="Assets"?"Gallery":name);b.dataset.tool=name;
   }
   const work=el("section",screen,undefined,"work");work.setAttribute("aria-label","Image canvas");
   const bar=el("div",work,undefined,"bar");
@@ -532,24 +539,25 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
   }
   function modelPicker(container,editing){
     const s=doc.settings;
+    const choices=meta.models.filter(m=>editing||m.id!==qwenEdit);
     const choose=id=>{
       if(!meta.models.some(m=>m.id===id))throw new Error("This model is unavailable on the current GPU.");
       if(id===s.model)return;
       s.model=id;
-      if(fixedSteps[id]||s.width*s.height>1024**2){s.width=s.height=1024;s.ratio="1:1";}
+      if(id===qwenEdit||fixedSteps[id]||s.width*s.height>1024**2){s.width=s.height=1024;s.ratio="1:1";}
       changed();panel(tool);notify(modelName(id)+" · "+(id===resident?"Already loaded":"Loads on next job in this rental"));
     };
     const box=el("div",container,undefined,"model-picker");
-    pick(box,"Model",s.model,meta.models.map(m=>[m.id,m.name+(m.state==="ready"?"":" · unavailable")]),choose);
+    pick(box,"Model",s.model,choices.map(m=>[m.id,m.name+(m.state==="ready"?"":" · unavailable")]),choose);
     const note=el("span",box,"","residency");note.dataset.model=s.model;updateResident();
     const menu=el("details",box);el("summary",menu,"Explore included models");
     const search=field(menu,"Find a model","",v=>list(v),{type:"search",live:true,placeholder:"Name or use"});
     const options=el("div",menu,undefined,"choices");
     function list(value){
       options.replaceChildren();
-      for(const m of meta.models){
+      for(const m of choices){
         const fixed=fixedSteps[m.id];
-        const description=fixed?(fixed===9?"Photography and lettering":"Detailed compositions")+" · Generate · 1024² · "+fixed+" steps":
+        const description=m.id===qwenEdit?"Advanced reference editing · 1024² · 40 steps":fixed?(fixed===9?"Photography and lettering":"Detailed compositions")+" · Generate · 1024² · "+fixed+" steps":
           m.id===flux?"Generate and edit · 4 steps · "+(feature("large")?"up to 2048² native":"up to 1 MP"):
           "Generate, edit and retouch · up to 1 MP · 4–40 steps";
         if(!(m.name+" "+description).toLowerCase().includes(value.toLowerCase()))continue;
@@ -565,14 +573,15 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
   function generation(parent,operation){
     const s=doc.settings;
     const masked=["inpaint","expand"].includes(operation);
+    if(operation==="generate"&&s.model===qwenEdit){s.model=flux;changed();}
     const model=masked?xl:s.model;
     if(!masked)modelPicker(parent,operation==="edit");
     else el("strong",parent,"SDXL Base 1.0 · masked editing");
-    const fixed=fixedSteps[model];
+    const fixed=model===qwenEdit?40:fixedSteps[model];
     const large=feature("large")&&model===flux&&operation==="generate";
     const modelRow=meta.models.find(m=>m.id===model);
     hint(parent,!modelRow||modelRow.state!=="ready"?"Unavailable here. Choose a mounted model.":
-      (fixed?(fixed===9?"Z-Image · photography and type · 9 steps":"Undistilled Klein · 50 steps")+" · 1024 square · generation only":model===flux?"Fast concepts and instruction edits · FP8 · 4 steps":"Photographs and composition control · SDXL")+
+      model===qwenEdit?"Complex edits · 1024 square · 40 steps":(fixed?(fixed===9?"Z-Image · photography and type · 9 steps":"Undistilled Klein · 50 steps")+" · 1024 square · generation only":model===flux?"Fast concepts and instruction edits · FP8 · 4 steps":"Photographs and composition control · SDXL")+
       " · "+modelRow.required_vram_gb+" GB minimum");
     if(operation==="generate")pick(parent,"Creative starting point","",["",...Object.keys(styles)],v=>{
       if(!v)return;const [prompt,ratio]=styles[v];s.prompt=prompt;s.ratio=fixed?"1:1":ratio;[s.width,s.height]=shapes[s.ratio];changed();panel(tool);
@@ -598,6 +607,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     }
     field(parent,operation==="generate"?"Prompt":"Describe your change",s.prompt,v=>{s.prompt=v;changed();},
       {area:true,live:true,maxLength:2000,placeholder:operation==="generate"?"Describe a subject, setting and light…":"What should change?"});
+    if(operation==="generate")library?.controls(parent);
     if(!masked){
       if(large&&s.width===s.height){
         const sizes={"Fast":768,"Balanced":1024,"High Quality":1536,"Maximum Quality":2048};
@@ -625,7 +635,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
         button(parent,"Preserve composition",()=>{s.strength=.32;changed();panel(tool);});
       }
     }
-    if(fixed&&operation==="edit")hint(parent,"Choose Klein 4B or SDXL for a reference edit. Your source and settings are saved.");
+    if(fixed&&model!==qwenEdit&&operation==="edit")hint(parent,"Choose Klein 4B or SDXL for a reference edit. Your source and settings are saved.");
     if(!masked&&model===xl)hint(parent,s.steps+" steps · Euler · normal schedule. More steps take longer and may change details.");
     const advanced=el("details",parent);el("summary",advanced,"Advanced settings");
     field(advanced,"Seed",s.seed,v=>{s.seed=v;changed();},{placeholder:"Random",maxLength:10});
@@ -639,7 +649,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     const label=({generate:"Generate",edit:"Create variation",inpaint:"Replace selection",expand:"Extend image"})[operation];
     const go=button(parent,label+" · "+(masked?doc.width:s.width)+" × "+(masked?doc.height:s.height),
       b=>submit(operation,b),"primary wide");
-    go.disabled=!!fixed&&operation!=="generate"||modelRow?.state!=="ready"||(operation!=="generate"&&!doc.layers.length);
+    go.disabled=!!fixed&&model!==qwenEdit&&operation!=="generate"||modelRow?.state!=="ready"||(operation!=="generate"&&!doc.layers.length);
     if(!masked){
       if(!fixed)hint(parent,large?"Standard sizes plus 1536 × 1024, 1024 × 1536 and larger square presets. Jobs run one at a time.":
         "512–1536 px in steps of 64, up to 1,048,576 pixels. Jobs run one at a time.");
@@ -671,7 +681,10 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     if(maskWrite)await maskWrite;
     if(intent!==activation)throw new Error("The reference changed. Review it before submitting.");
     const project=doc, input=sheet(), s=copy(doc.settings),masked=["inpaint","expand"].includes(operation);
-    const model=masked?xl:s.model;
+    if(operation==="generate"&&library&&!options.assetModel)options={...options,...library.settings(s,prompt||s.prompt)};
+    const {assetModel,assetCount,...payload}=options;
+    const model=masked?xl:assetModel||s.model;
+    if(assetCount){s.width=s.height=1024;s.variations="";s.seed="";}
     const w=masked?doc.width:s.width,h=masked?doc.height:s.height;
     if(!["enhance","segment"].includes(operation)){
       if(!(prompt||s.prompt).trim())throw new Error("Write a prompt first.");
@@ -687,17 +700,17 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
       notify("Preparing "+operation+"…");
       await save();
       if(project!==doc)throw new Error("Project changed. Check the active image.");
-      const request={project:project.id,operation,...options};
+      const request={project:project.id,operation,...payload,...(assetModel?{revision:project.version}:{})};
       if(operation!=="generate"&&!request.source){
         request.source=await reference(input);
       }
       if(masked)request.mask=input.mask;
       if(!["enhance","segment"].includes(operation)){
-        Object.assign(request,{model,width:w,height:h,steps:fixedSteps[model]||(model===xl?s.steps:4)});
+        Object.assign(request,{model,width:w,height:h,steps:model===qwenEdit?40:fixedSteps[model]||(model===xl?s.steps:4)});
         if(model===xl)Object.assign(request,{cfg:s.cfg,negative:s.negative,strength:masked?1:s.strength});
       }
       const variants=s.variations.split("\n").map(v=>v.trim()).filter(Boolean);
-      const n=["enhance","segment"].includes(operation)||masked?1:Math.max(s.count,variants.length);
+      const n=["enhance","segment"].includes(operation)||masked?1:assetCount||Math.max(s.count,variants.length);
       if(n>8)throw new Error("Choose up to eight variations.");
       const seed=s.seed===""?crypto.getRandomValues(new Uint32Array(1))[0]:Number(s.seed);
       for(let i=0;i<n;i++){
@@ -781,6 +794,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
         doc.seen=[...(doc.seen||[]).slice(-127),j.id];doc.assets.push(a);
         if(!doc.layers.length&&!preview&&!drag)await activate(a);
         else {changed();film();if(tool==="Assets")panel(tool);}
+        if(tool==="Coresome Assets"&&s.target&&!["TEXTAREA","INPUT","SELECT"].includes(root.activeElement?.tagName))library?.refresh();
         notify("Image ready · open Queue to review");
       }
       if(stamp!==queueStamp){
@@ -1010,7 +1024,8 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
   }
   function removeAsset(a){
     const uses=v=>v.original===a.src||v.mask===a.src||v.layers.some(l=>l.src===a.src||l.mask===a.src);
-    if(a===activeAsset()||a.assetId===assetId||doc.views[a.assetId]||
+    if(doc.creative?.items.some(i=>i.versions.some(v=>v.media.some(m=>m.src===a.src)))||
+        a===activeAsset()||a.assetId===assetId||doc.views[a.assetId]||
         (doc.assets.filter(b=>b.src===a.src).length===1&&(uses(doc)||Object.values(doc.views).some(uses)||
          doc.assets.some(b=>b!==a&&[b.parent,b.source,b.mask].includes(a.src))))){
       throw new Error("This image is active or used in an edit. Keep the original or remove its dependencies first.");
@@ -1268,9 +1283,9 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     for(const b of rail.children)b.setAttribute("aria-pressed",String(b.dataset.tool===tool));
     inspector.replaceChildren();screen.classList.remove("collapsed");requestAnimationFrame(position);
     const heading=el("div",inspector,undefined,"heading");
-    el("h2",heading,name);button(heading,"×",()=>{screen.classList.add("collapsed");requestAnimationFrame(position);},"icon").setAttribute("aria-label","Collapse inspector");
+    el("h2",heading,library&&name==="Assets"?"Gallery":name);button(heading,"×",()=>{screen.classList.add("collapsed");requestAnimationFrame(position);},"icon").setAttribute("aria-label","Collapse inspector");
     const p=el("div",inspector,undefined,"controls");
-    if(preview&&!["Queue","Assets","Projects"].includes(name)){
+    if(preview&&!["Queue","Assets","Projects","Coresome Assets"].includes(name)){
       el("strong",p,preview.name);hint(p,"AI master · "+pixels(preview.width,preview.height));
       button(p,"Download full PNG",()=>download(url(preview.src),preview.name+".png"),"primary wide");
       hint(p,"Your layers remain at source resolution. Open the source to edit and create a new master.");
@@ -1319,6 +1334,7 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     if(name==="Enhance")enhancePanel(p);
     if(name==="Canvas")canvasPanel(p);
     if(name==="Extend")generation(p,"expand");
+    if(name==="Coresome Assets")library?.render(p);
     if(name==="Assets")assetsPanel(p);
     if(name==="Projects")action(()=>projectPanel(p));
     if(name==="Queue")jobPanel(p);

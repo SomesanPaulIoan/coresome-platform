@@ -1,0 +1,455 @@
+// Project-local, versioned profiles. The workspace resolves every selection again.
+const uid=()=>crypto.randomUUID().replaceAll("-","");
+const current=a=>a.versions[a.cursor];
+const title="Coresome Assets";
+const flux="flux2-klein-4b", base="flux2-klein-base-4b", qwen="qwen-image-edit-2511-fp8mixed";
+const categories={
+  Character:["Face","Adult age","Eyes","Hair","Build","Distinguishing marks","Wardrobe","Accessories"],
+  Property:["Floors","Style","Materials","Palette","Windows and doors","Landscaping","Geometry"],
+  Interior:["Style","Palette","Materials","Furniture","Lighting","Openings"],
+  Vehicle:["Body","Colour","Trim","Wheels","Cabin","Lights"],
+  Product:["Shape","Materials","Palette","Brand and lettering","Finish"],
+  Environment:["Location","Palette","Lighting","Landmarks","Camera"]
+};
+const views={
+  Character:["Front portrait","Left profile","Right profile","45 degree portrait","Full length","Back view","Smiling","Serious expression","Neutral standing pose","Wardrobe study"],
+  Property:["Front facade","Rear facade","Left elevation","Right elevation","Entrance","Garden","Aerial view","Pool","Daylight","Golden hour","Night lighting"],
+  Interior:["From the doorway","Opposite corner","Looking toward the windows","Detail","Night lighting"],
+  Vehicle:["Front","Rear","Side profile","Three quarter","Interior","Wheel detail","Paint variant"],
+  Product:["Front","Side","Three quarter","Macro detail","Campaign lighting","Lifestyle photograph"],
+  Environment:["Establishing shot","Reverse angle","Street level","Dawn","Night"]
+};
+const defaults=["Living room","Kitchen","Dining room","Bedroom","Bathroom","Office","Cinema","Gym","Garage","Hallway","Terrace"];
+const legal="I have the rights and consent to use these images. All depicted people are consenting adults or fictional adults.";
+const clone=structuredClone;
+
+export function createLibrary(ui){
+  const {el,row,hint,field,pick,button,action,changed,save,post,get,upload,uploadFile,downloadFile,
+    notify,activate,activeAsset,feature,url,film,panel,submit,switchProject,document:project,models}=ui;
+  let active,room="",mode="",selected=new Set(),chosen=new Set(),ack=false,override="",source,locked=false;
+  const items=()=>project().creative?.items||[];
+  const byId=id=>items().find(i=>i.id===id);
+  const gallery=src=>project().assets.find(a=>a.src===src);
+  function reset(){
+    active=source=undefined;room=mode=override="";selected.clear();chosen.clear();ack=false;
+  }
+  function show(id,tab="",zone=""){
+    active=id;room=zone;mode=tab;chosen.clear();panel(title);
+  }
+  function picture(parent,src,alt,hero=false){
+    const img=el("img",parent);img.src=url(src,!hero);img.alt=alt;img.loading="lazy";
+    return img;
+  }
+  function details(parent,name){
+    const d=el("details",parent);el("summary",d,name);return d;
+  }
+  function confirmRights(parent){
+    field(parent,legal,ack,v=>ack=v,{type:"checkbox"});
+  }
+  function checkRights(){if(!ack)throw new Error("Confirm rights and consent first.");}
+  function checkName(name){
+    if(!/^[\p{L}\p{N}_-]{1,48}$/u.test(name)||items().some(a=>a.name.toLowerCase()===name.toLowerCase()))
+      throw new Error("Choose a unique name using letters, numbers, underscores or hyphens.");
+  }
+  function push(item){
+    checkName(item.name);
+    if(items().length>=64)throw new Error("This collection holds 64 assets.");
+    (project().creative??={schema:1,items:[]}).items.push(item);changed();
+  }
+  function version(a,label,fn){
+    if(a.versions.length>=64)throw new Error("Duplicate this asset to start a new version history.");
+    const v=clone(current(a));v.id=uid();v.label=label.slice(0,100);fn(v);
+    a.versions.push(v);a.cursor=a.versions.length-1;changed();chosen.clear();
+  }
+  function consentAndProfile(p,kind,brief,fields){
+    const d=details(p,"Define details");
+    for(const k of categories[kind])field(d,k,fields[k],x=>fields[k]=x,{maxLength:240,live:true});
+    if(kind==="Property")hint(p,"Rooms named in English in your brief become editable suggestions. Review floors and connections. Concept imagery may invent geometry. Plans are not construction documents.");
+    if(kind==="Character")hint(p,"Use clear, varied angles. A single portrait may lose identity in new poses. No impersonation or misleading use.");
+    return brief;
+  }
+  function referenceCount(prompt,bindings){
+    const tags=new Set([...prompt.matchAll(/(?:^|[^\p{L}\p{N}_@])@([\p{L}\p{N}_-]+)/gu)].map(x=>x[1].toLowerCase()));
+    let count=0;
+    for(const bind of bindings){
+      tags.delete(byId(bind.id)?.name.toLowerCase());
+      count+=Math.max(1,bind.refs.length);
+    }
+    return count+tags.size;
+  }
+  async function send(b,prompt,bindings,target,count=1){
+    const countRefs=referenceCount(prompt,bindings);
+    if(countRefs>4)throw new Error("Choose at most four approved views.");
+    if(countRefs)checkRights();
+    const model=chooseModel(prompt,countRefs);
+    if(!model)throw new Error("No compatible model is mounted for this action.");
+    if(model===qwen&&(!countRefs||countRefs>3))throw new Error("Qwen accepts up to three views. Choose Klein for four.");
+    await submit("generate",b,prompt,{bindings,rights:ack,target,assetModel:model,assetCount:count});
+  }
+  function chooseModel(prompt,count){
+    const ready=id=>models.some(m=>m.id===id&&m.state==="ready");
+    if(override&&count)return ready(override)?override:null;
+    const complex=count>1||/face|identity|profile|pose|hairstyle|outfit|perspective|angle|corner|preserve|replace|geometry/i.test(prompt);
+    if(complex&&count>0&&count<=3&&ready(qwen))return qwen;
+    if(ready(flux))return flux;
+    if(feature("creative-base")&&ready(base))return base;
+    return null;
+  }
+  function advanced(p){
+    const list=models.filter(m=>m.state==="ready"&&(m.id===flux||m.id===qwen||(m.id===base&&feature("creative-base"))));
+    pick(details(p,"Advanced"),"Pipeline",override,[["","Automatic"],...list.map(m=>[m.id,m.name])],v=>override=v);
+  }
+  function suggestRooms(brief){
+    const words=["one","two","three","four","five","six","seven","eight","nine","ten"];
+    const rooms=[];
+    for(const label of [...defaults,"Pool"]){
+      const match=brief.match(new RegExp("\\b(?:(\\d+|"+words.join("|")+") +)?"+label+"s?\\b","i"));
+      if(!match)continue;
+      const n=Math.min(12,Number(match[1])||words.indexOf(match[1]?.toLowerCase())+1||1);
+      for(let j=1;j<=n&&rooms.length<64;j++){
+        rooms.push({id:uid(),name:label+(n>1?" "+j:""),floor:"Unassigned",brief:"",fields:{},connects:[]});
+      }
+    }
+    return rooms;
+  }
+  function draftForm(p,files){
+    const doc=project();
+    let kind="Character",fields={};
+    const name=field(p,"Asset name","",()=>{},{maxLength:48,placeholder:"Mira"});
+    pick(p,"Category",kind,Object.keys(categories),v=>{kind=v;fields={};draw();});
+    const brief=field(p,"Brief","",()=>{},{area:true,maxLength:1300,placeholder:"Describe the subject, materials or distinctive features…"});
+    const options=el("div",p,undefined,"ca-stack");
+    function draw(){options.replaceChildren();consentAndProfile(options,kind,brief,fields);}
+    draw();
+    if(files){hint(p,files.length+" reference"+(files.length===1?"":"s")+" · review each before use");confirmRights(p);}
+    button(p,files?"Import references":"Generate 4 options",async b=>{
+      if(locked)return;
+      if(doc!==project())throw new Error("Project changed.");
+      const token=name.value.trim(),description=brief.value.trim();
+      checkName(token);
+      if(!files&&!description)throw new Error("Describe your idea first.");
+      if(files)checkRights();
+      const v={id:uid(),label:"Original",brief:description,fields:clone(fields),rooms:[],media:[]};
+      if(kind==="Property")v.rooms=suggestRooms(description);
+      const item={id:uid(),name:token,kind,cursor:0,versions:[v]};
+      locked=b.disabled=true;
+      try{
+        const photos=[];
+        for(const file of files||[]){
+          notify("Checking reference "+(photos.length+1)+" of "+files.length+"…");
+          const a={...await upload(file),assetId:uid(),name:token+" · "+(photos.length+1)};
+          if(doc!==project())throw new Error("Project changed.");
+          if(v.media.some(m=>m.src===a.src))continue;
+          photos.push(a);v.media.push({src:a.src,role:"original",view:"Reference "+photos.length,approved:false,room:""});
+        }
+        if(doc.assets.length+photos.length>256)throw new Error("Not enough space in this project.");
+        push(item);doc.assets.push(...photos);film();source=undefined;show(item.id);
+        if(photos.length)await activate(photos[0],title);
+        else await send(b,[description,...Object.entries(fields).filter(([,x])=>x).map(([k,x])=>k+" "+x)].join(". "),
+          [],{id:item.id,version:v.id,room:"",view:"First study"},4);
+      }finally{locked=b.disabled=false;}
+    },"primary");
+  }
+  async function exportZip(selection){
+    const doc=project();await save();
+    if(doc!==project())throw new Error("Project changed.");
+    const body={id:doc.id,version:doc.version,format:"coresome-assets",...(selection?{selection}:{})};
+    notify("Verifying media…");
+    const plan=await post("prepare",body,true);
+    notify("Packaging "+plan.files+" images · "+(plan.bytes/1048576).toFixed(1)+" MiB");
+    const result=await post("export",{...body,digest:plan.digest},true);
+    downloadFile(result.filename);notify("Download started · keep a private copy before Terminate.");
+  }
+  async function importFiles(files,p){
+    if(!files.length)return;
+    const doc=project(),f=files[0];
+    ack=false;
+    if(!/\.zip$/i.test(f.name)){
+      if(files.length>16||files.some(x=>!/^image\/(png|jpeg|webp)$/.test(x.type)))throw new Error("Choose up to 16 PNG, JPEG or WebP photos, or one ZIP.");
+      source=files;show(null,"photos");return;
+    }
+    const tail=new TextDecoder().decode(await f.slice(-136).arrayBuffer());
+    if(files.length!==1||!/^CORESA01[0-9a-f]{128}$/.test(tail)||f.size>513*1024**2)throw new Error("Choose a Coresome Assets ZIP up to 513 MiB.");
+    if(!feature("portable"))throw new Error("Project transfer unavailable.");
+    const upload=await uploadFile(f,({uploaded,total})=>notify("Uploading "+Math.floor(uploaded/total*100)+"%"));
+    const body={file:upload.entry.name,digest:tail.slice(8,72),format:"coresome-assets"};
+    notify("Checking signatures and media…");
+    const info=await post("inspect",body,true);
+    if(doc!==project()||!p.isConnected)return;
+    p.replaceChildren();el("h3",p,info.title);
+    hint(p,info.images+" images · "+info.profiles.length+" assets");
+    for(const item of info.profiles)el("div",p,"@"+item.name+" · "+item.kind+" · "+item.versions+" versions");
+    if(info.unavailable.length)hint(p,"Unavailable models here: "+info.unavailable.join(", ")+". Images are preserved.");
+    confirmRights(p);
+    button(p,"Open restored project",async b=>{
+      checkRights();b.disabled=true;
+      try{
+        await save();
+        const restored=await post("import",{...body,confirm:true},true);
+        if(doc!==project())return;
+        await switchProject(await get("projects/"+restored.id));show();
+      }finally{b.disabled=false;}
+    },"primary");
+    if(info.profiles.length&&items().length)button(p,"Add profiles to this project",async b=>{
+      checkRights();b.disabled=true;
+      try{
+        await save();
+        if(doc!==project())throw new Error("Project changed.");
+        const result=await post("import",{...body,confirm:true,merge:{id:doc.id,version:doc.version}},true);
+        if(doc!==project())return;
+        const next=await get("projects/"+result.id);
+        if(doc!==project()||doc.version!==result.version-1)throw new Error("Reopen the saved project to see imported profiles.");
+        doc.version=next.version;doc.creative=next.creative;show();
+        notify("Profiles added · duplicate names have a numeric suffix.");
+      }finally{b.disabled=false;}
+    });
+    button(p,"Cancel",()=>show());notify("Archive verified");
+  }
+  function home(p){
+    const actions=row(p);
+    button(actions,"Create with AI",()=>show(null,"new"),"primary");
+    const input=el("input",actions);input.hidden=true;input.type="file";input.multiple=true;
+    input.accept=".zip,image/png,image/jpeg,image/webp";input.setAttribute("aria-label","Import Coresome Assets");
+    input.onchange=()=>action(()=>importFiles([...input.files],p));
+    button(actions,"Import",()=>input.click());
+    const drop=el("div",p,"Drop photos or a Coresome Assets ZIP","ca-drop");
+    drop.ondragover=e=>{e.preventDefault();e.stopPropagation();};
+    drop.ondrop=e=>{e.preventDefault();e.stopPropagation();action(()=>importFiles([...e.dataTransfer.files],p));};
+    if(!items().length){hint(p,"Build a reusable subject or place. Approve its views, then use @name in Generate.");return;}
+    const selection=row(p);
+    const grid=el("div",p,undefined,"ca-list");
+    const draw=()=>{
+      selection.replaceChildren();
+      if(selected.size){
+        button(selection,"Use "+selected.size+" in Generate",()=>{
+          const s=project().settings;
+          delete s.assetBinding;
+          s.prompt=[...selected].map(k=>"@"+byId(k).name).join(" and ")+" ";
+          s.model=flux;changed();panel("Generate");
+        }).disabled=selected.size>4;
+        if(feature("portable"))button(selection,"Export selected",()=>exportZip([...selected]));
+      }
+    };
+    for(const item of items()){
+      const card=el("div",grid,undefined,"ca-entry"),v=current(item);
+      const b=button(card,"",()=>show(item.id),"ca-open");
+      const cover=v.media.find(m=>m.approved)||v.media[0];
+      if(cover)picture(b,cover.src,"");else el("span",b,item.name[0],"ca-letter");
+      const label=el("span",b);el("strong",label,item.name);
+      el("small",label,item.kind+" · v"+(item.cursor+1)+" · "+v.media.filter(m=>m.approved).length+" approved");
+      const select=el("input",card);select.type="checkbox";select.setAttribute("aria-label","Select "+item.name);
+      select.checked=selected.has(item.id);
+      select.onchange=()=>{if(select.checked)selected.add(item.id);else selected.delete(item.id);draw();};
+    }
+    draw();
+    if(feature("portable")){
+      const d=details(p,"Export ZIP");
+      button(d,"Entire creative project",()=>exportZip());
+      button(d,"All profiles",()=>exportZip(items().map(i=>i.id)));
+      const cast=items().filter(i=>i.kind==="Character");
+      if(cast.length)button(d,"Character collection",()=>exportZip(cast.map(i=>i.id)));
+      hint(d,"The full project includes layers, masks and the gallery. Use Export above for renders only.");
+    }
+  }
+  function roomEditor(p,a,v,zone){
+    pick(p,"Area",room,[["","Exterior"],...v.rooms.map(r=>[r.id,r.name+" · "+r.floor])],id=>show(a.id,"",id));
+    const box=details(p,zone?"Edit room":"Add room");
+    if(zone&&!v.media.some(m=>m.room===zone.id&&m.approved)){
+      const style=Object.entries({...v.fields,...zone.fields}).filter(([,x])=>x).map(([k,x])=>k+" "+x);
+      hint(p,"Start with a room study. An exterior reference can pull the camera back outside.");
+      button(p,"Create room studies",b=>send(b,["Architectural interior photograph from inside the "+zone.name+".",zone.brief,...style].join(" "),
+        [],{id:a.id,version:v.id,room:zone.id,view:zone.name+" study"},2));
+    }
+    const edit=zone?clone(zone):{id:uid(),name:"",floor:"Ground",fields:{},brief:"",connects:[]};
+    if(!zone){
+      pick(box,"Room type","",["",...defaults],x=>{name.value=edit.name=x;});
+      const interiors=items().filter(x=>x.kind==="Interior");
+      if(interiors.length)pick(box,"Link interior","",[["","None"],...interiors.map(i=>[i.id,i.name])],x=>{
+        const item=byId(x);if(!item)return;
+        name.value=edit.name=item.name;description.value=edit.brief=current(item).brief.slice(0,1000);
+        edit.interior={id:x,version:current(item).id};
+      });
+    }
+    const name=field(box,"Room name",edit.name,x=>edit.name=x,{live:true,maxLength:72});
+    field(box,"Floor",edit.floor,x=>edit.floor=x,{live:true,maxLength:32});
+    const description=field(box,"Room description",edit.brief,x=>edit.brief=x,{area:true,live:true,maxLength:1000});
+    for(const k of ["Palette","Materials","Furniture","Openings","Camera"])field(box,k,edit.fields[k],x=>edit.fields[k]=x,{live:true,maxLength:240});
+    for(const other of v.rooms.filter(r=>r.id!==edit.id))field(box,"Connect to "+other.name,edit.connects.includes(other.id),value=>{
+      edit.connects=edit.connects.filter(id=>id!==other.id);if(value)edit.connects.push(other.id);
+    },{type:"checkbox"});
+    button(box,"Save room",()=>{
+      if(!edit.name.trim())throw new Error("Enter a room name.");
+      version(a,edit.name,next=>{
+        const linked=edit.interior;delete edit.interior;
+        if(zone)next.rooms[next.rooms.findIndex(r=>r.id===zone.id)]=edit;
+        else{
+          if(next.rooms.length>=64)throw new Error("Room limit reached.");
+          next.rooms.push(edit);
+          if(linked){
+            const interior=byId(linked.id).versions.find(x=>x.id===linked.version);
+            for(const k of ["Materials","Palette","Furniture","Openings"])edit.fields[k]||=interior.fields[k]||"";
+            if(next.media.length+interior.media.length>96)throw new Error("This interior exceeds the property view limit.");
+            for(const m of interior.media)next.media.push({...m,room:edit.id});
+            edit.brief=(edit.brief+" · "+byId(linked.id).name+" / "+interior.label).slice(0,1000);
+          }
+        }
+        for(const other of next.rooms.filter(r=>r.id!==edit.id)){
+          other.connects=other.connects.filter(k=>k!==edit.id);
+          if(edit.connects.includes(other.id))other.connects.push(edit.id);
+        }
+      });show(a.id,"",edit.id);
+    });
+    if(!zone)hint(box,"Linked interiors are copied at the current version. Room changes stay local.");
+    else button(box,"Remove room",()=>{
+      if(!confirm("Remove this room from the next version? Earlier versions will keep its views."))return;
+      version(a,"Removed "+zone.name,next=>{
+        next.rooms=next.rooms.filter(r=>r.id!==zone.id);
+        for(const other of next.rooms)other.connects=other.connects.filter(id=>id!==zone.id);
+        next.media=next.media.filter(m=>m.room!==zone.id);
+      });
+      show(a.id);
+    });
+  }
+  function detail(p,a){
+    const v=current(a),zone=v.rooms.find(r=>r.id===room);
+    if(!zone)room="";
+    const head=row(p);el("h3",head,"@"+a.name);hint(head,a.kind+" · v"+(a.cursor+1));
+    if(a.kind==="Property"){
+      roomEditor(p,a,v,zone);
+      hint(p,"Concept imagery only. Verify room relationships, dimensions and openings independently.");
+    }
+    const media=v.media.filter(m=>m.room===room);
+    const approved=media.filter(m=>m.approved);
+    const cover=approved[0]||media[0];
+    if(cover){
+      const hero=button(p,"",()=>openImage(cover.src),"ca-hero");
+      picture(hero,cover.src,cover.view,true);el("span",hero,cover.approved?"Approved · "+cover.view:"For review");
+    }
+    if(a.kind==="Character"&&approved.length<2)hint(p,"For better consistency, review a second angle. A single portrait cannot guarantee identity.");
+    const pending=project().assets.filter(img=>img.settings?.target?.id===a.id&&
+      img.settings.target.room===room&&!media.some(m=>m.src===img.src));
+    if(pending.length){
+      el("h3",p,"Review studies");
+      hint(p,"Only images you approve can guide future generations.");
+      const list=el("div",p,undefined,"ca-grid");
+      for(const img of pending.slice().reverse()){
+        const wrap=el("div",list),b=button(wrap,"",()=>openImage(img.src),"ca-shot");
+        picture(b,img.src,img.settings.target.view);
+        button(wrap,"Approve",()=>attach(a,img,"proposal",img.settings.target.view,true),"wide");
+      }
+    }
+    const ref=details(p,"References · "+approved.length+" approved");
+    ref.open=!!media.length&&!approved.length;
+    for(const m of media){
+      const wrap=el("div",ref,undefined,"ca-entry"),b=button(wrap,"",()=>openImage(m.src),"ca-open");
+      picture(b,m.src,"");const label=el("span",b);el("strong",label,m.view);el("small",label,m.role);
+      button(wrap,m.approved?"Retire":"Approve",()=>{
+        version(a,m.approved?"Retire view":"Approve view",x=>x.media.find(t=>t.src===m.src&&t.room===room).approved=!m.approved);
+        show(a.id,"",room);
+      });
+      if(m.approved)field(ref,"Use "+m.view,chosen.has(m.src),yes=>{if(yes)chosen.add(m.src);else chosen.delete(m.src);},{type:"checkbox"});
+      if(gallery(m.src)?.quality)hint(ref,gallery(m.src).quality);
+    }
+    hint(ref,"With no explicit choice, the first approved original for this area is used. Retired views stay in earlier versions.");
+    const img=activeAsset();
+    if(img&&Math.max(img.width,img.height)<=4096&&!media.some(m=>m.src===img.src)){
+      confirmRights(ref);
+      button(ref,"Add current image",()=>{checkRights();attach(a,img,img.job?"proposal":"original",img.name,false);});
+      if(a.kind==="Property")button(ref,"Add as floor plan",()=>{checkRights();attach(a,img,"plan","Floor plan",false);});
+    }
+    if(!zone&&!v.media.length&&!pending.length&&v.brief)button(p,"Generate new studies",b=>send(b,v.brief,[],{id:a.id,version:v.id,room:"",view:"First study"},4));
+    const view=pick(p,"New perspective","",["",...views[zone?"Interior":a.kind]],x=>{
+      if(x)prompt.value="Show the same "+(zone?.name||a.kind.toLowerCase())+" from this perspective: "+x+". Preserve distinctive details.";
+    });
+    const prompt=field(p,"Edit or direct a scene","",()=>{},{area:true,maxLength:1300,placeholder:"Change the lighting or wardrobe. Add another @name to combine assets."});
+    if(!ack)confirmRights(p);
+    advanced(p);
+    const binding=()=>({id:a.id,version:v.id,room,refs:[...chosen]});
+    button(p,"Generate variation",b=>{
+      if(!prompt.value.trim())throw new Error("Describe the change or select a view.");
+      const text="@"+a.name+" "+prompt.value.trim();
+      return send(b,text,[binding()],{id:a.id,version:v.id,room,view:view.value||"Variation"});
+    },"primary");
+    button(p,"Use in Generate",()=>{
+      const s=project().settings;s.model=flux;s.prompt="@"+a.name+" ";
+      s.assetBinding=binding();changed();panel("Generate");
+    });
+    const edit=details(p,"Profile and versions");
+    const briefing=field(edit,"Core description",v.brief,()=>{},{area:true,maxLength:1600});
+    const attrs=clone(v.fields);
+    consentAndProfile(edit,a.kind,briefing,attrs);
+    const label=field(edit,"Version name","",()=>{},{maxLength:100,placeholder:"Spring collection"});
+    button(edit,"Save version",()=>{
+      version(a,label.value||"Profile edit",x=>{x.brief=briefing.value;x.fields=attrs;});show(a.id,"",room);
+    });
+    pick(edit,"Restore version",String(a.cursor),a.versions.map((x,i)=>[String(i),"v"+(i+1)+" · "+x.label]),x=>{
+      a.cursor=Number(x);changed();show(a.id,"",room);
+    });
+    const history=row(edit);
+    for(const [text,step] of [["Undo",-1],["Redo",1]]){
+      const cursor=a.cursor+step;
+      button(history,text,()=>{a.cursor=cursor;changed();show(a.id,"",room);}).disabled=!a.versions[cursor];
+    }
+    const copy=field(edit,"Variant name","",()=>{},{placeholder:a.name+"-2",maxLength:48});
+    button(edit,"Duplicate",()=>{
+      const item={...a,name:copy.value.trim()||a.name+"-2",id:uid(),cursor:0,versions:[{...clone(v),id:uid(),label:"From "+a.name}]};
+      push(item);show(item.id);
+    });
+    button(edit,"Remove profile",()=>{
+      if(!confirm("Remove this profile and its versions from the project? Gallery images and downloaded copies remain."))return;
+      project().creative.items=items().filter(i=>i!==a);selected.delete(a.id);changed();show();
+    });
+    if(feature("portable"))button(p,"Export "+a.name+" ZIP",()=>exportZip([a.id]));
+  }
+  async function openImage(src){
+    let a=gallery(src);
+    if(!a){
+      const img=new Image();img.src=url(src);await img.decode();
+      a={assetId:uid(),src,width:img.naturalWidth,height:img.naturalHeight,name:"Reference"};
+      project().assets.push(a);changed();
+    }
+    await activate(a,title);
+  }
+  function attach(a,img,role,view,approved){
+    version(a,approved?"Approve "+view:"Add view",v=>{
+      if(v.media.length>=96)throw new Error("View limit reached.");
+      v.media.push({src:img.src,view:view.slice(0,120),room,role,approved});
+    });
+    show(a.id,"",room);
+  }
+  return {
+    reset,
+    refresh(){if(active&&byId(active)&&!mode)panel(title);},
+    render(p){
+      if(active||mode)button(p,"‹ All assets",()=>show());
+      if(mode)draftForm(p,mode==="photos"?source:null);
+      else if(byId(active))detail(p,byId(active));
+      else home(p);
+    },
+    controls(p){
+      if(!items().length)return;
+      const d=details(p,"Use Coresome Assets");
+      const s=project().settings;
+      d.open=s.prompt.includes("@");
+      hint(d,"Mention @name in the prompt. Up to four views with Klein or three with Qwen. Review faces and geometry.");
+      const r=row(d);
+      for(const a of items())button(r,"@"+a.name,()=>{s.prompt=(s.prompt+" @"+a.name+" ").trimStart();changed();panel("Generate");});
+      if(!ack)confirmRights(d);
+      advanced(d);
+    },
+    settings(s,prompt){
+      const tags=[...prompt.matchAll(/(?:^|[^\p{L}\p{N}_@])@([\p{L}\p{N}_-]+)/gu)].map(x=>x[1].toLowerCase());
+      if(!tags.length)return {};
+      checkRights();
+      const bind=s.assetBinding;
+      const bindings=bind&&tags.includes(byId(bind.id)?.name.toLowerCase())?[bind]:[];
+      const count=referenceCount(prompt,bindings);
+      const square=s.width===1024&&s.height===1024;
+      const model=!override&&!square&&models.some(m=>m.id===flux&&m.state==="ready")?flux:chooseModel(prompt,count);
+      if(!square&&model!==flux)throw new Error("Choose 1024 × 1024 or switch the asset pipeline to Automatic.");
+      if(count>4||model===qwen&&count>3)throw new Error("Choose up to four views for Klein or three for Qwen.");
+      if(!model)throw new Error("No compatible pipeline available.");
+      return {bindings,rights:ack,assetModel:model};
+    }
+  };
+}

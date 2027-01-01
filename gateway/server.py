@@ -2315,7 +2315,7 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == base + "/application-theme-init.js":
                 self._serve_application_asset("application-theme-init.js")
                 return
-            if parsed.path in {base + "/image-studio.js", base + "/image-export.js", base + "/image-render.js", base + "/image-studio.css"}:
+            if parsed.path in {base + "/image-studio.js", base + "/coresome-assets.js", base + "/image-export.js", base + "/image-render.js", base + "/image-studio.css"}:
                 self._serve_application_asset(parsed.path.rsplit("/", 1)[-1])
                 return
             if parsed.path == base + "/creator-editor.js":
