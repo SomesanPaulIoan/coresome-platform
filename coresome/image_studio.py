@@ -1450,6 +1450,13 @@ class Store:
 
     def archive(self, body, operation):
         require("portable" in self.features, "Transfer is unavailable for this account.")
+        if body.get("format") == "coresome-assets" or (operation in ("inspect","import") and
+                                                     str(body.get("file","")).endswith(".zip")):
+            if __package__:
+                from . import creator_asset_zip
+            else:
+                import creator_asset_zip
+            return creator_asset_zip.archive(sys.modules[__name__], self, body, operation)
         if operation in ("prepare", "export"):
             doc = self.project(body.get("id"))
             require(doc["version"] == body.get("version") and not doc.pop("missing"),

@@ -204,7 +204,7 @@ def resolve(doc, request, prompt):
         details = "; ".join(f"{k}: {val}" for k, val in v["fields"].items() if val)
         if details:
             descriptions.append(details + ".")
-        bindings.append(dict(id=key, version=v["id"], room=area, refs=choices))
+        bindings.append({"id": key, "version": v["id"], "room": area, "refs": choices})
     check(
         request.get("rights") is True,
         "Confirm rights and consent before using these references.",
@@ -214,13 +214,13 @@ def resolve(doc, request, prompt):
         len(resolved) <= 2000,
         "Shorten the prompt or profile details for these references.",
     )
-    return dict(
-        references=refs,
-        bindings=bindings,
-        conditioning=resolved,
-        rights=True,
-        revision=doc["version"],
-    )
+    return {
+        "references": refs,
+        "bindings": bindings,
+        "conditioning": resolved,
+        "rights": True,
+        "revision": doc["version"],
+    }
 
 
 def condition(graph, filenames):
@@ -229,15 +229,16 @@ def condition(graph, filenames):
     guide = graph["63"]["inputs"]
     for i, name in enumerate(filenames):
         load, encode, pos, neg = (str(300 + 4 * i + j) for j in range(4))
-        graph[load] = dict(class_type="LoadImage", inputs=dict(image=name))
-        graph[encode] = dict(
-            class_type="VAEEncode", inputs=dict(pixels=[load, 0], vae=["72", 0])
-        )
+        graph[load] = {"class_type": "LoadImage", "inputs": {"image": name}}
+        graph[encode] = {
+            "class_type": "VAEEncode",
+            "inputs": {"pixels": [load, 0], "vae": ["72", 0]},
+        }
         for side, node in (("positive", pos), ("negative", neg)):
-            graph[node] = dict(
-                class_type="ReferenceLatent",
-                inputs=dict(conditioning=guide[side], latent=[encode, 0]),
-            )
+            graph[node] = {
+                "class_type": "ReferenceLatent",
+                "inputs": {"conditioning": guide[side], "latent": [encode, 0]},
+            }
             guide[side] = [node, 0]
 
 
