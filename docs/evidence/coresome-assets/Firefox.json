@@ -1,0 +1,9 @@
+{
+  "engine": "firefox",
+  "version": "141.0",
+  "errors": [],
+  "templates": true,
+  "essential": true,
+  "restored": true,
+  "merged": true
+}

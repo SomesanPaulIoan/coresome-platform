@@ -166,6 +166,42 @@ class Trial(base.Trial):
         return seconds
 
 
+def ready_window(args, bridge, campaign):
+    """Wait for a complete capacity sample after a release. Never take a busy host."""
+
+    def available():
+        code, view = bridge.request("GET", "/api/v1/overview")
+        if code != 200:
+            raise RuntimeError("Unavailable scheduler snapshot")
+        host = next(r for r in view["hosts"] if r["host_id"] == args.rig)
+        boards = [g for g in view["gpus"] if g["host_id"] == args.rig]
+        if not boards or any(
+            g["state"] != "MINING"
+            or g.get("instance_id")
+            or g.get("orphaned_local_claim")
+            for g in boards
+        ):
+            raise RuntimeError("Another workload owns this host window")
+        pins = {
+            e["cache_id"]: e["revision"]
+            for e in host["model_cache"]["entries"]
+            if e["state"] == "ready"
+        }
+        if not campaign.pins.items() <= pins.items():
+            raise RuntimeError("Required verified cache is absent")
+        if host["storage"]["included_workspace_gib_per_gpu"] < 5:
+            return False
+        return any(
+            (args.rig, g["model"]) in q.caps.IMAGE_DEVICES
+            and g["commercial_qualified"]
+            and (not args.base4080 or g["model"].endswith("4080"))
+            and not q.reason(host, g)
+            for g in boards
+        )
+
+    return q.wait_for(available, timeout=185, interval=10, label="qualified capacity")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rig", choices=q.TARGETS)
@@ -221,6 +257,7 @@ def main():
 
                     rental.run(args, bridge, Path(work), campaign)
                 else:
+                    ready_window(args, bridge, campaign)
                     q.run(args, bridge, Path(work), campaign)
         finally:
             bridge.close()

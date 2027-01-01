@@ -1,0 +1,157 @@
+{
+  "Mira.zip": {
+    "sha256": "03387b951904a86394b25fab84d8840bf5be35c6c29891c0accbd88c5f67c869",
+    "bytes": 13867722,
+    "files": 9,
+    "preview": {
+      "title": "Mira \u00b7 Editorial",
+      "profiles": [
+        {
+          "name": "Mira",
+          "kind": "Character",
+          "versions": 2
+        }
+      ],
+      "images": 9,
+      "unavailable": []
+    },
+    "exact_media": true,
+    "exact_document": true,
+    "owner": "sample"
+  },
+  "CasaMarea.zip": {
+    "sha256": "37a6855ee5fcc16113f3eb20e08ffa3a650411fc078d76b8904ff9d6ff95c01d",
+    "bytes": 35547850,
+    "files": 20,
+    "preview": {
+      "title": "CasaMarea",
+      "profiles": [
+        {
+          "name": "CasaMarea",
+          "kind": "Property",
+          "versions": 2
+        }
+      ],
+      "images": 20,
+      "unavailable": []
+    },
+    "exact_media": true,
+    "exact_document": true,
+    "owner": "sample"
+  },
+  "Cast.zip": {
+    "sha256": "0af8636445adf037db86272a83276094ff8b728ba076e344a4206528d73df264",
+    "bytes": 17719648,
+    "files": 10,
+    "preview": {
+      "title": "Coresome Assets",
+      "profiles": [
+        {
+          "name": "Mira",
+          "kind": "Character",
+          "versions": 2
+        },
+        {
+          "name": "MiraCopper",
+          "kind": "Character",
+          "versions": 3
+        },
+        {
+          "name": "Leo",
+          "kind": "Character",
+          "versions": 1
+        }
+      ],
+      "images": 10,
+      "unavailable": []
+    },
+    "exact_media": true,
+    "exact_document": true,
+    "owner": "sample"
+  },
+  "Costa.zip": {
+    "sha256": "654573b8982755a2f1071a833233eecedd29a84f42c86f0b28486007c715019d",
+    "bytes": 171728197,
+    "files": 99,
+    "preview": {
+      "title": "Costa de la Luz",
+      "profiles": [
+        {
+          "name": "Mira",
+          "kind": "Character",
+          "versions": 2
+        },
+        {
+          "name": "MiraCopper",
+          "kind": "Character",
+          "versions": 3
+        },
+        {
+          "name": "Leo",
+          "kind": "Character",
+          "versions": 1
+        },
+        {
+          "name": "CasaMarea",
+          "kind": "Property",
+          "versions": 2
+        },
+        {
+          "name": "Sol",
+          "kind": "Vehicle",
+          "versions": 2
+        },
+        {
+          "name": "Nara",
+          "kind": "Product",
+          "versions": 2
+        },
+        {
+          "name": "Costa",
+          "kind": "Environment",
+          "versions": 1
+        },
+        {
+          "name": "Salon",
+          "kind": "Interior",
+          "versions": 1
+        },
+        {
+          "name": "Kitchen",
+          "kind": "Interior",
+          "versions": 1
+        },
+        {
+          "name": "Dining",
+          "kind": "Interior",
+          "versions": 1
+        },
+        {
+          "name": "Suite",
+          "kind": "Interior",
+          "versions": 1
+        },
+        {
+          "name": "Spa",
+          "kind": "Interior",
+          "versions": 1
+        },
+        {
+          "name": "Gym",
+          "kind": "Interior",
+          "versions": 1
+        },
+        {
+          "name": "Office",
+          "kind": "Interior",
+          "versions": 1
+        }
+      ],
+      "images": 99,
+      "unavailable": []
+    },
+    "exact_media": true,
+    "exact_document": true,
+    "owner": "sample"
+  }
+}
