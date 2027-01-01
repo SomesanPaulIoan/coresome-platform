@@ -26,7 +26,8 @@ def shot(file):
         assert [v.width,v.height,v.frames]==row["target"] and v.average_rate.denominator==1
         rate=int(v.average_rate)
     return dict(file=file.parent.name+"/"+file.name,grid=row["target"],sha256=d["artifacts"][file.name],
-                fps=rate,reference=d["input_sha256"].get(row["source"]),prompt=row["prompt"],
+                fps=rate,reference=d["input_sha256"].get(row["source"],d["artifacts"].get(row["source"])),
+                history=row.get("overlap",0),prompt=row["prompt"],
                 seed=row["seed"],steps=row["steps"],conditioning=row["source"],
                 negative=row["negative_prompt"] if "negative_prompt" in row else negative(row.get("worker")))
 
@@ -37,22 +38,27 @@ def validate(inputs,ignore):
             raise ValueError(f"Different {field}")
     if any(v["conditioning"] and not v["reference"] for v in inputs):
         raise ValueError("Missing origin bytes")
+    if len({v.get("history",0) for v in inputs})!=1:
+        raise ValueError("Different inherited time")
 
 
 def timeline(inputs,seconds):
     rate=math.lcm(*(v["fps"] for v in inputs))
-    if not 1<=rate<=120 or any(seconds*v["fps"]>v["grid"][2] for v in inputs):
+    if not 1<=rate<=120 or any(v.get("history",0)<0 or
+            seconds*v["fps"]+v.get("history",0)>v["grid"][2] for v in inputs):
         raise ValueError("Unmatched viewing interval")
     return rate,[[n*v["fps"]//rate for v in inputs] for n in range(rate*seconds)]
 
 
-def view(path,subject):
+def view(path,subject,history):
     x,y=CROP[subject]
     with av.open(str(path)) as clip:
         v=clip.streams.video[0]
         v.codec_context.thread_count=2
         for n,f in enumerate(clip.decode(video=0)):
             assert f.pts*f.time_base*v.average_rate==n
+            if n<history:
+                continue
             a=fit(f.to_ndarray(format="rgb24"))
             yield cv2.resize(a,(940,529),interpolation=cv2.INTER_AREA),a[y:y+404,x:x+940]
 
@@ -64,7 +70,7 @@ def pair(files,subject,labels,out,*,seconds=5,ignore=()):
     cv2.setNumThreads(1)
     rate,schedule=timeline(inputs,seconds)
     canvas=plate(labels)
-    sources=[view(f,subject) for f in files]
+    sources=[view(f,subject,s["history"]) for f,s in zip(files,inputs,strict=True)]
     last=[-1,-1]
     out.parent.mkdir(exist_ok=True,parents=True)
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
@@ -96,6 +102,8 @@ def pair(files,subject,labels,out,*,seconds=5,ignore=()):
             assert n+1==len(schedule)
         report=dict(inputs=inputs,labels=labels,clock=rate,seconds=seconds,roi=CROP[subject],sha256=digest(path),
                     note="Output clock is the least common multiple of input frame rates. Hold each source sample for its exact display interval. No blending or interpolation. Inspect originals for the final partial second.")
+        if inputs[0]["history"]:
+            report["note"]=f'The raw windows include {inputs[0]["history"]} conditioning frames up front. The synchronized crop shows just {seconds} new seconds. No smoothing or interpolation.'
         os.link(path,out)
         out.with_suffix(".json").write_text(json.dumps(report,indent=2)+"\n")
 

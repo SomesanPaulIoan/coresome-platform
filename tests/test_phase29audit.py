@@ -159,6 +159,10 @@ class QualityEvidenceTests(unittest.TestCase):
             self.assertEqual(schedule[-1][0],119)
         with self.assertRaises(ValueError):
             timeline([dict(fps=24,grid=[10,20,119])]*2,5)
+        context=dict(fps=24,grid=[10,20,137],history=17)
+        self.assertEqual(len(timeline([context]*2,5)[1]),120)
+        with self.assertRaises(ValueError):
+            timeline([dict(context,history=18)]*2,5)
 
     def test_no_gait_claim_across_missing_bodies(self):
         from scripts.phase29audit.performance import describe,sequence
