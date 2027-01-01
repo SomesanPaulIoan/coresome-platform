@@ -344,6 +344,8 @@ class Room:
         for _,name in self.links:
             if name.endswith(".html"):
                 self.hashes[name]=digest(self.folder/name)
+        from scripts.phase29audit.inspector import build
+        build(self)
         template=(HERE/"review.html").read_text()
         payload=json.dumps(dict(items=self.rows,links=self.links),ensure_ascii=False,allow_nan=False).replace("<","\\u003c")
         if not self.rows or template.count("__REVIEW__")!=1:

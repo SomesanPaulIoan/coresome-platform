@@ -65,6 +65,32 @@ async function check(name) {
    await page.goto(pathToFileURL(path.join(input,file)).href)
    assert.equal(await page.locator("main h1").count(),1)
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+   if(file==="motion.html"){
+    const records=await page.locator("#evidence").textContent().then(JSON.parse)
+    for(const [index,row] of records.entries()){
+     assert.equal(row.fps*30,row.boxes.length)
+     await page.locator("#take").selectOption({index})
+     await page.waitForFunction(()=>document.querySelector("video").readyState>=2)
+     const extra=await page.locator("#extra button").count()
+     assert.equal(extra,row.alerts.length)
+     if(extra){
+      await page.locator("#extra button").first().click()
+      assert.equal(await page.locator("#number").textContent(),String(row.alerts[0]))
+      assert.ok(Number(await page.locator("#bodies").textContent())>3)
+     }
+     await page.locator("#joins button").last().click()
+     await page.locator("#prev").click()
+     await page.waitForFunction(({frame,fps})=>{
+      const v=document.querySelector("video")
+      return v.paused&&!v.seeking&&Math.abs(v.currentTime*fps-frame)<.6
+     },{frame:row.joins[4]-1,fps:row.fps},{timeout:6500})
+    }
+    await page.locator("#show").uncheck()
+    await page.locator("#play").click()
+    await page.waitForFunction(()=>Number(document.querySelector("#number").textContent)>26*Number(JSON.parse(document.querySelector("#evidence").textContent).at(-1).fps),null,{timeout:5500})
+    await page.locator("#play").click()
+    assert.equal(await page.locator("#err").textContent(),"")
+   }
    const refs=await page.locator("a").evaluateAll(items=>items.map(a=>a.href))
    for(const link of refs){
     if(link.startsWith("https://"))continue

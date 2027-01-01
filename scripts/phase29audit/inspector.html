@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Motion review · Coresome Video Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px clamp(14px,4vw,70px) 36px;background:#101414;color:#edece6;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:1800px;--mint:#aeefd1;--edge:#39423f}
+header,.toolbar,.stats,.row,.title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.title{justify-content:space-between}header{font-size:.92em;color:#adc2ba;border-bottom:1px solid var(--edge);padding-bottom:18px}
+a{color:var(--mint);text-underline-offset:4px}h1,h2,p{margin:0}h1{font-size:clamp(28px,3vw,48px);font-weight:500;letter-spacing:-.04em}
+.title{padding:20px 0}.grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(248px,22vw,340px);gap:clamp(20px,3vw,52px)}
+article,aside{min-width:0}button,select{background:#1d2522;color:#fff;cursor:pointer;border:1px solid var(--edge);border-radius:8px;font:inherit;min-height:40px;padding:7px 12px}
+select{max-width:100%;text-overflow:ellipsis}button:hover,select:hover{border-color:var(--mint)}:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#play{background:var(--mint);color:#11251d;min-width:86px;font-weight:600}#stage{position:relative;line-height:0}
+video{width:100%;background:#000;display:block}#pose{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.toolbar{padding:16px 0}label{cursor:pointer}input{accent-color:var(--mint)}input[type=range]{width:100%;margin:0;cursor:ew-resize}
+#bands{display:block;width:100%;height:64px;cursor:crosshair;background:#151d1b}small,p{color:#bac7c2;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 21px;margin:9px 0;color:#a8ddcc;font-size:.86em}.legend span+span{color:#e6d3ac}
+.stats{border-bottom:1px solid var(--edge);padding-bottom:14px;gap:8px 26px}.stats b{font-size:clamp(1.35rem,2vw,2rem);font-weight:450;display:block}
+.stats b,#time,.row{font-variant-numeric:tabular-nums}h2{font-size:18px;font-weight:550;margin:22px 0 9px}.row{gap:7px}.row button{font-size:14px;min-height:36px;padding:6px 9px}
+#extra button{color:#ffbda1}#events{max-height:160px;overflow:auto}#err{color:#ffc49c}aside p{margin-top:16px}#open{display:inline-block;margin-top:24px}
+@media(max-width:890px){.grid{grid-template-columns:1fr}header span{display:none}.toolbar{gap:8px}.toolbar button{font-size:14px;min-height:39px}}
+</style>
+<header><a href="index.html">← Screening room</a><span>Coresome Video Studio &nbsp; / &nbsp; Motion review</span></header>
+<main><div class="title"><h1>The beach walk</h1><select id="take" aria-label="Take"></select></div>
+<div class="grid"><article>
+<div id="stage"><video id="film" playsinline muted preload="auto"></video><canvas id="pose" width="1280" height="720" aria-hidden="true"></canvas></div>
+<div class="toolbar"><button id="play">Play</button><button id="prev" aria-label="Previous frame">−1 frame</button><button id="next" aria-label="Next frame">+1 frame</button>
+<output id="time">0.00 s</output><label><input id="show" type="checkbox" checked> Detections</label></div>
+<canvas id="bands" width="1440" height="96" aria-label="Detections above, near-white percentage below. Use the frame slider to seek."></canvas>
+<input type="range" id="frame" aria-label="Seek by frame" min="0" max="449" step="1" value="0">
+<div class="legend"><span>Upper · body count</span><span>Lower · near-white area</span><span>Markers · window starts</span></div>
+<p id="err" role="alert"></p>
+</article><aside>
+<div class="stats"><div><small>Frame</small><b id="number"></b></div><div><small>Bodies</small><b id="bodies"></b></div><div><small>Near-white</small><b id="white"></b></div></div>
+<h2>Extra body alerts</h2><div class="row" id="extra"></div><p>Inspect each box in motion. Foliage and overlapping detections can trigger an alert. A missed box can hide part of a person.</p>
+<h2>Count changes</h2><div class="row" id="events"></div>
+<h2>Conditioning boundaries</h2><div class="row" id="joins"></div>
+<p>Choose a time to inspect the picture. Step with the arrow keys. The boxes and joint estimates are drawn locally over the original clip. They cannot verify identity or anatomy.</p>
+<p>Near-white is the median fraction at gray level 250 or higher during this second, including any bright sky or surf.</p>
+<a id="open" href="index.html">Open unmarked source</a>
+</aside></div></main>
+<script type="application/json" id="evidence">__INSPECT__</script>
+<script>
+const data=JSON.parse(document.getElementById("evidence").textContent)
+const el=id=>document.getElementById(id),v=el("film"),pose=el("pose"),band=el("bands")
+const strokes=[[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16]]
+let r,cursor=0,active=0
+function lines(index){
+ const c=pose.getContext("2d");c.clearRect(0,0,pose.width,pose.height)
+ if(!el("show").checked)return
+ c.save();c.scale(2,2);c.shadowColor="#000";c.shadowBlur=2;c.lineWidth=1.1
+ for(const body of r.boxes[index]){
+  const [l,t,end,b]=body.rect;c.strokeStyle="#afffdb";c.strokeRect(l,t,end-l,b-t)
+  c.beginPath();c.strokeStyle="#ffdda5"
+  for(const [a,b] of strokes){
+   const x=body.points[a],y=body.points[b]
+   if(x&&y){c.moveTo(...x);c.lineTo(...y)}
+  }
+  c.stroke()
+ }
+ c.restore()
+}
+function ribbon(){
+ const c=band.getContext("2d"),dx=band.width/r.boxes.length
+ c.clearRect(0,0,band.width,band.height)
+ for(let i=0;i<r.boxes.length;i++){
+  const n=r.boxes[i].length
+  c.fillStyle=n>3?"#ff986e":"#86cbb0";c.fillRect(dx*i,45-10*n,Math.ceil(dx),10*n)
+  c.fillStyle="#d6b682";c.fillRect(dx*i,54,Math.ceil(dx),.4*r.white[Math.floor(i/r.fps)])
+ }
+ for(const i of r.joins){c.fillStyle="#fce8b699";c.fillRect(Math.round(i*dx),0,2,96)}
+ c.fillStyle="#fff";c.fillRect(Math.min(1436,Math.round(cursor*dx)),0,4,96)
+}
+function update(frame){
+ cursor=Math.max(0,Math.min(frame,r.boxes.length-1))
+ el("frame").value=cursor;el("number").textContent=cursor
+ el("time").textContent=(cursor/r.fps).toFixed(2)+" s"
+ el("bodies").textContent=r.boxes[cursor].length
+ el("white").textContent=r.white[Math.floor(cursor/r.fps)].toFixed(1)+"%"
+ lines(cursor);ribbon()
+}
+function seek(frame){
+ v.pause();update(frame)
+ if(v.readyState>=1)v.currentTime=(cursor+.2)/r.fps
+}
+function jumpList(id,frames,fn){
+ const box=el(id);box.replaceChildren()
+ for(const i of frames){
+  const b=document.createElement("button")
+  b.textContent=fn(i);b.onclick=()=>seek(i);box.append(b)
+ }
+ if(!frames.length){const msg=document.createElement("small");msg.textContent="None detected";box.append(msg)}
+}
+function choose(index){
+ v.pause();r=data[index];const key=++active
+ pose.height=r.height*2;v.style.aspectRatio="640/"+r.height
+ el("err").textContent="";el("frame").max=r.boxes.length-1;v.src=r.src;el("open").href=r.src
+ jumpList("extra",r.alerts,i=>"Frame "+i)
+ jumpList("events",r.boxes.map((x,i)=>i&&r.boxes[i-1].length!==x.length?i:0).filter(Boolean),
+          i=>(i/r.fps).toFixed(2)+"s · "+r.boxes[i-1].length+" → "+r.boxes[i].length)
+ jumpList("joins",r.joins,i=>(i/r.fps).toFixed(2)+"s")
+ update(0);v.onloadedmetadata=()=>{if(key===active&&cursor)v.currentTime=(cursor+.2)/r.fps}
+ function tick(_,info){
+  if(key!==active)return
+  if(!v.seeking&&!v.paused)update(Math.round(info.mediaTime*r.fps))
+  v.requestVideoFrameCallback(tick)
+ }
+ if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(tick)
+}
+v.ontimeupdate=()=>{if(!v.requestVideoFrameCallback&&!v.paused&&!v.seeking)update(Math.floor(v.currentTime*r.fps))}
+v.onended=()=>update(r.boxes.length-1)
+v.onerror=()=>el("err").textContent="Playback unavailable. Open the unmarked source in a local player."
+v.onplay=()=>el("play").textContent="Pause";v.onpause=()=>el("play").textContent="Play"
+el("play").onclick=()=>v.paused?v.play().catch(()=>{el("err").textContent="Unable to play this clip."}):v.pause()
+el("prev").onclick=()=>seek(cursor-1);el("next").onclick=()=>seek(cursor+1)
+el("show").onchange=()=>lines(cursor);el("take").onchange=()=>choose(el("take").selectedIndex)
+el("frame").oninput=()=>seek(el("frame").valueAsNumber)
+band.onclick=e=>seek(Math.floor((e.clientX-band.getBoundingClientRect().left)*r.boxes.length/band.clientWidth))
+document.onkeydown=e=>{
+ if(["SELECT","INPUT"].includes(e.target.tagName)||e.metaKey||e.altKey||e.ctrlKey)return
+ if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();seek(cursor+(e.key==="ArrowLeft"?-1:1))}
+}
+for(const row of data)el("take").add(new Option(row.name))
+choose(0)
+</script></html>
