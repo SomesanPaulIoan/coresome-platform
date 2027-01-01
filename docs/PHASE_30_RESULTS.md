@@ -191,3 +191,22 @@ The clean source token and three inherited temporal cells match bit for bit acro
 The private run took 17,303.40 Ready seconds, $6.729102 internal equivalent. Fetching took 847.16 seconds, sampling 16,150.12. All four cards made 7,200 block calls each. Logical transfers between shards totaled 370.41 GiB. Maximum board use was 17,653 MiB. The slower scheduler polls reached 72 °C, while the finer in-rental sampler saw **76 °C**. There was no emergency stop. The memory cgroup peak including file cache was 80 GiB and there were zero OOM kills. Independent telemetry's largest memory sample was 60,590 MB. The rental closed, storage was released and mining returned.
 
 The [background tracks](evidence/phase30/rig2-landmarks.json) quantify the reversal seen on review. In all 30 one-third-second observations between 10 and 20 seconds the tracked upper background moved to the **right**. The first clear leftward movement comes on frames 329–334, near 22 seconds. At frames 344–349 the median landmark moves 109 pixels left on a 640-pixel image. The camera has to complete most of its sweep very late. A person moving out on the left can give the impression of a rightward pan well before the surroundings actually move that way. These are screen coordinates. Parallax, moving water and vegetation preclude a precise yaw estimate.
+
+## The five 5080s could not repeat the exit
+
+**Reject this take.** The opening is attractive. Hands meet, hair blows sideways, and the brunette looks at the blonde. The first 150 frames contain the expected three figures and costume colors. In the next interval their step timing draws much closer together. Between 10 and 15 seconds, the three pairwise ankle correlations on tracked frames reach .904, .854 and .924. This moving shot fails in ways a still image would conceal.
+
+| Time | What happens in the 5080 take |
+|---|---|
+| 13.4–14.1 s | The redhead overlaps the blonde as they crowd the near edge. Two burgundy dresses emerge where one should be white. The group clears much too soon. |
+| 15.4–15.9 s | After empty sand, a translucent green dress and body resolve into view on the left. |
+| 18.5–19.1 s | A dark-haired figure in a white two-piece appears. This is inconsistent with the blonde in a white dress. |
+| 20.6–26.5 s | A large sweep of burgundy fabric passes in front of the sea without a visible wearer. The detector has already reported an empty frame from frame 306. The signal cannot establish a clean exit. |
+
+All 450 frames decoded with no repeats. The inherited context was bit-exact within this take. Boundary difference ratios were 1.29, .98, 1.07, .76 and 1.29. The failures happened despite those checks. The [landmark tracks](evidence/phase30/rig4-landmarks.json) also fail to demonstrate the requested sustained turn.
+
+**Same instructions, different performances.** Over successive five-second intervals the [mean absolute luma difference](evidence/phase30/divergence.json) between the two 8-bit renders was 2.43, 10.12, 28.96, 35.52, 46.55 and 34.38. The relative RMS difference of the newly generated latent cells was .091 in window one and 1.011 in window five. Differences begin before the first handoff. This measures divergence, with no directional quality meaning. The numerical execution path and layer placement differ. One paired seed cannot distinguish their contributions or establish that a GPU family makes better films.
+
+The 5080 run used 24,775.93 Ready seconds, $9.290974 equivalent. Fetching took 876.52 seconds and sampling took 23,552.29. The first four boards executed 5,700 blocks apiece and the last 6,000. Shard transfers totaled 740.82 GiB logically. The peak board allocation was 14,663 MiB. Maximum temperature was 72 °C. The cgroup including file cache reached 80 GiB with no OOM kills. Independent telemetry observed up to 61,900.8 MB of memory. The [measurements](evidence/phase30/measurements.json) preserve utilization readings. Treat driver percentages as diagnostics. Executed layer counts and exact placements are the participation evidence.
+
+One out of two complete 13.6B takes has credible exits. Zero out of two meets the entire brief. There is no accepted commercial second against which to divide cost. Repeating the prompts and seeds alone is insufficient for retaining a successful performance in a longer film. Preserve the actual motion state, the reference and the full history of generation settings.
