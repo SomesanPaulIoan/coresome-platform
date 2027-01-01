@@ -1,0 +1,145 @@
+{
+  "settings": {
+    "source": "87821bd5a45b4034a2f04690828363587fb9e6e1edb430e638aff35382e6c0f6",
+    "playback": "c2226188d5ccf03ab1606b378e933f690adaed55a653fb7db060e2b0910cb09e",
+    "benchmark": "0c9a7c8db24121c4e1e98cdf191a47fb9a3409f594127b48cb9bea60e4bba87b",
+    "opening_checkpoint": "acd84b2112d0b8b3bb7da4b4243780b03ffc2cb9c7498b13264fa7ab5135a2ca",
+    "generation_fps": 15,
+    "display_fps": 30,
+    "grid": [
+      1920,
+      1088
+    ],
+    "visible": [
+      1920,
+      1080
+    ],
+    "revision": "bbe75f81c48813438fff025432ce9fe4fe5c26f6",
+    "model": [
+      "hzwer/RIFE",
+      "01fdc7e97404120c243c3ea7b427046e5dc7643e",
+      "RIFEv4.26_0921.zip",
+      22869906,
+      "1fa9b9cda3d9b8c3e301359e2595960902f97bf926c08598b0e9957a3f3f760e"
+    ],
+    "precision": "float32",
+    "device": "cpu",
+    "torch_threads": 2,
+    "opencv_threads": 1,
+    "tile_setting": 320,
+    "fraction": 0.5,
+    "forward_weight": 0.5,
+    "reverse_weight": 0.5,
+    "mixing": "cv2.addWeighted on rounded RGB24 predictions",
+    "originals": "unmodified YUV420P encoder inputs",
+    "export": {
+      "codec": "libx264",
+      "preset": "slow",
+      "threads": 2,
+      "crf": 9,
+      "pix_fmt": "yuv420p"
+    },
+    "environment": {
+      "python": "3.12.3",
+      "torch": "2.16.0+cpu",
+      "av": "17.1.0",
+      "libraries": {
+        "libavutil": [
+          60,
+          26,
+          101
+        ],
+        "libavcodec": [
+          62,
+          28,
+          101
+        ],
+        "libavformat": [
+          62,
+          12,
+          101
+        ],
+        "libavdevice": [
+          62,
+          3,
+          101
+        ],
+        "libavfilter": [
+          11,
+          14,
+          101
+        ],
+        "libswscale": [
+          9,
+          5,
+          101
+        ],
+        "libswresample": [
+          6,
+          3,
+          101
+        ]
+      },
+      "numpy": "1.26.4",
+      "opencv": "4.12.0",
+      "pillow": "12.3.0"
+    },
+    "replay": {
+      "seconds": 530.7876550530782,
+      "source": "87821bd5a45b4034a2f04690828363587fb9e6e1edb430e638aff35382e6c0f6",
+      "expected": "c2226188d5ccf03ab1606b378e933f690adaed55a653fb7db060e2b0910cb09e",
+      "sha256": "c2226188d5ccf03ab1606b378e933f690adaed55a653fb7db060e2b0910cb09e",
+      "engine": {
+        "intermediate_frames": 150,
+        "upscaled_frames": 0,
+        "cut_holds": 0,
+        "restored_frames": 0,
+        "source_samples": 0,
+        "duplicate_holds": 0,
+        "endpoint_holds": 0,
+        "motion_seconds": 476.52281976805534,
+        "spatial_seconds": 0.0,
+        "restore_seconds": 0.0,
+        "load_seconds": 0.227
+      },
+      "same_bytes": true,
+      "repeats": []
+    }
+  },
+  "files": {
+    "inputs/traffic.py": "774459544c56123b82f58b52e1ba5b27e11ba08b79e21a9ef4e8d8880b5b264d",
+    "inputs/weights.py": "662b643af32d91733817f8f6f9cf8bc3b179904679d28e454a57969bea58275c",
+    "inputs/upstream.py": "06cb3b860e914ff5fc902cf6f3c0d2a5d0b569c52f89810a54d101f04e1d5dde",
+    "inputs/cast0.png": "1409d650c373b713156c03db305903fe9825c7395bff4c1516c072e04a9effed",
+    "inputs/probe.py": "ae1a8b81219e7c670b2d3290a19faa6ede2138e6b39cfc4af9d8223d1015a35e",
+    "inputs/setup_case.py": "d9e7d5956f8cae7aefc68dbff9f846908fce656297c11b4e7cc4994c110b6b4f",
+    "inputs/dense.py": "fcd58c5737155c5438414a9bc0aa25e13639341db53dbaa63f4971e25ce89a1c",
+    "NOTICES": "dfdbf36556065706ef8b26e5866acb85209b6465af0395578d38b63470e0bed0",
+    "rig2-opening/settings.json": "dc3534fb149c5086330e34ffcae3813cdbf01f4993ba280be5664fb0a98c4347",
+    "rig2-opening/trial.json": "8b411fc8a40430684a818594f75ab897180599878f2068fb7dfa81caed4fea7a",
+    "rig2-opening/opening.json": "a06885a9f1a4b0ea8ad0d1606e15a89fb15c9c2bf359904c46da3c7771e9f0db",
+    "rig2-opening/native-1080.json": "1287ef0cfa9bc8998b48a575ab07132f2673a4463493fea889f39b4ca40650eb",
+    "rig2-opening/native-1080.mp4": "87821bd5a45b4034a2f04690828363587fb9e6e1edb430e638aff35382e6c0f6",
+    "rig2-opening/opening.mp4": "583726332ce7dd6aa950f0aed2bce60a527a5bd5989934469b4995e4bd5c1149",
+    "rig2-opening/latent0.npz": "e63a0397de608a84cdd456b23843fee6b3d54b20f187a89a580721fe5f64a3ef",
+    "rig2-opening/telemetry.jsonl": "145ea329dd4bda6c6c5bd18904975a6782461f2dd9ecce1f877c1c6ccf5625d6",
+    "rig2-opening/playback-symmetric-30.mp4": "c2226188d5ccf03ab1606b378e933f690adaed55a653fb7db060e2b0910cb09e",
+    "rig2-opening/benchmark.mp4": "0c9a7c8db24121c4e1e98cdf191a47fb9a3409f594127b48cb9bea60e4bba87b",
+    "rig2-opening/playback-symmetric-30.json": "d6eab52b3c4e5dfdf3d1cebba3af7eea2d6f56da2df91c71ab7d54ffd77c5190",
+    "rig2-opening/benchmark.json": "5fd43a0e114a02fa450f7a2a620e6fd1f0df82a1a7421dbfb45c8598127f1aee",
+    "source/coresome/creator_inference.py": "7aee1788b017ed80eff935f8fa07970e5732c051de9c43acf0e950b0a722f193",
+    "source/coresome/creator_media.py": "2c6b8bb0ee356d2582c3290e9ca78c311d624e9382a0438d2d3528ac1e9a8df0",
+    "source/scripts/phase30/timing.py": "489aa42a62ac904150307754328874db0114c9f3ad319c79756ce238ed11a07d",
+    "source/scripts/phase30/playout.py": "d7dc14c19692aac5fcad49bcb8e825469f0585e275dd5005f8113a83dffdef03",
+    "source/scripts/phase30/aperture.py": "ed1909c268ac9cd2e76c4a2d05a2e274217e1cf34cc8db4ef9997f8fac974097",
+    "source/scripts/phase30/sync.py": "1f403ecd50760fd9036ecc0bf7f619c83bc785f81797742337fe6437ba24b128",
+    "source/scripts/phase30/native.py": "89d8527ed827ae8d0463252e968b9c465b6c874bf0bcebd66a5b0d3ac6614f2d",
+    "source/scripts/phase30/history.py": "56a50315660ac28821365fd9e17b112fc86912c3d817e2cb82dd533e5f5b2331",
+    "source/scripts/phase30/dense.py": "fcd58c5737155c5438414a9bc0aa25e13639341db53dbaa63f4971e25ce89a1c",
+    "source/docs/licenses/Practical-RIFE-MIT.txt": "7932fb49341512b959b1744a6d9cbb39e5a1ec89da438a34d0454d5d8df9fecd",
+    "playback.json": "6b9b9cfcd2bdc06943cf2d1c8bb15bf098ebfbb1e099cf5cc0662f6cf04892ad",
+    "README.txt": "f8689271ff4d6181a2cca9c1c45f5085f80ddc876fc309a99504e25ec176313b"
+  },
+  "sha256": "87c3edf067ab5151c482af531b3fe620b9e400f92a79091bba4b244c364dba3c",
+  "bytes": 98368759
+}

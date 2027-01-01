@@ -42,6 +42,29 @@ class LastIntervalTests(unittest.TestCase):
 
 @unittest.skipUnless(all(find_spec(k) for k in ("torch","av","numpy","cv2","PIL")),"Needs CPU media stack")
 class PlaybackTests(unittest.TestCase):
+    def test_motion_audit_detects_compression_disguised_holds_and_blends(self):
+        import numpy as np
+        from scripts.phase30.midpoints import measure
+        a=np.full((64,64),80,np.uint8)
+        b=a.copy()
+        b[:16]+=80
+        for midpoint in (a+2,b-2):
+            self.assertIn("near hold",measure(a,midpoint,b)["inspect"])
+        self.assertIn("near linear blend",measure(a,(a+b)//2,b)["inspect"])
+        m=a.copy()
+        m[:8]=b[:8]
+        self.assertEqual(measure(a,m,b)["inspect"],[])
+        self.assertIn("little movement",measure(a,a+1,a+2)["inspect"])
+
+    def test_receipt_requires_two_predictions_per_insert_and_no_holds(self):
+        from scripts.phase30.reference import validate
+        counts=dict(intermediate_frames=900,cut_holds=0,duplicate_holds=0,endpoint_holds=0,
+                    restored_frames=0,upscaled_frames=0)
+        validate(counts,450)
+        for k in counts:
+            with self.assertRaises(ValueError):
+                validate(dict(counts,**{k:1}),450)
+
     def test_synchronized_preview_uses_only_the_common_interval(self):
         import av
         import numpy as np
