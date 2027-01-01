@@ -88,7 +88,7 @@ def render(folder,extra=()):
     left=folder.parent/"Baseline"/"scene.mp4"
     right=folder/"native-1080.mp4"
     info=read(right.with_suffix(".json"))
-    name=folder.name.split("-",1)[1]
+    name=folder.name.rsplit("-",1)[1]
     if (digest(left)!=SOURCE or digest(right)!=info["sha256"] or info["fps"]!=15
             or info["source_sha256"]!=digest(folder/(name+".mp4")) or info["grid"]!=[1920,1080]):
         raise ValueError("Wrong source")

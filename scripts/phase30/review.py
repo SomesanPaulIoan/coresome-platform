@@ -102,7 +102,7 @@ def review(folder):
         raise ValueError("Presentation mismatch")
     pose=folder.parent/"Motion"/(folder.name+"-native-1080.json")
     report=analyze(path,read(pose))
-    rig,mode=folder.name.split("-",1)
+    rig,mode=folder.name.rsplit("-",1)
     if mode!="opening":
         parent=folder.parent/(rig+("-opening" if mode=="walk" else "-walk"))
         report["prefix"]=prefix(parent/path.name,path)

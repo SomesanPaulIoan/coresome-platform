@@ -109,3 +109,17 @@ def continue_worker(raw):
     s=replace(s,'        artifact(path)','        emit(path,report,artifact,check)')
     compile(s,"setup_case.py","exec")
     return s.encode()
+
+
+def shared_field(code):
+    """Change one input of the control worker, the initial random field. No reference video input."""
+    s=replace(code.decode(),'''    rng=torch.Generator(device="cpu").manual_seed(s["seed"])
+    x=torch.randn(1,16,1+(n-1)//4,h//8,w//8,generator=rng)''',
+              '''    from coupling import generate
+    assert (w,h)==(1920,1088)
+    x=generate(s["seed"],1+(n-1)//4)''')
+    s=replace(s,'        entry=dict(context=context.shape[2],step_s=[],seed=job["seed"])',
+              '''        entry=dict(context=context.shape[2],step_s=[],seed=job["seed"],
+                   detail_seed=job["seed"]+2**31,noise="orthogonal DCT per patch component")''')
+    compile(s,"setup_case.py","exec")
+    return s.encode()

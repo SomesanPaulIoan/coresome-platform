@@ -12,7 +12,7 @@ from scripts.phase2912.quality import digest
 from scripts.phase297.measure import charged
 from scripts.phase29audit.cases import read
 from scripts.phase29audit.horizon import sha
-from scripts.phase30.native import controls,archived,GRID,worker,continue_worker,HERE
+from scripts.phase30.native import controls,archived,GRID,worker,continue_worker,shared_field,HERE
 from scripts.phase30.trial import PREFIX,PRO
 
 
@@ -50,7 +50,8 @@ def trajectory(folder,trial,expected,*,first=0,prior=()):
         receipt=trial["segments"][i]
         if i<first:
             path,previous_receipt=prior[i]
-            match=dict(previous_receipt,step_s=[],inherited=digest(path))
+            match={k:previous_receipt[k] for k in ("seed","context","context_sha256","next_sha256","latent_sha256")}
+            match.update(step_s=[],inherited=digest(path))
             if receipt!=match or path.name in trial["artifacts"]:
                 raise ValueError("Invalid inherited evidence")
             expected_sha=receipt["inherited"]
@@ -94,12 +95,13 @@ def verify_opening(folder):
 
 def verify_stage(folder):
     d=read(folder/"trial.json")
-    mode=d["mode"]
+    branch="field-" if d["mode"].startswith("field-") else ""
+    mode=d["mode"].removeprefix(branch)
     first,last,frames=STAGES[mode]
     n=PRO[d["rig"]]
     original=json.loads(archived(folder.parent,"trial.json"))
     expected=controls(folder.parent)
-    if (folder.name!=d["rig"]+"-"+mode or folder.is_symlink() or d["billing_group"]!=PREFIX
+    if (folder.name!=d["rig"]+"-"+branch+mode or folder.is_symlink() or d["billing_group"]!=PREFIX
             or d["closed_intervals"]!=1 or not d["exact_devices"] or d["guard"] or d.get("fault")
             or d["phase"]!="returned" or d["count"]!=n or len(set(d["devices"]))!=n
             or d["models"]!=["NVIDIA GeForce RTX "+("4090" if n==4 else "5080")]
@@ -112,7 +114,14 @@ def verify_stage(folder):
         raise ValueError("Unmatched candidate")
     raw=archived(folder.parent,"inputs/setup_case.py")
     build=continue_worker if first else worker
-    if (d["input_sha256"]["setup_case.py"]!=hashlib.sha256(build(raw)).hexdigest()
+    code=build(raw)
+    if branch:
+        code=shared_field(code)
+        if (d["input_sha256"]["coupling.py"]!=digest(HERE/"coupling.py")
+                or any(r["detail_seed"]!=r["seed"]+2**31 or r["noise"]!="orthogonal DCT per patch component"
+                       for r in d["segments"][first:])):
+            raise ValueError("Missing field receipt")
+    if (d["input_sha256"]["setup_case.py"]!=hashlib.sha256(code).hexdigest()
             or d["input_sha256"]["dense.py"]!=digest(HERE/"dense.py")
             or d["pins"]!=original["pins"] or d["memory_events"]["oom_kill"]):
         raise ValueError("Unrecognized runtime")
@@ -134,10 +143,10 @@ def verify_stage(folder):
         for k in parts:
             if d["artifacts"][k]!=digest(folder/k):
                 raise ValueError("Changed payload")
-        parent=folder.parent/(d["rig"]+("-walk" if first==3 else "-opening"))
+        parent=folder.parent/(d["rig"]+"-"+branch+("walk" if first==3 else "opening"))
         verify_stage(parent)
         for i in range(first):
-            src=folder.parent/(d["rig"]+("-walk" if i else "-opening"))
+            src=folder.parent/(d["rig"]+"-"+branch+("walk" if i else "opening"))
             prior.append((src/f"latent{i}.npz",read(src/"trial.json")["segments"][i]))
     else:
         artifacts.add(media)
@@ -171,10 +180,11 @@ if __name__=="__main__":
     if not __debug__:
         p.error("Verification requires assertions")
     d=read(args.folder/"trial.json")
-    if d.get("phase")=="returned" and d["mode"] in ("scene","walk") and not (args.folder/(d["mode"]+".mp4")).exists():
+    mode=d["mode"].removeprefix("field-")
+    if d.get("phase")=="returned" and mode in ("scene","walk") and not (args.folder/(mode+".mp4")).exists():
         from scripts.phase30.history import recover
         charged(d)
         recover(args.folder,d)
     result=verify_stage(args.folder)
-    (args.folder/(d["mode"]+".json")).write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
+    (args.folder/(mode+".json")).write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
     print(result["source"],result["block_calls"],result["ready_seconds"],result["equivalent_usd"])

@@ -40,7 +40,7 @@ def crop(source,target,ffmpeg,n,fps):
 
 def present(folder,ffmpeg):
     check=verify_stage(folder)
-    name=folder.name.split("-",1)[1]
+    name=folder.name.rsplit("-",1)[1]
     source=folder/(name+".mp4")
     dest=folder/"native-1080.mp4"
     report=crop(source,dest,ffmpeg,check["video"]["frames"],15)
