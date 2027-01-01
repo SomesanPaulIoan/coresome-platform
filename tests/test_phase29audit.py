@@ -508,6 +508,23 @@ class PixelTests(unittest.TestCase):
 
 @unittest.skipUnless(all(find_spec(k) for k in ("numpy","av","cv2","PIL")),"Media environment required")
 class CrossRigTests(unittest.TestCase):
+    def test_landmark_direction_excludes_foreground_and_uncertain_tracks(self):
+        import numpy as np
+        from scripts.phase29audit.landmarks import background, motion
+        mask=background({"bodies":[{"box":[250,15,440,355,.9]}]})
+        pattern=np.random.default_rng(16).integers(0,255,(360,640),dtype=np.uint8)
+        self.assertEqual(mask[175,238],0)
+        self.assertEqual(mask[175,237],255)
+        self.assertEqual(mask[180,150],0)
+        for delta,label in ((-3,"left"),(3,"right"),(0,"mixed or small")):
+            frames=[np.roll(pattern,delta*i,axis=1) for i in range(6)]
+            self.assertEqual(motion(frames,[mask]*6)["direction"],label)
+            self.assertIsNone(motion(frames,[mask]*2+[np.zeros_like(mask)]+[mask]*3))
+        frames=[np.zeros_like(mask) for _ in range(6)]
+        for i,image in enumerate(frames):
+            image[25:140,280+i:406+i]=pattern[25:140,280:406]
+        self.assertIsNone(motion(frames,[mask]*6))
+
     def test_compare_new_content_only(self):
         import numpy as np
         from scripts.phase29audit.divergence import new_cells
