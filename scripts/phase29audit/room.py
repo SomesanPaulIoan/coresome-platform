@@ -16,6 +16,16 @@ PHASE=REPO/"docs/evidence/phase30"
 LABELS={"rig2":"4 × 4090","rig4":"5 × 5080"}
 SUBJECTS={"cast":"Beach walk","speed":"Coastal drive","refraction":"Blue glass","entrance":"Courtyard",
           "stride":"Maré","terrace":"Casa Lume","glass":"Verre","citrus":"Orange blossom","linen":"Linen"}
+FIRST={
+    "path-glass-2":"Watch the right edge of the glass, the cap and the color of the liquid.",
+    "path-terrace-2":"Follow the white ledge against the timber screens. What becomes visible through the doorway?",
+    "expert-2":"Watch each expression, then look at foot contact and the timing of the arm swings.",
+    "direct-hd-4":"Which performance would you want to keep after the first two seconds?",
+    "dolly-2":"Watch the wheels relative to the road and the shape of the front fender.",
+    "exit-sweep-2":"Watch for turns, clothing changes or a disappearance before someone reaches the edge.",
+    "reencode-2":"Look at the hairline, hands and palm trunks once movement begins.",
+    "arc-master-2":"Compare the view through the glass and the silhouette throughout the move.",
+}
 
 
 class Room:
@@ -62,12 +72,13 @@ class Room:
         self.rows.append(dict(group=group,title=title,subtitle=subtitle,description=description,sources=[src]))
 
     def pairs(self):
-        for p in sorted((self.root/"Pairs").glob("*.json"),key=lambda x:(x.stem.startswith(("grid-","preview-")),x.name)):
+        rank={key:i for i,key in enumerate(FIRST)}
+        for p in sorted((self.root/"Pairs").glob("*.json"),key=lambda x:(rank.get(x.stem,len(rank)),x.name)):
             data=read(p)
-            is_grid=p.stem.startswith("grid-")
+            is_grid=p.stem.startswith(("grid-2-","grid-4-"))
             preview=p.stem.startswith("preview-")
-            if self.small and (preview or p.stem.startswith(("first-","grid-4-","hardware-")) or
-                               p.stem.endswith("-4") and p.stem.rsplit("-",1)[0] not in ("longcat","expert","direct-hd","dolly")):
+            if self.small and p.stem not in FIRST and not p.stem.startswith("grid-2-") and p.stem not in (
+                    "longcat-4","paired-2","finishing-both-2","finishing-refined-2","arc-2","oblique-2"):
                 continue
             if is_grid:
                 _,rig,key=p.stem.split("-")
@@ -88,7 +99,12 @@ class Room:
                     label=s["label"] if is_grid else data["labels"][j]
                     note=" × ".join(str(x) for x in s["grid"][:2])+"  ·  "+str(s["fps"] if "fps" in s else 24)+" fps"
                     files.append(dict(name=label,file=self.add(f,s["sha256"]),record=self.add(p),note=note))
-                self.blind("Blind · regression" if is_grid else "Blind · new trials",title,files,data.get("note",""))
+                group="Blind · regression" if is_grid else "Blind · new trials"
+                if p.stem in FIRST:
+                    group="Blind · first look"
+                self.blind(group,title,files,data.get("note",""))
+                if p.stem in FIRST:
+                    self.rows[-1]["cue"]=FIRST[p.stem]
             if not self.small or is_grid or p.stem.startswith(("expert-2","longcat-2","direct-hd-2")):
                 self.single("Synchronized crops",title,tag,"Full picture above and 1:1 delivery crop below. Use full screen.",
                         p.with_suffix(".mp4"),data["sha256"],data.get("note",""),p)
@@ -168,7 +184,8 @@ class Room:
                     raise ValueError("Mismatched master")
                 source=r["sha256"]
                 files.append(dict(name=name,file=self.add(f,source),record=self.add(record),note=r["note"]))
-            self.blind("Blind · finishing","Maré · detail",files,
+            title="Verre" if "glass" in p.stem else "Casa Lume" if "terrace" in p.stem else "Maré"
+            self.blind("Blind · finishing",title+" · detail",files,
                        "Check each original at actual size. The larger file uses temporal enhancement.")
 
     def history(self):

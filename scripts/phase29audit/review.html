@@ -98,7 +98,7 @@ function select(i){
  el("switch").hidden=!dual;el("rating").hidden=!dual;el("reveal").hidden=shown;
  el("boundaries").hidden=item.group!=="Blind · continuity";
  el("title").textContent=item.title;el("tag").textContent=item.group;
- el("directions").textContent=dual?"Compare at normal speed. Use A or B to see either source at full width.":item.description;
+ el("directions").textContent=dual?(item.cue||"Compare at normal speed. Use A or B to see either source at full width."):item.description;
  el("status").textContent="";
  el("time").value=0;el("seconds").textContent="0.00 s";setView(dual?"both":"A");first.controls=!dual;first.muted=dual;second.controls=false;second.muted=true;
  all("figcaption").forEach(f=>f.hidden=!dual);
