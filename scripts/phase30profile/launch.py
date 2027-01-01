@@ -24,7 +24,7 @@ OUT=ROOT/"Profile"
 PREFIX="video30profile-"
 SHAPES={"rig2":(1,2,3,4),"rig3":(1,2,3,4,5),"rig4":(1,2,3,4,5)}
 RATE={"rig2":Decimal(".35"),"rig3":Decimal(".27"),"rig4":Decimal(".27")}
-LIMITS={"kernels":390,"cat-pair":21700}
+LIMITS={"kernels":390,"cat-pair":21700,"i2v-pair":22000,"t2v-pair":22000}
 LONGER_5080=29400
 # Per-host fences avoid races while an independent reservation is running.
 ALLOWANCE={"rig2":Decimal("15"),"rig3":Decimal("15"),"rig4":Decimal("6")}
@@ -74,7 +74,7 @@ class Profile(Trial):
         self.add(HERE/"precision.py")
         if mode=="kernels":
             self.add(HERE/"kernels.py","setup_case.py")
-        elif mode=="cat-pair":
+        elif mode in ("cat-pair","i2v-pair","t2v-pair"):
             if (rig,count) not in (("rig2",2),("rig3",3),("rig4",3)):
                 raise ValueError("This BF16-first experiment requires the 48 GB group")
             receipt=json.loads(archived(ROOT,"trial.json"))
@@ -82,13 +82,28 @@ class Profile(Trial):
                 raise ValueError("Signed image or cache pin changed")
             for name in ("weights.py","upstream.py","cast0.png"):
                 self.files[name]=archived(ROOT,"inputs/"+name)
-            self.params=dict(controls(ROOT),boards=count,seeds=[31100,72103])
-            self.add(HERE/"cat.py","setup_case.py")
             self.add(HERE/"meters.py")
-            self.add(HERE.parent/"phase30"/"dense.py")
-            src=worker(archived(ROOT,"inputs/setup_case.py")).decode()
-            self.files["core.py"]=replace(src,"x,y,clock=[v.cpu().to(device) for v in (x,y,clock)]",
-                                             "x,y,clock=bridge((x,y,clock),device)").encode()
+            if mode=="cat-pair":
+                self.params=dict(controls(ROOT),boards=count,seeds=[31100,72103])
+                self.add(HERE/"cat.py","setup_case.py")
+                self.add(HERE.parent/"phase30"/"dense.py")
+                src=worker(archived(ROOT,"inputs/setup_case.py")).decode()
+                self.files["core.py"]=replace(src,"x,y,clock=[v.cpu().to(device) for v in (x,y,clock)]",
+                                              "x,y,clock=bridge((x,y,clock),device)").encode()
+            else:
+                from scripts.phase30profile.wan_inputs import model
+                task=mode.split("-")[0]
+                opening=controls(ROOT)["shots"][0]
+                source="cast0.png" if task=="i2v" else None
+                if not source:
+                    del self.files["cast0.png"]
+                shot=dict(prompt=opening["prompt"],negative_prompt=opening["negative_prompt"],source=source,
+                          target=[1920,1088,17],fps=15,steps=40,scheduler="Flow UniPC order 2 BH2")
+                self.params=dict(boards=count,seeds=[31100,72103],task=task,shot=shot,checkpoint=model(task),
+                                 precisions=["bf16","mixed","fp8"])
+                for name in ("flow.py","umt5.py","transformer.py"):
+                    self.add(HERE/name)
+                self.add(HERE/"wan_case.py","setup_case.py")
             self.probe=replace(self.probe,"prepare(params,batches,report,artifact,check)",
                                "prepare(params,batches,report,artifact,check,measure,deadline)")
         else:
