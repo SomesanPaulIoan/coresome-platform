@@ -46,22 +46,24 @@ def present(source,dest,engine,seconds):
             pic=next(frames)
             if pic.pts*pic.time_base*24!=n:
                 raise ValueError("Changed source time")
-            return pic.to_ndarray(format="rgb24")
+            return pic,pic.to_ndarray(format="rgb24")
         v=result.add_stream("libx264",rate=30)
         v.width,v.height,v.pix_fmt=1920,1080,"yuv420p"
         v.options={"crf":"9","preset":"slow","threads":"2"}
         pos=0
-        a,b=take(0),take(1)
+        (native,a),(following,b)=take(0),take(1)
         for tick,index,remainder in ticks(seconds):
             if index>pos:
                 pos+=1
-                a,b=b,take(pos+1)
+                native,a=following,b
+                following,b=take(pos+1)
             if index!=pos or np.array_equal(a,b):
                 raise ValueError("Bad temporal support")
-            rgb=midpoint(engine,a,b,remainder) if remainder else a
-            pic=av.VideoFrame.from_ndarray(rgb,format="rgb24")
+            # Preserve the decoded YUV samples at coincident timestamps.
+            pic=av.VideoFrame.from_ndarray(midpoint(engine,a,b,remainder),format="rgb24") if remainder else native
             pic.pts=tick
             pic.time_base=Fraction(1,30)
+            pic.pict_type=0
             result.mux(v.encode(pic))
             if tick%60==59:
                 print(Path(dest).name,tick+1,"frames",round(time.monotonic()-started,1),flush=True)

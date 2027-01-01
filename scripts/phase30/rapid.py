@@ -85,15 +85,14 @@ assert first["target"]==[1920,1088,73] and first["seed"]!=second["seed"]''')
         self.digest=hashlib.sha256(self.probe.encode()).hexdigest()
 
 
-def execute(rig):
-    target=OUT/(rig+"-short")
-    if ROOT.is_symlink() or OUT.is_symlink() or target.exists():
+def dispatch(rig,task,target):
+    if (ROOT.is_symlink() or target.parent.is_symlink() or target.is_symlink() or target.exists()
+            or target.parent.parent!=ROOT or rig not in PRO):
         raise ValueError("Require a fresh destination")
     prior=read(ROOT/(rig+"-walk")/"trial.json")
     if not (prior.get("mining_restored") and prior.get("storage_released") and prior["closed_intervals"]==1
             and prior["phase"]=="returned" and not prior.get("guard") and not prior.get("fault")):
         raise ValueError("Previous render has not closed normally")
-    task=Short(rig)
     task.script(["test"]*PRO[rig])
     a=SimpleNamespace(rig=rig,count=PRO[rig],output=target,mode=task.mode,base4080=False)
     def cancel(*_):
@@ -106,13 +105,17 @@ def execute(rig):
         try:
             status,view=bridge.request("GET","/api/v1/overview")
             if status!=200 or any(i["status"]!="TERMINATED" for i in view["instances"]
-                    if i["name"].startswith(PREFIX) or i["host_id"]==rig):
+                    if i["name"].startswith(task.prefix) or i["host_id"]==rig):
                 raise ValueError("Use only idle eligible hardware")
             target.mkdir(mode=0o700,parents=True)
             with tempfile.TemporaryDirectory() as work:
                 q.run(a,bridge,Path(work),task)
         finally:
             bridge.close()
+
+
+def execute(rig):
+    dispatch(rig,Short(rig),OUT/(rig+"-short"))
 
 
 if __name__=="__main__":

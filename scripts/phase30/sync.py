@@ -48,7 +48,9 @@ def playback(folder):
     return source,report["video"]["frames"]
 
 
-def pair(left,right,dest,labels,rate,n):
+def pair(left,right,dest,labels,rate,n,*,right_native=15):
+    if right_native not in (15,24):
+        raise ValueError("Unexpected right sample clock")
     if dest.exists() or dest.with_suffix(".json").exists():
         raise ValueError("Use a new presentation")
     cv2.setNumThreads(1)
@@ -65,7 +67,8 @@ def pair(left,right,dest,labels,rate,n):
             shot=Image.fromarray(canvas)
             text=ImageDraw.Draw(shot)
             text.text((24,607),"SHORE     /     SYNCHRONIZED PLAYBACK    •    REVIEW SIZE",fill="#9bd4cd",font=font)
-            text.text((968,607),"Interpolated midpoint" if i%2 else "Native sample",fill="#9bd4cd",font=font)
+            method="Interpolated midpoint" if right_native==15 else "Interpolated"
+            text.text((968,607),method if (i*right_native)%30 else "Native sample",fill="#9bd4cd",font=font)
             text.text((1896,607),f"{i//30:02d} s    /    {i%30:02d}     ·     {i:03d}",anchor="ra",fill="#f7ede1",font=font)
             frame=av.VideoFrame.from_image(shot)
             frame.pts=i
@@ -73,7 +76,7 @@ def pair(left,right,dest,labels,rate,n):
             result.mux(stream.encode(frame))
         result.mux(stream.encode())
     report=verify_video(dest,n,30,[1920,656])
-    report.update(inputs=[digest(left),digest(right)],labels=labels,fps_in=[rate,30],
+    report.update(inputs=[digest(left),digest(right)],labels=labels,fps_in=[rate,30],right_native=right_native,
                   note="All panels start at zero. Both follow their own display timestamps. "
                        "A 15 fps source occupies two display ticks. No extra frames are generated in this comparison.")
     dest.with_suffix(".json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
