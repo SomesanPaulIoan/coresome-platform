@@ -71,3 +71,23 @@ restart token. No site inspection had been confirmed at this reading.
 Follow the [physical inspection procedure](PHASE_25_3_THERMAL_MANAGEMENT.md)
 before resumption. Verify each miner, its UUID, accepted shares, power,
 cooling and scheduler eligibility before declaring recovery complete.
+
+## Returned to service · 10:47:53 UTC
+
+The owner subsequently confirmed on-site inspection of all five cards
+and requested resumption. With no claims, zero running containers, all
+five cards idle, at least 1,246 cool seconds per board and all protection
+services operating, the existing UUID-specific inspection procedure
+accepted ticket `R4-NVML-20270102`. Each enabled miner was admitted by
+the normal thermal controller. No limits or sensor rules changed.
+
+The [return check](evidence/phase30/rig4-mining-restored.json) matched
+all five board aliases to the maintenance inventory. Five independent
+containers each exposed exactly their assigned device. Each had one
+corresponding host GPU process. All five fans reported rotation. The
+five boards earned 12 new accepted shares between the measurement
+baseline and release. Total reported hashrate was 1.08624 PH/s. Core
+temperatures ranged from 60 to 67 °C at the controller's 250 W caps.
+At 10:47:53 the scheduler reported NORMAL with five eligible cards,
+zero claims and scheduling enabled. This recovery does not qualify a
+new video configuration.
