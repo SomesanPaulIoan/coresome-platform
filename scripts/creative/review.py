@@ -20,8 +20,18 @@ NAMES = {"flux2-klein-4b": "Klein", "flux2-klein-base-4b": "Klein Base"}
 QWEN_NAMES = {
     "fp8mixed": "FP8 Mixed",
     "fp8-studies": "FP8 Mixed",
+    "fp8-anchor": "FP8 Mixed · un singur cadru de ghidaj",
     "bf16": "BF16",
     "int8-convrot": "INT8 ConvRot",
+}
+PORTRAITS = {
+    "Ref0x2": "Au apărut două persoane în loc de una. Respins.",
+    "Ref0x3": "Modelul a produs un colaj cu patru portrete. Respins.",
+    "Ref1x2": "Profil orientat spre stânga, în sens invers față de cerință.",
+    "Ref1x3": "Unghiul și direcția privirii nu respectă cerința de profil spre dreapta.",
+    "Ref2x1": "Coafura s-a schimbat, dar vârsta aparentă trebuie verificată.",
+    "Ref2x2": "Două persoane, una cu păr negru și una cu păr platinat. Respins.",
+    "Ref2x3": "Modelul a păstrat părul negru. Schimbarea cerută nu a fost aplicată.",
 }
 QWEN_REVIEW = {
     "A06": "Buclele, privirea și poziția se potrivesc. Pielea are mai puțină textură decât în original.",
@@ -253,6 +263,8 @@ def aggregate(root, dest):
                         if model == "Klein Base"
                         else QWEN_REVIEW.get(name, "")
                         if folder == "fp8mixed"
+                        else PORTRAITS.get(name, "")
+                        if folder == "qwen-portraits"
                         else ""
                     ),
                     file=f"images/{folder}/{src.name}",

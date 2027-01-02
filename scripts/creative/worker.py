@@ -110,7 +110,9 @@ def prepare(params, batches, report, artifact, check):
         import functools
 
         studio.qwen_edit.graph = functools.partial(
-            studio.qwen_edit.graph, variant=params["variant"]
+            studio.qwen_edit.graph,
+            variant=params["variant"],
+            portrait_anchor=params.get("portrait_anchor", False),
         )
     store = Pilot(app.COMFY_BASE, app, params["models"], features=params["features"])
     project = uuid.uuid4().hex

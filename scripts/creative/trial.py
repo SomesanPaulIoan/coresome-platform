@@ -122,7 +122,7 @@ class Trial(base.Trial):
             self.limit = 750
             if args.mode == "rooms":
                 self.params["cases"] = room_edits()
-            if args.mode in ("studies", "fp8-studies"):
+            if args.mode in ("studies", "fp8-studies", "fp8-anchor"):
                 from scripts.creative.briefs import MIRA_PROFILES, studies
 
                 self.params["angles"] = MIRA_PROFILES
@@ -150,6 +150,7 @@ class Trial(base.Trial):
                 "base-private",
                 "base-rest",
                 "fp8-studies",
+                "fp8-anchor",
                 "fp8mixed",
                 "bf16",
                 "int8-convrot",
@@ -160,7 +161,7 @@ class Trial(base.Trial):
                     "base"
                     if args.mode.startswith("base-")
                     else "fp8mixed"
-                    if args.mode == "fp8-studies"
+                    if args.mode in ("fp8-studies", "fp8-anchor")
                     else args.mode
                 )
                 if not args.mode.startswith("base-"):
@@ -171,12 +172,17 @@ class Trial(base.Trial):
                         dict(controls()[i], model=studio.qwen_edit.MODEL)
                         for i in (1, 6, 5, 2, 7, 8, 4, 0, 3)
                     ]
-                    if args.mode == "fp8-studies":
+                    if args.mode in ("fp8-studies", "fp8-anchor"):
                         self.params["variant"] = "fp8mixed"
                         self.params["cases"] = [
                             dict(x, model=studio.qwen_edit.MODEL) for x in studies()[3:]
                         ]
                     self.limit = 3200
+            if args.mode == "fp8-anchor":
+                self.params["portrait_anchor"] = True
+                self.params["cases"] = [
+                    c for c in self.params["cases"] if c["views"] > 1
+                ]
             if args.mode == "matrix":
                 self.params["cases"] += [dict(controls()[2], name="large", edge=2048)]
         for path in (base.ROOT / "coresome").glob("creator_*.py"):
@@ -257,6 +263,7 @@ def main():
             "base-private",
             "base-rest",
             "fp8-studies",
+            "fp8-anchor",
             "fp8mixed",
             "bf16",
             "int8-convrot",

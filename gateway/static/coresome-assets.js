@@ -32,8 +32,9 @@ export function routePipeline(models,prompt,count,allowBase=false,manual="",squa
     (id===flux||square&&(id===base&&allowBase||id===qwen&&count>0&&count<=3));
   if(manual)return compatible(manual)?manual:null;
   // Three different subjects lost the setting in the matched Edit-2511 trial.
-  // Three views of one profile are a separate conditioning task.
-  if(count===3&&mentions(prompt).size===3&&compatible(flux))return flux;
+  // Multiple portraits of a single subject sometimes produced a cast or collage.
+  const subjects=mentions(prompt).size;
+  if(count>1&&(subjects===1||subjects===3)&&compatible(flux))return flux;
   const complex=count>1||/face|identity|profile|pose|hairstyle|hair colou?r|curls|haircut|hair style|outfit|perspective|angle|corner|preserve|replace|geometry|identitat|expresie|coafur|unghi|perspectivă|înlocui/i.test(prompt);
   if(complex&&compatible(qwen))return qwen;
   return [flux,base,qwen].find(compatible)??null;

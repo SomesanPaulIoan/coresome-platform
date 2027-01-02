@@ -45,7 +45,7 @@ def verify(app, verified=None):
     return True
 
 
-def graph(prompt, seed, names, *, variant="fp8mixed"):
+def graph(prompt, seed, names, *, variant="fp8mixed", portrait_anchor=False):
     if variant not in ("fp8mixed", "bf16", "int8_convrot") or not 1 <= len(names) <= 3:
         raise ValueError("Qwen Edit accepts one to three approved views.")
     nodes = {}
@@ -82,6 +82,16 @@ def graph(prompt, seed, names, *, variant="fp8mixed"):
     negative = add(
         "7", "TextEncodeQwenImageEditPlus", clip=clip, vae=vae, prompt="", **images
     )
+    if portrait_anchor:
+        # Private comparison, never a request parameter. Use all approved
+        # portraits for vision tokens and only the primary view for layout.
+        if len(names) < 2:
+            raise ValueError("The portrait study needs two or three views.")
+        for node in ("6", "7"):
+            nodes[node]["inputs"].pop("vae")
+        first = add("30", "VAEEncode", pixels=images["image1"], vae=vae)
+        positive = add("31", "ReferenceLatent", conditioning=positive, latent=first)
+        negative = add("32", "ReferenceLatent", conditioning=negative, latent=first)
     latent = add("8", "EmptySD3LatentImage", width=1024, height=1024, batch_size=1)
     samples = add(
         "10",

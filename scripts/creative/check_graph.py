@@ -1,4 +1,4 @@
-"""Validate all nine local Qwen graph schemas on the signed engine without a GPU or inference."""
+"""Validate local Qwen graph schemas on the signed engine without a GPU or inference."""
 
 import json
 import subprocess
@@ -65,6 +65,15 @@ def main():
         for variant in variants
         for n in (1, 2, 3)
     ]
+    cases.extend(
+        qwen.graph(
+            "Single adult portrait",
+            32,
+            [f"{i}.png" for i in range(n)],
+            portrait_anchor=True,
+        )
+        for n in (2, 3)
+    )
     run = [
         "sudo",
         "-n",

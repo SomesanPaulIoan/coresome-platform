@@ -2,6 +2,7 @@
   "fp8mixed": {
     "rig": "rig2",
     "mode": "fp8mixed",
+    "count": 1,
     "models": [
       "NVIDIA GeForce RTX 4090"
     ],
@@ -37,6 +38,24 @@
     "peak_mib": 23991.0,
     "cgroup_gib": 20.000560760498047,
     "completed": 9,
+    "setup": {
+      "attempts": 9,
+      "wall_s": 1819.8452,
+      "samples": 1748,
+      "peak_cgroup_bytes": 21475438592,
+      "boards": [
+        {
+          "peak_mib": 23927.0,
+          "mean_driver_util": 85.35,
+          "peak_c": 64.0,
+          "peak_w": 332.59,
+          "pcie_gen_width": [
+            4.0,
+            16.0
+          ]
+        }
+      ]
+    },
     "outcomes": [
       {
         "name": "A06",
@@ -211,6 +230,246 @@
           64.0,
           336.78,
           21466238976
+        ]
+      }
+    ]
+  },
+  "qwen-portraits": {
+    "rig": "rig2",
+    "mode": "fp8-studies",
+    "count": 1,
+    "models": [
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "ram_mib": 20480,
+    "cpu": 7,
+    "ssd_gib": 103,
+    "transfer_seconds": 138.5544003789546,
+    "ready_seconds": 2400.554018974304,
+    "closed_intervals": 1,
+    "storage_released": true,
+    "mining_restored": true,
+    "unaffected_miners": 4,
+    "adaptive_changes": 2,
+    "guard": false,
+    "engine_alive": true,
+    "memory_start": {
+      "high": 0,
+      "max": 14475,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "memory_end": {
+      "high": 0,
+      "max": 39382,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "interrupted": false,
+    "rate": 0.35,
+    "ready_equivalent_usd": 0.23338719628916843,
+    "cold_s": 326.54,
+    "median_warm_s": 238.89,
+    "peak_mib": 24055.0,
+    "cgroup_gib": 20.000324249267578,
+    "completed": 9,
+    "setup": {
+      "attempts": 9,
+      "wall_s": 2232.8563,
+      "samples": 2145,
+      "peak_cgroup_bytes": 21475184640,
+      "boards": [
+        {
+          "peak_mib": 23831.0,
+          "mean_driver_util": 87.93,
+          "peak_c": 63.0,
+          "peak_w": 326.94,
+          "pcie_gen_width": [
+            4.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "outcomes": [
+      {
+        "name": "Ref0x1",
+        "seed": 46010,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 326.5376,
+        "cold": true,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "b6a4e7a690da1a658f09417e0ab83bb3fcc7330b91cce28e57b0baa8c237ab35",
+        "peaks": [
+          23735.0,
+          56.0,
+          230.11,
+          21471051776
+        ]
+      },
+      {
+        "name": "Ref0x2",
+        "seed": 46010,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 262.8194,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "288da4298a69dae635890d2e214e4d1d9b3c97752cba906558a2e8ddba8ab198"
+        ],
+        "sha256": "4630c3361853aeec0f5ebd73b39b32ebe7ecda5800c87a160efab7393824721c",
+        "peaks": [
+          23671.0,
+          60.0,
+          291.41,
+          21460066304
+        ]
+      },
+      {
+        "name": "Ref0x3",
+        "seed": 46010,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 317.7389,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "288da4298a69dae635890d2e214e4d1d9b3c97752cba906558a2e8ddba8ab198",
+          "fba5fe024685aa2fdab57962e7c5019e6ea887e776bc1addb203f3ba810ea972"
+        ],
+        "sha256": "3c2535dc2a8d865716d92943cda525f25f4622eabecf70188a84c6bfba754118",
+        "peaks": [
+          23671.0,
+          63.0,
+          320.8,
+          21465169920
+        ]
+      },
+      {
+        "name": "Ref1x1",
+        "seed": 46011,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 141.3477,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "994bbe136f88d1d8113f7c6060b1ced1734913bce0911f44a3cd9d7a1878bcae",
+        "peaks": [
+          23671.0,
+          63.0,
+          334.26,
+          21460807680
+        ]
+      },
+      {
+        "name": "Ref1x2",
+        "seed": 46011,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 214.9648,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "288da4298a69dae635890d2e214e4d1d9b3c97752cba906558a2e8ddba8ab198"
+        ],
+        "sha256": "2ffa0363eb3ad177d607775aaaa69582933da14c8898259123ef00319fb81788",
+        "peaks": [
+          24055.0,
+          63.0,
+          331.97,
+          21456302080
+        ]
+      },
+      {
+        "name": "Ref1x3",
+        "seed": 46011,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 304.6738,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "288da4298a69dae635890d2e214e4d1d9b3c97752cba906558a2e8ddba8ab198",
+          "fba5fe024685aa2fdab57962e7c5019e6ea887e776bc1addb203f3ba810ea972"
+        ],
+        "sha256": "24af40fa813e2e5f078a3864538685f9f1c16de341ae3bbe39ae6a1e153ce043",
+        "peaks": [
+          24023.0,
+          63.0,
+          322.72,
+          21458968576
+        ]
+      },
+      {
+        "name": "Ref2x1",
+        "seed": 46012,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 138.5179,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "816e474a566a8d5258e3c26c889e2f107b8b23633e94d8eda81e35b29907318e",
+        "peaks": [
+          23927.0,
+          63.0,
+          333.21,
+          21467914240
+        ]
+      },
+      {
+        "name": "Ref2x2",
+        "seed": 46012,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 214.4634,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "288da4298a69dae635890d2e214e4d1d9b3c97752cba906558a2e8ddba8ab198"
+        ],
+        "sha256": "d7ad3c3a3041c3f8a2b05ee26dbeaa956567be812eb19cdab3933a138a9d4e12",
+        "peaks": [
+          24023.0,
+          63.0,
+          330.93,
+          21460168704
+        ]
+      },
+      {
+        "name": "Ref2x3",
+        "seed": 46012,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 305.4591,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "288da4298a69dae635890d2e214e4d1d9b3c97752cba906558a2e8ddba8ab198",
+          "fba5fe024685aa2fdab57962e7c5019e6ea887e776bc1addb203f3ba810ea972"
+        ],
+        "sha256": "83ea6641632655968d66b8f424303d88f2a4aaa01199c7e0992092f7c87eddb6",
+        "peaks": [
+          23927.0,
+          63.0,
+          324.7,
+          21461331968
         ]
       }
     ]

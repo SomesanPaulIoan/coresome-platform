@@ -34,3 +34,15 @@ Matched pairs require identical prompt, seed, ordered source hashes and output s
 The private `scripts/creative/dual.py` probe for FP8 Mixed shares the 2511 graph settings, paired image bytes and seeds. Each request encodes its one, two or three references through the Plus node, unloads the vision encoder, stages 30 contiguous transformer blocks per device, then decodes with the same tiled VAE. It checks placement before and after sampling. Every job reloads its transformer and counts as cold. Boundary bytes are logical tensor sizes. PCIe traffic requires separate measurement. The layout executes the two halves in series and makes no throughput claim.
 
 The operator comparison uses the `--dual5080` option on an attended `fp8mixed` trial only after evidence of a single-4090 limit or a specific change of priority. It retains the per-host campaign lock, requires two distinct eligible RTX 5080 UUIDs on a single known NUMA node, sets the same constraint in the scheduler contract and verifies both devices and all unrelated miners. Both devices are charged to the internal time budget. Costs in the report use the combined GPU rate. This trial has no commercial admission path. The CPU preflight validated the fixed graph schemas, call signatures and empty latent shape without loading any weights. The split still requires physical execution and visual review.
+
+## Single-person study on the 4090
+
+The second FP8 Mixed rental used one, two or three previously reviewed synthetic portraits of Mira. The prompt, seed and output size stayed fixed within each row. This is a one-subject exercise with synthetic images. No real-person photos or biometric encoders were used. All nine jobs completed. Peak VRAM was 24,055 MiB, the cgroup reached approximately 20 GiB, and no OOM kill was recorded. READY totaled 2,400.55 seconds with 138.55 seconds of staging. Storage and mining were reconciled.
+
+| Brief | One image | Two images | Three images |
+| --- | --- | --- | --- |
+| Sunny terrace | One smiling subject, 326.54 s cold | Two copies, 262.82 s | Four-panel collage, 317.74 s |
+| Right profile | Plausible right profile, 141.35 s | Reversed direction, 214.96 s | Reversed, oblique, 304.67 s |
+| Platinum crop | Hair changed, apparent age uncertain, 138.52 s | Two different women, 214.46 s | Black bob retained, 305.46 s |
+
+Klein kept one subject throughout this grid. All three of its platinum edits aged the subject. Neither pipeline meets a general identity guarantee. The panel retains the exact source order and all negative cases. A separate experimental graph passes every view to the vision encoder and only the primary view to the VAE reference path. This tests whether removing additional layout inputs reduces duplication with the same briefs. It is not enabled for customer requests.
