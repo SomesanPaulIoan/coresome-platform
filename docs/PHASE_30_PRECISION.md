@@ -269,3 +269,35 @@ both systems. At full size the middle subject's mouth and individual strands
 of hair differ on the moving take. Soft foot contact is visible on both. No
 clear creative winner emerged. These short probes do not establish equivalent
 long-term consistency or justify a change to the commercial configurations.
+
+## Matching the opening's noise across all channels · 2 January 2027 UTC
+
+The [independent prefix run](evidence/phase30/rig2-prefix.json) drew the
+original 20 temporal cells at seed 31100, kept the first five in **every**
+channel, then conditioned the first cell as before. Generating the shorter
+tensor directly with the same seed had matched only channel zero. The
+reference excerpt matches the first 30 playback pictures of the frozen
+opening in decoded YUV and timestamps. Each short run used 50 BF16 guided
+updates on two 4090s and the same anchor and text.
+
+| First 15 native pictures | Relative ankle height range, left / center / right | Order reversal indices |
+|---|---|---|
+| Approved opening | 0.14723 / 0.15983 / 0.13934 | 11 / 9 / 10 |
+| Short draw | 0.03320 / 0.03304 / 0.02971 | none |
+| Matched prefix | 0.10864 / 0.08244 / 0.07248 | none |
+
+Every ankle track was available for all 15 native and 30 playback
+observations. The matched prefix gives more travel but still holds the
+stride. The extra face detection at native index 14 and playback index
+27 lands in the hair at the green shoulder. Reviewing all 30 pictures
+showed three people, with no fourth person entering. Keep the detection
+in the raw evidence. The 17-picture probe is useful for performance and
+gross defects. It cannot certify walking in a 77-picture take. This
+one-seed control also cannot isolate every effect of changing the context.
+
+Cold preparation took 987.90 s and denoising took 1,904.38 s. The Ready
+interval lasted 2,928.29 s, equivalent to USD 0.569389. CPU interpolation
+took 105.80 s separately. Samples reached 15,627 and 15,733 MiB, 64 and
+69 °C and 0.20307 kWh across both cards. One adaptive adjustment occurred.
+The interval closed with storage released and both miners restored. Three
+independent mining sessions kept their original identities.

@@ -287,3 +287,25 @@ in the native samples before interpolation. Neither adapter take showed a
 change in the relative height order of the ankles for any of the three
 subjects. The same failure mode on the 5080 pair warrants the terminal
 interval control on one host. It does not warrant a five-second adapter run.
+
+### Measured cost of retaining rotated queries · 2 January 2027 UTC
+
+The [4090 control](evidence/phase30/rig2-queries.json) used synthetic
+weights at the exact layer dimensions. All six calls per row produced
+identical tensors. Times are medians of the two warm trials per path,
+with the original and retained calls interleaved on the same board.
+
+| Picture grid | Slot | Original, s | Retained, s | Time saved | Extra peak allocated, MiB |
+|---|---:|---:|---:|---:|---:|
+| 17 | 0 | 0.2871 | 0.2663 | 7.24% | 333.625 |
+| 17 | 1 | 0.4347 | 0.3475 | 20.06% | 333.625 |
+| 77 | 0 | 3.7406 | 3.5513 | 5.06% | 1,300 |
+| 77 | 1 | 5.1807 | 4.9041 | 5.34% | 1,300 |
+
+The 77-picture savings apply only to this operation. An extra 1,300 MiB
+per device may conflict with resident weights, activation peaks or other
+workspaces. A paired full trajectory and memory check are necessary before
+using this in the generation path. This isolated trial took 76.53 Ready
+seconds, equivalent to USD 0.014882. Observed board energy totaled
+3.97 Wh, with peaks of 53 and 60 °C. Both miners returned after release
+and three independent mining sessions remained unchanged.
