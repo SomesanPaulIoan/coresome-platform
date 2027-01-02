@@ -1,0 +1,74 @@
+{
+  "cases": {
+    "bf16-31100": {
+      "wan_initial_equal": false,
+      "wan_latent_equal": false,
+      "wan_ratio_trio_over_pair": 1.2409625017736912,
+      "wan_seconds_pair_then_trio": [
+        1753.4056,
+        2175.9106
+      ],
+      "wan_source_mp4_equal": false
+    },
+    "bf16-72103": {
+      "wan_initial_equal": false,
+      "wan_latent_equal": false,
+      "wan_ratio_trio_over_pair": 1.2658112845731742,
+      "wan_seconds_pair_then_trio": [
+        1717.9613,
+        2174.6148000000003
+      ],
+      "wan_source_mp4_equal": false
+    },
+    "fp8-31100": {
+      "wan_initial_equal": false,
+      "wan_latent_equal": false,
+      "wan_ratio_trio_over_pair": 1.3185006132289696,
+      "wan_seconds_pair_then_trio": [
+        1674.9861,
+        2208.4702
+      ],
+      "wan_source_mp4_equal": false
+    },
+    "fp8-72103": {
+      "wan_initial_equal": false,
+      "wan_latent_equal": false,
+      "wan_ratio_trio_over_pair": 1.3169630043243155,
+      "wan_seconds_pair_then_trio": [
+        1676.8203,
+        2208.3103
+      ],
+      "wan_source_mp4_equal": false
+    },
+    "mixed-31100": {
+      "wan_initial_equal": false,
+      "wan_latent_equal": false,
+      "wan_ratio_trio_over_pair": 1.313376252111519,
+      "wan_seconds_pair_then_trio": [
+        1659.6464999999998,
+        2179.7403
+      ],
+      "wan_source_mp4_equal": false
+    },
+    "mixed-72103": {
+      "wan_initial_equal": false,
+      "wan_latent_equal": false,
+      "wan_ratio_trio_over_pair": 1.3206750469565016,
+      "wan_seconds_pair_then_trio": [
+        1650.8896,
+        2180.2887
+      ],
+      "wan_source_mp4_equal": false
+    }
+  },
+  "creative_acceptance": null,
+  "note": "Matched source pixels, prompt pair and named seeds. The two families use different conditioning, noise fields, solvers and step counts. Ratios cover only Wan denoising. Array differences do not measure perceived quality.",
+  "receipts": {
+    "rig2-2-cat-pair": "565f4a5702ea972589b1e20c22aea70124e28e93cfb4dc0a452906d492eab41f",
+    "rig2-2-i2v-pair": "2bf30ca0766ec1e3c0aae8fecd8064480dc0976042e746d1c5c2a8be0122b6b4",
+    "rig3-3-i2v-pair": "7e587fe94d67f9d55444820712c9cd7a1af63eb0ddb73adfdd17cbb20c63f46e"
+  },
+  "source": "1409d650c373b713156c03db305903fe9825c7395bff4c1516c072e04a9effed",
+  "wan_anchor_equal": false,
+  "wan_text_equal": false
+}
