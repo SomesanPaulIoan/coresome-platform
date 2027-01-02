@@ -263,3 +263,27 @@ separately. Observed board energy totaled 0.43023 kWh. Sampled VRAM peaked
 at 19,907 and 19,909 MiB. Peak temperatures were 65 and 69 °C. Both GPUs
 returned to mining and three unrelated miner sessions survived the trial.
 The next probe yielded to a separate workload before obtaining a claim.
+
+### Playback comparison on the 4090 pair
+
+Study-02 has SHA-256
+`aeb21cd0c49ff66f94deb171ecb4873e41d4a0ba5f97da7f88e1d7604fcf1bac`.
+Both 50-step display crops **and** both symmetric 30 fps playback files
+matched the corresponding BF16 copies in Study-01 byte for byte. The four
+CPU interpolation jobs, including the adapter failures, took 419.87 s.
+The offline room passed the Chromium, Firefox and WebKit playback and
+download checks. The review included all 120 displayed pictures in order
+and native-size detail checks on faces, hems and foot contact.
+
+All 120 pictures showed three detected bodies and faces. Two alerts at
+playback indices 9 and 13 on the first BF16 take were local similarities
+to a linear blend. Examining the preceding, inserted and following face
+crops showed little motion and no obvious double contour. The first
+BF16 take held a stride and the second had almost synchronized steps.
+Neither is approved as a new film. The adapter failed on both seeds.
+The center dress developed spurious markings. Colored patches on the
+second take reached the hairline, eye and cheek. The defects were visible
+in the native samples before interpolation. Neither adapter take showed a
+change in the relative height order of the ankles for any of the three
+subjects. The same failure mode on the 5080 pair warrants the terminal
+interval control on one host. It does not warrant a five-second adapter run.
