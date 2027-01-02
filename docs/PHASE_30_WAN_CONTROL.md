@@ -126,3 +126,38 @@ outside the timed trajectory. Branch hashes, solver state at both boundaries
 and all 17 decoded pictures must match the original. Include these extra
 checks in the rental total. The CPU test exercises the scheduling barrier
 and cancellation. Its synthetic times have no bearing on GPU latency.
+
+### Observed BF16 scheduling gain · Rig 4
+
+The [physical wave receipt](evidence/phase30/wan-t2v-wave.json) passed
+a second reconstruction from the private source files. Both first-step
+prediction pairs matched the corresponding serial predictions. Both
+expert boundary states and the complete 17-picture MP4 matched the saved
+serial control. All decoded YUV pictures were compared as well. This is
+one paired T2V trajectory at seed 31100. It adds no new visual candidate.
+
+| Phase | Sequential, s | Staggered, s |
+|---|---:|---:|
+| High noise, 26 updates | 1405.41 | 994.80 |
+| Low noise, 14 updates | 756.93 | 534.75 |
+| Total denoising | 2162.34 | 1529.55 |
+| Native decode and encode | 9.14 | 9.49 |
+
+The 40 updates took 29.26% less time, a 1.414× speed ratio. The peak
+sampled footprint rose from 11,573 / 12,407 / 12,257 MiB to
+12,419 / 13,271 / 12,305 MiB. Driver load averaged 45.39%, 42.83% and
+46.48% across the two expert passes. Each pass still evaluated both
+branches. Host staging totaled 125.31 GiB per direction. Summed bridge
+spans were 176.93 s. These can overlap with work on another board and
+must not be treated as exclusive wall time.
+
+The scheduler recorded 3,209.07 Ready seconds, equivalent to USD 0.722041
+for this one-off control. Of this, 1,433.43 s went to fetching the weights
+and 108.84 s to extra serial checks. The cold start to the first expert
+took 807.85 s and includes early downloads. The sampling gain cannot be
+applied directly to a cold rental. Observed board energy was 183.74 Wh
+during denoising and 218.83 Wh across the measured setup and trial.
+The cards reached 56, 61 and 65 °C. There was no OOM or thermal stop.
+The single interval closed, storage was released and mining resumed.
+Both unrelated miners retained their sessions. A second seed, other
+hardware and image-conditioned generation remain separate qualifications.
