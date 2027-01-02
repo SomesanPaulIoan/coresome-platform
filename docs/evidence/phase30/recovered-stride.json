@@ -1,0 +1,391 @@
+{
+  "creative_acceptance": null,
+  "pilots": {
+    "rig3-3-cat-pair": {
+      "cpu_recovery_s": 1526.936,
+      "first_second": {
+        "15": {
+          "relative_ankle_spread": [
+            {
+              "ratio": 0.2397,
+              "review": "check held stride"
+            },
+            {
+              "ratio": 0.209,
+              "review": "check held stride"
+            },
+            {
+              "ratio": 0.1611,
+              "review": "check held stride"
+            }
+          ],
+          "sha256": "3c66f8f845c207945cd897069952a0ef9eb31c5becccc8fbc36a18cd5a4042f7",
+          "stats": {
+            "ankle_correlations": [
+              0.9845,
+              0.7426,
+              0.6846
+            ],
+            "bodies": {
+              "3": 15
+            },
+            "dark": [],
+            "exact_duplicates": [],
+            "faces": {
+              "3": 15
+            },
+            "limb_jump_cursors": [],
+            "tracks": [
+              {
+                "ankle_coverage": 15,
+                "changes": [],
+                "height_spread": 3.37,
+                "vertical_spread": 0.03529,
+                "wrist_spread": 0.01976
+              },
+              {
+                "ankle_coverage": 15,
+                "changes": [],
+                "height_spread": 1.2578,
+                "vertical_spread": 0.03341,
+                "wrist_spread": 0.01157
+              },
+              {
+                "ankle_coverage": 15,
+                "changes": [],
+                "height_spread": 1.62701,
+                "vertical_spread": 0.02245,
+                "wrist_spread": 0.00998
+              }
+            ],
+            "unexpected_counts": []
+          }
+        },
+        "30": {
+          "relative_ankle_spread": [
+            {
+              "ratio": 0.2235,
+              "review": "check held stride"
+            },
+            {
+              "ratio": 0.2094,
+              "review": "check held stride"
+            },
+            {
+              "ratio": 0.1715,
+              "review": "check held stride"
+            }
+          ],
+          "sha256": "51fd76a4869572ec717bf69612f0eec0e6341b3d985cd6bec6427f45b7476f0a",
+          "stats": {
+            "ankle_correlations": [
+              0.9795,
+              0.7724,
+              0.7506
+            ],
+            "bodies": {
+              "3": 30
+            },
+            "dark": [],
+            "exact_duplicates": [],
+            "faces": {
+              "3": 30
+            },
+            "limb_jump_cursors": [],
+            "tracks": [
+              {
+                "ankle_coverage": 30,
+                "changes": [],
+                "height_spread": 3.76181,
+                "vertical_spread": 0.03382,
+                "wrist_spread": 0.02186
+              },
+              {
+                "ankle_coverage": 30,
+                "changes": [],
+                "height_spread": 1.46672,
+                "vertical_spread": 0.03453,
+                "wrist_spread": 0.0123
+              },
+              {
+                "ankle_coverage": 30,
+                "changes": [],
+                "height_spread": 1.59551,
+                "vertical_spread": 0.0256,
+                "wrist_spread": 0.01055
+              }
+            ],
+            "unexpected_counts": []
+          }
+        }
+      },
+      "interpolation_s": 106.174,
+      "interpolator": "RIFE 4.26 symmetric CPU FP32",
+      "latent_sha256": "86ee0a3b889dada1885fac5e5cc25b8a6942e37112ebb83333868dca92a73388",
+      "pair_sha256": "5464812fb5bafb0c97a0bdd941021ec51354e4ee7a65620ee9fd995f5235bef3",
+      "playback_duplicate_frames": [],
+      "precision": "bf16",
+      "recovery_decode": "FP32 CPU, Wan2.1, 52x44 latent tiles with 8-cell overlap, uncached",
+      "review_midpoints": [],
+      "seed": 31100,
+      "vae": {
+        "file": "split_files/vae/wan_2.1_vae.safetensors",
+        "repo": "Comfy-Org/Wan-2.2",
+        "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b",
+        "types": [
+          "torch.bfloat16"
+        ]
+      }
+    },
+    "rig4-3-i2v-pair": {
+      "cpu_recovery_s": 1514.344,
+      "first_second": {
+        "15": {
+          "relative_ankle_spread": [
+            {
+              "ratio": 1.2739,
+              "review": "inspect foot contact"
+            },
+            {
+              "ratio": 0.9616,
+              "review": "inspect foot contact"
+            },
+            {
+              "ratio": 1.1926,
+              "review": "inspect foot contact"
+            }
+          ],
+          "sha256": "e6492f1eec6372c7039f0857fbce9a6dc71bbd6c7569dc9b7f968881f770a6b6",
+          "stats": {
+            "ankle_correlations": [
+              0.8836,
+              0.9667,
+              0.9473
+            ],
+            "bodies": {
+              "3": 15
+            },
+            "dark": [],
+            "exact_duplicates": [],
+            "faces": {
+              "3": 15
+            },
+            "limb_jump_cursors": [],
+            "tracks": [
+              {
+                "ankle_coverage": 15,
+                "changes": [
+                  9
+                ],
+                "height_spread": 8.97662,
+                "vertical_spread": 0.18755,
+                "wrist_spread": 0.07127
+              },
+              {
+                "ankle_coverage": 15,
+                "changes": [
+                  5
+                ],
+                "height_spread": 5.64621,
+                "vertical_spread": 0.1537,
+                "wrist_spread": 0.03581
+              },
+              {
+                "ankle_coverage": 15,
+                "changes": [
+                  6
+                ],
+                "height_spread": 8.48619,
+                "vertical_spread": 0.16618,
+                "wrist_spread": 0.03151
+              }
+            ],
+            "unexpected_counts": []
+          }
+        },
+        "30": {
+          "relative_ankle_spread": [
+            {
+              "ratio": 1.2985,
+              "review": "inspect foot contact"
+            },
+            {
+              "ratio": 0.9495,
+              "review": "inspect foot contact"
+            },
+            {
+              "ratio": 1.1138,
+              "review": "inspect foot contact"
+            }
+          ],
+          "sha256": "73b5c87cd4100918f17416dafb6df1d5097d7d16f0113290a7ad1d85b073229a",
+          "stats": {
+            "ankle_correlations": [
+              0.8827,
+              0.9602,
+              0.9364
+            ],
+            "bodies": {
+              "3": 30
+            },
+            "dark": [],
+            "exact_duplicates": [],
+            "faces": {
+              "3": 30
+            },
+            "limb_jump_cursors": [],
+            "tracks": [
+              {
+                "ankle_coverage": 30,
+                "changes": [
+                  18
+                ],
+                "height_spread": 8.72781,
+                "vertical_spread": 0.19647,
+                "wrist_spread": 0.07038
+              },
+              {
+                "ankle_coverage": 30,
+                "changes": [
+                  10
+                ],
+                "height_spread": 5.84141,
+                "vertical_spread": 0.15657,
+                "wrist_spread": 0.03503
+              },
+              {
+                "ankle_coverage": 30,
+                "changes": [
+                  11
+                ],
+                "height_spread": 9.24691,
+                "vertical_spread": 0.1663,
+                "wrist_spread": 0.0302
+              }
+            ],
+            "unexpected_counts": []
+          }
+        }
+      },
+      "interpolation_s": 106.372,
+      "interpolator": "RIFE 4.26 symmetric CPU FP32",
+      "latent_sha256": "246bad98c565ae80a513b4ba2a4f999162d0ac652338b8b22dba54992409e793",
+      "pair_sha256": "5eb4210e6c2af61c84a0a2097525171cf8914a11063524862a9b11b720808310",
+      "playback_duplicate_frames": [],
+      "precision": "bf16",
+      "recovery_decode": "FP32 CPU, Wan2.1, 52x44 latent tiles with 8-cell overlap, uncached",
+      "review_midpoints": [],
+      "seed": 31100,
+      "vae": {
+        "file": "Wan2.1_VAE.pth",
+        "repo": "Wan-AI/Wan2.2-I2V-A14B",
+        "revision": "206a9ee1b7bfaaf8f7e4d81335650533490646a3",
+        "sha256": "38071ab59bd94681c686fa51d75a1968f64e470262043be31f7a094e442fd981",
+        "types": [
+          "torch.float32"
+        ]
+      }
+    }
+  },
+  "reference": {
+    "15": {
+      "sha256": "87821bd5a45b4034a2f04690828363587fb9e6e1edb430e638aff35382e6c0f6",
+      "stats": {
+        "ankle_correlations": [
+          0.9675,
+          0.9919,
+          0.966
+        ],
+        "bodies": {
+          "3": 15
+        },
+        "dark": [],
+        "exact_duplicates": [],
+        "faces": {
+          "3": 15
+        },
+        "limb_jump_cursors": [],
+        "tracks": [
+          {
+            "ankle_coverage": 15,
+            "changes": [
+              11
+            ],
+            "height_spread": 3.01219,
+            "vertical_spread": 0.14723,
+            "wrist_spread": 0.04989
+          },
+          {
+            "ankle_coverage": 15,
+            "changes": [
+              9
+            ],
+            "height_spread": 7.6458,
+            "vertical_spread": 0.15983,
+            "wrist_spread": 0.04058
+          },
+          {
+            "ankle_coverage": 15,
+            "changes": [
+              10
+            ],
+            "height_spread": 5.564,
+            "vertical_spread": 0.13934,
+            "wrist_spread": 0.01803
+          }
+        ],
+        "unexpected_counts": []
+      }
+    },
+    "30": {
+      "sha256": "c2226188d5ccf03ab1606b378e933f690adaed55a653fb7db060e2b0910cb09e",
+      "stats": {
+        "ankle_correlations": [
+          0.9689,
+          0.9933,
+          0.9679
+        ],
+        "bodies": {
+          "3": 30
+        },
+        "dark": [],
+        "exact_duplicates": [],
+        "faces": {
+          "3": 30
+        },
+        "limb_jump_cursors": [],
+        "tracks": [
+          {
+            "ankle_coverage": 30,
+            "changes": [
+              22
+            ],
+            "height_spread": 3.16309,
+            "vertical_spread": 0.15131,
+            "wrist_spread": 0.04908
+          },
+          {
+            "ankle_coverage": 30,
+            "changes": [
+              18
+            ],
+            "height_spread": 7.87751,
+            "vertical_spread": 0.1649,
+            "wrist_spread": 0.04186
+          },
+          {
+            "ankle_coverage": 30,
+            "changes": [
+              19
+            ],
+            "height_spread": 5.38032,
+            "vertical_spread": 0.14931,
+            "wrist_spread": 0.01763
+          }
+        ],
+        "unexpected_counts": []
+      }
+    }
+  }
+}

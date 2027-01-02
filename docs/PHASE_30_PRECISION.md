@@ -62,3 +62,38 @@ These are periodic host samples across each entire rental. Allocator peaks and p
 The private `Safekeeping` directories contain the original signed input checksums, code, settings and completed latent tensors. All three arrays passed archive, SHA-256, finite-value, shape and dtype checks. Both LongCat anchors match the earlier 5080 opening byte for byte. The Wan high-noise solver histories and the unfinished LongCat mixed run existed only in worker memory. Recreate missing trajectories from their original seeds. Exclude both partial groups from the blind precision ranking and paired speed calculation. Keep any independent CPU decodes separate from worker renders.
 
 For future operator handoffs, verify the approved account's live Pro catalog as well as the scheduler. Rig 4 can run internal trials. The deployed Pro profiles use five RTX 5080s on Rig 3 or four RTX 4090s on Rig 2. Check the exact profile before interrupting a study.
+
+## Short clips can conceal weak walking motion
+
+On 2 January 2027 the saved BF16 latents for seed 31100 from both interrupted
+pilots yielded playable footage. The [receipts](evidence/phase30/recovered-stride.json)
+link each source latent, model-specific VAE, native file, 30 FPS playback and
+synchronized comparison to its checksum. Recovery used CPU FP32 tiled decoding
+and symmetric RIFE 4.26. The four-line top and bottom display crop preserved
+the original samples. CPU recovery times are separate from rental latency.
+
+| First second at 15 FPS | Ankle order reversal, frame from zero, left / middle / right | Ankle movement relative to opening, same slots |
+|---|---|---|
+| Approved 77-picture LongCat context | 11 / 9 / 10 | 100% / 100% / 100% |
+| LongCat, 17-picture context, 3 × 5080 | none / none / none | 24% / 21% / 16% |
+| Wan I2V, 17-picture context, 3 × 5080 | 9 / 5 / 6 | 127% / 96% / 119% |
+
+All three people and faces were detected on all 15 native and 30 playback
+frames of each sample. No exact playback duplicates were detected. In the
+short LongCat sample the raised feet stay suspended while the hair and dress
+hems move. By 0.93 s the benchmark shows a weight transfer and visibly larger
+expression changes. The Wan pilot shows actual leg alternation, similar timing
+in the two rightmost figures and weaknesses in toe shape. Neither pilot
+establishes a hardware ranking or a win on precision. The duration of the
+model context and decoding path differ from those of the approved opening.
+
+The [private inspection tool](../scripts/phase30profile/stride.py) compares
+only the common first second. It excludes lookahead from the gait estimate.
+It measures the 10th–90th percentile range of the signed ankle-height difference
+divided by person height. A missing reversal with less than half the reference
+range calls for inspection of a held step. Coverage below 90% or a missing
+reference reversal makes the comparison inconclusive. The threshold is a
+review aid chosen after observing these pilots. Ankle ordering cannot establish
+identity, correct anatomy, foot contact or natural motion. Keep short probes
+for engineering tests and review motion again over a longer matched window
+before selecting a finalist.
