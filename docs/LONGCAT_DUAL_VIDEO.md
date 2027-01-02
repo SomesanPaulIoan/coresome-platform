@@ -208,3 +208,58 @@ new evaluations per seed after replay. The seeds, adapter, conditioning,
 precision and hardware stay fixed. A failed replay invalidates the pair.
 The CPU unit test checks branching arithmetic and abort behavior. Physical
 replay and a fresh visual review are required for a quality claim.
+
+## Physical results on two RTX 4090s · 2 January 2027 UTC
+
+The [reconciled retry](evidence/phase30/rig2-buffer.json) used the same
+two guided predictions, 50 updates, seed-specific starting field, text,
+conditioning image, model, decoder and native spatial grid as the
+[contiguous reference](evidence/phase30/longcat-4090-pair.json). Both
+complete BF16 latents matched. **Both MP4 hashes matched as well**.
+This is a time improvement on the same pair of boards for one scene at a
+time. The two outputs keep the creative limitations of the serial controls.
+
+| Work on the 4090 pair | Sequential, s | Concurrent, s | Speed ratio | Evidence |
+|---|---:|---:|---:|---|
+| Warm update on the same two towers, 17 pictures | 38.50 | 20.48 | 1.880× | Both predictions, guidance and state equal |
+| All 50 updates, seed 31100 | 1935.93 | 1011.79 | 1.913× | Same saved tensor and native MP4 |
+| All 50 updates, seed 72103 | 1912.34 | 998.17 | 1.916× | Same saved tensor and native MP4 |
+| First update only, 77 pictures | 387.01 | 194.44 | 1.990× | Same updated tensor |
+
+The last three rows compare the two-board contiguous worker with Dual.
+For comparison, the [founder-approved four-board run](PHASE_30_HD_REVIEW.md)
+took 194.70 s for its first update and 9,702.40 s for all 50. The 77-picture
+requests, original image hash, anchor hash, checkpoint and VAE match the
+four-board run. The old run did not retain the first update hash.
+The 194.44 s measurement is a single step and gives no end-to-end speed
+ratio against four boards. To fit the 50 updates alone in 30 minutes the
+mean would have to be 36 s or less. This measurement is far outside that
+target. The 17-picture sample is for one second of display plus support.
+Scaling that time linearly to a five-second movie would be misleading.
+
+The two cards ran kernels simultaneously for 353.56 ms of the 393.20 ms
+first-block replay, 89.92% on that trace. Each card held 24 resident
+blocks. Each received 707,396,812,800 bytes of page transfers per 50-step
+trajectory. Transfer engines ran for 57.18 and 29.05 s on the first take.
+Exposed waits at the page dependency events were below 4 ms per board.
+Do not subtract the full copy durations from the wall time. During the
+short BF16 passes mean driver load ranged from 93.92% to 99.76%. Both
+allocators peaked at 15,924 MiB allocated and 16,034 MiB reserved.
+On the 77-picture update the first allocator peaked at 18,856 MiB
+allocated and 18,958 MiB reserved.
+
+The 9,976,452,384-byte ingestion buffer handled all 1,022 tensors without
+another OOM. The separate pinned arena allocated 14 GiB. Keep the 40 GiB
+host cgroup. It hit the maximum event counter 4,328 times. Cold preparation
+took 1,564.81 s. Total downloads across the job took 1,461.20 s, overlapping
+preparation. The two 16-step trials ran independently in 343.20 and
+346.65 s. Their shared 346.67 s batch time is a throughput observation.
+No adapter is active in the BF16 comparisons.
+
+The Ready interval covered all controls, four generations, setup and
+teardown within that interval. It lasted 4,350.82 s, equivalent to
+USD 0.845993 at the internal rate. Include the failed loader attempt
+separately. Observed board energy totaled 0.43023 kWh. Sampled VRAM peaked
+at 19,907 and 19,909 MiB. Peak temperatures were 65 and 69 °C. Both GPUs
+returned to mining and three unrelated miner sessions survived the trial.
+The next probe yielded to a separate workload before obtaining a claim.
