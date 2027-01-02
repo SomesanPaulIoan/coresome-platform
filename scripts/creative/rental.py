@@ -1,4 +1,4 @@
-"""One-device comparison with explicit SSH staging inside a new encrypted QA volume.
+"""Single 16/24 GiB device or matched 5080 pair comparison with explicit SSH staging inside a new encrypted QA volume.
 
 The normal canary only supports mounted caches. Use the same signed placement, host
 authentication and release checks, with a bounded binary stream for review-only weights.
@@ -69,8 +69,40 @@ path.chmod(0o400)
     return time.monotonic() - start
 
 
+def select(candidates, count):
+    if count == 1:
+        return sorted(candidates, key=lambda g: g["temperature_c"])[:1]
+    assert count == 2
+    from itertools import combinations
+
+    pairs = []
+    for a, b in combinations(candidates, 2):
+        node = (a.get("topology") or {}).get("numa_node")
+        if (
+            type(node) is int
+            and node >= 0
+            and type((b.get("topology") or {}).get("numa_node")) is int
+            and node == (b.get("topology") or {}).get("numa_node")
+            and a["uuid"] != b["uuid"]
+            and a["model"] == b["model"] == "NVIDIA GeForce RTX 5080"
+        ):
+            pairs.append([a, b])
+    return min(
+        pairs,
+        key=lambda pair: sorted((g["temperature_c"] for g in pair), reverse=True),
+        default=[],
+    )
+
+
 def run(args, bridge, tmp, task):
     rig = args.rig
+    count = args.count
+    assert count == 1 or (
+        count == 2
+        and rig in ("rig3", "rig4")
+        and task.params.get("dual")
+        and args.mode == "fp8mixed"
+    )
     pins = task.pins
     files = task.params["staging"]["files"]
     for entry in files:
@@ -118,7 +150,7 @@ def run(args, bridge, tmp, task):
 
     from scripts.creative.trial import Trial
 
-    Trial.reserve(task, api("usage")["intervals"], rig, 1, task.limit)
+    Trial.reserve(task, api("usage")["intervals"], rig, count, task.limit)
 
     def eligible_snapshot():
         before = q.host_snapshot(rig, q.AUDIT)
@@ -143,9 +175,10 @@ def run(args, bridge, tmp, task):
                 or g["model"].endswith("4080" if args.base4080 else "4080 SUPER")
             )
         ]
+        candidates = select(candidates, count)
         if (
             candidates
-            and h["storage"]["included_workspace_gib_per_gpu"] * 1024**3
+            and count * h["storage"]["included_workspace_gib_per_gpu"] * 1024**3
             > task.params["staging"]["total_bytes"] + 5 * 1024**3
         ):
             return before, h, boards, candidates
@@ -156,11 +189,12 @@ def run(args, bridge, tmp, task):
     before, h, boards, candidates = q.wait_for(
         eligible_snapshot, timeout=185, interval=10, label="qualified capacity"
     )
-    device = min(candidates, key=lambda g: g["temperature_c"])
+    device = candidates[0]
     assert (rig, device["model"]) in q.caps.IMAGE_DEVICES and len(boards) == len(
         {g["uuid"] for g in boards}
     )
-    uid = device["uuid"]
+    selected = [g["uuid"] for g in candidates]
+    assert len(set(selected)) == count
     current = {
         x["cache_id"]: x["revision"]
         for x in h["model_cache"]["entries"]
@@ -169,18 +203,23 @@ def run(args, bridge, tmp, task):
     assert pins.items() <= current.items()
     storage = h["storage"]
     cpu = q.cpu_range(
-        storage["free_vcpus"], len(storage["included_eligible_gpu_uuids"]), 1
+        storage["free_vcpus"], len(storage["included_eligible_gpu_uuids"]), count
     )[1]
-    memory = 1024 * q.included_system_ram_gib(
-        rig, device["model"], device["vram_mb"], True
+    memory = 1024 * sum(
+        q.included_system_ram_gib(rig, g["model"], g["vram_mb"], True)
+        for g in candidates
     )
-    disk = storage["included_workspace_gib_per_gpu"]
+    disk = count * storage["included_workspace_gib_per_gpu"]
     assert (
         cpu
         and disk * 1024**3 > task.params["staging"]["total_bytes"] + 5 * 1024**3
         and storage["cpu_policy_version"] == 2
     )
-    unaffected = {k: v for k, v in before["miners"].items() if k != q.miner_name(uid)}
+    unaffected = {
+        k: v
+        for k, v in before["miners"].items()
+        if k not in {q.miner_name(uid) for uid in selected}
+    }
     digest = q.caps.WAN_IMAGE
     image = "100.106.202.56:9500/phase20/comfyui-remediated@" + digest
     label = task.prefix + rig + "-" + uuid.uuid4().hex[:12]
@@ -192,7 +231,7 @@ def run(args, bridge, tmp, task):
         "image": image,
         "registry_digest": digest,
         "image_digest": local,
-        "gpu_count": 1,
+        "gpu_count": count,
         "gpu_model": device["model"],
         "gpu_models": [device["model"]],
         "driver_min": "580.178.04",
@@ -200,7 +239,7 @@ def run(args, bridge, tmp, task):
         "cuda_version": "12.8",
         "allow_shared_pcie": True,
         "allow_shared_iommu": True,
-        "require_same_numa": False,
+        "require_same_numa": count == 2,
         "signature_required": True,
         "sbom_required": True,
         "cache_revisions": pins,
@@ -221,8 +260,8 @@ def run(args, bridge, tmp, task):
         owner="customer:" + label,
         name=label,
         preferred_host=rig,
-        gpu_uuids=[uid],
-        gpu_count=1,
+        gpu_uuids=selected,
+        gpu_count=count,
         image=image,
         vcpus=cpu,
         memory_mb=memory,
@@ -236,7 +275,7 @@ def run(args, bridge, tmp, task):
     )
     report = {
         "rig": rig,
-        "count": 1,
+        "count": count,
         "mode": args.mode,
         "models": [device["model"]],
         "cpu": cpu,
@@ -246,7 +285,7 @@ def run(args, bridge, tmp, task):
         "local": local,
         "pins": pins,
         "staging": task.params["staging"],
-        "devices": [hashlib.sha256(uid.encode()).hexdigest()[:16]],
+        "devices": [hashlib.sha256(uid.encode()).hexdigest()[:16] for uid in selected],
         "input_sha256": {
             k: hashlib.sha256(v).hexdigest() for k, v in task.files.items()
         },
@@ -261,11 +300,13 @@ def run(args, bridge, tmp, task):
     try:
         created = api("instances", body, label)
         path = "instances/" + created["id"]
-        print("Reserved", device["model"], flush=True)
+        print("Reserved", count, device["model"], flush=True)
         ready = wait(path, "READY")
-        assert [g["gpu_uuid"] for g in ready["gpus"]] == [uid] and q.host_snapshot(
-            rig, q.AUDIT
-        )["miners"] == unaffected
+        assert (
+            len(ready["gpus"]) == count
+            and {g["gpu_uuid"] for g in ready["gpus"]} == set(selected)
+            and q.host_snapshot(rig, q.AUDIT)["miners"] == unaffected
+        )
         known = tmp / "hosts"
         q.verify_instance_host_key(key, ready, known)
         report["transfer_seconds"] = transfer(
@@ -273,7 +314,7 @@ def run(args, bridge, tmp, task):
         )
         save()
         result = q.remote_script(
-            key, ready, task.script([uid]), known, timeout=task.limit + 90
+            key, ready, task.script(selected), known, timeout=task.limit + 90
         )
         media = result.pop("files")
         report.update(result)
@@ -295,13 +336,13 @@ def run(args, bridge, tmp, task):
             assert closed["storage_state"] == "RELEASED"
 
             def restored():
-                return any(
-                    g["uuid"] == uid
-                    and g["state"] == "MINING"
+                return set(selected) <= {
+                    g["uuid"]
+                    for g in inventory()[1]
+                    if g["state"] == "MINING"
                     and not g.get("instance_id")
                     and not g.get("orphaned_local_claim")
-                    for g in inventory()[1]
-                )
+                }
 
             q.wait_for(restored, timeout=180, interval=3, label="mining recovery")
             after = q.host_snapshot(rig, q.AUDIT)

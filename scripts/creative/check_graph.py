@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+from pathlib import Path
 
 from coresome import creator_qwen_edit as qwen
 from coresome.creator_capabilities import WAN_IMAGE
@@ -33,6 +34,25 @@ async def run():
         assert ok and not errors and set(outputs)=={'9'}, (i,reason,errors)
     print('validated',len(cases),'graphs with zero exposed GPUs')
 asyncio.run(run())
+"""
+
+
+DUAL_CHECK = r"""
+import inspect
+torch, mgmt, sd, utils, nodes, norm, latent, shift, plus = engine(cpu=True)
+assert not torch.cuda.is_available()
+for fn, args, kwargs in [
+    (sd.load_clip, (["path"],), {"clip_type":sd.CLIPType.QWEN_IMAGE,"disable_dynamic":True}),
+    (sd.load_diffusion_model,("path",),{"disable_dynamic":True}),
+    (plus.execute, (None, "prompt", None, None, None, None), {}),
+    (shift().patch_aura,(None,),{"shift":3.1}),
+    (norm.execute,(None,),{"strength":1.0}),
+    (nodes.KSampler().sample, (None,42,40,4.0,"euler","simple",None,None,None),{"denoise":1.0}),
+    (nodes.VAEDecodeTiled().decode,(None,None),{"tile_size":512,"overlap":64,"temporal_size":64,"temporal_overlap":8}),
+]:
+    inspect.signature(fn).bind(*args,**kwargs)
+assert latent.execute(1024,1024,1)[0]["samples"].shape==(1,16,128,128)
+print("Dual probe node signatures checked with no GPU or checkpoint")
 """
 
 
@@ -88,6 +108,14 @@ def main():
     subprocess.run(
         run,
         input="cases=" + repr(json.loads(json.dumps(cases))) + "\n" + PROBE,
+        text=True,
+        timeout=120,
+        check=True,
+    )
+
+    subprocess.run(
+        run,
+        input=Path(__file__).with_name("dual.py").read_text() + "\n" + DUAL_CHECK,
         text=True,
         timeout=120,
         check=True,

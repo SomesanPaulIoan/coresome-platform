@@ -88,7 +88,11 @@ def aggregate(root, dest):
         ), folder
         gpu = trial["models"][0]
         device = gpu.removeprefix("NVIDIA GeForce ")
-        rate = RATES[gpu]
+        count = trial.get("count", 1)
+        assert count in (1, 2)
+        if count > 1:
+            device = f"{count} × {device}"
+        rate = RATES[gpu] * count
         ready = trial["ready_seconds"]
         runs = trial.get("renders", [])
         done = [job for job in runs if job["state"] == "complete"]
@@ -111,7 +115,11 @@ def aggregate(root, dest):
                 len(done),
                 f"{first} s" if first else "—",
                 f"{typical} s" if typical else "—",
-                f"{vram:.0f} MiB" if vram else "—",
+                " / ".join(f"{b['peak_mib']:.0f} MiB" for b in boards)
+                if count == 2 and len(boards) == count
+                else f"{vram:.0f} MiB"
+                if vram
+                else "—",
                 f"{ram:.2f} GiB" if ram else "—",
                 f"{ready:.2f} s",
                 f"{ready * rate / 3600:.5f}",
@@ -122,6 +130,7 @@ def aggregate(root, dest):
             for k in (
                 "rig",
                 "mode",
+                "count",
                 "models",
                 "ram_mib",
                 "cpu",

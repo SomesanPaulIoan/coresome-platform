@@ -183,15 +183,23 @@ class Trial(base.Trial):
             self.add(path)
         for name in ("application_server.py", "image_studio.py"):
             self.add(base.ROOT / "coresome" / name)
+        if args.count == 2:
+            assert args.rig in ("rig3", "rig4") and args.mode == "fp8mixed"
+            self.params["dual"] = True
+            self.params["cases"] = [self.params["cases"][i] for i in (0, 4, 1)]
+            self.add(HERE / "dual.py")
         self.add(HERE / "worker.py", "setup_case.py")
         self.probe = (base.HERE / "probe.py").read_text()
         self.digest = hashlib.sha256(self.probe.encode()).hexdigest()
 
     def reserve(self, rows, rig, count, limit):
         prior = [r for r in rows if r["name"].startswith(self.prefix + rig + "-")]
-        assert all(r["stopped_at"] and r["gpu_count"] == 1 for r in prior)
-        seconds = sum(math.ceil(float(r["billable_seconds"])) for r in prior)
-        assert count == 1 and 0 < limit <= 3200 and seconds + limit + 180 <= 43200
+        assert all(r["stopped_at"] and r["gpu_count"] in (1, 2) for r in prior)
+        seconds = sum(
+            r["gpu_count"] * math.ceil(float(r["billable_seconds"])) for r in prior
+        )
+        assert count in (1, 2) and 0 < limit <= 3200
+        assert seconds + count * (limit + 180) <= 43200
         return seconds
 
 
@@ -261,8 +269,17 @@ def main():
     parser.add_argument("--wait-for-window", action="store_true")
     parser.add_argument("--base4080", action="store_true")
     parser.add_argument("--attended-internal-trial", action="store_true", required=True)
+    parser.add_argument(
+        "--dual5080",
+        action="store_true",
+        help="Private FP8 capacity comparison after single-device testing",
+    )
     args = parser.parse_args()
-    args.count = 1
+    args.count = 2 if args.dual5080 else 1
+    if args.dual5080 and (
+        args.mode != "fp8mixed" or args.rig not in ("rig3", "rig4") or args.base4080
+    ):
+        parser.error("Dual trial requires FP8 Mixed on a 5080 host.")
     if not __debug__:
         parser.error("Assertions required")
     os.umask(0o077)

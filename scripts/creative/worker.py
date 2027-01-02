@@ -264,6 +264,13 @@ def prepare(params, batches, report, artifact, check):
             if name in ("Mira.zip", "Costa.zip"):
                 project = result["id"]
                 revision = result["version"]
+    if params.get("dual"):
+        import dual
+
+        try:
+            return dual.run(store, project, revision, params, report, artifact, check)
+        finally:
+            report["memory_end"] = pressure()
     rows = report["renders"] = []
     for case in params["cases"]:
         check()
