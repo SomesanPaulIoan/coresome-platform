@@ -57,7 +57,7 @@ function draw(){
  for(const b of by("tabs").children)b.setAttribute("aria-pressed",String((filter||"Toate")===b.textContent));
 }
 function openShot(i){
- pos=(i+visible.length)%visible.length;const x=visible[pos];by("name").textContent=x.name+" · "+x.group+" · Seed "+x.seed;
+ pos=(i+visible.length)%visible.length;const x=visible[pos];by("name").textContent=x.name+" · "+x.group+(x.seed==null?"":" · Seed "+x.seed);
  by("frames").replaceChildren();by("refs").replaceChildren();
  const key=y=>y.model+" · "+y.device;
  const match=all.filter(y=>x.pair&&y.pair===x.pair&&key(y)!==key(x))

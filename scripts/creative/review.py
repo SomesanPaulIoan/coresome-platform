@@ -16,7 +16,11 @@ RATES = {
     r["gpu_model"]: r["hourly_usd"]
     for r in json.loads((ROOT / "docs/evidence/phase28-3/fixture.json").read_bytes())
 }
-NAMES = {"flux2-klein-4b": "Klein", "flux2-klein-base-4b": "Klein Base"}
+NAMES = {
+    "flux2-klein-4b": "Klein",
+    "flux2-klein-base-4b": "Klein Base",
+    "resolve": "Resolve",
+}
 QWEN_NAMES = {
     "fp8mixed": "FP8 Mixed",
     "fp8-studies": "FP8 Mixed",
@@ -75,6 +79,7 @@ NOTES = {
 
 def category(name):
     for prefix, title in (
+        ("Print", "Resolve"),
         ("After", "Restaurare"),
         ("Ref", "1–3 referințe"),
         ("Set", "Decoruri"),
@@ -202,6 +207,7 @@ def aggregate(root, dest):
                 "fault",
                 "frames",
                 "recovery",
+                "resolve_roundtrip",
                 "reexport_exact",
                 "wrong_receipt_rejected",
                 "rejected_partial",

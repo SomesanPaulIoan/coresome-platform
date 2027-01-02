@@ -183,8 +183,20 @@ class Trial(base.Trial):
                 self.params["cases"] = [
                     c for c in self.params["cases"] if c["views"] > 1
                 ]
-            if args.mode == "matrix":
+            if args.mode in ("matrix", "matrix-resolve"):
                 self.params["cases"] += [dict(controls()[2], name="large", edge=2048)]
+            if args.mode == "matrix-resolve":
+                # The portrait is a completed synthetic Qwen output from the
+                # matched panel. Preserve the exact bytes and keep generated
+                # resolution distinct from the subsequent Resolve output.
+                self.add(args.output.parent / "fp8mixed" / "A06.png", "portrait.png")
+                sha = hashlib.sha256(self.files["portrait.png"]).hexdigest()
+                assert (
+                    sha
+                    == "762f8f708266131f1f239c7aed85769fc37bbfd8d60e4e6343a879ed66c27202"
+                )
+                self.params["resolve_portrait"] = sha
+                self.params["features"].extend(("enhance", "resolve", "photo", "ultra"))
         for path in (base.ROOT / "coresome").glob("creator_*.py"):
             self.add(path)
         for name in ("application_server.py", "image_studio.py"):
@@ -254,6 +266,7 @@ def main():
             "anchors",
             "campaign",
             "matrix",
+            "matrix-resolve",
             "base",
             "interiors",
             "rooms",

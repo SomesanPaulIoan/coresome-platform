@@ -340,4 +340,86 @@ def prepare(params, batches, report, artifact, check):
             artifact(name + ".png")
         else:
             break
+    if "resolve_portrait" in params and rows[-1]["state"] == "complete":
+        import hashlib
+
+        assert name == "large" and edge == 2048
+        villa = job["output"]["src"]
+        portrait = store.save_image(studio.decode(Path("portrait.png").read_bytes()))
+        assert portrait["src"] == params["resolve_portrait"]
+        project_doc = store.project(project)
+        masters = []
+        for label, src, edge, profile in (
+            ("PrintPortrait", portrait["src"], 4096, "portrait"),
+            ("PrintVilla", villa, 8192, "landscape"),
+        ):
+            check()
+            readings = [sample()]
+            job = store.submit(
+                {
+                    "project": project,
+                    "id": uuid.uuid4().hex,
+                    "operation": "enhance",
+                    "profile": profile,
+                    "edge": edge,
+                    "intensity": 45,
+                    "restore": False,
+                    "source": src,
+                }
+            )
+            while job["state"] not in ("complete", "failed", "cancelled"):
+                check()
+                time.sleep(0.28)
+                readings.append(sample())
+            rows.append(
+                {
+                    "name": label,
+                    "edge": edge,
+                    "model": "resolve",
+                    "cold": True,
+                    "seed": None,
+                    "prompt": f"Resolve · {profile} · 45%",
+                    "refs": [src],
+                    "state": job["state"],
+                    "error": job.get("error"),
+                    "seconds": round(job["finished"] - job["started"], 4),
+                    "peaks": list(map(max, zip(*readings))),
+                }
+            )
+            report["memory_end"] = pressure()
+            if job["state"] != "complete":
+                return {"attempts": len(rows)}
+            out = job["output"]
+            assert out["width"] == out["height"] == edge
+            raw = store.read(out["src"] + ".png", studio.MAX_MASTER)
+            assert hashlib.sha256(raw).hexdigest() == out["src"]
+            Path(label + ".png").write_bytes(raw)
+            artifact(label + ".png")
+            masters.append(dict(out, assetId=uuid.uuid4().hex, name=label, source=src))
+        # Walk the same ZIP writer, full inventory checker and restore code as
+        # the editor with an ephemeral private receipt. Never export the receipt.
+        project_doc["assets"].extend(masters)
+        saved = store.save(project_doc)
+        private = {
+            "id": project,
+            "version": saved["version"],
+            "format": "coresome-assets",
+        }
+        plan = store.archive(private, "prepare")
+        auth = {"digest": plan["digest"], "seal": os.urandom(32).hex()}
+        file = store.archive(dict(private, **auth), "export")["filename"]
+        (store.base / "output" / file).rename(store.base / "input" / file)
+        check()
+        restored = store.archive(dict(auth, file=file, confirm=True), "import")
+        loaded = store.project(restored["id"])
+        assert loaded["assets"] == masters and not loaded["missing"]
+        for m in masters:
+            data = store.read(m["src"] + ".png", studio.MAX_MASTER)
+            assert hashlib.sha256(data).hexdigest() == m["src"]
+        report["resolve_roundtrip"] = {
+            "sizes": [m["width"] for m in masters],
+            "total_bytes": plan["bytes"],
+            "exact_media": True,
+            "exact_entries": True,
+        }
     return {"attempts": len(rows)}
