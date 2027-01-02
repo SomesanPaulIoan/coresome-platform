@@ -222,3 +222,45 @@ and the contact boundary drifts. Changes to smile timing and chin angle
 are visible across variants. No precision consistently won either visual
 test. Keep these short samples for a smaller hardware replay. No sample
 qualifies a premium five-second performance or long-horizon consistency.
+
+## Repeating both FP8 shots on two 5080s · Rig 3 · 2 January 2027 UTC
+
+The [32 GB trial](evidence/phase30/wan-i2v-5080-pair.json) used the same
+physical host, source SHA-256, text embeddings, initial noise, image
+conditioning, revision, solver and two seeds. One expert at a time held
+20 transformer blocks on each device. The [loader](../scripts/phase30profile/wan_replay.py)
+packed eligible matrices on arrival with the same BF16 cast and per-row
+FP8 scaling as the previous three-card trial. It avoided placing a complete
+BF16 half-expert on a 16 GB device first. The comparison covers both
+placement and loading changes. The worker checked UUID order before
+sampling. CUDA order was the reverse of reservation order.
+
+| Seed | 3 × 5080 denoising, s | 2 × 5080 denoising, s | Median step on pair, s | Pair Wh during denoising | Equal decoded pictures |
+|---|---:|---:|---:|---:|---:|
+| 31100 | 2208.47 | 2152.67 | 53.80 | 174.81 | 17/17 |
+| 72103 | 2208.31 | 2152.82 | 53.82 | 174.92 | 17/17 |
+
+Both high-noise handoffs, both final latents and both original MP4 files
+matched exactly. Mean denoising fell 2.52%. With two devices instead of
+three the GPU-seconds fell 35.01%. Per-trajectory host staging fell from
+125.31 to 62.66 GiB in each direction. Each GPU executed 1,600 block
+evaluations per clip. Mean driver utilization by stage was 48–50%.
+The two-card run retained serial guidance. Summed bridge spans were
+58.87 and 58.82 seconds.
+
+Peak denoising memory in CUDA order was 11,169 / 10,245 MiB sampled,
+9,599.73 / 8,789.24 MiB allocated and 10,500 / 9,656 MiB reserved.
+Across the entire job the highest sample reached 15,115 MiB. The first
+expert took 876.52 s from cold, including early downloads. The cumulative
+fetch time was 1,473.79 s. The Ready interval was 5,912.39 s, equivalent
+to USD 0.886858 including both seeds. Observed board energy was 0.36523
+kWh. Peaks were 62 and 74 °C. Both miners returned and four other
+sessions were unchanged. Storage and billing closed.
+
+The separate `Replay-32GB.zip` contains both pairs of source files. Each
+seed has one shared 1080p15 crop and one 1080p30 display copy, reused
+after byte equality was established. No duplicate interpolation cost was
+incurred. Keep this archive outside the blind review until scoring.
+SHA-256 `56308c95e69e89980ed448171bf300050c813c172e48bd8b46d6e18ea75c2282`.
+This demonstrates a two-card FP8 path for **one second**. Five-second
+memory, sustained gait and acceptability against Masterpiece remain open.

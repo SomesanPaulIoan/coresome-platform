@@ -25,7 +25,7 @@ PREFIX="video30profile-"
 SHAPES={"rig2":(1,2,3,4),"rig3":(1,2,3,4,5),"rig4":(1,2,3,4,5)}
 RATE={"rig2":Decimal(".35"),"rig3":Decimal(".27"),"rig4":Decimal(".27")}
 LIMITS={"kernels":390,"cat-speed":8000,"cat-pair":21700,"cat-prefix":5400,"i2v-pair":22000,"t2v-pair":22000,
-        "t2v-wave":6200}
+        "t2v-wave":6200,"i2v-replay":9900}
 LONGER_5080=29400
 # Per-host fences avoid races while an independent reservation is running.
 ALLOWANCE={"rig2":Decimal("12"),"rig3":Decimal("14"),"rig4":Decimal("10")}
@@ -77,10 +77,13 @@ class Profile(Trial):
         self.add(HERE/"precision.py")
         if mode=="kernels":
             self.add(HERE/"kernels.py","setup_case.py")
-        elif mode in ("cat-pair","cat-speed","cat-prefix","i2v-pair","t2v-pair","t2v-wave"):
+        elif mode in ("cat-pair","cat-speed","cat-prefix","i2v-pair","t2v-pair","t2v-wave","i2v-replay"):
             if mode=="cat-prefix" and (rig,count)!=("rig2",2):
                 raise ValueError("The prefix control requires the same 4090 pair configuration")
-            if (rig,count) not in (("rig2",2),("rig3",3),("rig4",3)):
+            if mode=="i2v-replay":
+                if (rig,count)!=("rig3",2):
+                    raise ValueError("Require the original 5080 host for the FP8 replay")
+            elif (rig,count) not in (("rig2",2),("rig3",3),("rig4",3)):
                 raise ValueError("This BF16-first experiment requires the 48 GB group")
             receipt=json.loads(archived(ROOT,"trial.json"))
             if receipt["pins"]!=self.pins or receipt["manifest"]!=q.caps.WAN_IMAGE:
@@ -118,11 +121,17 @@ class Profile(Trial):
                 if mode=="t2v-wave":
                     from scripts.phase30profile.wave_case import adapt
                     adapt(self)
+                elif mode=="i2v-replay":
+                    from scripts.phase30profile.wan_replay import adapt
+                    adapt(self)
             self.probe=replace(self.probe,"prepare(params,batches,report,artifact,check)",
                                "prepare(params,batches,report,artifact,check,measure,deadline)")
         else:
             raise ValueError("Require one fixed experiment")
         self.digest=hashlib.sha256(self.probe.encode()).hexdigest()
+        if mode=="i2v-replay":
+            from scripts.phase30profile.device_order import align
+            align(self)
 
 
 def execute(rig,count,mode,*,wait=False):
