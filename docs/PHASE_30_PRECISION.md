@@ -48,6 +48,33 @@ The [scorecard exporter](../scripts/phase30profile/scorecard.py) requires a veri
 
 Attention percentages refer only to the instrumented steps. Staged bytes are explicit transformer handoffs per direction, independent of the sampled PCIe counters. Energy covers only the observed board intervals. Driver load is a sample-count weighted raw reading. Peak allocation above the pre-run baseline includes temporary workspaces. Weight bytes come from actual tensor censuses, taking the larger per-device value across the two sequential Wan experts. The one-step diagnostic has no playable duration or cost per displayed second.
 
+### CUDA order and reservation order · 2 January correction
+
+GPU membership was checked by UUID. The original telemetry sampler
+iterated in scheduler selection order, while PyTorch used CUDA ordinal
+order. Both can enumerate the same set differently. On the 5080 I2V
+trio, CUDA 0 recorded 14,824 MiB reserved during conditioning while the
+largest driver sample for the whole interval occurred on selection 2.
+The old table's single slot column could associate unrelated readings.
+
+The published CSVs now put totals on one `run` row per trajectory.
+`cuda` rows describe block calls, tensor weights and allocator peaks.
+`driver` rows describe sampled memory, power, heat and utilization.
+Keep their indices separate. The private legacy tables are preserved
+for exact replay. Every value in the revised records was checked against
+those originals. This correction leaves wall times, energy sums, maximum
+observed memory, trajectories and all existing media unchanged.
+
+Future paired precision workers enumerate the visible UUIDs with the
+CUDA driver before the first sample. They reject missing, repeated or
+unexpected devices, sample in CUDA order and return only the permutation
+to scheduler order. A `mapped` row requires the matching worker hash and
+a complete permutation. The two-device 4090 I2V reservation was checked
+twice with the same driver enumeration in a separate read-only process
+inside its own workspace. The observed order was [0, 1]. Its original
+worker had already started, so the historical export still separates
+both index spaces. No mapping is inferred from temperature or load.
+
 ## Interrupted pilots on 1 January 2027
 
 Two internal trials ended before video decoding. The [verified receipts](evidence/phase30/interrupted-pilots.json) retain the full time and cost of both attempts, including discarded work. The charge equivalents use $0.27 per 5080-hour. Each interval covered three boards. These figures cannot be assigned to individual clips.
@@ -109,7 +136,7 @@ the 50 steps evaluated both guidance branches. The 48 blocks were split
 contiguously, 24 per device. Both GPUs participated in the same scene.
 The control ran the two branches serially. The Dual experiment has its own receipt.
 
-| Variant | 31100 denoise, s | 72103 denoise, s | Typical step, s | Peak used by slot, MiB | Observed board energy per take, Wh |
+| Variant | 31100 denoise, s | 72103 denoise, s | Typical step, s | Peak in selection order, MiB | Observed board energy per take, Wh |
 |---|---:|---:|---:|---|---:|
 | BF16 | 1,935.93 | 1,912.34 | 38.46 | 15,639 / 15,733 | 189.21 |
 | Mixed | 1,911.13 | 1,868.91 | 37.75 | 12,935 / 13,031 | 188.32 |
@@ -124,7 +151,7 @@ precision, the 1.8% Mixed improvement is insufficient evidence of a stable
 speedup. FP8 was slower on one seed and faster on the other. The largest
 per-card memory reading fell by 5,940 MiB, about 38%.
 
-| Five-second grid, one step only | Guided update, s | Timed self-attention | Explicit handoff, s | Peak used by slot, MiB |
+| Five-second grid, one step only | Guided update, s | Timed self-attention | Explicit handoff, s | Peak in selection order, MiB |
 |---|---:|---:|---:|---|
 | BF16 | 387.01 | 74.4% | 2.33 | 18,683 / 19,591 |
 | Mixed | 380.38 | 75.2% | 2.25 | 15,985 / 16,033 |

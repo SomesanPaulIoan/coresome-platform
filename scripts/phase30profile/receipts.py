@@ -29,6 +29,11 @@ def trace(folder):
     rig,n,mode=d["rig"],d["count"],d["mode"]
     require(folder.name==f"{rig}-{n}-{mode}" and not folder.is_symlink(),"Wrong destination")
     task=Profile(rig,n,mode)
+    if "cuda_to_selection" in d:
+        from scripts.phase30profile.device_order import align,validate_order
+        require(mode in ("cat-pair","i2v-pair","t2v-pair"),"Unreviewed sampling order")
+        validate_order(d["cuda_to_selection"],n)
+        align(task)
     require(d["billing_group"]==task.prefix and d["pins"]==task.pins and d["probe_sha256"]==task.digest and
             {k:sha(v) for k,v in task.files.items()}==d["input_sha256"],"Revalidate signed program")
     require(d["storage_released"] and d["mining_restored"] and d["closed_intervals"]==len(d["intervals"])==1
@@ -95,6 +100,8 @@ def gather(folder):
                text_s=d["text_s"],anchor_s=d["anchor_s"],anchor=d["anchor_sha256"],weights=[],runs=[],
                usd_equivalent=d["ready_seconds"]*n*float(RATE[d["rig"]])/3600,
                note="Shared cold preparation included once. No media or operational pass follows from numerical variation.")
+    if "cuda_to_selection" in d:
+        group["cuda_to_selection"]=d["cuda_to_selection"]
     raw_by_key={}
     if cat:
         require(d["requests"]==task.params["shots"] and d["vae"]==task.params["vae"],"Changed conditioning")

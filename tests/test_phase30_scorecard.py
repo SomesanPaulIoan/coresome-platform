@@ -35,3 +35,27 @@ class Paired(unittest.TestCase):
         group["runs"][1]["initial"]="changed"
         with self.assertRaises(ValueError):
             compare(group)
+
+    def test_device_table_requires_measured_order_to_join_samples(self):
+        from csv import DictReader
+        from io import StringIO
+        from scripts.phase30profile.scorecard import device_table
+        group = self.group()
+        def rows():
+            return list(DictReader(StringIO(device_table(group).decode())))
+        before = rows()
+        self.assertEqual(len(before), 30)
+        self.assertEqual([x["row_type"] for x in before[:5]], ["run", "cuda", "driver", "cuda", "driver"])
+        self.assertFalse(any(x["cuda_slot"] and x["selection_slot"] for x in before))
+        self.assertEqual(sum(bool(x["denoise_s"]) for x in before), 6)
+        self.assertTrue(all(not x["peak_used_MiB"] for x in before if x["row_type"] == "cuda"))
+        self.assertTrue(all(not x["peak_allocated_MiB"] for x in before if x["row_type"] == "driver"))
+        group["cuda_to_selection"] = [1, 0]
+        after = rows()
+        self.assertEqual(len(after), 18)
+        self.assertEqual([x["selection_slot"] for x in after[1:3]], ["1", "0"])
+        self.assertEqual(after[1]["weight_MiB"], before[1]["weight_MiB"])
+        self.assertEqual(after[1]["observed_board_Wh"], before[2]["observed_board_Wh"])
+        group["cuda_to_selection"] = [1, 1]
+        with self.assertRaises(ValueError):
+            rows()

@@ -38,7 +38,9 @@ Short probes now take priority. The first 17-picture jobs support one second of 
 
 The [six trajectories](evidence/phase30/wan-t2v-5080-trio.json) and
 [per-device records](evidence/phase30/wan-t2v-5080-trio.csv) are from three
-RTX 5080s on Rig 4. Every output used all three devices in order. Board 0
+RTX 5080s on Rig 4. Read the
+[device index correction](PHASE_30_PRECISION.md#cuda-order-and-reservation-order--2-january-correction)
+before comparing driver readings and CUDA allocations. Every output used all three devices in order. Board 0
 ran 13 blocks, board 1 ran 13 and board 2 ran 14. Positive and negative
 predictions ran serially. Both visits were verified for every step and seed.
 The published checkpoint revision is `c8c270b13ee05bfa474194ac9fb07a5868a97cea`.
@@ -58,7 +60,7 @@ durations were correct. A [packet copy check](../scripts/phase30profile/wan_cloc
 confirmed the expected 17,408 ticks and identical decoded YUV for every
 picture. The original hashes and files are unchanged.
 
-| Precision | Denoising, s | Median step, s | Full native pass per take, s | Peak sampled MiB in board order | Energy during denoising, Wh |
+| Precision | Denoising, s | Median step, s | Full native pass per take, s | Peak sampled MiB in selection order | Energy during denoising, Wh |
 |---|---:|---:|---:|---|---:|
 | BF16 | 2162.72 | 54.05 | 2171.65 | 11573 / 12407 / 12257 | 205.04 |
 | Mixed | 2171.42 | 54.28 | 2180.18 | 10083 / 11175 / 11039 | 205.79 |

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from scripts.phase30.safepoint import json_bytes, write_new
 from scripts.phase30profile.receipts import ARMS, gather, require, trace
-from scripts.phase30profile.scorecard import compare, summary
+from scripts.phase30profile.scorecard import compare, device_table, summary
 
 
 def verify_stages(trial):
@@ -56,6 +56,8 @@ def report(folder):
                 "download_s", "text_s", "anchor_s", "anchor", "seeds", "setup"):
         out[key] = group[key]
     out["summary"] = summary(group)
+    if "cuda_to_selection" in group:
+        out["cuda_to_selection"] = group["cuda_to_selection"]
     out["observed_kWh"] = sum(b["profile"]["observed_joules"] for b in group["setup"]["boards"]) / 3.6e6
     out["after_expert_allocated_bytes"] = [[g["allocated"] for g in s["after"]] for s in group["releases"]]
     out["weights_by_slot_bytes"] = group["weights"]
@@ -99,3 +101,4 @@ if __name__ == "__main__":
     args.destination.mkdir(mode=0o700)
     write_new(args.destination / "review.json", evidence)
     write_new(args.destination / "paired.csv", table)
+    write_new(args.destination / "devices.csv", device_table(gather(args.trial)))

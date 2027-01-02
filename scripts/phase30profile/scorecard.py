@@ -86,6 +86,39 @@ def summary(group):
     return result
 
 
+def device_table(group):
+    """Keep distinct index spaces separate unless enumeration was checked inside this worker."""
+    cuda = {"blocks", "weight_MiB", "weights_saved_MiB", "peak_allocated_MiB", "peak_reserved_MiB",
+            "peak_above_pre_MiB"}
+    driver = {"peak_used_MiB", "peak_saved_MiB", "mean_driver_load_pct", "max_c", "observed_board_Wh",
+              "observed_s"}
+    identity = {"model", "rig", "gpus", "precision", "seed", "scope", "sha256"}
+    order = group.get("cuda_to_selection")
+    if "cuda_to_selection" in group:
+        from scripts.phase30profile.device_order import validate_order
+        validate_order(order, group["boards"])
+    source = compare(group)
+    names = [name for name in source[0] if name != "slot"] + ["row_type", "cuda_slot", "selection_slot"]
+    content = StringIO()
+    table = csv.DictWriter(content, fieldnames=names, lineterminator="\n")
+    table.writeheader()
+    for row in source:
+        i = row["slot"]
+        keys = {k: row[k] for k in identity}
+        if i == 0:
+            trial = {k: v for k, v in row.items() if k not in cuda | driver | {"slot"}}
+            table.writerow(dict(trial, row_type="run"))
+        logic = {k: row[k] for k in cuda}
+        readings = {k: row[k] for k in driver}
+        if order is None:
+            table.writerow(dict(keys, **logic, row_type="cuda", cuda_slot=i))
+            table.writerow(dict(keys, **readings, row_type="driver", selection_slot=i))
+        else:
+            table.writerow(dict(keys, **logic, **readings, row_type="mapped",
+                                cuda_slot=i, selection_slot=order[i]))
+    return content.getvalue().encode()
+
+
 def export(source,out):
     group=gather(source)
     rows=compare(group)
@@ -96,6 +129,7 @@ def export(source,out):
     table.writerows(rows)
     out.mkdir(mode=0o700)
     write_new(out/"paired.csv",content.getvalue().encode())
+    write_new(out/"devices.csv",device_table(group))
     write_new(out/"measurements.json",json_bytes(group))
     write_new(out/"summary.json",json_bytes(totals))
     print(source.name,group["ready_seconds"],group["usd_equivalent"],flush=True)

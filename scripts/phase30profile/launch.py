@@ -127,6 +127,9 @@ class Profile(Trial):
 
 def execute(rig,count,mode,*,wait=False):
     task=Profile(rig,count,mode)
+    if mode in ("cat-pair","i2v-pair","t2v-pair"):
+        from scripts.phase30profile.device_order import align
+        align(task)
     dest=OUT/f"{rig}-{count}-{mode}"
     if ROOT.is_symlink() or OUT.is_symlink() or dest.exists() or dest.is_symlink() or not (OUT/"before.json").is_file():
         raise ValueError("Check prior attempt and fleet record")
