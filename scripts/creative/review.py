@@ -274,7 +274,7 @@ def aggregate(root, dest):
                         }.get(name, "")
                         if model == "Klein Base"
                         else QWEN_REVIEW.get(name, "")
-                        if folder == "fp8mixed"
+                        if folder in ("fp8mixed", "single5080")
                         else {
                             "A06": "Buclele și privirea s-au păstrat. Inspectează textura pielii.",
                             "F01": "Leo în stânga, Mira în dreapta. Culorile hainelor corespund cerinței.",

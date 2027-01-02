@@ -105,3 +105,14 @@ The copper curls and the café composition were recognizable. C06 still showed a
 Each request released and reloaded the model. The setup window was 986.21 s for 900.73 s of jobs, so the first row alone is not a comparable cold-start figure. The single 4090 times include a verified first load, and the two later controls used a resident model. Even the dual denoising stages alone exceeded the corresponding 4090 warm end-to-end times. No throughput advantage was demonstrated. Keep the 4090 first in the release plan. The 5080 pair remained useful as an experimental capacity test. The transfer counters describe the logical activation payload, not measured PCIe bus traffic.
 
 The three cases had the same prompt, seed, ordered source hashes and output shape as the single 4090. A06 preserved the copper edit and pose. F01 placed Leo and Mira in their requested positions and clothing. Both people were cropped at the edges in F00 and the villa disappeared. The 285.38 s staging transfer counted toward 1,290.86 READY seconds, equivalent to $0.19363 at the combined $0.54/h reference rate. One usage interval closed, storage was released, both miners came back and all four other miner container IDs stayed unchanged. A subsequent scheduler snapshot showed six out of six mining on Rig 3.
+
+## Single 16 GiB 5080 running Qwen Edit 2511
+
+[All nine 1024² FP8 Mixed cases](evidence/coresome-assets/rig3.json) completed on Rig 3, using the same seeds, prompt strings and ordered references as the 4090. Peak usage was 15,585 MiB device memory and approximately 16 GiB cgroup memory, including file cache. The ending cgroup max counter was 194,843. No OOM event or OOM kill was recorded. The temperature reached 65 °C. These measurements establish capacity for this workload on one particular host. They are insufficient to enable a general 16 GiB offering.
+
+| Device | First portrait | Warm, one view | Warm, two | Warm, three | READY for nine | USD equivalent |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 4090 | 326.39 s | 138.33–143.62 s | 214.37–214.79 s | 358.81 s | 1,979.54 s | 0.19246 |
+| 5080 | 337.71 s | 224.53–228.20 s | 327.96–328.98 s | 463.52 s | 2,899.68 s | 0.21748 |
+
+The 5080 took 285.11 s to stage the files. A06 retained the portrait, E01 the gold cap and green glass, and C01 the exterior at night. C06 invented a ceiling opening, F00 lost the building and F02 changed the embossed lettering. A faster board alone cannot remove those failures. F01 and F00 were faster on the 5080 pair than the single 5080, with longer wall times than the 4090. The dual trial had different staging and no warm reuse. The single 5080 closed one interval, storage was released and mining resumed with five unaffected miner IDs. One adaptive reading changed. The earlier pending lock request on Rig 4 was withdrawn without reserving a device so this comparison could use the same host as the two-board run.

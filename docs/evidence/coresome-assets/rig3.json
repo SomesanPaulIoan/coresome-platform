@@ -444,5 +444,240 @@
         ]
       }
     ]
+  },
+  "single5080": {
+    "rig": "rig3",
+    "mode": "fp8mixed",
+    "count": 1,
+    "models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "ram_mib": 16384,
+    "cpu": 7,
+    "ssd_gib": 173,
+    "transfer_seconds": 285.109986845986,
+    "ready_seconds": 2899.6843881607056,
+    "closed_intervals": 1,
+    "storage_released": true,
+    "mining_restored": true,
+    "unaffected_miners": 5,
+    "adaptive_changes": 1,
+    "guard": false,
+    "engine_alive": true,
+    "memory_start": {
+      "high": 0,
+      "max": 23483,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "memory_end": {
+      "high": 0,
+      "max": 194843,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "interrupted": false,
+    "rate": 0.27,
+    "ready_equivalent_usd": 0.21747632911205295,
+    "cold_s": 337.71,
+    "median_warm_s": 227.34,
+    "peak_mib": 15585.0,
+    "cgroup_gib": 16.000629425048828,
+    "completed": 9,
+    "setup": {
+      "attempts": 9,
+      "wall_s": 2595.3408,
+      "samples": 2485,
+      "peak_cgroup_bytes": 17180545024,
+      "boards": [
+        {
+          "peak_mib": 15585.0,
+          "mean_driver_util": 79.55,
+          "peak_c": 65.0,
+          "peak_w": 266.27,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        }
+      ]
+    },
+    "outcomes": [
+      {
+        "name": "A06",
+        "seed": 42006,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 337.7146,
+        "cold": true,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "de3a8e293edbfad09d595fe6313672b720331d9ea79d7abdd2ded9d6085f419a",
+        "peaks": [
+          15585.0,
+          65.0,
+          255.77,
+          17177333760
+        ]
+      },
+      {
+        "name": "F00",
+        "seed": 42048,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 463.5208,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "f01e095b0ab6c0c397ce3627c0cd594b1a7980d1a546b8743c907457f9336fbb",
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "b9b039564e78944604639645525c6b4d3791e1dfadfd7a66c37adf87d0fc97e3",
+        "peaks": [
+          15331.0,
+          65.0,
+          266.32,
+          17172942848
+        ]
+      },
+      {
+        "name": "E01",
+        "seed": 42038,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 226.2682,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "4a84070b30219f7b26cf9cda99bc25b6c06a1eef57b1712fd9b56e6f93480c26"
+        ],
+        "sha256": "d955a2551b93f0a77429252a938ac7eab5f2dd7f81846be071588096b4ba32d7",
+        "peaks": [
+          15331.0,
+          65.0,
+          255.6,
+          17171107840
+        ]
+      },
+      {
+        "name": "C01",
+        "seed": 42015,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 226.2956,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "ceccf1e509ee76544bd8a6c268ef6d0d48ebbd5ee9c21a1d8c08ff1663945108",
+        "peaks": [
+          15363.0,
+          65.0,
+          255.04,
+          17169293312
+        ]
+      },
+      {
+        "name": "F01",
+        "seed": 42049,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 327.9633,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "f01e095b0ab6c0c397ce3627c0cd594b1a7980d1a546b8743c907457f9336fbb",
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "6debe3d2deccd55cc7560c90bf72e73de304b213d3dab8725125cd0c5c696c9f",
+        "peaks": [
+          15427.0,
+          65.0,
+          263.86,
+          17171881984
+        ]
+      },
+      {
+        "name": "F02",
+        "seed": 42050,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 328.9804,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "4a84070b30219f7b26cf9cda99bc25b6c06a1eef57b1712fd9b56e6f93480c26"
+        ],
+        "sha256": "188cc02402d878511a392fb9ea93d0a3228587f7663bec35a0a9e1256cdee22f",
+        "peaks": [
+          15395.0,
+          65.0,
+          263.53,
+          17172295680
+        ]
+      },
+      {
+        "name": "D02",
+        "seed": 42032,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 224.5275,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "5faa523be785e133a09f120e520a8746a366a0003074f2a809e8fd1813e2e63e"
+        ],
+        "sha256": "616e104077bb4a19cd4b8f3e84c9b07e19581009f1753831db2511fa5dd54b35",
+        "peaks": [
+          15363.0,
+          65.0,
+          254.94,
+          17173188608
+        ]
+      },
+      {
+        "name": "A00",
+        "seed": 42000,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 228.195,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "6a35de2641341ac9588d6109edd7d91c9334e236aea89d3a7dd687049a6c5c41",
+        "peaks": [
+          15459.0,
+          65.0,
+          254.98,
+          17173889024
+        ]
+      },
+      {
+        "name": "C06",
+        "seed": 42020,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 226.4835,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "a2eebde54025520dd6a0d80f258a03c9a5abf12c565d6ac1878cce4c987c1d15",
+        "peaks": [
+          15379.0,
+          64.0,
+          255.01,
+          17170677760
+        ]
+      }
+    ]
   }
 }
