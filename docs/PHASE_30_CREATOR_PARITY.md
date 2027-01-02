@@ -41,3 +41,11 @@ scp paul-ioan-somesan-rig-ai-2@100.106.202.56:/mnt/data/phase30/Parity/Review-01
 ```
 
 With the operator's signed history on disk, `PARITY_HISTORY=/mnt/data python -m unittest discover -s tests -p 'test_phase30_parity*.py'` also checks the two prior dense controls, the switched experts and deliberate changes to overlap and guidance. The first 4090 trajectory overlapped branch spans for 948.47 s out of 1,011.79 s. The first 5080 trajectory overlapped for 1,255.71 s out of 1,281.56 s. These are execution spans, including waits. They do not measure simultaneous Tensor Core occupancy.
+
+## Queue handoff and project recovery
+
+The editor queue can now accept initial, per-UUID memory readings from its trusted constructor. They are local to the queue lifetime. The application does not provide this input in the deployed product. Under this check each process must return to the original board readings plus at most 64 MiB before a new process starts. Reordering the same boards is safe. Missing, extra or duplicated UUIDs, invalid counters and residual allocations prevent a handoff. A failed or cancelled wait leaves the previous renderer recorded. Consecutive jobs on the same persistent TI2V engine can still reuse it. With no supplied baseline the existing resident-worker release path is unchanged.
+
+[Four-file recovery check](evidence/phase30/parity-project-import.json) used existing 1920 × 1080, 30 fps clips from independent studies. The editor imported all four, retained the project image, reopened its database and restored its editable archive to fresh project and media identifiers. All four **editor** media hashes and the positions and durations survived the round trip. Import normalized the sources, changing all four incoming file hashes. Preserve the native files separately. The test supplied synthetic idle counters and a test-only archive receipt in temporary directories. It never provisioned a workspace or generated a shot.
+
+The CPU suite passed 124 Phase 30 tests, 20 Dual tests and 63 additional studio, delivery, video and retiming tests with physical history fixtures available. The [replay command](../scripts/phase30parity/project.py) can use either archived footage or a separate verified rotation room. No commercial app, image, price, host policy or model entitlement was deployed.

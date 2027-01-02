@@ -1,0 +1,43 @@
+{
+  "files": [
+    {
+      "editor_sha256": "ff6b18f1749598391fc665fc3e56ed8e1bdd6e1f731d58d3868047083c888c4c",
+      "fps": 30,
+      "frames": 30,
+      "height": 1080,
+      "input_sha256": "e35e7ab4aac5ae17ef9b0fbec22e08c0446c60ea36806170577ef0a4c3595e49",
+      "width": 1920
+    },
+    {
+      "editor_sha256": "74da73f8f22d6af68409307853e20300916b606a8f727a3034e2324432d62c8b",
+      "fps": 30,
+      "frames": 30,
+      "height": 1080,
+      "input_sha256": "4b1200150783016f33073c98fe22f1b3f8d3c561773621d3c29a544c5b68828f",
+      "width": 1920
+    },
+    {
+      "editor_sha256": "d64e0084c07013cbddcecba1f1a7d8bf8fc7ab798aee68092f1be4e96f9542fb",
+      "fps": 30,
+      "frames": 30,
+      "height": 1080,
+      "input_sha256": "aab3279edfb514f20e5044baf34f0c3024fc147c9121288c57958130a2188a77",
+      "width": 1920
+    },
+    {
+      "editor_sha256": "85fb92d49c2bbd3f9f7c01079b52aaf5095be77b705480256f99904f8265956f",
+      "fps": 30,
+      "frames": 30,
+      "height": 1080,
+      "input_sha256": "fe482ca10b611887cbd189d51fea4177dee7f2b50c742d21e8b752743baadae0",
+      "width": 1920
+    }
+  ],
+  "observation": "Offline imports, simulated device counters, actual project database and archive",
+  "reference_preserved": true,
+  "restart_verified": true,
+  "restored_editor_hashes": true,
+  "restored_independent_ids": true,
+  "seconds_per_source": 1,
+  "timeline_fps": 30
+}

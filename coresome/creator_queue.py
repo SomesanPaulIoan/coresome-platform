@@ -93,8 +93,19 @@ def safe_name(name):
 class CreatorQueue:
     def __init__(self, base: Path, upstream, workflow, *, model=caps.WAN, models=None, music_enabled=False,
                  music_seconds=(30,), effects_enabled=False, progress_port=None, start=True, device=None,
-                 enhancement_key=None, reference_matcher=None, local_edits=False, clip_worker=None):
+                 enhancement_key=None, reference_matcher=None, local_edits=False, clip_worker=None,
+                 idle_gpu_mib=None):
         self.local_edits = local_edits is True
+        # Optional trusted in-rental baseline, recorded before any model loads.
+        # Never populate this from project data, a browser or a previous rental.
+        self._idle_gpu_mib = None
+        if idle_gpu_mib is not None:
+            if (not isinstance(idle_gpu_mib, dict) or not idle_gpu_mib or
+                    any(not isinstance(key, str) or not re.fullmatch(
+                        r"GPU-[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", key)
+                        or type(value) is not int or not 0 <= value < 512 for key, value in idle_gpu_mib.items())):
+                raise ValueError("Invalid idle GPU readings for this workspace.")
+            self._idle_gpu_mib = idle_gpu_mib.copy()
         # Installed by a trusted private worker only. A payload cannot supply a renderer.
         self.clip_worker = clip_worker
         self.base = base
@@ -1792,26 +1803,47 @@ class CreatorQueue:
             self.closed.wait(0.7)
         raise Cancelled
 
+    def _memory_released(self):
+        baseline = self._idle_gpu_mib
+        fields = "uuid,memory.used" if baseline else "memory.used"
+        lines = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=" + fields, "--format=csv,noheader,nounits"],
+            timeout=5, text=True, stderr=subprocess.DEVNULL).splitlines()
+        if not baseline:
+            return bool(lines) and all(v.strip().isdigit() and int(v) < 2048 for v in lines)
+        used = {}
+        for line in lines:
+            key, _, value = line.partition(",")
+            key, value = key.strip(), value.strip()
+            if key in used or key not in baseline or not value.isdecimal():
+                raise RuntimeError("The workspace GPU readings changed. Retry when all devices are available.")
+            used[key] = int(value)
+        if used.keys() != baseline.keys():
+            raise RuntimeError("A workspace GPU is unavailable.")
+        return all(used[uid] <= floor + 64 for uid, floor in baseline.items())
+
     def _switch(self, job_id, renderer):
         self._wait_until_idle(job_id)
-        if self.previous_renderer and self.previous_renderer != renderer:
+        switching = self.previous_renderer is not None and self.previous_renderer != renderer
+        if switching:
             self._operation(job_id, "Switching model")
             if self.previous_renderer == caps.WAN:
                 self._operation(job_id, "Releasing resources")
                 self._call("/free", {"unload_models": True, "free_memory": True})
-                # Comfy acknowledges /free before the worker has handled it. Fail closed
-                # if memory remains occupied. Never reset a GPU or signal other tasks.
-                deadline = time.monotonic() + 45
-                while True:
-                    self._check(job_id)
-                    readings = subprocess.check_output(
-                        ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
-                        timeout=5, text=True, stderr=subprocess.DEVNULL).splitlines()
-                    if readings and all(v.strip().isdigit() and int(v) < 2048 for v in readings):
-                        break
-                    if time.monotonic() > deadline:
-                        raise RuntimeError("The previous model is still using GPU memory. Retry after it unloads.")
-                    self.closed.wait(.5)
+        # The resident worker acknowledges /free asynchronously. Short-lived
+        # processes must also return their memory before another worker starts.
+        # Preserve resident reuse for consecutive jobs on the same engine.
+        releasing = switching and self.previous_renderer == caps.WAN
+        reusing = self.previous_renderer == renderer == caps.WAN
+        if releasing or (self._idle_gpu_mib is not None and not reusing):
+            deadline = time.monotonic() + 45
+            while True:
+                self._check(job_id)
+                if self._memory_released():
+                    break
+                if time.monotonic() > deadline:
+                    raise RuntimeError("The previous model is still using GPU memory. Retry after it unloads.")
+                self.closed.wait(.5)
         self.previous_renderer = renderer
         self._operation(job_id, "Preparing model")
 
