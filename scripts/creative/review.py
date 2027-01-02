@@ -23,6 +23,13 @@ QWEN_NAMES = {
     "bf16": "BF16",
     "int8-convrot": "INT8 ConvRot",
 }
+QWEN_REVIEW = {
+    "A06": "Buclele, privirea și poziția se potrivesc. Pielea are mai puțină textură decât în original.",
+    "F00": "Mira și Leo apar la marginile cadrului. Vila lipsește. Respins pentru această campanie.",
+    "F02": "Textul NARA și relieful sticlei s-au modificat. Chipul este defocalizat.",
+    "C06": "Interior plauzibil. Deschiderea circulară din tavan nu demonstrează continuitatea cu exteriorul.",
+    "A00": "Portul și rochia sunt vizibile. Chipul e prea mic pentru o evaluare sigură.",
+}
 NOTES = {
     **{
         f"Ref2x{i}": "Schimbarea coafurii și a expresiei a îmbătrânit vizibil personajul."
@@ -244,6 +251,8 @@ def aggregate(root, dest):
                             "F05": "Mașina arată ca o miniatură pe suprafața piscinei. Respins.",
                         }.get(name, "")
                         if model == "Klein Base"
+                        else QWEN_REVIEW.get(name, "")
+                        if folder == "fp8mixed"
                         else ""
                     ),
                     file=f"images/{folder}/{src.name}",

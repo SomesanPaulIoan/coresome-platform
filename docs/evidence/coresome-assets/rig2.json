@@ -1,0 +1,218 @@
+{
+  "fp8mixed": {
+    "rig": "rig2",
+    "mode": "fp8mixed",
+    "models": [
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "ram_mib": 20480,
+    "cpu": 9,
+    "ssd_gib": 130,
+    "transfer_seconds": 138.22920406295452,
+    "ready_seconds": 1979.5397338867188,
+    "closed_intervals": 1,
+    "storage_released": true,
+    "mining_restored": true,
+    "unaffected_miners": 4,
+    "adaptive_changes": 3,
+    "guard": false,
+    "engine_alive": true,
+    "memory_start": {
+      "high": 0,
+      "max": 12347,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "memory_end": {
+      "high": 0,
+      "max": 37064,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "interrupted": false,
+    "rate": 0.35,
+    "ready_equivalent_usd": 0.19245525190565319,
+    "cold_s": 326.39,
+    "median_warm_s": 142.27,
+    "peak_mib": 23991.0,
+    "cgroup_gib": 20.000560760498047,
+    "completed": 9,
+    "outcomes": [
+      {
+        "name": "A06",
+        "seed": 42006,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 326.3866,
+        "cold": true,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "762f8f708266131f1f239c7aed85769fc37bbfd8d60e4e6343a879ed66c27202",
+        "peaks": [
+          23671.0,
+          56.0,
+          231.02,
+          21469548544
+        ]
+      },
+      {
+        "name": "F00",
+        "seed": 42048,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 358.8105,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "f01e095b0ab6c0c397ce3627c0cd594b1a7980d1a546b8743c907457f9336fbb",
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "23cd6c0ab5570fa491b018d3dd710cee7ea5be86d7b8d87fca1292aa7b78318e",
+        "peaks": [
+          23767.0,
+          61.0,
+          280.17,
+          21468958720
+        ]
+      },
+      {
+        "name": "E01",
+        "seed": 42038,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 143.6208,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "4a84070b30219f7b26cf9cda99bc25b6c06a1eef57b1712fd9b56e6f93480c26"
+        ],
+        "sha256": "4ef13984a3d653dd94fc234f6173018910c1007764fed5b7ecaeadb81089fe30",
+        "peaks": [
+          23927.0,
+          63.0,
+          301.1,
+          21462192128
+        ]
+      },
+      {
+        "name": "C01",
+        "seed": 42015,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 140.9134,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "83e015cd718ebf2c09b0f578557d64a68734a68bfcc9e3a0da510c7ae5924f27",
+        "peaks": [
+          23959.0,
+          64.0,
+          320.27,
+          21461614592
+        ]
+      },
+      {
+        "name": "F01",
+        "seed": 42049,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 214.3651,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "f01e095b0ab6c0c397ce3627c0cd594b1a7980d1a546b8743c907457f9336fbb",
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "897c30279361481bc3eeba20b81be937b74d111313c7506f290ff6ee51e4320c",
+        "peaks": [
+          23991.0,
+          64.0,
+          328.73,
+          21461688320
+        ]
+      },
+      {
+        "name": "F02",
+        "seed": 42050,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 214.7885,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "4a84070b30219f7b26cf9cda99bc25b6c06a1eef57b1712fd9b56e6f93480c26"
+        ],
+        "sha256": "27312bc8660b379892726eea76479f18e3e5fd6fc367e9c01be1357dac9ad91c",
+        "peaks": [
+          23991.0,
+          64.0,
+          326.15,
+          21458886656
+        ]
+      },
+      {
+        "name": "D02",
+        "seed": 42032,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 138.3321,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "5faa523be785e133a09f120e520a8746a366a0003074f2a809e8fd1813e2e63e"
+        ],
+        "sha256": "df440e4b8fac26fe1559559ec0d9cc7ace256cc49942a2bbae80bccbea157c9e",
+        "peaks": [
+          23927.0,
+          64.0,
+          332.06,
+          21468676096
+        ]
+      },
+      {
+        "name": "A00",
+        "seed": 42000,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 138.36,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "3876b04acb44f924d52d2d4a8ac2d624e94795d2bc2dcbb6efc1daaad623aa8c",
+        "peaks": [
+          23895.0,
+          64.0,
+          327.63,
+          21460008960
+        ]
+      },
+      {
+        "name": "C06",
+        "seed": 42020,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 138.4327,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "fd2c63f08d4266a95d28e515060e708f5eac534269a0b35cea39df1846f92f2e",
+        "peaks": [
+          23959.0,
+          64.0,
+          336.78,
+          21466238976
+        ]
+      }
+    ]
+  }
+}
