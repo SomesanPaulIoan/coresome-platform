@@ -334,6 +334,241 @@
       }
     ]
   },
+  "qwen-int8": {
+    "rig": "rig2",
+    "mode": "int8-convrot",
+    "count": 1,
+    "models": [
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "ram_mib": 20480,
+    "cpu": 10,
+    "ssd_gib": 129,
+    "transfer_seconds": 142.32999229303095,
+    "ready_seconds": 2819.1278619766235,
+    "closed_intervals": 1,
+    "storage_released": true,
+    "mining_restored": true,
+    "unaffected_miners": 4,
+    "adaptive_changes": 2,
+    "guard": false,
+    "engine_alive": true,
+    "memory_start": {
+      "high": 0,
+      "max": 11744,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "memory_end": {
+      "high": 0,
+      "max": 34844,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "interrupted": false,
+    "rate": 0.35,
+    "ready_equivalent_usd": 0.2740818754699495,
+    "cold_s": 413.29,
+    "median_warm_s": 215.48,
+    "peak_mib": 23991.0,
+    "cgroup_gib": 20.000282287597656,
+    "completed": 9,
+    "setup": {
+      "attempts": 9,
+      "wall_s": 2652.4213,
+      "samples": 2543,
+      "peak_cgroup_bytes": 21475139584,
+      "boards": [
+        {
+          "peak_mib": 23959.0,
+          "mean_driver_util": 90.4,
+          "peak_c": 65.0,
+          "peak_w": 330.04,
+          "pcie_gen_width": [
+            4.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "outcomes": [
+      {
+        "name": "A06",
+        "seed": 42006,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 413.2877,
+        "cold": true,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "792842391b79dd30d8015c4dabc8e217b4bf7a898b7a01a7526dc62794489019",
+        "peaks": [
+          22807.0,
+          58.0,
+          241.18,
+          21468676096
+        ]
+      },
+      {
+        "name": "F00",
+        "seed": 42048,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 491.8333,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "f01e095b0ab6c0c397ce3627c0cd594b1a7980d1a546b8743c907457f9336fbb",
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "87980528166b579c5c9fcc1cf9fdafb464452e0b9128e2d492c330fbc2b679fa",
+        "peaks": [
+          23479.0,
+          65.0,
+          311.23,
+          21465792512
+        ]
+      },
+      {
+        "name": "E01",
+        "seed": 42038,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 215.2701,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "4a84070b30219f7b26cf9cda99bc25b6c06a1eef57b1712fd9b56e6f93480c26"
+        ],
+        "sha256": "08950a8a48f7aa2d618da98fe346dfc3a9f71f812e9e0d1e4342667b54a924b9",
+        "peaks": [
+          23895.0,
+          64.0,
+          317.01,
+          21459886080
+        ]
+      },
+      {
+        "name": "C01",
+        "seed": 42015,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 215.3267,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "9b1967990ccb30cc11e4a5496ee02ceb9730f6d6f0484cf7bf31bbeb7fb82b40",
+        "peaks": [
+          23927.0,
+          65.0,
+          320.42,
+          21462462464
+        ]
+      },
+      {
+        "name": "F01",
+        "seed": 42049,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 335.8787,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "f01e095b0ab6c0c397ce3627c0cd594b1a7980d1a546b8743c907457f9336fbb",
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "efc8a5c69a8bf2a08012390444a42865a8ed808d6bcdd4acedd3a92303111770",
+        "peaks": [
+          23991.0,
+          64.0,
+          332.04,
+          21460561920
+        ]
+      },
+      {
+        "name": "F02",
+        "seed": 42050,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 330.2597,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "4a84070b30219f7b26cf9cda99bc25b6c06a1eef57b1712fd9b56e6f93480c26"
+        ],
+        "sha256": "5ab9b823c73f5ebe7fd2848a822d60bcc49c20250d1fad9868201e533b530759",
+        "peaks": [
+          23959.0,
+          65.0,
+          330.45,
+          21458083840
+        ]
+      },
+      {
+        "name": "D02",
+        "seed": 42032,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 213.9731,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "5faa523be785e133a09f120e520a8746a366a0003074f2a809e8fd1813e2e63e"
+        ],
+        "sha256": "63dc2dfb6b7cc17d3bd5118af9e584b79efdbc83f6e6d23b077cc1645008b445",
+        "peaks": [
+          23895.0,
+          64.0,
+          335.83,
+          21458759680
+        ]
+      },
+      {
+        "name": "A00",
+        "seed": 42000,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 215.639,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "e1a31d58cba1c768527c3c13d39a74781878bf9a736019c5367fbddffa7769c8",
+        "peaks": [
+          23415.0,
+          64.0,
+          332.68,
+          21459271680
+        ]
+      },
+      {
+        "name": "C06",
+        "seed": 42020,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 215.3078,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "616dc2dae5c04d7cfa2a080d1ac6d66597021b2e629ac8f30e9fa1ba510f60a5",
+        "peaks": [
+          23895.0,
+          64.0,
+          328.77,
+          21459935232
+        ]
+      }
+    ]
+  },
   "qwen-portraits": {
     "rig": "rig2",
     "mode": "fp8-studies",

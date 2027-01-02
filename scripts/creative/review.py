@@ -274,13 +274,15 @@ def aggregate(root, dest):
                         }.get(name, "")
                         if model == "Klein Base"
                         else QWEN_REVIEW.get(name, "")
-                        if folder in ("fp8mixed", "single5080")
+                        if folder in ("fp8mixed", "single5080", "qwen-int8")
                         else {
                             "A06": "Buclele și privirea s-au păstrat. Inspectează textura pielii.",
                             "F01": "Leo în stânga, Mira în dreapta. Culorile hainelor corespund cerinței.",
                             "F00": "Vila lipsește, iar personajele sunt tăiate de marginile cadrului. Respins.",
                         }.get(name, "")
                         if folder == "dual5080"
+                        else "Portret apropiat de FP8, cu mici diferențe la pistrui și reflexii. A doua probă a depășit limita de timp."
+                        if folder == "qwen-bf16"
                         else PORTRAITS.get(name, "")
                         if folder == "qwen-portraits"
                         else ""
