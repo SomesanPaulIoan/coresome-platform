@@ -176,3 +176,35 @@ logical bytes each. A local projection took 1.00 ms. Output gather took
 4.25 ms and input reduction took 8.10 ms, with a rounding difference in
 the latter. Scaled FP8 including packing cost 1.27 ms against 1.01 ms in
 BF16. Keep component times separate from production latency.
+
+### Creative screen and follow-up
+
+The private Study-03 archive has SHA-256
+`59b1db203f1e512190f32e5419a325367b16906fdd281572a063bb8550c36a23`.
+All four 1080p15 samples and the corresponding 30 fps copies were retained.
+The anonymous synchronized pairs were checked offline in Chromium, Firefox
+and WebKit. All 120 playback pictures retained three detected bodies and
+faces. Both 16-step trials failed the visual screen. In the first, the white
+dress developed sharp false markings near the end. In the second, colored
+patches crossed the central face and the fabric pattern changed. The damage
+is present before interpolation, most evident at native indices 11–14.
+Neither adapter take showed a complete change of stepping foot. Preserve the
+failure examples. Do not spend a longer run on this profile.
+
+The [publisher's demo](https://github.com/meituan-longcat/LongCat-Video/blob/58eb336edc5c8c63389838727e40b8c18434e54e/run_demo_image_to_video.py)
+uses the adapter on 93 pictures at 480p. Our 17-picture 1080p test is outside
+that example. The [pinned scheduler configuration](https://huggingface.co/meituan-longcat/LongCat-Video/blob/03b55529b1d1d4045f5fbe14d65c8c6e8116b278/scheduler/scheduler_config.json)
+uses fixed shift 12. Its raw file hashes to
+`3bc8f1aa49f02f0ea23fe02f2c6a6a5a9c037c441a8345fd5938d0bcc61338e9`.
+The 16-point grid ends with an update from sigma 0.5106383 to zero.
+An artifact late in playback does not prove a defect in the last denoising
+update. All temporal cells are updated together.
+
+The [terminal control](../scripts/dual/terminal.py) checks that the original
+16th prediction reproduces the saved final tensor byte for byte. It uses
+that same prediction to start a shorter last interval, adding only the
+missing 3/50, 2/50 and 1/50 points on the shifted grid. This costs three
+new evaluations per seed after replay. The seeds, adapter, conditioning,
+precision and hardware stay fixed. A failed replay invalidates the pair.
+The CPU unit test checks branching arithmetic and abort behavior. Physical
+replay and a fresh visual review are required for a quality claim.

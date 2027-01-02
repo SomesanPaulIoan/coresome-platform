@@ -24,10 +24,15 @@ class Dual(Profile):
 
             prepare(self)
             return
-        if args.mode in ("guided", "guided-buffer"):
+        if args.mode in ("guided", "guided-buffer", "terminal"):
             from scripts.dual.compose import buffered, prepare
 
             prepare(self)
+            if args.mode == "terminal":
+                from scripts.dual.terminal import prepare as terminal
+                if args.rig != "rig3":
+                    raise ValueError("Terminal control requires the original 5080 host")
+                terminal(self)
             if args.mode == "guided-buffer":
                 if args.rig != "rig2":
                     raise ValueError("Buffer control is restricted to the 4090 pair")
@@ -70,7 +75,7 @@ class Dual(Profile):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rig", choices=["rig1", "rig2", "rig3", "rig4"])
-    parser.add_argument("mode", choices=["attention", "wan-attention", "guided", "guided-buffer", "cooperative", "queries"])
+    parser.add_argument("mode", choices=["attention", "wan-attention", "guided", "guided-buffer", "cooperative", "queries", "terminal"])
     parser.add_argument("output", type=Path)
     parser.add_argument("--guided-reference", type=Path)
     parser.add_argument("--attended-internal-trial", action="store_true", required=True)
@@ -83,13 +88,17 @@ def main():
     if not __debug__:
         parser.error("assertions required")
     os.umask(0o077)
-    if args.mode == "cooperative":
+    if args.mode in ("cooperative", "terminal"):
         from scripts.dual.split_source import reference
 
         control = reference(args.guided_reference, args.rig)
+        if args.mode == "terminal":
+            from scripts.dual.terminal import expected
+            if control["receipt_sha256"] != expected()["control"]:
+                parser.error("Require the original measured terminal control")
         print("Verified local comparison receipt", control["receipt_sha256"], flush=True)
     elif args.guided_reference:
-        parser.error("Only cooperative mode accepts a guided reference")
+        parser.error("Only cooperative and terminal modes accept a guided reference")
     task = Dual(args)
     task.script(["test", "test"])
 
