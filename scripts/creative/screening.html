@@ -141,7 +141,8 @@ function openShot(i){
   by("frames").replaceChildren();
   for(const y of [x,options.get(compare.value)].filter(Boolean)){
    const frame=add(by("frames"),"figure");image(link(frame,y.file),y.file,y.name);
-   add(frame,"figcaption",key(y)+" · "+y.edge+"² · "+y.seconds.toFixed(2)+" s · "+y.peaks[0]+" MiB · "+y.refs.length+" ref.");
+   const memory=y.allocator_peak_mib?y.allocator_peak_mib.join(" / ")+" MiB rezervată de PyTorch":y.peaks[0]+" MiB";
+   add(frame,"figcaption",key(y)+" · "+y.edge+"² · "+y.seconds.toFixed(2)+" s · "+memory+" · "+y.refs.length+" ref.");
    if(y!==x&&y.note)add(frame,"small",y.note);
   }
   by("frames").scrollLeft=0;

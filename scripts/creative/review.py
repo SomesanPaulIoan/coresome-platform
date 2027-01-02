@@ -149,6 +149,12 @@ def aggregate(root, dest):
         rate = RATES[gpu] * count
         ready = trial["ready_seconds"]
         runs = trial.get("renders", [])
+        if count == 2:
+            for job in runs:
+                # The split worker records allocator peaks per request, but
+                # device temperature and watts only for the whole run.
+                if "allocator_peak_mib" in job:
+                    job["peaks"][1:3] = [None, None]
         done = [job for job in runs if job["state"] == "complete"]
         warm = [job["seconds"] for job in done if not job["cold"]]
         peak = trial.get("setup", {})
@@ -269,6 +275,12 @@ def aggregate(root, dest):
                         if model == "Klein Base"
                         else QWEN_REVIEW.get(name, "")
                         if folder == "fp8mixed"
+                        else {
+                            "A06": "Buclele și privirea s-au păstrat. Inspectează textura pielii.",
+                            "F01": "Leo în stânga, Mira în dreapta. Culorile hainelor corespund cerinței.",
+                            "F00": "Vila lipsește, iar personajele sunt tăiate de marginile cadrului. Respins.",
+                        }.get(name, "")
+                        if folder == "dual5080"
                         else PORTRAITS.get(name, "")
                         if folder == "qwen-portraits"
                         else ""

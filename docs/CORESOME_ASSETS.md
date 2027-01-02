@@ -91,3 +91,17 @@ A06 retained the original gaze, freckles, wall, white shirt and pose while repla
 [All ten 5080 controls](evidence/coresome-assets/rig3.json) completed at 1024² with one to four references. The 50-step Base model used runtime E4M3FN conversion. Timings were 143.96 s cold, 86.83–87.83 s warm for one view, 104.61–105.12 s for two, 109.94 s for three and 117.65 s for four. The peak reached 15,007 MiB VRAM and 16 GiB cgroup memory, with no OOM or OOM kill. A 76 °C peak was recorded. Staging took 73.10 s. READY totaled 1,125.08 s, equivalent to $0.08438. One interval closed, storage was released, mining resumed and the five other miner container IDs stayed unchanged. The adaptive controller adjusted one power reading.
 
 The copper curls and the café composition were recognizable. C06 still showed a poolside exterior in place of a living room. In F05 the car appeared to sit on the water. Promoting Base to the automatic default would add substantial waiting time without resolving these failures.
+
+## Two RTX 5080s on Rig 3
+
+[Three matched FP8 Mixed renders](evidence/coresome-assets/rig3.json) used a single reservation for two 5080s on the same NUMA node. The fixed split was confirmed before and after each job. Each device held 30 transformer blocks. Both ran sequentially in each of 80 forward passes per image. The thermal monitor recorded 12,265 and 12,465 MiB peak VRAM, 65 and 71 °C, and PCIe Gen3 ×8 and ×16 respectively. PyTorch allocator samples per job exclude other device allocations. Cgroup memory reached 32 GiB with no OOM or OOM kill. The existing adaptive controller adjusted one reading. These measurements do not show simultaneous execution.
+
+| Case | Views | Vision and setup | Load | Denoise | Decode and save | Job | Logical boundary copies |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A06 copper curls | 1 | 5.61 s | 44.16 s | 162.18 s | 0.60 s | 213.20 s | 8.63 GB |
+| F01 café | 2 | 22.23 s | 5.67 s | 261.61 s | 0.44 s | 290.60 s | 13.03 GB |
+| F00 dining | 3 | 5.79 s | 5.16 s | 384.93 s | 0.46 s | 396.94 s | 17.44 GB |
+
+Each request released and reloaded the model. The setup window was 986.21 s for 900.73 s of jobs, so the first row alone is not a comparable cold-start figure. The single 4090 times include a verified first load, and the two later controls used a resident model. Even the dual denoising stages alone exceeded the corresponding 4090 warm end-to-end times. No throughput advantage was demonstrated. Keep the 4090 first in the release plan. The 5080 pair remained useful as an experimental capacity test. The transfer counters describe the logical activation payload, not measured PCIe bus traffic.
+
+The three cases had the same prompt, seed, ordered source hashes and output shape as the single 4090. A06 preserved the copper edit and pose. F01 placed Leo and Mira in their requested positions and clothing. Both people were cropped at the edges in F00 and the villa disappeared. The 285.38 s staging transfer counted toward 1,290.86 READY seconds, equivalent to $0.19363 at the combined $0.54/h reference rate. One usage interval closed, storage was released, both miners came back and all four other miner container IDs stayed unchanged. A subsequent scheduler snapshot showed six out of six mining on Rig 3.

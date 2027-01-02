@@ -255,5 +255,194 @@
         ]
       }
     ]
+  },
+  "dual5080": {
+    "rig": "rig3",
+    "mode": "fp8mixed",
+    "count": 2,
+    "models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "ram_mib": 32768,
+    "cpu": 14,
+    "ssd_gib": 346,
+    "transfer_seconds": 285.38482674607076,
+    "ready_seconds": 1290.8580145835876,
+    "closed_intervals": 1,
+    "storage_released": true,
+    "mining_restored": true,
+    "unaffected_miners": 4,
+    "adaptive_changes": 1,
+    "guard": false,
+    "memory_start": {
+      "high": 0,
+      "max": 7323,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "memory_end": {
+      "high": 0,
+      "max": 22299,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "interrupted": false,
+    "rate": 0.54,
+    "ready_equivalent_usd": 0.19362870218753817,
+    "cold_s": 213.2,
+    "median_warm_s": null,
+    "peak_mib": 12465.0,
+    "cgroup_gib": 32.00026321411133,
+    "completed": 3,
+    "setup": {
+      "attempts": 3,
+      "wall_s": 986.205,
+      "samples": 932,
+      "peak_cgroup_bytes": 34360020992,
+      "boards": [
+        {
+          "peak_mib": 12265.0,
+          "mean_driver_util": 40.85,
+          "peak_c": 65.0,
+          "peak_w": 274.73,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        },
+        {
+          "peak_mib": 12465.0,
+          "mean_driver_util": 42.67,
+          "peak_c": 71.0,
+          "peak_w": 264.86,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "outcomes": [
+      {
+        "name": "A06",
+        "seed": 42006,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 213.1959,
+        "cold": true,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "afe8455c0f20bb73ca50bf5570744cb70c48fb6ff9b2ff931826a32f27ada624",
+        "peaks": [
+          null,
+          null,
+          null,
+          34360020992
+        ],
+        "boundary": {
+          "forwards": 80,
+          "activation_bytes": 8628695040
+        },
+        "blocks_before": [
+          30,
+          30
+        ],
+        "blocks_after": [
+          30,
+          30
+        ],
+        "load_s": 44.16276385402307,
+        "denoise_s": 162.18189017288387,
+        "decode_and_save_s": 0.5991362719796598,
+        "encode_s": 5.606989019084722,
+        "allocator_peak_mib": [
+          11010.0,
+          10834.0
+        ]
+      },
+      {
+        "name": "F01",
+        "seed": 42049,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 290.598,
+        "cold": true,
+        "state": "complete",
+        "views": [
+          "f01e095b0ab6c0c397ce3627c0cd594b1a7980d1a546b8743c907457f9336fbb",
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "950a287fd3bb66589f189ec508ed03f2ebace5081987af7d11e4b34733b64527",
+        "peaks": [
+          null,
+          null,
+          null,
+          34360020992
+        ],
+        "boundary": {
+          "forwards": 80,
+          "activation_bytes": 13032407040
+        },
+        "blocks_before": [
+          30,
+          30
+        ],
+        "blocks_after": [
+          30,
+          30
+        ],
+        "load_s": 5.67324389400892,
+        "denoise_s": 261.608730945969,
+        "decode_and_save_s": 0.4397037129383534,
+        "encode_s": 22.226325200870633,
+        "allocator_peak_mib": [
+          11492.0,
+          11296.0
+        ]
+      },
+      {
+        "name": "F00",
+        "seed": 42048,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 396.935,
+        "cold": true,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "f01e095b0ab6c0c397ce3627c0cd594b1a7980d1a546b8743c907457f9336fbb",
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "b0da0285fcd22b27df02de4206af83d52d3fc0f82c13669370fd2ba04f335dae",
+        "peaks": [
+          null,
+          null,
+          null,
+          34360020992
+        ],
+        "boundary": {
+          "forwards": 80,
+          "activation_bytes": 17441239040
+        },
+        "blocks_before": [
+          30,
+          30
+        ],
+        "blocks_after": [
+          30,
+          30
+        ],
+        "load_s": 5.155835363082588,
+        "denoise_s": 384.9264073178638,
+        "decode_and_save_s": 0.45551256998442113,
+        "encode_s": 5.789193007862195,
+        "allocator_peak_mib": [
+          11866.0,
+          11676.0
+        ]
+      }
+    ]
   }
 }
