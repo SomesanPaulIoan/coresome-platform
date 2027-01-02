@@ -101,3 +101,27 @@ class ReleaseTests(unittest.TestCase):
             self.assertTrue(sql.endswith("ROLLBACK;"))
             self.assertNotIn("DELETE ", sql)
             self.assertNotIn("pricing", sql)
+
+    def test_existing_balance_guard_keeps_storage_then_stops_compute(self):
+        # A local commercial database and a synthetic clock interval keep real wallets untouched.
+        from tests import test_commercial_platform as lab
+
+        helper = lab.CommercialPlatformTests()
+        helper.setUp()
+        self.addCleanup(helper.tearDown)
+        f = helper.f
+        helper._deploy(
+            f.customer_auth, helper._offer(), helper._add_key(f.customer_auth)
+        )
+        instance = next(iter(f.infra.instances))
+        f.infra.make_ready(instance, gpu_seconds=120)
+        f.service.background_tick()
+        self.assertEqual(f.infra.instances[instance]["status"], "READY")
+        f.infra.make_ready(instance, gpu_seconds=10_000_000)
+        f.service.background_tick()
+        self.assertEqual(f.infra.instances[instance]["status"], "STOPPING")
+        f.service.background_tick()
+        self.assertEqual(
+            [x for x in f.infra.calls if x[0] == "transition"],
+            [("transition", instance, "stop")],
+        )
