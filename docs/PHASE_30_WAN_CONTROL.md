@@ -89,3 +89,40 @@ BF16 denoising was about 32%, 30% and 33%. The placement divides the
 weights across boards while each hidden state traverses them in sequence.
 The numbers provide no evidence for a threefold reduction in latency.
 Do not infer a five-second completion time from a one-second grid.
+
+### Motion screen and the next matched control
+
+Study-04b archived all six originals with a display crop, all six 30 fps
+views and two synchronized triplets. The ZIP hash is
+`8f83beeac43b381533a02a551fcc19a4cd2aaf4768e49e3178d8dc8f66df433b`.
+All three browsers played and downloaded the files offline. The six CPU
+interpolations took 625.81 s in total. Decoding the 30 fps files yielded
+180 distinct picture positions across the six clips with no within-clip
+repeat. The pose and face checks each returned three people at all 180
+positions. Two extra body boxes on right-hand context pictures 15 and 16
+of a single source cover the same green dress and head as the larger box.
+Inspection of both originals showed three people. Keep the raw detections
+for analysis. The contact screen therefore had only 84 of 90 local windows
+on that take, with full coverage on the other five.
+
+The first composition shows more believable movement in the center. The
+direction of the central woman's gaze changes between precision choices.
+The feet approach the lower edge and the hem curls away from a leg near
+the end. The second composition puts the center figure farther back. Its
+wet-sand reflections break up around the feet. The more convincing lighting
+does not establish sustained natural motion. At native indices 0–14 the
+first seed showed an ankle height reversal on the left and in the center,
+the other seed only on the left. This pattern persisted across precisions.
+A lack of reversal over one second can reflect a slower gait or occlusion.
+It warrants a longer look only after the short comparison is satisfactory.
+None of these six is accepted for publication. The input supplied no
+identity image, so they cannot qualify persistence of the original cast.
+
+The isolated [wave trial](../scripts/phase30profile/wave_case.py) repeats
+one previously measured BF16 seed on the same three-board host. The next
+guidance branch starts as the previous branch advances to the next board.
+Each expert first makes one additional serial control prediction pair
+outside the timed trajectory. Branch hashes, solver state at both boundaries
+and all 17 decoded pictures must match the original. Include these extra
+checks in the rental total. The CPU test exercises the scheduling barrier
+and cancellation. Its synthetic times have no bearing on GPU latency.

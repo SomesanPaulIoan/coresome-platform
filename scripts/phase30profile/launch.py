@@ -24,7 +24,8 @@ OUT=ROOT/"Profile"
 PREFIX="video30profile-"
 SHAPES={"rig2":(1,2,3,4),"rig3":(1,2,3,4,5),"rig4":(1,2,3,4,5)}
 RATE={"rig2":Decimal(".35"),"rig3":Decimal(".27"),"rig4":Decimal(".27")}
-LIMITS={"kernels":390,"cat-speed":8000,"cat-pair":21700,"cat-prefix":5400,"i2v-pair":22000,"t2v-pair":22000}
+LIMITS={"kernels":390,"cat-speed":8000,"cat-pair":21700,"cat-prefix":5400,"i2v-pair":22000,"t2v-pair":22000,
+        "t2v-wave":6200}
 LONGER_5080=29400
 # Per-host fences avoid races while an independent reservation is running.
 ALLOWANCE={"rig2":Decimal("12"),"rig3":Decimal("14"),"rig4":Decimal("10")}
@@ -64,6 +65,8 @@ class Profile(Trial):
     def __init__(self,rig,count,mode):
         if count not in SHAPES[rig]:
             raise ValueError("Unknown group")
+        if mode=="t2v-wave" and (rig,count)!=("rig4",3):
+            raise ValueError("Require the matching T2V group")
         self.mode=mode
         self.limit=LONGER_5080 if (rig,count,mode)==("rig3",3,"cat-pair") else LIMITS[mode]
         self.params={"boards":count}
@@ -74,7 +77,7 @@ class Profile(Trial):
         self.add(HERE/"precision.py")
         if mode=="kernels":
             self.add(HERE/"kernels.py","setup_case.py")
-        elif mode in ("cat-pair","cat-speed","cat-prefix","i2v-pair","t2v-pair"):
+        elif mode in ("cat-pair","cat-speed","cat-prefix","i2v-pair","t2v-pair","t2v-wave"):
             if mode=="cat-prefix" and (rig,count)!=("rig2",2):
                 raise ValueError("The prefix control requires the same 4090 pair configuration")
             if (rig,count) not in (("rig2",2),("rig3",3),("rig4",3)):
@@ -112,6 +115,9 @@ class Profile(Trial):
                 for name in ("flow.py","umt5.py","transformer.py"):
                     self.add(HERE/name)
                 self.add(HERE/"wan_case.py","setup_case.py")
+                if mode=="t2v-wave":
+                    from scripts.phase30profile.wave_case import adapt
+                    adapt(self)
             self.probe=replace(self.probe,"prepare(params,batches,report,artifact,check)",
                                "prepare(params,batches,report,artifact,check,measure,deadline)")
         else:
