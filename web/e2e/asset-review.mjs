@@ -1,9 +1,20 @@
 import { chromium,firefox } from "@playwright/test";
-import {resolve,join} from "node:path";
+import {resolve,join,sep} from "node:path";
 import {pathToFileURL} from "node:url";
-import {readFile} from "node:fs/promises";
+import {readFile,stat} from "node:fs/promises";
 import assert from "node:assert/strict";
 const [, , src,out]=process.argv;
+const receipts=Object.values(JSON.parse(await readFile(join(src,"receipts.json"),"utf8")));
+const complete=receipts.reduce((n,r)=>n+r.completed,0);
+const restored=receipts.filter(r=>r.mining_restored).length;
+for(const doc of ["CORESOME_ASSETS.md","CORESOME_ASSETS_MODELS.md","IMAGE_STUDIO_MODEL_LICENSE_REGISTER.md","IMAGE_STUDIO_HARDWARE_QUALIFICATION.md"]){
+  const contents=await readFile(join(src,doc),"utf8");
+  for(const [,target] of contents.matchAll(/\]\(([^)\n]+)\)/g)){
+    if(target.startsWith("https://"))continue;
+    const file=resolve(src,target);
+    assert(file.startsWith(resolve(src)+sep)&& (await stat(file)).isFile(),target);
+  }
+}
 for(const engine of [chromium,firefox]){
   const browser=await engine.launch(engine===chromium?{channel:"chrome",args:["--disable-gpu"]}:{});
   try{
@@ -12,7 +23,13 @@ for(const engine of [chromium,firefox]){
     page.on("pageerror",e=>errors.push(e.message));
     page.on("request",r=>{if(/^https?:/.test(r.url()))errors.push("Network access");});
     await page.goto(pathToFileURL(resolve(src,"index.html")).href);
-    assert(await page.locator("#grid button").count()>=117);
+    assert(complete>=117);
+    assert.equal(await page.locator("#grid button").count(),complete);
+    assert((await page.locator("#totals").innerText()).includes(restored+" din "+receipts.length+" închirieri"));
+    for(const href of await page.locator('a[href]:not([href^="#"])').evaluateAll(elements=>elements.map(e=>e.getAttribute("href")))){
+      const file=resolve(src,href);
+      assert(file.startsWith(resolve(src)+sep)&&(await stat(file)).isFile(),href);
+    }
     await page.waitForFunction(()=>[...document.querySelectorAll("video")].every(v=>v.readyState>=1),null,{timeout:15000});
     const key=engine.name();
     await page.screenshot({path:join(out,key+"-gallery.png")});
@@ -54,8 +71,10 @@ for(const engine of [chromium,firefox]){
     const ratings=JSON.parse(await readFile(await download.path(),"utf8"));
     assert(Object.values(ratings.comparisons).some(r=>r.revealed&&Object.values(r.ratings).includes(4)));
     assert(Object.values(ratings.notes).includes("Identity review"));
-    await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.scrollTo(0,0));
-    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    for(const width of [768,390,320]){
+      await page.setViewportSize({width,height:844});await page.evaluate(()=>window.scrollTo(0,0));
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),key+" overflow at "+width);
+    }
     assert.deepEqual(errors,[]);
     console.log(key,"offline, film metadata, pairing, navigation and notes verified");
   }finally{await browser.close();}

@@ -7,6 +7,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#111412;color:#f8f6ec;font:15px/1.58 system-ui,sans-serif}
 main,header{width:min(1480px,93%);margin:auto}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.row>*{min-width:0;max-width:100%}select{max-width:100%;text-overflow:ellipsis}
 header{padding:22px 0;border-bottom:1px solid #343935}header b{font-size:20px;letter-spacing:-.7px}small,.kicker,figcaption{color:#c4c9bf}
 .kicker{letter-spacing:.18em;text-transform:uppercase;font-size:11px;font-weight:650}h1,h2{font:400 clamp(44px,6.6vw,112px)/1.02 Georgia,serif;letter-spacing:-.05em;margin:18px 0 24px}h2{font-size:clamp(34px,4vw,60px)}
 .intro{display:grid;grid-template-columns:1fr 1.12fr;gap:5%;align-items:center;padding:clamp(22px,4vw,64px) 0}
@@ -38,12 +39,12 @@ dialog{background:#101310;color:inherit;border:1px solid #454c46;border-radius:1
 <section class="section" id="gallery"><div class="row"><h2>Galerie</h2><div><button id="blind">Evaluare anonimă</button> <button id="save">Descarcă notițele</button></div></div>
 <div class="row"><small id="count"></small><div><select id="device" aria-label="Placă video"><option value="">Toate plăcile</option></select> <select id="engine" aria-label="Model"><option value="">Toate modelele</option></select></div></div>
 <nav id="tabs"></nav><div class="gallery" id="grid"></div></section>
-<section class="section"><h2>Testele fizice</h2><p>Durata READY include transferul în spațiul privat, verificarea, încărcarea, generarea și descărcarea. Costul este echivalentul la tariful de referință, fără debitarea unui client. RAM include memoria cache a containerului.</p>
+<section class="section"><h2>Testele fizice</h2><p id="totals"></p><p>Durata READY include transferul în spațiul privat, verificarea, încărcarea, generarea și descărcarea. Costul este echivalentul la tariful de referință, fără debitarea unui client. RAM include memoria cache a containerului. Mediana poate include imagini de dimensiuni diferite și cu un număr diferit de referințe. Pentru comparații folosește duratele din galerie.</p>
 <div style="overflow:auto"><table><thead><tr><th>Probă</th><th>GPU</th><th>Imagini</th><th>Prima generare</th><th>Mediană la cald</th><th>VRAM</th><th>RAM</th><th>READY</th><th>USD echiv.</th><th>La închidere</th></tr></thead><tbody id="metrics"></tbody></table></div>
 <p id="status"></p><p>Planul camerelor este conceptual. Verifică pozițiile ferestrelor, proporțiile, identitatea, mâinile și literele înainte de a selecta o referință. Am păstrat și încercările respinse. Nu am folosit fotografii personale.</p></section>
 <section class="section"><h2>În editor</h2><p>Înregistrări din laboratorul local cu fișierele originale. Operațiile din browser folosesc CPU. Generările de mai sus au rulat în instanțe GPU separate.</p>
 <div class="films" id="videos"></div><p><a href="screens/listing-light-1600.png">Catalog</a> · <a href="screens/essential.png">Galeria Essential</a> · <a href="screens/details.png">Creare ghidată</a> · <a href="screens/portrait.png">Profil</a> · <a href="screens/room.png">Camere</a> · <a href="screens/mobile.png">Mobil</a> · <a href="screens/restored.png">Restaurare</a> · <a href="screens/example-Mira.png">Mira</a> · <a href="screens/example-CasaMarea.png">Casa Marea</a></p></section>
-<section class="section"><h2>Proiecte</h2><p id="owner"></p><nav id="downloads"></nav><p><a href="README.txt">Ghid și limite</a> · <a href="receipts.json">Rezultate și parametri</a> · <a href="SHA256SUMS">Integritate</a></p></section>
+<section class="section"><h2>Proiecte</h2><p>În Image Studio disponibil acum, descarcă <a download="Mira.png" href="images/anchors/mira0.png">portretul original al Mirei</a>. Alege Import images, apoi Edit with AI. Încearcă „Change just her hair into long copper curls. Keep the same clothes, pose, wall, freckles and eyes.” Pentru fiecare variantă, pornește din nou de la original.</p><p id="owner"></p><nav id="downloads"></nav><p><a href="README.txt">Ghid și limite</a> · <a href="CORESOME_ASSETS.md">Raport tehnic și comercial</a> · <a href="CORESOME_ASSETS_MODELS.md">Modele și licențe</a> · <a href="receipts.json">Rezultate și parametri</a> · <a href="SHA256SUMS">Integritate</a></p></section>
 </main>
 <dialog id="detail"><div class="row"><b id="name"></b><div><button id="previous" aria-label="Imaginea anterioară">←</button> <button id="next" aria-label="Imaginea următoare">→</button> <button id="close">Închide</button></div></div>
 <label id="compareRow" hidden>Compară cu <select id="compare"></select></label><div id="frames"></div><div id="refs"></div><p id="note"></p><p id="caption"></p><textarea id="notes" placeholder="Observații pentru această imagine…" aria-label="Observații"></textarea></dialog>
@@ -142,7 +143,8 @@ function openShot(i){
   for(const y of [x,options.get(compare.value)].filter(Boolean)){
    const frame=add(by("frames"),"figure");image(link(frame,y.file),y.file,y.name);
    const memory=y.allocator_peak_mib?y.allocator_peak_mib.join(" / ")+" MiB rezervată de PyTorch":y.peaks[0]+" MiB";
-   add(frame,"figcaption",key(y)+" · "+y.edge+"² · "+y.seconds.toFixed(2)+" s · "+memory+" · "+y.refs.length+" ref.");
+   const operation=y.model==="Resolve"?"mărire":(y.cold?"prima rulare":"la cald")+" · seed "+y.seed;
+   add(frame,"figcaption",key(y)+" · "+y.edge+"² · "+y.seconds.toFixed(2)+" s · "+memory+" · "+y.refs.length+" ref. · "+operation);
    if(y!==x&&y.note)add(frame,"small",y.note);
   }
   by("frames").scrollLeft=0;
@@ -163,6 +165,8 @@ by("device").onchange=draw;by("engine").onchange=draw;draw();
 by("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({notes,comparisons:judged},null,2)],{type:"application/json"}));a.download="evaluare.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 for(const values of data.table){const row=add(by("metrics"),"tr");if(values.at(-1)==="Miner nerepornit")row.style.color="#ffcca3";for(const value of values)add(row,"td",value);}
 for(const name of ["Chrome","Firefox","WebKit"]){const f=add(by("videos"),"figure"),v=add(f,"video");v.src="screens/"+name+".webm";v.controls=true;v.preload="metadata";add(f,"figcaption",name);}
+const t=data.totals;
+by("totals").textContent=all.length+" fișiere, inclusiv repetări și rezultate respinse. "+t.leases+" închirieri închise, "+(t.seconds/3600).toLocaleString("ro-RO",{maximumFractionDigits:2})+" ore READY cumulate și "+t.equivalent.toLocaleString("ro-RO",{minimumFractionDigits:3,maximumFractionDigits:3})+" USD echivalent. Revenire la minare confirmată la închiderea a "+t.mining+" din "+t.leases+" închirieri.";
 by("status").textContent=data.status;by("owner").textContent=data.owner;
 for(const name of data.files)link(by("downloads"),"projects/"+name,name).className="button";
 </script>

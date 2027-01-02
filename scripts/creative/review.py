@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import statistics
 import zipfile
@@ -331,7 +332,59 @@ def aggregate(root, dest):
     (dest / "receipts.json").write_text(
         json.dumps(evidence, indent=2, ensure_ascii=False)
     )
-    return {"images": images, "table": table}
+    return {
+        "images": images,
+        "table": table,
+        "totals": {
+            "leases": len(evidence),
+            "mining": sum(r["mining_restored"] for r in evidence.values()),
+            "seconds": sum(r["ready_seconds"] for r in evidence.values()),
+            "equivalent": sum(r["ready_equivalent_usd"] for r in evidence.values()),
+        },
+    }
+
+
+def reports(dest):
+    """Keep local citations usable offline without exporting the source tree."""
+    documents = (
+        "CORESOME_ASSETS_MODELS.md",
+        "CORESOME_ASSETS.md",
+        "IMAGE_STUDIO_MODEL_LICENSE_REGISTER.md",
+        "IMAGE_STUDIO_HARDWARE_QUALIFICATION.md",
+    )
+    public = (
+        "models/candidates/flux2-klein-base-4b.json",
+        "models/candidates/qwen-image-edit-2511-fp8mixed.json",
+        "models/candidates/qwen-image-edit-2511-bf16.json",
+        "models/candidates/qwen-image-edit-2511-int8-convrot.json",
+        "models/candidates/qwen-image-2512-fp8.json",
+        "models/candidates/BiRefNet-LICENSE.txt",
+        "web/public/licenses/sdxl-base-1.0.txt",
+    )
+    for path in public:
+        (dest / path).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / path, dest / path)
+    evidence = Path("evidence/coresome-assets")
+    (dest / evidence).mkdir(parents=True)
+    for file in sorted((ROOT / "docs" / evidence).glob("*.json")):
+        shutil.copyfile(file, dest / evidence / file.name)
+
+    def offline(match):
+        label, target = match.groups()
+        if target.startswith("https://") or target in documents:
+            return match.group()
+        if target.startswith("../") and target[3:] in public:
+            return f"[{label}]({target[3:]})"
+        if target.startswith("evidence/coresome-assets/"):
+            assert (dest / target).is_file(), target
+            return match.group()
+        return f"{label} (repository `{target}`)"
+
+    for doc in documents:
+        markdown = (ROOT / "docs" / doc).read_text()
+        (dest / doc).write_text(
+            re.sub(r"\[([^\]\n]+)\]\(([^)\n]+)\)", offline, markdown)
+        )
 
 
 def build(root, dest, status):
@@ -402,14 +455,7 @@ def build(root, dest, status):
         owner=(root / "README.txt").read_text().splitlines()[0],
     )
     shutil.copyfile(root / "README.txt", dest / "README.txt")
-    for doc in ("CORESOME_ASSETS_MODELS.md", "CORESOME_ASSETS.md"):
-        if (ROOT / "docs" / doc).is_file():
-            shutil.copyfile(ROOT / "docs" / doc, dest / doc)
-    reports = ROOT / "docs" / "evidence" / "coresome-assets"
-    if reports.is_dir():
-        (dest / "evidence" / "coresome-assets").mkdir(parents=True)
-        for file in sorted(reports.glob("*.json")):
-            shutil.copyfile(file, dest / "evidence" / "coresome-assets" / file.name)
+    reports(dest)
     template = Path(__file__).with_name("screening.html").read_text()
     (dest / "index.html").write_text(
         template.replace(
