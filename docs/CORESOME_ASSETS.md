@@ -1,6 +1,6 @@
 # Coresome Assets in Image Studio
 
-Internal engineering review, 1 January 2027 UTC. The Image Studio listing retains the existing quotation flow. The selected edition filters exact hardware configurations. Essential keeps the current editor, gallery, layers, masks, project and export tools. Only a Pro workspace receives the Coresome Assets panel, the extra model and its routing choices. The two editions use the same editor. Pro remains unavailable commercially. There is no change to GPU pricing, the scheduler, payments, production caches or Video Studio.
+Internal engineering review, 1–2 January 2027 UTC. The Image Studio listing retains the existing quotation flow. The selected edition filters exact hardware configurations. Essential keeps the current editor, gallery, layers, masks, project and export tools. Only a Pro workspace receives the Coresome Assets panel, the extra model and its routing choices. The two editions use the same editor. Pro remains unavailable commercially. There is no change to GPU pricing, the scheduler, payments, production caches or Video Studio.
 
 ## Working in the editor
 
@@ -52,7 +52,7 @@ The eleven Klein control jobs used the identical ordered references, prompts, di
 
 A new RTX 4080 SUPER rental restored Costa.zip and Cast.zip. Costa retained 14 profiles, 99 files, two editable layers, the mask and all settings. Cast retained ten files across three profiles. The worker rejected deliberately truncated one-MiB copies of both without adding any project. It re-exported the complete document with a fresh laboratory receipt, rejected a different receipt and checked the re-imported content, allowing the new project ID, local version, timestamps, import marker and conflict suffix. This tests workspace enforcement, separate from the gateway account tests. The next requests generated Mira and Leo in front of Casa Marea in 35.92 seconds cold, then Nara in the Costa environment in 5.74 seconds warm. Inspect the bottle scale. READY measured 101.98 seconds. Storage and mining were reconciled.
 
-All [152 distinct regression tests](evidence/coresome-assets/regression.json) passed across the development environment and the signed CPU-only test container. The eight dependency skips in the first pass were covered by rerunning 27 tests with PyTorch, safetensors and PyAV. The pinned engine accepted the eleven Qwen graphs through its own prompt validator with placeholder filename entries. The CPU check saw no GPU device nodes. Optional nodes unrelated to these graphs did not initialize. No model was loaded or measured by that check.
+All [156 distinct regression tests](evidence/coresome-assets/regression.json) passed across the development environment and the signed CPU-only test container. These include four checks for the review archive and its evidence. The eight dependency skips in the first pass were covered by rerunning 27 tests with PyTorch, safetensors and PyAV. The pinned engine accepted the eleven Qwen graphs through its own prompt validator with placeholder filename entries. The CPU check saw no GPU device nodes. Optional nodes unrelated to these graphs did not initialize. No model was loaded or measured by that check.
 
 ## Release and rollback
 
@@ -122,3 +122,27 @@ The 5080 took 285.11 s to stage the files. A06 retained the portrait, E01 the go
 The [eight Qwen edits](evidence/coresome-assets/rig4.json) used the same PNGs, prompt strings, seeds, area names and output size as the earlier Klein room studies. Each room had two independent requests from its own approved image. The first requested the opposite corner and the second changed the flooring and lighting. FP8 Mixed on a single 5080 took 337.57 s cold and 225.23–229.84 s warm. Staging took 558.33 s. The peak reached 15,475 MiB of VRAM, approximately 16 GiB cgroup memory and 63 °C. No OOM was recorded. READY totaled 2,520.25 s or $0.18902 equivalent. One interval closed, storage was released, mining returned and all four other miners kept their IDs. No power reading changed. After a delayed heartbeat, three direct samples found five healthy mining devices with thermal observations 2.2–4.2 seconds old. PID 1 reported running.
 
 The kitchen retained the island, cabinetry and window placement through both flooring edits. Neither model convincingly moved to the opposite corner there. In the living room Klein changed the sofa arrangement. Qwen reversed the side windows but lost the double-height ceiling. Qwen's suite resembles a mirror image with the same circular window. In the dining room a different window appeared at the opposite end and the chair arrangement needs review. Dusk edits added lamps and accent lights. Accept these as concept alternatives only. The gallery's anonymous evaluation includes each matching pair and their original view.
+
+## Reproducing the review
+
+Run these checks at this branch revision with Python 3.11 or later and assertions enabled. Use a private, fresh output directory for each browser run. The downloaded review can be checked directly, without unpacking it first. The checker compares the ZIP with the independent render digests, source order, trial timings, costs, closed intervals, miner handbacks and four original sample hashes in Git. It also checks the internal file inventory. This is a consistency check for this particular review. It does not authenticate a customer archive.
+
+```sh
+python3 -m unittest discover -s tests -p 'test_creative_*.py'
+python3 -m unittest discover -s tests -p 'test_coresome_assets.py'
+node web/e2e/asset-routing.mjs
+python3 -m scripts.creative.check_review "$REVIEW_ZIP"
+```
+
+For offline UI replay, extract the trusted founder package once. Set REVIEW to that directory. Set LAB to a new private directory with enough free space for the recordings. Leave the ZIPs in projects intact. The browser test needs the repository's Playwright dependencies and browser runtimes. For WebKit use the retained CPU-only image and activate a Python 3.12 environment with the Linux x86_64 Pillow 13.0.0 wheel and bundled libraries.
+
+```sh
+umask 077
+mkdir "$LAB/gallery"
+node web/e2e/asset-review.mjs "$REVIEW" "$LAB/gallery"
+python3 -m scripts.creative.browser "$LAB/chrome" "$REVIEW/images/anchors" chrome --templates "$REVIEW/projects"
+python3 -m scripts.creative.browser "$LAB/firefox" "$REVIEW/images/anchors" firefox --templates "$REVIEW/projects"
+bash scripts/creative/webkit.sh "$LAB/webkit" "$REVIEW/images/anchors" "$REVIEW/projects"
+```
+
+Physical trials require the authorized operator environment, a verified signed workload and a clean scheduler window. The commands above allocate no GPUs. For a new attended campaign use scripts.creative.stage to verify upstream files in a private directory outside the shared cache. Use scripts.creative.trial with the matching rig and mode, a fresh output directory, the attended flag and the private weights path. Keep the approved synthetic inputs next to each run under the names used in scripts.creative.briefs. The worker verifies source hashes. A new generation can differ from the approved original even with the same seed. The supplied reference images preserve the exact campaign inputs. A new run needs its own records and cannot be substituted into this review. Keep Rig 1 out of scheduling until the incident recovery checks pass.

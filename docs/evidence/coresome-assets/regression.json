@@ -40,6 +40,8 @@
   "distinct": {
     "initial": 152,
     "initial_skipped": 8,
+    "additional_review_checks": 4,
+    "total": 156,
     "remaining_skipped": 0,
     "failures": 0
   },
@@ -71,6 +73,10 @@
     "duplicate": true
   },
   "test_creative_trial": {
+    "ran": 4,
+    "skipped": 0
+  },
+  "test_creative_review": {
     "ran": 4,
     "skipped": 0
   }
