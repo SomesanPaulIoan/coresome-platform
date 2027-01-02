@@ -165,3 +165,39 @@ more clearly. Expression differences alone do not establish degradation.
 All six files returned and none passed this initial review for publication.
 Accepted-second cost is undefined at zero acceptances. Keep the letter
 mapping separate until founder review. Preserve BF16 as the control.
+
+## Playback and local inspection · 2 January 2027 UTC
+
+The private Study-01 archive has SHA-256
+`969ae260ddbcd2951338294e3c2a6a67ccaca2a0b0894fce23da6bff00916401`.
+All six native files matched their earlier blind copies byte for byte. RIFE
+4.26 in symmetric FP32 CPU mode used 639.43 s for six playback encodes.
+One second uses 15 native pictures and 15 interpolations. The real sixteenth
+picture is the last right neighbor. No playback repeated a picture. At the
+retained timestamps the worst mean absolute luma error was 0.4753 levels.
+That measures compression on originals only. All 90 inserted pictures were
+reviewed in the synchronized triplets. The stalled step in the first group
+and the synchronized walk in the second persisted. Playback and vote export
+worked offline in Chromium 158, Firefox 141 and WebKit 26 with zero network
+requests. The archive and its private key of randomized labels stay separate.
+
+The [local interpolation audit](../scripts/phase30profile/contacts.py) uses
+pose detections from the two native neighbors to choose the same region
+in all three pictures. It looks for a held endpoint, near-linear blend or
+an excessive excursion on moving pixels. A missing joint, large coordinate
+jump or low-motion region cannot establish visual quality. The detector
+does not identify people. Run the audit after the pose and stride checks.
+
+```sh
+python -m scripts.phase30profile.contacts "$reference_root" "$sample"
+```
+
+In the original opening all 90 local regions had enough motion. None raised
+an alert. In the recovered three-board BF16 pilot, 76 of 90 regions had
+enough motion at seed 31100. Frame indices 9, 11 and 13 raised a near-blend
+alert around the middle face. Inspection at 1:1 showed a slight expression
+change with limited displacement and no clear double outline. At seed 72103
+all 90 had enough motion and no alerts fired. Native pictures bracketing
+playback index 21 still showed poorly resolved toes and an implausible
+foot silhouette. Adjacent native pictures localize the problem before
+interpolation. A clean motion audit cannot clear anatomical defects.
