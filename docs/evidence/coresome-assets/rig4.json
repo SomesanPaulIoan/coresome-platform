@@ -2,6 +2,7 @@
   "matrix5080": {
     "rig": "rig4",
     "mode": "matrix",
+    "count": 1,
     "models": [
       "NVIDIA GeForce RTX 5080"
     ],
@@ -36,6 +37,24 @@
     "peak_mib": 14757.0,
     "cgroup_gib": 2.8243637084960938,
     "completed": 11,
+    "setup": {
+      "attempts": 11,
+      "wall_s": 87.8316,
+      "samples": 84,
+      "peak_cgroup_bytes": 3032637440,
+      "boards": [
+        {
+          "peak_mib": 14565.0,
+          "mean_driver_util": 57.42,
+          "peak_c": 58.0,
+          "peak_w": 259.13,
+          "pcie_gen_width": [
+            2.0,
+            16.0
+          ]
+        }
+      ]
+    },
     "outcomes": [
       {
         "name": "A00",
@@ -255,9 +274,222 @@
       }
     ]
   },
+  "qwen-rooms": {
+    "rig": "rig4",
+    "mode": "fp8-rooms",
+    "count": 1,
+    "models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "ram_mib": 16384,
+    "cpu": 8,
+    "ssd_gib": 214,
+    "transfer_seconds": 558.3329485020367,
+    "ready_seconds": 2520.252961874008,
+    "closed_intervals": 1,
+    "storage_released": true,
+    "mining_restored": true,
+    "unaffected_miners": 4,
+    "adaptive_changes": 0,
+    "guard": false,
+    "engine_alive": true,
+    "memory_start": {
+      "high": 0,
+      "max": 20226,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "memory_end": {
+      "high": 0,
+      "max": 167787,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "interrupted": false,
+    "rate": 0.27,
+    "ready_equivalent_usd": 0.18901897214055063,
+    "cold_s": 337.57,
+    "median_warm_s": 228.07,
+    "peak_mib": 15475.0,
+    "cgroup_gib": 16.002288818359375,
+    "completed": 8,
+    "setup": {
+      "attempts": 8,
+      "wall_s": 1937.492,
+      "samples": 1856,
+      "peak_cgroup_bytes": 17182326784,
+      "boards": [
+        {
+          "peak_mib": 15475.0,
+          "mean_driver_util": 76.26,
+          "peak_c": 63.0,
+          "peak_w": 255.71,
+          "pcie_gen_width": [
+            2.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "outcomes": [
+      {
+        "name": "ViewKitchen0",
+        "seed": 43100,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 337.5723,
+        "cold": true,
+        "state": "complete",
+        "views": [
+          "82629302d6bc04f3698720ff4c31f41c5d0a3b7c8a01e408591835cd6943ff05"
+        ],
+        "sha256": "86a0ef1e1d2f6ca1ed06588c36f77cbde2af87640e7d916938759d443192c662",
+        "peaks": [
+          15347.0,
+          63.0,
+          255.68,
+          17175281664
+        ]
+      },
+      {
+        "name": "ViewKitchen1",
+        "seed": 43101,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 229.087,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "82629302d6bc04f3698720ff4c31f41c5d0a3b7c8a01e408591835cd6943ff05"
+        ],
+        "sha256": "4c2900db02f28d1d72dccd7ca1e44f71b8fc411fe7807eb48915c914fa5b0643",
+        "peaks": [
+          15475.0,
+          63.0,
+          255.54,
+          17174802432
+        ]
+      },
+      {
+        "name": "ViewSalon0",
+        "seed": 43110,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 225.2349,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "54b7fd645d39c6d525544ebb453e9ee2841bc192439a91c5609675d3c8930570"
+        ],
+        "sha256": "c8b6b69affce4aa79e8984bd05e964b775f7a93e1836eafc2fe584eed02bd26a",
+        "peaks": [
+          15411.0,
+          63.0,
+          255.54,
+          17169612800
+        ]
+      },
+      {
+        "name": "ViewSalon1",
+        "seed": 43111,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 226.169,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "54b7fd645d39c6d525544ebb453e9ee2841bc192439a91c5609675d3c8930570"
+        ],
+        "sha256": "8317b443a861ff0c163d460044f0356d8d8798bcc6e9e367dc1f674af39db6f8",
+        "peaks": [
+          15379.0,
+          63.0,
+          255.64,
+          17174237184
+        ]
+      },
+      {
+        "name": "ViewSuite0",
+        "seed": 43120,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 227.6778,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "1a576ce0c0def5eacfc5f8a57a8fc743ee0092ec363840230b1986b97d98ac2c"
+        ],
+        "sha256": "2fca22d2187fdb647e1665378ef7272d4f8701c6d48934047d91538cda4a8d7c",
+        "peaks": [
+          15411.0,
+          63.0,
+          255.68,
+          17168351232
+        ]
+      },
+      {
+        "name": "ViewSuite1",
+        "seed": 43121,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 229.8372,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "1a576ce0c0def5eacfc5f8a57a8fc743ee0092ec363840230b1986b97d98ac2c"
+        ],
+        "sha256": "8623d332c75121f71b8fde40e1edf6c0a9cc6faa2e9391f62bd4e199e1337568",
+        "peaks": [
+          15411.0,
+          63.0,
+          255.55,
+          17171656704
+        ]
+      },
+      {
+        "name": "ViewDining0",
+        "seed": 43130,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 228.0692,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "19be5283533594cd4a8cc9f1d0da474d10f8f0fc12c6e2451dc04abe2eada3d9"
+        ],
+        "sha256": "c79b25c2b4d9673f1d55992abba1f06b2b28415758af3200cb40e6e84b3f9092",
+        "peaks": [
+          15395.0,
+          63.0,
+          255.77,
+          17166897152
+        ]
+      },
+      {
+        "name": "ViewDining1",
+        "seed": 43131,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 228.3477,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "19be5283533594cd4a8cc9f1d0da474d10f8f0fc12c6e2451dc04abe2eada3d9"
+        ],
+        "sha256": "589f5b37c03181253a2901a2a2087e10c7f42a7c721ca03274df7eb7f5b4468d",
+        "peaks": [
+          15443.0,
+          63.0,
+          255.8,
+          17168867328
+        ]
+      }
+    ]
+  },
   "recover5080": {
     "rig": "rig4",
     "mode": "recovery",
+    "count": 1,
     "models": [
       "NVIDIA GeForce RTX 5080"
     ],
@@ -312,6 +544,24 @@
     "peak_mib": 14245.0,
     "cgroup_gib": 14.465412139892578,
     "completed": 1,
+    "setup": {
+      "attempts": 1,
+      "wall_s": 28.2078,
+      "samples": 27,
+      "peak_cgroup_bytes": 15532118016,
+      "boards": [
+        {
+          "peak_mib": 13637.0,
+          "mean_driver_util": 12.3,
+          "peak_c": 55.0,
+          "peak_w": 254.07,
+          "pcie_gen_width": [
+            2.0,
+            16.0
+          ]
+        }
+      ]
+    },
     "outcomes": [
       {
         "name": "AfterRestore",

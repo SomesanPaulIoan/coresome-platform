@@ -45,6 +45,16 @@ QWEN_REVIEW = {
     "C06": "Interior plauzibil. Deschiderea circulară din tavan nu demonstrează continuitatea cu exteriorul.",
     "A00": "Portul și rochia sunt vizibile. Chipul e prea mic pentru o evaluare sigură.",
 }
+ROOM_REVIEW = {
+    "ViewKitchen0": "Camera a rămas în fața insulei. Cerința de unghi opus nu a fost îndeplinită.",
+    "ViewSalon0": "Ferestrele și-au schimbat latura. Înălțimea și volumul livingului diferă de original.",
+    "ViewSuite0": "Fereastra rotundă rămâne pe peretele din fund. Rezultatul seamănă cu o oglindire.",
+    "ViewDining0": "Inversarea ferestrelor sugerează altă direcție. Numărul scaunelor și deschiderile necesită verificare.",
+    "ViewKitchen1": "Podea din lemn și lumină de seară. Insula, dulapurile și poziția chiuvetei se păstrează.",
+    "ViewSalon1": "Lumina și pardoseala s-au schimbat. Verifică lămpile și reflexiile de la etaj.",
+    "ViewSuite1": "Podeaua este în mare parte în umbră. Iluminarea sub pat a fost adăugată.",
+    "ViewDining1": "Masa și poziția camerei sunt plauzibile. A apărut o lampă suplimentară.",
+}
 NOTES = {
     **{
         f"Ref2x{i}": "Schimbarea coafurii și a expresiei a îmbătrânit vizibil personajul."
@@ -284,6 +294,8 @@ def aggregate(root, dest):
                         if folder == "dual5080"
                         else "Portret apropiat de FP8, cu mici diferențe la pistrui și reflexii. A doua probă a depășit limita de timp."
                         if folder == "qwen-bf16"
+                        else ROOM_REVIEW[name]
+                        if folder == "qwen-rooms"
                         else PORTRAITS.get(name, "")
                         if folder == "qwen-portraits"
                         else ""

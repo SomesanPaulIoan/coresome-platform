@@ -34,7 +34,7 @@ dialog{background:#101310;color:inherit;border:1px solid #454c46;border-radius:1
 <h1>Costa de la Luz</h1>
 <p>O campanie cu Mira și Leo, vila Casa Marea, automobilul Sol și parfumul Nara. Deschide o imagine pentru referințe, instrucțiuni, timp și comparații cu același seed.</p>
 <a href="#gallery">Explorează seria ↓</a></div>
-<div><img alt="Mira la Madrid" src="images/campaign/A08.png"><img alt="Casa Marea" src="images/campaign/C01.png"><img alt="Parfumul Nara" src="images/campaign/E06.png"></div></section>
+<div><img alt="Mira la Paris" src="images/campaign/A08.png"><img alt="Casa Marea" src="images/campaign/C01.png"><img alt="Parfumul Nara" src="images/campaign/E06.png"></div></section>
 <section class="section" id="gallery"><div class="row"><h2>Galerie</h2><div><button id="blind">Evaluare anonimă</button> <button id="save">Descarcă notițele</button></div></div>
 <div class="row"><small id="count"></small><div><select id="device" aria-label="Placă video"><option value="">Toate plăcile</option></select> <select id="engine" aria-label="Model"><option value="">Toate modelele</option></select></div></div>
 <nav id="tabs"></nav><div class="gallery" id="grid"></div></section>
@@ -77,7 +77,7 @@ function survey(title,targets){
  if(rounds.length){sets.set(title,rounds);add(by("panel"),"option",title);}
 }
 const baseline=x=>x.model==="Qwen Edit 2511 · FP8 Mixed"&&x.device==="RTX 4090";
-survey("Klein, Klein Base și Qwen",[x=>x.model==="Klein",x=>x.model==="Klein Base",baseline]);
+survey("Klein, Klein Base și Qwen",[x=>x.model==="Klein",x=>x.model==="Klein Base",x=>baseline(x)||x.model.endsWith("FP8 Mixed")&&x.name.startsWith("View")]);
 survey("Precizia Qwen pe RTX 4090",[baseline,x=>x.model.endsWith("· BF16"),x=>x.model.endsWith("· INT8 ConvRot")]);
 survey("Portrete cu mai multe referințe",[x=>x.model==="Klein"&&x.name.startsWith("Ref")&&x.refs.length>1,x=>baseline(x)&&x.name.startsWith("Ref")&&x.refs.length>1,x=>x.model.includes("cadru de ghidaj")]);
 survey("Qwen FP8 Mixed pe diferite plăci",[baseline,x=>x.device==="RTX 5080"&&x.model.endsWith("FP8 Mixed"),x=>x.device==="2 × RTX 5080"&&x.model.endsWith("FP8 Mixed")]);
