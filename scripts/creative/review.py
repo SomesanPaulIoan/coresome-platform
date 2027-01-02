@@ -38,6 +38,14 @@ PORTRAITS = {
     "Ref2x2": "Două persoane, una cu păr negru și una cu păr platinat. Respins.",
     "Ref2x3": "Modelul a păstrat părul negru. Schimbarea cerută nu a fost aplicată.",
 }
+SINGLE_LAYOUT = {
+    "Ref0x2": "A doua siluetă a rămas în cadru. Respins.",
+    "Ref0x3": "Colaj cu patru portrete. Respins.",
+    "Ref1x2": "Direcție corectată spre dreapta. Verifică bijuteria și umărul.",
+    "Ref1x3": "Privire spre dreapta. Bijuteria pare să se continue pe umăr.",
+    "Ref2x2": "Tunsoare platinată, dar vârsta aparentă s-a modificat mult.",
+    "Ref2x3": "O singură persoană, dar coafura neagră a rămas neschimbată.",
+}
 QWEN_REVIEW = {
     "A06": "Buclele, privirea și poziția se potrivesc. Pielea are mai puțină textură decât în original.",
     "F00": "Mira și Leo apar la marginile cadrului. Vila lipsește. Respins pentru această campanie.",
@@ -296,6 +304,8 @@ def aggregate(root, dest):
                         if folder == "qwen-bf16"
                         else ROOM_REVIEW[name]
                         if folder == "qwen-rooms"
+                        else SINGLE_LAYOUT[name]
+                        if folder == "qwen-anchor"
                         else PORTRAITS.get(name, "")
                         if folder == "qwen-portraits"
                         else ""
