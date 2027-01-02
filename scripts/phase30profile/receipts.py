@@ -151,7 +151,11 @@ def gather(folder):
             if cat:
                 require(sha(x[:,:,:1].tobytes())==group["anchor"],"Missing frozen cell")
         row.update(decode_s=run["decode_s"],encode_s=run["video"]["encode_s"],name=name)
-        row["video"]=verify_video(folder/(name+".mp4"),16 if cat else 17,15,[1920,1088])
+        if cat:
+            row["video"]=verify_video(folder/(name+".mp4"),16,15,[1920,1088])
+        else:
+            from scripts.phase30profile.wan_clock import check
+            row["video"]=check(folder/(name+".mp4"))
         row["video"]["repeated"]=bool(row["video"]["repeats"])
         require(row["video"]["sha256"]==d["artifacts"][name+".mp4"],"Video mismatch")
     require(filenames==set(d["artifacts"]),"Unaccounted outputs")

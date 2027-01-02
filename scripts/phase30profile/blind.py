@@ -60,7 +60,8 @@ def render(folder,ffmpeg,weights,record):
                     previous["native"]["sha256"]==digest(native.read_bytes()) and
                     previous["playback"]["video"]["sha256"]==digest(final.read_bytes()),"Changed presentation")
             continue
-        data=crop(source,native,ffmpeg,run["video"]["frames"],15)
+        data=crop(source,native,ffmpeg,run["video"]["frames"],15,
+                  exact_wan_clock=run["video"]["frames"]==17)
         require(data["source_sha256"]==run["video"]["sha256"],"Wrong native clip")
         if backend is None:
             backend=model(weights)
