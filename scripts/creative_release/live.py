@@ -60,6 +60,34 @@ def start(out, mode, archive, anchor):
     )
 
 
+def measured_interval(usage, instance, uid, samples, final):
+    intervals = [i for i in usage["intervals"] if i["instance_id"] == instance["id"]]
+    assert len(intervals) == 1 and intervals[0]["stopped_at"]
+    interval = intervals[0]
+    assert set(instance["model_cache_ids"]) == set(manifests())
+    rows = [
+        boards[uid]
+        for stamp, boards in samples
+        if interval["started_at"] <= stamp <= interval["stopped_at"]
+    ]
+    assert rows and max(r[1] for r in rows) < 80
+    return {
+        "board": hashlib.sha256(uid.encode()).hexdigest()[:12],
+        "peak_mib": max(r[0] for r in rows),
+        "samples": len(rows),
+        "peak_c": max(r[1] for r in rows),
+        "peak_w": max(r[2] for r in rows),
+        "caps_w": sorted({r[3] for r in rows}),
+        "pcie": sorted({f"Gen{int(r[4])} x{int(r[5])}" for r in rows}),
+        "ready_seconds": interval["billable_seconds"],
+        "closed_intervals": len(intervals),
+        "storage_released": True,
+        "mining_restored": True,
+        "hashrate_hs": final[uid]["hashrate_hs"],
+        "accepted_shares": final[uid]["accepted_shares"],
+    }
+
+
 def campaign(bridge, out, action, archive, anchor):
     out.mkdir(mode=0o700)
     before, history = snapshot(bridge)
@@ -78,8 +106,9 @@ def campaign(bridge, out, action, archive, anchor):
     if action == "create":
         assert anchor.is_file()
     mode = "isolate" if action == "pair" else action
-    launch = {mode: start(out, mode, archive, anchor)}
     samples = []
+    raw = (out / "observations.private.jsonl").open("x")
+    launch = {mode: start(out, mode, archive, anchor)}
     failures = 0
     try:
         while any(p.poll() is None for p in launch.values()):
@@ -93,10 +122,12 @@ def campaign(bridge, out, action, archive, anchor):
                     launch["restore"] = start(out, "restore", archive, anchor)
             try:
                 samples.append((time.time(), device_readings()))
+                print(json.dumps(samples[-1]), file=raw, flush=True)
             except (OSError, ValueError, subprocess.SubprocessError):
                 failures += 1
             time.sleep(2)
     finally:
+        raw.close()
         for proc in launch.values():
             proc.wait()
     attempts = {k: get_receipt(out, k) for k in launch}
@@ -151,33 +182,7 @@ def campaign(bridge, out, action, archive, anchor):
     for instance in ours:
         scope = labels[instance["name"]]
         uid = instance["gpus"][0]["gpu_uuid"]
-        intervals = [
-            i for i in usage["intervals"] if i["instance_id"] == instance["id"]
-        ]
-        assert len(intervals) == 1 and intervals[0]["stopped_at"]
-        interval = intervals[0]
-        assert set(instance["model_cache_ids"]) == set(manifests())
-        rows = [
-            boards[uid]
-            for stamp, boards in samples
-            if interval["started_at"] <= stamp <= interval["stopped_at"]
-        ]
-        assert rows and max(r[1] for r in rows) < 80
-        measurements[scope] = {
-            "board": hashlib.sha256(uid.encode()).hexdigest()[:12],
-            "peak_mib": max(r[0] for r in rows),
-            "samples": len(rows),
-            "peak_c": max(r[1] for r in rows),
-            "peak_w": max(r[2] for r in rows),
-            "caps_w": sorted({r[3] for r in rows}),
-            "pcie": sorted({f"Gen{int(r[4])} x{int(r[5])}" for r in rows}),
-            "ready_seconds": interval["billable_seconds"],
-            "closed_intervals": len(intervals),
-            "storage_released": True,
-            "mining_restored": True,
-            "hashrate_hs": final[uid]["hashrate_hs"],
-            "accepted_shares": final[uid]["accepted_shares"],
-        }
+        measurements[scope] = measured_interval(usage, instance, uid, samples, final)
     result = {
         "rig": "rig2",
         "gpu": GPU,

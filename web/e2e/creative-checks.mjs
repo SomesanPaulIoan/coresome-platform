@@ -190,6 +190,24 @@ async function restore(){
   await input("Prompt").fill("@Ari in warm evening light on a quiet city street, natural candid photograph.");
   await rights();await run("Generate · 1024 × 1024",flux,1);
   await screen().locator(".thumb").last().click();await save();await shot("continued");
+  if(anchor&&anchor!=="None"){
+    log("single imported portrait");
+    await click("Coresome Assets");await back();
+    await input("Import Coresome Assets").setInputFiles(anchor);
+    await input("Asset name").fill("Mira");await input("Category").selectOption("Character");
+    await rights();await click("Import references");
+    await expect(ctl("Refine face")).toHaveCount(0);
+    await click("Approve");await rights();
+    await expect(ctl("Create full body")).toBeVisible();
+    await input("Face adjustments").fill("Change the hair to copper auburn, keeping the original haircut, face, eyes, freckles, pose, shirt and gold hoops.");
+    await save();await shot("single-portrait");
+    await exported("Single.zip","Export Mira ZIP");
+    await run("Refine face",qwen,1);
+    assert.equal(report.operations.at(-1).target,"Front portrait");
+    await click("Coresome Assets");await expect(ctl("Use as face")).toBeVisible();
+    await save();await shot("single-result");
+    report.importedPortrait=true;
+  }
 }
 return {shot,create,restore,input,ctl};
 }

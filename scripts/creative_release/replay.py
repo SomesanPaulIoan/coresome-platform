@@ -95,7 +95,10 @@ def run(output, source):
                             mode,
                             str(output.resolve()),
                             str(output.resolve() / "create/Campaign.zip"),
-                            str(source.resolve() / "casa1.png"),
+                            str(
+                                source.resolve()
+                                / ("mira3.png" if mode == "restore" else "casa1.png")
+                            ),
                         ],
                         check=True,
                         cwd=ROOT,

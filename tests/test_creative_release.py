@@ -1,11 +1,15 @@
 """Image Pro must never turn an arbitrary offer, expired pilot or public view into a deployment."""
 
 import copy
+import hashlib
+import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from coresome import creator_capabilities as cap
-from scripts.creative_release import catalog, release, verify
+from scripts.creative_release import accept, catalog, release, verify
 
 
 class ReleaseTests(unittest.TestCase):
@@ -92,6 +96,39 @@ class ReleaseTests(unittest.TestCase):
             release.policy(dict(self.original, temporary=[]))
         with self.assertRaises(AssertionError):
             release.policy(self.original, ["one", "existing"], 300)
+
+    def test_browser_evidence_binds_each_original_and_its_dimensions(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            frame = root / "frame-1.png"
+            header = (
+                b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" + (1024).to_bytes(4, "big") * 2
+            )
+            data = header + b"test"
+            frame.write_bytes(data)
+            job = {
+                "width": 1024,
+                "height": 1024,
+                "seconds": 10,
+                "sha256": hashlib.sha256(data).hexdigest(),
+            }
+            receipt = {"errors": [], "operations": [job]}
+            path = root / "receipt.json"
+            path.write_text(json.dumps(receipt))
+            self.assertEqual(accept.rendered(root), receipt)
+            for change in (
+                {"type": "replay"},
+                {"errors": ["Error"]},
+                {"operations": []},
+                {"operations": [dict(job, height=2048)]},
+            ):
+                path.write_text(json.dumps({**receipt, **change}))
+                with self.assertRaises(AssertionError):
+                    accept.rendered(root)
+            path.write_text(json.dumps(receipt))
+            frame.write_bytes(header + b"changed")
+            with self.assertRaises(AssertionError):
+                accept.rendered(root)
 
     def test_catalog_proof_and_rollback(self):
         for enable in (True, False):

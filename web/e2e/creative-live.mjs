@@ -75,16 +75,26 @@ async function inspect(){
   await expect(start).toBeDisabled();
   await expect(page.locator(".is-review-tools")).toContainText("Coresome Assets");
   if(mode.startsWith("catalog"))return;
-  await page.getByLabel("Instance name").fill(label);
+  const instanceName=page.getByLabel("Instance name");
+  await expect(instanceName).toHaveValue(/\S+/);
+  await expect(instanceName).toHaveAttribute("aria-busy","false");
+  await instanceName.fill(label);
   await page.locator(".image-terms input").check();
   await expect(start).toBeEnabled();
   assert(q.signature_expires_at>Date.now()/1000+5);
   log("confirm");
-  if(mode==="expired")await page.route(site+"/api/v1/instances",async route=>{
+  await expect(instanceName).toHaveValue(label);
+  await page.route(site+"/api/v1/instances",async route=>{
     const req=route.request();
     if(req.method()!=="POST")return route.continue();
     const data=req.postDataJSON();
-    assert(data.name===label&&data.model_configuration_id===pro);
+    if(data.name!==label||data.model_configuration_id!==pro||data.gpu_count!==1||
+       data.model_id!=="comfyui-image-flux2-klein-4b"||data.image_studio_release!=="image-28.2"){
+      report.localMismatch={name:data.name!==label,configuration:data.model_configuration_id!==pro,
+        count:data.gpu_count!==1,model:data.model_id!=="comfyui-image-flux2-klein-4b",release:data.image_studio_release!=="image-28.2"};
+      return route.fulfill({status:400,json:{code:"QA_MISMATCH"}});
+    }
+    if(mode!=="expired")return route.continue();
     data.quote_signature_expires_at=Math.floor(Date.now()/1000)-120;
     return route.continue({postData:JSON.stringify(data)});
   });
