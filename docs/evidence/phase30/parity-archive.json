@@ -1,0 +1,38 @@
+{
+  "archive": "Review-01.zip",
+  "sha256": "713e353e371e906f8eca5ccf3da1b80dc2a5d166ebadf35aaed6705299c86b18",
+  "bytes": 73173927,
+  "prior_views": 14,
+  "verified_content_hashes": 17,
+  "comparisons_per_seed": 6,
+  "browsers": [
+    {
+      "browserName": "chromium",
+      "version": "158.0.8127.107",
+      "width": 1400,
+      "scheme": "dark",
+      "cells": 23,
+      "media": 14,
+      "network": 0
+    },
+    {
+      "browserName": "firefox",
+      "version": "141.0",
+      "width": 1100,
+      "scheme": "light",
+      "cells": 23,
+      "media": 14,
+      "network": 0
+    },
+    {
+      "browserName": "webkit",
+      "version": "26.0",
+      "width": 390,
+      "scheme": "dark",
+      "cells": 23,
+      "media": 14,
+      "network": 0
+    }
+  ],
+  "scope": "Offline playback, targets and archived evidence only. No rental or editor deployment."
+}

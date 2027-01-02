@@ -9,8 +9,11 @@ from scripts.phase30profile.receipts import ARMS, gather, require, trace
 from scripts.phase30profile.scorecard import compare, device_table, summary
 
 
-def verify_stages(trial):
+def verify_stages(trial, *, replay=False):
     n = trial["count"]
+    if replay:
+        require(trial["mode"] == "i2v-replay" and trial["rig"] == "rig3" and n == 2, "Wrong replay")
+    precisions = ("fp8",) if replay else ARMS
     names = ("high", "low")
     releases = trial["release_checks"]
     require([r["before"] for r in releases] == list(names), "Missing expert release")
@@ -18,7 +21,7 @@ def verify_stages(trial):
         require(len(item["after"]) == n and all(0 <= g["allocated"] <= 2**30 for g in item["after"]),
                 "Verify all ranks dropped the previous expert")
     require([(r["expert"], r["precision"]) for r in trial["conversions"]] ==
-            [(name, arm) for name in names for arm in ARMS], "Changing precision order")
+            [(name, arm) for name in names for arm in precisions], "Changing precision order")
     require([item["expert"] for item in trial["experts"]] == list(names), "Missing source weights")
     for item in trial["experts"]:
         require(len(item["order"]) == 40 and sorted(set(item["order"])) == list(range(n)) and

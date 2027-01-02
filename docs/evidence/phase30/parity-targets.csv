@@ -1,0 +1,24 @@
+tier,host,gpu,boards,model,preset,input,width,height,pictures,fps,steps,delivery_frames,delivery_fps,revision,delivery_seconds,decision
+Essential,rig1,RTX 4080 SUPER,1,Wan 2.2 TI2V-5B,Fast,text,832,480,49,24,20,49,24,5df3a4a3ed0628002308022198249dbbbd045d09,2.0417,pending exact-scope review
+Essential,rig1,RTX 4080 SUPER,1,Wan 2.2 TI2V-5B,Fast,image,832,480,49,24,20,49,24,5df3a4a3ed0628002308022198249dbbbd045d09,2.0417,pending exact-scope review
+Essential,rig1,RTX 4080 SUPER,1,Wan 2.2 TI2V-5B,Fast,text,480,832,49,24,20,49,24,5df3a4a3ed0628002308022198249dbbbd045d09,2.0417,pending exact-scope review
+Essential,rig1,RTX 4080 SUPER,1,Wan 2.2 TI2V-5B,Fast,image,480,832,49,24,20,49,24,5df3a4a3ed0628002308022198249dbbbd045d09,2.0417,pending exact-scope review
+Essential,rig3,RTX 5080,1,Wan 2.2 TI2V-5B,Fast,text,832,480,49,24,20,49,24,5df3a4a3ed0628002308022198249dbbbd045d09,2.0417,pending exact-scope review
+Essential,rig3,RTX 5080,1,Wan 2.2 TI2V-5B,Fast,image,832,480,49,24,20,49,24,5df3a4a3ed0628002308022198249dbbbd045d09,2.0417,pending exact-scope review
+Essential,rig3,RTX 5080,1,Wan 2.2 TI2V-5B,Fast,text,480,832,49,24,20,49,24,5df3a4a3ed0628002308022198249dbbbd045d09,2.0417,pending exact-scope review
+Essential,rig3,RTX 5080,1,Wan 2.2 TI2V-5B,Fast,image,480,832,49,24,20,49,24,5df3a4a3ed0628002308022198249dbbbd045d09,2.0417,pending exact-scope review
+Pro,rig2,RTX 4090,2,Wan 2.2 TI2V-5B,Fast,text,832,480,49,24,20,49,24,5df3a4a3ed0628002308022198249dbbbd045d09,2.0417,pending exact-scope review
+Pro,rig2,RTX 4090,2,Wan 2.2 TI2V-5B,Fast,image,832,480,49,24,20,49,24,5df3a4a3ed0628002308022198249dbbbd045d09,2.0417,pending exact-scope review
+Pro,rig2,RTX 4090,2,Wan 2.2 T2V-A14B,Quality,text,1920,1088,77,15,40,150,30,c8c270b13ee05bfa474194ac9fb07a5868a97cea,5.0,pending exact-scope review
+Pro,rig2,RTX 4090,2,Wan 2.2 I2V-A14B,Quality,image,1920,1088,77,15,40,150,30,206a9ee1b7bfaaf8f7e4d81335650533490646a3,5.0,pending exact-scope review
+Pro,rig2,RTX 4090,2,LongCat-Video 13.6B,Masterpiece,image,1920,1088,77,15,50,150,30,03b55529b1d1d4045f5fbe14d65c8c6e8116b278,5.0,pending exact-scope review
+Pro,rig3,RTX 5080,2,Wan 2.2 TI2V-5B,Fast,text,832,480,49,24,20,49,24,5df3a4a3ed0628002308022198249dbbbd045d09,2.0417,pending exact-scope review
+Pro,rig3,RTX 5080,2,Wan 2.2 TI2V-5B,Fast,image,832,480,49,24,20,49,24,5df3a4a3ed0628002308022198249dbbbd045d09,2.0417,pending exact-scope review
+Pro,rig3,RTX 5080,2,Wan 2.2 T2V-A14B,Quality,text,1920,1088,77,15,40,150,30,c8c270b13ee05bfa474194ac9fb07a5868a97cea,5.0,pending exact-scope review
+Pro,rig3,RTX 5080,2,Wan 2.2 I2V-A14B,Quality,image,1920,1088,77,15,40,150,30,206a9ee1b7bfaaf8f7e4d81335650533490646a3,5.0,pending exact-scope review
+Pro,rig3,RTX 5080,2,LongCat-Video 13.6B,Masterpiece,image,1920,1088,77,15,50,150,30,03b55529b1d1d4045f5fbe14d65c8c6e8116b278,5.0,pending exact-scope review
+Pro,rig3,RTX 5080,3,Wan 2.2 TI2V-5B,Fast,text,832,480,49,24,20,49,24,5df3a4a3ed0628002308022198249dbbbd045d09,2.0417,pending exact-scope review
+Pro,rig3,RTX 5080,3,Wan 2.2 TI2V-5B,Fast,image,832,480,49,24,20,49,24,5df3a4a3ed0628002308022198249dbbbd045d09,2.0417,pending exact-scope review
+Pro,rig3,RTX 5080,3,Wan 2.2 T2V-A14B,Quality,text,1920,1088,77,15,40,150,30,c8c270b13ee05bfa474194ac9fb07a5868a97cea,5.0,pending exact-scope review
+Pro,rig3,RTX 5080,3,Wan 2.2 I2V-A14B,Quality,image,1920,1088,77,15,40,150,30,206a9ee1b7bfaaf8f7e4d81335650533490646a3,5.0,pending exact-scope review
+Pro,rig3,RTX 5080,3,LongCat-Video 13.6B,Masterpiece,image,1920,1088,77,15,50,150,30,03b55529b1d1d4045f5fbe14d65c8c6e8116b278,5.0,pending exact-scope review

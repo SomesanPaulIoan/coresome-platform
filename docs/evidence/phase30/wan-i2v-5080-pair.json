@@ -1,0 +1,1107 @@
+{
+  "adaptive_changes": 0,
+  "anchor_s": 4.7315617660060525,
+  "closed_intervals": 1,
+  "cold_to_weights_s": 876.5244265070651,
+  "control_sha256": "7e587fe94d67f9d55444820712c9cd7a1af63eb0ddb73adfdd17cbb20c63f46e",
+  "conversions": [
+    {
+      "expert": "high",
+      "precision": "fp8",
+      "seconds": 0.18366972892545164,
+      "weights": [
+        {
+          "torch.bfloat16": 98273280,
+          "torch.float32": 749117440,
+          "torch.float8_e4m3fn": 7025459200
+        },
+        {
+          "torch.bfloat16": 2396160,
+          "torch.float32": 11059456,
+          "torch.float8_e4m3fn": 7025459200
+        }
+      ]
+    },
+    {
+      "expert": "low",
+      "precision": "fp8",
+      "seconds": 0.2502240100875497,
+      "weights": [
+        {
+          "torch.bfloat16": 98273280,
+          "torch.float32": 749117440,
+          "torch.float8_e4m3fn": 7025459200
+        },
+        {
+          "torch.bfloat16": 2396160,
+          "torch.float32": 11059456,
+          "torch.float8_e4m3fn": 7025459200
+        }
+      ]
+    }
+  ],
+  "count": 2,
+  "creative_acceptance": null,
+  "cuda": "12.8",
+  "cuda_to_selection": [
+    1,
+    0
+  ],
+  "download_s": 1473.7947745597921,
+  "equivalent_usd": 0.8868580848097801,
+  "input_sha256": {
+    "cast0.png": "1409d650c373b713156c03db305903fe9825c7395bff4c1516c072e04a9effed",
+    "flow.py": "fbce3b77cae750b433666520501885083859c63dfffdc94ebd4b7e3e17535d02",
+    "meters.py": "f900c98cb0e5849b990b817830a0373c2e7b11bd9f0976b1ec05fb46f8b3899d",
+    "precision.py": "3df0824d29960a1dc78aebab65b8e1f924120be130577e75839ef6b4ac15cb6d",
+    "setup_case.py": "67f5ddc52e16df2731801227adb0212fd9f433399ad7e5354f21caab6101c7dd",
+    "traffic.py": "774459544c56123b82f58b52e1ba5b27e11ba08b79e21a9ef4e8d8880b5b264d",
+    "transformer.py": "d89ca4070030cf48660c0697ffe1a398cda1985ca7fe0fe8633e118b34894e09",
+    "umt5.py": "06690f54dd763376b74fa1d3d482df04f3c7c1d32a9e70f609c215db0a630f1c",
+    "upstream.py": "06cb3b860e914ff5fc902cf6f3c0d2a5d0b569c52f89810a54d101f04e1d5dde",
+    "weights.py": "662b643af32d91733817f8f6f9cf8bc3b179904679d28e454a57969bea58275c"
+  },
+  "memory_events": {
+    "high": 0,
+    "low": 0,
+    "max": 62777,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "mining_restored": true,
+  "observed_kWh": 0.3652256972222222,
+  "probe_sha256": "440dffea248df7a93a65c07cdb61bdaa173ff9b190139fe8cc7f3dd98cdddb30",
+  "ready_seconds": 5912.387232065201,
+  "receipt_sha256": "60f2ea40ff5aa29df137144564dd4993ec9c81fb5d8925fb59bba951bbb27936",
+  "rig": "rig3",
+  "runs": [
+    {
+      "decode_s": 7.584150620969012,
+      "denoising": {
+        "boards": [
+          {
+            "block_calls": 1600,
+            "observed_joules": 315444.97,
+            "observed_seconds": 2150.6639999999998,
+            "peak_allocated_bytes": 10066051072,
+            "peak_c": 61.0,
+            "peak_extra_allocator_bytes": 2168754176,
+            "peak_mib": 11169.0,
+            "peak_reserved_bytes": 11010048000,
+            "raw_by_stage": [
+              {
+                "mean_driver_util": 48.48,
+                "pcie_gen_width": [
+                  3.0,
+                  8.0
+                ],
+                "pcie_tx_rx": {
+                  "median_kB_s": [
+                    1873.5,
+                    1672.0
+                  ],
+                  "observations": 708,
+                  "peak_kB_s": [
+                    1776016,
+                    853217
+                  ]
+                },
+                "peak_c": 61.0,
+                "peak_mib": 11169.0,
+                "peak_w": 272.98,
+                "profile": {
+                  "max_gap_seconds": 1.175,
+                  "memory_mhz": {
+                    "high": 14801.0,
+                    "low": 14801.0,
+                    "median": 14801.0
+                  },
+                  "observed_joules": 118304.2,
+                  "observed_seconds": 806.15,
+                  "samples": 708,
+                  "sm_mhz": {
+                    "high": 2880.0,
+                    "low": 2610.0,
+                    "median": 2827.0
+                  },
+                  "uncovered_seconds": 1.559,
+                  "used_mib": {
+                    "high": 11169.0,
+                    "low": 11169.0,
+                    "median": 11169.0
+                  },
+                  "util_percent": {
+                    "high": 100.0,
+                    "low": 0.0,
+                    "median": 18.5
+                  },
+                  "watts": {
+                    "high": 272.98,
+                    "low": 34.16,
+                    "median": 74.94999999999999
+                  }
+                }
+              },
+              {
+                "mean_driver_util": 48.49,
+                "pcie_gen_width": [
+                  3.0,
+                  8.0
+                ],
+                "pcie_tx_rx": {
+                  "median_kB_s": [
+                    1881.0,
+                    1720.5
+                  ],
+                  "observations": 1180,
+                  "peak_kB_s": [
+                    1859601,
+                    244779
+                  ]
+                },
+                "peak_c": 61.0,
+                "peak_mib": 11169.0,
+                "peak_w": 272.19,
+                "profile": {
+                  "max_gap_seconds": 1.174,
+                  "memory_mhz": {
+                    "high": 14801.0,
+                    "low": 14801.0,
+                    "median": 14801.0
+                  },
+                  "observed_joules": 197140.77,
+                  "observed_seconds": 1344.514,
+                  "samples": 1180,
+                  "sm_mhz": {
+                    "high": 2880.0,
+                    "low": 2325.0,
+                    "median": 2827.0
+                  },
+                  "uncovered_seconds": 0.449,
+                  "used_mib": {
+                    "high": 11169.0,
+                    "low": 11169.0,
+                    "median": 11169.0
+                  },
+                  "util_percent": {
+                    "high": 100.0,
+                    "low": 0.0,
+                    "median": 20.5
+                  },
+                  "watts": {
+                    "high": 272.19,
+                    "low": 33.97,
+                    "median": 79.64500000000001
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "block_calls": 1600,
+            "observed_joules": 313884.44,
+            "observed_seconds": 2150.6639999999998,
+            "peak_allocated_bytes": 9216188928,
+            "peak_c": 74.0,
+            "peak_extra_allocator_bytes": 2177273856,
+            "peak_mib": 10245.0,
+            "peak_reserved_bytes": 10125049856,
+            "raw_by_stage": [
+              {
+                "mean_driver_util": 49.67,
+                "pcie_gen_width": [
+                  3.0,
+                  8.0
+                ],
+                "pcie_tx_rx": {
+                  "median_kB_s": [
+                    1863.5,
+                    1685.5
+                  ],
+                  "observations": 708,
+                  "peak_kB_s": [
+                    765650,
+                    7614409
+                  ]
+                },
+                "peak_c": 73.0,
+                "peak_mib": 10245.0,
+                "peak_w": 260.78,
+                "profile": {
+                  "max_gap_seconds": 1.175,
+                  "memory_mhz": {
+                    "high": 14801.0,
+                    "low": 14801.0,
+                    "median": 14801.0
+                  },
+                  "observed_joules": 117528.12,
+                  "observed_seconds": 806.15,
+                  "samples": 708,
+                  "sm_mhz": {
+                    "high": 2827.0,
+                    "low": 2602.0,
+                    "median": 2692.0
+                  },
+                  "uncovered_seconds": 1.559,
+                  "used_mib": {
+                    "high": 10245.0,
+                    "low": 8381.0,
+                    "median": 10245.0
+                  },
+                  "util_percent": {
+                    "high": 100.0,
+                    "low": 0.0,
+                    "median": 26.0
+                  },
+                  "watts": {
+                    "high": 260.78,
+                    "low": 37.19,
+                    "median": 114.305
+                  }
+                }
+              },
+              {
+                "mean_driver_util": 49.64,
+                "pcie_gen_width": [
+                  3.0,
+                  8.0
+                ],
+                "pcie_tx_rx": {
+                  "median_kB_s": [
+                    1862.0,
+                    1693.0
+                  ],
+                  "observations": 1180,
+                  "peak_kB_s": [
+                    764297,
+                    7609730
+                  ]
+                },
+                "peak_c": 74.0,
+                "peak_mib": 10215.0,
+                "peak_w": 260.46,
+                "profile": {
+                  "max_gap_seconds": 1.174,
+                  "memory_mhz": {
+                    "high": 14801.0,
+                    "low": 14801.0,
+                    "median": 14801.0
+                  },
+                  "observed_joules": 196356.32,
+                  "observed_seconds": 1344.514,
+                  "samples": 1180,
+                  "sm_mhz": {
+                    "high": 2827.0,
+                    "low": 2602.0,
+                    "median": 2692.0
+                  },
+                  "uncovered_seconds": 0.449,
+                  "used_mib": {
+                    "high": 10215.0,
+                    "low": 8365.0,
+                    "median": 10215.0
+                  },
+                  "util_percent": {
+                    "high": 100.0,
+                    "low": 0.0,
+                    "median": 18.0
+                  },
+                  "watts": {
+                    "high": 260.46,
+                    "low": 37.06,
+                    "median": 121.815
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "bridges_s": 58.86519609298557,
+        "gpu_event_details": [
+          {
+            "block_s": 52.34975213623047,
+            "cross_s": 0.3780598077401519,
+            "cuda": [
+              {
+                "block_calls": 40,
+                "block_ms": 25873.960388183594,
+                "cross_calls": 560,
+                "cross_ms": 187.22969590872526,
+                "self_calls": 560,
+                "self_ms": 13342.183246612549
+              },
+              {
+                "block_calls": 40,
+                "block_ms": 26475.791748046875,
+                "cross_calls": 560,
+                "cross_ms": 190.83011183142662,
+                "self_calls": 560,
+                "self_ms": 13615.093508720398
+              }
+            ],
+            "index": 0,
+            "self_s": 26.95727675533295,
+            "stage": "high",
+            "wall_s": 54.1397038588766
+          },
+          {
+            "block_s": 52.25634631347656,
+            "cross_s": 0.37810662350803614,
+            "cuda": [
+              {
+                "block_calls": 40,
+                "block_ms": 25828.617919921875,
+                "cross_calls": 560,
+                "cross_ms": 187.17356752604246,
+                "self_calls": 560,
+                "self_ms": 13311.786943435669
+              },
+              {
+                "block_calls": 40,
+                "block_ms": 26427.728393554688,
+                "cross_calls": 560,
+                "cross_ms": 190.93305598199368,
+                "self_calls": 560,
+                "self_ms": 13568.969395637512
+              }
+            ],
+            "index": 1,
+            "self_s": 26.88075633907318,
+            "stage": "high",
+            "wall_s": 53.90618615690619
+          },
+          {
+            "block_s": 52.273946960449216,
+            "cross_s": 0.3779732477515936,
+            "cuda": [
+              {
+                "block_calls": 40,
+                "block_ms": 25843.560546875,
+                "cross_calls": 560,
+                "cross_ms": 187.113919518888,
+                "self_calls": 560,
+                "self_ms": 13317.263522148132
+              },
+              {
+                "block_calls": 40,
+                "block_ms": 26430.38641357422,
+                "cross_calls": 560,
+                "cross_ms": 190.8593282327056,
+                "self_calls": 560,
+                "self_ms": 13635.557939529419
+              }
+            ],
+            "index": 0,
+            "self_s": 26.95282146167755,
+            "stage": "low",
+            "wall_s": 53.95433780597523
+          },
+          {
+            "block_s": 52.21971221923828,
+            "cross_s": 0.3779491517841816,
+            "cuda": [
+              {
+                "block_calls": 40,
+                "block_ms": 25841.90203857422,
+                "cross_calls": 560,
+                "cross_ms": 187.1177277714014,
+                "self_calls": 560,
+                "self_ms": 13314.737361907959
+              },
+              {
+                "block_calls": 40,
+                "block_ms": 26377.810180664062,
+                "cross_calls": 560,
+                "cross_ms": 190.8314240127802,
+                "self_calls": 560,
+                "self_ms": 13544.51693058014
+              }
+            ],
+            "index": 1,
+            "self_s": 26.8592542924881,
+            "stage": "low",
+            "wall_s": 53.83442405005917
+          }
+        ],
+        "median_step_s": 53.801223406451754,
+        "staged_bytes_each_direction": 67277619200,
+        "step_s": [
+          54.1397038588766,
+          53.90618615690619,
+          53.861369111109525,
+          53.81922971783206,
+          53.83639646018855,
+          53.7897791180294,
+          53.82987263612449,
+          53.83012386295013,
+          53.80890850699507,
+          53.81325292796828,
+          53.81416015303694,
+          53.80105020990595,
+          53.82401695405133,
+          53.78298497502692,
+          53.834938917076215,
+          53.95433780597523,
+          53.83442405005917,
+          53.821883806958795,
+          53.79953038902022,
+          53.78713056491688,
+          53.753768631024286,
+          53.800272944848984,
+          53.80188211705536,
+          53.75879489677027,
+          53.80603733402677,
+          53.791023697005585,
+          53.75466849794611,
+          53.81318722083233,
+          53.79280382790603,
+          53.78100331593305,
+          53.79998626699671,
+          53.78097917395644,
+          53.77607742417604,
+          53.79464502213523,
+          53.804722398053855,
+          53.801396602997556,
+          53.79538350808434,
+          53.781985682900995,
+          53.78573576407507,
+          53.78941757697612
+        ],
+        "steps": 40,
+        "wall_s": 2152.6711999999998
+      },
+      "diagnostic": false,
+      "encode_s": 2.0360708539374173,
+      "high_equal": true,
+      "low_equal": true,
+      "name": "fp8-31100",
+      "original_sha256": "e841318bb5e1013d7b2a899e1f11be53595a200c8151ae33ae6408ef13afbff3",
+      "seed": 31100,
+      "trio_s": 2208.4702,
+      "video": {
+        "fps": 15,
+        "frames": 17,
+        "grid": [
+          1920,
+          1088
+        ],
+        "last_sha256": "033e021cccd6994b10206884cd76a0ac9175018cd1f7425af4fe5e8bdb14582b",
+        "luma": [
+          174.8217,
+          174.6414,
+          175.0176,
+          175.8184,
+          176.0317,
+          176.2286,
+          176.3059,
+          176.7562,
+          176.6838,
+          176.9721,
+          177.0456,
+          177.01,
+          176.6399,
+          176.6726,
+          176.6095,
+          176.6081,
+          176.5536
+        ],
+        "repeats": [],
+        "seconds": 1.1333333333333333,
+        "sha256": "e841318bb5e1013d7b2a899e1f11be53595a200c8151ae33ae6408ef13afbff3"
+      },
+      "yuv_equal": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "decode_s": 7.0575928159523755,
+      "denoising": {
+        "boards": [
+          {
+            "block_calls": 1600,
+            "observed_joules": 315965.08,
+            "observed_seconds": 2150.819,
+            "peak_allocated_bytes": 10066051072,
+            "peak_c": 60.0,
+            "peak_extra_allocator_bytes": 2167705600,
+            "peak_mib": 11169.0,
+            "peak_reserved_bytes": 11010048000,
+            "raw_by_stage": [
+              {
+                "mean_driver_util": 48.53,
+                "pcie_gen_width": [
+                  3.0,
+                  8.0
+                ],
+                "pcie_tx_rx": {
+                  "median_kB_s": [
+                    1899.5,
+                    1749.0
+                  ],
+                  "observations": 708,
+                  "peak_kB_s": [
+                    1778064,
+                    255268
+                  ]
+                },
+                "peak_c": 60.0,
+                "peak_mib": 11169.0,
+                "peak_w": 272.82,
+                "profile": {
+                  "max_gap_seconds": 1.175,
+                  "memory_mhz": {
+                    "high": 14801.0,
+                    "low": 14801.0,
+                    "median": 14801.0
+                  },
+                  "observed_joules": 118513.58,
+                  "observed_seconds": 806.209,
+                  "samples": 708,
+                  "sm_mhz": {
+                    "high": 2880.0,
+                    "low": 2610.0,
+                    "median": 2827.0
+                  },
+                  "uncovered_seconds": 1.091,
+                  "used_mib": {
+                    "high": 11169.0,
+                    "low": 9137.0,
+                    "median": 11169.0
+                  },
+                  "util_percent": {
+                    "high": 100.0,
+                    "low": 0.0,
+                    "median": 19.0
+                  },
+                  "watts": {
+                    "high": 272.82,
+                    "low": 33.91,
+                    "median": 82.72999999999999
+                  }
+                }
+              },
+              {
+                "mean_driver_util": 48.56,
+                "pcie_gen_width": [
+                  3.0,
+                  8.0
+                ],
+                "pcie_tx_rx": {
+                  "median_kB_s": [
+                    1881.0,
+                    1803.0
+                  ],
+                  "observations": 1180,
+                  "peak_kB_s": [
+                    1777026,
+                    859615
+                  ]
+                },
+                "peak_c": 60.0,
+                "peak_mib": 11169.0,
+                "peak_w": 272.5,
+                "profile": {
+                  "max_gap_seconds": 1.177,
+                  "memory_mhz": {
+                    "high": 14801.0,
+                    "low": 14801.0,
+                    "median": 14801.0
+                  },
+                  "observed_joules": 197451.5,
+                  "observed_seconds": 1344.61,
+                  "samples": 1180,
+                  "sm_mhz": {
+                    "high": 2872.0,
+                    "low": 2610.0,
+                    "median": 2827.0
+                  },
+                  "uncovered_seconds": 0.906,
+                  "used_mib": {
+                    "high": 11169.0,
+                    "low": 11169.0,
+                    "median": 11169.0
+                  },
+                  "util_percent": {
+                    "high": 100.0,
+                    "low": 0.0,
+                    "median": 21.0
+                  },
+                  "watts": {
+                    "high": 272.5,
+                    "low": 34.16,
+                    "median": 82.82
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "block_calls": 1600,
+            "observed_joules": 313745.12,
+            "observed_seconds": 2150.819,
+            "peak_allocated_bytes": 9216188928,
+            "peak_c": 74.0,
+            "peak_extra_allocator_bytes": 2167705600,
+            "peak_mib": 10245.0,
+            "peak_reserved_bytes": 10125049856,
+            "raw_by_stage": [
+              {
+                "mean_driver_util": 49.6,
+                "pcie_gen_width": [
+                  3.0,
+                  8.0
+                ],
+                "pcie_tx_rx": {
+                  "median_kB_s": [
+                    1862.0,
+                    1624.5
+                  ],
+                  "observations": 708,
+                  "peak_kB_s": [
+                    762651,
+                    7612211
+                  ]
+                },
+                "peak_c": 73.0,
+                "peak_mib": 10245.0,
+                "peak_w": 260.81,
+                "profile": {
+                  "max_gap_seconds": 1.175,
+                  "memory_mhz": {
+                    "high": 14801.0,
+                    "low": 14801.0,
+                    "median": 14801.0
+                  },
+                  "observed_joules": 117551.02,
+                  "observed_seconds": 806.209,
+                  "samples": 708,
+                  "sm_mhz": {
+                    "high": 2827.0,
+                    "low": 2610.0,
+                    "median": 2692.0
+                  },
+                  "uncovered_seconds": 1.091,
+                  "used_mib": {
+                    "high": 10245.0,
+                    "low": 8395.0,
+                    "median": 10245.0
+                  },
+                  "util_percent": {
+                    "high": 100.0,
+                    "low": 0.0,
+                    "median": 39.5
+                  },
+                  "watts": {
+                    "high": 260.81,
+                    "low": 39.35,
+                    "median": 117.875
+                  }
+                }
+              },
+              {
+                "mean_driver_util": 49.54,
+                "pcie_gen_width": [
+                  3.0,
+                  8.0
+                ],
+                "pcie_tx_rx": {
+                  "median_kB_s": [
+                    1874.5,
+                    1626.5
+                  ],
+                  "observations": 1180,
+                  "peak_kB_s": [
+                    764332,
+                    7609907
+                  ]
+                },
+                "peak_c": 74.0,
+                "peak_mib": 10215.0,
+                "peak_w": 260.89,
+                "profile": {
+                  "max_gap_seconds": 1.177,
+                  "memory_mhz": {
+                    "high": 14801.0,
+                    "low": 14801.0,
+                    "median": 14801.0
+                  },
+                  "observed_joules": 196194.1,
+                  "observed_seconds": 1344.61,
+                  "samples": 1180,
+                  "sm_mhz": {
+                    "high": 2827.0,
+                    "low": 2610.0,
+                    "median": 2700.0
+                  },
+                  "uncovered_seconds": 0.906,
+                  "used_mib": {
+                    "high": 10215.0,
+                    "low": 8365.0,
+                    "median": 10215.0
+                  },
+                  "util_percent": {
+                    "high": 100.0,
+                    "low": 0.0,
+                    "median": 20.5
+                  },
+                  "watts": {
+                    "high": 260.89,
+                    "low": 39.33,
+                    "median": 118.33500000000001
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "bridges_s": 58.81670641992241,
+        "gpu_event_details": [
+          {
+            "block_s": 52.26776483154297,
+            "cross_s": 0.3779727033674717,
+            "cuda": [
+              {
+                "block_calls": 40,
+                "block_ms": 25831.91583251953,
+                "cross_calls": 560,
+                "cross_ms": 187.14345537126064,
+                "self_calls": 560,
+                "self_ms": 13314.930495262146
+              },
+              {
+                "block_calls": 40,
+                "block_ms": 26435.848999023438,
+                "cross_calls": 560,
+                "cross_ms": 190.82924799621105,
+                "self_calls": 560,
+                "self_ms": 13578.0570602417
+              }
+            ],
+            "index": 0,
+            "self_s": 26.892987555503844,
+            "stage": "high",
+            "wall_s": 53.866171788889915
+          },
+          {
+            "block_s": 52.243535095214845,
+            "cross_s": 0.377813247166574,
+            "cuda": [
+              {
+                "block_calls": 40,
+                "block_ms": 25819.75909423828,
+                "cross_calls": 560,
+                "cross_ms": 187.0582713857293,
+                "self_calls": 560,
+                "self_ms": 13304.95682144165
+              },
+              {
+                "block_calls": 40,
+                "block_ms": 26423.776000976562,
+                "cross_calls": 560,
+                "cross_ms": 190.7549757808447,
+                "self_calls": 560,
+                "self_ms": 13568.127577781677
+              }
+            ],
+            "index": 1,
+            "self_s": 26.873084399223327,
+            "stage": "high",
+            "wall_s": 53.837173470063135
+          },
+          {
+            "block_s": 52.2316343383789,
+            "cross_s": 0.37802524733543397,
+            "cuda": [
+              {
+                "block_calls": 40,
+                "block_ms": 25842.667846679688,
+                "cross_calls": 560,
+                "cross_ms": 187.19702342152596,
+                "self_calls": 560,
+                "self_ms": 13315.636528015137
+              },
+              {
+                "block_calls": 40,
+                "block_ms": 26388.96649169922,
+                "cross_calls": 560,
+                "cross_ms": 190.828223913908,
+                "self_calls": 560,
+                "self_ms": 13556.544185638428
+              }
+            ],
+            "index": 0,
+            "self_s": 26.872180713653563,
+            "stage": "low",
+            "wall_s": 53.844622700009495
+          },
+          {
+            "block_s": 52.22430291748047,
+            "cross_s": 0.3780572474896908,
+            "cuda": [
+              {
+                "block_calls": 40,
+                "block_ms": 25840.96466064453,
+                "cross_calls": 560,
+                "cross_ms": 187.19820748269558,
+                "self_calls": 560,
+                "self_ms": 13314.537057876587
+              },
+              {
+                "block_calls": 40,
+                "block_ms": 26383.338256835938,
+                "cross_calls": 560,
+                "cross_ms": 190.8590400069952,
+                "self_calls": 560,
+                "self_ms": 13561.353282928467
+              }
+            ],
+            "index": 1,
+            "self_s": 26.875890340805054,
+            "stage": "low",
+            "wall_s": 53.815831400919706
+          }
+        ],
+        "median_step_s": 53.82004326605238,
+        "staged_bytes_each_direction": 67277619200,
+        "step_s": [
+          53.866171788889915,
+          53.837173470063135,
+          53.81639249599539,
+          53.830377973848954,
+          53.82078768289648,
+          53.790202365024015,
+          53.82559174508788,
+          53.81987169710919,
+          53.835285413078964,
+          53.80286851199344,
+          53.81740360404365,
+          53.769918728852645,
+          53.82667501294054,
+          53.83003547415137,
+          53.810700251022354,
+          53.844622700009495,
+          53.815831400919706,
+          53.82499590492807,
+          53.82821579906158,
+          53.802374991821125,
+          53.81974210496992,
+          53.81426410796121,
+          53.81495476397686,
+          53.80759280198254,
+          53.810787642141804,
+          53.84111990290694,
+          53.83447216893546,
+          53.80391322495416,
+          53.80811927490868,
+          53.840142304077744,
+          53.84626505384222,
+          53.86136078299023,
+          53.84232944296673,
+          53.82418909785338,
+          53.77282140403986,
+          53.82021483499557,
+          53.7882005169522,
+          53.81194161111489,
+          53.8294357790146,
+          53.806864166865125
+        ],
+        "steps": 40,
+        "wall_s": 2152.8166
+      },
+      "diagnostic": false,
+      "encode_s": 1.967206441797316,
+      "high_equal": true,
+      "low_equal": true,
+      "name": "fp8-72103",
+      "original_sha256": "6ceb4b7b86f01650b0e70e240d0080e2210df4e567a17e4feee5ab45e6ace9d1",
+      "seed": 72103,
+      "trio_s": 2208.3103,
+      "video": {
+        "fps": 15,
+        "frames": 17,
+        "grid": [
+          1920,
+          1088
+        ],
+        "last_sha256": "3acf5cab1a1433bf886c29db24c9263b3d726ea9484a1c823a69b19137935a3f",
+        "luma": [
+          174.8442,
+          174.9493,
+          174.6418,
+          175.0065,
+          175.2946,
+          175.5127,
+          175.463,
+          175.7239,
+          175.6775,
+          176.1981,
+          176.4862,
+          176.7667,
+          176.5169,
+          176.7292,
+          176.6162,
+          176.7646,
+          176.8138
+        ],
+        "repeats": [],
+        "seconds": 1.1333333333333333,
+        "sha256": "6ceb4b7b86f01650b0e70e240d0080e2210df4e567a17e4feee5ab45e6ace9d1"
+      },
+      "yuv_equal": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "setup": {
+    "boards": [
+      {
+        "mean_driver_util": 36.12,
+        "pcie_gen_width": [
+          3.0,
+          8.0
+        ],
+        "pcie_tx_rx": {
+          "median_kB_s": [
+            1854.0,
+            645.0
+          ],
+          "observations": 5132,
+          "peak_kB_s": [
+            1859601,
+            7012800
+          ]
+        },
+        "peak_c": 62.0,
+        "peak_mib": 15115.0,
+        "peak_w": 320.84,
+        "profile": {
+          "max_gap_seconds": 1.629,
+          "memory_mhz": {
+            "high": 14801.0,
+            "low": 405.0,
+            "median": 14801.0
+          },
+          "observed_joules": 658444.58,
+          "observed_seconds": 5882.717,
+          "samples": 5132,
+          "sm_mhz": {
+            "high": 2880.0,
+            "low": 172.0,
+            "median": 2610.0
+          },
+          "uncovered_seconds": 1.177,
+          "used_mib": {
+            "high": 15115.0,
+            "low": 593.0,
+            "median": 11169.0
+          },
+          "util_percent": {
+            "high": 100.0,
+            "low": 0.0,
+            "median": 0.0
+          },
+          "watts": {
+            "high": 320.84,
+            "low": 10.49,
+            "median": 35.99
+          }
+        }
+      },
+      {
+        "mean_driver_util": 36.58,
+        "pcie_gen_width": [
+          3.0,
+          8.0
+        ],
+        "pcie_tx_rx": {
+          "median_kB_s": [
+            1861.0,
+            705.5
+          ],
+          "observations": 5132,
+          "peak_kB_s": [
+            765650,
+            7614409
+          ]
+        },
+        "peak_c": 74.0,
+        "peak_mib": 10245.0,
+        "peak_w": 260.89,
+        "profile": {
+          "max_gap_seconds": 1.629,
+          "memory_mhz": {
+            "high": 14801.0,
+            "low": 405.0,
+            "median": 14801.0
+          },
+          "observed_joules": 656367.93,
+          "observed_seconds": 5882.717,
+          "samples": 5132,
+          "sm_mhz": {
+            "high": 2842.0,
+            "low": 172.0,
+            "median": 2610.0
+          },
+          "uncovered_seconds": 1.177,
+          "used_mib": {
+            "high": 10245.0,
+            "low": 577.0,
+            "median": 10215.0
+          },
+          "util_percent": {
+            "high": 100.0,
+            "low": 0.0,
+            "median": 0.0
+          },
+          "watts": {
+            "high": 260.89,
+            "low": 13.3,
+            "median": 41.65
+          }
+        }
+      }
+    ],
+    "complete_samples": 2,
+    "elapsed_s": 5880.731669828994,
+    "peak_cgroup_bytes": 34365566976,
+    "samples": 5132,
+    "wall_s": 5883.8939
+  },
+  "storage_released": true,
+  "text_s": 4.354491906939074,
+  "torch": "2.10.0+cu128",
+  "unaffected_miners": 4
+}

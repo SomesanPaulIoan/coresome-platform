@@ -222,3 +222,105 @@ and the contact boundary drifts. Changes to smile timing and chin angle
 are visible across variants. No precision consistently won either visual
 test. Keep these short samples for a smaller hardware replay. No sample
 qualifies a premium five-second performance or long-horizon consistency.
+
+## Repeating both FP8 shots on two 5080s · Rig 3 · 2 January 2027 UTC
+
+The [32 GB trial](evidence/phase30/wan-i2v-5080-pair.json) used the same
+physical host, source SHA-256, text embeddings, initial noise, image
+conditioning, revision, solver and two seeds. One expert at a time held
+20 transformer blocks on each device. The [loader](../scripts/phase30profile/wan_replay.py)
+packed eligible matrices on arrival with the same BF16 cast and per-row
+FP8 scaling as the previous three-card trial. It avoided placing a complete
+BF16 half-expert on a 16 GB device first. The comparison covers both
+placement and loading changes. The worker checked UUID order before
+sampling. CUDA order was the reverse of reservation order.
+
+| Seed | 3 × 5080 denoising, s | 2 × 5080 denoising, s | Median step on pair, s | Pair Wh during denoising | Equal decoded pictures |
+|---|---:|---:|---:|---:|---:|
+| 31100 | 2208.47 | 2152.67 | 53.80 | 174.81 | 17/17 |
+| 72103 | 2208.31 | 2152.82 | 53.82 | 174.92 | 17/17 |
+
+Both high-noise handoffs, both final latents and both original MP4 files
+matched exactly. Mean denoising fell 2.52%. With two devices instead of
+three the GPU-seconds fell 35.01%. Per-trajectory host staging fell from
+125.31 to 62.66 GiB in each direction. Each GPU executed 1,600 block
+evaluations per clip. Mean driver utilization by stage was 48–50%.
+The two-card run retained serial guidance. Summed bridge spans were
+58.87 and 58.82 seconds.
+
+Peak denoising memory in CUDA order was 11,169 / 10,245 MiB sampled,
+9,599.73 / 8,789.24 MiB allocated and 10,500 / 9,656 MiB reserved.
+Across the entire job the highest sample reached 15,115 MiB. The first
+expert took 876.52 s from cold, including early downloads. The cumulative
+fetch time was 1,473.79 s. The Ready interval was 5,912.39 s, equivalent
+to USD 0.886858 including both seeds. Observed board energy was 0.36523
+kWh. Peaks were 62 and 74 °C. Both miners returned and four other
+sessions were unchanged. Storage and billing closed.
+
+The separate `Replay-32GB.zip` contains both pairs of source files. Each
+seed has one shared 1080p15 crop and one 1080p30 display copy, reused
+after byte equality was established. No duplicate interpolation cost was
+incurred. Keep this archive outside the blind review until scoring.
+SHA-256 `56308c95e69e89980ed448171bf300050c813c172e48bd8b46d6e18ea75c2282`.
+This demonstrates a two-card FP8 path for **one second**. Five-second
+memory, sustained gait and acceptability against Masterpiece remain open.
+
+## Image conditioning on two 4090s · Rig 2 · 2 January 2027 UTC
+
+The [complete trial](evidence/phase30/wan-i2v-4090-pair.json) and
+[separate CUDA and driver rows](evidence/phase30/wan-i2v-4090-pair.csv)
+cover all six clips. Both boards worked on each clip. Each ran 20 of the
+40 blocks for both guidance branches at each update. The two experts
+ran successively. Every precision used identical starting noise within
+each seed, the same source, prompt pair, scheduler, CFG and step count
+as in the three-card study. The original controller applied four adaptive
+power changes. The runs used a fixed order and only two seeds, so small
+timing differences need further replication.
+
+| Precision | Mean denoising, s | Median step, s | With native decode/encode, s | Sampled peak MiB per board in selection order | Mean Wh during denoising |
+|---|---:|---:|---:|---|---:|
+| BF16 | 1735.68 | 42.15 | 1744.26 | 17453 / 16555 | 162.95 |
+| Mixed | 1655.27 | 41.19 | 1663.72 | 15259 / 14523 | 163.62 |
+| FP8 | 1675.90 | 41.77 | 1684.31 | 11361 / 10239 | 166.06 |
+
+Mixed saved 4.63% of denoising time and 2,194 MiB at the highest sampled
+denoising peak. FP8 saved 3.44% and 6,092 MiB. The highest reading
+including setup was 17,633 MiB. Across these runs, sampled attention
+accounted for 46–48% of profiled time and bridge spans averaged 56–58 s
+per clip. Quantizing the projections left much of the work unchanged.
+BF16 remains the reference. The shorter mixed run alone does not justify
+a default change.
+
+Cold time to the first expert was 794.22 s. Total downloads including
+the initial fetch took 1,856.08 s. Text and reference preparation took
+3.55 and 4.78 s. Ready time for the group was 12,156.24 s with a USD
+2.363713 internal equivalent and 1.01588 kWh observed on the cards.
+Temperatures peaked at 70 and 64 °C. All six trajectories completed.
+Storage and the sole interval closed. The two miners resumed and the
+three unrelated sessions retained their identities. At 10:13:32 UTC
+all five boards had positive hashrate with no remaining claims.
+
+### Creative review
+
+All 180 presentation frames were checked in temporal order alongside
+detail crops. CPU RIFE took 632.16 s across six clips after release.
+No exact repeats were detected. Three bodies and faces were tracked
+through each displayed second. One of the extra native context pictures
+in the FP8 31100 clip had a missing face detection. The white dress and
+the burgundy hem respond to the breeze. The woman in white turns toward
+screen right, with a more distinct smile on the first seed. On the other
+seed the woman in burgundy turns toward her. The three ankle height
+reversals fell at native indices 10, 8 and 7 on five takes. On mixed
+72103 the first changed to 9. These clips show only a fraction of a gait
+cycle. At display frames 16–22, the raised foot has a soft, sometimes
+truncated toe line and a detached dark mark on the wet sand. The problem
+is present in native frames. Reducing precision did not consistently cause
+or remove it. There is no visual winner or commercial acceptance here.
+
+The [cross-host comparison](evidence/phase30/i2v-comparison.json)
+confirms different text embeddings, anchor and initial noise digests
+between Ada and Blackwell, even with matching source files and named
+seeds. The worker draws noise with the local CUDA generator. Cross-host
+differences cannot be attributed solely to hardware or precision.
+Use the within-host triplets to judge precision. The controlled two-
+versus three-board 5080 replay above is the exact comparison.

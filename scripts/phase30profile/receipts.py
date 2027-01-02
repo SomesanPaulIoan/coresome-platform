@@ -31,9 +31,12 @@ def trace(folder):
     task=Profile(rig,n,mode)
     if "cuda_to_selection" in d:
         from scripts.phase30profile.device_order import align,validate_order
-        require(mode in ("cat-pair","i2v-pair","t2v-pair"),"Unreviewed sampling order")
+        require(mode in ("cat-pair","i2v-pair","t2v-pair","i2v-replay"),"Unreviewed sampling order")
         validate_order(d["cuda_to_selection"],n)
-        align(task)
+        if mode!="i2v-replay":
+            align(task)
+    elif mode=="i2v-replay":
+        raise ValueError("Missing replay device mapping")
     require(d["billing_group"]==task.prefix and d["pins"]==task.pins and d["probe_sha256"]==task.digest and
             {k:sha(v) for k,v in task.files.items()}==d["input_sha256"],"Revalidate signed program")
     require(d["storage_released"] and d["mining_restored"] and d["closed_intervals"]==len(d["intervals"])==1

@@ -68,3 +68,60 @@ browser checks.
 python -m scripts.phase30profile.collection /mnt/data/phase30 "$new_room"
 node scripts/phase30profile/collection.cjs "$extracted_room"
 ```
+
+## Matched Full HD screening and reconciliation · 2 January 2027 UTC
+
+Extract each screening into a separate folder. Open its `index.html`.
+Start with the approved five seconds in Premiere. Use Duel before looking
+at the identified replay. Score in motion and step through the feet at
+frames 16–22. The program entries cover two seeds. The short trials
+display one second each. Review the [limits of these observations](PHASE_30_WAN_CONTROL.md)
+before interpreting apparent speed or visual differences.
+
+| Private ZIP | Contents | SHA-256 |
+|---|---|---|
+| Premiere-Highlights | 14 entries, including matched strips | `8ac3f39bf887f8cd8c91fc3272cc0861ab74ad1412434c2d375d3f92f026c63a` |
+| Premiere | 17 entries, 12 links to anonymous ballots and source views | `57a150a9548f5e765ec57e0f6644c2a98908010b8effaff1098a2edb732cfd5d` |
+| Duel | Six randomized triplets, synchronized and individual movies | `ed8415ccaa019caf77d5a97786534edaafb3f3bdc07b451420161258f5b5d114` |
+| Replay-32GB | Original FP8 sources from the two- and three-card 5080 runs and verified shared playbacks | `56308c95e69e89980ed448171bf300050c813c172e48bd8b46d6e18ea75c2282` |
+| Control-19 | Rejected adapter trials against guided controls | `ee5c60b45ecb0e94fd201fe127156767363f5f7985254bbb0552558609c224aa` |
+
+The [Duel builder](../scripts/phase30profile/faceoff.py) matches the
+image, prompt pair, named seed and precision category across LongCat on
+two 4090s and image-conditioned Wan on two 4090s and three 5080s.
+All have 48 GB nominal aggregate memory. Only the two Wan studies have
+the same sampler settings. The input field and conditioning digests
+vary across device families. Study-05 and Study-06 hold the generated
+starting field fixed within each host and seed. Use these separate
+studies for precision decisions. The six records in the
+[comparison table](evidence/phase30/i2v-comparison.json) omit the local
+randomization key. No founder verdict has been entered.
+
+The fresh Premiere archives and Duel passed extraction, SHA-256, playback
+and local navigation checks in Chrome 158, Firefox 141 and WebKit 26.
+The tests observed zero network requests. Votes and assignment keys stay
+outside the technical evidence. For an independent rebuild use a fresh
+destination. A fresh randomization will give a different archive hash.
+
+```sh
+python -m scripts.phase30profile.faceoff /mnt/data/phase30/Profile "$new_duel" "$ffmpeg"
+node scripts/phase30profile/blind.cjs "$extracted_duel" ABC
+```
+
+### Cost scope at 10:14 UTC
+
+Two independent [ledger](../scripts/phase30profile/ledger.py) reads
+produced the same [23 closed intervals](evidence/phase30/qualification-ledger.json)
+and zero open video intervals. This covers the five Phase 30 worker
+prefixes. The HD runs account for USD 28.547364, precision and profiling
+for USD 18.092051, Dual for USD 2.100045 and the short control for USD
+0.365828. The internal equivalent totals USD 49.105288, including USD
+12.606133 across six intervals without a complete worker return. A
+partial return can include usable saved footage. The interval count
+cannot establish an editorial acceptance rate. Customer funds were not
+used. GPU telemetry covers 6.53245 kWh across 15 intervals. Eight lack
+complete board energy records. This excludes CPU postprocessing and
+other system power. No cost per accepted second can yet be claimed.
+
+The historical return checks describe each allocation's release. Rig 4
+later lost telemetry in a [separate incident](RIG4_NVML_INCIDENT_2027-01-02.md).
