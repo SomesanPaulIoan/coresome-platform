@@ -97,3 +97,71 @@ review aid chosen after observing these pilots. Ankle ordering cannot establish
 identity, correct anatomy, foot contact or natural motion. Keep short probes
 for engineering tests and review motion again over a longer matched window
 before selecting a finalist.
+
+## Two RTX 4090s · completed LongCat precision trial
+
+**2 January 2027 UTC. Lower precision saved memory. It did not materially shorten these clips.**
+The [trial summary](evidence/phase30/longcat-4090-pair.json) and
+[per-device CSV](evidence/phase30/longcat-4090-pair.csv) cover the full attempt.
+Every arm used the same pinned source, prompt pair, initial noise per seed,
+image anchor and flow Euler schedule with shift 12 and guidance 4. Each of
+the 50 steps evaluated both guidance branches. The 48 blocks were split
+contiguously, 24 per device. Both GPUs participated in the same scene.
+The control ran the two branches serially. The Dual experiment has its own receipt.
+
+| Variant | 31100 denoise, s | 72103 denoise, s | Typical step, s | Peak used by slot, MiB | Observed board energy per take, Wh |
+|---|---:|---:|---:|---|---:|
+| BF16 | 1,935.93 | 1,912.34 | 38.46 | 15,639 / 15,733 | 189.21 |
+| Mixed | 1,911.13 | 1,868.91 | 37.75 | 12,935 / 13,031 | 188.32 |
+| FP8 | 1,938.29 | 1,908.99 | 38.45 | 9,767 / 9,793 | 193.22 |
+
+These one-second probes used 17 generated pictures at 1920 × 1088.
+The decoder dropped the conditioning picture and retained an endpoint
+for 30 FPS playback. Display crop removes four lines at each edge, with no
+spatial scaling. The three variants ran in a fixed order on a warm model.
+With only two seeds, fixed ordering and no repeat of the same seed and
+precision, the 1.8% Mixed improvement is insufficient evidence of a stable
+speedup. FP8 was slower on one seed and faster on the other. The largest
+per-card memory reading fell by 5,940 MiB, about 38%.
+
+| Five-second grid, one step only | Guided update, s | Timed self-attention | Explicit handoff, s | Peak used by slot, MiB |
+|---|---:|---:|---:|---|
+| BF16 | 387.01 | 74.4% | 2.33 | 18,683 / 19,591 |
+| Mixed | 380.38 | 75.2% | 2.25 | 15,985 / 16,033 |
+| FP8 | 382.35 | 74.5% | 2.22 | 12,793 / 12,839 |
+
+The 77-picture diagnostic produced no playable clip. The strongest
+evidence for the bottleneck is the measured split between dense attention
+and the explicit sharding handoffs. At this grid the BF16 handoff consumed
+0.6% of the update. That leaves much less room for improvement from copying
+optimizations alone than from concurrent branch execution or faster dense
+attention. The attention percentage includes nested GPU events. It must not be
+added to wall time. These numbers cannot predict the end-to-end speed of a
+different parallelization strategy or establish a minimum GPU count.
+
+A cold process took 1,633.11 s to reach resident weights. The verified source
+downloads totalled 1,551.17 s, transformer loading 43.76 s, text preparation
+23.95 s and reference encoding 1.14 s. Persistent reuse could avoid much
+of this setup. Each native decode and encode took 7.53–8.48 s. Interpolation
+was scheduled separately on CPU. The 40 GiB host memory cgroup recorded
+147,173 max events and zero OOM events. The cgroup peak includes file cache.
+Keep the memory limit and check reclaim stalls before reducing RAM.
+
+The 14,342.26 s Ready interval cost the internal equivalent of $2.788774
+at $0.35 per card-hour, including all six clips and three diagnostic steps.
+The two boards consumed about 1.264 kWh over the observed 14,312.47 s.
+Host and cooling power were not metered. The peak temperatures were 64 and
+72 °C. All six returned arrays matched the safeguarded copies. The single
+interval closed, storage was released, mining returned and three unrelated
+miners retained their sessions. The report reader initially failed on an
+unimported path type. After repair, two exports from the same raw trial were
+byte-identical. No second rental was needed.
+
+**Native visual review.** Each group preserved all three subjects and faces
+throughout. With seed 31100 all arms held a step. With 72103 all had leg
+alternation, similar stepping rhythms and visibly weak toe shapes near
+foot contact at 0.6–0.93 s. In one version the center subject smiled much
+more clearly. Expression differences alone do not establish degradation.
+All six files returned and none passed this initial review for publication.
+Accepted-second cost is undefined at zero acceptances. Keep the letter
+mapping separate until founder review. Preserve BF16 as the control.
