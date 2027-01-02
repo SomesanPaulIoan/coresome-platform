@@ -1,0 +1,269 @@
+{
+  "adapter": [
+    "meituan-longcat/LongCat-Video",
+    "03b55529b1d1d4045f5fbe14d65c8c6e8116b278",
+    {
+      "step.safetensors": [
+        "lora/cfg_step_lora.safetensors",
+        2523077984,
+        "1a903b49d62571e343258211300668f4b8d375842388092781bd11e364ae65a9"
+      ]
+    }
+  ],
+  "adapter_bytes": [
+    1261437600,
+    1261437600
+  ],
+  "adapter_load_s": 5.133895606966689,
+  "adaptive_changes": 0,
+  "batch_seconds": 526.6057,
+  "closed_intervals": 1,
+  "cold_to_weights_s": 1599.2455378731247,
+  "comparisons": {
+    "31100": "024996a30e3b203b677c2d8ea8e3f43ed05d66cd127a79ffad80b86f5133e13e",
+    "72103": "1fe31dae0b33863654ef3cbd5c53a0b7ce50195c8a4fe33ba763d7fd601c6fd6"
+  },
+  "control": "a33d7e2a31f0aca57bc9d53069ed044b5ef5af635932b5687149ac96b2e90526",
+  "count": 2,
+  "cpu_interpolation_s": 209.13928570901044,
+  "creative_acceptance": null,
+  "cuda": "12.8",
+  "equivalent_usd": 0.3366054149150849,
+  "guard": false,
+  "input_sha256": {
+    "adapter.py": "eedae70ff7d639d98d07ac10c5cb6769509274a75d1fcacbc763d80b347af0e6",
+    "arena.py": "9a0351331ea92b12b4312ffdc85da7a36362a15b8320259cc3bd8556195d8671",
+    "cast0.png": "1409d650c373b713156c03db305903fe9825c7395bff4c1516c072e04a9effed",
+    "core.py": "d9e7d5956f8cae7aefc68dbff9f846908fce656297c11b4e7cc4994c110b6b4f",
+    "dense.py": "fcd58c5737155c5438414a9bc0aa25e13639341db53dbaa63f4971e25ce89a1c",
+    "distill.py": "4d8c435bd84680fc14502dff53430e64ce4ad11c01c01a091d2994cf3f20c212",
+    "guidance.py": "c617b9a7da9afedcec8736dcfb30f04b25161da2be4de21344e7ae4add544d0e",
+    "meters.py": "f900c98cb0e5849b990b817830a0373c2e7b11bd9f0976b1ec05fb46f8b3899d",
+    "micro.py": "a34b2770f4b6515efde5de78cba482c6270d70363a352471a310f57be7d6c97c",
+    "overlap_trace.py": "9cf4ea159d2e15dfacfb99bf46ef217c81aa90bb51039992e55a2fd669b17d7f",
+    "partition.py": "0f599d850e3aadbe660d31c7a943e80590acb5e118114c91bf154443cd3a662c",
+    "precision.py": "3df0824d29960a1dc78aebab65b8e1f924120be130577e75839ef6b4ac15cb6d",
+    "resident.py": "53405e62315b27a872f992eba7dccc4bb9ffbf478603df9da4746ddce657833c",
+    "setup_case.py": "244ba2ec976766cf187e91a0e6ea5d47f54872a4aa36c38ec1ab0f6fe04ed7b9",
+    "timeline.py": "1bfb30909a86c33331c57fde26cd9f8b848d699c78943fe470d6c437823454d5",
+    "traffic.py": "774459544c56123b82f58b52e1ba5b27e11ba08b79e21a9ef4e8d8880b5b264d",
+    "upstream.py": "06cb3b860e914ff5fc902cf6f3c0d2a5d0b569c52f89810a54d101f04e1d5dde",
+    "weights.py": "662b643af32d91733817f8f6f9cf8bc3b179904679d28e454a57969bea58275c"
+  },
+  "memory_events": {
+    "high": 0,
+    "low": 0,
+    "max": 162505,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "mining_restored": true,
+  "observed_kWh": 0.08825616944444444,
+  "probe_sha256": "62eb768b49c0fed83f9c29fec7fa9db05780eaef5f95f230e4c02f3a8bc5c625",
+  "ready_seconds": 2244.036099433899,
+  "receipt_sha256": "c8d638bcf91091a9261433278164dc50a8ed7d97e9ccfc96375aefd8f80eb1ea",
+  "rig": "rig3",
+  "runs": [
+    {
+      "decode_s": 7.560130655998364,
+      "diagnostic": false,
+      "encode_s": 1.576745622092858,
+      "initial": "e35da8e756502d0534b6cc3909059852ae2bbee852723ad2b16076a027ba4edd",
+      "latent": "373496ab2535a960ec7f57abda7958f252bf2d6f01e2007ca21de14f44539c41",
+      "name": "tail19-31100",
+      "replayed": "3b15d46160823aebfa3cff3b3abb3cf6dd7e74229c89de7c60e34a7bae079d90",
+      "seconds": 511.1299986799713,
+      "seed": 31100,
+      "video": {
+        "fps": 15,
+        "frames": 16,
+        "grid": [
+          1920,
+          1088
+        ],
+        "last_sha256": "69c6ef49d6fc4adcdf139384faff7cbbb8a4405b7a604e98bf2f7887d5d0197b",
+        "luma": [
+          176.3902,
+          176.4557,
+          176.4831,
+          176.4385,
+          175.9911,
+          175.8461,
+          175.5852,
+          175.4108,
+          175.2827,
+          175.1615,
+          174.8906,
+          174.5904,
+          174.2073,
+          173.993,
+          173.831,
+          173.5861
+        ],
+        "repeats": [],
+        "seconds": 1.0666666666666667,
+        "sha256": "a01285ff942dd8bb50c4cf0f12c683ee16057824d002f44fcf9eeb7eabc60991"
+      }
+    },
+    {
+      "decode_s": 7.151322202989832,
+      "diagnostic": false,
+      "encode_s": 1.695350353838876,
+      "initial": "47307170bc0ac767d790ca0f3b6db878e768cdfdade7277d7b7f163dea6809fe",
+      "latent": "8ab53966cad60c7c37a72253701f11340bba6b3e53361239f2a45ec60032e303",
+      "name": "tail19-72103",
+      "replayed": "17edccdf9be15311ecd881cbfd71fb0583f289a491d243cd198af59474a66627",
+      "seconds": 526.5391691161785,
+      "seed": 72103,
+      "video": {
+        "fps": 15,
+        "frames": 16,
+        "grid": [
+          1920,
+          1088
+        ],
+        "last_sha256": "e137387adecd511478bed8a26f0da42317579568e250ec5dba3e550b79f69d05",
+        "luma": [
+          176.6612,
+          176.9195,
+          177.0856,
+          177.1584,
+          176.881,
+          176.9059,
+          176.7378,
+          176.6422,
+          176.5462,
+          176.554,
+          176.2669,
+          176.0365,
+          175.5307,
+          175.3649,
+          175.2769,
+          174.9859
+        ],
+        "repeats": [],
+        "seconds": 1.0666666666666667,
+        "sha256": "306b113d769e80bf4b0e7cff84bcfca40cfed2f90ac0597f5b87073d653d0806"
+      }
+    }
+  ],
+  "setup": {
+    "boards": [
+      {
+        "mean_driver_util": 24.65,
+        "pcie_gen_width": [
+          3.0,
+          8.0
+        ],
+        "pcie_tx_rx": {
+          "median_kB_s": [
+            2270.5,
+            1720.0
+          ],
+          "observations": 1864,
+          "peak_kB_s": [
+            1591049,
+            7814000
+          ]
+        },
+        "peak_c": 75.0,
+        "peak_mib": 11197.0,
+        "peak_w": 255.99,
+        "profile": {
+          "max_gap_seconds": 2.203,
+          "memory_mhz": {
+            "high": 14801.0,
+            "low": 405.0,
+            "median": 405.0
+          },
+          "observed_joules": 156303.24,
+          "observed_seconds": 2196.312,
+          "samples": 1864,
+          "sm_mhz": {
+            "high": 2827.0,
+            "low": 172.0,
+            "median": 180.0
+          },
+          "uncovered_seconds": 1.694,
+          "used_mib": {
+            "high": 11197.0,
+            "low": 577.0,
+            "median": 7341.0
+          },
+          "util_percent": {
+            "high": 100.0,
+            "low": 0.0,
+            "median": 0.0
+          },
+          "watts": {
+            "high": 255.99,
+            "low": 13.37,
+            "median": 14.97
+          }
+        }
+      },
+      {
+        "mean_driver_util": 24.59,
+        "pcie_gen_width": [
+          3.0,
+          8.0
+        ],
+        "pcie_tx_rx": {
+          "median_kB_s": [
+            2121.0,
+            1641.0
+          ],
+          "observations": 1864,
+          "peak_kB_s": [
+            1704670,
+            8184913
+          ]
+        },
+        "peak_c": 65.0,
+        "peak_mib": 12309.0,
+        "peak_w": 321.02,
+        "profile": {
+          "max_gap_seconds": 2.203,
+          "memory_mhz": {
+            "high": 14801.0,
+            "low": 405.0,
+            "median": 405.0
+          },
+          "observed_joules": 161418.97,
+          "observed_seconds": 2196.312,
+          "samples": 1864,
+          "sm_mhz": {
+            "high": 2880.0,
+            "low": 172.0,
+            "median": 180.0
+          },
+          "uncovered_seconds": 1.694,
+          "used_mib": {
+            "high": 12309.0,
+            "low": 593.0,
+            "median": 7377.0
+          },
+          "util_percent": {
+            "high": 100.0,
+            "low": 0.0,
+            "median": 0.0
+          },
+          "watts": {
+            "high": 321.02,
+            "low": 10.5,
+            "median": 10.754999999999999
+          }
+        }
+      }
+    ],
+    "complete_samples": 2,
+    "elapsed_s": 2194.8116669231094,
+    "peak_cgroup_bytes": 34365403136,
+    "samples": 1864,
+    "wall_s": 2198.0067
+  },
+  "storage_released": true,
+  "torch": "2.10.0+cu128",
+  "unaffected_miners": 4
+}

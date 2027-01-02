@@ -329,3 +329,36 @@ energy was 4.58 Wh. Temperatures peaked at 73 and 64 °C. Both miners
 resumed and four independent sessions kept their original identities.
 At the longer shape the gain is small relative to 1,300 MiB of added
 pressure per device. Keep this experiment outside the default pipeline.
+
+## Terminal interval replay · Rig 3 · 2 January 2027 UTC
+
+**Reject both 19-step adapter clips.** The [measured control](evidence/phase30/rig3-terminal.json)
+recovered both original 16-step final tensors byte for byte before
+subdividing the last interval. Everything through the 16th prediction
+was shared. The added sigma points were 36/83, 24/72 and 12/61. Every
+prediction used the positive branch only. Each of the two GPUs generated
+a different seed in this experiment.
+
+| Seed | 16 evaluations, s | 19 evaluations, s | Visible failure |
+|---|---:|---:|---|
+| 31100 | 438.22 | 511.13 | Dots above the hair and dark lines on the white garment |
+| 72103 | 445.39 | 526.54 | Colored bands across the hairline, eye, cheek and dress |
+
+The simultaneous pair took 526.61 s for denoising. Weight preparation
+took 1,599.25 s. Ready time including both outputs was 2,244.04 s, or
+USD 0.336605 equivalent. Measured board energy was 88.26 Wh. Driver
+peaks were 11,197 and 12,309 MiB, 75 and 65 °C. Both miners returned
+and four unrelated miners retained their sessions. CPU interpolation
+took 209.14 s after the rental closed.
+
+All 60 playback pictures were checked in order alongside the 16-step
+outputs and the 50-step BF16 controls. Native crops show the same
+failure before interpolation. Neither 19-step take showed a reversal
+of ankle height order on any track. One interpolation alert at playback
+index 23 on seed 72103 coincided with an almost motionless foot in the
+two neighboring pictures. Extra terminal steps did not repair the
+defects. This test cannot determine whether longer context, different
+conditioning or a different adapter would help. The private Control-19
+archive contains both failures, both original controls, individual 15
+and 30 fps clips and synchronized strips in 50 / 16 / 19 order.
+Its SHA-256 is `ee5c60b45ecb0e94fd201fe127156767363f5f7985254bbb0552558609c224aa`.
