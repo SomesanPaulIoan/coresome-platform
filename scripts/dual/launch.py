@@ -19,6 +19,11 @@ class Dual(Profile):
     prefix = "longcat-dual-"
 
     def __init__(self, args):
+        if args.mode == "cooperative":
+            from scripts.dual.split_source import prepare
+
+            prepare(self)
+            return
         if args.mode == "guided":
             from scripts.dual.compose import prepare
 
@@ -55,8 +60,9 @@ class Dual(Profile):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rig", choices=["rig1", "rig2", "rig3", "rig4"])
-    parser.add_argument("mode", choices=["attention", "wan-attention", "guided"])
+    parser.add_argument("mode", choices=["attention", "wan-attention", "guided", "cooperative"])
     parser.add_argument("output", type=Path)
+    parser.add_argument("--guided-reference", type=Path)
     parser.add_argument("--attended-internal-trial", action="store_true", required=True)
     parser.add_argument("--wait", action="store_true")
     args = parser.parse_args()
@@ -67,6 +73,13 @@ def main():
     if not __debug__:
         parser.error("assertions required")
     os.umask(0o077)
+    if args.mode == "cooperative":
+        from scripts.dual.split_source import reference
+
+        control = reference(args.guided_reference, args.rig)
+        print("Verified local comparison receipt", control["receipt_sha256"], flush=True)
+    elif args.guided_reference:
+        parser.error("Only cooperative mode accepts a guided reference")
     task = Dual(args)
     task.script(["test", "test"])
 
