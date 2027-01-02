@@ -123,3 +123,56 @@ All six archived headers covered exactly 1,022 distinct tensors. The local
 test matched a reference safetensors load across buffer reuse and rejected
 truncation, digest drift, gaps, overlaps and a changed dtype. Physical
 recovery requires a new closed trial. Keep the failed attempt in the ledger.
+
+## Physical results on two RTX 5080s · 2 January 2027 UTC
+
+The [closed trial](evidence/phase30/rig3-guided-b.json) measured both
+guidance evaluations of the **same** denoising update on Rig 3. Each
+branch used 48 blocks, the original BF16 and FP32 roles, and the same
+anchor and noisy field. The positive and negative outputs, projected
+velocities and updated states matched exactly across the four controls.
+
+| Test at 1920 × 1088 before display crop | Time | Interpretation |
+|---|---:|---|
+| Serial, parallel, parallel, serial at 17 pictures | 50.88, 25.44, 25.52, 50.33 s | Warm step ratio 1.975× |
+| First actual block, separate replay | 499.57 ms simultaneous kernels in 530.71 ms | 94.13% overlap in this block only |
+| One parallel update at 77 pictures | 267.44 s | 10.50× the warm short update |
+| Complete 50-step denoising at 17 pictures | 1,281.56 and 1,281.05 s | Each sample used both GPUs |
+| Two independent 16-step adapter samples | 438.22 and 445.39 s | Batch wall time 445.42 s, one seed per GPU |
+
+Both BF16 tensors matched **every byte** of their corresponding recovered
+three-board pilot states at the same seed. The proof checks all five cells,
+including the anchor. The interrupted pilot cannot provide a reliable
+wall-time ratio. Neither the one-step 77-picture test nor the timings for
+independent seeds establish an accepted five-second render.
+
+Each card kept 12 blocks resident and used two rolling pages. The shared
+pinned arena allocated 20.5 GiB. During each full BF16 trajectory each
+card copied 1,061,095,219,200 bytes. The two PCIe links negotiated Gen 3
+at ×8 and ×16, with no peer access. Timed copies took 76.39 and 152.95 s
+per trajectory. The sum of exposed waits at page dependencies was below
+6 ms per card and trajectory. Copies overlap kernel execution. These waits
+cannot establish the absence of other host or transfer overhead.
+
+The short BF16 passes reached 10,007 and 10,009 MiB of sampled device
+usage, with 9,169 MiB allocated and 9,268 MiB reserved by PyTorch per GPU.
+Mean driver utilization ranged from 98.01% to 99.89% during denoising.
+The longer single-step diagnostic peaked at 12,101 MiB allocated
+and 12,238 MiB reserved. Whole-trial sampled peaks were 12,925 and 12,979
+MiB. Temperatures peaked at 76 and 75 °C. Both boards together consumed
+approximately 0.4724 kWh over 4,574.27 observed seconds. The 32 GiB host
+cgroup recorded 72,833 max events and zero OOM events. Do not lower it.
+
+Cold preparation took 1,055.58 s. The Ready interval was 4,622.95 s, or
+$0.693442 internal equivalent for the entire trial. The one interval closed,
+storage was released, mining returned and four other mining sessions stayed
+intact. No sale, package change or creative acceptance is implied.
+
+The synthetic 40,800-token component trial measured 433.83 ms for two serial
+attention passes and 220.03 ms for two parallel passes. Graph replay took
+220.22 ms. A **single** pass with the staged head transpose took 205.93 ms,
+and key/value exchange took 223.91 ms. The two layouts moved 668,467,200
+logical bytes each. A local projection took 1.00 ms. Output gather took
+4.25 ms and input reduction took 8.10 ms, with a rounding difference in
+the latter. Scaled FP8 including packing cost 1.27 ms against 1.01 ms in
+BF16. Keep component times separate from production latency.
