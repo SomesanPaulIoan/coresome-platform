@@ -14,8 +14,9 @@ const categories={
   Product:["Shape","Materials","Palette","Brand and lettering","Finish"],
   Environment:["Location","Palette","Lighting","Landmarks","Camera"]
 };
+const bodyViews=["front","back","left profile","right profile"].map(side=>"Full body · "+side);
 const views={
-  Character:["Front portrait","Left profile","Right profile","45 degree portrait","Full length","Back view","Smiling","Serious expression","Neutral standing pose","Wardrobe study"],
+  Character:["Front portrait","Left profile","Right profile","45 degree portrait",...bodyViews,"Smiling","Serious expression","Neutral standing pose","Wardrobe study"],
   Property:["Front facade","Rear facade","Left elevation","Right elevation","Entrance","Garden","Aerial view","Pool","Daylight","Golden hour","Night lighting"],
   Interior:["From the doorway","Opposite corner","Looking toward the windows","Detail","Night lighting"],
   Vehicle:["Front","Rear","Side profile","Three quarter","Interior","Wheel detail","Paint variant"],
@@ -53,7 +54,7 @@ export function routePipeline(models,prompt,count,allowBase=false,manual="",squa
   // Multiple portraits of a single subject sometimes produced a cast or collage.
   const subjects=mentions(prompt).size;
   if(count>1&&(subjects===1||subjects===3)&&compatible(flux))return flux;
-  const complex=count>1||/face|identity|profile|pose|hairstyle|hair colou?r|curls|haircut|hair style|outfit|perspective|angle|corner|preserve|replace|geometry|identitat|expresie|coafur|unghi|perspectivă|înlocui/i.test(prompt);
+  const complex=count>1||/face|identity|profile|pose|hairstyle|hair colou?r|curls|haircut|hair style|outfit|full[- ](?:body|length)|head[- ]to[- ]toe|swim(?:suit|wear)|wardrobe|wearing|dress\b|corp [îi]ntreg|din spate|profil|[țt]inut[ăa]|costum de baie|rochie|perspective|angle|corner|preserve|replace|geometry|identitat|expresie|coafur|unghi|perspectivă|înlocui/i.test(prompt);
   if(complex&&compatible(qwen))return qwen;
   return [flux,base,qwen].find(compatible)??null;
 }
@@ -136,12 +137,14 @@ export function createLibrary(ui){
     const countRefs=referenceCount(prompt,bindings);
     if(countRefs>4)throw new Error("Choose at most four approved views.");
     if(countRefs)checkRights();
-    const model=countRefs?chooseModel(prompt,countRefs):routePipeline(models,prompt,0,feature("creative-base"));
+    const character=byId(target?.id)?.kind==="Character";
+    const model=countRefs?chooseModel(prompt,countRefs,character):routePipeline(models,prompt,0,feature("creative-base"));
     if(override===qwen&&countRefs>3)throw new Error("Qwen accepts up to three views. Choose Klein for four.");
     if(!model)throw new Error("No compatible model is mounted for this action.");
     await submit("generate",b,prompt,{bindings,rights:ack,target,assetModel:model,assetCount:count,assetViews});
   }
-  function chooseModel(prompt,count){
+  function chooseModel(prompt,count,character=false){
+    if(character&&!override&&count===1&&routePipeline(models,prompt,count,false,qwen))return qwen;
     return routePipeline(models,prompt,count,feature("creative-base"),override);
   }
   function advanced(p,refresh=()=>{}){
@@ -168,7 +171,14 @@ export function createLibrary(ui){
     pick(p,"Category",kind,Object.keys(categories),v=>{kind=v;fields={};draw();});
     const brief=field(p,"Brief","",()=>{},{area:true,maxLength:1300,placeholder:"Describe the subject, materials or distinctive features…"});
     const options=el("div",p,undefined,"ca-stack");
-    function draw(){options.replaceChildren();consentAndProfile(options,kind,brief,fields);}
+    function draw(){
+      options.replaceChildren();
+      if(kind==="Character"){
+        if(files)hint(options,"One clear front portrait is enough to start. Approve it before refining the face or creating body views.");
+        else hint(options,"Start with four portraits. Approve a face, refine it and build a full-body reference.");
+      }
+      consentAndProfile(options,kind,brief,fields);
+    }
     draw();
     if(files){hint(p,files.length+" reference"+(files.length===1?"":"s")+" · review each before use");confirmRights(p);}
     button(p,files?"Import references":"Generate 4 options",async b=>{
@@ -179,7 +189,8 @@ export function createLibrary(ui){
       if(!files&&!description&&!Object.values(fields).some(x=>x.trim()))throw new Error("Describe your idea or choose details first.");
       if(files)checkRights();
       const v={id:uid(),label:"Original",brief:description,fields:clone(fields),rooms:[],media:[]};
-      if(!files&&directions(kind,v).length>2000)throw new Error("Shorten the brief or details to fit 2,000 characters.");
+      const initial=(kind==="Character"?"Single head and shoulders portrait of one fictional adult. Clear face, natural light, no collage. ":"")+directions(kind,v);
+      if(!files&&initial.length>2000)throw new Error("Shorten the brief or details to fit 2,000 characters.");
       if(kind==="Property")v.rooms=suggestRooms(description);
       const item={id:uid(),name:token,kind,cursor:0,versions:[v]};
       locked=b.disabled=true;
@@ -195,7 +206,7 @@ export function createLibrary(ui){
         if(doc.assets.length+photos.length>256)throw new Error("Not enough space in this project.");
         push(item);doc.assets.push(...photos);film();source=undefined;show(item.id);
         if(photos.length)await activate(photos[0],title);
-        else await send(b,directions(kind,v),
+        else await send(b,initial,
           [],{id:item.id,version:v.id,room:"",view:"First study"},4);
       }finally{locked=b.disabled=false;}
     },"primary");
@@ -367,6 +378,71 @@ export function createLibrary(ui){
       show(a.id);
     });
   }
+  function characterGuide(p,a,v,approved){
+    const portrait=approved.find(m=>m.primary&&!bodyViews.includes(m.view)&&m.view!=="Full length")||
+      approved.find(m=>m.view==="Front portrait")||approved.find(m=>!bodyViews.includes(m.view)&&m.view!=="Full length");
+    const front=approved.findLast(m=>m.view===bodyViews[0]||m.view==="Full length");
+    const facePanel=details(p,"Face and body");
+    facePanel.open=!front;
+    const guide=el("div",facePanel,undefined,"ca-stack ca-guide");
+    const note=el("p",guide,undefined,"hint");
+    const update=()=>{
+      const engine=chooseModel("@"+a.name,1,true);
+      note.textContent=engine===qwen?"Qwen Image Edit · 40 steps. Only approved views guide the next edit.":"Using "+(models.find(m=>m.id===engine)?.name||"the selected pipeline")+". Review each change before using it.";
+    };
+    update();
+    const use=(b,m,view,direction,angles=null)=>{
+      const request={id:a.id,version:v.id,room:"",refs:[m.src]};
+      return send(b,"@"+a.name+" "+direction,[request],{id:a.id,version:v.id,room:"",view},angles?.length||1,angles);
+    };
+    if(portrait){
+      if(front)hint(guide,"Using a new face will retire the current body views. You can restore them from version history.");
+      const face=field(guide,"Face adjustments","",()=>{},{area:true,maxLength:900,placeholder:"Make her eyes hazel and add subtle freckles."});
+      button(guide,"Refine face",b=>{
+        if(!face.value.trim())throw new Error("Describe the facial adjustment first.");
+        return use(b,portrait,"Front portrait","Edit this single portrait. Keep the same adult person, camera, features and styling except for this change: "+face.value.trim());
+      });
+    }
+    const build=field(guide,front?"Body adjustments":"Build and proportions",v.fields.Build||"",()=>{},
+      {area:true,maxLength:900,placeholder:"Tall, athletic build, relaxed shoulders, long legs."});
+    button(guide,front?"Refine body":"Create full body",b=>{
+      if(front&&!build.value.trim())throw new Error("Describe the change to the body or clothing.");
+      return use(b,front||portrait||approved[0],bodyViews[0],
+        "Show this same fully dressed adult standing upright facing the camera. One head-to-toe photograph with both shoes visible, relaxed arms, neutral studio backdrop and natural perspective. Preserve the face and distinctive details. "+
+        (front?"Change only what is requested. ":"Use simple fitted clothing and flat shoes. ")+build.value.trim());
+    },"primary");
+    if(front){
+      const strip=el("div",guide,undefined,"ca-body");
+      const options=[];
+      for(const label of bodyViews){
+        const m=label===bodyViews[0]?front:approved.findLast(x=>x.view===label);
+        const box=el("div",strip);
+        if(m){
+          options.push([m.src,label.split(" · ")[1]]);
+          const b=button(box,"",()=>openImage(m.src),"ca-shot");
+          picture(b,m.src,label);
+        }
+        el("small",box,label.split(" · ")[1]+(m?"":" · missing"));
+      }
+      button(guide,"Queue back and both sides",b=>use(b,front,"Body study",
+        "One full-body photograph of this same adult, head to toe with both shoes visible. Rotate the camera around the standing person. Keep exactly the same build, proportions, face, outfit, background, scale and camera height. No collage or additional people.",bodyViews.slice(1)));
+      hint(guide,"Approve each angle separately. Full-length scenes use the closest approved angle. Check the face and proportions in every result.");
+      const outfitPanel=details(p,"Try an outfit");
+      outfitPanel.open=true;
+      const wardrobe=el("div",outfitPanel,undefined,"ca-stack ca-guide");
+      const angle=pick(wardrobe,"Body reference",front.src,options,()=>{});
+      const outfit=field(wardrobe,"Outfit","",()=>{},{area:true,maxLength:900,placeholder:"An ivory blazer, high-waisted navy trousers and loafers."});
+      button(wardrobe,"Try on outfit",b=>{
+        if(!outfit.value.trim())throw new Error("Describe the outfit first.");
+        const m=approved.find(x=>x.src===angle.value);
+        if(!m)throw new Error("Choose an approved body view.");
+        return use(b,m,"Wardrobe study","Change only this adult person's clothing to "+outfit.value.trim()+
+          ". Preserve the same facial features, hair, body shape, height, shoulder and hip widths, waistline and limb lengths. Fit the clothing to the existing body. Keep the same pose, framing, light and background. One head-to-toe photograph.");
+      },"primary");
+      hint(wardrobe,"Each outfit starts from your approved body view. The original stays in your profile.");
+    }else hint(guide,"Approve the front view to unlock the back and both profiles.");
+    return update;
+  }
   function detail(p,a){
     const v=current(a),zone=v.rooms.find(r=>r.id===room);
     if(!zone)room="";
@@ -392,8 +468,17 @@ export function createLibrary(ui){
       for(const img of pending.slice().reverse()){
         const wrap=el("div",list),b=button(wrap,"",()=>openImage(img.src),"ca-shot");
         picture(b,img.src,img.settings.target.view);
-        button(wrap,"Approve",()=>attach(a,img,"proposal",img.settings.target.view,true),"wide");
+        const view=img.settings.target.view;
+        const face=a.kind==="Character"&&view==="Front portrait";
+        const body=a.kind==="Character"&&bodyViews.includes(view);
+        button(wrap,face?"Use as face":body?"Approve "+view.split(" · ")[1]:"Approve",
+          ()=>attach(a,img,"proposal",view,true,face),"wide");
       }
+    }
+    let updateGuide;
+    if(a.kind==="Character"&&approved.length){
+      if(!ack)confirmRights(p);
+      updateGuide=characterGuide(p,a,v,approved);
     }
     const ref=details(p,"References · "+approved.length+" approved");
     ref.open=!!media.length&&!approved.length;
@@ -452,8 +537,8 @@ export function createLibrary(ui){
       if(x)prompt.value="Show the same "+(zone?.name||a.kind.toLowerCase())+" from this perspective: "+x+". Preserve distinctive details.";
     });
     const prompt=field(p,"Edit or direct a scene","",()=>{},{area:true,maxLength:1300,placeholder:"Change the lighting or wardrobe. Add another @name to combine assets."});
-    if(!ack)confirmRights(p);
-    advanced(p);
+    if(!ack&&!(a.kind==="Character"&&approved.length))confirmRights(p);
+    advanced(p,updateGuide);
     const binding=()=>({id:a.id,version:v.id,room,refs:[...chosen]});
     button(p,"Generate variation",b=>{
       if(!prompt.value.trim())throw new Error("Describe the change or select a view.");
@@ -522,10 +607,21 @@ export function createLibrary(ui){
     }
     await activate(a,title);
   }
-  function attach(a,img,role,view,approved){
+  function attach(a,img,role,view,approved,primary=false){
     version(a,approved?"Approve "+view:"Add view",v=>{
       if(v.media.length>=96)throw new Error("View limit reached.");
-      v.media.push({src:img.src,view:view.slice(0,120),room,role,approved});
+      if(primary)for(const m of v.media){
+        delete m.primary;
+        if(bodyViews.includes(m.view)||m.view==="Full length")m.approved=false;
+      }
+      if(a.kind==="Character"&&approved&&bodyViews.includes(view)){
+        for(const m of v.media){
+          if(m.view===view||view===bodyViews[0]&&(bodyViews.includes(m.view)||m.view==="Full length")){
+            m.approved=false;delete m.primary;
+          }
+        }
+      }
+      v.media.push({src:img.src,view:view.slice(0,120),room,role,approved,...(primary?{primary:true}:{})});
     });
     show(a.id,"",room);
   }

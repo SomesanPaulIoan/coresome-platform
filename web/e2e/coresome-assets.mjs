@@ -155,6 +155,22 @@ try {
     assert.deepEqual(req.bindings,[]);assert.equal(req.target.view,"First study");
   }
   await back();
+  await upload("mira3");
+  await input("Asset name").fill("Lia");await rights();await click("Import references");
+  await expect(ctl("Refine face")).toHaveCount(0);
+  await click("Approve");await expect(ctl("Create full body")).toBeVisible();
+  await input("Face adjustments").fill("Add light freckles.");
+  const [face]=await Promise.all([page.waitForResponse(r=>r.url().endsWith("/image/jobs")),click("Refine face")]);
+  assert(face.ok());
+  await expect(ctl("Refine face")).toBeEnabled();
+  await input("Build and proportions").fill("Athletic adult, neutral standing pose.");
+  const [body]=await Promise.all([page.waitForResponse(r=>r.url().endsWith("/image/jobs")),click("Create full body")]);
+  assert(body.ok());await expect(ctl("Create full body")).toBeEnabled();
+  const a=face.request().postDataJSON(),b=body.request().postDataJSON();
+  assert.equal(a.target.view,"Front portrait");assert.equal(b.target.view,"Full body · front");
+  assert.equal(a.model,"qwen-image-edit-2511-fp8mixed");assert.equal(b.model,a.model);
+  assert.equal(a.bindings[0].refs.length,1);assert.deepEqual(a.bindings,b.bindings);
+  await shot("one-portrait");await back();
   if(templates){
     for(const name of ["Mira","CasaMarea"]){
       await input("Import Coresome Assets").setInputFiles(join(templates,name+".zip"));
@@ -167,7 +183,7 @@ try {
     }
   }
   assert.deepEqual(errors,[]);
-  writeFileSync(join(out,"browser.json"),JSON.stringify({engine,version:driver.version(),errors,templates:!!templates,essential:true,restored:true,merged:true,branchedUndo:true,primary:true,duplicate:true,resumeOffsets:offsets,guidedDrafts:first.length},null,2));
+  writeFileSync(join(out,"browser.json"),JSON.stringify({engine,version:driver.version(),errors,templates:!!templates,essential:true,restored:true,merged:true,branchedUndo:true,primary:true,onePortrait:true,duplicate:true,resumeOffsets:offsets,guidedDrafts:first.length},null,2));
 } catch(e){
   await shot("failure");console.log(await screen.locator(".notice").textContent({timeout:1000}).catch(()=>""));throw e;
 }finally{await context.close();await video.saveAs(join(out,"walkthrough.webm"));await driver.close();}

@@ -140,6 +140,7 @@ def main():
                         (studio.FLUX, 2),
                     ]
                     + [(studio.FLUX, 0)] * 4
+                    + [(studio.qwen_edit.MODEL, 1)] * 2
                 )
             finally:
                 server.shutdown()

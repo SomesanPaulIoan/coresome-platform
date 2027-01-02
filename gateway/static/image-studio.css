@@ -297,3 +297,10 @@ details[open]>summary{margin-bottom:8px}
 .ca-colours [title="Platinum"]{background:#f0e2c6}.ca-colours [title="Silver"]{background:#bfbfc4}
 .ca-colours [title="Crimson"]{background:#a51d35}.ca-colours [title="Navy"]{background:#193458}
 .ca-colours [title="Ivory"]{background:#fff7e2}
+.ca-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ca-body>div{display:grid;gap:4px;align-content:center;text-align:center;padding:4px;background:var(--wash);border-radius:11px}
+.ca-body small{font-size:11px;color:var(--low);overflow-wrap:anywhere}
+.ca-guide{gap:12px;grid-template-columns:minmax(0,1fr)}
+.ca-guide>button{width:100%}
+.ca-guide>.hint{margin:0}
+.ca-guide>button+label{margin-top:5px}

@@ -145,7 +145,7 @@ def accept(source, expired, create, pair):
         if o["model"] == "qwen-image-edit-2511-fp8mixed" and o["steps"] == 40
     ]
     assert (
-        q == [("generate", 2), ("edit", 1)]
+        q == [("generate", 1)] * 7 + [("generate", 2), ("edit", 1)]
         and receipts["restore"]["operations"][-1]["views"] == 1
     )
     proof = compare(create / "create/Campaign.zip", pair / "restore/Project.zip")

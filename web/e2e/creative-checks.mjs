@@ -1,7 +1,7 @@
 // Editor actions shared by the CPU replay and the physical QA run.
 import {expect} from "@playwright/test";
 import {createHash} from "node:crypto";
-import {readFileSync} from "node:fs";
+import {readFileSync,writeFileSync,existsSync} from "node:fs";
 import {setTimeout as wait} from "node:timers/promises";
 import assert from "node:assert/strict";
 const qwen="qwen-image-edit-2511-fp8mixed", flux="flux2-klein-4b";
@@ -44,7 +44,7 @@ async function run(control,model,views,count=1){
     await click(control);
     await expect.poll(()=>requests.length,{timeout:90000}).toBe(count);
     assert(requests.every(q=>q.status===202&&q.model===model));
-    const deadline=Date.now()+1000*(model===qwen?1100:600);
+    const deadline=Date.now()+1000*(model===qwen?1100*count:600);
     while(Date.now()<deadline){
       const rows=requests.map(q=>jobs.get(q.id));
       if(rows.some(j=>["failed","cancelled"].includes(j?.state))){
@@ -56,7 +56,18 @@ async function run(control,model,views,count=1){
           assert(j.output.width===1024&&j.output.height===1024);
           const refs=j.settings.references?.length||Number(!!j.settings.source);
           assert.equal(refs,views);
-          report.operations.push({operation:j.settings.operation,model:j.settings.model,steps:j.settings.steps,views:refs,
+          if(!report.type){
+            const url=new URL(studio.url());
+            url.pathname=url.pathname.replace(/\/$/,"")+"/proxy/api/creator/image/media/"+j.output.src;
+            url.search=url.hash="";
+            const response=await studio.request.get(url.href,{maxRedirects:0});
+            assert(response.ok());
+            const data=await response.body();
+            assert.equal(createHash("sha256").update(data).digest("hex"),j.output.src);
+            writeFileSync(file("frame-"+(report.operations.length+1)+".png"),data);
+            await response.dispose();
+          }
+          report.operations.push({target:j.settings.target?.view||"",references:j.settings.references||[],operation:j.settings.operation,model:j.settings.model,steps:j.settings.steps,views:refs,
             seed:j.settings.seed,seconds:+(j.finished-j.started).toFixed(3),width:j.output.width,height:j.output.height,sha256:j.output.src});
         }
         report.lastBatchSeconds=+( (Date.now()-started)/1000 ).toFixed(3);
@@ -66,6 +77,43 @@ async function run(control,model,views,count=1){
     }
     throw new Error("Inference timeout");
   }finally{studio.off("response",onResponse)}
+}
+async function review(key,defaultChoice){
+  if(report.type)return defaultChoice;
+  log("review "+key);
+  const choice=file("review-"+key+".txt");
+  await expect.poll(()=>existsSync(choice),{timeout:480000,intervals:[1000,2000]}).toBe(true);
+  return readFileSync(choice,"utf8").trim();
+}
+async function bodyStudies(){
+  await rights();
+  log("refine approved face");
+  await input("Face adjustments").fill("Add a few subtle freckles across her nose and change both earrings to small polished silver hoops. Keep her hairstyle.");
+  await run("Refine face",qwen,1);
+  await click("Coresome Assets");
+  if(await review("face","use")==="use")await click("Use as face");
+  log("full body front");
+  await input("Build and proportions").fill("Natural athletic build, average height, defined shoulders and balanced proportions. A fitted black crew-neck T-shirt, straight navy jeans and simple white sneakers. Photograph the whole figure in a natural standing pose against a pale grey seamless wall.");
+  await run("Create full body",qwen,1);
+  await click("Coresome Assets");
+  assert.equal(await review("front","use"),"use");
+  await click("Approve front");
+  const source=report.operations.at(-1).sha256;
+  await title("Face and body").click();
+  log("full body angles");
+  await run("Queue back and both sides",qwen,1,3);
+  assert(report.operations.slice(-3).every(o=>o.references[0]===source));
+  await click("Coresome Assets");
+  const keep=(await review("angles","back,left profile,right profile")).split(",");
+  for(const name of ["back","left profile","right profile"])if(keep.includes(name))await click("Approve "+name);
+  await save();await shot("body");
+  const outfits=["an opaque, sporty navy one-piece swimsuit with a white trim, flat sandals, adult resort lookbook styling","a rust cotton blazer, fitted ivory T-shirt, straight light-blue jeans and clean white sneakers"];
+  for(const [index,value] of outfits.entries()){
+    log("wardrobe "+(index+1));
+    await input("Outfit").fill(value);await run("Try on outfit",qwen,1);
+    assert.deepEqual(report.operations.at(-1).references,[source]);await click("Coresome Assets");
+  }
+  await save();await shot("wardrobe");
 }
 async function create(){
   log("character studies");
@@ -78,11 +126,15 @@ async function create(){
   await input("Brief").fill("Fictional adult fashion editor aged 32, warm brown eyes, short dark curly bob, natural skin texture, small gold hoop earrings, an ivory silk shirt. Front portrait against a muted sage studio wall, soft lateral window light, editorial photography, no text.");
   await run("Generate 4 options",flux,0,4);
   await click("Coresome Assets");await shot("studies");
-  await ctl("Approve").first().click();
+  const selected=Number(await review("portrait","4"));
+  assert(Number.isInteger(selected)&&selected>=1&&selected<=4);
+  await ctl("Approve").nth(4-selected).click();
   await expect(title("References · 1 approved")).toBeVisible();
   await title("Profile and versions").click();
   await input("Version name").fill("Campaign portrait");await click("Save version");
   await save();await shot("approved");
+  await exported("Portrait.zip","Export Ari ZIP");
+  await bodyStudies();
   await exported("Ari.zip","Export Ari ZIP");
   log("reference property");
   await back();await input("Import Coresome Assets").setInputFiles(anchor);

@@ -5,6 +5,7 @@ const {routePipeline:route}=await import("data:text/javascript;base64,"+mod.toSt
 const fast="flux2-klein-4b",base="flux2-klein-base-4b",edit="qwen-image-edit-2511-fp8mixed";
 const models=[fast,base,edit].map(id=>({id,state:"ready"}));
 for(const [prompt,n,expected] of [["a portrait",0,fast],["change the light",1,fast],["replace the sofa",1,edit],
+  ["@Mira in a swimsuit",1,edit],["@Mira în rochie",1,edit],["@Mira full-length",1,edit],
   ["new hairstyle",1,edit],["schimbă unghiul",1,edit],["two people",2,edit],["one room",3,edit],["four people",4,fast],["overflow",5,null]]){
   assert.equal(route(models,prompt,n),expected);
 }

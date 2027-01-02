@@ -54,7 +54,10 @@ def compare(original, recovered):
             doc.pop(k, None)
     assert a == b, [k for k in a.keys() | b.keys() if a.get(k) != b.get(k)]
     person, villa = a["creative"]["items"]
-    assert item["project"]["creative"]["items"] == [person] and len(item["files"]) == 1
+    assert item["project"]["creative"]["items"] == [person] and len(item["files"]) >= 2
+    assert {h for h, _ in item["files"]} == {
+        m["src"] for v in person["versions"] for m in v["media"]
+    }
     assert person["kind"] == "Character" and villa["kind"] == "Property"
     assert villa["versions"][villa["cursor"]]["rooms"]
     assert all(

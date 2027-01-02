@@ -81,6 +81,79 @@ class Profiles(unittest.TestCase):
             base, app, [studio.FLUX, studio.SDXL], features=["portable", "creative"]
         )
 
+    def test_approved_body_framing_keeps_portrait_and_explicit_choices(self):
+        actor = self.items[0]
+        version = actor["versions"][0]
+        photo = version["media"][0]
+        photo.update(view="Front portrait", primary=True)
+        for i, angle in enumerate(library.BODY_ANGLES, 1):
+            version["media"].append(
+                {
+                    "src": self.sources[i],
+                    "role": "proposal",
+                    "approved": True,
+                    "room": "",
+                    "view": "Full body · " + angle,
+                }
+            )
+        version["media"].append(
+            dict(version["media"][1], src=self.sources[5], approved=False)
+        )
+        revision = self.store.save(self.doc)["version"]
+
+        def result(text, **kw):
+            return self.store.validate_request(
+                dict(self.request, prompt="@Ref0 " + text, revision=revision, **kw)
+            )
+
+        for text, slot in [
+            ("portrait wearing an ivory jacket", 0),
+            ("A close-up with a dress", 0),
+            ("in a navy swimsuit", 1),
+            ("full-length photograph", 1),
+            ("walking away from behind", 2),
+            ("în picioare din spate", 2),
+            ("full body left profile", 3),
+            ("corp întreg din profil dreapta", 4),
+        ]:
+            with self.subTest(text=text):
+                self.assertEqual(result(text)["references"], [self.sources[slot]])
+        binding = {
+            "id": actor["id"],
+            "version": version["id"],
+            "room": "",
+            "refs": [self.sources[0]],
+        }
+        self.assertEqual(
+            result("walking", bindings=[binding])["references"], [self.sources[0]]
+        )
+        binding["refs"] = [self.sources[0], self.sources[1]]
+        self.assertIn(
+            "only once", result("walking", bindings=[binding])["conditioning"]
+        )
+        binding["refs"] = [self.sources[5]]
+        with self.assertRaises(ValueError):
+            result("walking", bindings=[binding])
+        target = {
+            "id": actor["id"],
+            "version": version["id"],
+            "room": "",
+            "view": "Full body · back",
+        }
+        self.assertEqual(
+            result("keep pose", target=target)["references"], [self.sources[2]]
+        )
+        instruction = result("keep pose", target=target)["conditioning"]
+        self.assertIn("direct rear view", instruction)
+        self.assertNotIn(version["brief"], instruction)
+        self.assertIn(version["brief"], result("street scene")["conditioning"])
+        version["media"][2]["approved"] = False
+        self.doc["version"] = revision
+        revision = self.store.save(self.doc)["version"]
+        self.assertEqual(
+            result("keep pose", target=target)["references"], [self.sources[1]]
+        )
+
     def test_order_and_closed_selection(self):
         result = self.store.validate_request(self.request)
         self.assertEqual(result["references"], [self.sources[2], self.sources[0]])

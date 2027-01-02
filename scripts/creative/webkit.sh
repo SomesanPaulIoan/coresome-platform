@@ -15,7 +15,7 @@ mkdir -p "$lab/web/node_modules" "$lab/samples"
 cp --parents coresome/*.py gateway/*.py gateway/static/*.{js,html,css} gateway/static/brand/*.svg \
   scripts/creative/browser.py scripts/phase28_4/browser.py scripts/phase25/editor_test.py \
   scripts/phase28/browser.py web/e2e/coresome-assets.mjs "$lab"
-cp "$samples"/{mira0,mira2,casa1,nara0,sol1}.png "$lab/samples/"
+cp "$samples"/{mira0,mira2,mira3,casa1,nara0,sol1}.png "$lab/samples/"
 extra=()
 if [[ $# == 3 ]]; then
     mkdir "$lab/templates"

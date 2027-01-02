@@ -18,8 +18,7 @@ class Replay(Browser):
         return super().do_POST()
 
 
-def run(output, source):
-    output.mkdir(mode=0o700)
+def configure():
     os.environ.update(
         CORESOME_COMFY_PROFILE="image",
         CORESOME_APPLICATION_KIND="comfyui",
@@ -46,6 +45,11 @@ def run(output, source):
             studio.qwen_edit.MODEL,
         ],
     }
+
+
+def run(output, source):
+    output.mkdir(mode=0o700)
+    configure()
     key = os.urandom(32)
     for mode in ("create", "isolate", "restore"):
         with tempfile.TemporaryDirectory() as work:
@@ -55,7 +59,23 @@ def run(output, source):
                 (app.COMFY_BASE / folder).mkdir(parents=True)
             app.IMAGES = None
             store = app._images()
-            frames = iter(["mira0", "mira1", "mira2", "mira3", "leo0", "leo1"])
+            frames = iter(
+                [
+                    "mira0",
+                    "mira1",
+                    "mira2",
+                    "mira3",
+                    "leo0",
+                    "leo1",
+                    "nara0",
+                    "nara1",
+                    "nara2",
+                    "sol0",
+                    "sol1",
+                    "sol2",
+                    "casa0",
+                ]
+            )
             store.run = lambda job, store=store, frames=frames: store.save_image(
                 studio.decode((source / (next(frames) + ".png")).read_bytes())
             )

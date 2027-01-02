@@ -153,6 +153,72 @@ def describe(obj):
     )
 
 
+BODY_ANGLES = ("front", "back", "left profile", "right profile")
+BODY_LABELS = {f"Full body · {angle}": angle for angle in BODY_ANGLES}
+BODY_DIRECTIONS = {
+    "front": "Show the subject standing head to toe and facing the camera.",
+    "back": "Show a direct rear view, head to toe. The subject faces away from the camera.",
+    "left profile": "Show a complete side view, head to toe, with the nose and toes pointing to the left of the picture.",
+    "right profile": "Show a complete side view, head to toe, with the nose and toes pointing to the right of the picture.",
+}
+
+
+def body_angle(prompt, target):
+    """Prefer a saved body view only when the requested framing calls for one."""
+    if target in BODY_LABELS:
+        return BODY_LABELS[target]
+    if target in (
+        "Front portrait",
+        "Left profile",
+        "Right profile",
+        "45 degree portrait",
+    ):
+        return None
+    phrase = re.sub(r"[-‐‑]", " ", prompt.casefold())
+    if re.search(
+        r"\b(close up|headshot|head and shoulders|waist up|portrait|portret|bust|prim plan)\b",
+        phrase,
+    ):
+        return None
+    if not re.search(
+        r"\b(full (?:body|length)|head to toe|whole body|entire body|standing|walking|"
+        r"rear view|back view|from behind|wearing|outfit|swimsuit|swimwear|jeans|gown|trousers|dress|teni[sș]i|[țt]inut[ăa]|rochie|costum de baie|corp (?:întreg|intreg)|din cap p[aâ]n[aă] (?:la|în|in) picioare|"
+        r"back to (?:the )?camera|facing away|din spate|cu spatele|[iî]n picioare|merg[aâ]nd)\b",
+        phrase,
+    ):
+        return None
+    if re.search(
+        r"\b(rear view|back view|from behind|back to (?:the )?camera|facing away|din spate|cu spatele)\b",
+        phrase,
+    ):
+        return "back"
+    if re.search(
+        r"\b(left (?:profile|side)|facing left|profil(?:ul)? (?:din )?st[aâ]ng[aă]?)\b",
+        phrase,
+    ):
+        return "left profile"
+    if re.search(
+        r"\b(right (?:profile|side)|facing right|profil(?:ul)? (?:din )?dre(?:pt|apta|aptă))\b",
+        phrase,
+    ):
+        return "right profile"
+    return "front"
+
+
+def character_reference(media, prompt, target):
+    # A specific approved angle wins over a general portrait. A newly
+    # approved body revision takes precedence over earlier studies.
+    angle = body_angle(prompt, target)
+    if angle:
+        for label in dict.fromkeys(
+            (f"Full body · {angle}", "Full body · front", "Full length")
+        ):
+            for m in reversed(media):
+                if m["view"] == label:
+                    return m
+    return media[0] if media else None
+
+
 def resolve(doc, request, prompt):
     """Resolve the current saved revision, even if a browser sends stale or forged references."""
     items = doc.get("creative", {}).get("items", [])
@@ -204,6 +270,8 @@ def resolve(doc, request, prompt):
                 m["role"] == "plan",
             )
         )
+        target = request.get("target") or {}
+        label = target.get("view") if target.get("id") == key else None
         choices = sequence(pick["refs"], LIMIT) if pick is not None else []
         if not choices:
             # A facade must never silently become the reference for an empty
@@ -211,7 +279,11 @@ def resolve(doc, request, prompt):
             local = [m for m in allowed if m["room"] == area and m["role"] != "plan"]
             if room:
                 check(local, "Approve a study in this room or choose a guide first.")
-            choices = [m["src"] for m in local[:1]]
+            if item["kind"] == "Character":
+                chosen = character_reference(local, prompt, label)
+                choices = [chosen["src"]] if chosen else []
+            else:
+                choices = [m["src"] for m in local[:1]]
         check(choices, "Approve a reference for @" + item["name"] + " first.")
         for src in choices:
             check(
@@ -227,12 +299,28 @@ def resolve(doc, request, prompt):
             descriptions.append(
                 f"Image {len(refs)} is {item['name']} ({item['kind']}, {view})."
             )
+        if item["kind"] == "Character":
+            if len(choices) > 1:
+                descriptions.append(
+                    f"These views show the same person. Render {item['name']} only once."
+                )
+            if any(m["src"] in choices and m["view"] in BODY_LABELS for m in allowed):
+                descriptions.append(
+                    "Keep facial identity, build, shoulder width and limb proportions unless explicitly changed."
+                )
         if room:
             neighbors = [r["name"] for r in v["rooms"] if r["id"] in room["connects"]]
             descriptions.append(
                 f"{room['name']}, floor {room['floor']}. {describe(room)}. Adjacent to {', '.join(neighbors)}."
             )
-        details = describe(v)
+        # A portrait brief can prescribe a crop, clothing and a backdrop.
+        # Do not repeat that scene as an instruction for a deliberate change.
+        guided = item["kind"] == "Character" and (
+            label in BODY_LABELS or label in ("Front portrait", "Wardrobe study")
+        )
+        details = "" if guided else describe(v)
+        if guided and label in BODY_LABELS:
+            descriptions.append(BODY_DIRECTIONS[BODY_LABELS[label]])
         if details:
             descriptions.append(details + ".")
         bindings.append({"id": key, "version": v["id"], "room": area, "refs": choices})
