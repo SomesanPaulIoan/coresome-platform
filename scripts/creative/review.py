@@ -24,6 +24,7 @@ NAMES = {
 QWEN_NAMES = {
     "fp8mixed": "FP8 Mixed",
     "fp8-studies": "FP8 Mixed",
+    "fp8-rooms": "FP8 Mixed",
     "fp8-anchor": "FP8 Mixed · un singur cadru de ghidaj",
     "bf16": "BF16",
     "int8-convrot": "INT8 ConvRot",

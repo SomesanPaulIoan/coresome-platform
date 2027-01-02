@@ -110,17 +110,18 @@ class Trial(base.Trial):
         elif args.mode == "interiors":
             self.params["cases"] = interiors()
         elif args.mode != "anchors":
-            self.params["picks"] = ROOM_PICKS if args.mode == "rooms" else PICKS
+            rooms = args.mode in ("rooms", "fp8-rooms")
+            self.params["picks"] = ROOM_PICKS if rooms else PICKS
             for _, name, digest in self.params["picks"].values():
                 self.add(
                     args.output.parent
-                    / ("interiors" if args.mode == "rooms" else "anchors")
+                    / ("interiors" if rooms else "anchors")
                     / (name + ".png")
                 )
                 assert hashlib.sha256(self.files[name + ".png"]).hexdigest() == digest
             self.params["cases"] = campaign() if args.mode == "campaign" else controls()
             self.limit = 750
-            if args.mode == "rooms":
+            if rooms:
                 self.params["cases"] = room_edits()
             if args.mode in ("studies", "fp8-studies", "fp8-anchor"):
                 from scripts.creative.briefs import MIRA_PROFILES, studies
@@ -151,6 +152,7 @@ class Trial(base.Trial):
                 "base-rest",
                 "fp8-studies",
                 "fp8-anchor",
+                "fp8-rooms",
                 "fp8mixed",
                 "bf16",
                 "int8-convrot",
@@ -161,7 +163,7 @@ class Trial(base.Trial):
                     "base"
                     if args.mode.startswith("base-")
                     else "fp8mixed"
-                    if args.mode in ("fp8-studies", "fp8-anchor")
+                    if args.mode in ("fp8-studies", "fp8-anchor", "fp8-rooms")
                     else args.mode
                 )
                 if not args.mode.startswith("base-"):
@@ -176,6 +178,11 @@ class Trial(base.Trial):
                         self.params["variant"] = "fp8mixed"
                         self.params["cases"] = [
                             dict(x, model=studio.qwen_edit.MODEL) for x in studies()[3:]
+                        ]
+                    if args.mode == "fp8-rooms":
+                        self.params["variant"] = "fp8mixed"
+                        self.params["cases"] = [
+                            dict(x, model=studio.qwen_edit.MODEL) for x in room_edits()
                         ]
                     self.limit = 3200
             if args.mode == "fp8-anchor":
@@ -277,6 +284,7 @@ def main():
             "base-rest",
             "fp8-studies",
             "fp8-anchor",
+            "fp8-rooms",
             "fp8mixed",
             "bf16",
             "int8-convrot",
