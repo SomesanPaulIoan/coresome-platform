@@ -238,3 +238,34 @@ verified in the worker. Compare the newly sampled clip with the previous
 one-second BF16 control. Use the approved opening only as a visual reference.
 The three-way export fixture used a repeated control to test transport and
 was discarded. Physical sampling and creative acceptance remain separate.
+
+## Two 4090s and three 5080s with a common decoder
+
+The [paired recovery record](evidence/phase30/decoder-control.json) links the
+two saved seeds to the native and playback files. The 5080 pilot was stopped
+before its full precision sweep, so its rental interval cannot give a speed
+comparison. No new GPU rental was used for this control. Each saved latent
+was decoded with the same FP32 CPU VAE, tile size and overlap. The original
+4090 GPU outputs were retained separately. The comparison files in the
+private Control-48GiB archive show two native-size pictures side by side,
+with the 4090 pair on the left.
+
+| Seed | 4090 original vs CPU decode, mean Y difference | 4090 vs 5080 with CPU decode, mean Y difference | Native ankle height reversals on both rigs |
+|---|---:|---:|---|
+| 31100 | 0.543 | 0.794 | None across all three subjects |
+| 72103 | 0.594 | 1.308 | Left, center and right at picture indices 11, 10 and 9 |
+
+These are absolute luma differences in 8-bit levels over 15 pictures, with
+no temporal alignment adjustment. The additional right neighbor is excluded.
+The first column also includes differences between decoder implementations
+and encodes. The starting anchor differed between rigs by 0.306% in relative
+L2 norm with respect to the 4090 input, despite identical source pixels. The
+four generated cells differed by 3.30% and 5.50% respectively. None of these
+differences measures quality loss.
+
+All four copies retained three visible bodies and faces throughout the first
+second. The held stride and the later matched rhythm survived decoding on
+both systems. At full size the middle subject's mouth and individual strands
+of hair differ on the moving take. Soft foot contact is visible on both. No
+clear creative winner emerged. These short probes do not establish equivalent
+long-term consistency or justify a change to the commercial configurations.

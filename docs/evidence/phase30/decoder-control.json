@@ -1,0 +1,180 @@
+{
+  "archive_sha256": "1275718ad72d60f559d98d07c3eb54768e05fd1fe1fe3805682b60a2df49d9ea",
+  "conditioning": "Same original image. Different encoded anchor bytes across hardware.",
+  "family": "LongCat-Video BF16",
+  "hardware": [
+    "2 x RTX 4090",
+    "3 x RTX 5080"
+  ],
+  "measurement": "CPU FP32 VAE on both stored states. Diagnostic only. No ranking or latency comparison.",
+  "qualification": false,
+  "runs": [
+    {
+      "comparisons": {
+        "15": "b5ba7fe785b96c1b3eec94affcd1c1f54ebf222a73f298a5093e522abb2ce87b",
+        "30": "55b0aff36a1b76d6e11e981b1ea87561daea9c08d434cddcd8ad08a4b0729776"
+      },
+      "decoding": "FP32 CPU, Wan2.1, 52x44 latent tiles with 8-cell overlap, uncached",
+      "mean_luma_difference": {
+        "boards": 0.794495,
+        "decoder": 0.543308
+      },
+      "motion": [
+        {
+          "15": {
+            "ankle_reversals": [
+              [],
+              [],
+              []
+            ],
+            "body_and_face_count": 3,
+            "sha256": "5d8221bef556bed44a802e4340151e7afe501ca8869ad02852409a504e43b243"
+          },
+          "30": {
+            "ankle_reversals": [
+              [],
+              [],
+              []
+            ],
+            "body_and_face_count": 3,
+            "sha256": "5df47b031e12d63aa30de6da38189575dcebe912f3eb50f058b1f5fff3162a4c"
+          }
+        },
+        {
+          "15": {
+            "ankle_reversals": [
+              [],
+              [],
+              []
+            ],
+            "body_and_face_count": 3,
+            "sha256": "3c66f8f845c207945cd897069952a0ef9eb31c5becccc8fbc36a18cd5a4042f7"
+          },
+          "30": {
+            "ankle_reversals": [
+              [],
+              [],
+              []
+            ],
+            "body_and_face_count": 3,
+            "sha256": "51fd76a4869572ec717bf69612f0eec0e6341b3d985cd6bec6427f45b7476f0a"
+          }
+        }
+      ],
+      "original_gpu_decode": "083db65de6f3d3a879635036a42ed77afa20972c47728503a287c5dd3f050d32",
+      "qualification": false,
+      "relative_anchor_l2": 0.003060497885587041,
+      "relative_generated_l2": 0.03296998902831343,
+      "seed": 31100,
+      "source_sha256": [
+        "80fe78c1e97c97dea0ad14ced6cb94c411a77bb145222e6e0aef0176661dd7f4",
+        "db5212e2c901cf8f3c9eeff6856ab49bb934124c7f94f318d5dd1adc7b660a22"
+      ],
+      "vae": {
+        "file": "split_files/vae/wan_2.1_vae.safetensors",
+        "repo": "Comfy-Org/Wan-2.2",
+        "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b",
+        "types": [
+          "torch.bfloat16"
+        ]
+      }
+    },
+    {
+      "comparisons": {
+        "15": "9af5cea8103483f7203b45e4bc2a67f0effc788dfce373dd6916909bd499d0ac",
+        "30": "ad816bd5e55584541aa4f4fd4043a7ebab4ec4d5c50c97475f1a89d14a6552e0"
+      },
+      "decoding": "FP32 CPU, Wan2.1, 52x44 latent tiles with 8-cell overlap, uncached",
+      "mean_luma_difference": {
+        "boards": 1.308179,
+        "decoder": 0.593818
+      },
+      "motion": [
+        {
+          "15": {
+            "ankle_reversals": [
+              [
+                11
+              ],
+              [
+                10
+              ],
+              [
+                9
+              ]
+            ],
+            "body_and_face_count": 3,
+            "sha256": "59d5415c651a2831978898d1c803b3dec4cb17317c28292bd515f5cb22fa71c4"
+          },
+          "30": {
+            "ankle_reversals": [
+              [
+                22
+              ],
+              [
+                19
+              ],
+              [
+                17
+              ]
+            ],
+            "body_and_face_count": 3,
+            "sha256": "49768f2816f7b3519839771d62aa2996fc13d3d44bc2806cbc27cf0b10a70458"
+          }
+        },
+        {
+          "15": {
+            "ankle_reversals": [
+              [
+                11
+              ],
+              [
+                10
+              ],
+              [
+                9
+              ]
+            ],
+            "body_and_face_count": 3,
+            "sha256": "de5da0ffd61456b34f376bea10c0a1f2b6fea171791ff6774e2ac440eb3aeb38"
+          },
+          "30": {
+            "ankle_reversals": [
+              [
+                22
+              ],
+              [
+                19
+              ],
+              [
+                17
+              ]
+            ],
+            "body_and_face_count": 3,
+            "sha256": "9adddd707f765b4f1adf8c2089fa22ccbca29003cf786f82223d6f035979668f"
+          }
+        }
+      ],
+      "original_gpu_decode": "d977a25691337f906eed76656823f58e24fd5b643e3617a0f9ad2a0863831299",
+      "qualification": false,
+      "relative_anchor_l2": 0.003060497885587041,
+      "relative_generated_l2": 0.05503710272477853,
+      "seed": 72103,
+      "source_sha256": [
+        "0f6ccb7d5c8db19ad15219b0c786b58ffe0231a6223138455affcdff56cb1917",
+        "a66e3fbd6ca52ca2edbdc59f96b7bdcc6af713f9b9625eef1c1c83496e86dad2"
+      ],
+      "vae": {
+        "file": "split_files/vae/wan_2.1_vae.safetensors",
+        "repo": "Comfy-Org/Wan-2.2",
+        "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b",
+        "types": [
+          "torch.bfloat16"
+        ]
+      }
+    }
+  ],
+  "sample_seconds": 1
+}
