@@ -328,20 +328,23 @@ def build(root, dest, status):
         "merged",
         "preview",
         "create",
+        "details",
     ):
         shutil.copyfile(
-            root / "chromeResume" / (name + ".png"), screens / (name + ".png")
+            root / "chromeSwatches" / (name + ".png"), screens / (name + ".png")
         )
     for name in ("listing-light-1600", "listing-dark-390", "pro-fixture"):
         shutil.copyfile(root / "listing3" / (name + ".png"), screens / (name + ".png"))
     for browser, src in (
-        ("Chrome", "chromeResume"),
-        ("Firefox", "firefoxResume"),
-        ("WebKit", "webkitResume/results"),
+        ("Chrome", "chromeSwatches"),
+        ("Firefox", "firefoxSwatches"),
+        ("WebKit", "webkitSwatches/results"),
     ):
         report = json.loads((root / src / "browser.json").read_bytes())
         assert (
             report["templates"]
+            and report["guidedDrafts"] == 4
+            and report["resumeOffsets"][:3] == [0, 1048576, 1048576]
             and report["restored"]
             and report["merged"]
             and report["essential"]

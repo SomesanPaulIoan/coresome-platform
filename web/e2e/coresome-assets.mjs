@@ -135,6 +135,26 @@ try {
   await click("Add profiles to this project");await expect(input("Select Mira-2")).toBeVisible({timeout:20000});
   await expect(input("Select CasaMarea-2")).toBeVisible();
   await shot("merged");
+  await click("Create with AI");await input("Asset name").fill("Alba");
+  await screen.getByText("Define details",{exact:true}).click();
+  await input("Adult age").fill("33");await click("Eyes · Amber");
+  await input("Hair").fill("wavy bob");await click("Hair · Blonde");await click("Hair · Copper");
+  await expect(input("Hair")).toHaveValue("Copper, wavy bob");
+  await expect(ctl("Hair · Copper")).toHaveAttribute("aria-pressed","true");
+  await ctl("Hair · Copper").scrollIntoViewIfNeeded();await shot("details");
+  const first=[];
+  const onDraft=r=>{if(r.url().endsWith("/image/jobs"))first.push(r.postDataJSON());};
+  page.on("request",onDraft);
+  await click("Generate 4 options");
+  await expect.poll(()=>first.length).toBe(4);
+  page.off("request",onDraft);
+  assert.equal(new Set(first.map(r=>r.seed)).size,4);
+  for(const req of first){
+    assert.match(req.prompt,/fictional adult/);assert.match(req.prompt,/Eyes Amber/);assert.match(req.prompt,/Hair Copper, wavy bob/);
+    assert.equal(req.model,"flux2-klein-4b");
+    assert.deepEqual(req.bindings,[]);assert.equal(req.target.view,"First study");
+  }
+  await back();
   if(templates){
     for(const name of ["Mira","CasaMarea"]){
       await input("Import Coresome Assets").setInputFiles(join(templates,name+".zip"));
@@ -147,7 +167,7 @@ try {
     }
   }
   assert.deepEqual(errors,[]);
-  writeFileSync(join(out,"browser.json"),JSON.stringify({engine,version:driver.version(),errors,templates:!!templates,essential:true,restored:true,merged:true,branchedUndo:true,primary:true,duplicate:true,resumeOffsets:offsets},null,2));
+  writeFileSync(join(out,"browser.json"),JSON.stringify({engine,version:driver.version(),errors,templates:!!templates,essential:true,restored:true,merged:true,branchedUndo:true,primary:true,duplicate:true,resumeOffsets:offsets,guidedDrafts:first.length},null,2));
 } catch(e){
   await shot("failure");console.log(await screen.locator(".notice").textContent({timeout:1000}).catch(()=>""));throw e;
 }finally{await context.close();await video.saveAs(join(out,"walkthrough.webm"));await driver.close();}

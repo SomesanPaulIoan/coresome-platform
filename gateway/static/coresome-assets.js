@@ -25,6 +25,21 @@ const views={
 const defaults=["Living room","Kitchen","Dining room","Bedroom","Bathroom","Office","Cinema","Gym","Garage","Hallway","Terrace"];
 const legal="I have the rights and consent to use these images. All depicted people are consenting adults or fictional adults.";
 const clone=structuredClone;
+const swatches={
+  Eyes:["Dark brown","Amber","Hazel","Green","Blue","Grey"],
+  Hair:["Black","Chestnut","Copper","Blonde","Platinum","Silver"],
+  Colour:["Black","Silver","Copper","Crimson","Navy","Ivory"]
+};
+const subjects={
+  Character:"Single editorial portrait of a fictional adult, natural expression, clear face and even lighting",
+  Property:"Architectural photograph of the complete building, three-quarter exterior view",
+  Interior:"Architectural interior photograph of the room, eye level, wide angle",
+  Vehicle:"Full vehicle in a three-quarter view, automotive studio photograph",
+  Product:"Clean studio product photograph, the entire object in frame",
+  Environment:"Wide establishing photograph of the location"
+};
+const directions=(kind,v)=>[v.brief||subjects[kind],...Object.entries(v.fields)
+  .filter(([,x])=>x.trim()).map(([k,x])=>k+" "+x.trim())].join(". ");
 
 const mentions=prompt=>new Set([...prompt.matchAll(/(?:^|[^\p{L}\p{N}_@])@([\p{L}\p{N}_-]+)/gu)].map(x=>x[1].toLowerCase()));
 
@@ -83,8 +98,27 @@ export function createLibrary(ui){
     a.versions.push(v);a.cursor=a.versions.length-1;undone.delete(a);changed();chosen.clear();
   }
   function consentAndProfile(p,kind,brief,fields){
-    const d=details(p,"Define details");
-    for(const k of categories[kind])field(d,k,fields[k],x=>fields[k]=x,{maxLength:240,live:true});
+    const d=el("div",details(p,"Define details"),undefined,"ca-stack");
+    for(const k of categories[kind]){
+      const input=field(d,k,fields[k],x=>fields[k]=x,{maxLength:240,live:true,
+        placeholder:({Eyes:"Amber, almond-shaped",Hair:"Black, blunt bob with short bangs","Adult age":"30–35",Floors:"Two above ground"})[k]});
+      if(!swatches[k])continue;
+      const colours=el("div",d,undefined,"ca-colours");
+      const refresh=()=>{
+        for(const chip of colours.children)chip.setAttribute("aria-pressed",String(input.value.toLowerCase().split(",")[0].trim()===chip.title.toLowerCase()));
+      };
+      for(const colour of swatches[k]){
+        const chip=button(colours,"",()=>{
+          const parts=input.value.split(",").map(x=>x.trim()).filter(Boolean);
+          if(swatches[k].some(x=>x.toLowerCase()===parts[0]?.toLowerCase()))parts.shift();
+          const value=[colour,...parts].join(", ");
+          if(value.length>240)throw new Error("Shorten the description before adding a colour.");
+          input.value=fields[k]=value;refresh();
+        });
+        chip.title=colour;chip.setAttribute("aria-label",k+" · "+colour);
+      }
+      input.addEventListener("input",refresh);refresh();
+    }
     if(kind==="Property")hint(p,"Rooms named in English in your brief become editable suggestions. Review floors and connections. Concept imagery may invent geometry. Plans are not construction documents.");
     if(kind==="Character")hint(p,"Use clear, varied angles. A single portrait may lose identity in new poses. No impersonation or misleading use.");
     return brief;
@@ -142,9 +176,10 @@ export function createLibrary(ui){
       if(doc!==project())throw new Error("Project changed.");
       const token=name.value.trim(),description=brief.value.trim();
       checkName(token);
-      if(!files&&!description)throw new Error("Describe your idea first.");
+      if(!files&&!description&&!Object.values(fields).some(x=>x.trim()))throw new Error("Describe your idea or choose details first.");
       if(files)checkRights();
       const v={id:uid(),label:"Original",brief:description,fields:clone(fields),rooms:[],media:[]};
+      if(!files&&directions(kind,v).length>2000)throw new Error("Shorten the brief or details to fit 2,000 characters.");
       if(kind==="Property")v.rooms=suggestRooms(description);
       const item={id:uid(),name:token,kind,cursor:0,versions:[v]};
       locked=b.disabled=true;
@@ -160,7 +195,7 @@ export function createLibrary(ui){
         if(doc.assets.length+photos.length>256)throw new Error("Not enough space in this project.");
         push(item);doc.assets.push(...photos);film();source=undefined;show(item.id);
         if(photos.length)await activate(photos[0],title);
-        else await send(b,[description,...Object.entries(fields).filter(([,x])=>x).map(([k,x])=>k+" "+x)].join(". "),
+        else await send(b,directions(kind,v),
           [],{id:item.id,version:v.id,room:"",view:"First study"},4);
       }finally{locked=b.disabled=false;}
     },"primary");
@@ -412,7 +447,7 @@ export function createLibrary(ui){
       button(ref,"Add current image",()=>{checkRights();attach(a,img,img.job?"proposal":"original",img.name,false);});
       if(a.kind==="Property")button(ref,"Add as floor plan",()=>{checkRights();attach(a,img,"plan","Floor plan",false);});
     }
-    if(!zone&&!v.media.length&&!pending.length&&v.brief)button(p,"Generate new studies",b=>send(b,v.brief,[],{id:a.id,version:v.id,room:"",view:"First study"},4));
+    if(!zone&&!v.media.length&&!pending.length)button(p,"Generate new studies",b=>send(b,directions(a.kind,v),[],{id:a.id,version:v.id,room:"",view:"First study"},4));
     const view=pick(p,"New perspective","",["",...views[zone?"Interior":a.kind]],x=>{
       if(x)prompt.value="Show the same "+(zone?.name||a.kind.toLowerCase())+" from this perspective: "+x+". Preserve distinctive details.";
     });

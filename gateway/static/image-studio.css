@@ -286,3 +286,14 @@ details[open]>summary{margin-bottom:8px}
 .ca-hero span{position:absolute;bottom:10px;left:10px;max-width:90%;padding:5px 9px;border-radius:7px;background:#0d121cdb;color:white}
 .ca-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .ca-grid>div{gap:4px}
+.ca-colours{display:flex;flex-wrap:wrap;gap:10px;padding:1px 3px 4px}
+.controls .ca-colours button{width:32px;height:32px;min-height:32px;border-radius:50%;border:1px solid var(--stroke);padding:0}
+.ca-colours button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px}
+.ca-colours [title="Dark brown"]{background:#4a3022}.ca-colours [title="Amber"]{background:#b97831}
+.ca-colours [title="Hazel"]{background:#8c7947}.ca-colours [title="Green"]{background:#55765d}
+.ca-colours [title="Blue"]{background:#5e87a9}.ca-colours [title="Grey"]{background:#98a3aa}
+.ca-colours [title="Black"]{background:#171415}.ca-colours [title="Chestnut"]{background:#75422e}
+.ca-colours [title="Copper"]{background:#b65a32}.ca-colours [title="Blonde"]{background:#d7ad6e}
+.ca-colours [title="Platinum"]{background:#f0e2c6}.ca-colours [title="Silver"]{background:#bfbfc4}
+.ca-colours [title="Crimson"]{background:#a51d35}.ca-colours [title="Navy"]{background:#193458}
+.ca-colours [title="Ivory"]{background:#fff7e2}
