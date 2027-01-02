@@ -613,9 +613,9 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
       });
       hint(parent,"The model can keep the original angle or invent unseen features. Check the roof, facade and surroundings.");
     }
-    field(parent,operation==="generate"?"Prompt":"Describe your change",s.prompt,v=>{s.prompt=v;changed();},
+    const directions=field(parent,operation==="generate"?"Prompt":"Describe your change",s.prompt,v=>{s.prompt=v;changed();},
       {area:true,live:true,maxLength:2000,placeholder:operation==="generate"?"Describe a subject, setting and light…":"What should change?"});
-    if(operation==="generate")library?.controls(parent);
+    if(operation==="generate")library?.controls(parent,()=>estimate());
     if(!masked){
       if(large&&s.width===s.height){
         const sizes={"Fast":768,"Balanced":1024,"High Quality":1536,"Maximum Quality":2048};
@@ -661,14 +661,41 @@ export async function mount({base,meta,request,fileDownloadUrl,fileRequest,uploa
     if(!masked){
       if(!fixed)hint(parent,large?"Standard sizes plus 1536 × 1024, 1024 × 1536 and larger square presets. Jobs run one at a time.":
         "512–1536 px in steps of 64, up to 1,048,576 pixels. Jobs run one at a time.");
-      const prior=savedJobs.filter(j=>j.state==="complete"&&j.settings.model===model&&j.settings.operation===operation&&
-        j.settings.steps===(fixed|| (model===flux?4:s.steps))&&j.settings.width===s.width&&j.settings.height===s.height)
-        .map(j=>j.finished-j.started).sort((a,b)=>a-b);
-      if(prior.length>=3){
-        const sec=prior[Math.floor(prior.length/2)];
-        hint(parent,"Recent median "+sec.toFixed(1)+" s per image"+(rate!=null?
-          " · $"+(rate*sec/3600).toFixed(5)+" processing equivalent":"")+". A model change can take longer.");
+    }
+    const timing=masked?null:el("p",parent,"","hint");
+    function estimate(){
+      if(!timing)return;
+      timing.hidden=true;
+      const plan=operation==="generate"&&library?.plan(s,s.prompt);
+      const routedEdit=operation==="edit"&&library&&!s.manualEdit&&model===flux&&feature("qwen-edit");
+      const engine=plan?plan.model:routedEdit?
+        assetsModule.routePipeline(meta.models,s.prompt,1,false,"",s.width===1024&&s.height===1024):model;
+      const steps=engine===qwenEdit?40:fixedSteps[engine]||(engine===flux?4:s.steps);
+      const views=plan?.count||0;
+      if(plan||routedEdit){
+        go.disabled=!engine||operation==="edit"&&!doc.layers.length;
+      }else if(library)go.disabled=!!fixed&&model!==qwenEdit&&operation!=="generate"||modelRow?.state!=="ready"||(operation!=="generate"&&!doc.layers.length);
+      if(library){
+        const node=parent.querySelector(".residency");
+        if(node){node.dataset.model=engine||model;updateResident();}
       }
+      const messages=[];
+      if(!engine)messages.push("This view count, size or pipeline is unavailable. Check your references and Advanced settings.");
+      else if(plan||routedEdit)messages.push((engine===qwenEdit?"Detailed edit · 40 steps":engine===flux?"Fast edit · 4 steps":"Detailed study · 50 steps")+
+        (views?" · "+views+(views===1?" view":" views"):""));
+      const prior=savedJobs.filter(j=>j.state==="complete"&&j.settings.model===engine&&j.settings.operation===operation&&
+        (j.settings.references?.length||0)===views&&j.settings.steps===steps&&j.settings.width===s.width&&j.settings.height===s.height)
+        .map(j=>j.finished-j.started).filter(t=>Number.isFinite(t)&&t>0).sort((a,b)=>a-b);
+      if(prior.length>=3){
+        const mid=Math.floor(prior.length/2),sec=prior.length%2?prior[mid]:(prior[mid-1]+prior[mid])/2;
+        messages.push("Recent median "+sec.toFixed(1)+" s per image"+(rate!=null?
+          " · $"+(rate*sec/3600).toFixed(5)+" processing equivalent":"")+". A model change can take longer.");
+      }else if(engine===qwenEdit)messages.push("Allow several minutes per image. The first run includes model loading.");
+      timing.hidden=!messages.length;timing.textContent=messages.join(" · ");
+    }
+    if(!masked){
+      if(library)directions.addEventListener("input",estimate);
+      estimate();
     }
     if(operation==="inpaint"&&feature("remove"))button(parent,"Remove object",b=>submit(operation,b,
       "Seamless natural continuation of the surrounding background, matching light and surface, empty space",{remove:true}));

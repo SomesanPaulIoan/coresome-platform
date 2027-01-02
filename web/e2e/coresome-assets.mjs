@@ -78,6 +78,8 @@ try {
   await shot("library");await click("Use 2 in Generate");await expect(input("Prompt")).toHaveValue("@Mira and @CasaMarea ");
   const verify=async(prompt,model)=>{
     await input("Prompt").fill(prompt);
+    await expect(screen.getByText(model.includes("2511")?/Detailed edit · 40 steps/:/Fast edit · 4 steps/)).toBeVisible();
+    await expect(screen.getByText(/Allow several minutes per image/)).toHaveCount(model.includes("2511")?1:0);
     const [req]=await Promise.all([page.waitForResponse(r=>r.url().endsWith("/image/jobs")),click("Generate · 1024 × 1024")]);
     assert(req.ok());assert.equal(req.request().postDataJSON().model,model);
     await expect(ctl("Generate · 1024 × 1024")).toBeEnabled();

@@ -23,13 +23,18 @@ const defaults=["Living room","Kitchen","Dining room","Bedroom","Bathroom","Offi
 const legal="I have the rights and consent to use these images. All depicted people are consenting adults or fictional adults.";
 const clone=structuredClone;
 
+const mentions=prompt=>new Set([...prompt.matchAll(/(?:^|[^\p{L}\p{N}_@])@([\p{L}\p{N}_-]+)/gu)].map(x=>x[1].toLowerCase()));
+
 // The server independently checks the exact placement, task, number of views and dimensions.
 export function routePipeline(models,prompt,count,allowBase=false,manual="",square=true){
   if(!Number.isInteger(count)||count<0||count>4)return null;
   const compatible=id=>models.some(m=>m.id===id&&m.state==="ready")&&
     (id===flux||square&&(id===base&&allowBase||id===qwen&&count>0&&count<=3));
   if(manual)return compatible(manual)?manual:null;
-  const complex=count>1||/face|identity|profile|pose|hairstyle|hair colou?r|outfit|perspective|angle|corner|preserve|replace|geometry|identitat|expresie|coafur|unghi|perspectivă|înlocui/i.test(prompt);
+  // Three different subjects lost the setting in the matched Edit-2511 trial.
+  // Three views of one profile are a separate conditioning task.
+  if(count===3&&mentions(prompt).size===3&&compatible(flux))return flux;
+  const complex=count>1||/face|identity|profile|pose|hairstyle|hair colou?r|curls|haircut|hair style|outfit|perspective|angle|corner|preserve|replace|geometry|identitat|expresie|coafur|unghi|perspectivă|înlocui/i.test(prompt);
   if(complex&&compatible(qwen))return qwen;
   return [flux,base,qwen].find(compatible)??null;
 }
@@ -80,7 +85,7 @@ export function createLibrary(ui){
     return brief;
   }
   function referenceCount(prompt,bindings){
-    const tags=new Set([...prompt.matchAll(/(?:^|[^\p{L}\p{N}_@])@([\p{L}\p{N}_-]+)/gu)].map(x=>x[1].toLowerCase()));
+    const tags=mentions(prompt);
     let count=0;
     for(const bind of bindings){
       tags.delete(byId(bind.id)?.name.toLowerCase());
@@ -100,9 +105,9 @@ export function createLibrary(ui){
   function chooseModel(prompt,count){
     return routePipeline(models,prompt,count,feature("creative-base"),override);
   }
-  function advanced(p){
+  function advanced(p,refresh=()=>{}){
     const list=models.filter(m=>m.state==="ready"&&(m.id===flux||m.id===qwen||(m.id===base&&feature("creative-base"))));
-    pick(details(p,"Advanced"),"Pipeline",override,[["","Automatic"],...list.map(m=>[m.id,m.name])],v=>override=v);
+    pick(details(p,"Advanced"),"Pipeline",override,[["","Automatic"],...list.map(m=>[m.id,m.name])],v=>{override=v;refresh();});
   }
   function suggestRooms(brief){
     const words=["one","two","three","four","five","six","seven","eight","nine","ten"];
@@ -466,7 +471,7 @@ export function createLibrary(ui){
       else if(byId(active))detail(p,byId(active));
       else home(p);
     },
-    controls(p){
+    controls(p,refresh){
       if(!items().length)return;
       const d=details(p,"Use Coresome Assets");
       const s=project().settings;
@@ -475,17 +480,23 @@ export function createLibrary(ui){
       const r=row(d);
       for(const a of items())button(r,"@"+a.name,()=>{s.prompt=(s.prompt+" @"+a.name+" ").trimStart();changed();panel("Generate");});
       if(!ack)confirmRights(d);
-      advanced(d);
+      advanced(d,refresh);
     },
-    settings(s,prompt){
-      const tags=[...prompt.matchAll(/(?:^|[^\p{L}\p{N}_@])@([\p{L}\p{N}_-]+)/gu)].map(x=>x[1].toLowerCase());
-      if(!tags.length)return {};
-      checkRights();
+    plan(s,prompt){
+      const tags=mentions(prompt);
+      if(!tags.size)return null;
       const bind=s.assetBinding;
-      const bindings=bind&&tags.includes(byId(bind.id)?.name.toLowerCase())?[bind]:[];
+      const bindings=bind&&tags.has(byId(bind.id)?.name.toLowerCase())?[bind]:[];
       const count=referenceCount(prompt,bindings);
       const square=s.width===1024&&s.height===1024;
       const model=routePipeline(models,prompt,count,feature("creative-base"),override,square);
+      return {bindings,count,square,model};
+    },
+    settings(s,prompt){
+      const plan=this.plan(s,prompt);
+      if(!plan)return {};
+      checkRights();
+      const {bindings,count,square,model}=plan;
       if(!square&&!model)throw new Error("Choose 1024 × 1024 or switch the asset pipeline to Automatic.");
       if(count>4||override===qwen&&count>3)throw new Error("Choose up to four views for Klein or three for Qwen.");
       if(!model)throw new Error("No compatible pipeline available.");

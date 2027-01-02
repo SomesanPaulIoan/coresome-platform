@@ -19,3 +19,7 @@ models[2].state="unavailable";
 assert.equal(route(models,"pose",1),fast);
 assert.equal(route(models,"pose",1,false,edit),null);
 assert.equal(route([],"pose",1),null);
+
+assert.equal(route(models.map(m=>({...m,state:"ready"})),"@Mira and @Leo at @CasaMarea",3),fast);
+assert.equal(route(models.map(m=>({...m,state:"ready"})),"@Mira with three views",3),edit);
+assert.equal(route(models.map(m=>({...m,state:"ready"})),"@Mira @Leo @CasaMarea",3,false,edit),edit);

@@ -300,14 +300,14 @@ def build(root, dest, status):
         "create",
     ):
         shutil.copyfile(
-            root / "chromeLabels" / (name + ".png"), screens / (name + ".png")
+            root / "chromeTimings" / (name + ".png"), screens / (name + ".png")
         )
     for name in ("listing-light-1600", "listing-dark-390", "pro-fixture"):
         shutil.copyfile(root / "listing3" / (name + ".png"), screens / (name + ".png"))
     for browser, src in (
-        ("Chrome", "chromeLabels"),
-        ("Firefox", "firefoxLabels"),
-        ("WebKit", "webkitLabels2/results"),
+        ("Chrome", "chromeTimings"),
+        ("Firefox", "firefoxTimings"),
+        ("WebKit", "webkitTimings/results"),
     ):
         report = json.loads((root / src / "browser.json").read_bytes())
         assert (
