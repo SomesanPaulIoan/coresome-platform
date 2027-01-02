@@ -38,6 +38,11 @@ def prepare(folder,ffmpeg,weights,*,adapter=False):
         record=adapter_record(audit(folder))
     else:
         record=gather(folder)
+    return render(folder,ffmpeg,weights,record)
+
+
+def render(folder,ffmpeg,weights,record):
+    """Render a verified trial with the same crop and playout, independent of review design."""
     dest=folder/"Review"
     dest.mkdir(exist_ok=True,mode=0o700)
     backend=None

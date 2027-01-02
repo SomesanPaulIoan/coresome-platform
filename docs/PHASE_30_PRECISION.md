@@ -201,3 +201,40 @@ all 90 had enough motion and no alerts fired. Native pictures bracketing
 playback index 21 still showed poorly resolved toes and an implausible
 foot silhouette. Adjacent native pictures localize the problem before
 interpolation. A clean motion audit cannot clear anatomical defects.
+
+The six two-board clips produced 540 local checks. Of these, 494 had enough
+motion. All five near-blend alerts occurred around the center face on the
+slower seed from 0.30 to 0.43 s. The three-picture views show small changes
+of expression without a clear second contour. All 180 playback pictures
+had three detected bodies and three detected faces. Detection counts alone
+cannot establish identity or natural movement.
+
+## What a shorter sample actually controls
+
+The 17-picture and 77-picture trials share the same first conditioning cell,
+image, prompt, negative prompt, seed 31100 and sampler. Reconstructing the
+CPU input matched all six recorded starting hashes for this seed across
+the two grids and three precision choices. The comparison between precision
+choices is valid at each fixed duration.
+
+PyTorch draws the field in batch, channel, time, height, width order. Reducing
+the time dimension from 20 to 5 moves every subsequent channel's starting
+offset. Only **one of 16 channels** matched over the first four noisy cells
+when the two durations were compared. Their overall Pearson correlation was
+0.0628614. This is a property of the starting field. It is not a quality
+metric or a causal explanation for the stalled walk.
+
+The [prefix control](../scripts/phase30profile/prefix.py) makes the original
+20-cell random draw, retains the first five cells in each channel and installs
+the unchanged reference cell. CPU replay of the generated worker produced
+the exact prefix of the 77-picture diagnostic. No denoised motion is copied
+from the approved film. The shorter network still lacks the later keys and
+values. It can produce different motion even with a matched prefix.
+
+The separate `cat-prefix` trial is restricted to the two-board 4090 setup,
+one seed, BF16, 50 guided updates and the existing per-host allowance. The
+receipt must match before the signed run, with both text and anchor hashes
+verified in the worker. Compare the newly sampled clip with the previous
+one-second BF16 control. Use the approved opening only as a visual reference.
+The three-way export fixture used a repeated control to test transport and
+was discarded. Physical sampling and creative acceptance remain separate.
