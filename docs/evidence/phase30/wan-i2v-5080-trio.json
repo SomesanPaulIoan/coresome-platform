@@ -1,0 +1,676 @@
+{
+  "adaptive_changes": 0,
+  "after_expert_allocated_bytes": [
+    [
+      25495552,
+      9568256,
+      9568256
+    ],
+    [
+      25495552,
+      9568256,
+      9568256
+    ]
+  ],
+  "anchor": "da55a0b2a51e7a0de6dd0cba9aae1b1f6b5e96fafae4393aeb50904b6d9a2854",
+  "anchor_s": 4.808141487184912,
+  "closed_intervals": 1,
+  "cold_to_weights_s": 1348.486505778972,
+  "conditioning_peak_allocated_bytes": [
+    11860268032,
+    0,
+    0
+  ],
+  "count": 3,
+  "cpu": 21,
+  "creative_acceptance": null,
+  "cuda": "12.8",
+  "download_s": 1985.5897446579766,
+  "exact_devices": true,
+  "expert_transfer_and_load_s": {
+    "high": 22.49614303302951,
+    "low": 22.727570548886433
+  },
+  "guard": false,
+  "memory_events": {
+    "high": 0,
+    "low": 0,
+    "max": 50808,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "mining_restored": true,
+  "mode": "i2v-pair",
+  "model": [
+    "Wan-AI/Wan2.2-I2V-A14B",
+    "206a9ee1b7bfaaf8f7e4d81335650533490646a3"
+  ],
+  "observed_kWh": 1.1920609805555555,
+  "probe_sha256": "62eb768b49c0fed83f9c29fec7fa9db05780eaef5f95f230e4c02f3a8bc5c625",
+  "ram_mib": 49152,
+  "ready_seconds": 15306.214182138443,
+  "receipt_sha256": "7e587fe94d67f9d55444820712c9cd7a1af63eb0ddb73adfdd17cbb20c63f46e",
+  "reference_sha256": "1409d650c373b713156c03db305903fe9825c7395bff4c1516c072e04a9effed",
+  "rig": "rig3",
+  "scope": "one sharded expert, serial paired guidance",
+  "seeds": [
+    31100,
+    72103
+  ],
+  "setup": {
+    "boards": [
+      {
+        "mean_driver_util": 29.18,
+        "pcie_gen_width": [
+          3.0,
+          8.0
+        ],
+        "pcie_tx_rx": {
+          "median_kB_s": [
+            1312,
+            537
+          ],
+          "observations": 12711,
+          "peak_kB_s": [
+            771797,
+            8048421
+          ]
+        },
+        "peak_c": 74.0,
+        "peak_mib": 12249.0,
+        "peak_w": 259.04,
+        "profile": {
+          "max_gap_seconds": 1.693,
+          "memory_mhz": {
+            "high": 14801.0,
+            "low": 405.0,
+            "median": 14801.0
+          },
+          "observed_joules": 1476625.66,
+          "observed_seconds": 15262.113,
+          "samples": 12711,
+          "sm_mhz": {
+            "high": 2827.0,
+            "low": 172.0,
+            "median": 2602.0
+          },
+          "uncovered_seconds": 1.438,
+          "used_mib": {
+            "high": 12249.0,
+            "low": 581.0,
+            "median": 11031.0
+          },
+          "util_percent": {
+            "high": 100.0,
+            "low": 0.0,
+            "median": 0.0
+          },
+          "watts": {
+            "high": 259.04,
+            "low": 12.88,
+            "median": 38.2
+          }
+        }
+      },
+      {
+        "mean_driver_util": 27.06,
+        "pcie_gen_width": [
+          3.0,
+          8.0
+        ],
+        "pcie_tx_rx": {
+          "median_kB_s": [
+            1058,
+            510
+          ],
+          "observations": 12711,
+          "peak_kB_s": [
+            1847984,
+            7916460
+          ]
+        },
+        "peak_c": 66.0,
+        "peak_mib": 11565.0,
+        "peak_w": 269.43,
+        "profile": {
+          "max_gap_seconds": 1.693,
+          "memory_mhz": {
+            "high": 14801.0,
+            "low": 405.0,
+            "median": 14801.0
+          },
+          "observed_joules": 1363593.58,
+          "observed_seconds": 15262.113,
+          "samples": 12711,
+          "sm_mhz": {
+            "high": 2880.0,
+            "low": 172.0,
+            "median": 2610.0
+          },
+          "uncovered_seconds": 1.438,
+          "used_mib": {
+            "high": 11565.0,
+            "low": 581.0,
+            "median": 10075.0
+          },
+          "util_percent": {
+            "high": 100.0,
+            "low": 0.0,
+            "median": 0.0
+          },
+          "watts": {
+            "high": 269.43,
+            "low": 10.48,
+            "median": 33.92
+          }
+        }
+      },
+      {
+        "mean_driver_util": 27.27,
+        "pcie_gen_width": [
+          3.0,
+          16.0
+        ],
+        "pcie_tx_rx": {
+          "median_kB_s": [
+            905,
+            506
+          ],
+          "observations": 12711,
+          "peak_kB_s": [
+            1867543,
+            6495267
+          ]
+        },
+        "peak_c": 74.0,
+        "peak_mib": 15119.0,
+        "peak_w": 324.6,
+        "profile": {
+          "max_gap_seconds": 1.693,
+          "memory_mhz": {
+            "high": 14801.0,
+            "low": 405.0,
+            "median": 14801.0
+          },
+          "observed_joules": 1451200.29,
+          "observed_seconds": 15262.113,
+          "samples": 12711,
+          "sm_mhz": {
+            "high": 2827.0,
+            "low": 172.0,
+            "median": 2610.0
+          },
+          "uncovered_seconds": 1.438,
+          "used_mib": {
+            "high": 15119.0,
+            "low": 597.0,
+            "median": 11287.0
+          },
+          "util_percent": {
+            "high": 100.0,
+            "low": 0.0,
+            "median": 0.0
+          },
+          "watts": {
+            "high": 324.6,
+            "low": 15.5,
+            "median": 40.86
+          }
+        }
+      }
+    ],
+    "complete_samples": 6,
+    "elapsed_s": 15260.382417521905,
+    "peak_cgroup_bytes": 51544784896,
+    "samples": 12711,
+    "wall_s": 15263.5507
+  },
+  "shot": {
+    "fps": 15,
+    "negative_prompt": "cross dissolve, ghosting, duplicated people, changing clothes, crowd, extra limbs, synchronized marching, static photograph, jitter, sudden cut, distorted architecture, text, watermark, flicker",
+    "prompt": "Three adult friends on wet sand, brunette in emerald silk on the left, blonde in white linen at center and redhead in burgundy on the right. A wide full-body tracking shot. The camera rolls backwards at walking pace. The brunette strides forward first, the blonde lags half a step before smiling towards her. The redhead strolls with shorter steps. Weight shifts naturally from heel to toe, arms swing freely against the breeze.",
+    "scheduler": "Flow UniPC order 2 BH2",
+    "source": "cast0.png",
+    "steps": 40,
+    "target": [
+      1920,
+      1088,
+      17
+    ]
+  },
+  "storage_released": true,
+  "summary": [
+    {
+      "attention_pct_sample": 49.336,
+      "bridge_s": 117.2382,
+      "complete": 2,
+      "compute_s_per_display_s": 2184.4725,
+      "denoise_s": 2175.2627,
+      "median_step_s": 54.3694,
+      "min_coverage_pct": 99.916,
+      "observed_Wh": 190.4964,
+      "paired_speed_ratio": 1.0,
+      "peak_mib": [
+        12249.0,
+        11565.0,
+        12531.0
+      ],
+      "precision": "bf16",
+      "weights_mib": [
+        9511.124,
+        8714.532,
+        9386.17
+      ]
+    },
+    {
+      "attention_pct_sample": 49.2255,
+      "bridge_s": 116.9317,
+      "complete": 2,
+      "compute_s_per_display_s": 2188.9789,
+      "denoise_s": 2180.0145,
+      "median_step_s": 54.4954,
+      "min_coverage_pct": 99.826,
+      "observed_Wh": 191.5497,
+      "paired_speed_ratio": 0.9978,
+      "peak_mib": [
+        11031.0,
+        10075.0,
+        11287.0
+      ],
+      "precision": "mixed",
+      "weights_mib": [
+        8161.847,
+        6960.472,
+        7901.965
+      ]
+    },
+    {
+      "attention_pct_sample": 48.619,
+      "bridge_s": 116.937,
+      "complete": 2,
+      "compute_s_per_display_s": 2217.3129,
+      "denoise_s": 2208.3903,
+      "median_step_s": 55.2123,
+      "min_coverage_pct": 99.801,
+      "observed_Wh": 197.4184,
+      "paired_speed_ratio": 0.985,
+      "peak_mib": [
+        7949.0,
+        7427.0,
+        8789.0
+      ],
+      "precision": "fp8",
+      "weights_mib": [
+        5159.095,
+        4362.503,
+        4699.369
+      ]
+    }
+  ],
+  "takes": {
+    "bf16-31100": {
+      "clock_review": "strict original",
+      "decode_peak_allocated_bytes": [
+        1459668992,
+        9568256,
+        9568256
+      ],
+      "decode_s": 7.709750212961808,
+      "encode_s": 1.9589387560263276,
+      "high": {
+        "blocks": [
+          390,
+          390,
+          420
+        ],
+        "final": "4dacc0a9031e6ba755a19dcf80ad8fcea382c2437c5ce929d4c739de4d75d558",
+        "guidance": 3.5,
+        "peak_cgroup_bytes": 51544784896,
+        "seconds": 816.7196,
+        "steps": 15
+      },
+      "initial": "af0ffaf8d340e38e69bb6eddd8f944f0260617a04f425c48bc99ffbe25ad5019",
+      "latent": "246bad98c565ae80a513b4ba2a4f999162d0ac652338b8b22dba54992409e793",
+      "low": {
+        "blocks": [
+          650,
+          650,
+          700
+        ],
+        "final": "246bad98c565ae80a513b4ba2a4f999162d0ac652338b8b22dba54992409e793",
+        "guidance": 3.5,
+        "peak_cgroup_bytes": 51544784896,
+        "seconds": 1359.191,
+        "steps": 25
+      },
+      "original_sha256": "18cda3103b06bb9c29f720ec49f7a0a7afc582a165a4c1b1004511b81ccee151"
+    },
+    "bf16-72103": {
+      "clock_review": "strict original",
+      "decode_peak_allocated_bytes": [
+        1459668992,
+        9568256,
+        9568256
+      ],
+      "decode_s": 7.112472617067397,
+      "encode_s": 1.638304224004969,
+      "high": {
+        "blocks": [
+          390,
+          390,
+          420
+        ],
+        "final": "8ccceb0f11396b1d26a4a2734b8ab3fa3be300d063df8ddfa4c8e441c7c31bff",
+        "guidance": 3.5,
+        "peak_cgroup_bytes": 51544784896,
+        "seconds": 816.193,
+        "steps": 15
+      },
+      "initial": "2a77dacaa2acb55d863d415050c2ade1ea24156ea7c458e562deb7551594c80e",
+      "latent": "703b1543069de31a9e43fa12e65f0d6f88bea851494f91ec414fbc3081eab81f",
+      "low": {
+        "blocks": [
+          650,
+          650,
+          700
+        ],
+        "final": "703b1543069de31a9e43fa12e65f0d6f88bea851494f91ec414fbc3081eab81f",
+        "guidance": 3.5,
+        "peak_cgroup_bytes": 51544784896,
+        "seconds": 1358.4218,
+        "steps": 25
+      },
+      "original_sha256": "d3d401f1a3b2883ff55df1fd83aeec4f7419a522f93cb6140102df02c09cddee"
+    },
+    "fp8-31100": {
+      "clock_review": "strict original",
+      "decode_peak_allocated_bytes": [
+        1459668992,
+        9568256,
+        9568256
+      ],
+      "decode_s": 7.120201071957126,
+      "encode_s": 1.6482048770412803,
+      "high": {
+        "blocks": [
+          390,
+          390,
+          420
+        ],
+        "final": "b211b28135815849602cac755e5a9554ece709d1e40bae4d8b1305471479f6a2",
+        "guidance": 3.5,
+        "peak_cgroup_bytes": 51544784896,
+        "seconds": 828.5023,
+        "steps": 15
+      },
+      "initial": "af0ffaf8d340e38e69bb6eddd8f944f0260617a04f425c48bc99ffbe25ad5019",
+      "latent": "d4a3c9d91b66cf2bb7e2e5bfca5ce3c393d82cc7cf4b2744b15110af625743ed",
+      "low": {
+        "blocks": [
+          650,
+          650,
+          700
+        ],
+        "final": "d4a3c9d91b66cf2bb7e2e5bfca5ce3c393d82cc7cf4b2744b15110af625743ed",
+        "guidance": 3.5,
+        "peak_cgroup_bytes": 51544784896,
+        "seconds": 1379.9679,
+        "steps": 25
+      },
+      "original_sha256": "e841318bb5e1013d7b2a899e1f11be53595a200c8151ae33ae6408ef13afbff3"
+    },
+    "fp8-72103": {
+      "clock_review": "strict original",
+      "decode_peak_allocated_bytes": [
+        1459668992,
+        9568256,
+        9568256
+      ],
+      "decode_s": 7.116945725865662,
+      "encode_s": 1.9600032197777182,
+      "high": {
+        "blocks": [
+          390,
+          390,
+          420
+        ],
+        "final": "8982d0643e872106e8cbaa2fc9908abb968dd128ad55b38458191c8ad224e605",
+        "guidance": 3.5,
+        "peak_cgroup_bytes": 51544784896,
+        "seconds": 828.4837,
+        "steps": 15
+      },
+      "initial": "2a77dacaa2acb55d863d415050c2ade1ea24156ea7c458e562deb7551594c80e",
+      "latent": "63945ff7c6092a5daf8aa9bcff6cadf2fbb81014f591c37653a1b29871c11426",
+      "low": {
+        "blocks": [
+          650,
+          650,
+          700
+        ],
+        "final": "63945ff7c6092a5daf8aa9bcff6cadf2fbb81014f591c37653a1b29871c11426",
+        "guidance": 3.5,
+        "peak_cgroup_bytes": 51544784896,
+        "seconds": 1379.8266,
+        "steps": 25
+      },
+      "original_sha256": "6ceb4b7b86f01650b0e70e240d0080e2210df4e567a17e4feee5ab45e6ace9d1"
+    },
+    "mixed-31100": {
+      "clock_review": "strict original",
+      "decode_peak_allocated_bytes": [
+        1459668992,
+        9568256,
+        9568256
+      ],
+      "decode_s": 7.266514810966328,
+      "encode_s": 1.9614509069360793,
+      "high": {
+        "blocks": [
+          390,
+          390,
+          420
+        ],
+        "final": "2d32557da46a7e0b0555121957f9033f961630a48b6eaab01d1bfebb5b6dacdb",
+        "guidance": 3.5,
+        "peak_cgroup_bytes": 51544784896,
+        "seconds": 818.0686,
+        "steps": 15
+      },
+      "initial": "af0ffaf8d340e38e69bb6eddd8f944f0260617a04f425c48bc99ffbe25ad5019",
+      "latent": "647d1711f9673edf2efd3b46facd6799097d0b45272e21a38733c77e86a6f7d0",
+      "low": {
+        "blocks": [
+          650,
+          650,
+          700
+        ],
+        "final": "647d1711f9673edf2efd3b46facd6799097d0b45272e21a38733c77e86a6f7d0",
+        "guidance": 3.5,
+        "peak_cgroup_bytes": 51544784896,
+        "seconds": 1361.6717,
+        "steps": 25
+      },
+      "original_sha256": "8bf6b2dfd561f2bf32e4ffbb112a683f0308e525289c78bd18fa27e2f5a58904"
+    },
+    "mixed-72103": {
+      "clock_review": "strict original",
+      "decode_peak_allocated_bytes": [
+        1459668992,
+        9568256,
+        9568256
+      ],
+      "decode_s": 7.110853089950979,
+      "encode_s": 1.5899053048342466,
+      "high": {
+        "blocks": [
+          390,
+          390,
+          420
+        ],
+        "final": "237c4108c98cee9e9152f6052cc779932d1f389aff3a3263abdeea31729a80ed",
+        "guidance": 3.5,
+        "peak_cgroup_bytes": 51544784896,
+        "seconds": 818.1267,
+        "steps": 15
+      },
+      "initial": "2a77dacaa2acb55d863d415050c2ade1ea24156ea7c458e562deb7551594c80e",
+      "latent": "c356991e35b0163c8cc3b2aedf6d66a710ce11525e26f9653abdd51dc8b2a6a7",
+      "low": {
+        "blocks": [
+          650,
+          650,
+          700
+        ],
+        "final": "c356991e35b0163c8cc3b2aedf6d66a710ce11525e26f9653abdd51dc8b2a6a7",
+        "guidance": 3.5,
+        "peak_cgroup_bytes": 51544784896,
+        "seconds": 1362.162,
+        "steps": 25
+      },
+      "original_sha256": "24700f0cabcf670c320de88d15c261544cc3232f7ad0f1c4688811f1f59a0c05"
+    }
+  },
+  "text_peak_allocated_bytes": [
+    618816000,
+    0,
+    0
+  ],
+  "text_s": 4.075254407944158,
+  "text_sha256": [
+    "c14a7218ad7fca070e348759278c7645eb4ba37c218bd2cf745f30c1202368a9",
+    "4d9d27326cbb20f1f8c812db7b775aed66fed769dcc54a97aaa0fc8b0be57256"
+  ],
+  "torch": "2.10.0+cu128",
+  "unaffected_miners": 3,
+  "usd_equivalent": 3.4438981909811504,
+  "weights_by_slot_bytes": [
+    {
+      "expert": "high",
+      "precision": "bf16",
+      "seconds": 0.2012869471218437,
+      "weights": [
+        {
+          "torch.bfloat16": 9230531584,
+          "torch.float32": 742604800
+        },
+        {
+          "torch.bfloat16": 9134654464,
+          "torch.float32": 3194880
+        },
+        {
+          "torch.bfloat16": 9837320192,
+          "torch.float32": 4792576
+        }
+      ]
+    },
+    {
+      "expert": "high",
+      "precision": "mixed",
+      "seconds": 0.23001180007122457,
+      "weights": [
+        {
+          "torch.bfloat16": 6399376384,
+          "torch.float32": 743362560,
+          "torch.float8_e4m3fn": 1415577600
+        },
+        {
+          "torch.bfloat16": 5454152704,
+          "torch.float32": 4179968,
+          "torch.float8_e4m3fn": 1840250880
+        },
+        {
+          "torch.bfloat16": 6723049472,
+          "torch.float32": 5626112,
+          "torch.float8_e4m3fn": 1557135360
+        }
+      ]
+    },
+    {
+      "expert": "high",
+      "precision": "fp8",
+      "seconds": 0.27183382608927786,
+      "weights": [
+        {
+          "torch.bfloat16": 97434624,
+          "torch.float32": 745719808,
+          "torch.float8_e4m3fn": 4566548480
+        },
+        {
+          "torch.bfloat16": 1557504,
+          "torch.float32": 6309888,
+          "torch.float8_e4m3fn": 4566548480
+        },
+        {
+          "torch.bfloat16": 1677312,
+          "torch.float32": 8147200,
+          "torch.float8_e4m3fn": 4917821440
+        }
+      ]
+    },
+    {
+      "expert": "low",
+      "precision": "bf16",
+      "seconds": 0.18455133400857449,
+      "weights": [
+        {
+          "torch.bfloat16": 9230531584,
+          "torch.float32": 742604800
+        },
+        {
+          "torch.bfloat16": 9134654464,
+          "torch.float32": 3194880
+        },
+        {
+          "torch.bfloat16": 9837320192,
+          "torch.float32": 4792576
+        }
+      ]
+    },
+    {
+      "expert": "low",
+      "precision": "mixed",
+      "seconds": 0.2253707400523126,
+      "weights": [
+        {
+          "torch.bfloat16": 6399376384,
+          "torch.float32": 743362560,
+          "torch.float8_e4m3fn": 1415577600
+        },
+        {
+          "torch.bfloat16": 5454152704,
+          "torch.float32": 4179968,
+          "torch.float8_e4m3fn": 1840250880
+        },
+        {
+          "torch.bfloat16": 6723049472,
+          "torch.float32": 5626112,
+          "torch.float8_e4m3fn": 1557135360
+        }
+      ]
+    },
+    {
+      "expert": "low",
+      "precision": "fp8",
+      "seconds": 0.3098313198424876,
+      "weights": [
+        {
+          "torch.bfloat16": 97434624,
+          "torch.float32": 745719808,
+          "torch.float8_e4m3fn": 4566548480
+        },
+        {
+          "torch.bfloat16": 1557504,
+          "torch.float32": 6309888,
+          "torch.float8_e4m3fn": 4566548480
+        },
+        {
+          "torch.bfloat16": 1677312,
+          "torch.float32": 8147200,
+          "torch.float8_e4m3fn": 4917821440
+        }
+      ]
+    }
+  ]
+}

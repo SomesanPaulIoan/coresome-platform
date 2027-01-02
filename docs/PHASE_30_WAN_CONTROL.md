@@ -163,3 +163,62 @@ The cards reached 56, 61 and 65 °C. There was no OOM or thermal stop.
 The single interval closed, storage was released and mining resumed.
 Both unrelated miners retained their sessions. A second seed, other
 hardware and image-conditioned generation remain separate qualifications.
+
+## First complete image-conditioned group · Rig 3 · 2 January 2027 UTC
+
+The [six verified trajectories](evidence/phase30/wan-i2v-5080-trio.json)
+and [device table](evidence/phase30/wan-i2v-5080-trio.csv) cover the
+entire group. The source was Wan-AI/Wan2.2-I2V-A14B at
+`206a9ee1b7bfaaf8f7e4d81335650533490646a3`. Both seeds used the opening
+reference and prompt pair, 1920 × 1088, 17 pictures at the 15 fps
+presentation clock, UniPC order two, shift 5, guidance 3.5 on both sides
+of timestep 900 and no LoRA. The high expert ran 15 updates and the low
+expert ran 25, each with a separate positive and negative evaluation.
+The solver state matched at every handoff. CUDA devices executed 13, 13
+and 14 blocks respectively, or 1,040, 1,040 and 1,120 block evaluations
+per scene. Each trajectory staged 125.31 GiB in each direction through
+host memory. The separate host samples use selection order.
+
+| Precision | Mean denoising, s | Median step, s | Denoising + native encode/decode, s | Peak sampled MiB in selection order | Observed Wh during denoising |
+|---|---:|---:|---:|---|---:|
+| BF16 | 2175.26 | 54.37 | 2184.47 | 12249 / 11565 / 12531 | 190.50 |
+| Mixed | 2180.01 | 54.50 | 2188.98 | 11031 / 10075 / 11287 | 191.55 |
+| FP8 | 2208.39 | 55.21 | 2217.31 | 7949 / 7427 / 8789 | 197.42 |
+
+Time and energy use two samples per row. Peak readings take the maximum.
+FP8 saved 3,742 MiB at the highest denoising peak and took 1.52% longer.
+Mixed saved 1,244 MiB and took 0.22% longer. The first expert became ready
+after 1,348.49 s. Total downloads across the job took 1,985.59 s, including
+the early fetches. Text encoding took 4.08 s and reference preparation
+took 4.81 s. During conditioning CUDA 0 reached 11,310.83 MiB allocated
+and 14,824 MiB reserved. The highest driver sample across **all** stages
+was 15,119 MiB. Both expert unloads left 24.31, 9.125 and 9.125 MiB
+allocated. An FP8 denoising peak alone cannot establish feasibility on
+a smaller configuration.
+
+The Ready interval lasted 15,306.21 s for all six clips, USD 3.443898
+internal equivalent. Observed board energy totaled 1.19206 kWh. Temperature
+peaks were 74, 66 and 74 °C, with no OOM or thermal trip. Storage and the
+interval closed. All three miners resumed and the three unrelated sessions
+were preserved. The interrupted Rig 4 attempt remains a separate cost.
+
+### Screening decision
+
+The native display removes four lines at each vertical edge. Symmetric
+RIFE 4.26 generated 15 intermediate pictures per second on CPU. This pass
+took 632.19 s across six clips, after the reservation closed. The original
+17-picture frames and the 30-picture extracts passed the checks for
+repeated pictures. The offline Study-05 ZIP has SHA-256
+`a284ee62fda5cd12f344a9f1171336db3a032d81decfa37fcfc3a9fdf61d08ae`.
+
+All 180 displayed pictures were reviewed in temporal order with full-size
+detail checks. Three bodies remain visible. Seed 31100 shows a smile and
+a glance to screen left, with ankle order reversals at native indices 9,
+5 and 6 for BF16 and FP8. Mixed shifts the right subject to index 7.
+On the other seed the central subject turns toward screen right and hair
+covers her face. The missing face detections track the turn. Identification
+through the occlusion remains unproven. The toes soften into wet sand,
+and the contact boundary drifts. Changes to smile timing and chin angle
+are visible across variants. No precision consistently won either visual
+test. Keep these short samples for a smaller hardware replay. No sample
+qualifies a premium five-second performance or long-horizon consistency.
