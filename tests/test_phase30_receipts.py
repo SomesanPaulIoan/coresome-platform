@@ -1,12 +1,46 @@
 from importlib.util import find_spec
+import json
 from pathlib import Path
+from types import SimpleNamespace
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 
 @unittest.skipUnless(all(find_spec(k) for k in ("torch","av","cv2","numpy")),"Requires private media tools")
 class Evidence(unittest.TestCase):
+    def test_closed_trial_checks_returned_artifacts(self):
+        from scripts.phase30profile import receipts as r
+        worker=SimpleNamespace(prefix="internal",pins={},digest="probe",files={},
+                               params={"checkpoint":"weights"})
+        with tempfile.TemporaryDirectory() as work, patch.object(r,"Profile",return_value=worker):
+            folder=Path(work)/"rig2-2-cat-pair"
+            folder.mkdir()
+            trial=folder/"trial.json"
+            sample=folder/"test.npz"
+            sample.write_bytes(b"sample")
+            data=dict(rig="rig2",count=2,mode="cat-pair",billing_group="internal",pins={},
+                      probe_sha256="probe",input_sha256={},storage_released=True,mining_restored=True,
+                      closed_intervals=1,intervals=[dict(count=2,seconds=3)],ready_seconds=3,
+                      phase="returned",guard=False,exact_devices=True,memory_events=dict(oom_kill=0),
+                      devices=["first","second"],checkpoint="weights",setup=dict(boards=[{},{}]),
+                      artifacts={sample.name:r.sha(b"sample")})
+            trial.write_text(json.dumps(data))
+            self.assertEqual(r.trace(folder)[0],data)
+            sample.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError,"Damaged artifact"):
+                r.trace(folder)
+            sample.unlink()
+            (folder.parent/"test.npz").write_bytes(b"sample")
+            sample.symlink_to(folder.parent/"test.npz")
+            with self.assertRaisesRegex(ValueError,"Damaged artifact"):
+                r.trace(folder)
+            data["artifacts"]={"../test.npz":r.sha(b"sample")}
+            trial.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError,"Damaged artifact"):
+                r.trace(folder)
+
     def test_adapter_room_requires_two_matched_seed_pairs(self):
         from scripts.phase30profile.blind import adapter_record
         runs=[dict(seed=s,name=f"{arm}-{s}",initial=str(s))
