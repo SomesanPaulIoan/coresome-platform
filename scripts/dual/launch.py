@@ -29,7 +29,7 @@ class Dual(Profile):
 
             prepare(self)
             return
-        if args.mode not in ("attention", "wan-attention"):
+        if args.mode not in ("attention", "wan-attention", "queries"):
             raise ValueError("Invalid probe")
         self.limit = 390
         self.params = {"boards": 2}
@@ -37,13 +37,19 @@ class Dual(Profile):
         self.batches = []
         self.files = {"traffic.py": archived(ROOT, "inputs/traffic.py")}
         self.probe = augment(archived(ROOT, "inputs/probe.py").decode())
+        self.mode = args.mode
+        self.digest = hashlib.sha256(self.probe.encode()).hexdigest()
+        if args.mode == "queries":
+            from scripts.phase30.native import worker
+            self.files["core.py"] = worker(archived(ROOT, "inputs/setup_case.py"))
+            self.add(HERE.parent / "phase30/dense.py")
+            self.add(HERE / "queries.py", "setup_case.py")
+            return
         self.add(HERE.parent / "phase30profile/precision.py")
         self.params["heads"] = 32 if args.mode == "attention" else 40
-        self.mode = args.mode
         self.add(HERE / "micro.py", "setup_case.py")
         self.add(HERE / "timeline.py")
         self.add(HERE / "partition.py")
-        self.digest = hashlib.sha256(self.probe.encode()).hexdigest()
 
     def reserve(self, rows, rig, count, limit):
         assert rig in ("rig2","rig3","rig4") and count == 2 and limit == self.limit and 0 < limit <= 10800
@@ -60,7 +66,7 @@ class Dual(Profile):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rig", choices=["rig1", "rig2", "rig3", "rig4"])
-    parser.add_argument("mode", choices=["attention", "wan-attention", "guided", "cooperative"])
+    parser.add_argument("mode", choices=["attention", "wan-attention", "guided", "cooperative", "queries"])
     parser.add_argument("output", type=Path)
     parser.add_argument("--guided-reference", type=Path)
     parser.add_argument("--attended-internal-trial", action="store_true", required=True)

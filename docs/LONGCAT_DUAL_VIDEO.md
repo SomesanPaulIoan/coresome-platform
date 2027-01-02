@@ -68,3 +68,27 @@ On 2 January 2027 the two layouts passed local playback, frame stepping,
 switching, native viewing and vote export on Chrome 158, Firefox 141 and
 WebKit 26 with zero network requests. Those checks used a repeated local
 fixture for transport only. No vote or creative result came from it.
+
+## Keep the projection result for one layer
+
+The first 4090 precision run measured about 74% of one guided update in
+self-attention at the 77-picture shape. The archived memory-bounded path
+computes all keys and values, then evaluates the same QKV projection again
+to recover each query. The [queries probe](../scripts/dual/queries.py)
+retains the rotated queries only until the current residual update ends.
+It preserves the exact key set, chunk alignment and separate clean prefix.
+No values persist between denoising steps or prompts.
+
+At width 4,096 the extra BF16 tensor is 318.75 MiB at 40,800 positions and
+1,275 MiB at 163,200 positions. These are tensor sizes. Measure allocator
+peaks and available memory again inside a loaded tower before using the path.
+The CPU test checked equality and counted one projection per chunk in
+30 small FP32 and BF16 cases, including non-aligned conditioning boundaries.
+The private GPU probe uses synthetic weights. One warm-up per mode precedes
+original, retained, retained and original trials on each individual card.
+It records time, memory, full equality and maximum error for each trial.
+Treat warm timings as component measurements only. Attention products still
+have the same quadratic cost.
+
+Use the existing host lock and internal budget. Keep completed video trials
+ahead of this brief probe. No change to the frozen or queued worker payloads.
