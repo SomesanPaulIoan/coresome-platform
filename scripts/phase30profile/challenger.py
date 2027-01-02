@@ -12,7 +12,7 @@ PIN="03b55529b1d1d4045f5fbe14d65c8c6e8116b278"
 LORA="lora/cfg_step_lora.safetensors"
 
 
-def adapt(task):
+def pin_adapter(task):
     raw=INDEX.read_bytes()
     if INDEX.is_symlink() or hashlib.sha256(raw).hexdigest()!="0b5845f8e2101fe5b49612c8fa80489d7086a3785a30e70e439ede8cd7aed5d7":
         raise ValueError("Check adapter grant and checkpoint")
@@ -21,6 +21,10 @@ def adapt(task):
             repo["declared"]!="mit" or repo["revision"]!=PIN):
         raise ValueError("Require the original publisher release and the two-board group")
     task.params["adapter"]=[REPO,PIN,{"step.safetensors":[LORA,*repo["files"][LORA]]}]
+
+
+def adapt(task):
+    pin_adapter(task)
     for name in ("speed.py","overlap.py","adapter.py"):
         task.add(ROOT/name)
     core=task.files["core.py"].decode()

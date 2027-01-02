@@ -1,0 +1,1290 @@
+{
+  "adapter": [
+    "meituan-longcat/LongCat-Video",
+    "03b55529b1d1d4045f5fbe14d65c8c6e8116b278",
+    {
+      "step.safetensors": [
+        "lora/cfg_step_lora.safetensors",
+        2523077984,
+        "1a903b49d62571e343258211300668f4b8d375842388092781bd11e364ae65a9"
+      ]
+    }
+  ],
+  "adapter_load_s": 4.069467575056478,
+  "adapter_outcome": "returned",
+  "against_contiguous": {
+    "pairs": [
+      {
+        "diagnostic": false,
+        "dual_denoise_s": 1011.7907,
+        "identical_latent": true,
+        "ratio": 1.913368841994693,
+        "same_file": true,
+        "seed": 31100,
+        "serial_denoise_s": 1935.9288
+      },
+      {
+        "diagnostic": true,
+        "same_update": true,
+        "seed": 31100
+      },
+      {
+        "diagnostic": false,
+        "dual_denoise_s": 998.1708,
+        "identical_latent": true,
+        "ratio": 1.9158417577432638,
+        "same_file": true,
+        "seed": 72103,
+        "serial_denoise_s": 1912.3373
+      }
+    ],
+    "source_receipt": "565f4a5702ea972589b1e20c22aea70124e28e93cfb4dc0a452906d492eab41f"
+  },
+  "anchor": "eb83cdb29fcdefe26f9db35348d27f2b1afd03939fd58981d9d3288a01e67932",
+  "anchor_s": 1.0917137189535424,
+  "build_s": 1.4428708370542154,
+  "closed_intervals": 1,
+  "cold_to_weights_s": 1564.8098577170167,
+  "comparisons": {
+    "adapter": {
+      "batch_s": 346.6705,
+      "boards": [
+        {
+          "mean_driver_util": 99.57,
+          "pcie_gen_width": [
+            4.0,
+            16.0
+          ],
+          "pcie_tx_rx": {
+            "median_kB_s": [
+              3076.0,
+              9960.5
+            ],
+            "observations": 304,
+            "peak_kB_s": [
+              3075976,
+              26719775
+            ]
+          },
+          "peak_c": 62.0,
+          "peak_mib": 18201.0,
+          "peak_w": 285.2,
+          "profile": {
+            "max_gap_seconds": 1.163,
+            "memory_mhz": {
+              "high": 10251.0,
+              "low": 10251.0,
+              "median": 10251.0
+            },
+            "observed_joules": 96573.96,
+            "observed_seconds": 346.033,
+            "samples": 304,
+            "sm_mhz": {
+              "high": 2610.0,
+              "low": 1755.0,
+              "median": 2242.5
+            },
+            "uncovered_seconds": 0.637,
+            "used_mib": {
+              "high": 18201.0,
+              "low": 16901.0,
+              "median": 18201.0
+            },
+            "util_percent": {
+              "high": 100.0,
+              "low": 0.0,
+              "median": 100.0
+            },
+            "watts": {
+              "high": 285.2,
+              "low": 67.91,
+              "median": 279.23
+            }
+          }
+        },
+        {
+          "mean_driver_util": 98.67,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ],
+          "pcie_tx_rx": {
+            "median_kB_s": [
+              3100.5,
+              9691.5
+            ],
+            "observations": 304,
+            "peak_kB_s": [
+              1629296,
+              14500048
+            ]
+          },
+          "peak_c": 66.0,
+          "peak_mib": 18203.0,
+          "peak_w": 279.35,
+          "profile": {
+            "max_gap_seconds": 1.163,
+            "memory_mhz": {
+              "high": 10251.0,
+              "low": 10251.0,
+              "median": 10251.0
+            },
+            "observed_joules": 94335.91,
+            "observed_seconds": 346.033,
+            "samples": 304,
+            "sm_mhz": {
+              "high": 2730.0,
+              "low": 1845.0,
+              "median": 2250.0
+            },
+            "uncovered_seconds": 0.637,
+            "used_mib": {
+              "high": 18203.0,
+              "low": 16903.0,
+              "median": 18203.0
+            },
+            "util_percent": {
+              "high": 100.0,
+              "low": 0.0,
+              "median": 100.0
+            },
+            "watts": {
+              "high": 279.35,
+              "low": 53.98,
+              "median": 274.115
+            }
+          }
+        }
+      ],
+      "individual_denoise_s": [
+        343.20449706097133,
+        346.65273664100096
+      ],
+      "role": "two independent trajectories sharing host weights",
+      "samples_per_hour": 20.769001112006933
+    },
+    "diagnostic_77_step_s": 194.435255651013,
+    "diagnostic_77_updated": "cbc141d9bad2c8da6a864513a6b94748d9a1b6c6b799b059e4e33f62c5e8909d",
+    "parallel_s": 20.477904193510767,
+    "same_towers_step_ratio": 1.8799836126414777,
+    "serial_s": 38.49812430504244
+  },
+  "component_s": 11.089697056915611,
+  "controls": [
+    {
+      "blocks": [
+        [
+          48,
+          0
+        ],
+        [
+          0,
+          48
+        ]
+      ],
+      "frames": 17,
+      "hashes": [
+        "36aa522d420d044dd001539674c88ecb693eb08299bdcecd68146636844ecba6",
+        "2e2765e032ce0e203ee686c6ad45addc6de78ab0cc8d6bdbcf1d36c441b22eae"
+      ],
+      "memory": [
+        {
+          "allocated": 15454077440,
+          "free": 6784745472,
+          "peak_allocated": 17346893312,
+          "peak_reserved": 17481859072,
+          "reserved": 17481859072,
+          "total": 25250627584
+        },
+        {
+          "allocated": 15454077440,
+          "free": 6786842624,
+          "peak_allocated": 17346893312,
+          "peak_reserved": 17481859072,
+          "reserved": 17481859072,
+          "total": 25250627584
+        }
+      ],
+      "noise": "2b6f23878ad9dfb3f22aa030b61538224e47d090e187f3f73c61c725341672b7",
+      "parallel": false,
+      "seconds": 39.33109611691907,
+      "updated_sha256": "ecd47f443ff1e03abb33a4e1a1e9f39bab9d18080919467baf8a4e33de3e2d70",
+      "velocity": "c200e05c2db2949ebcba4a3ff8a37a53bd2b4f2c6be55798b2eca3c75dc80ccf"
+    },
+    {
+      "blocks": [
+        [
+          48,
+          0
+        ],
+        [
+          0,
+          48
+        ]
+      ],
+      "frames": 17,
+      "hashes": [
+        "36aa522d420d044dd001539674c88ecb693eb08299bdcecd68146636844ecba6",
+        "2e2765e032ce0e203ee686c6ad45addc6de78ab0cc8d6bdbcf1d36c441b22eae"
+      ],
+      "memory": [
+        {
+          "allocated": 15463645696,
+          "free": 6772162560,
+          "peak_allocated": 16697562624,
+          "peak_reserved": 17483956224,
+          "reserved": 17483956224,
+          "total": 25250627584
+        },
+        {
+          "allocated": 15463645696,
+          "free": 6774259712,
+          "peak_allocated": 16697562624,
+          "peak_reserved": 17483956224,
+          "reserved": 17483956224,
+          "total": 25250627584
+        }
+      ],
+      "noise": "2b6f23878ad9dfb3f22aa030b61538224e47d090e187f3f73c61c725341672b7",
+      "parallel": true,
+      "seconds": 20.47004605503753,
+      "updated_sha256": "ecd47f443ff1e03abb33a4e1a1e9f39bab9d18080919467baf8a4e33de3e2d70",
+      "velocity": "c200e05c2db2949ebcba4a3ff8a37a53bd2b4f2c6be55798b2eca3c75dc80ccf"
+    },
+    {
+      "blocks": [
+        [
+          48,
+          0
+        ],
+        [
+          0,
+          48
+        ]
+      ],
+      "frames": 17,
+      "hashes": [
+        "36aa522d420d044dd001539674c88ecb693eb08299bdcecd68146636844ecba6",
+        "2e2765e032ce0e203ee686c6ad45addc6de78ab0cc8d6bdbcf1d36c441b22eae"
+      ],
+      "memory": [
+        {
+          "allocated": 15463645696,
+          "free": 6770065408,
+          "peak_allocated": 16697562624,
+          "peak_reserved": 17483956224,
+          "reserved": 17483956224,
+          "total": 25250627584
+        },
+        {
+          "allocated": 15463645696,
+          "free": 6772162560,
+          "peak_allocated": 16697562624,
+          "peak_reserved": 17483956224,
+          "reserved": 17483956224,
+          "total": 25250627584
+        }
+      ],
+      "noise": "2b6f23878ad9dfb3f22aa030b61538224e47d090e187f3f73c61c725341672b7",
+      "parallel": true,
+      "seconds": 20.485762331984006,
+      "updated_sha256": "ecd47f443ff1e03abb33a4e1a1e9f39bab9d18080919467baf8a4e33de3e2d70",
+      "velocity": "c200e05c2db2949ebcba4a3ff8a37a53bd2b4f2c6be55798b2eca3c75dc80ccf"
+    },
+    {
+      "blocks": [
+        [
+          48,
+          0
+        ],
+        [
+          0,
+          48
+        ]
+      ],
+      "frames": 17,
+      "hashes": [
+        "36aa522d420d044dd001539674c88ecb693eb08299bdcecd68146636844ecba6",
+        "2e2765e032ce0e203ee686c6ad45addc6de78ab0cc8d6bdbcf1d36c441b22eae"
+      ],
+      "memory": [
+        {
+          "allocated": 15463645696,
+          "free": 6770065408,
+          "peak_allocated": 16697562624,
+          "peak_reserved": 17483956224,
+          "reserved": 17483956224,
+          "total": 25250627584
+        },
+        {
+          "allocated": 15463645696,
+          "free": 6772162560,
+          "peak_allocated": 16697562624,
+          "peak_reserved": 17483956224,
+          "reserved": 17483956224,
+          "total": 25250627584
+        }
+      ],
+      "noise": "2b6f23878ad9dfb3f22aa030b61538224e47d090e187f3f73c61c725341672b7",
+      "parallel": false,
+      "seconds": 38.49812430504244,
+      "updated_sha256": "ecd47f443ff1e03abb33a4e1a1e9f39bab9d18080919467baf8a4e33de3e2d70",
+      "velocity": "c200e05c2db2949ebcba4a3ff8a37a53bd2b4f2c6be55798b2eca3c75dc80ccf"
+    },
+    {
+      "blocks": [
+        [
+          48,
+          0
+        ],
+        [
+          0,
+          48
+        ]
+      ],
+      "frames": 77,
+      "hashes": [
+        "568ffffcc278bfa29f720ee1b80b766d9fe22f6d43ac39c9d748de485872b676",
+        "f760104abd1a9c5045501edc3518c7e56f44f95e64fece49a45d514cab50866c"
+      ],
+      "memory": [
+        {
+          "allocated": 15526314496,
+          "free": 4375117824,
+          "peak_allocated": 19771943936,
+          "peak_reserved": 19878903808,
+          "reserved": 19878903808,
+          "total": 25250627584
+        },
+        {
+          "allocated": 15526314496,
+          "free": 4377214976,
+          "peak_allocated": 19771943936,
+          "peak_reserved": 19878903808,
+          "reserved": 19878903808,
+          "total": 25250627584
+        }
+      ],
+      "noise": "4387a40d343da638769921e1a84cd80a6802aa2e719d0afa70df64dacb1e0399",
+      "parallel": true,
+      "seconds": 194.435255651013,
+      "updated_sha256": "cbc141d9bad2c8da6a864513a6b94748d9a1b6c6b799b059e4e33f62c5e8909d",
+      "velocity": "b3683d40a9eb3bfd20279ee889d84a500aa98bad90b6315eab4935e416f0ca42"
+    }
+  ],
+  "creative_acceptance": null,
+  "cuda": "12.8",
+  "diagnostic_77_initial": "4387a40d343da638769921e1a84cd80a6802aa2e719d0afa70df64dacb1e0399",
+  "download_s": 1461.2023752230452,
+  "first_block": {
+    "block": 0,
+    "exact_replays": 2,
+    "scope": "first real block only",
+    "timeline": {
+      "available": true,
+      "boards": [
+        {
+          "copy_ms": 0.5039089660644531,
+          "copy_under_kernel_ms": 0.0,
+          "kernel_categories_us": {
+            "elementwise": 44070.35200000002,
+            "flash": 167311.36099999998,
+            "gemm": 154789.83299999998,
+            "other": 12370.845999999992
+          },
+          "kernel_count": 1004,
+          "kernel_ms": 378.5423919677734,
+          "physical_copy_bytes": {
+            "Memcpy DtoD (Device -> Device)": 618135552
+          },
+          "unattributed_gap_ms": 14.156380065917968
+        },
+        {
+          "copy_ms": 0.5133160247802734,
+          "copy_under_kernel_ms": 0.0,
+          "kernel_categories_us": {
+            "elementwise": 45510.63200000002,
+            "flash": 156574.21699999998,
+            "gemm": 146698.798,
+            "other": 12838.274999999989
+          },
+          "kernel_count": 1047,
+          "kernel_ms": 361.6219219055176,
+          "physical_copy_bytes": {
+            "Memcpy DtoD (Device -> Device)": 668467200
+          },
+          "unattributed_gap_ms": 31.067443069458008
+        }
+      ],
+      "both_kernel_ms": 353.5577929077148,
+      "both_percent": 89.91744207052707,
+      "host_launch_ms": 31.669230224609375,
+      "host_sync_ms": 338.3336719970703,
+      "span_ms": 393.20268099975584
+    }
+  },
+  "guard": false,
+  "memory_after_build": {
+    "anon": 1163948032,
+    "file": 31382892544,
+    "kernel": 494706688,
+    "shmem": 15990800384,
+    "unevictable": 0
+  },
+  "memory_events": {
+    "high": 0,
+    "low": 0,
+    "max": 4328,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "mining_restored": true,
+  "mode": "guided-buffer",
+  "model": [
+    "meituan-longcat/LongCat-Video",
+    "03b55529b1d1d4045f5fbe14d65c8c6e8116b278"
+  ],
+  "operator_checks": {
+    "clean": 8160,
+    "peer": [
+      false,
+      false
+    ],
+    "projection_layouts": {
+      "input_split_reduce": {
+        "errors": [
+          {
+            "equal": false,
+            "max_error": 0.03125,
+            "relative_l2": 0.002862694673240185
+          },
+          {
+            "equal": false,
+            "max_error": 0.03125,
+            "relative_l2": 0.002862694673240185
+          }
+        ],
+        "logical_bytes": 50331648,
+        "median_ms": 4.5385860139504075,
+        "warm_ms": [
+          4.6056469436734915,
+          4.53929603099823,
+          4.538006032817066,
+          4.62487805634737,
+          4.5385860139504075,
+          4.537325934506953,
+          4.530276055447757
+        ]
+      },
+      "one_projection": {
+        "median_ms": 0.6366729503497481,
+        "warm_ms": [
+          0.6391339702531695,
+          0.6361730629578233,
+          0.6352229975163937,
+          0.6356739904731512,
+          0.645224004983902,
+          0.6371329072862864,
+          0.6366729503497481
+        ]
+      },
+      "output_split_gather": {
+        "errors": [
+          {
+            "equal": true,
+            "max_error": 0.0,
+            "relative_l2": 0.0
+          },
+          {
+            "equal": true,
+            "max_error": 0.0,
+            "relative_l2": 0.0
+          }
+        ],
+        "logical_bytes": 25165824,
+        "median_ms": 2.300478983670473,
+        "warm_ms": [
+          2.3024689871817827,
+          2.300478983670473,
+          2.301889006048441,
+          2.2971180733293295,
+          2.298097941093147,
+          2.2968080593273044,
+          2.3020290536805987
+        ]
+      }
+    },
+    "shape": [
+      40800,
+      32,
+      128
+    ],
+    "tests": {
+      "bf16": {
+        "median_ms": 0.6853439845144749,
+        "warm_ms": [
+          0.7785758934915066,
+          0.6885840557515621,
+          0.6834439700469375,
+          0.6853250088170171,
+          0.6832549115642905,
+          0.6876140832901001,
+          0.6853439845144749
+        ]
+      },
+      "cuda_graph": {
+        "errors": [
+          {
+            "equal": true,
+            "max_error": 0.0,
+            "relative_l2": 0.0
+          },
+          {
+            "equal": true,
+            "max_error": 0.0,
+            "relative_l2": 0.0
+          }
+        ],
+        "median_ms": 245.8412639098242,
+        "warm_ms": [
+          245.8412639098242,
+          248.3073070179671,
+          232.46117308735847
+        ]
+      },
+      "key_value_exchange": {
+        "errors": [
+          {
+            "equal": true,
+            "max_error": 0.0,
+            "relative_l2": 0.0
+          },
+          {
+            "equal": true,
+            "max_error": 0.0,
+            "relative_l2": 0.0
+          }
+        ],
+        "logical_bytes": 668467200,
+        "median_ms": 153.06229598354548,
+        "warm_ms": [
+          153.7647208897397,
+          153.06229598354548,
+          130.78186695929617
+        ]
+      },
+      "parallel_cfg": {
+        "errors": [
+          {
+            "equal": true,
+            "max_error": 0.0,
+            "relative_l2": 0.0
+          },
+          {
+            "equal": true,
+            "max_error": 0.0,
+            "relative_l2": 0.0
+          }
+        ],
+        "median_ms": 219.63492303621024,
+        "warm_ms": [
+          208.03909900132567,
+          219.63492303621024,
+          223.2365480158478
+        ]
+      },
+      "scaled_mm_including_pack": {
+        "errors": [
+          {
+            "equal": false,
+            "max_error": 0.19921875,
+            "relative_l2": 0.03749025985598564
+          },
+          {
+            "equal": false,
+            "max_error": 0.2265625,
+            "relative_l2": 0.03750446066260338
+          }
+        ],
+        "median_ms": 0.9984010830521584,
+        "warm_ms": [
+          1.0089210700243711,
+          0.9991721017286181,
+          0.9921110467985272,
+          0.9984010830521584,
+          0.9914499241858721,
+          1.0005409130826592,
+          0.9947809157893062
+        ]
+      },
+      "serial_cfg": {
+        "errors": [
+          {
+            "equal": true,
+            "max_error": 0.0,
+            "relative_l2": 0.0
+          },
+          {
+            "equal": true,
+            "max_error": 0.0,
+            "relative_l2": 0.0
+          }
+        ],
+        "median_ms": 352.0064050098881,
+        "warm_ms": [
+          338.19511404726654,
+          352.0064050098881,
+          352.8024919796735
+        ]
+      },
+      "ulysses": {
+        "errors": [
+          {
+            "equal": true,
+            "max_error": 0.0,
+            "relative_l2": 0.0
+          },
+          {
+            "equal": true,
+            "max_error": 0.0,
+            "relative_l2": 0.0
+          }
+        ],
+        "logical_bytes": 668467200,
+        "median_ms": 136.84704201295972,
+        "warm_ms": [
+          131.96251005865633,
+          145.19580802880228,
+          136.84704201295972
+        ]
+      }
+    }
+  },
+  "pinned_arena": {
+    "allocated": 15032385536,
+    "memory_max": 42949672960,
+    "slab_bytes": 536870912,
+    "upper_bound": 15569256448,
+    "used": 14235029760
+  },
+  "prefix_bytes_verified_per_card": 14147936256,
+  "ram_mib": 40960,
+  "ready_s": 4350.823392868042,
+  "receipt_sha256": "e5d8fdff34e075a2b15bb17f595c9ce8a47aaf68437c2d157fc8f3ea6fb88ce9",
+  "resident_layers": 24,
+  "rig": "rig2",
+  "runs": [
+    {
+      "boards": [
+        {
+          "copy_engine_s": 57.17718915557861,
+          "exposed_copy_wait_s": 0.0026093440055847167,
+          "h2d_bytes": 707396812800,
+          "mean_driver_util": 93.92,
+          "pcie_gen_width": [
+            4.0,
+            16.0
+          ],
+          "pcie_tx_rx": {
+            "median_kB_s": [
+              3027.0,
+              9936.0
+            ],
+            "observations": 888,
+            "peak_kB_s": [
+              3085546,
+              29702587
+            ]
+          },
+          "peak_allocated_bytes": 16697562624,
+          "peak_c": 65.0,
+          "peak_mib": 16983.0,
+          "peak_reserved_bytes": 16812867584,
+          "peak_w": 341.58,
+          "profile": {
+            "max_gap_seconds": 1.187,
+            "memory_mhz": {
+              "high": 10251.0,
+              "low": 10251.0,
+              "median": 10251.0
+            },
+            "observed_joules": 290893.64,
+            "observed_seconds": 1011.341,
+            "samples": 888,
+            "sm_mhz": {
+              "high": 2760.0,
+              "low": 1755.0,
+              "median": 2340.0
+            },
+            "uncovered_seconds": 0.449,
+            "used_mib": {
+              "high": 16983.0,
+              "low": 16971.0,
+              "median": 16983.0
+            },
+            "util_percent": {
+              "high": 100.0,
+              "low": 0.0,
+              "median": 100.0
+            },
+            "watts": {
+              "high": 341.58,
+              "low": 71.33,
+              "median": 305.53
+            }
+          }
+        },
+        {
+          "copy_engine_s": 29.05079945755005,
+          "exposed_copy_wait_s": 0.0018807039962848648,
+          "h2d_bytes": 707396812800,
+          "mean_driver_util": 99.76,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ],
+          "pcie_tx_rx": {
+            "median_kB_s": [
+              3368.5,
+              10180.0
+            ],
+            "observations": 888,
+            "peak_kB_s": [
+              1656835,
+              14332226
+            ]
+          },
+          "peak_allocated_bytes": 16697562624,
+          "peak_c": 65.0,
+          "peak_mib": 16985.0,
+          "peak_reserved_bytes": 16812867584,
+          "peak_w": 272.14,
+          "profile": {
+            "max_gap_seconds": 1.187,
+            "memory_mhz": {
+              "high": 10251.0,
+              "low": 10251.0,
+              "median": 10251.0
+            },
+            "observed_joules": 267601.17,
+            "observed_seconds": 1011.341,
+            "samples": 888,
+            "sm_mhz": {
+              "high": 2400.0,
+              "low": 1680.0,
+              "median": 2205.0
+            },
+            "uncovered_seconds": 0.449,
+            "used_mib": {
+              "high": 16985.0,
+              "low": 16973.0,
+              "median": 16985.0
+            },
+            "util_percent": {
+              "high": 100.0,
+              "low": 47.0,
+              "median": 100.0
+            },
+            "watts": {
+              "high": 272.14,
+              "low": 122.13,
+              "median": 264.705
+            }
+          }
+        }
+      ],
+      "decode_s": 7.092255330993794,
+      "denoise_s": 1011.7907,
+      "encode_s": 1.801339555066079,
+      "initial": "2b6f23878ad9dfb3f22aa030b61538224e47d090e187f3f73c61c725341672b7",
+      "latent": "8ed55585f7a3c5acdd2ff53faacace89e39bbc205cf8126c91e5bcd5b6a0b125",
+      "median_step_s": 20.25444328051526,
+      "name": "dual-31100",
+      "role": "one trajectory with two guidance branches",
+      "seed": 31100,
+      "video": {
+        "fps": 15,
+        "frames": 16,
+        "grid": [
+          1920,
+          1088
+        ],
+        "last_sha256": "b75cd5bab4e723e7c6df77492d2119bc265568ebd7e7168400f8a8539f0c0b51",
+        "luma": [
+          176.6763,
+          176.8956,
+          177.0513,
+          177.0998,
+          176.9703,
+          177.0323,
+          176.8989,
+          176.7888,
+          176.8266,
+          176.9467,
+          176.771,
+          176.6228,
+          176.7967,
+          176.882,
+          176.8418,
+          176.7012
+        ],
+        "repeats": [],
+        "seconds": 1.0666666666666667,
+        "sha256": "5a02bf72a66abf34c7c8cecd823f5edfbafde0db352b8af1ab8ce1af9d6261bd"
+      }
+    },
+    {
+      "decode_s": 6.294497929047793,
+      "denoise_s": 343.20449706097133,
+      "encode_s": 1.3486083809984848,
+      "initial": "2b6f23878ad9dfb3f22aa030b61538224e47d090e187f3f73c61c725341672b7",
+      "latent": "beefabb273131679bd670fde16bf99205130da4fa3dcaaccd4b51097d6260b64",
+      "name": "step16-31100",
+      "role": "one independent conditioned branch",
+      "seed": 31100,
+      "video": {
+        "fps": 15,
+        "frames": 16,
+        "grid": [
+          1920,
+          1088
+        ],
+        "last_sha256": "bd8c4492f4aeef82d9d1cbf45a0b7c268b6ca75a229111f6f5f60f555402d659",
+        "luma": [
+          176.44,
+          176.5175,
+          176.5306,
+          176.4513,
+          176.0425,
+          175.9006,
+          175.5955,
+          175.3561,
+          175.2966,
+          175.1917,
+          174.8837,
+          174.5271,
+          174.3947,
+          174.258,
+          174.0932,
+          173.7932
+        ],
+        "repeats": [],
+        "seconds": 1.0666666666666667,
+        "sha256": "32d80ff6fbcb5d8d61ab0249ef2b11284075580bd481cff142797ff9cfbc7b70"
+      }
+    },
+    {
+      "boards": [
+        {
+          "copy_engine_s": 57.18370442581177,
+          "exposed_copy_wait_s": 0.0026889279957395045,
+          "h2d_bytes": 707396812800,
+          "mean_driver_util": 97.26,
+          "pcie_gen_width": [
+            4.0,
+            16.0
+          ],
+          "pcie_tx_rx": {
+            "median_kB_s": [
+              3173,
+              10449
+            ],
+            "observations": 875,
+            "peak_kB_s": [
+              3064892,
+              26865429
+            ]
+          },
+          "peak_allocated_bytes": 16697562624,
+          "peak_c": 65.0,
+          "peak_mib": 16983.0,
+          "peak_reserved_bytes": 16812867584,
+          "peak_w": 330.45,
+          "profile": {
+            "max_gap_seconds": 1.17,
+            "memory_mhz": {
+              "high": 10251.0,
+              "low": 10251.0,
+              "median": 10251.0
+            },
+            "observed_joules": 284704.45,
+            "observed_seconds": 996.744,
+            "samples": 875,
+            "sm_mhz": {
+              "high": 2760.0,
+              "low": 1650.0,
+              "median": 2295.0
+            },
+            "uncovered_seconds": 1.427,
+            "used_mib": {
+              "high": 16983.0,
+              "low": 16983.0,
+              "median": 16983.0
+            },
+            "util_percent": {
+              "high": 100.0,
+              "low": 0.0,
+              "median": 100.0
+            },
+            "watts": {
+              "high": 330.45,
+              "low": 89.33,
+              "median": 281.03
+            }
+          }
+        },
+        {
+          "copy_engine_s": 29.027658937454223,
+          "exposed_copy_wait_s": 0.0019196159949060529,
+          "h2d_bytes": 707396812800,
+          "mean_driver_util": 99.0,
+          "pcie_gen_width": [
+            3.0,
+            16.0
+          ],
+          "pcie_tx_rx": {
+            "median_kB_s": [
+              3271,
+              10253
+            ],
+            "observations": 875,
+            "peak_kB_s": [
+              3114355,
+              14303564
+            ]
+          },
+          "peak_allocated_bytes": 16697562624,
+          "peak_c": 66.0,
+          "peak_mib": 16985.0,
+          "peak_reserved_bytes": 16812867584,
+          "peak_w": 288.1,
+          "profile": {
+            "max_gap_seconds": 1.17,
+            "memory_mhz": {
+              "high": 10251.0,
+              "low": 10251.0,
+              "median": 10251.0
+            },
+            "observed_joules": 270890.97,
+            "observed_seconds": 996.744,
+            "samples": 875,
+            "sm_mhz": {
+              "high": 2730.0,
+              "low": 1695.0,
+              "median": 2265.0
+            },
+            "uncovered_seconds": 1.427,
+            "used_mib": {
+              "high": 16985.0,
+              "low": 16985.0,
+              "median": 16985.0
+            },
+            "util_percent": {
+              "high": 100.0,
+              "low": 0.0,
+              "median": 100.0
+            },
+            "watts": {
+              "high": 288.1,
+              "low": 204.43,
+              "median": 273.23
+            }
+          }
+        }
+      ],
+      "decode_s": 6.465856046997942,
+      "denoise_s": 998.1708,
+      "encode_s": 1.8886145208962262,
+      "initial": "0517672a164582257a29dbc28dca04b451c05fd7f5e22d435308f23f8331da29",
+      "latent": "ca7d681285ef707a2e6d618a32c27495ead38093e5e3703c29ba1f43832e86ff",
+      "median_step_s": 19.99755428399658,
+      "name": "dual-72103",
+      "role": "one trajectory with two guidance branches",
+      "seed": 72103,
+      "video": {
+        "fps": 15,
+        "frames": 16,
+        "grid": [
+          1920,
+          1088
+        ],
+        "last_sha256": "22586d019412bbd258ec8f90f81d42739acbb5255625cbb01753bacb9ce31907",
+        "luma": [
+          176.6878,
+          177.0488,
+          177.6389,
+          177.8395,
+          177.611,
+          177.6929,
+          177.7557,
+          177.5702,
+          177.8441,
+          178.0148,
+          177.9067,
+          177.4487,
+          177.3461,
+          177.309,
+          177.0621,
+          176.4329
+        ],
+        "repeats": [],
+        "seconds": 1.0666666666666667,
+        "sha256": "7ed12eb0cf709d94f31bd42f4becc44e4345885a707b72942938fbc04a7aa2f1"
+      }
+    },
+    {
+      "decode_s": 6.472319712978788,
+      "denoise_s": 346.65273664100096,
+      "encode_s": 1.2789532379247248,
+      "initial": "0517672a164582257a29dbc28dca04b451c05fd7f5e22d435308f23f8331da29",
+      "latent": "1a5e47a78faf201084a39c63e6132d84f8febe8ffefa1844a16d18c1579dfe47",
+      "name": "step16-72103",
+      "role": "one independent conditioned branch",
+      "seed": 72103,
+      "video": {
+        "fps": 15,
+        "frames": 16,
+        "grid": [
+          1920,
+          1088
+        ],
+        "last_sha256": "233f49959f624b4837a078c741879b7fd86bbf9138382f00c8aafb79aa71163c",
+        "luma": [
+          176.7181,
+          176.9831,
+          177.1357,
+          177.1813,
+          176.8994,
+          176.9066,
+          176.6975,
+          176.542,
+          176.5268,
+          176.5102,
+          176.2881,
+          175.9698,
+          175.7321,
+          175.6214,
+          175.5141,
+          175.1867
+        ],
+        "repeats": [],
+        "seconds": 1.0666666666666667,
+        "sha256": "1b65fb17c0f33227992738da47ff461dca7202b0811d804707b7b361d09fa874"
+      }
+    }
+  ],
+  "setup": {
+    "boards": [
+      {
+        "mean_driver_util": 58.84,
+        "pcie_gen_width": [
+          1.0,
+          16.0
+        ],
+        "pcie_tx_rx": {
+          "median_kB_s": [
+            1416.0,
+            3125.0
+          ],
+          "observations": 3782,
+          "peak_kB_s": [
+            3085546,
+            29702587
+          ]
+        },
+        "peak_c": 65.0,
+        "peak_mib": 19907.0,
+        "peak_w": 341.58,
+        "profile": {
+          "max_gap_seconds": 6.641,
+          "memory_mhz": {
+            "high": 10251.0,
+            "low": 405.0,
+            "median": 10251.0
+          },
+          "observed_joules": 802516.67,
+          "observed_seconds": 4316.178,
+          "samples": 3782,
+          "sm_mhz": {
+            "high": 2775.0,
+            "low": 210.0,
+            "median": 2040.0
+          },
+          "uncovered_seconds": 1.969,
+          "used_mib": {
+            "high": 19907.0,
+            "low": 865.0,
+            "median": 16983.0
+          },
+          "util_percent": {
+            "high": 100.0,
+            "low": 0.0,
+            "median": 100.0
+          },
+          "watts": {
+            "high": 341.58,
+            "low": 21.96,
+            "median": 277.94
+          }
+        }
+      },
+      {
+        "mean_driver_util": 61.5,
+        "pcie_gen_width": [
+          3.0,
+          16.0
+        ],
+        "pcie_tx_rx": {
+          "median_kB_s": [
+            1513.0,
+            3564.0
+          ],
+          "observations": 3782,
+          "peak_kB_s": [
+            7063671,
+            14500048
+          ]
+        },
+        "peak_c": 69.0,
+        "peak_mib": 19909.0,
+        "peak_w": 288.1,
+        "profile": {
+          "max_gap_seconds": 6.641,
+          "memory_mhz": {
+            "high": 10251.0,
+            "low": 405.0,
+            "median": 10251.0
+          },
+          "observed_joules": 746310.19,
+          "observed_seconds": 4316.178,
+          "samples": 3782,
+          "sm_mhz": {
+            "high": 2760.0,
+            "low": 210.0,
+            "median": 1935.0
+          },
+          "uncovered_seconds": 1.969,
+          "used_mib": {
+            "high": 19909.0,
+            "low": 865.0,
+            "median": 16985.0
+          },
+          "util_percent": {
+            "high": 100.0,
+            "low": 0.0,
+            "median": 100.0
+          },
+          "watts": {
+            "high": 288.1,
+            "low": 12.74,
+            "median": 263.57
+          }
+        }
+      }
+    ],
+    "complete_samples": 4,
+    "elapsed_s": 4303.745837447001,
+    "peak_cgroup_bytes": 42949693440,
+    "samples": 3782,
+    "wall_s": 4318.1463
+  },
+  "source_bytes": {
+    "torch.float32": 54324285696
+  },
+  "source_sha256": "1409d650c373b713156c03db305903fe9825c7395bff4c1516c072e04a9effed",
+  "storage_released": true,
+  "summed_board_kwh": 0.4302296833333333,
+  "text_s": 25.450368721038103,
+  "text_sha256": [
+    "4c2dab6c06e7fd97aee0c1bd53f27dd54a5d787ce55f04f85149b1286f762f44",
+    "fe67e9ab9231628ba86d6eece9dce07978512b5504ee186009d3aaac013fe22e"
+  ],
+  "torch": "2.10.0+cu128",
+  "transport": {
+    "before": {
+      "anon": 2302337024,
+      "file": 29428637696,
+      "kernel": 640671744,
+      "shmem": 2032156672,
+      "unevictable": 0
+    },
+    "capacity": 9976452384,
+    "shards": [
+      {
+        "after": {
+          "anon": 12278804480,
+          "file": 29428756480,
+          "kernel": 660176896,
+          "shmem": 2032156672,
+          "unevictable": 0
+        },
+        "count": 197,
+        "length": 9932990440,
+        "name": "dit--diffusion_pytorch_model-00001-of-00006.safetensors"
+      },
+      {
+        "after": {
+          "anon": 12278812672,
+          "file": 29428756480,
+          "kernel": 660246528,
+          "shmem": 2032156672,
+          "unevictable": 0
+        },
+        "count": 188,
+        "length": 9976452384,
+        "name": "dit--diffusion_pytorch_model-00002-of-00006.safetensors"
+      },
+      {
+        "after": {
+          "anon": 12278816768,
+          "file": 29965627392,
+          "kernel": 662560768,
+          "shmem": 2569027584,
+          "unevictable": 0
+        },
+        "count": 183,
+        "length": 9955430184,
+        "name": "dit--diffusion_pytorch_model-00003-of-00006.safetensors"
+      },
+      {
+        "after": {
+          "anon": 11626766336,
+          "file": 30638309376,
+          "kernel": 672575488,
+          "shmem": 7937736704,
+          "unevictable": 0
+        },
+        "count": 181,
+        "length": 9821179488,
+        "name": "dit--diffusion_pytorch_model-00004-of-00006.safetensors"
+      },
+      {
+        "after": {
+          "anon": 11376934912,
+          "file": 30979751936,
+          "kernel": 559149056,
+          "shmem": 13306445824,
+          "unevictable": 0
+        },
+        "count": 184,
+        "length": 9925989240,
+        "name": "dit--diffusion_pytorch_model-00005-of-00006.safetensors"
+      },
+      {
+        "after": {
+          "anon": 10851115008,
+          "file": 31382851584,
+          "kernel": 514027520,
+          "shmem": 15990800384,
+          "unevictable": 0
+        },
+        "count": 89,
+        "length": 4712351112,
+        "name": "dit--diffusion_pytorch_model-00006-of-00006.safetensors"
+      }
+    ]
+  },
+  "unaffected_miners": 3,
+  "usd_equivalent": 0.8459934375021193
+}

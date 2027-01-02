@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ro">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' file:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Coresome Video Studio · Sala de vizionare</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f7f6ef;background:#101315;font:16px/1.5 system-ui,sans-serif}
+main{width:min(94%,1710px);margin:0 auto 60px}header,.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding:24px 0;border-bottom:1px solid #383d3c}small,.hint,footer{color:#bac2c2}header small{font-size:.76rem;letter-spacing:.11em}
+h1{font-size:clamp(25px,3vw,44px);line-height:1.16;letter-spacing:-.04em;margin:28px 0 10px;font-weight:550}
+.hint{margin:0 0 22px;max-width:84ch}a{color:#b4ebd8;text-underline-offset:.2em}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(278px,24vw,368px);gap:24px;align-items:start}
+section,aside{min-width:0}video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;max-height:64vh;background:#050606;border-radius:12px}
+h2{font-size:1.04rem;letter-spacing:-.01em;font-weight:570;margin:0 0 11px}aside h2{color:#ccd2cf}
+label{cursor:pointer}input{accent-color:#b4ebd8}button{background:#1b2024;color:inherit;border:1px solid #3e4748;font:inherit;cursor:pointer;border-radius:8px;padding:8px 13px}
+button:hover{border-color:#b4ebd8}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f9cb78;outline-offset:3px}
+nav{display:grid;gap:6px;max-height:66vh;overflow:auto;padding:3px 6px 6px 3px}
+nav button{text-align:left;display:flex;align-items:center;gap:10px;font-size:.92rem;padding:11px 12px}
+nav span{font-variant-numeric:tabular-nums;opacity:.8;font-size:.8rem}nav [aria-pressed=true]{color:#102a24;background:#b4ebd8;border-color:#b4ebd8}
+#desc{margin:13px 0;color:#c4ccca;min-height:3em}#label{margin-top:15px;margin-bottom:0;font-size:1.15rem}
+.bar{margin-top:15px;justify-content:start;gap:10px}.bar a{margin-left:auto}
+#room{display:inline-block;border:1px solid #4d7066;border-radius:9px;padding:11px 17px;text-decoration:none}
+[hidden]{display:none!important}footer{margin-top:32px;padding-top:22px;border-top:1px solid #383d3c;font-size:.91rem;max-width:95ch}
+#problem{color:#ffcca7}#counter{font-variant-numeric:tabular-nums}
+@media(max-width:850px){.layout{grid-template-columns:1fr}nav{max-height:none;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}.bar a{margin-left:0}header{padding:16px 0}h1{margin-top:18px}}
+</style>
+<main>
+<header><strong>Coresome Video Studio</strong><small>PRO &nbsp; / &nbsp; FAZA 30 &nbsp; / &nbsp; VIZIONARE PRIVATĂ</small></header>
+<h1>Mișcarea la rezoluție Full HD</h1>
+<p class="hint">Pornește cu deschiderea aprobată. Urmărește apoi tălpile, privirile și mișcarea rochiilor. Fiecare comparație rulează sincronizat într-un singur fișier.</p>
+<div class="layout"><section aria-label="Redare">
+<video id="film" playsinline controls preload="auto"></video>
+<p id="problem" role="alert" hidden>Redarea nu a pornit. Extrage întreaga arhivă înainte de vizionare.</p>
+<div class="bar"><button id="back" aria-label="Cadru anterior">−1 cadru</button><button id="next" aria-label="Cadru următor">+1 cadru</button>
+<small id="counter"></small><label><input id="repeat" type="checkbox" checked> Repetare</label><a id="copy" download>Salvează MP4</a></div>
+<h2 id="label" aria-live="polite"></h2>
+<p id="desc"></p>
+<a id="room" target="_blank" rel="noopener" hidden>Vezi variantele individuale și votează ↗</a>
+</section>
+<aside><h2>Ordinea vizionării</h2><nav id="list" aria-label="Selectează proba"></nav></aside></div>
+<footer>Cadrele native sunt generate pe o grilă de 1920 × 1088 și decupate la 1920 × 1080. Redarea la 30 FPS include cadre interpolate din sursa la 15 FPS. Comparațiile cu trei coloane sunt previzualizări. În studiile anonime, literele se alocă separat pentru fiecare probă. Salvează evaluarea înainte de a închide fila. Arhiva funcționează local, fără conexiune la internet.</footer>
+</main>
+<script>
+"use strict";
+const items=__ITEMS__, el=id=>document.getElementById(id), player=el("film");
+let active;
+function refresh(){
+ const i=Math.round(player.currentTime*active.fps);
+ el("counter").textContent=String(Math.min(i+1,active.count))+" / "+active.count+" · "+active.fps+" FPS";
+}
+function choose(index){
+ active=items[index];player.pause();el("problem").hidden=true;
+ Array.from(el("list").children).forEach((b,i)=>b.setAttribute("aria-pressed",String(index===i)));
+ el("label").textContent=active.title;el("desc").textContent=active.desc;
+ el("room").hidden=!active.room;
+ if(active.room)el("room").href=active.room;else el("room").removeAttribute("href");
+ el("copy").href=active.file;player.src=active.file;refresh();
+}
+items.forEach((v,i)=>{
+ const b=document.createElement("button"),n=document.createElement("span");
+ n.textContent=String(i+1).padStart(2,"0");b.append(n,document.createTextNode(v.title));b.onclick=()=>choose(i);
+ el("list").appendChild(b);
+});
+function frame(dir){
+ player.pause();
+ const i=Math.floor(player.currentTime*active.fps+.001);
+ player.currentTime=Math.max(0,Math.min(active.count-1,i+dir))/active.fps;
+}
+el("back").onclick=()=>frame(-1);el("next").onclick=()=>frame(1);
+// WebKit with GStreamer can return to frame zero on every seek when loop is set.
+player.onended=()=>{
+ if(el("repeat").checked && player.ended)player.play().catch(()=>{
+  if(player.ended)el("problem").hidden=false;
+ });
+};
+player.onerror=()=>el("problem").hidden=false;
+player.ontimeupdate=player.onseeked=refresh;
+choose(0);
+</script>
+</html>

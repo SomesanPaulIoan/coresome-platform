@@ -1,0 +1,481 @@
+{
+  "anchor_s": 1.1410480430349708,
+  "anchor_sha256": "eb83cdb29fcdefe26f9db35348d27f2b1afd03939fd58981d9d3288a01e67932",
+  "closed_intervals": 1,
+  "cold_to_weights_s": 1633.1132631420624,
+  "complete_grid": [
+    1920,
+    1088,
+    17
+  ],
+  "conditioning_file": "1409d650c373b713156c03db305903fe9825c7395bff4c1516c072e04a9effed",
+  "count": 2,
+  "cpu": 16,
+  "creative_acceptance": null,
+  "cuda": "12.8",
+  "diagnostic_grid": [
+    1920,
+    1088,
+    77
+  ],
+  "download_s": 1551.174577456084,
+  "exact_devices": true,
+  "guard": false,
+  "load_s": 43.7622371239122,
+  "memory_events": {
+    "high": 0,
+    "low": 0,
+    "max": 147173,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "mining_restored": true,
+  "mode": "cat-pair",
+  "model": [
+    "meituan-longcat/LongCat-Video",
+    "03b55529b1d1d4045f5fbe14d65c8c6e8116b278"
+  ],
+  "placement": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "probe_sha256": "62eb768b49c0fed83f9c29fec7fa9db05780eaef5f95f230e4c02f3a8bc5c625",
+  "ram_mib": 40960,
+  "ready_seconds": 14342.2645778656,
+  "receipt": "565f4a5702ea972589b1e20c22aea70124e28e93cfb4dc0a452906d492eab41f",
+  "sampler": {
+    "fps": 15,
+    "guidance": 4.0,
+    "sampler": "flow Euler",
+    "scheduler": "linear shifted",
+    "shift": 12,
+    "steps": 50
+  },
+  "scope": "serial guided 48-layer tower, 77-frame single-step probe, 17-frame complete samples",
+  "seeds": [
+    31100,
+    72103
+  ],
+  "separate_native_review": [
+    {
+      "ankle_reversals": [
+        [],
+        [],
+        []
+      ],
+      "bodies": {
+        "3": 15
+      },
+      "code": "A",
+      "correlations": [
+        0.9895,
+        0.708,
+        0.6925
+      ],
+      "duplicate": [],
+      "faces": {
+        "3": 15
+      },
+      "group": "01",
+      "limb_jump_cursors": [],
+      "spread_ratio": [
+        0.2165,
+        0.1871,
+        0.1831
+      ]
+    },
+    {
+      "ankle_reversals": [
+        [],
+        [],
+        []
+      ],
+      "bodies": {
+        "3": 15
+      },
+      "code": "B",
+      "correlations": [
+        -0.2549,
+        -0.0252,
+        0.8249
+      ],
+      "duplicate": [],
+      "faces": {
+        "3": 15
+      },
+      "group": "01",
+      "limb_jump_cursors": [],
+      "spread_ratio": [
+        0.4026,
+        0.0706,
+        0.1646
+      ]
+    },
+    {
+      "ankle_reversals": [
+        [],
+        [],
+        []
+      ],
+      "bodies": {
+        "3": 15
+      },
+      "code": "C",
+      "correlations": [
+        0.9649,
+        0.766,
+        0.6804
+      ],
+      "duplicate": [],
+      "faces": {
+        "3": 15
+      },
+      "group": "01",
+      "limb_jump_cursors": [],
+      "spread_ratio": [
+        0.2255,
+        0.2067,
+        0.2132
+      ]
+    },
+    {
+      "ankle_reversals": [
+        [
+          12
+        ],
+        [
+          10
+        ],
+        [
+          9
+        ]
+      ],
+      "bodies": {
+        "3": 15
+      },
+      "code": "A",
+      "correlations": [
+        0.8792,
+        0.9963,
+        0.8821
+      ],
+      "duplicate": [],
+      "faces": {
+        "3": 15
+      },
+      "group": "02",
+      "limb_jump_cursors": [],
+      "spread_ratio": [
+        0.9681,
+        0.6711,
+        0.9634
+      ]
+    },
+    {
+      "ankle_reversals": [
+        [
+          11
+        ],
+        [
+          10
+        ],
+        [
+          9
+        ]
+      ],
+      "bodies": {
+        "3": 15
+      },
+      "code": "B",
+      "correlations": [
+        0.9047,
+        0.9926,
+        0.8818
+      ],
+      "duplicate": [],
+      "faces": {
+        "3": 15
+      },
+      "group": "02",
+      "limb_jump_cursors": [],
+      "spread_ratio": [
+        0.9362,
+        0.674,
+        0.9615
+      ]
+    },
+    {
+      "ankle_reversals": [
+        [
+          11
+        ],
+        [
+          13
+        ],
+        [
+          8
+        ]
+      ],
+      "bodies": {
+        "3": 15
+      },
+      "code": "C",
+      "correlations": [
+        0.9243,
+        0.9607,
+        0.8834
+      ],
+      "duplicate": [],
+      "faces": {
+        "3": 15
+      },
+      "group": "02",
+      "limb_jump_cursors": [],
+      "spread_ratio": [
+        1.0376,
+        0.7858,
+        0.9939
+      ]
+    }
+  ],
+  "setup": {
+    "boards": [
+      {
+        "mean_driver_util": 42.74,
+        "pcie_gen_width": [
+          1.0,
+          16.0
+        ],
+        "pcie_tx_rx": {
+          "median_kB_s": [
+            585.0,
+            439.0
+          ],
+          "observations": 12580,
+          "peak_kB_s": [
+            1807519,
+            15971630
+          ]
+        },
+        "peak_c": 64.0,
+        "peak_mib": 18683.0,
+        "peak_w": 364.41,
+        "profile": {
+          "max_gap_seconds": 1.996,
+          "memory_mhz": {
+            "high": 10251.0,
+            "low": 405.0,
+            "median": 10251.0
+          },
+          "observed_joules": 2408450.43,
+          "observed_seconds": 14312.467,
+          "samples": 12580,
+          "sm_mhz": {
+            "high": 2775.0,
+            "low": 210.0,
+            "median": 2520.0
+          },
+          "uncovered_seconds": 1.846,
+          "used_mib": {
+            "high": 18683.0,
+            "low": 849.0,
+            "median": 12935.0
+          },
+          "util_percent": {
+            "high": 100.0,
+            "low": 0.0,
+            "median": 0.0
+          },
+          "watts": {
+            "high": 364.41,
+            "low": 22.76,
+            "median": 85.07
+          }
+        }
+      },
+      {
+        "mean_driver_util": 44.82,
+        "pcie_gen_width": [
+          3.0,
+          16.0
+        ],
+        "pcie_tx_rx": {
+          "median_kB_s": [
+            1074.0,
+            976.0
+          ],
+          "observations": 12580,
+          "peak_kB_s": [
+            1795605,
+            13601708
+          ]
+        },
+        "peak_c": 72.0,
+        "peak_mib": 19591.0,
+        "peak_w": 313.67,
+        "profile": {
+          "max_gap_seconds": 1.996,
+          "memory_mhz": {
+            "high": 10251.0,
+            "low": 405.0,
+            "median": 10251.0
+          },
+          "observed_joules": 2141260.76,
+          "observed_seconds": 14312.467,
+          "samples": 12580,
+          "sm_mhz": {
+            "high": 2745.0,
+            "low": 210.0,
+            "median": 2400.0
+          },
+          "uncovered_seconds": 1.846,
+          "used_mib": {
+            "high": 19591.0,
+            "low": 865.0,
+            "median": 13031.0
+          },
+          "util_percent": {
+            "high": 100.0,
+            "low": 0.0,
+            "median": 0.0
+          },
+          "watts": {
+            "high": 313.67,
+            "low": 12.89,
+            "median": 70.82
+          }
+        }
+      }
+    ],
+    "complete_samples": 6,
+    "elapsed_s": 14311.125567495008,
+    "peak_cgroup_bytes": 42954539008,
+    "samples": 12580,
+    "wall_s": 14314.3129
+  },
+  "source_bytes": {
+    "torch.float32": 54324285696
+  },
+  "storage_released": true,
+  "summary": [
+    {
+      "attention_pct_sample": 40.872,
+      "bridge_s": 27.9181,
+      "complete": 2,
+      "compute_s_per_display_s": 1932.2254,
+      "denoise_s": 1924.133,
+      "median_step_s": 38.4562,
+      "min_coverage_pct": 99.921,
+      "observed_Wh": 189.2144,
+      "paired_speed_ratio": 1.0,
+      "peak_mib": [
+        15639.0,
+        15733.0
+      ],
+      "precision": "bf16",
+      "weights_mib": [
+        13558.551,
+        13509.555
+      ]
+    },
+    {
+      "attention_pct_sample": 41.435,
+      "bridge_s": 28.0343,
+      "complete": 2,
+      "compute_s_per_display_s": 1897.9015,
+      "denoise_s": 1890.0215,
+      "median_step_s": 37.7499,
+      "min_coverage_pct": 99.91,
+      "observed_Wh": 188.3166,
+      "paired_speed_ratio": 1.0181,
+      "peak_mib": [
+        12935.0,
+        13031.0
+      ],
+      "precision": "mixed",
+      "weights_mib": [
+        10851.643,
+        10802.647
+      ]
+    },
+    {
+      "attention_pct_sample": 39.8335,
+      "bridge_s": 28.0502,
+      "complete": 2,
+      "compute_s_per_display_s": 1931.3057,
+      "denoise_s": 1923.6408,
+      "median_step_s": 38.4483,
+      "min_coverage_pct": 99.943,
+      "observed_Wh": 193.2205,
+      "paired_speed_ratio": 1.0003,
+      "peak_mib": [
+        9767.0,
+        9793.0
+      ],
+      "precision": "fp8",
+      "weights_mib": [
+        7395.941,
+        7346.946
+      ]
+    }
+  ],
+  "text_hashes": [
+    "4c2dab6c06e7fd97aee0c1bd53f27dd54a5d787ce55f04f85149b1286f762f44",
+    "fe67e9ab9231628ba86d6eece9dce07978512b5504ee186009d3aaac013fe22e"
+  ],
+  "text_s": 23.94872954301536,
+  "torch": "2.10.0+cu128",
+  "unaffected_miners": 3,
+  "usd_equivalent": 2.7887736679183113,
+  "vae": [
+    "Comfy-Org/Wan-2.2",
+    "5df3a4a3ed0628002308022198249dbbbd045d09"
+  ]
+}

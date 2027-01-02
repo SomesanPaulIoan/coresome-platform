@@ -24,10 +24,11 @@ OUT=ROOT/"Profile"
 PREFIX="video30profile-"
 SHAPES={"rig2":(1,2,3,4),"rig3":(1,2,3,4,5),"rig4":(1,2,3,4,5)}
 RATE={"rig2":Decimal(".35"),"rig3":Decimal(".27"),"rig4":Decimal(".27")}
-LIMITS={"kernels":390,"cat-speed":8000,"cat-pair":21700,"i2v-pair":22000,"t2v-pair":22000}
+LIMITS={"kernels":390,"cat-speed":8000,"cat-pair":21700,"cat-prefix":5400,"i2v-pair":22000,"t2v-pair":22000,
+        "t2v-wave":6200}
 LONGER_5080=29400
 # Per-host fences avoid races while an independent reservation is running.
-ALLOWANCE={"rig2":Decimal("15"),"rig3":Decimal("15"),"rig4":Decimal("6")}
+ALLOWANCE={"rig2":Decimal("12"),"rig3":Decimal("14"),"rig4":Decimal("10")}
 CEILING=sum(ALLOWANCE.values())
 
 
@@ -64,6 +65,8 @@ class Profile(Trial):
     def __init__(self,rig,count,mode):
         if count not in SHAPES[rig]:
             raise ValueError("Unknown group")
+        if mode=="t2v-wave" and (rig,count)!=("rig4",3):
+            raise ValueError("Require the matching T2V group")
         self.mode=mode
         self.limit=LONGER_5080 if (rig,count,mode)==("rig3",3,"cat-pair") else LIMITS[mode]
         self.params={"boards":count}
@@ -74,7 +77,9 @@ class Profile(Trial):
         self.add(HERE/"precision.py")
         if mode=="kernels":
             self.add(HERE/"kernels.py","setup_case.py")
-        elif mode in ("cat-pair","cat-speed","i2v-pair","t2v-pair"):
+        elif mode in ("cat-pair","cat-speed","cat-prefix","i2v-pair","t2v-pair","t2v-wave"):
+            if mode=="cat-prefix" and (rig,count)!=("rig2",2):
+                raise ValueError("The prefix control requires the same 4090 pair configuration")
             if (rig,count) not in (("rig2",2),("rig3",3),("rig4",3)):
                 raise ValueError("This BF16-first experiment requires the 48 GB group")
             receipt=json.loads(archived(ROOT,"trial.json"))
@@ -83,7 +88,7 @@ class Profile(Trial):
             for name in ("weights.py","upstream.py","cast0.png"):
                 self.files[name]=archived(ROOT,"inputs/"+name)
             self.add(HERE/"meters.py")
-            if mode in ("cat-pair","cat-speed"):
+            if mode in ("cat-pair","cat-speed","cat-prefix"):
                 self.params=dict(controls(ROOT),boards=count,seeds=[31100,72103])
                 self.add(HERE/"cat.py","setup_case.py")
                 self.add(HERE.parent/"phase30"/"dense.py")
@@ -93,6 +98,9 @@ class Profile(Trial):
                 if mode=="cat-speed":
                     from scripts.phase30profile.challenger import adapt
                     adapt(self)
+                elif mode=="cat-prefix":
+                    from scripts.phase30profile.prefix import prepare
+                    prepare(self,ROOT)
             else:
                 from scripts.phase30profile.wan_inputs import model
                 task=mode.split("-")[0]
@@ -107,6 +115,9 @@ class Profile(Trial):
                 for name in ("flow.py","umt5.py","transformer.py"):
                     self.add(HERE/name)
                 self.add(HERE/"wan_case.py","setup_case.py")
+                if mode=="t2v-wave":
+                    from scripts.phase30profile.wave_case import adapt
+                    adapt(self)
             self.probe=replace(self.probe,"prepare(params,batches,report,artifact,check)",
                                "prepare(params,batches,report,artifact,check,measure,deadline)")
         else:
@@ -114,8 +125,11 @@ class Profile(Trial):
         self.digest=hashlib.sha256(self.probe.encode()).hexdigest()
 
 
-def execute(rig,count,mode):
+def execute(rig,count,mode,*,wait=False):
     task=Profile(rig,count,mode)
+    if mode in ("cat-pair","i2v-pair","t2v-pair"):
+        from scripts.phase30profile.device_order import align
+        align(task)
     dest=OUT/f"{rig}-{count}-{mode}"
     if ROOT.is_symlink() or OUT.is_symlink() or dest.exists() or dest.is_symlink() or not (OUT/"before.json").is_file():
         raise ValueError("Check prior attempt and fleet record")
@@ -126,7 +140,11 @@ def execute(rig,count,mode):
     signal.signal(signal.SIGINT,cancel)
     a=SimpleNamespace(rig=rig,count=count,output=dest,mode=task.mode,base4080=False)
     with (Path.home()/f".coresome-video29-{rig}.lock").open("a") as fence:
-        fcntl.flock(fence,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        fcntl.flock(fence,fcntl.LOCK_EX|(0 if wait else fcntl.LOCK_NB))
+        # A waiting study has no reservation. Recheck the target after any other
+        # operator's cleanup and still require a fresh authoritative host view.
+        if dest.exists() or dest.is_symlink():
+            raise ValueError("A prior job has already created this evidence path")
         bridge=Bridge()
         try:
             status,view=bridge.request("GET","/api/v1/overview")
@@ -146,8 +164,9 @@ if __name__=="__main__":
     p.add_argument("count",type=int)
     p.add_argument("mode",choices=LIMITS)
     p.add_argument("--attended-profile",action="store_true",required=True)
+    p.add_argument("--wait",action="store_true",help="Wait for this host's existing qualification lock")
     args=p.parse_args()
     if not __debug__:
         p.error("Checks required")
     os.umask(0o077)
-    execute(args.rig,args.count,args.mode)
+    execute(args.rig,args.count,args.mode,wait=args.wait)

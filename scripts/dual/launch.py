@@ -19,12 +19,26 @@ class Dual(Profile):
     prefix = "longcat-dual-"
 
     def __init__(self, args):
-        if args.mode == "guided":
-            from scripts.dual.compose import prepare
+        if args.mode == "cooperative":
+            from scripts.dual.split_source import prepare
 
             prepare(self)
             return
-        if args.mode not in ("attention", "wan-attention"):
+        if args.mode in ("guided", "guided-buffer", "terminal"):
+            from scripts.dual.compose import buffered, prepare
+
+            prepare(self)
+            if args.mode == "terminal":
+                from scripts.dual.terminal import prepare as terminal
+                if args.rig != "rig3":
+                    raise ValueError("Terminal control requires the original 5080 host")
+                terminal(self)
+            if args.mode == "guided-buffer":
+                if args.rig != "rig2":
+                    raise ValueError("Buffer control is restricted to the 4090 pair")
+                buffered(self)
+            return
+        if args.mode not in ("attention", "wan-attention", "queries"):
             raise ValueError("Invalid probe")
         self.limit = 390
         self.params = {"boards": 2}
@@ -32,37 +46,59 @@ class Dual(Profile):
         self.batches = []
         self.files = {"traffic.py": archived(ROOT, "inputs/traffic.py")}
         self.probe = augment(archived(ROOT, "inputs/probe.py").decode())
+        self.mode = args.mode
+        self.digest = hashlib.sha256(self.probe.encode()).hexdigest()
+        if args.mode == "queries":
+            from scripts.phase30.native import worker
+            self.files["core.py"] = worker(archived(ROOT, "inputs/setup_case.py"))
+            self.add(HERE.parent / "phase30/dense.py")
+            self.add(HERE / "queries.py", "setup_case.py")
+            return
         self.add(HERE.parent / "phase30profile/precision.py")
         self.params["heads"] = 32 if args.mode == "attention" else 40
-        self.mode = args.mode
         self.add(HERE / "micro.py", "setup_case.py")
         self.add(HERE / "timeline.py")
-        self.digest = hashlib.sha256(self.probe.encode()).hexdigest()
+        self.add(HERE / "partition.py")
 
     def reserve(self, rows, rig, count, limit):
-        assert count == 2 and limit == self.limit and 0 < limit <= 18000
+        assert rig in ("rig2","rig3","rig4") and count == 2 and limit == self.limit and 0 < limit <= 10800
         prior = [r for r in rows if r["name"].startswith(self.prefix + rig + "-")]
         assert all(r["stopped_at"] for r in prior)
         cost = sum(
             math.ceil(float(r["billable_seconds"])) * r["gpu_count"] for r in prior
         )
-        assert cost + 2 * (limit + 180) < 172800
+        assert all(r["gpu_count"] == 2 and 0 < float(r["billable_seconds"]) < math.inf for r in prior)
+        assert cost + 2 * (limit + 180) <= 2 * 12000
         return cost
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rig", choices=["rig1", "rig2", "rig3", "rig4"])
-    parser.add_argument("mode", choices=["attention", "wan-attention", "guided"])
+    parser.add_argument("mode", choices=["attention", "wan-attention", "guided", "guided-buffer", "cooperative", "queries", "terminal"])
     parser.add_argument("output", type=Path)
+    parser.add_argument("--guided-reference", type=Path)
     parser.add_argument("--attended-internal-trial", action="store_true", required=True)
     parser.add_argument("--wait", action="store_true")
     args = parser.parse_args()
+    if args.rig not in ("rig2", "rig3", "rig4"):
+        parser.error("Use a qualified Video host. The original component canary is closed.")
     args.count = 2
     args.base4080 = False
     if not __debug__:
         parser.error("assertions required")
     os.umask(0o077)
+    if args.mode in ("cooperative", "terminal"):
+        from scripts.dual.split_source import reference
+
+        control = reference(args.guided_reference, args.rig)
+        if args.mode == "terminal":
+            from scripts.dual.terminal import expected
+            if control["receipt_sha256"] != expected()["control"]:
+                parser.error("Require the original measured terminal control")
+        print("Verified local comparison receipt", control["receipt_sha256"], flush=True)
+    elif args.guided_reference:
+        parser.error("Only cooperative and terminal modes accept a guided reference")
     task = Dual(args)
     task.script(["test", "test"])
 

@@ -1,0 +1,325 @@
+{
+  "adaptive_changes": 1,
+  "ankle": {
+    "matched_prefix": {
+      "15": [
+        {
+          "changes": [],
+          "coverage": 15,
+          "range": 0.10864
+        },
+        {
+          "changes": [],
+          "coverage": 15,
+          "range": 0.08244
+        },
+        {
+          "changes": [],
+          "coverage": 15,
+          "range": 0.07248
+        }
+      ],
+      "30": [
+        {
+          "changes": [],
+          "coverage": 30,
+          "range": 0.1135
+        },
+        {
+          "changes": [],
+          "coverage": 30,
+          "range": 0.08452
+        },
+        {
+          "changes": [],
+          "coverage": 30,
+          "range": 0.08039
+        }
+      ]
+    },
+    "original": {
+      "15": [
+        {
+          "changes": [
+            11
+          ],
+          "coverage": 15,
+          "range": 0.14723
+        },
+        {
+          "changes": [
+            9
+          ],
+          "coverage": 15,
+          "range": 0.15983
+        },
+        {
+          "changes": [
+            10
+          ],
+          "coverage": 15,
+          "range": 0.13934
+        }
+      ],
+      "30": [
+        {
+          "changes": [
+            22
+          ],
+          "coverage": 30,
+          "range": 0.15131
+        },
+        {
+          "changes": [
+            18
+          ],
+          "coverage": 30,
+          "range": 0.1649
+        },
+        {
+          "changes": [
+            19
+          ],
+          "coverage": 30,
+          "range": 0.14931
+        }
+      ]
+    },
+    "serial": {
+      "15": [
+        {
+          "changes": [],
+          "coverage": 15,
+          "range": 0.0332
+        },
+        {
+          "changes": [],
+          "coverage": 15,
+          "range": 0.03304
+        },
+        {
+          "changes": [],
+          "coverage": 15,
+          "range": 0.02971
+        }
+      ],
+      "30": [
+        {
+          "changes": [],
+          "coverage": 30,
+          "range": 0.03425
+        },
+        {
+          "changes": [],
+          "coverage": 30,
+          "range": 0.03415
+        },
+        {
+          "changes": [],
+          "coverage": 30,
+          "range": 0.029
+        }
+      ]
+    }
+  },
+  "closed_intervals": 1,
+  "cold_to_weights_s": 987.8955795289949,
+  "comparison_sha256": "7d93565e8c77e2103e9623b0cd3074401ac767a32a08e0c179d4bd5bb92524f6",
+  "contact_windows": 90,
+  "count": 2,
+  "creative_acceptance": null,
+  "cuda": "12.8",
+  "denoise_s": 1904.383315033745,
+  "equivalent_usd": 0.5693891381820043,
+  "guard": false,
+  "interpolation_s": 105.79815948300529,
+  "local_flags": [],
+  "memory_events": {
+    "high": 0,
+    "low": 0,
+    "max": 51006,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "mining_restored": true,
+  "mode": "cat-prefix",
+  "native_sha256": "c302552c822533b69c9c47a27348130ae9db963cf91c9985c581b2eab31ea6df",
+  "play_sha256": "67126c7ad5b6320f6c667a4f43afc05bf6596231fa82d81de0cd5057f032f810",
+  "prefix_control": {
+    "anchor": "eb83cdb29fcdefe26f9db35348d27f2b1afd03939fd58981d9d3288a01e67932",
+    "control": "565f4a5702ea972589b1e20c22aea70124e28e93cfb4dc0a452906d492eab41f",
+    "correlation": 0.06286143498995102,
+    "full": "4387a40d343da638769921e1a84cd80a6802aa2e719d0afa70df64dacb1e0399",
+    "matched_channels": [
+      0
+    ],
+    "opening": "8b411fc8a40430684a818594f75ab897180599878f2068fb7dfa81caed4fea7a",
+    "prefix": "ac80023e61bae05af5a48752a2444ef250eb83c8b76d57399a3bf5ec270ceaa0",
+    "qualification": false,
+    "seed": 31100,
+    "short": "2b6f23878ad9dfb3f22aa030b61538224e47d090e187f3f73c61c725341672b7",
+    "text": [
+      "4c2dab6c06e7fd97aee0c1bd53f27dd54a5d787ce55f04f85149b1286f762f44",
+      "fe67e9ab9231628ba86d6eece9dce07978512b5504ee186009d3aaac013fe22e"
+    ]
+  },
+  "ready_seconds": 2928.2869963645935,
+  "receipt_sha256": "1cf993a9f7bdee3fdbd4846e145dcc148c8729110f1abff2796b8f73a07e1d0b",
+  "reference_30_exact": true,
+  "rig": "rig2",
+  "runs": [
+    {
+      "diagnostic": false,
+      "name": "bf16-31100",
+      "video": {
+        "fps": 15,
+        "frames": 16,
+        "grid": [
+          1920,
+          1088
+        ],
+        "last_sha256": "73849ff40fefc27e4fb871726bb1da1004bee39fa65aa05286d9f28851f96c06",
+        "luma": [
+          175.7808,
+          175.2477,
+          174.7259,
+          174.0438,
+          172.8098,
+          171.9849,
+          171.0068,
+          170.3782,
+          169.8896,
+          169.3151,
+          168.2285,
+          167.4104,
+          167.0059,
+          167.0291,
+          166.9472,
+          166.8085
+        ],
+        "repeats": [],
+        "seconds": 1.0666666666666667,
+        "sha256": "2fadc1a8a08fc82ba7b3f5464599323219987adf619211363ac18896d49918f4"
+      }
+    }
+  ],
+  "setup": {
+    "boards": [
+      {
+        "mean_driver_util": 31.54,
+        "pcie_gen_width": [
+          4.0,
+          16.0
+        ],
+        "pcie_tx_rx": {
+          "median_kB_s": [
+            390.0,
+            292.0
+          ],
+          "observations": 2552,
+          "peak_kB_s": [
+            1703808,
+            7315917
+          ]
+        },
+        "peak_c": 64.0,
+        "peak_mib": 15627.0,
+        "peak_w": 334.59,
+        "profile": {
+          "max_gap_seconds": 2.169,
+          "memory_mhz": {
+            "high": 10251.0,
+            "low": 405.0,
+            "median": 10251.0
+          },
+          "observed_joules": 389085.87,
+          "observed_seconds": 2904.27,
+          "samples": 2552,
+          "sm_mhz": {
+            "high": 2775.0,
+            "low": 210.0,
+            "median": 2445.0
+          },
+          "uncovered_seconds": 1.465,
+          "used_mib": {
+            "high": 15627.0,
+            "low": 849.0,
+            "median": 15627.0
+          },
+          "util_percent": {
+            "high": 100.0,
+            "low": 0.0,
+            "median": 0.0
+          },
+          "watts": {
+            "high": 334.59,
+            "low": 22.66,
+            "median": 68.36500000000001
+          }
+        }
+      },
+      {
+        "mean_driver_util": 33.81,
+        "pcie_gen_width": [
+          3.0,
+          16.0
+        ],
+        "pcie_tx_rx": {
+          "median_kB_s": [
+            390.0,
+            292.0
+          ],
+          "observations": 2552,
+          "peak_kB_s": [
+            5772460,
+            8697802
+          ]
+        },
+        "peak_c": 69.0,
+        "peak_mib": 15733.0,
+        "peak_w": 314.95,
+        "profile": {
+          "max_gap_seconds": 2.169,
+          "memory_mhz": {
+            "high": 10251.0,
+            "low": 405.0,
+            "median": 10251.0
+          },
+          "observed_joules": 341954.61,
+          "observed_seconds": 2904.27,
+          "samples": 2552,
+          "sm_mhz": {
+            "high": 2760.0,
+            "low": 210.0,
+            "median": 2310.0
+          },
+          "uncovered_seconds": 1.465,
+          "used_mib": {
+            "high": 15733.0,
+            "low": 865.0,
+            "median": 15733.0
+          },
+          "util_percent": {
+            "high": 100.0,
+            "low": 0.0,
+            "median": 0.0
+          },
+          "watts": {
+            "high": 314.95,
+            "low": 12.98,
+            "median": 54.51
+          }
+        }
+      }
+    ],
+    "complete_samples": 1,
+    "elapsed_s": 2902.5265186709585,
+    "peak_cgroup_bytes": 42954801152,
+    "samples": 2552,
+    "wall_s": 2905.7344
+  },
+  "storage_released": true,
+  "torch": "2.10.0+cu128",
+  "unaffected_miners": 3
+}

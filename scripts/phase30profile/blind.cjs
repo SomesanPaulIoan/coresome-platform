@@ -4,6 +4,8 @@ const path=require("node:path"),fs=require("node:fs/promises");
 const {pathToFileURL}=require("node:url");
 const pw=require("../../web/node_modules/playwright");
 const root=path.resolve(process.argv[2]);
+const codes=process.argv[3]??"ABC";
+assert.ok(["AB","ABC"].includes(codes));
 const env={...process.env,LIBGL_ALWAYS_SOFTWARE:"1",CUDA_VISIBLE_DEVICES:"",MOZ_WEBRENDER:"0",WEBKIT_DISABLE_DMABUF_RENDERER:"1"};
 async function check(name){
  const opts={env,headless:true};
@@ -18,24 +20,36 @@ async function check(name){
   page.on("pageerror",err=>errors.push(err.message));
   page.on("request",r=>{if(/^https?:/i.test(r.url()))network.push(r.url())});
   await page.goto(pathToFileURL(path.join(root,"index.html")).href,{waitUntil:"domcontentloaded"});
-  const ready=async width=>page.waitForFunction(w=>document.querySelector("video").videoWidth===w&&document.querySelector("video").readyState>=2,width);
-  await ready(2880);
+  const ready=async (width,height=1080)=>page.waitForFunction(([w,h])=>{
+   const player=document.querySelector("video");
+   return player.videoWidth===w&&player.videoHeight===h&&player.readyState>=2&&player.currentSrc===player.src
+  },[width,height]);
+  assert.equal(await page.locator("#tabs button").count(),codes.length+1);
+  assert.equal(await page.locator("#choices button").count(),codes.length+2);
+  await ready(960*codes.length,540);
+  const seek=async seconds=>page.waitForFunction(t=>{
+   const v=document.querySelector("video");
+   return !v.seeking&&v.paused&&Math.abs(v.currentTime-t)<.002;
+  },seconds);
+  await seek(0);
+  await page.locator("#next").click();await seek(1/30);
+  await page.locator("#back").click();await seek(0);
   await page.locator("video").evaluate(v=>v.play());
   await page.waitForFunction(()=>document.querySelector("video").currentTime>.08);
   await page.locator("#next").click();
   await page.waitForFunction(()=>document.querySelector("video").paused&&!document.querySelector("video").seeking);
-  for(const key of ["A","B","C"]){
+  for(const key of codes){
    await page.locator('#tabs [data-code="'+key+'"]').click();
    await ready(1920);
    assert.ok((await page.locator("#download").getAttribute("href")).endsWith("/"+key+"-play.mp4"));
   }
   await page.locator("#native").check();
   await ready(1920);
-  assert.ok((await page.locator("#download").getAttribute("href")).endsWith("/C-native.mp4"));
+  assert.ok((await page.locator("#download").getAttribute("href")).endsWith("/"+codes.at(-1)+"-native.mp4"));
   await page.locator('#choices [data-code="tie"]').click();
   await page.fill("#notes","probe");
   await page.selectOption("#group","02");
-  await ready(2880);
+  await ready(960*codes.length,540);
   assert.equal(await page.inputValue("#notes"),"");
   await page.selectOption("#group","01");
   assert.equal(await page.inputValue("#notes"),"probe");

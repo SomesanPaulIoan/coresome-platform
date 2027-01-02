@@ -8,10 +8,12 @@ from pathlib import Path
 import numpy as np
 import torch
 from meters import clear, memory
-from resident import Weights, predict, pressure
+from arena import pressure
+from resident import Weights, predict
+from overlap_trace import BlockCapture
 
 
-def run(core, params, emb, anchor, load, report, artifact, check, measure, deadline):
+def run(core, params, emb, anchor, load, report, artifact, check, measure, deadline, cold_start):
     base = params["shots"][0]
     assert (
         base["seed"] == 31100
@@ -33,8 +35,11 @@ def run(core, params, emb, anchor, load, report, artifact, check, measure, deadl
     clear()
     report.update(
         build_s=time.monotonic() - start,
+        cold_to_weights_s=time.monotonic() - cold_start,
         device_before=memory(True),
         resident_layers=prefix,
+        prefix_bytes_verified_per_card=weights.verified_bytes,
+        pinned_arena=weights.arena.record(),
         memory_after_build=pressure(),
         comparisons=[],
         scope="two independent dense BF16 CFG branches",
@@ -74,7 +79,22 @@ def run(core, params, emb, anchor, load, report, artifact, check, measure, deadl
                 report["phase"] = f"comparison {frames} paired {paired}"
                 prior = [t.calls.copy() for t in towers]
                 memory(True)
-                _, row = take(x, paired, clock[0])
+                # Capture a single representative real block, without changing its inputs.
+                capture = BlockCapture(core) if not report["comparisons"] else None
+                if capture:
+                    core.block = capture.capture
+                try:
+                    out, row = take(x, paired, clock[0])
+                finally:
+                    if capture:
+                        core.block = capture.original
+                after = x.clone()
+                after[:, :, 1:] += (clock[0]-clock[1])*out[:, :, 1:]
+                row["updated_sha256"] = core.latent_hash(after)
+                del out, after
+                if capture:
+                    report["first_block"] = capture.profile(pool, check)
+                    del capture
                 counts = [
                     [new - old for new, old in zip(t.calls, p, strict=True)]
                     for t, p in zip(towers, prior, strict=True)
@@ -89,7 +109,7 @@ def run(core, params, emb, anchor, load, report, artifact, check, measure, deadl
                         noise=core.latent_hash(x),
                     )
                 )
-                matches.append((row["hashes"], row["velocity"]))
+                matches.append((row["hashes"], row["velocity"], row["updated_sha256"]))
                 if matches[0] != matches[-1]:
                     raise ValueError("Non-equivalent CFG output")
             for t in towers:
@@ -136,4 +156,21 @@ def run(core, params, emb, anchor, load, report, artifact, check, measure, deadl
             np.savez(path, samples=x.numpy())
             artifact(path)
             pending.append((x, entry))
+        # Avoid a second download of the same transformer. The candidate runs last
+        # and uses separate jobs. A failed adapter must not discard the BF16 takes.
+        for tower in towers:
+            tower.rope.clear()
+        clear()
+        import distill
+        try:
+            distill.trial(core, params, towers, pool, emb, initial, report, artifact,
+                          check, measure, deadline, pending)
+        except (ValueError, RuntimeError, OSError, MemoryError) as exc:
+            import traceback
+            check()
+            report["adapter_outcome"] = "failed"
+            report["adapter_error"] = dict(
+                kind=type(exc).__name__, phase=report["phase"],
+                frames=[(Path(t.filename).name, t.lineno) for t in traceback.extract_tb(exc.__traceback__)[-6:]])
+            return pending, True
     return pending, False

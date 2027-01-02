@@ -12,10 +12,15 @@ from scripts.phase2912.quality import digest
 from scripts.phase30.verify import verify_stage,verify_video
 
 
-def crop(source,target,ffmpeg,n,fps):
+def crop(source,target,ffmpeg,n,fps,*,exact_wan_clock=False):
+    clock=[]
+    if exact_wan_clock:
+        if (n,fps)!=(17,15):
+            raise ValueError("Expected the short Wan control")
+        clock=["-movie_timescale","15360","-video_track_timescale","15360"]
     subprocess.run([str(ffmpeg),"-nostdin","-loglevel","error","-n","-i",str(source),"-map","0:v:0",
                     "-c:v","copy","-bsf:v","h264_metadata=crop_top=4:crop_bottom=4",
-                    "-movflags","+faststart",str(target)],check=True,timeout=120)
+                    *clock,"-movflags","+faststart",str(target)],check=True,timeout=120)
     report=verify_video(target,n,fps,[1920,1080])
     hashes=[]
     with av.open(str(source)) as src,av.open(str(target)) as dst:
