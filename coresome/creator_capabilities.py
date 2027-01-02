@@ -567,13 +567,20 @@ def _image_scope(host, model, contract):
             and contract.get("cuda_version") == "12.8" and contract.get("template_version") == "phase5s")
 
 
+def _approved_image_audience(policy):
+    # The caller authenticates and checks deployment eligibility on every
+    # request. This switch applies only to the current Image Studio release.
+    return (policy.get("release") == IMAGE_RELEASE and policy.get("audience") == "approved"
+            and not any(k in policy for k in ("previous", "temporary", "expires")))
+
+
 def image_access(config, user_id):
     import time
     policy = config.get("image_studio")
     if not isinstance(policy, dict) or policy.get("release") not in (IMAGE_RELEASE,IMAGE_PREVIOUS) or not user_id:
         return False
     accounts = policy.get("allow_account_ids")
-    if not isinstance(accounts, list) or user_id not in accounts:
+    if not _approved_image_audience(policy) and (not isinstance(accounts, list) or user_id not in accounts):
         return False
     temporary = policy.get("temporary", [])
     expiry = policy.get("expires", 0)
@@ -581,9 +588,13 @@ def image_access(config, user_id):
             (type(expiry) is int and time.time() < expiry))
 
 
-# Only add a placement after visual, security, cache and end-to-end rental qualification.
-# Keyed by the signed configuration, host and exact GPU. Existing placements stay Essential.
-IMAGE_PRO_QUALIFIED: dict[tuple[str, str, str], tuple[str, ...]] = {}
+# The signed configuration, host and exact GPU must all match. Enabling
+# public admission also requires the separate, reviewed commercial policy.
+IMAGE_PRO_CONFIGURATION = "mc-image281-pro-rig2-4090-1g"
+IMAGE_PRO_QUALIFIED = {
+    (IMAGE_PRO_CONFIGURATION, "rig2", "NVIDIA GeForce RTX 4090"):
+        ("creative", "qwen-edit", "creative-base", "portable"),
+}
 IMAGE_PRO_CACHE = ("qwen-image-edit-2511-fp8mixed", "f68ace85e60b4a02a323e394253731947657b7d2")
 IMAGE_PRO_REQUIRED = frozenset(("creative", "qwen-edit", "portable"))
 
@@ -611,7 +622,12 @@ def image_contract(config, user_id, host, model, count, contract, *, configurati
                 or not image_access({"image_studio": previous}, user_id)):
             return contract
         policy = previous
-    if (count != 1 or not profile_enabled(policy, user_id, host, model, count)
+    if not isinstance(configuration_id, str):
+        return contract
+    profiles = policy.get("profiles")
+    approved_placement = (_approved_image_audience(policy) and isinstance(profiles, list)
+                          and {"host": host, "model": model, "gpu_count": count} in profiles)
+    if (count != 1 or not (approved_placement or profile_enabled(policy, user_id, host, model, count))
             or policy.get("release") not in (IMAGE_RELEASE,IMAGE_PREVIOUS) or not _image_scope(host, model, contract)
             or contract.get("gpu_model") not in policy.get("devices", [])
             or contract.get("cache_revisions") != {"flux2-klein-4b-fp8": IMAGE_PINS["flux2-klein-4b-fp8"]}):
@@ -634,7 +650,8 @@ def image_contract(config, user_id, host, model, count, contract, *, configurati
     if configuration_id.startswith("mc-image281-pro-"):
         extra = _image_pro_features(configuration_id, host, contract["gpu_model"], requested, features)
         accounts = policy.get("pro_account_ids")
-        if legacy or not extra or not isinstance(accounts, list) or user_id not in accounts:
+        published = approved_placement and policy.get("pro_audience") == "approved"
+        if legacy or not extra or not (published or isinstance(accounts, list) and user_id in accounts):
             return contract
         features.extend(extra)
         contract = {**contract, "image_pro_configuration": configuration_id}

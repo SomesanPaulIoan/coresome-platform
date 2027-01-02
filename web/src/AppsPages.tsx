@@ -744,7 +744,7 @@ function ImageConfiguration({ offers: catalog, refresh, refreshing }: {
             disabled={!choices(item).length}
             onChange={() => {changeEdition(item);setPicked(preferredOffer(choices(item)).model.id);}}/>
             <span><strong>{item}</strong>{item === "Essential" ? "Generate, edit and enhance" :
-              choices(item).length ? "Coresome Assets and advanced edits" : "Awaiting qualification"}</span>
+              choices(item).length ? "Coresome Assets and advanced edits" : "RTX 4090 unavailable"}</span>
           </label>)}
       </fieldset>
       <div className="is-label">
@@ -782,10 +782,11 @@ function ImageConfiguration({ offers: catalog, refresh, refreshing }: {
         ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         <p className="is-location"><MapPin size={15}/>{model.location}</p>
         <p className="is-included"><strong>Included AI models</strong>{selected.bundle.models.join(" · ")}</p>
+        {edition === "Pro" && <p className="is-terms">Check faces, lettering and proportions before approving a view. Architectural images are conceptual. Export your Assets ZIP before termination.</p>}
       </div>}
       {retry && <p className="is-retry">
         {!selected ? "This package is no longer listed. Choose another configuration." :
-          !selected.available ? model?.availability_reason || "Choose another GPU or check again later." :
+          !selected.available ? edition === "Pro" ? "No RTX 4090 is available for Pro right now." : model?.availability_reason || "Choose another GPU or check again later." :
           "A current signed rate is required."}
         <button type="button" disabled={refreshing} onClick={() => { refresh(); lookup.reload(); }}>Check again</button>
       </p>}
@@ -820,7 +821,7 @@ function ImageListing({ options, user, catalog }: {
           {catalog.error ? <ErrorState title="Hardware unavailable" message={catalog.error.message} retry={catalog.reload}/> :
             !catalog.ready ? <LoadingBlock label="Checking hardware availability"/> : <>
               <p>{user ? "No qualified Image Studio packages are available for this account right now." :
-                "Image Studio is available to approved Founding Beta accounts."}</p>
+                "Sign in to see Essential and Pro hardware and current rates."}</p>
               {!user ? <LinkButton to="/login?next=%2Fapps%2Fimage">Sign in to check access <ArrowRight size={16}/></LinkButton>
                 : <Button variant="secondary" disabled={catalog.loading} onClick={catalog.reload}>Check availability</Button>}
             </>}

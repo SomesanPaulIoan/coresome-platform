@@ -317,6 +317,13 @@ try {
     await expect(launch).toHaveAttribute("href",/selection=pro-test/);
     await expect(card.locator(".is-price")).toHaveText(price(trial.hourly_usd)+"/hr");
     await capture("pro-fixture");
+    trial.available=false;
+    await refresh();
+    await expect(card.getByText("No RTX 4090 is available for Pro right now.")).toBeVisible();
+    await expect(launch).toHaveCount(0);
+    trial.available=true;
+    await refresh();
+    await expect(launch).toHaveAttribute("href",/selection=pro-test/);
     await card.getByRole("radio",{name:/^Essential/}).check();
     await expect(card.locator(".is-tools")).not.toContainText("Coresome Assets");
     rows.pop();

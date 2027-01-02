@@ -562,6 +562,47 @@ class Profiles(unittest.TestCase):
             self.assertEqual(grant(), raw)
         self.assertFalse(c.image_runtime_config(host, spec))
 
+        # Membership originates in authenticated workspace and deployment
+        # endpoints. Public catalogs never carry a user id.
+        policy["signed_projects"] = True
+        policy.pop("pro_account_ids")
+        key = c.IMAGE_PRO_CONFIGURATION
+        self.assertEqual(grant("new", key), raw)
+        policy["audience"] = "approved"
+        self.assertEqual(grant("new", key), raw)
+        policy["pro_audience"] = "approved"
+        self.assertEqual(grant(None, key), raw)
+        self.assertEqual(grant("new", key + "-other"), raw)
+        self.assertNotIn(
+            "creative", grant("new", "mc-image281-rig2-4090-1g")["image_features"]
+        )
+        public = grant("new", key)
+        self.assertIn("creative", public["image_features"])
+        self.assertEqual(public["image_pro_configuration"], key)
+        self.assertTrue(
+            c.image_runtime_config(host, dict(spec, template_qualification=public))
+        )
+        self.assertFalse(
+            c.image_runtime_config(
+                host,
+                dict(spec, template_qualification=public, gpu_uuids=["one", "two"]),
+            )
+        )
+        self.assertFalse(
+            c.image_runtime_config(
+                host, dict(spec, template_qualification=public, memory_mb=16384)
+            )
+        )
+        self.assertFalse(
+            c.image_runtime_config("rig3", dict(spec, template_qualification=public))
+        )
+        policy["temporary"] = ["new"]
+        policy["expires"] = 1
+        self.assertEqual(grant("new", key), raw)
+        del policy["temporary"], policy["expires"]
+        policy["profiles"] = []
+        self.assertEqual(grant("new", key), raw)
+
     def test_quality_warning(self):
         self.assertIn("Short edge", library.quality(Image.new("RGB", (32, 32))))
 
