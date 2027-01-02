@@ -1,0 +1,398 @@
+{
+  "adaptive_changes": 0,
+  "closed_intervals": 1,
+  "count": 2,
+  "cuda": "12.8",
+  "equivalent_usd": 0.011304001700878145,
+  "guard": false,
+  "input_sha256": {
+    "core.py": "d9e7d5956f8cae7aefc68dbff9f846908fce656297c11b4e7cc4994c110b6b4f",
+    "dense.py": "fcd58c5737155c5438414a9bc0aa25e13639341db53dbaa63f4971e25ce89a1c",
+    "setup_case.py": "ae5c6a7c589318576eeeed9887774c97385af96c80dd9d83b7cc87bc036bc62f",
+    "traffic.py": "774459544c56123b82f58b52e1ba5b27e11ba08b79e21a9ef4e8d8880b5b264d"
+  },
+  "measurements": [
+    {
+      "equivalent": true,
+      "frames": 17,
+      "query_bytes": 334233600,
+      "rows": [
+        {
+          "exact": true,
+          "extra_bytes": 904552448,
+          "max_error": 0.0,
+          "mode": "original",
+          "seconds": 0.5641979200299829
+        },
+        {
+          "exact": true,
+          "extra_bytes": 1254383616,
+          "max_error": 0.0,
+          "mode": "retained",
+          "seconds": 0.3125583780929446
+        },
+        {
+          "exact": true,
+          "extra_bytes": 894984192,
+          "max_error": 0.0,
+          "mode": "original",
+          "seconds": 0.3578479608986527
+        },
+        {
+          "exact": true,
+          "extra_bytes": 1254383616,
+          "max_error": 0.0,
+          "mode": "retained",
+          "seconds": 0.31384863890707493
+        },
+        {
+          "exact": true,
+          "extra_bytes": 1254383616,
+          "max_error": 0.0,
+          "mode": "retained",
+          "seconds": 0.31280151405371726
+        },
+        {
+          "exact": true,
+          "extra_bytes": 894984192,
+          "max_error": 0.0,
+          "mode": "original",
+          "seconds": 0.35775261907838285
+        }
+      ],
+      "slot": 0,
+      "tokens": 40800,
+      "warm_ratio": 1.1419459112807537
+    },
+    {
+      "equivalent": true,
+      "frames": 17,
+      "query_bytes": 334233600,
+      "rows": [
+        {
+          "exact": true,
+          "extra_bytes": 904552448,
+          "max_error": 0.0,
+          "mode": "original",
+          "seconds": 0.38003468490205705
+        },
+        {
+          "exact": true,
+          "extra_bytes": 1254383616,
+          "max_error": 0.0,
+          "mode": "retained",
+          "seconds": 0.3153086060192436
+        },
+        {
+          "exact": true,
+          "extra_bytes": 894984192,
+          "max_error": 0.0,
+          "mode": "original",
+          "seconds": 0.3605306090321392
+        },
+        {
+          "exact": true,
+          "extra_bytes": 1254383616,
+          "max_error": 0.0,
+          "mode": "retained",
+          "seconds": 0.31466681603342295
+        },
+        {
+          "exact": true,
+          "extra_bytes": 1254383616,
+          "max_error": 0.0,
+          "mode": "retained",
+          "seconds": 0.31519897608086467
+        },
+        {
+          "exact": true,
+          "extra_bytes": 894984192,
+          "max_error": 0.0,
+          "mode": "original",
+          "seconds": 0.360846463823691
+        }
+      ],
+      "slot": 1,
+      "tokens": 40800,
+      "warm_ratio": 1.145286951422404
+    },
+    {
+      "equivalent": true,
+      "frames": 77,
+      "query_bytes": 1336934400,
+      "rows": [
+        {
+          "exact": true,
+          "extra_bytes": 2902482944,
+          "max_error": 0.0,
+          "mode": "original",
+          "seconds": 4.711357770022005
+        },
+        {
+          "exact": true,
+          "extra_bytes": 4265631744,
+          "max_error": 0.0,
+          "mode": "retained",
+          "seconds": 4.547589387046173
+        },
+        {
+          "exact": true,
+          "extra_bytes": 2902482944,
+          "max_error": 0.0,
+          "mode": "original",
+          "seconds": 4.73457875312306
+        },
+        {
+          "exact": true,
+          "extra_bytes": 4265631744,
+          "max_error": 0.0,
+          "mode": "retained",
+          "seconds": 4.557441935874522
+        },
+        {
+          "exact": true,
+          "extra_bytes": 4265631744,
+          "max_error": 0.0,
+          "mode": "retained",
+          "seconds": 4.5586794950068
+        },
+        {
+          "exact": true,
+          "extra_bytes": 2902482944,
+          "max_error": 0.0,
+          "mode": "original",
+          "seconds": 4.735964195104316
+        }
+      ],
+      "slot": 0,
+      "tokens": 163200,
+      "warm_ratio": 1.038878542813771
+    },
+    {
+      "equivalent": true,
+      "frames": 77,
+      "query_bytes": 1336934400,
+      "rows": [
+        {
+          "exact": true,
+          "extra_bytes": 2902482944,
+          "max_error": 0.0,
+          "mode": "original",
+          "seconds": 4.756902816938236
+        },
+        {
+          "exact": true,
+          "extra_bytes": 4265631744,
+          "max_error": 0.0,
+          "mode": "retained",
+          "seconds": 4.595817802008241
+        },
+        {
+          "exact": true,
+          "extra_bytes": 2902482944,
+          "max_error": 0.0,
+          "mode": "original",
+          "seconds": 4.777515043038875
+        },
+        {
+          "exact": true,
+          "extra_bytes": 4265631744,
+          "max_error": 0.0,
+          "mode": "retained",
+          "seconds": 4.611888340208679
+        },
+        {
+          "exact": true,
+          "extra_bytes": 4265631744,
+          "max_error": 0.0,
+          "mode": "retained",
+          "seconds": 4.658439839025959
+        },
+        {
+          "exact": true,
+          "extra_bytes": 2902482944,
+          "max_error": 0.0,
+          "mode": "original",
+          "seconds": 4.86355181504041
+        }
+      ],
+      "slot": 1,
+      "tokens": 163200,
+      "warm_ratio": 1.0399919691813169
+    }
+  ],
+  "memory_events": {
+    "high": 0,
+    "low": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "mining_restored": true,
+  "mode": "queries",
+  "models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "probe_sha256": "2aa992c0101fc1923bcabe3c82edf8e6c1c19b2893540fbc5827f2ba5e9ca0f7",
+  "ready_seconds": 75.36001133918762,
+  "receipt_sha256": "6882e139554558acc430741a87a12b8d7e83472bd07e34e49f2a37d048da79d0",
+  "rig": "rig3",
+  "scope": "isolated synthetic BF16 self-attention, independent boards, no video",
+  "seed": 31100,
+  "setup": {
+    "boards": [
+      {
+        "mean_driver_util": 49.74,
+        "pcie_gen_width": [
+          3.0,
+          8.0
+        ],
+        "pcie_tx_rx": {
+          "median_kB_s": [
+            1071.0,
+            434.5
+          ],
+          "observations": 54,
+          "peak_kB_s": [
+            25825,
+            16402
+          ]
+        },
+        "peak_c": 73.0,
+        "peak_mib": 8783.0,
+        "peak_w": 248.5,
+        "profile": {
+          "max_gap_seconds": 1.169,
+          "memory_mhz": {
+            "high": 14801.0,
+            "low": 405.0,
+            "median": 14801.0
+          },
+          "observed_joules": 8156.26,
+          "observed_seconds": 60.429,
+          "samples": 54,
+          "sm_mhz": {
+            "high": 2827.0,
+            "low": 180.0,
+            "median": 2722.0
+          },
+          "uncovered_seconds": 0.975,
+          "used_mib": {
+            "high": 8783.0,
+            "low": 593.0,
+            "median": 1787.0
+          },
+          "util_percent": {
+            "high": 100.0,
+            "low": 0.0,
+            "median": 46.5
+          },
+          "watts": {
+            "high": 248.5,
+            "low": 14.44,
+            "median": 121.57
+          }
+        }
+      },
+      {
+        "mean_driver_util": 49.24,
+        "pcie_gen_width": [
+          3.0,
+          8.0
+        ],
+        "pcie_tx_rx": {
+          "median_kB_s": [
+            861.0,
+            506.0
+          ],
+          "observations": 54,
+          "peak_kB_s": [
+            35654,
+            15831
+          ]
+        },
+        "peak_c": 64.0,
+        "peak_mib": 8779.0,
+        "peak_w": 252.74,
+        "profile": {
+          "max_gap_seconds": 1.169,
+          "memory_mhz": {
+            "high": 14801.0,
+            "low": 405.0,
+            "median": 14801.0
+          },
+          "observed_joules": 8331.23,
+          "observed_seconds": 60.429,
+          "samples": 54,
+          "sm_mhz": {
+            "high": 2880.0,
+            "low": 180.0,
+            "median": 2808.5
+          },
+          "uncovered_seconds": 0.975,
+          "used_mib": {
+            "high": 8779.0,
+            "low": 607.0,
+            "median": 1439.0
+          },
+          "util_percent": {
+            "high": 100.0,
+            "low": 0.0,
+            "median": 33.5
+          },
+          "watts": {
+            "high": 252.74,
+            "low": 10.64,
+            "median": 110.82
+          }
+        }
+      }
+    ],
+    "peak_cgroup_bytes": 1594253312,
+    "samples": 54,
+    "tests": 4,
+    "wall_s": 61.4036
+  },
+  "storage_released": true,
+  "summary": [
+    {
+      "exact": true,
+      "frames": 17,
+      "original_s": 0.35780028998851776,
+      "peak_delta_mib": 333.625,
+      "retained_s": 0.3133250764803961,
+      "slot": 0,
+      "time_saved_pct": 12.430178161551774
+    },
+    {
+      "exact": true,
+      "frames": 17,
+      "original_s": 0.3606885364279151,
+      "peak_delta_mib": 333.625,
+      "retained_s": 0.3149328960571438,
+      "slot": 1,
+      "time_saved_pct": 12.685637537558868
+    },
+    {
+      "exact": true,
+      "frames": 77,
+      "original_s": 4.735271474113688,
+      "peak_delta_mib": 1300.0,
+      "retained_s": 4.558060715440661,
+      "slot": 0,
+      "time_saved_pct": 3.7423568984753075
+    },
+    {
+      "exact": true,
+      "frames": 77,
+      "original_s": 4.820533429039642,
+      "peak_delta_mib": 1300.0,
+      "retained_s": 4.635164089617319,
+      "slot": 1,
+      "time_saved_pct": 3.8454113460894
+    }
+  ],
+  "torch": "2.10.0+cu128",
+  "unaffected_miners": 4
+}

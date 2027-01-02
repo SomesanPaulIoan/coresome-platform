@@ -309,3 +309,23 @@ using this in the generation path. This isolated trial took 76.53 Ready
 seconds, equivalent to USD 0.014882. Observed board energy totaled
 3.97 Wh, with peaks of 53 and 60 °C. Both miners returned after release
 and three independent mining sessions remained unchanged.
+
+### Measured cost on the 5080 pair
+
+The [corresponding 5080 control](evidence/phase30/rig3-queries.json)
+also returned bitwise equal outputs on every call. Slot names here are
+CUDA ordinals from the timed operator. They do not designate which
+physical card reached a particular temperature.
+
+| Picture grid | Slot | Original, s | Retained, s | Time saved | Extra peak allocated, MiB |
+|---|---:|---:|---:|---:|---:|
+| 17 | 0 | 0.3578 | 0.3133 | 12.43% | 333.625 |
+| 17 | 1 | 0.3607 | 0.3149 | 12.69% | 333.625 |
+| 77 | 0 | 4.7353 | 4.5581 | 3.74% | 1,300 |
+| 77 | 1 | 4.8205 | 4.6352 | 3.85% | 1,300 |
+
+The 75.36 Ready seconds cost USD 0.011304 equivalent. Observed board
+energy was 4.58 Wh. Temperatures peaked at 73 and 64 °C. Both miners
+resumed and four independent sessions kept their original identities.
+At the longer shape the gain is small relative to 1,300 MiB of added
+pressure per device. Keep this experiment outside the default pipeline.
