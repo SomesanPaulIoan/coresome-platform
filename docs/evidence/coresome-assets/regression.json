@@ -4,7 +4,7 @@
     "skipped": 0
   },
   "test_coresome_assets": {
-    "ran": 16,
+    "ran": 17,
     "skipped": 0
   },
   "test_gateway_workspace": {
@@ -38,13 +38,13 @@
     "gpu": false
   },
   "distinct": {
-    "initial": 147,
+    "initial": 152,
     "initial_skipped": 8,
     "remaining_skipped": 0,
     "failures": 0
   },
   "schema_only": {
-    "graphs": 9,
+    "graphs": 11,
     "weights_loaded": false,
     "variants": [
       "fp8mixed",
@@ -55,7 +55,8 @@
       1,
       2,
       3
-    ]
+    ],
+    "additional_single_layout_graphs": 2
   },
   "browser": {
     "essential_gallery": true,
@@ -64,6 +65,13 @@
     "models_mocked_ready": true,
     "browser_inference": false,
     "listing": "local quote fixtures only",
-    "reference_label": true
+    "reference_label": true,
+    "branched_undo": true,
+    "primary": true,
+    "duplicate": true
+  },
+  "test_creative_trial": {
+    "ran": 4,
+    "skipped": 0
   }
 }

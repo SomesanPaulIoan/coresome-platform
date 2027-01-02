@@ -122,6 +122,41 @@ class Profiles(unittest.TestCase):
                 [self.items[i]["id"] for i in order],
             )
 
+    def test_primary_view_is_explicit_versioned_and_scoped(self):
+        item = self.items[0]
+        original = item["versions"][0]
+        edit = copy.deepcopy(original)
+        edit.update(id=uid(), parent=original["id"])
+        edit["media"].append(
+            dict(edit["media"][0], src=self.sources[4], role="proposal", primary=True)
+        )
+        item["versions"].append(edit)
+        item["cursor"] = 1
+        self.doc.update(self.store.save(self.doc))
+        req = dict(self.request, prompt="@Ref0", revision=self.doc["version"])
+        self.assertEqual(
+            self.store.validate_request(req)["references"], [self.sources[4]]
+        )
+        item["cursor"] = 0
+        self.doc.update(self.store.save(self.doc))
+        req["revision"] = self.doc["version"]
+        self.assertEqual(
+            self.store.validate_request(req)["references"], [self.sources[0]]
+        )
+        for attr in ({"approved": False}, {"primary": 1}, {"role": "plan"}):
+            bad = copy.deepcopy(item)
+            bad["versions"][1]["media"][-1].update(attr)
+            with self.assertRaises(ValueError):
+                library.validate({"schema": 1, "items": [bad]})
+        edit["media"][0]["primary"] = True
+        with self.assertRaisesRegex(ValueError, "one primary"):
+            self.store.save(self.doc)
+        del edit["media"][0]["primary"]
+        for invalid in (uid(), edit["id"]):
+            edit["parent"] = invalid
+            with self.assertRaisesRegex(ValueError, "Missing parent"):
+                self.store.save(self.doc)
+
     def test_plan_requires_explicit_selection(self):
         prop = self.items[1]
         version = prop["versions"][0]

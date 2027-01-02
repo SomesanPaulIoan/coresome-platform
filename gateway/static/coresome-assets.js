@@ -1,6 +1,9 @@
 // Project-local, versioned profiles. The workspace resolves every selection again.
 const uid=()=>crypto.randomUUID().replaceAll("-","");
 const current=a=>a.versions[a.cursor];
+const parentOf=(a,i)=>a.versions[i].parent?a.versions.findIndex(v=>v.id===a.versions[i].parent):i-1;
+const coverFor=media=>media.find(m=>m.primary)||media.find(m=>m.approved&&m.role==="original")||
+  media.find(m=>m.approved&&m.role!=="plan")||media.find(m=>m.approved)||media[0];
 const title="Coresome Assets";
 const flux="flux2-klein-4b", base="flux2-klein-base-4b", qwen="qwen-image-edit-2511-fp8mixed";
 const categories={
@@ -45,6 +48,7 @@ export function createLibrary(ui){
     notify,activate,activeAsset,feature,url,film,panel,submit,switchProject,document:project,models}=ui;
   let active,room="",mode="",selected=new Set(),chosen=new Set(),ack=false,override="",source,locked=false;
   const items=()=>project().creative?.items||[];
+  const undone=new WeakMap();
   const byId=id=>items().find(i=>i.id===id);
   const gallery=src=>project().assets.find(a=>a.src===src);
   function reset(){
@@ -75,8 +79,8 @@ export function createLibrary(ui){
   }
   function version(a,label,fn){
     if(a.versions.length>=64)throw new Error("Duplicate this asset to start a new version history.");
-    const v=clone(current(a));v.id=uid();v.label=label.slice(0,100);fn(v);
-    a.versions.push(v);a.cursor=a.versions.length-1;changed();chosen.clear();
+    const v=clone(current(a));v.parent=v.id;v.id=uid();v.label=label.slice(0,100);fn(v);
+    a.versions.push(v);a.cursor=a.versions.length-1;undone.delete(a);changed();chosen.clear();
   }
   function consentAndProfile(p,kind,brief,fields){
     const d=details(p,"Define details");
@@ -245,7 +249,7 @@ export function createLibrary(ui){
     for(const item of items()){
       const card=el("div",grid,undefined,"ca-entry"),v=current(item);
       const b=button(card,"",()=>show(item.id),"ca-open");
-      const cover=v.media.find(m=>m.approved)||v.media[0];
+      const cover=coverFor(v.media.filter(m=>!m.room))||coverFor(v.media);
       if(cover)picture(b,cover.src,"");else el("span",b,item.name[0],"ca-letter");
       const label=el("span",b);el("strong",label,item.name);
       el("small",label,item.kind+" · v"+(item.cursor+1)+" · "+v.media.filter(m=>m.approved).length+" approved");
@@ -332,10 +336,10 @@ export function createLibrary(ui){
     }
     const media=v.media.filter(m=>m.room===room);
     const approved=media.filter(m=>m.approved);
-    const cover=approved.find(m=>m.role==="original")||approved.find(m=>m.role!=="plan")||approved[0]||media[0];
+    const cover=coverFor(media);
     if(cover){
       const hero=button(p,"",()=>openImage(cover.src),"ca-hero");
-      picture(hero,cover.src,cover.view,true);el("span",hero,cover.approved?"Approved · "+cover.view:"For review");
+      picture(hero,cover.src,cover.view,true);el("span",hero,cover.primary?"Primary · "+cover.view:cover.approved?"Approved · "+cover.view:"For review");
     }
     if(a.kind==="Character"&&approved.length<2)hint(p,"For better consistency, review a second angle. A single portrait cannot guarantee identity.");
     const pending=project().assets.filter(img=>img.settings?.target?.id===a.id&&
@@ -354,14 +358,30 @@ export function createLibrary(ui){
     ref.open=!!media.length&&!approved.length;
     for(const m of media){
       const wrap=el("div",ref,undefined,"ca-entry"),b=button(wrap,"",()=>openImage(m.src),"ca-open");
-      picture(b,m.src,"");const label=el("span",b);el("strong",label,m.view);el("small",label,m.role);
+      picture(b,m.src,"");const label=el("span",b);el("strong",label,m.view);el("small",label,m.role+(m.primary?" · primary":""));
       button(wrap,m.approved?"Retire":"Approve",()=>{
-        version(a,m.approved?"Retire view":"Approve view",x=>x.media.find(t=>t.src===m.src&&t.room===room).approved=!m.approved);
+        version(a,m.approved?"Retire view":"Approve view",x=>{
+          const entry=x.media.find(t=>t.src===m.src&&t.room===room);
+          entry.approved=!m.approved;
+          delete entry.primary;
+        });
         show(a.id,"",room);
       });
       if(m.approved)field(ref,"Use "+m.view,chosen.has(m.src),yes=>{if(yes)chosen.add(m.src);else chosen.delete(m.src);},{type:"checkbox"});
       if(gallery(m.src)?.quality)hint(ref,gallery(m.src).quality);
       const labelView=details(ref,"Label "+m.view);
+      if(m.approved&&m.role!=="plan"){
+        button(labelView,m.primary?"Restore automatic choice":"Make primary",()=>{
+          version(a,m.primary?"Restore automatic choice":"Primary · "+m.view,x=>{
+            for(const view of x.media.filter(t=>t.room===room)){
+              delete view.primary;
+              if(!m.primary&&view.src===m.src)view.primary=true;
+            }
+          });
+          show(a.id,"",room);
+        });
+        hint(labelView,"The primary view guides new scenes in this area. Earlier versions keep their references.");
+      }
       const text=field(labelView,"View label",m.view,()=>{},{maxLength:120,placeholder:"Left profile or north window"});
       pick(labelView,"Suggested view","",["",...views[zone?"Interior":a.kind]],x=>{if(x)text.value=x;});
       button(labelView,"Save label",()=>{
@@ -379,7 +399,7 @@ export function createLibrary(ui){
         field(box,"Use property plan · "+m.view,chosen.has(m.src),yes=>{if(yes)chosen.add(m.src);else chosen.delete(m.src);},{type:"checkbox"});
       }
     }
-    hint(ref,"Automatic uses an approved photo from this area, preferring originals. Check a plan to include it as a visual guide. Retired views stay in earlier versions.");
+    hint(ref,"Open a view label to choose a primary reference. Otherwise, Automatic prefers approved originals from this area. Plans are opt-in guides.");
     const img=activeAsset();
     if(img&&Math.max(img.width,img.height)<=4096&&!media.some(m=>m.src===img.src)){
       confirmRights(ref);
@@ -429,16 +449,21 @@ export function createLibrary(ui){
       version(a,label.value||"Profile edit",x=>{x.brief=briefing.value;x.fields=attrs;});show(a.id,"",room);
     });
     pick(edit,"Restore version",String(a.cursor),a.versions.map((x,i)=>[String(i),"v"+(i+1)+" · "+x.label]),x=>{
-      a.cursor=Number(x);changed();show(a.id,"",room);
+      a.cursor=Number(x);undone.delete(a);changed();show(a.id,"",room);
     });
     const history=row(edit);
-    for(const [text,step] of [["Undo",-1],["Redo",1]]){
-      const cursor=a.cursor+step;
-      button(history,text,()=>{a.cursor=cursor;changed();show(a.id,"",room);}).disabled=!a.versions[cursor];
+    const stack=undone.get(a)||[];
+    const redo=stack.at(-1)??a.versions.findLastIndex((_,i)=>parentOf(a,i)===a.cursor);
+    for(const [text,cursor] of [["Undo",parentOf(a,a.cursor)],["Redo",redo]]){
+      button(history,text,()=>{
+        if(text==="Undo")stack.push(a.cursor);else stack.pop();
+        undone.set(a,stack);a.cursor=cursor;changed();show(a.id,"",room);
+      }).disabled=!a.versions[cursor];
     }
     const copy=field(edit,"Variant name","",()=>{},{placeholder:a.name+"-2",maxLength:48});
     button(edit,"Duplicate",()=>{
       const item={...a,name:copy.value.trim()||a.name+"-2",id:uid(),cursor:0,versions:[{...clone(v),id:uid(),label:"From "+a.name}]};
+      delete item.versions[0].parent;
       push(item);show(item.id);
     });
     button(edit,"Remove profile",()=>{

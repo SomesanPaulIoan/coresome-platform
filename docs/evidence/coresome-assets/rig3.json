@@ -1,0 +1,259 @@
+{
+  "base5080": {
+    "rig": "rig3",
+    "mode": "base-private",
+    "count": 1,
+    "models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "ram_mib": 16384,
+    "cpu": 7,
+    "ssd_gib": 173,
+    "transfer_seconds": 73.09698209399357,
+    "ready_seconds": 1125.0782697200775,
+    "closed_intervals": 1,
+    "storage_released": true,
+    "mining_restored": true,
+    "unaffected_miners": 5,
+    "adaptive_changes": 1,
+    "guard": false,
+    "engine_alive": true,
+    "memory_start": {
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "memory_end": {
+      "high": 0,
+      "max": 15075,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "interrupted": false,
+    "rate": 0.27,
+    "ready_equivalent_usd": 0.08438087022900581,
+    "cold_s": 143.96,
+    "median_warm_s": 87.83,
+    "peak_mib": 15007.0,
+    "cgroup_gib": 16.0,
+    "completed": 10,
+    "setup": {
+      "attempts": 10,
+      "wall_s": 1023.3326,
+      "samples": 983,
+      "peak_cgroup_bytes": 17179869184,
+      "boards": [
+        {
+          "peak_mib": 15007.0,
+          "mean_driver_util": 92.63,
+          "peak_c": 76.0,
+          "peak_w": 260.54,
+          "pcie_gen_width": [
+            3.0,
+            8.0
+          ]
+        }
+      ]
+    },
+    "outcomes": [
+      {
+        "name": "A00",
+        "seed": 42000,
+        "model": "flux2-klein-base-4b",
+        "edge": 1024,
+        "seconds": 143.9551,
+        "cold": true,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "7a06f9ac67b1a1bb1e94f83adb4ac4e61dc6f5213b794cdb5c8451bd479b536b",
+        "peaks": [
+          14175.0,
+          76.0,
+          260.42,
+          17175023616
+        ]
+      },
+      {
+        "name": "A06",
+        "seed": 42006,
+        "model": "flux2-klein-base-4b",
+        "edge": 1024,
+        "seconds": 87.8279,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "6ebad892745790681d6fbe54c7c8ffd4608ac7f5a57462fd3a5535e9ddb9abda",
+        "peaks": [
+          14399.0,
+          76.0,
+          259.92,
+          17164206080
+        ]
+      },
+      {
+        "name": "C01",
+        "seed": 42015,
+        "model": "flux2-klein-base-4b",
+        "edge": 1024,
+        "seconds": 87.1561,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "72f2abb8134902eeffeda02ecba09947987cbdd5ac400104b837607d926ba0d1",
+        "peaks": [
+          14847.0,
+          76.0,
+          260.29,
+          17163939840
+        ]
+      },
+      {
+        "name": "C06",
+        "seed": 42020,
+        "model": "flux2-klein-base-4b",
+        "edge": 1024,
+        "seconds": 87.1574,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "9daad34d41079bbd5b0b719ac659400e0c021d38a03085a8fd7b747d9716a227",
+        "peaks": [
+          14399.0,
+          76.0,
+          257.89,
+          17164193792
+        ]
+      },
+      {
+        "name": "D02",
+        "seed": 42032,
+        "model": "flux2-klein-base-4b",
+        "edge": 1024,
+        "seconds": 86.8598,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "5faa523be785e133a09f120e520a8746a366a0003074f2a809e8fd1813e2e63e"
+        ],
+        "sha256": "c06b953b498f6d84d1e2fef92cc77bb9cf231216b76b07646c4fb092052beac3",
+        "peaks": [
+          14399.0,
+          76.0,
+          260.19,
+          17163722752
+        ]
+      },
+      {
+        "name": "E01",
+        "seed": 42038,
+        "model": "flux2-klein-base-4b",
+        "edge": 1024,
+        "seconds": 86.8309,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "4a84070b30219f7b26cf9cda99bc25b6c06a1eef57b1712fd9b56e6f93480c26"
+        ],
+        "sha256": "e8e11c0ab0a3a4d024f8d0d55a16f113ad3968dcb295b86b5e2f5e53d72083c8",
+        "peaks": [
+          14399.0,
+          76.0,
+          255.74,
+          17163632640
+        ]
+      },
+      {
+        "name": "F00",
+        "seed": 42048,
+        "model": "flux2-klein-base-4b",
+        "edge": 1024,
+        "seconds": 109.9385,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "f01e095b0ab6c0c397ce3627c0cd594b1a7980d1a546b8743c907457f9336fbb",
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "0b121bfc694913b0e2992fb0456176f9f92529a59ab4b7f2d7e8069895bef9c3",
+        "peaks": [
+          14847.0,
+          76.0,
+          259.51,
+          17163784192
+        ]
+      },
+      {
+        "name": "F01",
+        "seed": 42049,
+        "model": "flux2-klein-base-4b",
+        "edge": 1024,
+        "seconds": 105.1174,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "f01e095b0ab6c0c397ce3627c0cd594b1a7980d1a546b8743c907457f9336fbb",
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "77614d184ad5d92ec9fd8099a62c3d100620488a469d698407bac8b89e3c5761",
+        "peaks": [
+          14719.0,
+          76.0,
+          256.62,
+          17164398592
+        ]
+      },
+      {
+        "name": "F02",
+        "seed": 42050,
+        "model": "flux2-klein-base-4b",
+        "edge": 1024,
+        "seconds": 104.6111,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "4a84070b30219f7b26cf9cda99bc25b6c06a1eef57b1712fd9b56e6f93480c26"
+        ],
+        "sha256": "0319ec855e58fca59303a73d86e3a0b082f5b20d1e8f1b7580f2b716fa65bbbf",
+        "peaks": [
+          14719.0,
+          76.0,
+          260.54,
+          17163038720
+        ]
+      },
+      {
+        "name": "F05",
+        "seed": 42053,
+        "model": "flux2-klein-base-4b",
+        "edge": 1024,
+        "seconds": 117.6509,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "4a84070b30219f7b26cf9cda99bc25b6c06a1eef57b1712fd9b56e6f93480c26",
+          "5faa523be785e133a09f120e520a8746a366a0003074f2a809e8fd1813e2e63e",
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "48eeeddce398cca3db9fba5bd704d6ac06b936079ecc908303069053a3b48bbf",
+        "peaks": [
+          15007.0,
+          76.0,
+          261.17,
+          17163800576
+        ]
+      }
+    ]
+  }
+}

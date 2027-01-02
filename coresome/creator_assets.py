@@ -86,7 +86,14 @@ def validate(library):
         check(type(item["cursor"]) is int and 0 <= item["cursor"] < len(versions))
         revisions = set()
         for v in versions:
-            exact(v, "id label brief fields rooms media")
+            check(isinstance(v, dict))
+            if "parent" in v:
+                # Only earlier revisions may be parents. Legacy linear histories
+                # use the previous entry without changing their signed bytes.
+                exact(v, "id label brief fields rooms media parent")
+                check(ident(v["parent"]) in revisions, "Missing parent revision.")
+            else:
+                exact(v, "id label brief fields rooms media")
             check(ident(v["id"]) not in revisions)
             revisions.add(v["id"])
             text(v["label"], 100)
@@ -108,10 +115,23 @@ def validate(library):
                     "A room links to a missing space.",
                 )
             seen = set()
+            primary = set()
             for m in sequence(v["media"], 96):
-                exact(m, "src role view room approved")
+                check(isinstance(m, dict))
+                if "primary" in m:
+                    exact(m, "src role view room approved primary")
+                    check(
+                        m["primary"] is True
+                        and m["approved"] is True
+                        and m["role"] != "plan"
+                    )
+                else:
+                    exact(m, "src role view room approved")
                 src = ident(m["src"], 64)
                 check(m["room"] == "" or ident(m["room"]) in rooms)
+                if m.get("primary"):
+                    check(m["room"] not in primary, "Choose one primary view per area.")
+                    primary.add(m["room"])
                 check(
                     m["role"] in ("original", "proposal", "plan")
                     and type(m["approved"]) is bool
@@ -179,6 +199,7 @@ def resolve(doc, request, prompt):
         allowed.sort(
             key=lambda m: (
                 m["room"] != area,
+                not m.get("primary", False),
                 m["role"] != "original",
                 m["role"] == "plan",
             )

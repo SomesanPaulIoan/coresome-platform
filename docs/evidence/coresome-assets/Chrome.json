@@ -5,5 +5,8 @@
   "templates": true,
   "essential": true,
   "restored": true,
-  "merged": true
+  "merged": true,
+  "branchedUndo": true,
+  "primary": true,
+  "duplicate": true
 }

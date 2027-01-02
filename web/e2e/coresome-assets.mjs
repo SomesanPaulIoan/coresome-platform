@@ -68,6 +68,17 @@ try {
   await input("Version name").fill("Studio");await click("Save version");
   await screen.getByText("Profile and versions",{exact:true}).click();await screen.locator(".inspector").getByRole("button",{name:"Undo",exact:true}).click();
   await screen.getByText("Profile and versions",{exact:true}).click();await screen.locator(".inspector").getByRole("button",{name:"Redo",exact:true}).click();
+  const history=()=>screen.getByText("Profile and versions",{exact:true}).click();
+  const step=name=>screen.locator(".inspector").getByRole("button",{name,exact:true}).click();
+  await history();await input("Restore version").selectOption("2");
+  await screen.getByText(/References · 1 approved/).click();
+  await screen.getByText("Label Front portrait",{exact:true}).click();await click("Make primary");
+  await expect(screen.getByText("Primary · Front portrait",{exact:true})).toBeVisible();
+  await history();await expect(input("Restore version")).toHaveValue("4");await step("Undo");
+  await history();await expect(input("Restore version")).toHaveValue("2");await step("Redo");
+  await history();await expect(input("Restore version")).toHaveValue("4");
+  await input("Variant name").fill("MiraStudio");await click("Duplicate");
+  await expect(screen.getByText("@MiraStudio",{exact:true})).toBeVisible();
   await back();await upload("casa1");await input("Asset name").fill("CasaMarea");await input("Category").selectOption("Property");await rights();
   await click("Import references");await click("Approve");
   await screen.getByText("Add room",{exact:true}).click();await input("Room type").selectOption("Kitchen");
@@ -115,7 +126,7 @@ try {
     }
   }
   assert.deepEqual(errors,[]);
-  writeFileSync(join(out,"browser.json"),JSON.stringify({engine,version:driver.version(),errors,templates:!!templates,essential:true,restored:true,merged:true},null,2));
+  writeFileSync(join(out,"browser.json"),JSON.stringify({engine,version:driver.version(),errors,templates:!!templates,essential:true,restored:true,merged:true,branchedUndo:true,primary:true,duplicate:true},null,2));
 } catch(e){
   await shot("failure");console.log(await screen.locator(".notice").textContent({timeout:1000}).catch(()=>""));throw e;
 }finally{await context.close();await video.saveAs(join(out,"walkthrough.webm"));await driver.close();}
