@@ -31,3 +31,13 @@ The private [review function](../coresome/creator_parity.py) takes preverified, 
 The [rotation experiment](../scripts/phase30parity/launch.py) uses a single scheduler allocation with four sequential workers. LongCat Dual BF16, Wan T2V FP8, the same LongCat Dual BF16 and Wan I2V FP8 each process 33 native pictures including context. This yields 32 LongCat or 33 Wan decoded pictures. Both retain a real right-hand guard for a two-second screening. The first and third take use identical code, image, prompt, negative prompt, seed and 50 steps. The text engine has no reference image. Child processes own CUDA contexts. Every transition checks device identity, temperature, return of used memory to the initial reading plus at most 64 MiB per device and each accumulated project asset hash. A failure prevents subsequent workers from loading. Only validated publisher bytes can be reused inside the same encrypted workspace. Closure uses the existing internal scheduler and verifies the unaffected miners.
 
 The trial uses a private, signed video runtime. Its template's base cache identifier is not the name of the actual inference model. Read the worker's pinned checkpoint and executed branch records. The private file project does not establish editor persistence, cold restart, UI selection or commercial readiness. A complete test of these in an authorized candidate browser workspace, a separate preset change on the same renderer, sustained creative review, repeated loads and coverage of all four Pro models remain release requirements.
+
+## Founder review of the archived footage
+
+[Archive integrity and browser checks](evidence/phase30/parity-archive.json) cover the approved take at both frame rates and twelve synchronized anonymous comparisons across two seeds. Download the private archive, extract it, then open `index.html`. The selectors are a read-only review of the proposal. The measurements table intentionally does not import studies from a different host, even one with the same GPU model and count.
+
+```sh
+scp paul-ioan-somesan-rig-ai-2@100.106.202.56:/mnt/data/phase30/Parity/Review-01.zip ~/Downloads/
+```
+
+With the operator's signed history on disk, `PARITY_HISTORY=/mnt/data python -m unittest discover -s tests -p 'test_phase30_parity*.py'` also checks the two prior dense controls, the switched experts and deliberate changes to overlap and guidance. The first 4090 trajectory overlapped branch spans for 948.47 s out of 1,011.79 s. The first 5080 trajectory overlapped for 1,255.71 s out of 1,281.56 s. These are execution spans, including waits. They do not measure simultaneous Tensor Core occupancy.
