@@ -125,3 +125,40 @@ class ReleaseTests(unittest.TestCase):
             [x for x in f.infra.calls if x[0] == "transition"],
             [("transition", instance, "stop")],
         )
+
+    def test_policy_change_preserves_only_independent_qualification(self):
+        placement = {"active_instances": 1, "gpu_claims": 2, "claims_sha256": "a" * 64}
+        row = [
+            "rig3",
+            "READY",
+            2,
+            "video30parity-rig3-012345abcdef",
+            True,
+            2,
+            "comfyui-video-wan22-ti2v-5b",
+        ]
+        self.assertEqual(release.review_placement(placement, [row], 0), "a" * 64)
+        for n, bad in enumerate(
+            ["rig2", "PROVISIONING", 1, "customer-name", False, 1, "other"]
+        ):
+            with self.subTest(field=n), self.assertRaises(AssertionError):
+                release.review_placement(placement, [row[:n] + [bad] + row[n + 1 :]], 0)
+        for shape, rows, customers in [
+            (placement, [row], 1),
+            (placement, [row, row], 0),
+            (dict(placement, gpu_claims=3), [row], 0),
+        ]:
+            with self.assertRaises((ValueError, AssertionError)):
+                release.review_placement(shape, rows, customers)
+        with patch.object(release, "independent_qualification", return_value="a" * 64):
+            release.release_window("promote", "a" * 64)
+            for op, checksum in [
+                ("deploy", "a" * 64),
+                ("rollback", "a" * 64),
+                ("promote", "b" * 64),
+            ]:
+                with self.assertRaises(AssertionError):
+                    release.release_window(op, checksum)
+        with patch.object(release, "idle") as check:
+            release.release_window("promote", None)
+            check.assert_called_once_with()

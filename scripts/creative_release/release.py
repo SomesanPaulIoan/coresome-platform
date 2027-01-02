@@ -14,6 +14,7 @@ from pathlib import Path
 
 from coresome.creator_capabilities import IMAGE_RELEASE, _image_pins
 from scripts.creative_release.catalog import GPU, PRO, ROOT, transaction
+from scripts.phase22 import deploy_creator_gateway as workspace_guard
 from scripts.phase28_1.release import (
     CONFIG,
     EDGE,
@@ -135,7 +136,49 @@ def acceptance(revision, sha):
     )
 
 
-def run(action, revision, reviewed=None):
+def review_placement(placement, rows, customers):
+    """Recognize the independent, operator-owned parity job. No other claim is allowed."""
+    assert customers == 0
+    assert placement["active_instances"] == 1 and placement["gpu_claims"] == 2
+    (row,) = rows
+    host, state, count, name, owned, gpu_claims, model = row
+    assert (host, state, count, owned, gpu_claims) == ("rig3", "READY", 2, True, 2)
+    assert re.fullmatch(r"video30parity-rig3-[0-9a-f]{12}", name)
+    assert model == "comfyui-video-wan22-ti2v-5b"
+    return placement["claims_sha256"]
+
+
+def independent_qualification():
+    import psycopg
+
+    workspace_guard.require_idle_gateway()
+    placement = workspace_guard.stable_workload_placement()
+    with psycopg.connect(Path("/etc/coresome/postgres.dsn").read_text().strip()) as db:
+        db.execute("SET TRANSACTION READ ONLY")
+        rows = db.execute("""
+        SELECT host_id,status,gpu_count,name,owner='customer:'||name,
+            (SELECT count(*) FROM gpu_claims g WHERE g.instance_id=i.id),model_id
+        FROM instances i WHERE status NOT IN ('FAILED','TERMINATED')
+        """).fetchall()
+    customers = int(
+        commercial.psql(
+            "SELECT count(*) FROM deployments WHERE status NOT IN ('FAILED','TERMINATED');"
+        )
+    )
+    proof = review_placement(placement, rows, customers)
+    assert placement == workspace_guard.stable_workload_placement()
+    return proof
+
+
+def release_window(action, claim_digest):
+    if claim_digest is None:
+        idle()
+        return
+    assert action == "promote" and re.fullmatch(r"[a-f0-9]{64}", claim_digest)
+    assert independent_qualification() == claim_digest
+
+
+def run(action, revision, reviewed=None, claim_digest=None):
     assert (ROOT / "revision").read_text().strip() == revision
     name = "imagepro-" + revision[:12]
     current = site.docs.CURRENT
@@ -216,7 +259,17 @@ def run(action, revision, reviewed=None):
         return dict(report, work=site.docs.active_work())
     assert hardware or rollback
     report["backup"] = site.verify_backup()
-    idle()
+    if claim_digest is not None:
+        # Only the already installed audience policy can change in this window.
+        # Keep every scheduler placement, financial snapshot and gateway byte fixed.
+        assert (
+            action == "promote"
+            and before == target == candidate
+            and previous == gateway == workspace
+        )
+        assert digest(ROOT / "acceptance.json") == reviewed
+        report["preserved_independent_qualification"] = True
+    release_window(action, claim_digest)
     prior = protected()
     assert len(prior[0][0]) >= 4
     if initial:
@@ -257,7 +310,7 @@ def run(action, revision, reviewed=None):
         )
 
     unchanged(before, previous, old)
-    idle()
+    release_window(action, claim_digest)
     switched = configured = published = False
     try:
         # Withdraw the placement before returning to an older server.
@@ -267,7 +320,7 @@ def run(action, revision, reviewed=None):
         if gateway != previous:
             switched = True
             activate(gateway)
-        idle()
+        release_window(action, claim_digest)
         replace_config(old, new)
         configured = True
         restart(target)
@@ -283,6 +336,8 @@ def run(action, revision, reviewed=None):
         check_live(target / DIST, report["assets"])
         assert len(healthy()) == 9
         unchanged(target, gateway, new)
+        if claim_digest is not None:
+            release_window(action, claim_digest)
         return dict(
             report,
             release=target.name,
@@ -318,6 +373,7 @@ if __name__ == "__main__":
     p.add_argument("action", choices=("check", "deploy", "promote", "rollback"))
     p.add_argument("revision")
     p.add_argument("--reviewed-acceptance-sha256")
+    p.add_argument("--preserve-independent-qualification-sha256")
     a = p.parse_args()
     if (
         not __debug__
@@ -332,6 +388,12 @@ if __name__ == "__main__":
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         print(
             json.dumps(
-                run(a.action, a.revision, a.reviewed_acceptance_sha256), indent=2
+                run(
+                    a.action,
+                    a.revision,
+                    a.reviewed_acceptance_sha256,
+                    a.preserve_independent_qualification_sha256,
+                ),
+                indent=2,
             )
         )
