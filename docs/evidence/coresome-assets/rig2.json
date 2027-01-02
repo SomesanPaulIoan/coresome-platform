@@ -234,6 +234,106 @@
       }
     ]
   },
+  "qwen-bf16": {
+    "rig": "rig2",
+    "mode": "bf16",
+    "count": 1,
+    "models": [
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "ram_mib": 20480,
+    "cpu": 10,
+    "ssd_gib": 129,
+    "transfer_seconds": 248.51452339591924,
+    "ready_seconds": 1989.5944526195526,
+    "closed_intervals": 1,
+    "storage_released": true,
+    "mining_restored": true,
+    "unaffected_miners": 4,
+    "adaptive_changes": 2,
+    "guard": false,
+    "engine_alive": true,
+    "memory_start": {
+      "high": 0,
+      "max": 28419,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "memory_end": {
+      "high": 0,
+      "max": 239444,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "interrupted": true,
+    "rate": 0.35,
+    "ready_equivalent_usd": 0.19343279400467872,
+    "cold_s": 802.91,
+    "median_warm_s": null,
+    "peak_mib": 23847.0,
+    "cgroup_gib": 20.000465393066406,
+    "completed": 1,
+    "setup": {
+      "attempts": 2,
+      "wall_s": 1708.1288,
+      "samples": 1631,
+      "peak_cgroup_bytes": 21475336192,
+      "boards": [
+        {
+          "peak_mib": 23847.0,
+          "mean_driver_util": 23.83,
+          "peak_c": 59.0,
+          "peak_w": 296.45,
+          "pcie_gen_width": [
+            4.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "outcomes": [
+      {
+        "name": "A06",
+        "seed": 42006,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 802.9113,
+        "cold": true,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "09757220d6ad39f696ca5a341759eccee3571e21697e34ee67f81988fe783959",
+        "peaks": [
+          23847.0,
+          55.0,
+          415.0,
+          21474193408
+        ]
+      },
+      {
+        "name": "F00",
+        "seed": 42048,
+        "model": "qwen-image-edit-2511-fp8mixed",
+        "edge": 1024,
+        "seconds": 903.2806,
+        "cold": false,
+        "state": "failed",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "f01e095b0ab6c0c397ce3627c0cd594b1a7980d1a546b8743c907457f9336fbb",
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": null,
+        "peaks": [
+          23607.0,
+          59.0,
+          297.53,
+          21465677824
+        ]
+      }
+    ]
+  },
   "qwen-portraits": {
     "rig": "rig2",
     "mode": "fp8-studies",
