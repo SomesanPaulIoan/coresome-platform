@@ -38,3 +38,33 @@ The private `cooperative` probe requires a completed, verified `--guided-referen
 Both towers compute every key and value with the same rotary coordinates. The two query ranges are disjoint and aligned to the original 3,072-token chunks. The first 8,160 tokens attend to the reference alone. The split balances the number of attention products, leaving 24,576 and 16,224 tokens on the two devices at 17 pictures. At 77 pictures the split is 86,016 and 77,184. Each device executes the original per-token feed-forward and cross-attention operations for its part. A straddling cross-attention chunk keeps its original dimensions and only the owned rows survive the exchange.
 
 A two-party barrier protects a pair of pinned host slices until both devices have consumed the assembled residual. A failure wakes the other participant. There are 48 exchanges, each with a send barrier and a reuse barrier. The staged copies move one complete residual in each direction per block. Measure these costs against one tower on the same loaded weights. Require matching velocities and complete outputs before interpreting the time savings. The probe checks two one-second samples. The 77-picture measurement performs one update and cannot establish five-second quality or latency.
+
+## Blind review of the step adapter
+
+After a guided trial closes, run the same offline presentation tool with the
+adapter flag. The command accepts a private trial folder, the verified FFmpeg
+binary, the approved interpolation weights directory and a fresh destination.
+
+```sh
+python -m scripts.phase30profile.blind --adapter "$trial" "$ffmpeg" "$weights" "$room"
+node scripts/phase30profile/blind.cjs "$room" AB
+```
+
+The adapter trial needs both original BF16 trajectories and both 16-step
+trajectories. The audit checks the initial noise separately at each seed, the
+anchor, the worker, the exact settings, the media hashes and the closed
+allocation. Missing or unmatched trials stay in the private evidence folder.
+The mapping is independently shuffled per seed and retained outside the ZIP.
+Each comparison is a single 1920 × 540 file with two synchronized 960 × 540
+views. The individual native and interpolated copies retain 1920 × 1080.
+Use their full frames to judge hair, skin, hands, toes and edge artifacts.
+
+This A/B test measures the combined effect of the adapter, schedule, step
+count and removal of the negative branch. It cannot attribute a visible
+difference to any one change. The original A/B/C precision comparison
+continues to use three variants of the same sampling procedure.
+
+On 2 January 2027 the two layouts passed local playback, frame stepping,
+switching, native viewing and vote export on Chrome 158, Firefox 141 and
+WebKit 26 with zero network requests. Those checks used a repeated local
+fixture for transport only. No vote or creative result came from it.

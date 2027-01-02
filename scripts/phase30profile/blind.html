@@ -25,18 +25,19 @@ article{margin-top:22px;border-top:1px solid #373b3e;padding-top:16px}article p{
 <div class="row"><div class="keys"><button id="back">−1 cadru</button><button id="next">+1 cadru</button><small id="pos"></small></div>
 <a id="download" download>Descarcă materialul afișat</a></div>
 <article>
-<p>Privește mersul, contactul cu nisipul, fețele, mâinile și valurile. Compară aceeași mișcare în A, B și C. Ordinea este aleatorie la fiecare probă. O diferență vizibilă poate fi doar o altă interpretare a scenei.</p>
+<p>Privește mersul, contactul cu nisipul, fețele, mâinile și valurile. Compară toate variantele aceleiași scene. Ordinea este aleatorie la fiecare probă. O diferență vizibilă poate fi doar o altă interpretare a scenei.</p>
 <div class="row"><strong>Ce versiune ai publica?</strong><div id="choices" class="keys" role="group" aria-label="Alegere"></div></div>
 <label>Observații<textarea id="notes" maxlength="4000" placeholder="Indică versiunea și momentul în care ai observat o problemă."></textarea></label>
 <div class="row"><small id="status" role="status"></small><button id="save">Salvează evaluarea</button></div>
 </article>
-<footer>Fiecare probă are o secundă. Redarea la 30 FPS include cadre interpolate. Comparația simultană folosește trei imagini reduse la 960 × 540. Deschide A, B sau C pentru imaginea integrală la 1920 × 1080. Fișierele native includ și contextul final de interpolare. Evaluarea rămâne locală până la descărcare.</footer>
+<footer>Fiecare probă are o secundă. Redarea la 30 FPS include cadre interpolate. Comparația simultană afișează fiecare variantă la 960 × 540. Deschide separat fiecare variantă pentru imaginea integrală la 1920 × 1080. Fișierele native includ și contextul final de interpolare. Evaluarea rămâne locală până la descărcare.</footer>
 </main>
 <script>
 "use strict";
 const ids=__GROUPS__,el=k=>document.getElementById(k),film=el("film"),group=el("group");
 const results=Object.fromEntries(ids.map(i=>[i,{choice:null,notes:""}]));
-let selected="ABC",epoch=0;
+const grid="__CODES__",options=Object.fromEntries([...grid].map(k=>[k,k]));
+let selected=grid,epoch=0;
 for(const i of ids)group.add(new Option(i,i));
 function buttons(id,items,fn){
  for(const [key,name] of Object.entries(items)){
@@ -45,26 +46,26 @@ function buttons(id,items,fn){
  }
 }
 function mark(id,key){for(const b of el(id).children)b.setAttribute("aria-pressed",String(key===b.dataset.code))}
-function fps(){return selected!=="ABC"&&el("native").checked?15:30}
+function fps(){return selected!==grid&&el("native").checked?15:30}
 function view(code,start=film.currentTime){
  const alive=!film.paused,seq=++epoch;
- selected=code;mark("tabs",code);el("native").disabled=code==="ABC";
- const file=group.value+"/"+code+(code==="ABC"?"":fps()===15?"-native":"-play")+".mp4";
+ selected=code;mark("tabs",code);el("native").disabled=code===grid;
+ const file=group.value+"/"+code+(code===grid?"":fps()===15?"-native":"-play")+".mp4";
  film.onloadedmetadata=()=>{
   if(seq!==epoch)return;
   film.currentTime=Math.max(0,Math.min(start,1-1/fps()));
   if(alive)film.play().catch(()=>{});
  };
  film.src=file;el("download").href=file;
- el("caption").textContent=code==="ABC"?"A   ·   B   ·   C      /      simultan, de la stânga la dreapta":code+"    /    1920 × 1080    /    "+fps()+" FPS";
+ el("caption").textContent=code===grid?[...grid].join(" · ")+" / simultan, de la stânga la dreapta":code+"    /    1920 × 1080    /    "+fps()+" FPS";
 }
 function score(){
  const item=results[group.value];mark("choices",item.choice);el("notes").value=item.notes;
  el("status").textContent=Object.values(results).filter(x=>x.choice).length+" din "+ids.length+" probe evaluate. Salvează înainte de închidere.";
 }
-buttons("tabs",{ABC:"Comparație",A:"A",B:"B",C:"C"},code=>view(code));
-buttons("choices",{A:"A",B:"B",C:"C",tie:"Echivalente",none:"Niciuna"},key=>{results[group.value].choice=key;score()});
-group.onchange=()=>{el("native").checked=false;view("ABC",0);score()};
+buttons("tabs",{[grid]:"Comparație",...options},code=>view(code));
+buttons("choices",{...options,tie:"Echivalente",none:"Niciuna"},key=>{results[group.value].choice=key;score()});
+group.onchange=()=>{el("native").checked=false;view(grid,0);score()};
 el("native").onchange=()=>view(selected);el("loop").onchange=()=>film.loop=el("loop").checked;
 el("notes").oninput=()=>results[group.value].notes=el("notes").value;
 function advance(d){film.pause();film.currentTime=Math.min(1-1/fps(),Math.max(0,(Math.floor(film.currentTime*fps()+.001)+d)/fps()))}

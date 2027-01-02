@@ -15,8 +15,29 @@ from scripts.phase30.safepoint import digest,write_new,json_bytes
 from scripts.phase30profile.receipts import gather,ARMS,require
 
 
-def prepare(folder,ffmpeg,weights):
-    record=gather(folder)
+ADAPTER_ARMS=("dual","step16")
+
+
+def adapter_record(report):
+    """Keep the one-branch adapter comparison separate from precision screening."""
+    seeds=[31100,72103]
+    require(report["adapter_outcome"]=="returned","Missing adapter results")
+    runs=report["runs"]
+    expected={f"{kind}-{seed}" for kind in ADAPTER_ARMS for seed in seeds}
+    require(len(runs)==len(expected) and {r["name"] for r in runs}==expected,"Incomplete adapter pair")
+    for seed in seeds:
+        pair=[r for r in runs if r["seed"]==seed]
+        require({r["name"] for r in pair}=={f"{kind}-{seed}" for kind in ADAPTER_ARMS} and
+                len({r["initial"] for r in pair})==1,"Unmatched field")
+    return dict(report,seeds=seeds,runs=[dict(run,diagnostic=False) for run in runs])
+
+
+def prepare(folder,ffmpeg,weights,*,adapter=False):
+    if adapter:
+        from scripts.dual.results import audit
+        record=adapter_record(audit(folder))
+    else:
+        record=gather(folder)
     dest=folder/"Review"
     dest.mkdir(exist_ok=True,mode=0o700)
     backend=None
@@ -50,16 +71,18 @@ def prepare(folder,ffmpeg,weights):
 
 
 def synchronized(paths,target,ffmpeg):
+    count=len(paths)
+    require(count in (2,3),"Expected a pair or precision triplet")
     argv=[str(ffmpeg),"-nostdin","-hide_banner","-loglevel","error","-n","-filter_complex_threads","2"]
     for p in paths:
         verify_video(p,30,30,[1920,1080])
         argv+=["-threads","2","-i",str(p)]
-    chain="".join(f"[{i}:v]scale=960:540:flags=lanczos,setsar=1[v{i}];" for i in range(3))
-    chain+="[v0][v1][v2]hstack=inputs=3:shortest=1[out]"
+    chain="".join(f"[{i}:v]scale=960:540:flags=lanczos,setsar=1[v{i}];" for i in range(count))
+    chain+="".join(f"[v{i}]" for i in range(count))+f"hstack=inputs={count}:shortest=1[out]"
     subprocess.run(argv+["-filter_complex",chain,"-map","[out]","-an","-map_metadata","-1","-c:v","libx264",
                    "-crf","10","-preset","fast","-threads","2","-pix_fmt","yuv420p","-movflags","+faststart",
                    str(target)],timeout=120,check=True)
-    require(not verify_video(target,30,30,[2880,540])["repeats"],"Repeated comparison frame")
+    require(not verify_video(target,30,30,[960*count,540])["repeats"],"Repeated comparison frame")
 
 
 def package(source,target):
@@ -73,25 +96,27 @@ def package(source,target):
         require(z.testzip() is None,"Damaged room")
 
 
-def publish(folder,record,dest,ffmpeg):
+def publish(folder,record,dest,ffmpeg,*,adapter=False):
     if dest.exists() or dest.is_symlink() or dest.with_suffix(".zip").exists():
         raise FileExistsError(dest)
     dest.mkdir(mode=0o700)
     original=folder/"Review"
     require(not original.resolve().is_relative_to(dest.resolve()),"Private receipts stay outside the blind room")
     key_path=original/"assignment.json"
-    codes=list("ABC")
+    arms=ADAPTER_ARMS if adapter else ARMS
+    codes="AB" if adapter else "ABC"
     if not key_path.exists():
         key={}
         for i,seed in enumerate(record["seeds"],1):
-            order=list(ARMS)
+            order=list(arms)
             secrets.SystemRandom().shuffle(order)
             key[f"{i:02}"]=dict(seed=seed,codes=dict(zip(codes,order,strict=True)))
         write_new(key_path,json_bytes(key))
     key=json.loads(key_path.read_bytes())
     require([v["seed"] for v in key.values()]==record["seeds"],"Changed assignments")
     for number,case in key.items():
-        require(number.isdigit() and sorted(case["codes"].values())==sorted(ARMS),"Incomplete randomization")
+        require(number.isdigit() and set(case["codes"])==set(codes) and
+                sorted(case["codes"].values())==sorted(arms),"Incomplete randomization")
         take=dest/number
         take.mkdir()
         sources=[]
@@ -106,8 +131,8 @@ def publish(folder,record,dest,ffmpeg):
                 write_new(copy,data)
                 if label=="play":
                     sources.append(copy)
-        synchronized(sources,take/"ABC.mp4",ffmpeg)
-    template=Path(__file__).with_name("blind.html").read_text()
+        synchronized(sources,take/(codes+".mp4"),ffmpeg)
+    template=Path(__file__).with_name("blind.html").read_text().replace("__CODES__",codes)
     write_new(dest/"index.html",template.replace("__GROUPS__",json.dumps(list(key))).replace("__ROOM__",record["receipt_sha256"][:12]).encode())
     hashes={str(p.relative_to(dest)):digest(p.read_bytes()) for p in sorted(dest.rglob("*")) if p.is_file()}
     write_new(dest/"SHA256SUMS","".join(f"{h}  {name}\n" for name,h in hashes.items()).encode())
@@ -117,8 +142,9 @@ def publish(folder,record,dest,ffmpeg):
 if __name__=="__main__":
     os.umask(0o077)
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--adapter",action="store_true",help="Audited paired Dual and publisher adapter trial")
     for name in ("folder","ffmpeg","weights","dest"):
         parser.add_argument(name,type=Path)
     a=parser.parse_args()
-    record=prepare(a.folder,a.ffmpeg,a.weights)
-    publish(a.folder,record,a.dest,a.ffmpeg)
+    record=prepare(a.folder,a.ffmpeg,a.weights,adapter=a.adapter)
+    publish(a.folder,record,a.dest,a.ffmpeg,adapter=a.adapter)
