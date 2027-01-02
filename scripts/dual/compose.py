@@ -64,3 +64,21 @@ def prepare(task):
     clear()
     """.rstrip())
     task.files["setup_case.py"] = src.encode()
+
+
+def buffered(task):
+    """Same signed inputs and equations, separate transport for the six DiT shards."""
+    task.mode = "guided-buffer"
+    task.add(Path(__file__).with_name("shard.py"))
+    src = task.files["setup_case.py"].decode()
+    src = replace(src, "    from guidance import run as run_paired",
+                  "    from shard import load\n    from guidance import run as run_paired")
+    task.files["setup_case.py"] = src.encode()
+    source = task.files["weights.py"].decode()
+    source = replace(source, "def receive(model, check):",
+                     "from contextlib import nullcontext\n\ndef receive(model, check, sink=None):")
+    source = replace(source, 'with open(name+".partial", "xb") as out:',
+                     'with (open(name+".partial", "xb") if sink is None else nullcontext(sink)) as out:')
+    source = replace(source, '        Path(name+".partial").rename(name)',
+                     '        if sink is None:\n            Path(name+".partial").rename(name)')
+    task.files["weights.py"] = source.encode()

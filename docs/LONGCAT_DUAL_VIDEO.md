@@ -92,3 +92,34 @@ have the same quadratic cost.
 
 Use the existing host lock and internal budget. Keep completed video trials
 ahead of this brief probe. No change to the frozen or queued worker payloads.
+
+## 4090 loader failure and separate recovery control · 2 January 2027 UTC
+
+The first two-card guided reservation ended after 997.59 s. No output was
+recovered. Include its $0.193976 internal equivalent in the cost of the
+study. The signed cleanup reported one closed interval, released storage,
+restored mining and three unaffected sessions. A fresh scheduler snapshot
+showed five mining GPUs before the next independent rental.
+
+The SSH transport ended with status 255 during weight loading. The kernel
+recorded a memory-cgroup kill of the Python process while the backing loop
+device attempted a file write under `GFP_NOIO`. Usage reached 41,943,196 KiB
+against a 41,943,040 KiB limit. File memory accounted for 37.999 GiB,
+including 7.393 GiB shared memory. Anonymous and kernel memory accounted
+for 1.395 and 0.590 GiB. Sampling saw at most 14,433 and 14,437 MiB of
+device memory in use. Those samples cannot establish a full denoising peak.
+There was no CUDA OOM receipt. The host retained its independent limits.
+
+The [buffered control](../scripts/dual/shard.py) replaces only the DiT
+transport. It streams into one 9,976,452,384-byte host buffer. Each shard
+must pass the original byte count and SHA-256 checks before any tensor is
+read. The parser accepts only the pinned dense FP32 layout, validates
+contiguous spans and creates views in sorted order. The original loader
+still copies and verifies each resident matrix and packs the same host
+tail. The workspace, thermal guard, time cap and cumulative cost ceiling
+remain in force. The original guided worker stays reproducible.
+
+All six archived headers covered exactly 1,022 distinct tensors. The local
+test matched a reference safetensors load across buffer reuse and rejected
+truncation, digest drift, gaps, overlaps and a changed dtype. Physical
+recovery requires a new closed trial. Keep the failed attempt in the ledger.

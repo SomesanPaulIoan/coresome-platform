@@ -97,12 +97,13 @@ def sample(folder, d, run, seed, expected):
 def audit(folder):
     raw = (folder / "trial.json").read_bytes()
     d = json.loads(raw)
-    task = Dual(SimpleNamespace(mode="guided"))
+    require(d["mode"] in ("guided", "guided-buffer"), "Expected the paired guidance trial")
+    task = Dual(SimpleNamespace(mode=d["mode"], rig=d["rig"]))
     cfg = task.params
     expected_image = q.caps.WAN_IMAGE if d["rig"] == "rig2" else q.caps.CLASSIC_CREATIVE_IMAGE
     require(not folder.is_symlink() and d["rig"] in ("rig2", "rig3", "rig4") and
             d["manifest"] == q.caps.WAN_IMAGE and d["local"] == expected_image and
-            d["count"] == 2 and d["mode"] == "guided" and d["billing_group"] == task.prefix and
+            d["count"] == 2 and d["billing_group"] == task.prefix and
             d["pins"] == task.pins and d["probe_sha256"] == task.digest and
             d["input_sha256"] == {k: digest(v) for k, v in task.files.items()}, "Different worker")
     require(d["closed_intervals"] == len(d["intervals"]) == 1 and d["intervals"][0]["count"] == 2 and
@@ -113,6 +114,13 @@ def audit(folder):
     require(d["phase"] in ("partial", "returned") and d["requests"] == cfg["shots"] and
             all(d[k] == cfg[k] for k in ("checkpoint", "vae", "seeds")), "Changed baseline")
     prefix = d["resident_layers"]
+    if d["mode"] == "guided-buffer":
+        files = cfg["checkpoint"][2]
+        expected = [(k, files[k][1]) for k in sorted(files) if k.startswith("dit--")]
+        buf = d["buffer"]
+        require(buf["capacity"] == max(n for _, n in expected)
+                and [(s["name"], s["length"]) for s in buf["shards"]] == expected
+                and sum(s["count"] for s in buf["shards"]) == 1022, "Unverified buffered DiT")
     require(prefix == (24 if d["rig"] == "rig2" else 12) and
             d["prefix_bytes_verified_per_card"] == prefix*LAYER_BYTES, "Incomplete resident matrices")
     stats = controls(d["comparisons"], prefix)

@@ -24,10 +24,14 @@ class Dual(Profile):
 
             prepare(self)
             return
-        if args.mode == "guided":
-            from scripts.dual.compose import prepare
+        if args.mode in ("guided", "guided-buffer"):
+            from scripts.dual.compose import buffered, prepare
 
             prepare(self)
+            if args.mode == "guided-buffer":
+                if args.rig != "rig2":
+                    raise ValueError("Buffer control is restricted to the 4090 pair")
+                buffered(self)
             return
         if args.mode not in ("attention", "wan-attention", "queries"):
             raise ValueError("Invalid probe")
@@ -66,7 +70,7 @@ class Dual(Profile):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rig", choices=["rig1", "rig2", "rig3", "rig4"])
-    parser.add_argument("mode", choices=["attention", "wan-attention", "guided", "cooperative", "queries"])
+    parser.add_argument("mode", choices=["attention", "wan-attention", "guided", "guided-buffer", "cooperative", "queries"])
     parser.add_argument("output", type=Path)
     parser.add_argument("--guided-reference", type=Path)
     parser.add_argument("--attended-internal-trial", action="store_true", required=True)
