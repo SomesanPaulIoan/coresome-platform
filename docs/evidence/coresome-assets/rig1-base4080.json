@@ -1,0 +1,229 @@
+{
+  "rig": "rig1",
+  "mode": "base-private",
+  "models": [
+    "NVIDIA GeForce RTX 4080"
+  ],
+  "ram_mib": 16384,
+  "cpu": 7,
+  "ssd_gib": 245,
+  "ready_seconds": 1245.4165558815002,
+  "closed_intervals": 1,
+  "storage_released": true,
+  "mining_restored": false,
+  "reconciliation": "Expired while waiting for mining recovery on Rig 1. Scheduler confirms termination, no claims and storage release. Service manager crash and expired telemetry. Exclude from operational acceptance.",
+  "guard": false,
+  "rate": 0.18,
+  "ready_equivalent_usd": 0.06227082779407501,
+  "cold_s": 147.71,
+  "median_warm_s": 96.35,
+  "peak_mib": 14843.0,
+  "cgroup_gib": 16.0,
+  "completed": 10,
+  "memory_end": {
+    "high": 0,
+    "max": 1922,
+    "oom": 0,
+    "oom_kill": 0
+  },
+  "transfer_seconds": 71.8585051940754,
+  "outcomes": [
+    {
+      "name": "A00",
+      "seed": 42000,
+      "model": "flux2-klein-base-4b",
+      "edge": 1024,
+      "seconds": 147.7146,
+      "cold": true,
+      "state": "complete",
+      "views": [
+        "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+      ],
+      "sha256": "b3ad2dd6fe393019539cc69256a3b1c4ab68583bf2f8952347172457f0f9ca9f",
+      "peaks": [
+        14203.0,
+        71.0,
+        259.62,
+        17165438976
+      ]
+    },
+    {
+      "name": "A06",
+      "seed": 42006,
+      "model": "flux2-klein-base-4b",
+      "edge": 1024,
+      "seconds": 96.2745,
+      "cold": false,
+      "state": "complete",
+      "views": [
+        "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+      ],
+      "sha256": "d3dd776fd4f911a0d530232d763c93168be1a561089d5bd25b5e26af9c3b91ff",
+      "peaks": [
+        14299.0,
+        72.0,
+        259.39,
+        17165328384
+      ]
+    },
+    {
+      "name": "C01",
+      "seed": 42015,
+      "model": "flux2-klein-base-4b",
+      "edge": 1024,
+      "seconds": 96.2875,
+      "cold": false,
+      "state": "complete",
+      "views": [
+        "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+      ],
+      "sha256": "0af57889dbef53459a76e730c46d5be059265215070875f17ffed81e34f4ed49",
+      "peaks": [
+        14299.0,
+        72.0,
+        259.37,
+        17165037568
+      ]
+    },
+    {
+      "name": "C06",
+      "seed": 42020,
+      "model": "flux2-klein-base-4b",
+      "edge": 1024,
+      "seconds": 96.3526,
+      "cold": false,
+      "state": "complete",
+      "views": [
+        "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+      ],
+      "sha256": "9e140da18c25e53c37611a508b21e508e5b4cfaf9feeadff01ea402ac1ede24d",
+      "peaks": [
+        14299.0,
+        72.0,
+        259.38,
+        17163444224
+      ]
+    },
+    {
+      "name": "D02",
+      "seed": 42032,
+      "model": "flux2-klein-base-4b",
+      "edge": 1024,
+      "seconds": 96.1559,
+      "cold": false,
+      "state": "complete",
+      "views": [
+        "5faa523be785e133a09f120e520a8746a366a0003074f2a809e8fd1813e2e63e"
+      ],
+      "sha256": "f68ed28f5e6fbe6ade434bae699ebd63c6be75cb82f388b24c95ed4d09aa67ac",
+      "peaks": [
+        14299.0,
+        72.0,
+        259.83,
+        17161596928
+      ]
+    },
+    {
+      "name": "E01",
+      "seed": 42038,
+      "model": "flux2-klein-base-4b",
+      "edge": 1024,
+      "seconds": 96.1824,
+      "cold": false,
+      "state": "complete",
+      "views": [
+        "4a84070b30219f7b26cf9cda99bc25b6c06a1eef57b1712fd9b56e6f93480c26"
+      ],
+      "sha256": "d8594f41765baf6408381d4caa331452e31722e6b820af720c942a77630dd4fa",
+      "peaks": [
+        14747.0,
+        72.0,
+        259.85,
+        17163071488
+      ]
+    },
+    {
+      "name": "F00",
+      "seed": 42048,
+      "model": "flux2-klein-base-4b",
+      "edge": 1024,
+      "seconds": 120.6952,
+      "cold": false,
+      "state": "complete",
+      "views": [
+        "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+        "f01e095b0ab6c0c397ce3627c0cd594b1a7980d1a546b8743c907457f9336fbb",
+        "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+      ],
+      "sha256": "4f4b4d3af8ec957c97c9cb066fbdc44689ae8ee87fe369304c1ffb98b56b0f63",
+      "peaks": [
+        14715.0,
+        73.0,
+        259.92,
+        17162461184
+      ]
+    },
+    {
+      "name": "F01",
+      "seed": 42049,
+      "model": "flux2-klein-base-4b",
+      "edge": 1024,
+      "seconds": 114.9227,
+      "cold": false,
+      "state": "complete",
+      "views": [
+        "f01e095b0ab6c0c397ce3627c0cd594b1a7980d1a546b8743c907457f9336fbb",
+        "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+      ],
+      "sha256": "c27ad6f3a1449aeeeb17679069a537388a6682645b5fca4420fc95c7851ebf05",
+      "peaks": [
+        14587.0,
+        72.0,
+        259.21,
+        17163563008
+      ]
+    },
+    {
+      "name": "F02",
+      "seed": 42050,
+      "model": "flux2-klein-base-4b",
+      "edge": 1024,
+      "seconds": 114.9456,
+      "cold": false,
+      "state": "complete",
+      "views": [
+        "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+        "4a84070b30219f7b26cf9cda99bc25b6c06a1eef57b1712fd9b56e6f93480c26"
+      ],
+      "sha256": "45293651f2d5c4ccbd5bd360b73930e2bb56283de6837151254f62797044f25d",
+      "peaks": [
+        14587.0,
+        73.0,
+        259.99,
+        17161478144
+      ]
+    },
+    {
+      "name": "F05",
+      "seed": 42053,
+      "model": "flux2-klein-base-4b",
+      "edge": 1024,
+      "seconds": 129.6632,
+      "cold": false,
+      "state": "complete",
+      "views": [
+        "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+        "4a84070b30219f7b26cf9cda99bc25b6c06a1eef57b1712fd9b56e6f93480c26",
+        "5faa523be785e133a09f120e520a8746a366a0003074f2a809e8fd1813e2e63e",
+        "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+      ],
+      "sha256": "9eec31a88fe210cfe561b206114ab265e97f3b10e7138c754c39ef46842c70fa",
+      "peaks": [
+        14843.0,
+        73.0,
+        259.18,
+        17163354112
+      ]
+    }
+  ]
+}

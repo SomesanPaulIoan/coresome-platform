@@ -74,18 +74,50 @@ def category(name):
     return "Selecția inițială"
 
 
+def reconciled(path):
+    """Report a known failed handback without turning it into an acceptance pass."""
+    trial = json.loads(path.read_bytes())
+    incident = path.with_name("reconciliation.json")
+    if incident.exists():
+        record = json.loads(incident.read_bytes())
+        assert record["source_sha256"] == digest(path)
+        assert not trial.get("mining_restored") and record["mining_restored"] is False
+        assert record["reconciliation"] and record["closed_intervals"] == 1
+        assert (
+            record["storage_released"] is True
+            and record["stopped_at"] > record["started_at"]
+        )
+        assert (
+            abs(record["stopped_at"] - record["started_at"] - record["ready_seconds"])
+            < 0.01
+        )
+        trial.update(
+            {
+                k: record[k]
+                for k in (
+                    "storage_released",
+                    "closed_intervals",
+                    "ready_seconds",
+                    "mining_restored",
+                    "reconciliation",
+                )
+            }
+        )
+    else:
+        assert trial.get("mining_restored") is True, path.parent.name
+    assert trial.get("storage_released") is True and trial["closed_intervals"] == 1, (
+        path.parent.name
+    )
+    return trial
+
+
 def aggregate(root, dest):
     evidence = {}
     table = []
     images = []
     for path in sorted(root.glob("*/trial.json")):
         folder = path.parent.name
-        trial = json.loads(path.read_bytes())
-        assert (
-            trial.get("storage_released")
-            and trial["mining_restored"]
-            and trial["closed_intervals"] == 1
-        ), folder
+        trial = reconciled(path)
         gpu = trial["models"][0]
         device = gpu.removeprefix("NVIDIA GeForce ")
         count = trial.get("count", 1)
@@ -123,6 +155,9 @@ def aggregate(root, dest):
                 f"{ram:.2f} GiB" if ram else "—",
                 f"{ready:.2f} s",
                 f"{ready * rate / 3600:.5f}",
+                "Miner nerepornit"
+                if not trial["mining_restored"]
+                else "Mining confirmat",
             ]
         )
         evidence[folder] = {
@@ -143,6 +178,7 @@ def aggregate(root, dest):
                 "storage_released",
                 "mining_restored",
                 "unaffected_miners",
+                "reconciliation",
                 "adaptive_changes",
                 "setup",
                 "guard",

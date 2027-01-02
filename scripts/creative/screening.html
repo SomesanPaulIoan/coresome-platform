@@ -33,7 +33,7 @@ dialog{background:#101310;color:inherit;border:1px solid #454c46;border-radius:1
 <div class="row"><small id="count"></small><div><select id="device" aria-label="Placă video"><option value="">Toate plăcile</option></select> <select id="engine" aria-label="Model"><option value="">Toate modelele</option></select></div></div>
 <nav id="tabs"></nav><div class="gallery" id="grid"></div></section>
 <section class="section"><h2>Testele fizice</h2><p>Durata READY include transferul în spațiul privat, verificarea, încărcarea, generarea și descărcarea. Costul este echivalentul la tariful de referință, fără debitarea unui client. RAM include memoria cache a containerului.</p>
-<div style="overflow:auto"><table><thead><tr><th>Probă</th><th>GPU</th><th>Imagini</th><th>Prima generare</th><th>Mediană la cald</th><th>VRAM</th><th>RAM</th><th>READY</th><th>USD echiv.</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<div style="overflow:auto"><table><thead><tr><th>Probă</th><th>GPU</th><th>Imagini</th><th>Prima generare</th><th>Mediană la cald</th><th>VRAM</th><th>RAM</th><th>READY</th><th>USD echiv.</th><th>La închidere</th></tr></thead><tbody id="metrics"></tbody></table></div>
 <p id="status"></p><p>Planul camerelor este conceptual. Verifică pozițiile ferestrelor, proporțiile, identitatea, mâinile și literele înainte de a selecta o referință. Am păstrat și încercările respinse. Nu am folosit fotografii personale.</p></section>
 <section class="section"><h2>În editor</h2><p>Înregistrări din laboratorul local cu fișierele originale. Operațiile din browser folosesc CPU. Generările de mai sus au rulat în instanțe GPU separate.</p>
 <div class="films" id="videos"></div><p><a href="screens/listing-light-1600.png">Catalog</a> · <a href="screens/essential.png">Galeria Essential</a> · <a href="screens/portrait.png">Profil</a> · <a href="screens/room.png">Camere</a> · <a href="screens/mobile.png">Mobil</a> · <a href="screens/restored.png">Restaurare</a> · <a href="screens/example-Mira.png">Mira</a> · <a href="screens/example-CasaMarea.png">Casa Marea</a></p></section>
@@ -91,7 +91,7 @@ for(const model of new Set(all.map(x=>x.model)))add(by("engine"),"option",model)
 for(const device of new Set(all.map(x=>x.device)))add(by("device"),"option",device);
 by("device").onchange=draw;by("engine").onchange=draw;draw();
 by("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,2)],{type:"application/json"}));a.download="evaluare.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-for(const values of data.table){const row=add(by("metrics"),"tr");for(const value of values)add(row,"td",value);}
+for(const values of data.table){const row=add(by("metrics"),"tr");if(values.at(-1)==="Miner nerepornit")row.style.color="#ffcca3";for(const value of values)add(row,"td",value);}
 for(const name of ["Chrome","Firefox","WebKit"]){const f=add(by("videos"),"figure"),v=add(f,"video");v.src="screens/"+name+".webm";v.controls=true;v.preload="metadata";add(f,"figcaption",name);}
 by("status").textContent=data.status;by("owner").textContent=data.owner;
 for(const name of data.files)link(by("downloads"),"projects/"+name,name).className="button";
