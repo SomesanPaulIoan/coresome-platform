@@ -1,4 +1,261 @@
 {
+  "base4090": {
+    "rig": "rig2",
+    "mode": "base-private",
+    "count": 1,
+    "models": [
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "ram_mib": 20480,
+    "cpu": 8,
+    "ssd_gib": 102,
+    "transfer_seconds": 35.07195912802126,
+    "ready_seconds": 1025.1437091827393,
+    "closed_intervals": 1,
+    "storage_released": true,
+    "mining_restored": true,
+    "unaffected_miners": 4,
+    "adaptive_changes": 3,
+    "guard": false,
+    "engine_alive": true,
+    "memory_start": {
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "memory_end": {
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "interrupted": false,
+    "rate": 0.35,
+    "ready_equivalent_usd": 0.09966674950387742,
+    "cold_s": 119.21,
+    "median_warm_s": 95.44,
+    "peak_mib": 19003.0,
+    "cgroup_gib": 17.243003845214844,
+    "completed": 10,
+    "setup": {
+      "attempts": 10,
+      "wall_s": 972.7493,
+      "samples": 936,
+      "peak_cgroup_bytes": 18514534400,
+      "boards": [
+        {
+          "peak_mib": 19003.0,
+          "mean_driver_util": 95.85,
+          "peak_c": 63.0,
+          "peak_w": 299.62,
+          "pcie_gen_width": [
+            4.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "outcomes": [
+      {
+        "name": "A00",
+        "seed": 42000,
+        "model": "flux2-klein-base-4b",
+        "edge": 1024,
+        "seconds": 119.2094,
+        "cold": true,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "8416c3569d2aa2a65bb1fc895fa45228a24dcb04760f7b5a56c593677bf53908",
+        "peaks": [
+          18939.0,
+          54.0,
+          219.57,
+          18457300992
+        ]
+      },
+      {
+        "name": "A06",
+        "seed": 42006,
+        "model": "flux2-klein-base-4b",
+        "edge": 1024,
+        "seconds": 98.1776,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "b8f43a985ba7404383f119c6aea2abf9aab2c40157e3a1e78e1e87cbef1e600b",
+        "peaks": [
+          18939.0,
+          55.0,
+          225.31,
+          18349469696
+        ]
+      },
+      {
+        "name": "C01",
+        "seed": 42015,
+        "model": "flux2-klein-base-4b",
+        "edge": 1024,
+        "seconds": 96.0272,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "1c4aec57b5d192e39a7d098ab538809f942847cff737e9cadd05809193b1dedf",
+        "peaks": [
+          18939.0,
+          56.0,
+          220.84,
+          18365550592
+        ]
+      },
+      {
+        "name": "C06",
+        "seed": 42020,
+        "model": "flux2-klein-base-4b",
+        "edge": 1024,
+        "seconds": 95.863,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "0a2024c9f27adf96893544fcafb36b9c4f5ea821c4555e64809be26b903f56e8",
+        "peaks": [
+          18651.0,
+          56.0,
+          231.7,
+          18376642560
+        ]
+      },
+      {
+        "name": "D02",
+        "seed": 42032,
+        "model": "flux2-klein-base-4b",
+        "edge": 1024,
+        "seconds": 95.4375,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "5faa523be785e133a09f120e520a8746a366a0003074f2a809e8fd1813e2e63e"
+        ],
+        "sha256": "9ce30759e3b4b70053b893f9a97ac27c147d692ae749eeb70ef491e51a1f9c48",
+        "peaks": [
+          18907.0,
+          58.0,
+          230.43,
+          18389196800
+        ]
+      },
+      {
+        "name": "E01",
+        "seed": 42038,
+        "model": "flux2-klein-base-4b",
+        "edge": 1024,
+        "seconds": 88.9883,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "4a84070b30219f7b26cf9cda99bc25b6c06a1eef57b1712fd9b56e6f93480c26"
+        ],
+        "sha256": "6f72baf164219f3896b1f64428318078c02e6f6b63c80d2ed3d8091ade3e1e36",
+        "peaks": [
+          18939.0,
+          58.0,
+          241.06,
+          18394251264
+        ]
+      },
+      {
+        "name": "F00",
+        "seed": 42048,
+        "model": "flux2-klein-base-4b",
+        "edge": 1024,
+        "seconds": 102.8979,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "f01e095b0ab6c0c397ce3627c0cd594b1a7980d1a546b8743c907457f9336fbb",
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "0c0eefff6860f32f44b6b43a29d392d7b2a230591d41dfaf734f6ed3028401bf",
+        "peaks": [
+          18939.0,
+          59.0,
+          258.65,
+          18409480192
+        ]
+      },
+      {
+        "name": "F01",
+        "seed": 42049,
+        "model": "flux2-klein-base-4b",
+        "edge": 1024,
+        "seconds": 90.4643,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "f01e095b0ab6c0c397ce3627c0cd594b1a7980d1a546b8743c907457f9336fbb",
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "5eaf284b7382a73b030e1e221d6e8076079e290f992965b2767dfa3c0906dce5",
+        "peaks": [
+          18939.0,
+          61.0,
+          269.52,
+          18423480320
+        ]
+      },
+      {
+        "name": "F02",
+        "seed": 42050,
+        "model": "flux2-klein-base-4b",
+        "edge": 1024,
+        "seconds": 86.4816,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "4a84070b30219f7b26cf9cda99bc25b6c06a1eef57b1712fd9b56e6f93480c26"
+        ],
+        "sha256": "08e926c378237dcc540c526b34f27b0cf4150bc99ee4e8c7ac1ed2408acffc05",
+        "peaks": [
+          18939.0,
+          61.0,
+          279.66,
+          18449575936
+        ]
+      },
+      {
+        "name": "F05",
+        "seed": 42053,
+        "model": "flux2-klein-base-4b",
+        "edge": 1024,
+        "seconds": 93.552,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "4a84070b30219f7b26cf9cda99bc25b6c06a1eef57b1712fd9b56e6f93480c26",
+          "5faa523be785e133a09f120e520a8746a366a0003074f2a809e8fd1813e2e63e",
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "7b383aab33ae1b8a0577f615ae52ba1e8c215f242a1d9c0df230413f0e365225",
+        "peaks": [
+          19003.0,
+          63.0,
+          299.66,
+          18464006144
+        ]
+      }
+    ]
+  },
   "fp8mixed": {
     "rig": "rig2",
     "mode": "fp8mixed",
@@ -230,6 +487,328 @@
           64.0,
           336.78,
           21466238976
+        ]
+      }
+    ]
+  },
+  "matrix4090": {
+    "rig": "rig2",
+    "mode": "matrix-resolve",
+    "count": 1,
+    "models": [
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "ram_mib": 20480,
+    "cpu": 8,
+    "ssd_gib": 102,
+    "ready_seconds": 155.5381305217743,
+    "closed_intervals": 1,
+    "storage_released": true,
+    "mining_restored": true,
+    "unaffected_miners": 4,
+    "adaptive_changes": 1,
+    "guard": false,
+    "resolve_roundtrip": {
+      "sizes": [
+        4096,
+        8192
+      ],
+      "total_bytes": 91898720,
+      "exact_media": true,
+      "exact_entries": true
+    },
+    "engine_alive": true,
+    "memory_start": {
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "memory_end": {
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "interrupted": false,
+    "rate": 0.35,
+    "ready_equivalent_usd": 0.015121762689616944,
+    "cold_s": 22.82,
+    "median_warm_s": 5.43,
+    "peak_mib": 15501.0,
+    "cgroup_gib": 15.781848907470703,
+    "completed": 13,
+    "setup": {
+      "attempts": 13,
+      "wall_s": 142.2237,
+      "samples": 137,
+      "peak_cgroup_bytes": 16945631232,
+      "boards": [
+        {
+          "peak_mib": 15501.0,
+          "mean_driver_util": 38.19,
+          "peak_c": 55.0,
+          "peak_w": 232.57,
+          "pcie_gen_width": [
+            1.0,
+            16.0
+          ]
+        }
+      ]
+    },
+    "outcomes": [
+      {
+        "name": "A00",
+        "seed": 42000,
+        "model": "flux2-klein-4b",
+        "edge": 1024,
+        "seconds": 22.816,
+        "cold": true,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "0cbe10c61ca23e075808ad785384bb16a077e7ed60f3762ed6e99e46eade3a76",
+        "peaks": [
+          15501.0,
+          51.0,
+          216.21,
+          15079911424
+        ]
+      },
+      {
+        "name": "A06",
+        "seed": 42006,
+        "model": "flux2-klein-4b",
+        "edge": 1024,
+        "seconds": 5.0587,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "d6f14ccd8caa489c65111b6d75a5e10fe165f946d98e59c2bd59602e3e980413",
+        "peaks": [
+          15405.0,
+          57.0,
+          217.9,
+          15111168000
+        ]
+      },
+      {
+        "name": "C01",
+        "seed": 42015,
+        "model": "flux2-klein-4b",
+        "edge": 1024,
+        "seconds": 5.0938,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "ea24cfa56115f04d2142bd9c9b05f9852948273100fad60ae348dac0697ad53c",
+        "peaks": [
+          15405.0,
+          55.0,
+          214.92,
+          15127326720
+        ]
+      },
+      {
+        "name": "C06",
+        "seed": 42020,
+        "model": "flux2-klein-4b",
+        "edge": 1024,
+        "seconds": 5.1177,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "3edb33ff10ce2656efef0c404c93228180b6c26d45946523f49a6a00f17df0ba",
+        "peaks": [
+          15405.0,
+          54.0,
+          215.13,
+          15136358400
+        ]
+      },
+      {
+        "name": "D02",
+        "seed": 42032,
+        "model": "flux2-klein-4b",
+        "edge": 1024,
+        "seconds": 4.9903,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "5faa523be785e133a09f120e520a8746a366a0003074f2a809e8fd1813e2e63e"
+        ],
+        "sha256": "07ce6e59f93e3b6697a29e570f1285a0a289fe6fa69abd072a788a54e0ce1494",
+        "peaks": [
+          15405.0,
+          54.0,
+          225.41,
+          15139549184
+        ]
+      },
+      {
+        "name": "E01",
+        "seed": 42038,
+        "model": "flux2-klein-4b",
+        "edge": 1024,
+        "seconds": 4.9909,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "4a84070b30219f7b26cf9cda99bc25b6c06a1eef57b1712fd9b56e6f93480c26"
+        ],
+        "sha256": "86ba88fcd76c534dab0adb793ca30112f414085a29e03567f3f548f67e28fb7a",
+        "peaks": [
+          15405.0,
+          53.0,
+          225.23,
+          15151149056
+        ]
+      },
+      {
+        "name": "F00",
+        "seed": 42048,
+        "model": "flux2-klein-4b",
+        "edge": 1024,
+        "seconds": 5.9946,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "f01e095b0ab6c0c397ce3627c0cd594b1a7980d1a546b8743c907457f9336fbb",
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "90a4d386ac25a0bb8f640ec7c8c1b46e417e67c6acf01d1fb0ac1fdb513d70d4",
+        "peaks": [
+          15405.0,
+          55.0,
+          215.76,
+          15167160320
+        ]
+      },
+      {
+        "name": "F01",
+        "seed": 42049,
+        "model": "flux2-klein-4b",
+        "edge": 1024,
+        "seconds": 5.735,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "f01e095b0ab6c0c397ce3627c0cd594b1a7980d1a546b8743c907457f9336fbb",
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea"
+        ],
+        "sha256": "1b3d440889a0d4d5c368d9d107295d82434b29cc2d3024d2153a8857e9e0e358",
+        "peaks": [
+          15405.0,
+          56.0,
+          222.21,
+          15172800512
+        ]
+      },
+      {
+        "name": "F02",
+        "seed": 42050,
+        "model": "flux2-klein-4b",
+        "edge": 1024,
+        "seconds": 5.7349,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "4a84070b30219f7b26cf9cda99bc25b6c06a1eef57b1712fd9b56e6f93480c26"
+        ],
+        "sha256": "8908cbcec404b53ccc33f690cc8aec8d1f3e46edfcc995d4ce9d31089cb0630b",
+        "peaks": [
+          15405.0,
+          55.0,
+          227.94,
+          15180668928
+        ]
+      },
+      {
+        "name": "F05",
+        "seed": 42053,
+        "model": "flux2-klein-4b",
+        "edge": 1024,
+        "seconds": 6.4251,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "93c52988475f569f7f45e9ea97eac200a3445de6c6dbf82d47948491237a00ea",
+          "4a84070b30219f7b26cf9cda99bc25b6c06a1eef57b1712fd9b56e6f93480c26",
+          "5faa523be785e133a09f120e520a8746a366a0003074f2a809e8fd1813e2e63e",
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "7e57926c0de0c34eba5e7852e5068f41cee6bbf33aef01c491c6720f0311d884",
+        "peaks": [
+          14669.0,
+          53.0,
+          215.4,
+          15197396992
+        ]
+      },
+      {
+        "name": "large",
+        "seed": 42015,
+        "model": "flux2-klein-4b",
+        "edge": 2048,
+        "seconds": 18.0909,
+        "cold": false,
+        "state": "complete",
+        "views": [
+          "14ad4e5219c8d7b5eeae013a773b00770d29442062e110a98f9575bd74b24704"
+        ],
+        "sha256": "68eeebdfa22980bf6ace8351e0349714290e3e2d66dafb579f004448891a5b4d",
+        "peaks": [
+          15373.0,
+          54.0,
+          217.77,
+          15364071424
+        ]
+      },
+      {
+        "name": "PrintPortrait",
+        "seed": null,
+        "model": "resolve",
+        "edge": 4096,
+        "seconds": 9.0655,
+        "cold": true,
+        "state": "complete",
+        "views": [
+          "762f8f708266131f1f239c7aed85769fc37bbfd8d60e4e6343a879ed66c27202"
+        ],
+        "sha256": "fdd58bdd404be5feda5fad29b0a2a35103ebf7f42cc208e88fa6b2274e876453",
+        "peaks": [
+          12813.0,
+          43.0,
+          78.05,
+          15995404288
+        ]
+      },
+      {
+        "name": "PrintVilla",
+        "seed": null,
+        "model": "resolve",
+        "edge": 8192,
+        "seconds": 25.4832,
+        "cold": true,
+        "state": "complete",
+        "views": [
+          "68eeebdfa22980bf6ace8351e0349714290e3e2d66dafb579f004448891a5b4d"
+        ],
+        "sha256": "172a780aeefadb1c2dbea0e3d35f4d6ded557d1591197cfa3f637262b78f7877",
+        "peaks": [
+          1808.0,
+          42.0,
+          88.83,
+          16613453824
         ]
       }
     ]

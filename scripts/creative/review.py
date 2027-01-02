@@ -291,7 +291,9 @@ def aggregate(root, dest):
                         {
                             "C06": "Vedere exterioară în locul livingului.",
                             "F02": "Verifică literele de pe sticlă și degetele.",
-                            "F05": "Mașina arată ca o miniatură pe suprafața piscinei. Respins.",
+                            "F05": "Mașina pare o miniatură pe terasă, iar flaconul e prea mare față de Mira. Respins."
+                            if folder == "base4090"
+                            else "Mașina arată ca o miniatură pe suprafața piscinei. Respins.",
                         }.get(name, "")
                         if model == "Klein Base"
                         else QWEN_REVIEW.get(name, "")
