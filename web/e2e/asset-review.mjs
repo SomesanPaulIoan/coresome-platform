@@ -57,6 +57,7 @@ for(const engine of [chromium,firefox]){
     assert.equal(await page.locator("#grid button").filter({hasText:"RTX 4080"}).count(),0);
     await page.locator("#grid button").filter({hasText:"AfterRestore"}).click();
     assert.equal(await page.locator("#frames figure").count(),2);
+    assert.equal(await page.locator("#frames small").filter({hasText:"USD echivalent"}).count(),2);
     assert.deepEqual(await page.locator("#frames figcaption").evaluateAll(els=>els.map(e=>e.textContent.split(" · ").slice(0,2))),[["Klein","RTX 5080"],["Klein","RTX 4080"]]);
     await page.screenshot({path:join(out,key+"-recovery.png")});
     await page.locator("#close").click();

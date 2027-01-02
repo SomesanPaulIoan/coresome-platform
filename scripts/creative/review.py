@@ -282,6 +282,7 @@ def aggregate(root, dest):
                     model=model,
                     device=device,
                     group=category(name),
+                    compute_equivalent=row["seconds"] * rate / 3600,
                     pair=pair,
                     sha=digest(src),
                     note=NOTES.get(name, "")

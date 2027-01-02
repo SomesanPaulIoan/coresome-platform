@@ -145,6 +145,7 @@ function openShot(i){
    const memory=y.allocator_peak_mib?y.allocator_peak_mib.join(" / ")+" MiB rezervată de PyTorch":y.peaks[0]+" MiB";
    const operation=y.model==="Resolve"?"mărire":(y.cold?"prima rulare":"la cald")+" · seed "+y.seed;
    add(frame,"figcaption",key(y)+" · "+y.edge+"² · "+y.seconds.toFixed(2)+" s · "+memory+" · "+y.refs.length+" ref. · "+operation);
+   add(frame,"small",y.compute_equivalent.toLocaleString("ro-RO",{minimumFractionDigits:5,maximumFractionDigits:5})+" USD echivalent pentru durata operației. Transferul inițial și timpul de așteptare din închiriere apar în totalul READY.");
    if(y!==x&&y.note)add(frame,"small",y.note);
   }
   by("frames").scrollLeft=0;
