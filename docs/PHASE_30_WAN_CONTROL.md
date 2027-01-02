@@ -33,3 +33,59 @@ The isolated worker validates all twelve DiT shards against the original manifes
 For arithmetic checks I used the pinned [transformer](https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/modules/model.py) and [UMT5](https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/modules/t5.py) classes with small random layers on CPU. The reference attention was mapped to BF16 PyTorch SDPA. The test covered grids 2 × 8 × 7 and 3 × 2 × 2, the first and later transformer residual types, a 256-wide block, two 128-channel heads, a 128-wide UMT5 block, padding and rotary position code. The maximum absolute difference in all six output tensors was zero. This confirms the small CPU equations only. It does not imply full GPU equivalence. The native Full HD input, framing, local VAE tiling and mask preparation must be assessed as part of this implementation.
 
 Short probes now take priority. The first 17-picture jobs support one second of synchronized playback plus a right neighbor. Reserve longer 2–3 s checks for unresolved movement or motion failures. Five seconds is the experimental ceiling. Defer any further 15–30 s renders until the finalists pass both visual and operational review.
+
+## First complete native Full HD T2V group · 2 January 2027 UTC
+
+The [six trajectories](evidence/phase30/wan-t2v-5080-trio.json) and
+[per-device records](evidence/phase30/wan-t2v-5080-trio.csv) are from three
+RTX 5080s on Rig 4. Every output used all three devices in order. Board 0
+ran 13 blocks, board 1 ran 13 and board 2 ran 14. Positive and negative
+predictions ran serially. Both visits were verified for every step and seed.
+The published checkpoint revision is `c8c270b13ee05bfa474194ac9fb07a5868a97cea`.
+The worker used the opening prompt without an image, seeds 31100 and 72103,
+UniPC with shift 12 and 40 steps. Guidance was 4 for the first 26 updates
+and 3 for the final 14. There was no adapter. The FP32 latent at the switch
+matched the low expert's input byte for byte. Only 9.125 MiB per board
+remained allocated in PyTorch after unloading each expert.
+
+The grid was 1920 × 1088 with a 4-line display crop at both vertical edges.
+The one-second screen uses the first 15 of 17 pictures and a real right
+neighbor for the last midpoint. The sampler does not take fps as an input.
+The native playback clock is 15 fps. The 30 fps files use symmetric RIFE
+4.26 in FP32 on CPU. Three original MP4 files have a rounded duration of
+17,403 ticks at 15,360 Hz. All 17 PTS values and decoded per-picture
+durations were correct. A [packet copy check](../scripts/phase30profile/wan_clock.py)
+confirmed the expected 17,408 ticks and identical decoded YUV for every
+picture. The original hashes and files are unchanged.
+
+| Precision | Denoising, s | Median step, s | Full native pass per take, s | Peak sampled MiB in board order | Energy during denoising, Wh |
+|---|---:|---:|---:|---|---:|
+| BF16 | 2162.72 | 54.05 | 2171.65 | 11573 / 12407 / 12257 | 205.04 |
+| Mixed | 2171.42 | 54.28 | 2180.18 | 10083 / 11175 / 11039 | 205.79 |
+| FP8 | 2214.86 | 55.38 | 2223.62 | 7435 / 8679 / 7957 | 211.52 |
+
+Times and energy are two-seed medians. Peaks are maxima across both seeds.
+The native pass includes decode and encode. Downloads, setup and subsequent
+interpolation are separate. The entire Ready interval was 14,574.74 s,
+including 1,284.47 s of worker downloads. Cold time to the first expert was
+747.61 s, which overlaps the downloads. The six native passes totaled
+13,150.90 s. Summed observed GPU energy was 1.2724 kWh. The internal rental
+equivalent for the full group was USD 3.279318. No customer was billed.
+The cgroup reached its 48 GiB limit and recorded 33,377 max events with zero
+OOM kills. This reading includes cache. It cannot establish the minimum
+required system RAM. The three temperature maxima were 56, 60 and 64 °C.
+One interval closed, storage was released and mining resumed with both
+unrelated miners unchanged.
+
+The busiest board by sampled memory used 30.0% less in FP8. Denoising was
+2.41% slower. This path packs activation rows for scaled FP8 matrix
+operations, rescales FP32 results and returns BF16. Attention stays in BF16.
+The four instrumented BF16 steps spent 48.74% of their wall time in the
+self-attention calls. Across the complete BF16 trajectory the host bridge
+staged 125.31 GiB in **each** direction and took 117.57 s, about 5.4% of
+denoising. Eliminating that cost entirely could save at most that fraction
+with everything else held fixed. Mean sampled driver utilization during
+BF16 denoising was about 32%, 30% and 33%. The placement divides the
+weights across boards while each hidden state traverses them in sequence.
+The numbers provide no evidence for a threefold reduction in latency.
+Do not infer a five-second completion time from a one-second grid.
