@@ -19,13 +19,55 @@ during the outage are unknown. The last video trial had returned over
 an hour before the automatic package transaction. The later loss of
 mining must remain visible alongside the historical release receipt.
 
-Only read-only diagnostics were performed. The thermal block remains
-in force. The [patch policy](PATCH_MANAGEMENT.md) calls for a reviewed
-driver and kernel maintenance window. Before choosing recovery, verify
-console recovery, remote access, rollback packages, boot configuration,
-and active reservations again. The earlier [console check](RIG4_HEADLESS_CANARY_BLOCKER.md)
-alone cannot establish current recovery readiness. Reconcile package
-holds with the approved patch policy. After restoring compatible
-versions, verify fresh independent temperature readings, CDI mapping by
-UUID, per-card limits, separate miner sessions, accepted shares, and
-scheduler eligibility before requalifying the rig.
+## Owner-authorized Rig 4 maintenance
+
+The first successful NVML load with the matching library still reported
+zero devices. All five GPUs were bound to NVIDIA. The kernel reported
+missing `nvidia/580.196.07/gsp_ga10x.bin` for all five. At 06:25:00 the
+unattended package transaction had removed the corresponding firmware.
+
+At 10:19:24 the controller confirmed a Rig 4 maintenance fence, no
+instances, no local or scheduler claims and no containers. The operator
+preserved package and hold inventories, power and thermal settings,
+module parameters, boot files and rollback packages locally. Ubuntu
+archive signatures were verified against the installed archive keyring,
+then the restricted index and individual SHA-256 digests were checked.
+The [20 December snapshot](https://snapshot.ubuntu.com/ubuntu/20261220T000000Z/dists/noble-updates/InRelease)
+supplied the 580.196.07 firmware and driver packages. The
+[26 December snapshot](https://snapshot.ubuntu.com/ubuntu/20261226T000000Z/dists/noble-updates/InRelease)
+also had matching signed modules for the already installed 163 kernel.
+
+- Restoring the missing firmware brought all five devices back with the
+  matching diagnostic library. Idle temperatures were 19–23 °C.
+- The first local-only APT invocation rejected a package path before
+  installing anything. Repeating the simulation with only the verified
+  local packages gave the same nine changes. The transaction restored
+  seven NVIDIA packages and two prebuilt module packages. It removed
+  nothing. Both installed kernels report module 580.196.07. The running
+  kernel stayed on 6.8.0-155-generic. Package hooks rebuilt initramfs.
+  Both archives were readable and the GRUB configuration was unchanged.
+- Re-enabled per-UUID persistence and started the existing NVIDIA
+  persistence service. The missing CDI socket returned. All 20 host
+  sources and five existing UUID-to-device mappings were checked on the
+  host. No driver unload, GPU reset, reboot or container launch occurred.
+  Docker, SSH, Tailscale, the agent and thermal service kept their
+  original activation timestamps.
+- Added 18 package holds on this host under the
+  [patch policy](PATCH_MANAGEMENT.md). A simulated upgrade initially
+  proposed four toolkit changes. After including the toolkit, the
+  simulation proposed no driver, toolkit or kernel changes. Package
+  verification and APT dependency checks were clean. Keep these versions
+  in the manual patch review. The later kernel was not boot-tested.
+
+## Inspection gate
+
+The [10:27:16 reading](evidence/phase30/rig4-thermal-restored.json)
+records five idle boards with at least 331 cool seconds. The thermal
+controller and independent guard remain enabled. The controller applied
+250 W during inspection. The configured ceilings remain 250 W on the
+previously restricted board and 320 W on the other four. The prolonged
+telemetry outage latched inspection on all five. None had a supervised
+restart token. No site inspection had been confirmed at this reading.
+Follow the [physical inspection procedure](PHASE_25_3_THERMAL_MANAGEMENT.md)
+before resumption. Verify each miner, its UUID, accepted shares, power,
+cooling and scheduler eligibility before declaring recovery complete.
