@@ -186,7 +186,10 @@ export function createLibrary(ui){
     const tail=new TextDecoder().decode(await f.slice(-136).arrayBuffer());
     if(files.length!==1||!/^CORES[AX]01[0-9a-f]{128}$/.test(tail)||f.size>513*1024**2)throw new Error("Choose a Coresome Assets ZIP up to 513 MiB.");
     if(!feature("portable"))throw new Error("Project transfer unavailable.");
-    const upload=await uploadFile(f,({uploaded,total})=>notify("Uploading "+Math.floor(uploaded/total*100)+"%"));
+    // Keep the user's local name out of the transfer cache. A stable name and
+    // modification time let the existing uploader resume after a disconnect.
+    const staged=new File([f],"Assets-"+tail.slice(8,72)+".zip",{type:"application/zip",lastModified:f.lastModified});
+    const upload=await uploadFile(staged,({uploaded,total})=>notify("Uploading "+Math.floor(uploaded/total*100)+"%"));
     const body={file:upload.entry.name,digest:tail.slice(8,72),format:"coresome-assets"};
     notify("Checking signatures and media…");
     const info=await post("inspect",body,true);
@@ -226,7 +229,10 @@ export function createLibrary(ui){
     button(actions,"Create with AI",()=>show(null,"new"),"primary");
     const input=el("input",actions);input.hidden=true;input.type="file";input.multiple=true;
     input.accept=".zip,image/png,image/jpeg,image/webp";input.setAttribute("aria-label","Import Coresome Assets");
-    input.onchange=()=>action(()=>importFiles([...input.files],p));
+    input.onchange=()=>{
+      const files=[...input.files];input.value="";
+      return action(()=>importFiles(files,p));
+    };
     button(actions,"Import",()=>input.click());
     const drop=el("div",p,"Drop photos or a Coresome Assets ZIP","ca-drop");
     drop.ondragover=e=>{e.preventDefault();e.stopPropagation();};

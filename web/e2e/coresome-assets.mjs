@@ -105,11 +105,32 @@ try {
   assert(await screen.evaluate(e=>e.scrollWidth<=e.clientWidth));
   await page.setViewportSize(viewport);
   const [file]=await Promise.all([page.waitForEvent("download"),click("Export selected")]);
-  await file.saveAs(join(out,"transfer.zip"));await input("Import Coresome Assets").setInputFiles(join(out,"transfer.zip"));
+  const transfer=join(out,"Vară · personal.ZIP");
+  await file.saveAs(transfer);
+  const offsets=[],uploads=new Set();
+  let interrupted=false;
+  const intercept=async route=>{
+    const req=route.request(),url=new URL(req.url());
+    if(req.method()!=="PUT")return route.continue();
+    assert.match(url.searchParams.get("name"),/^Assets-[a-f0-9]{64}\.zip$/);
+    uploads.add(url.pathname);offsets.push(Number(url.searchParams.get("offset")));
+    if(!interrupted&&offsets.at(-1)>0){
+      interrupted=true;
+      return route.fulfill({status:503,json:{message:"Connection interrupted"}});
+    }
+    return route.continue();
+  };
+  await page.route("**/app/files/uploads/**",intercept);
+  await input("Import Coresome Assets").setInputFiles(transfer);
+  await expect(screen.getByText("Connection interrupted",{exact:true})).toBeVisible();
+  await expect(ctl("Open restored project")).toHaveCount(0);
+  await input("Import Coresome Assets").setInputFiles(transfer);
   await expect(ctl("Open restored project")).toBeVisible({timeout:20000});await shot("preview");await rights();
+  await page.unroute("**/app/files/uploads/**",intercept);
+  assert.equal(uploads.size,1);assert.deepEqual(offsets.slice(0,3),[0,1048576,1048576]);
   await click("Open restored project");await expect(input("Project name")).toHaveValue("Coresome Assets");
   await expect(input("Select Mira")).toBeVisible();await shot("restored");
-  await input("Import Coresome Assets").setInputFiles(join(out,"transfer.zip"));
+  await input("Import Coresome Assets").setInputFiles(transfer);
   await expect(ctl("Add profiles to this project")).toBeVisible({timeout:20000});await rights();
   await click("Add profiles to this project");await expect(input("Select Mira-2")).toBeVisible({timeout:20000});
   await expect(input("Select CasaMarea-2")).toBeVisible();
@@ -126,7 +147,7 @@ try {
     }
   }
   assert.deepEqual(errors,[]);
-  writeFileSync(join(out,"browser.json"),JSON.stringify({engine,version:driver.version(),errors,templates:!!templates,essential:true,restored:true,merged:true,branchedUndo:true,primary:true,duplicate:true},null,2));
+  writeFileSync(join(out,"browser.json"),JSON.stringify({engine,version:driver.version(),errors,templates:!!templates,essential:true,restored:true,merged:true,branchedUndo:true,primary:true,duplicate:true,resumeOffsets:offsets},null,2));
 } catch(e){
   await shot("failure");console.log(await screen.locator(".notice").textContent({timeout:1000}).catch(()=>""));throw e;
 }finally{await context.close();await video.saveAs(join(out,"walkthrough.webm"));await driver.close();}

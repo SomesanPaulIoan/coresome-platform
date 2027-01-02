@@ -8,5 +8,14 @@
   "merged": true,
   "branchedUndo": true,
   "primary": true,
-  "duplicate": true
+  "duplicate": true,
+  "resumeOffsets": [
+    0,
+    1048576,
+    1048576,
+    2097152,
+    3145728,
+    4194304,
+    5242880
+  ]
 }

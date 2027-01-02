@@ -13,6 +13,18 @@ from scripts.phase28_4.browser import ROOT, ExportLab, app, picture, project, st
 
 class Browser(ExportLab):
     def do_POST(self):
+        if self.path == "/app/files/uploads/init":
+            payload = studio.parse(self._body(4096))
+            upload_id = studio.key(payload["upload_id"])
+            name, size = payload["name"], payload["size"]
+            import re
+
+            assert re.fullmatch(r"Assets-[a-f0-9]{64}\.zip", name)
+            assert payload["directory"] == "input" and 0 < size < 513 * 1024**2
+            uploads = self.server.uploads
+            entry = uploads.setdefault(upload_id, [name, size, 0])
+            assert entry[:2] == [name, size]
+            return self._json(200, {"offset": entry[2], "max_chunk_bytes": 1024**2})
         if self.path == "/app/proxy/api/creator/image/jobs":
             # Validate the browser request against the live Store without starting a GPU worker.
             settings = app._images().validate_request(
@@ -35,13 +47,19 @@ class Browser(ExportLab):
         if not self.path.startswith("/app/files/uploads/"):
             return self._json(404, {})
         query = parse_qs(urlsplit(self.path).query)
-        path = app.COMFY_BASE / "input" / "recovery.zip"
+        upload_id = studio.key(urlsplit(self.path).path.rsplit("/", 1)[1])
+        entry = self.server.uploads[upload_id]
+        assert query["name"] == [entry[0]]
+        path = app.COMFY_BASE / "input" / (upload_id + ".zip")
         with path.open("wb" if query["offset"] == ["0"] else "ab") as stream:
             assert (
-                stream.tell() == int(query["offset"][0])
+                stream.tell() == int(query["offset"][0]) == entry[2]
                 and stream.tell() < 513 * 1024**2
             )
             stream.write(self._body(4 * 1024**2))
+            entry[2] = stream.tell()
+            assert entry[2] <= entry[1]
+            assert (query["final"] == ["true"]) == (entry[2] == entry[1])
             return self._json(
                 200,
                 {
@@ -94,6 +112,7 @@ def main():
             server.key.chmod(0o600)
             server.inputs = {}
             server.checked = []
+            server.uploads = {}
             store.models += (studio.qwen_edit.MODEL,)
             store.features |= {"qwen-edit"}
             threading.Thread(target=server.serve_forever, daemon=True).start()
