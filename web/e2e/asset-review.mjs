@@ -1,6 +1,7 @@
 import { chromium,firefox } from "@playwright/test";
 import {resolve,join} from "node:path";
 import {pathToFileURL} from "node:url";
+import {readFile} from "node:fs/promises";
 import assert from "node:assert/strict";
 const [, , src,out]=process.argv;
 for(const engine of [chromium,firefox]){
@@ -15,6 +16,18 @@ for(const engine of [chromium,firefox]){
     await page.waitForFunction(()=>[...document.querySelectorAll("video")].every(v=>v.readyState>=1),null,{timeout:15000});
     const key=engine.name();
     await page.screenshot({path:join(out,key+"-gallery.png")});
+    await page.locator("#blind").click();
+    const jury=page.locator("#contest");
+    const captions=await jury.locator("figcaption").allTextContents();
+    assert(captions.length>=2);assert.deepEqual(captions,["A","B","C"].slice(0,captions.length));
+    await page.waitForFunction(()=>[...document.querySelectorAll("#contest img")].every(i=>i.naturalWidth>0));
+    await page.screenshot({path:join(out,key+"-blind.png")});
+    await jury.locator("select").first().selectOption("4");
+    await page.locator("#reveal").click();
+    assert((await jury.locator("figcaption").first().textContent()).includes("RTX"));
+    await page.locator("#forward").click();await page.locator("#backward").click();
+    assert.equal(await jury.locator("select").first().inputValue(),"4");
+    await page.locator("#leave").click();
     await page.locator("#tabs").getByText("Perechi",{exact:true}).click();
     await page.locator("#grid button").first().click();
     await page.waitForFunction(()=>document.querySelectorAll("#frames img").length>=2&&[...document.querySelectorAll("#frames img")].every(i=>i.naturalWidth>0));
@@ -38,6 +51,9 @@ for(const engine of [chromium,firefox]){
     await page.locator("#close").click();
     const [download]=await Promise.all([page.waitForEvent("download"),page.locator("#save").click()]);
     assert.equal(download.suggestedFilename(),"evaluare.json");
+    const ratings=JSON.parse(await readFile(await download.path(),"utf8"));
+    assert(Object.values(ratings.comparisons).some(r=>r.revealed&&Object.values(r.ratings).includes(4)));
+    assert(Object.values(ratings.notes).includes("Identity review"));
     await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.scrollTo(0,0));
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.deepEqual(errors,[]);

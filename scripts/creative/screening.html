@@ -21,6 +21,12 @@ dialog{background:#101310;color:inherit;border:1px solid #454c46;border-radius:1
 #frames,.films{display:flex;gap:14px;overflow:auto}figure{min-width:min(420px,85vw);flex:1;margin:14px 0}figure img,video{width:100%;max-height:64vh;object-fit:contain;display:block;border-radius:6px;background:#090a09}figcaption{margin-top:7px}
 #caption{max-width:900px}#refs img{width:86px;border-radius:4px;margin-right:6px}#refs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#note{color:#ffcca3}#notes{display:block;width:100%;background:#151a16;border:1px solid #454c46;color:inherit;border-radius:8px;padding:12px;font:inherit}
 @media(max-width:760px){.intro{grid-template-columns:1fr;gap:22px}.intro>div:last-child{max-height:380px;overflow:hidden}.films{flex-direction:column}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}button,select{font-size:13px;padding:8px 11px}dialog{padding:10px}select{max-width:100%}#device{margin-bottom:5px}figure{min-width:76vw}header{gap:4px}header b{width:100%}}
+#jury{width:min(1540px,98vw)}#contest{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:16px}
+#contest figure{min-width:0}#contest img{width:100%;height:auto;max-height:47vh;object-fit:contain}
+#contest label{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:8px;font-size:14px}
+#contest select{padding:5px 8px}#contest figcaption{font-weight:600;min-height:1.6em}
+#originals{display:flex;gap:10px;overflow:auto}#originals img{width:126px;height:126px;object-fit:contain}
+#round{line-height:1.5}#jury button{flex-shrink:0}
 </style>
 <header><b>Coresome <span style="font-weight:400">Image Studio</span></b><small>Evaluare internă &nbsp; / &nbsp; Coresome Assets</small></header>
 <main>
@@ -29,7 +35,7 @@ dialog{background:#101310;color:inherit;border:1px solid #454c46;border-radius:1
 <p>O campanie cu Mira și Leo, vila Casa Marea, automobilul Sol și parfumul Nara. Deschide o imagine pentru referințe, instrucțiuni, timp și comparații cu același seed.</p>
 <a href="#gallery">Explorează seria ↓</a></div>
 <div><img alt="Mira la Madrid" src="images/campaign/A08.png"><img alt="Casa Marea" src="images/campaign/C01.png"><img alt="Parfumul Nara" src="images/campaign/E06.png"></div></section>
-<section class="section" id="gallery"><div class="row"><h2>Galerie</h2><button id="save">Descarcă notițele</button></div>
+<section class="section" id="gallery"><div class="row"><h2>Galerie</h2><div><button id="blind">Evaluare anonimă</button> <button id="save">Descarcă notițele</button></div></div>
 <div class="row"><small id="count"></small><div><select id="device" aria-label="Placă video"><option value="">Toate plăcile</option></select> <select id="engine" aria-label="Model"><option value="">Toate modelele</option></select></div></div>
 <nav id="tabs"></nav><div class="gallery" id="grid"></div></section>
 <section class="section"><h2>Testele fizice</h2><p>Durata READY include transferul în spațiul privat, verificarea, încărcarea, generarea și descărcarea. Costul este echivalentul la tariful de referință, fără debitarea unui client. RAM include memoria cache a containerului.</p>
@@ -41,10 +47,73 @@ dialog{background:#101310;color:inherit;border:1px solid #454c46;border-radius:1
 </main>
 <dialog id="detail"><div class="row"><b id="name"></b><div><button id="previous" aria-label="Imaginea anterioară">←</button> <button id="next" aria-label="Imaginea următoare">→</button> <button id="close">Închide</button></div></div>
 <label id="compareRow" hidden>Compară cu <select id="compare"></select></label><div id="frames"></div><div id="refs"></div><p id="note"></p><p id="caption"></p><textarea id="notes" placeholder="Observații pentru această imagine…" aria-label="Observații"></textarea></dialog>
+<dialog id="jury" aria-labelledby="juryHeading">
+<div class="row"><b id="juryHeading">Evaluare anonimă</b><button id="leave">Închide</button></div>
+<div class="row"><select id="panel" aria-label="Tipul comparației"></select><div><button id="backward">Înapoi</button> <button id="forward">Următorul</button></div></div>
+<p id="round"></p><div id="originals"></div>
+<p>Fiecare serie folosește aceleași fișiere sursă, instrucțiuni, dimensiuni și seed. Acordă note de la 1 la 5, unde 5 este cel mai bun rezultat. Lasă necompletate criteriile care nu se aplică.</p>
+<div id="contest"></div>
+<div class="row"><button id="reveal">Arată modelele și timpii</button><small>Notele se păstrează în această filă. Descarcă-le înainte de închidere.</small></div>
+</dialog>
 <script>
 const data=__EVIDENCE__, by=id=>document.getElementById(id);
 const add=(parent,tag,value)=>{const el=document.createElement(tag);parent.append(el);if(value!=null)el.textContent=value;return el};
 const all=data.images, notes={};let visible=[],filter="",pos=0;
+const judged={},buckets=new Map(),sets=new Map();
+for(const x of all.filter(x=>x.pair)){
+ if(!buckets.has(x.pair))buckets.set(x.pair,[]);
+ buckets.get(x.pair).push(x);
+}
+function survey(title,targets){
+ const rounds=[];
+ for(const [key,group] of buckets){
+  const entries=targets.map(f=>group.filter(f).sort((a,b)=>Number(b.device==="RTX 4090")-Number(a.device==="RTX 4090"))[0]).filter(Boolean);
+  if(entries.length<2)continue;
+  for(let i=entries.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));[entries[i],entries[j]]=[entries[j],entries[i]];
+  }
+  rounds.push({key,entries});
+ }
+ if(rounds.length){sets.set(title,rounds);add(by("panel"),"option",title);}
+}
+const baseline=x=>x.model==="Qwen Edit 2511 · FP8 Mixed"&&x.device==="RTX 4090";
+survey("Klein, Klein Base și Qwen",[x=>x.model==="Klein",x=>x.model==="Klein Base",baseline]);
+survey("Precizia Qwen pe RTX 4090",[baseline,x=>x.model.endsWith("· BF16"),x=>x.model.endsWith("· INT8 ConvRot")]);
+survey("Portrete cu mai multe referințe",[x=>x.model==="Klein"&&x.name.startsWith("Ref")&&x.refs.length>1,x=>baseline(x)&&x.name.startsWith("Ref")&&x.refs.length>1,x=>x.model.includes("cadru de ghidaj")]);
+survey("Qwen FP8 Mixed pe diferite plăci",[baseline,x=>x.device==="RTX 5080"&&x.model.endsWith("FP8 Mixed"),x=>x.device==="2 × RTX 5080"&&x.model.endsWith("FP8 Mixed")]);
+let round=0;
+function present(index){
+ const title=by("panel").value,rows=sets.get(title);
+ round=(index+rows.length)%rows.length;
+ const {key,entries}=rows[round],example=entries[0];
+ by("round").textContent=(round+1)+" / "+rows.length+" · "+example.prompt;
+ by("originals").replaceChildren();by("contest").replaceChildren();by("reveal").disabled=false;
+ for(const hash of example.refs){const y=all.find(f=>f.sha===hash);if(y)image(link(by("originals"),y.file),y.file,"Referință");}
+ for(const [i,y] of entries.entries()){
+  const letter="ABC"[i],frame=add(by("contest"),"figure");
+  image(frame,y.file,"Varianta "+letter);add(frame,"figcaption",letter);
+  const record=judged[title+" / "+key+" / "+letter]??={file:y.file,sha256:y.sha,model:y.model,device:y.device,ratings:{}};
+  for(const field of ["Identitate și trăsături","Anatomie","Respectarea cerinței","Unghi și perspectivă","Geometrie și proporții","Materiale și inscripții"]){
+   const label=add(frame,"label",field),select=add(label,"select");
+   add(select,"option","—").value="";
+   for(let score=1;score<=5;score++)add(select,"option",score);
+   select.value=record.ratings[field]??"";
+   select.onchange=()=>{if(select.value)record.ratings[field]=Number(select.value);else delete record.ratings[field];};
+  }
+ }
+ by("reveal").onclick=()=>{
+  [...by("contest").children].forEach((el,i)=>{
+   const y=entries[i];el.querySelector("figcaption").textContent="ABC"[i]+" · "+y.model+" · "+y.device+" · "+y.seconds.toFixed(2)+" s";
+   judged[title+" / "+key+" / "+"ABC"[i]].revealed=true;
+  });by("reveal").disabled=true;
+ };
+ by("jury").scrollTop=0;
+}
+by("blind").disabled=!sets.size;
+by("blind").onclick=()=>{present(round);by("jury").showModal();};
+by("panel").onchange=()=>present(0);
+by("leave").onclick=()=>by("jury").close();
+by("forward").onclick=()=>present(round+1);by("backward").onclick=()=>present(round-1);
 function link(parent,url,label){const a=add(parent,"a",label);a.href=url;a.target="_blank";a.rel="noopener";return a;}
 function image(parent,url,txt){const i=add(parent,"img");i.alt=txt;i.loading="lazy";i.src=url;}
 function draw(){
@@ -90,7 +159,7 @@ for(const name of ["Toate",...new Set(all.map(x=>x.group)),"Perechi","De verific
 for(const model of new Set(all.map(x=>x.model)))add(by("engine"),"option",model);
 for(const device of new Set(all.map(x=>x.device)))add(by("device"),"option",device);
 by("device").onchange=draw;by("engine").onchange=draw;draw();
-by("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,2)],{type:"application/json"}));a.download="evaluare.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+by("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({notes,comparisons:judged},null,2)],{type:"application/json"}));a.download="evaluare.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 for(const values of data.table){const row=add(by("metrics"),"tr");if(values.at(-1)==="Miner nerepornit")row.style.color="#ffcca3";for(const value of values)add(row,"td",value);}
 for(const name of ["Chrome","Firefox","WebKit"]){const f=add(by("videos"),"figure"),v=add(f,"video");v.src="screens/"+name+".webm";v.controls=true;v.preload="metadata";add(f,"figcaption",name);}
 by("status").textContent=data.status;by("owner").textContent=data.owner;
