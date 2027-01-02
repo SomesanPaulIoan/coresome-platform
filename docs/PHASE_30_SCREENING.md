@@ -25,3 +25,46 @@ Splitting the same denoiser's positive and negative predictions changed runtime 
 The [closed study](evidence/phase30/accounting.json) used 20 internal rentals, 81 GPU intervals and **$36.848077 equivalent** including failures. No customer funds were used. All 20 miners had positive hashrates at reconciliation. No claims, test instances, open billing intervals or orphans remained. No unrelated miner changed identity. The [take register](evidence/phase30/takes.csv) includes missing outputs from a memory failure. Technical delivery and creative acceptance are separate.
 
 The new direct Full HD study has a separate account. Nothing in this archive promotes the 720p walk or its derivatives to native Full HD. No model or edition has been released by this study. Consult [model rights](PHASE_30_MODELS.md) before considering any additional checkpoint.
+
+## Native Full HD qualification room · 2 January 2027 UTC
+
+The first private selection includes the frozen opening, the two 4090
+precision trials by seed, both paired guidance studies, text-only A14B,
+the matched-noise control and the common-decoder comparison. Extract the
+ZIP before opening `index.html`. Use the simultaneous strips to check
+timing, then open the individual Full HD files before judging details.
+Archive timestamps and randomized labels give no model assignment.
+Each ballot remains on the reviewer's computer. Download it before closing.
+
+| Private release | Number of program entries | SHA-256 |
+|---|---:|---|
+| Selectie-01-short.zip | 10 | `caf1fd243d59056f75342c01958836f528fe8877871ab8d8b1cda6d64c20f7b5` |
+| Selectie-01-full.zip | 13 | `14fa0f9bea821c30cc4d3dc0fc55f13d4769a905f2c1252d271702b420955212` |
+
+The [builder](../scripts/phase30profile/collection.py) verifies the
+original ZIP contents against the source folders and manifests, checks
+the receipt of every precision and seed pair and copies only an explicit
+list of movies. It refuses to overwrite a screening. The full room also
+links directly to each of eight anonymous reviews. The synchronized
+files use reduced-size tiles except for the side-by-side 48 GB controls.
+The native files include the right context needed for interpolation.
+The anonymized one-second playbacks have 30 pictures each.
+
+The extracted archives passed checksum, network isolation and playback
+tests on Chrome 158, Firefox 141 and WebKit 26. The initial local WebKit
+backend returned to time zero on manual seeks with native loop enabled.
+The updated rooms replay on the ended event. Tests now check actual time
+after advancing one picture, returning and opening a nested ballot.
+They also verify stopping when repeat is disabled, mobile layout and
+local vote export. Browser checks establish playback behavior only.
+
+Rebuild in an internal checkout with the private receipts and original
+archives mounted. Use fresh output names for every run. The optional
+`--i2v` flag requires the completed 5080 study. The optional `--pair`
+flag requires both complete I2V studies. Supply the same flags to the
+browser checks.
+
+```sh
+python -m scripts.phase30profile.collection /mnt/data/phase30 "$new_room"
+node scripts/phase30profile/collection.cjs "$extracted_room"
+```

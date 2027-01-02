@@ -27,6 +27,13 @@ async function check(name){
   assert.equal(await page.locator("#tabs button").count(),codes.length+1);
   assert.equal(await page.locator("#choices button").count(),codes.length+2);
   await ready(960*codes.length,540);
+  const seek=async seconds=>page.waitForFunction(t=>{
+   const v=document.querySelector("video");
+   return !v.seeking&&v.paused&&Math.abs(v.currentTime-t)<.002;
+  },seconds);
+  await seek(0);
+  await page.locator("#next").click();await seek(1/30);
+  await page.locator("#back").click();await seek(0);
   await page.locator("video").evaluate(v=>v.play());
   await page.waitForFunction(()=>document.querySelector("video").currentTime>.08);
   await page.locator("#next").click();

@@ -20,7 +20,7 @@ article{margin-top:22px;border-top:1px solid #373b3e;padding-top:16px}article p{
 <div class="row"><div id="tabs" class="keys" role="group" aria-label="Versiune"></div>
 <div class="keys"><label><input id="loop" type="checkbox" checked> Repetă proba</label>
 <label><input id="native" type="checkbox" disabled> 15 FPS nativ</label></div></div>
-<figure><video id="film" controls muted loop playsinline preload="auto" aria-label="Comparație video"></video>
+<figure><video id="film" controls muted playsinline preload="auto" aria-label="Comparație video"></video>
 <figcaption id="caption"></figcaption></figure>
 <div class="row"><div class="keys"><button id="back">−1 cadru</button><button id="next">+1 cadru</button><small id="pos"></small></div>
 <a id="download" download>Descarcă materialul afișat</a></div>
@@ -66,7 +66,13 @@ function score(){
 buttons("tabs",{[grid]:"Comparație",...options},code=>view(code));
 buttons("choices",{...options,tie:"Echivalente",none:"Niciuna"},key=>{results[group.value].choice=key;score()});
 group.onchange=()=>{el("native").checked=false;view(grid,0);score()};
-el("native").onchange=()=>view(selected);el("loop").onchange=()=>film.loop=el("loop").checked;
+el("native").onchange=()=>view(selected);
+// With native loop enabled some WebKit backends return to zero even on a manual seek.
+film.onended=()=>{
+ if(el("loop").checked&&film.ended)film.play().catch(()=>{
+  if(film.ended)el("caption").textContent="Reia proba folosind butonul de redare.";
+ });
+};
 el("notes").oninput=()=>results[group.value].notes=el("notes").value;
 function advance(d){film.pause();film.currentTime=Math.min(1-1/fps(),Math.max(0,(Math.floor(film.currentTime*fps()+.001)+d)/fps()))}
 el("back").onclick=()=>advance(-1);el("next").onclick=()=>advance(1);
